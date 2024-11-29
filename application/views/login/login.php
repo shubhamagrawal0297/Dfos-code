@@ -55,7 +55,7 @@ $login_logo = $logo_data['login_logo'];
 			</div>
 			<div class="flex justify-center text-[14px] lg:text-[20px] 2xl:text-[20px] text-[#002147] font-medium mt-[31px]">
 				<p class="w-[100%] text-center">
-					<?= LOGIN_PAGE_TEXT ?> : GIT
+					<?= LOGIN_PAGE_TEXT ?>
 				</p>
 			</div>
 			<div class="mt-[40px] flex justify-center">
