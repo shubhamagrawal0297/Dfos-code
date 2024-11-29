@@ -1,0 +1,56 @@
+*/config/development
+*/logs/log-*.php
+!*/logs/index.html
+*/cache/*
+!system/cache/*
+!*/cache/index.html
+!*/cache/.htaccess
+/cache/*
+
+#codeigniter 3
+/vendor/
+
+# Ignore logs and caches
+/application/logs/*
+!application/logs/index.html
+!application/logs/.htaccess
+/application/cache/
+
+application/config/config.php
+application/config/constants.php
+application/config/database.php
+application/config/email.php
+database_log.sql
+
+# Ignore Composer dependencies
+/vendor/
+
+# Ignore user-uploaded files
+/uploads/
+
+# Ignore environment-specific files
+/.env
+
+# Ignore system folder
+
+# Ignore any generated documentation
+/user_guide/
+
+# Ignore OS-specific files
+.DS_Store
+Thumbs.db
+
+error_log
+pem/*
+php.ini
+.user.ini
+sample_csv/*
+phpinfo.php
+user_avatar_default.png
+license.txt
+README.md
+readme.rst
+assets_old/*
+contributing.md
+composer.lock
+application/config/database_bk.php
