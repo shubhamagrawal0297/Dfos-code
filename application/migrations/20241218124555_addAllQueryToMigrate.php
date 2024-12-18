@@ -15,13 +15,18 @@ class Migration_AddAllQueryToMigrate extends CI_Migration {
 
         $this->db->query("ALTER TABLE `tbl_mould_planning` CHANGE COLUMN `line_id` `line_id` VARCHAR(255) NOT NULL ;");
 
-        $this->db->query("INSERT INTO `user_persona_screens` (`name`, `name_slug`, `created_at`) VALUES ('Audit Report', 'audit_report', '2024-11-20 12:35:13');");
+        $dbquery = $this->db->query("SELECT * FROM user_persona_screens WHERE name_slug = 'audit_report'");
+        if($dbquery->num_rows() == 0){
+            $this->db->query("INSERT INTO `user_persona_screens` (`name`, `name_slug`, `created_at`) VALUES ('Audit Report', 'audit_report', '2024-11-20 12:35:13');");
+            $this->db->query("INSERT INTO `user_persona_access_levels` (`screen_id`, `name`, `name_slug_access`, `created_at`) VALUES ('5', 'Audit Delete', 'audit_report_audit_delete', '2024-11-20 12:37:17');");
+        }
 
-        $this->db->query("INSERT INTO `user_persona_access_levels` (`screen_id`, `name`, `name_slug_access`, `created_at`) VALUES ('5', 'Audit Delete', 'audit_report_audit_delete', '2024-11-20 12:37:17');");
+        $dbquery = $this->db->query("SELECT * FROM user_persona_screens WHERE name_slug = 'raise_ticket'");
+        if($dbquery->num_rows() == 0){
+            $this->db->query("INSERT INTO `user_persona_screens` (`name`, `name_slug`, `created_at`) VALUES ('Raise Ticket', 'raise_ticket', '2024-12-02 10:40:13');");
 
-        $this->db->query("INSERT INTO `user_persona_screens` (`name`, `name_slug`, `created_at`) VALUES ('Raise Ticket', 'raise_ticket', '2024-12-02 10:40:13');");
-
-        $this->db->query("INSERT INTO `user_persona_access_levels` (`screen_id`, `name`, `name_slug_access`, `created_at`) VALUES ('6', 'Action', 'raise_ticket_action_column', '2024-12-02 10:42:17');");
+            $this->db->query("INSERT INTO `user_persona_access_levels` (`screen_id`, `name`, `name_slug_access`, `created_at`) VALUES ('6', 'Action', 'raise_ticket_action_column', '2024-12-02 10:42:17');");
+        }
 
         if (!$this->db->field_exists('planning_required_status', 'locations')) {
             $this->db->query("ALTER TABLE `locations` ADD COLUMN `planning_required_status` INT NULL DEFAULT 1 AFTER `compatibility_status`;");
