@@ -82,13 +82,8 @@ class ModuleController extends CI_Controller
 
     public function ModuleDelete($id)
     {
-        //@kiran@20062024#userAdminModule - @kiran@14112024#brokenaccesscontrol
-        $isAdmin = $this->User->checkModuleAdmin(array("module_id"=>$id));
-        if(!$isAdmin):
-            show_error('Access Denied', 403);
-            die;
-        endif;
-        //End
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$id,"is_page"=>"module"));
 
         if ($id != '') {
             $deleteUp = array("deleted_at" => CURRENT_DATETIME);
@@ -369,7 +364,6 @@ class ModuleController extends CI_Controller
 
     public function moduleSelectDashboard()
     {
-
         $module_id = $this->input->get("module_id");
         $view_type = $this->input->get("view_type");
         if (!$module_id) {
@@ -905,6 +899,9 @@ class ModuleController extends CI_Controller
         $dashboard_back_color = $this->input->post('dashboard_back_color');
         $dashboard_order = $this->input->post('dashboard_order');
 
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+
         $id = $this->input->post("id");
         if (!$module_id) {
             $this->session->set_flashdata('error', 'please complete all fields.');
@@ -950,6 +947,10 @@ class ModuleController extends CI_Controller
         $report_id = $this->input->post('report_id');
         $report_name = $this->input->post('report_name');
         $id = $this->input->post("id");
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+
         if (!$module_id) {
             $this->session->set_flashdata('error', 'please complete all fields.');
             redirect($_SERVER['HTTP_REFERER'], 'refresh');
@@ -1937,6 +1938,9 @@ class ModuleController extends CI_Controller
         validateCsrf("custom_csrf_token_module_list");
         $id = $this->Sitefunction->decrypt($this->input->post('module_id'));
 
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$id,"is_page"=>"module"));
+
         if ($id) {
             $deleteUp = array("deleted_at" => CURRENT_DATETIME);
             $this->CommonConnectionModel->updateData("modules", "module_id", $id, $deleteUp);
@@ -1952,6 +1956,7 @@ class ModuleController extends CI_Controller
                     'Module Name' => $moduleData->module_name
                 )
             );
+
             $this->session->set_flashdata('success', 'Deleted Successfully.');
             // redirect($_SERVER['HTTP_REFERER']);
             redirect(site_url() . '/admin/module/list/new');
@@ -1960,15 +1965,11 @@ class ModuleController extends CI_Controller
 
     public function moduleURL()
     {
-        //@kiran@20062024#userAdminModule - @kiran@14112024#brokenaccesscontrol
-        $isAdmin = $this->User->checkModuleAdmin(array("module_id"=>$module_id));
-        if(!$isAdmin):
-            show_error('Access Denied', 403);
-            die;
-        endif;
-        //End
-
         $module_id = $this->input->get("module_id");
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+        
         if ($module_id) {
             $edit_data = $this->Sitefunction->fetchData("modules_url", array("module_id" => $module_id, "is_button_location" => null));
             $data['edit_data'] = $edit_data;
@@ -1991,6 +1992,10 @@ class ModuleController extends CI_Controller
         $disp_new_tab = $this->input->post("disp_new_tab");
         $module_id = $this->input->post("module_id");
         $modules_url_id = $this->input->post("modules_url_id"); // @maulik@16072024 - modules_url_id
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+        
         if (!$module_id) {
             $this->session->set_flashdata('error', 'Please complete all fields.');
             redirect($_SERVER['HTTP_REFERER']);
@@ -2078,6 +2083,9 @@ class ModuleController extends CI_Controller
         $status = $this->input->post("status");
         $module_id = $this->input->post("module_id");
 
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+
         if ($module_id != '') {
             $status = $status == 'Enable' ? 0 : 1;
             $data_up = array(
@@ -2119,6 +2127,9 @@ class ModuleController extends CI_Controller
         $status = $this->input->post("status");
         $module_id = $this->input->post("module_id");
 
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+
         if ($module_id != '') {
             $status = $status == 'Enable' ? '1' : '0';
             $data_up = array(
@@ -2144,6 +2155,9 @@ class ModuleController extends CI_Controller
     {
         $status = $this->input->post("status");
         $module_id = $this->input->post("module_id");
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
 
         if ($module_id != '') {
             $status = $status == 'Enable' ? '0' : '1';
@@ -2256,6 +2270,10 @@ class ModuleController extends CI_Controller
         $row_table_reporting = $this->input->post('row_table_reporting');
         // $weld_insight_status = $this->input->post('weld_insight_status');
         // echo $style_setting;exit();
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+
         if ($module_id != '' && $dashboard_name != '') {
             $dataArray = array(
                 "dashboard_name" => $dashboard_name,
@@ -2285,6 +2303,10 @@ class ModuleController extends CI_Controller
         $hira_graph_status = $this->input->post('hira_graph_status');
         $pm_dashboard_status = $this->input->post('pm_dashboard_status');
         $pm_machine_dashboard_status = $this->input->post('pm_machine_dashboard_status');
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+        
         if ($module_id != '' && $style_setting != '') {
             $dataArray = array(
                 "dashboard_style" => isset($style_setting) ? $style_setting : '1',
@@ -2670,6 +2692,10 @@ class ModuleController extends CI_Controller
         $module_id = $this->input->post("module_id");
         $module_users = $this->input->post("module_users");
         $this->user_ids = $this->input->post("user_ids");
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+
         if (!$module_id) {
             redirect($_SERVER['HTTP_REFERER']);
         }
@@ -2786,6 +2812,9 @@ class ModuleController extends CI_Controller
 
         $module_id = $this->input->post("module_id");
         $module_form_reports = $this->input->post("module_form_reports");
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
 
         if (!$module_id) {
             redirect($_SERVER['HTTP_REFERER']);
@@ -4429,13 +4458,8 @@ class ModuleController extends CI_Controller
     /*@Nilesh @03/11/2023 Edit Module */
     public function editModule($module_id)
     {
-        //@kiran@20062024#userAdminModule - @kiran@14112024#brokenaccesscontrol
-        $isAdmin = $this->User->checkModuleAdmin(array("module_id"=>$module_id));
-        if(!$isAdmin):
-            show_error('Access Denied', 403);
-            die;
-        endif;
-        //End
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
 
         if (!$module_id) {
             redirect('admin/module/new/list', 'refresh');
@@ -4454,7 +4478,7 @@ class ModuleController extends CI_Controller
     /*@Nilesh @03/11/2023 module list show */
     public function listModule()
     {
-        $this->User->canAcessSettings([2, 7]); //@mitesh@14112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSettings([2, 7]); //@mitesh@14112024#brokenaccesscontrol
         $this->load->view("module/module_new/module_list");
     }
     /*@Nilesh @03/11/2023 module list filter */
@@ -4540,14 +4564,9 @@ class ModuleController extends CI_Controller
 
     public function viewControls($module_id)
     {
-        //@kiran@20062024#userAdminModule - @kiran@14112024#brokenaccesscontrol
-        $isAdmin = $this->User->checkModuleAdmin(array("module_id"=>$module_id));
-        if(!$isAdmin):
-            show_error('Access Denied', 403);
-            die;
-        endif;
-        //End
-        
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+
         if ($this->user_role == 2 || $this->user_role == 7) {
             $module_data = $this->Sitefunction->getIdWiseData("modules", "module_id", $module_id);
             $module_department_name = '';
@@ -4591,6 +4610,9 @@ class ModuleController extends CI_Controller
 
     public function moduleDetails($module_id)
     {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+        
         // error_reporting(E_ALL);
         // ini_set('display_errors', '1');
         $this->data['module_id'] = $module_id;
@@ -4634,6 +4656,9 @@ class ModuleController extends CI_Controller
 
         $array_arg = array("module_id" => $module_id);
         $alreadyData = $this->Sitefunction->fetchData("module_details", $array_arg);
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
 
         if ($alreadyData) {
             $update_module_details_data = array(
@@ -4866,6 +4891,10 @@ class ModuleController extends CI_Controller
         $module_id = $this->input->post("module_id");
         $rejection_form_id = $this->input->post("rejection_form_id");
         $downtime_form_id = $this->input->post("downtime_form_id");
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+
         if ((!empty($rejection_form_id) || !empty($downtime_form_id)) && !empty($module_id)) {
             $insert_data = array(
                 "linked_rejection_form_id" => $rejection_form_id,

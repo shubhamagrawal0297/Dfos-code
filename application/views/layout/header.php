@@ -1,21 +1,26 @@
 <?php
-$user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
-$user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
-$user_name = $this->session->userdata("is_user_logged_in")['USER_NAME'];
-$company_name = $this->session->userdata("company_data")['company_name'];
-$theme_color = $this->session->userdata("company_data")['theme_color'];
-$module_name = $this->session->userdata("is_user_logged_in")['module_name'];
-$email = isset($this->session->userdata("is_user_logged_in")['USER_EMAIL']) ? $this->session->userdata("is_user_logged_in")['USER_EMAIL'] : '';
-$module_id = $this->session->userdata("is_user_logged_in")['module_id'];
-$module_type = isset($this->session->userdata("is_user_logged_in")['module_type']) ? $this->session->userdata("is_user_logged_in")['module_type'] : "audit";
-$selected_module = isset($this->session->userdata("is_user_logged_in")['selected_module']) ? $this->session->userdata("is_user_logged_in")['selected_module'] : "";
+// Retrieve session data once
+$user_data = $this->session->userdata("is_user_logged_in");
+$company_data = $this->session->userdata("company_data");
 
+// Extract individual fields
+$user_id = $user_data['USER_ID'];
+$user_role = $user_data['USER_ROLE'];
+$user_name = $user_data['USER_NAME'];
+$company_name = $company_data['company_name'];
+$theme_color = $company_data['theme_color'];
+$module_name = $user_data['module_name'];
+$email = isset($user_data['USER_EMAIL']) ? $user_data['USER_EMAIL'] : '';
+$module_id = $user_data['module_id'];
+$module_type = isset($user_data['module_type']) ? $user_data['module_type'] : "audit";
+$selected_module = isset($user_data['selected_module']) ? $user_data['selected_module'] : "";
+
+// Fetch logo data
 $array_logo = array("name_logo" => "yes", "login_logo" => "yes");
 $logo_data = $this->Sitefunction->logoUrlsDynamic($array_logo);
 $name_logo = $logo_data['name_logo'];
 $login_logo = $logo_data['login_logo'];
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 <!-- begin::Head -->
@@ -47,7 +52,6 @@ $login_logo = $logo_data['login_logo'];
 				sessionStorage.fonts = true;
 			}
 		});
-		
 	</script>
 	<!--end::Web font -->
 	<!--begin::Base Styles -->
@@ -94,22 +98,28 @@ $login_logo = $logo_data['login_logo'];
 		#m_header_nav {
 			/*background-color: #1CBFDD;*/
 			/*background-color: rgb(31,115,188);*/
-			
+
 			/* background-color: rgb(17, 28, 49); */
 			/*@gunjan@11062024-Dynamic theme color*/
-			background-color: <?php if($theme_color!=''){ echo $theme_color; } else { echo 'rgb(17, 28, 49)';}?>;
+			background-color: <?php if ($theme_color != '') {
+									echo $theme_color;
+								} else {
+									echo 'rgb(17, 28, 49)';
+								} ?>;
 		}
 	</style>
 	<style type="text/css">
 		.img-h {
 			height: 50px;
 		}
+
 		.raise_ticket {
-			top: 12px; 
+			top: 12px;
 			position: relative;
 			height: 32px;
 			width: 32px;
 		}
+
 		@media (max-width: 992px) {
 			.img-h {
 				height: 27px;
@@ -138,11 +148,14 @@ $login_logo = $logo_data['login_logo'];
 				<div class="m-stack m-stack--ver m-stack--desktop">
 					<!-- BEGIN: Brand -->
 					<!--@gunjan@11062024-Dynamic theme color*/-->
-					<div class="m-stack__item m-brand  m-brand--skin-dark " <?php if($theme_color!=''){ echo 'style="background-color:'.$theme_color.'"'; } ?>;>
+					<div class="m-stack__item m-brand  m-brand--skin-dark " <?php if ($theme_color != '') {
+																				echo 'style="background-color:' . $theme_color . '"';
+																			} ?>;>
 						<div class="m-stack m-stack--ver m-stack--general">
 							<div class="m-stack__item m-stack__item--middle m-stack__item--center m-brand__logo">
 								<a href="<?= site_url(); ?>admin/dashboard?clear=1" class="m-brand__logo-wrapper">
-									<img alt="" src="<?= $name_logo; ?>" width="100" />
+									<!-- <img alt="" src="<?= $name_logo; ?>" width="100" /> -->
+									<img alt="" src="<?= $name_logo; ?>" width="100" style="height:55px; width:100px;"/><!-- @maulik@05122024 ##fixed header image size -->
 								</a>
 							</div>
 							<div class="m-stack__item m-stack__item--middle m-brand__tools">
@@ -211,7 +224,14 @@ $login_logo = $logo_data['login_logo'];
 											</span>
 										</a>
 									</li>
-									
+
+									<!-- @maulik@15102024 - ## add raise ticket code -->
+									<li class="m-nav__item m-topbar__quick-actions m-topbar__quick-actions--img" style="<?=$user_role == 1 ? 'display:none' : ''?>">
+										<a href="<?= site_url(); ?>admin/raise/ticket" class="m-nav__link">
+											<img class="raise_ticket" src="<?= site_url(); ?>/assets/image_used/raise_ticket.png" alt="No image" title="Raise Ticket" />
+										</a>
+									</li>
+									<!-- end -->
 
 									<!-- <li class="m-nav__item m-topbar__quick-actions m-topbar__quick-actions--img">
 										<a href="<?= site_url(); ?>admin/shop/view" class="m-nav__link">
@@ -236,7 +256,7 @@ $login_logo = $logo_data['login_logo'];
 										</li> -->
 									<?php } ?>
 
-									
+
 									<li class="m-nav__item m-topbar__user-profile m-topbar__user-profile--img m-dropdown m-dropdown--medium m-dropdown--arrow m-dropdown--header-bg-fill m-dropdown--align-right m-dropdown--mobile-full-width m-dropdown--skin-light" data-dropdown-toggle="click">
 										<a href="#" class="m-nav__link m-dropdown__toggle">
 											<?php //print_r($this->session->userdata("is_user_logged_in"));
@@ -255,7 +275,7 @@ $login_logo = $logo_data['login_logo'];
 											}
 											$user_avatar = $profile_pic;
 											?>
-											<span class="m-topbar__userpic"> 
+											<span class="m-topbar__userpic">
 												<img src="<?= $user_avatar; ?>" alt="" / class='img-h'>
 											</span>
 										</a>
@@ -275,31 +295,37 @@ $login_logo = $logo_data['login_logo'];
 																<?= $email; ?>
 															</a>
 															<a href="" class="m-card-user__email m--font-weight-300 m-link" style="color: white;display: block;">
-																<?php if ($user_role == 1) {
-																	echo "Super Admin";
-																} ?>
-																<?php if ($user_role == 2) {
-																	echo "Company Admin";
-																} ?>
-																<?php if ($user_role == 3) {
-																	echo "User";
-																} ?>
-																<?php if ($user_role == 4) {
-																	echo "Site Admin";
-																} ?>
-																<?php if ($user_role == 5) { //echo "Plant Admin";
-																	echo "Normal Admin";
-																} ?>
-																<?php if ($user_role == 6) {
-																	echo "Department Admin";
-																} ?>
-																<!-- @maulik@18072924 - add condition for it admin -->
-																<?php if ($user_role == 7) {
-																	echo "IT Admin";
-																} ?>
-																<?php if ($user_role == 8) {
-																	echo "Machine Manager";
-																} ?>
+																<?php
+																switch ($user_role) {
+																	case 1:
+																		echo "Super Admin";
+																		break;
+																	case 2:
+																		echo "Company Admin";
+																		break;
+																	case 3:
+																		echo "User";
+																		break;
+																	case 4:
+																		echo "Site Admin";
+																		break;
+																	case 5:
+																		echo "Normal Admin";
+																		break;
+																	case 6:
+																		echo "Department Admin";
+																		break;
+																	case 7:
+																		echo "IT Admin";
+																		break;
+																	case 8:
+																		echo "Machine Manager";
+																		break;
+																	default:
+																		echo "Unknown Role";
+																		break;
+																}
+																?>
 																<!-- end@maulik -->
 															</a>
 														</div>
@@ -395,7 +421,6 @@ $login_logo = $logo_data['login_logo'];
 			<div id="m_aside_left" class="m-grid__item	m-aside-left  m-aside-left--skin-dark ">
 
 				<?php $this->load->view("layout/sidebar"); ?>
-
 
 				<?php
 				$is_web_view = isset($this->session->userdata("is_user_logged_in")['is_web_view']) ? $this->session->userdata("is_user_logged_in")['is_web_view'] : '';

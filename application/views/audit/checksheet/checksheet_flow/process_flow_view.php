@@ -62,9 +62,19 @@ $this->load->view("layout/header");
     .tabs nav {
         text-align: center;
     }
-    #sample_1{
-        /*width: 160% !important;*/
-        /*overflow-x: auto;*/
+    #sample_1 tbody td, #sample_2 tbody td {
+        max-width: 400px;
+        min-width: 130px;
+        /*white-space: nowrap;*/
+        text-align: left;
+    }
+
+    #sample_2 tbody td#maxCol{
+        max-width: 400px;
+        min-width: 350px;
+    }
+    .full-content {
+        display: none;
     }
     
     .content-wrap section{ max-width: 100% !important; background-color: #fff; padding: 0 !important }
@@ -84,10 +94,10 @@ $this->load->view("layout/header");
                             <span>IoT</span>
                             </a>
                         </li>
-                        <li id="checksheet"><a href="#section-bar-2" class="icon icon-box">
+                        <!-- <li id="checksheet"><a href="#section-bar-2" class="icon icon-box">
                             <span>Other Things</span>
                             </a>
-                        </li>
+                        </li> -->
                         <!-- <li id="checksheet"><a href="#section-bar-1" class="icon icon-box">
                             <span>Checksheet</span>
                             </a>
@@ -227,13 +237,12 @@ $this->load->view("layout/header");
                                         <table id="sample_2" class="table-bordered display nowrap" style="width:100%">
                                             <thead>
                                                 <tr>
-                                                    <th width="200">Controls</th>
-                                                    <!-- <th>Mapping</th> -->
-                                                    <th>Alarm Name</th>
+                                                    <th id="maxCol" >Controls</th>
+                                                    <th id="maxCol" >Alarm Name</th>
                                                     <th>Parameter</th>
                                                     <th>Parameter Type</th>
-                                                    <th width="20%">Resource</th>
-                                                    <th width="20%">Users</th>
+                                                    <th>Resource</th>
+                                                    <th>Users</th>
                                                     <th>Approver</th>
                                                     <th>Created</th>
                                                 </tr>
@@ -249,7 +258,7 @@ $this->load->view("layout/header");
                                                             }
                                                 ?>
                                                 <tr>
-                                                    <td width="100%">
+                                                    <td id="maxCol">
 
                                                         <?php 
                                                         $new_url = "new";
@@ -273,22 +282,22 @@ $this->load->view("layout/header");
                                                         <a class="btn btn-primary addClosureForm" rel="<?=$value->alarm_id;?>" data-rel="<?=$value->alarm_name;?>" style="color:white;">Closure form</a>
 
                                                     </td>
-                                                    <!-- <td style="text-align: center;">
-                                                        <?php
-                                                            if($value->parameter_type == 'boolean'){ ?>
-                                                                <a href="<?=site_url();?>admin/booleanList/<?=$value->parameter_id;?>"><i class="fa fa-exchange" style="color:#000"></i></a>
-                                                            <?php }else if($value->parameter_type == 'counter') { ?>
-                                                                <a href="<?=site_url();?>admin/counterList/<?=$value->parameter_id;?>" ><i class="fa fa-calculator" style="color:#000"></i></a>
-                                                        <?php }else if($value->parameter_type == 'analog'){ ?>
-                                                                <a href="<?=site_url();?>admin/temperatureList/<?=$value->parameter_id;?>"><i class="fa fa-clock-o" style="color:#000"></i></a>
+                                                    <td id="maxCol" >
+                                                        <?php if (strlen($value->alarm_name) > 100){ ?>
+                                                            <span class="full-content" id="fullCont<?=$key;?>" ><?=$value->alarm_name ?> <a href="javascript:void(0)" class="read-less" rel="<?=$key;?>" >Read Less</a></span>
+
+                                                            <span class="content" id="fixCont<?=$key;?>"  ><?= substr($value->alarm_name, 0, 100) ?> 
+                                                            <a href="javascript:void(0)" class="read-more" rel="<?=$key;?>" >Read More</a></span>
+
+                                                        <?php }else { ?>
+                                                            <span><?=$value->alarm_name ?></span>
                                                         <?php } ?>
-                                                    </td> -->
-                                                    <td><?=$value->alarm_name;?></td>
+                                                    </td>
                                                     <td><?=$value->parameter_name;?></td>
                                                     <td><?=strtoupper($value->parameter_type);?></td>
-                                                    <td width="20%"><?=$value->resource_name;?></td>
-                                                    <td width="20%"><?=$value->user_name;?></td>
-                                                    <td width="20%"><?=$alarm_approvers;?></td>
+                                                    <td><?=$value->resource_name;?></td>
+                                                    <td><?=$value->user_name;?></td>
+                                                    <td><?=$alarm_approvers;?></td>
                                                     <td><?=date('d-m-Y H:i:s',strtotime($value->created_at));?></td>
                                                 </tr>
                                                 <?php
@@ -400,13 +409,7 @@ $this->load->view("layout/header");
 
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
-<style type="text/css">
-    #sample_1 tbody td, #sample_2 tbody td {
-        max-width: 400px;
-        /*white-space: nowrap;*/
-        text-align: left;
-    }
-</style>
+
 <script type="text/javascript">
     <?php if(!empty($process_flow_type) && $process_flow_type == 'iot'){ ?>
         var process_flow_type = 'iot';
@@ -552,4 +555,39 @@ $this->load->view("layout/header");
             });
         }
     });
+
+    $("#sample_2").on("click",".read-more", function(){
+        var count = $(this).attr('rel');
+        var fullcontent = "#fullCont"+count;
+        var fixcontent = "#fixCont"+count;
+        $(fixcontent).hide();
+        $(fullcontent).show();
+    })
+
+    $("#sample_2").on("click",".read-less", function(){
+        var count = $(this).attr('rel');
+        var fullcontent = "#fullCont"+count;
+        var fixcontent = "#fixCont"+count;
+        $(fullcontent).hide();
+        $(fixcontent).show();
+    })
+
+    // $('.read-more').on('click', function() {
+    //     var $this = $(this);
+    //     var $post = $this.closest('.post');
+    //     var $content = $post.find('.content');
+    //     var $fullContent = $post.find('.full-content');
+        
+    //     // Toggle the visibility of content
+    //     if ($this.text() == 'Read More') {
+    //         $content.hide();
+    //         $fullContent.show();
+    //         $this.text('Read Less');
+    //     } else {
+    //         $content.show();
+    //         $fullContent.hide();
+    //         $this.text('Read More');
+    //     }
+    // });
+
 </script>

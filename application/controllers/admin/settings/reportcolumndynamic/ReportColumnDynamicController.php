@@ -16,6 +16,9 @@ class ReportColumnDynamicController extends CI_Controller {
     
     public function columnDynamicList($module_id){
 
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+
         $reportid = $this->input->get("reportid");
 
         $array_mcheck = array("module_id"=>$module_id,"company_id"=>$this->company_id);
@@ -72,6 +75,9 @@ class ReportColumnDynamicController extends CI_Controller {
         $is_column_dipslay = $this->input->post("is_column_dipslay");
         $report_type = $this->input->post("report_type");
 
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+
         if(!$module_id || !$report_column_modulwise_name || !$report_column_id){
             $this->session->set_flashdata('error', 'Please complete all fields.');
             redirect($_SERVER['HTTP_REFERER']);
@@ -108,6 +114,9 @@ class ReportColumnDynamicController extends CI_Controller {
         $report_column_type = $this->input->post("report_column_type");
         $report_column_name = $this->input->post("report_column_name");
         $module_id = $this->input->post("module_id");
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
 
         if(!$report_type || !$report_column_type || !$report_column_name){
             $this->session->set_flashdata('error_defaultcolumn', 'Please complete all fields.');

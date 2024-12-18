@@ -94,7 +94,8 @@ class GoogleLoginController extends CI_Controller {
             'SITE_ID'=>$res->site_id,
             'PLANT_ID'=>$res->plant_id,
             'USER_ROLE' => $res->user_role,
-            'user_avatar'=>$res->user_avatar
+            'user_avatar'=>$res->user_avatar,
+            "last_password_update" => $res->password_updated_at
         );
         
         if(in_array($res->user_role, array(2,3,4,5,6,7))){

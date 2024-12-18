@@ -95,13 +95,13 @@ $this->load->view("layout/header");
 											<input type='number' class="form-control m-input" name="active_cavities[]"  step="0.1"  min="0" value="<?=(!empty($edit_data) ? $edit_data->active_cavities : "");?>"    placeholder="No. of Active Cavities" required="required" />
 										</td>
 										<td>
-											<input type='number' class="form-control m-input" name="cavity_weight[]" value="<?=(!empty($edit_data) ? $edit_data->cavity_weight : "");?>"    placeholder="Cavity Weight (In Gram)" required="required" />
+											<input type='number' class="form-control m-input" name="cavity_weight[]" value="<?=(!empty($edit_data) ? $edit_data->cavity_weight : "");?>" min="0"    placeholder="Cavity Weight (In Gram)" required="required" />
 										</td>
 										<td>
-											<input type='number' class="form-control m-input" name="energy_multipler[]" value="<?=(!empty($edit_data) ? $edit_data->energy_multipler : "");?>"    placeholder="Energy Multiplier" required="required" />
+											<input type='number' class="form-control m-input" name="energy_multipler[]" value="<?=(!empty($edit_data) ? $edit_data->energy_multipler : "");?>" min="0"    placeholder="Energy Multiplier" required="required" />
 										</td>
 										<td>
-											<input type='number' class="form-control m-input" name="ideal_cycle_time[]" min="1" value="<?=(!empty($edit_data) ? $edit_data->ideal_cycle_time : 1);?>"   placeholder="Ideal Cycle Time" required="required" />
+											<input type='number' class="form-control m-input" name="ideal_cycle_time[]" min="1" value="<?=(!empty($edit_data) ? $edit_data->ideal_cycle_time : 1);?>" min="0"  placeholder="Ideal Cycle Time" required="required" />
 										</td>
 										<!-- <td>
 											<input type='number' class="form-control m-input" name="ict_frequency[]" min="0" value="<?=(!empty($edit_data) ? $edit_data->ict_frequency : "");?>"    placeholder="No. of Active Cavities" required="required" />
@@ -235,7 +235,7 @@ $this->load->view("layout/header");
     $(".addNewRow").on("click", function (){
     	j++;
 		// <td><input type="number" class="form-control m-input" name="ict_frequency[]" min="0" value="" placeholder="No. of Active Cavities" required="required" /></td>
-    	var rowHtml = '<tr><td><input type="hidden" value="" name="id[]"><div class="form-group"><input type="text" class="form-control m-input" value="" name="mould_name[]"    placeholder="Model Name" required="required" /></div></td><td><input type="text" class="form-control m-input" name="sap_code[]"  value=""   placeholder="FG/SAP Code" required="required" /></td><td><input type="number" class="form-control m-input" name="no_of_cavities[]" min="1"  value="1"   placeholder="No. Of Cavities" required="required" /></td><td><input type="number" class="form-control m-input" name="active_cavities[]" step="0.1" min="0" value="" placeholder="No. of Active Cavities" required="required" /></td><td><input type="number" class="form-control m-input" name="cavity_weight[]" value=""    placeholder="Cavity Weight (In Gram)" required="required" /></td><td><input type="number" class="form-control m-input" name="energy_multipler[]" value="" placeholder="Energy Multiplier" required="required" /></td><td><input type="number" class="form-control m-input" name="ideal_cycle_time[]" min="1" value="1" placeholder="Ideal Cycle Time" required="required" /></td><td><input type="file" accept="image/*" class="form-control m-input"  name="model_image[]"></td><td><i style="float: left;cursor: pointer;" class="fa fa-close ml-3 unitkpideleterow" data-id="" data-rel="checkboxOptionTable"></i></td></tr>';
+    	var rowHtml = '<tr><td><input type="hidden" value="" name="id[]"><div class="form-group"><input type="text" class="form-control m-input" value="" name="mould_name[]"    placeholder="Model Name" required="required" /></div></td><td><input type="text" class="form-control m-input" name="sap_code[]"  value=""   placeholder="FG/SAP Code" required="required" /></td><td><input type="number" class="form-control m-input" name="no_of_cavities[]" min="1"  value="1"   placeholder="No. Of Cavities" required="required" /></td><td><input type="number" class="form-control m-input" name="active_cavities[]" step="0.1" min="0" value="" placeholder="No. of Active Cavities" required="required" /></td><td><input type="number" class="form-control m-input" name="cavity_weight[]" value="" min="0"   placeholder="Cavity Weight (In Gram)" required="required" /></td><td><input type="number" class="form-control m-input" name="energy_multipler[]" value="" min="0" placeholder="Energy Multiplier" required="required" /></td><td><input type="number" class="form-control m-input" name="ideal_cycle_time[]" min="1" value="1" placeholder="Ideal Cycle Time" required="required" /></td><td><input type="file" accept="image/*" class="form-control m-input"  name="model_image[]"></td><td><i style="float: left;cursor: pointer;" class="fa fa-close ml-3 unitkpideleterow" data-id="" data-rel="checkboxOptionTable"></i></td></tr>';
     	$("#sample_2").append(rowHtml);
 
 		

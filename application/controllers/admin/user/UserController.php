@@ -333,10 +333,12 @@ class UserController extends CI_Controller
 
     public function userDelete($id)
     {
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
+
         //@gunjan@06082024 - Add user role 7(It Admin) and 8 (Machine Manager) to provide access for users deletion.
         if (isset($this->session->userdata("is_user_logged_in")['USER_ID']) && ($this->session->userdata('is_user_logged_in')['USER_ROLE'] == 2 || $this->session->userdata('is_user_logged_in')['USER_ROLE'] == 5 || $this->session->userdata('is_user_logged_in')['USER_ROLE'] == 7 || $this->session->userdata('is_user_logged_in')['USER_ROLE'] == 8)) {
             if ($id != '') {
-                $userData = $this->Sitefunction->fetchData("users", array("user_id"=>$id))[0]??"";//@maulik@mixpanel-11/11/2024
+                $userData = $this->Sitefunction->fetchData("users", array("user_id" => $id))[0] ?? ""; //@maulik@mixpanel-11/11/2024
                 $deleteUp = array("deleted_at" => CURRENT_DATETIME);
                 $this->CommonConnectionModel->updateData("users", "user_id", $id, $deleteUp);
                 #ActivityLog-start
@@ -370,6 +372,8 @@ class UserController extends CI_Controller
 
     public function userCSVupload()
     {
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
+
         if (isset($this->session->userdata("is_user_logged_in")['USER_ID'])) {
             /* module groups */
             $company_id = $this->session->userdata('company_data')['company_id'];
@@ -562,7 +566,9 @@ class UserController extends CI_Controller
     }
 
     public function userStatusChange()
-    {   //echo "hii"; die;
+    {   
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
+
         $status = $this->input->post("status");
         $user_id = $this->input->post("user_id");
 
@@ -585,12 +591,12 @@ class UserController extends CI_Controller
             }
             // @maulik@01102024 ##ActivityLog-start
             $logData = [
-                "action"=>"Update",
-                "table_name"=>"users",
-                "table_id"=>$user_id,
-                "log_type"=>$logType,
+                "action" => "Update",
+                "table_name" => "users",
+                "table_id" => $user_id,
+                "log_type" => $logType,
                 "additional_data" => $additionalData,
-                "existing_entry"=>null
+                "existing_entry" => null
             ];
             $this->ActivityLogModel->log_activity($logData);
             // end#ActivityLog-end
@@ -1013,6 +1019,8 @@ class UserController extends CI_Controller
     //Re-created function @kiran@17062024#userAdminModule
     public function mapUserStore()
     {
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
+
         $postData = $this->input->post();
         $userId = $postData['user_id'];
         $siteId = $postData['site_id'];
@@ -1046,7 +1054,7 @@ class UserController extends CI_Controller
         // $adminModules = $adminModules && $userRole == 5 ? implode(',', $adminModules) : '';
         $adminModules = $adminModules && ($userRole == 5 || $userRole == 7) ? implode(',', $adminModules) : '';
         // end@maulik
-        $user_group = ($user_group == 0  || $user_group == '') ? null : $user_group; // @maulik@29-08-2024 ##Userpersona
+        $user_group = ($user_group == 0) ? null : $user_group; // @maulik@29-08-2024 ##Userpersona
         $updateUser = [
             'user_modules' => $userModules ?: '',
             'user_resources' => $userResources ?: '',
@@ -1081,12 +1089,12 @@ class UserController extends CI_Controller
             "table_name" => "users",
             "table_id" => $userId,
             "log_type" => "user_update",
-            "additional_data" =>  "User map screen updated by user id = ".$this->user_id,
+            "additional_data" =>  "User map screen updated by user id = " . $this->user_id,
             "existing_entry" => null
         ];
         $this->ActivityLogModel->log_activity($logData);
         // end
-        $userData = $this->Sitefunction->fetchData("users", array("user_id"=>$id))[0]??"";//@maulik@mixpanel-11/11/2024
+        $userData = $this->Sitefunction->fetchData("users", array("user_id" => $id))[0] ?? ""; //@maulik@mixpanel-11/11/2024
         //@maulik@mixpanel-11/11/2024
 
         $this->MixPanelModal->trackActivity(
@@ -1098,6 +1106,7 @@ class UserController extends CI_Controller
                 'User Name' => $userData->firstname . ' ' . $userData->lastname
             )
         );
+
         $this->session->set_flashdata('success', 'User map successfully.');
         $response = array('success' => true, 'message' => 'Created Successfully');
         echo json_encode($response);
@@ -1107,6 +1116,8 @@ class UserController extends CI_Controller
 
     public function userNotificationStatusChange()
     {
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
+
         //echo "<pre>"; print_r($_POST); die;
         $status = $this->input->post("status");
         $type = $this->input->post("type");
@@ -1128,7 +1139,6 @@ class UserController extends CI_Controller
     {
         //Validate CSRF token
         validateCsrf("custom_csrf_token_user_controller");
-
         if (!isset($this->session->userdata("is_user_logged_in")['USER_ID'])) {
             redirect("login", 'refresh');
             die();
@@ -1150,7 +1160,7 @@ class UserController extends CI_Controller
             redirect($_SERVER['HTTP_REFERER']);
             die();
         }
-        
+
         //@end
 
         if (!$firstname || !$email || !$employee_id) {
@@ -1167,9 +1177,7 @@ class UserController extends CI_Controller
         );
 
         // @gunjan@20092024 - Call the custom helper function to validate the password
-        if($change_password)
-        {
-            $this->load->helper('custom');
+        if ($change_password) {
             $validation = validate_password($change_password);
             if ($validation !== true) {
                 $this->session->set_flashdata('error', $validation);
@@ -1177,23 +1185,22 @@ class UserController extends CI_Controller
             }
 
             // @gunjan@01102024 - Mandatory old password if password is not empty
-            if($old_password=='')
-            {
+            if ($old_password == '') {
                 $this->session->set_flashdata('error', 'Please enter your Old password.');
                 redirect($_SERVER['HTTP_REFERER']);
             }
         }
         //@end
-        
+
         $valid_img = $this->Sitefunction->uploadFileExtensionValidity($_FILES['user_avatar']['name'], 'image');
         if (isset($_FILES['user_avatar']) && $_FILES['user_avatar']['name'] && $valid_img) {
             $this->load->model('ImageUpload');
             $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . "profile_pic/";
             $array_update['user_avatar'] = $this->ImageUpload->file_upload($upload_path, 'user_avatar');
         }
-        
+
         $upd = $this->CommonConnectionModel->updateData("users", "user_id", $user_id, $array_update);
-                
+
         if (!$upd) {
             $this->session->set_flashdata('error', 'Something went wrong.');
             redirect($_SERVER['HTTP_REFERER']);
@@ -1250,6 +1257,8 @@ class UserController extends CI_Controller
 
     public function mapAreaStore()
     {
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol
+
         $user_id = $this->input->post("user_id");
         $site_id = $this->input->post("site_id");
         $plant_id = $this->input->post("plant_id");
@@ -1407,6 +1416,8 @@ class UserController extends CI_Controller
     // new add plant + area
     public function mapPlantStore_new()
     {
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol
+
         // echo "<pre>";print_r($_REQUEST);exit();
         // exit();
         $user_id = $this->input->post("user_id");
@@ -1744,6 +1755,8 @@ class UserController extends CI_Controller
     // @maulik@25-07-2024 - update user data if email is already exist
     public function userInsertCSV()
     {
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
+
         $user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
         $company_id = $this->session->userdata("company_data")['company_id'];
         $assign_modules = $this->input->post("assign_modules");
@@ -1818,6 +1831,7 @@ class UserController extends CI_Controller
             $line_ids_str = !empty($data[13]) ? addslashes($data[13]) : '';
             $line_ids = explode('##', $line_ids_str);
 
+
             // @maulik@26-07-2024 - append emp_id prefix with emp id
             $prefix = $this->Sitefunction->fetchData("companies", array("company_id" => $company_id))[0] ?? "";
             if (!empty($prefix)) {
@@ -1841,7 +1855,7 @@ class UserController extends CI_Controller
                 "landline1" => $land_line_no1,
                 "landline2" => $land_line_no2,
                 "department" => $department,
-                "is_new_password" => 1  //@gunjan@26092024 - is_new_password check is on while uploading bulk users for password validation
+                "is_new_password" => 1,  //@gunjan@26092024 - is_new_password check is on while uploading bulk users for password validation
             );
 
 
@@ -1864,7 +1878,6 @@ class UserController extends CI_Controller
             $email_already = $this->Sitefunction->fetchData("users", array("email" => $email, "deleted_at" => "0000-00-00 00:00:00"), "user_id")[0] ?? "";
             // echo '<pre>';print_r($email_already->user_id);exit;
             $employee_id_already = $this->Sitefunction->fetchData("users", array("employee_id" => $prefix->emp_id_prefix . $employee_id, "deleted_at" => "0000-00-00 00:00:00"), "user_id")[0] ?? "";
-            //$employee_id_already = $this->Sitefunction->fetchData("users", array("employee_id" => $employee_id, "deleted_at" => "0000-00-00 00:00:00"), "user_id")[0] ?? "";
             // update records
             if ($email_already) {
                 // echo '<pre>';print_r('update');exit;
@@ -1912,10 +1925,12 @@ class UserController extends CI_Controller
                 }
                 $this->Sitefunction->updateData("users", "user_id", $email_already->user_id, $insert_user);
                 $this->session->set_flashdata('success', 'User updated successfully');
-            } else if ($employee_id_already) {
-                $this->session->set_flashdata('error', 'Employee id already exist');
-                redirect($_SERVER['HTTP_REFERER']);
-            } else {
+            } 
+            // else if ($employee_id_already) {
+            //     $this->session->set_flashdata('error', 'Employee id already exist');
+            //     redirect($_SERVER['HTTP_REFERER']);
+            // } 
+            else {
                 // inserting user with plant,area and line 
                 $insert = true;
                 $inserted_id = $this->Sitefunction->insertData("users", $insert_user);
@@ -2821,6 +2836,8 @@ class UserController extends CI_Controller
     /*@kiran@18-05-23 Re-created function with ajax insert */
     public function userInsert()
     {
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol
+
         $company_id = $this->session->userdata("company_data")['company_id'];
         $user_id = $this->input->post("user_id");
         $firstname = $this->input->post("firstname");
@@ -2834,11 +2851,16 @@ class UserController extends CI_Controller
         $user_type = trim($this->input->post("user_type"));
         $emp_id_prefix = $this->input->post("emp_id_prefix");
         $mobile_number = $this->input->post("mobile_number");
-        $mobile_number2 = $this->input->post("mobile_number2");
+        // $mobile_number2 = $this->input->post("mobile_number2");
         $land_line_no1 = $this->input->post("land_line_no1");
-        $land_line_no2 = $this->input->post("land_line_no2");
+        // $land_line_no2 = $this->input->post("land_line_no2");
         $department = $this->input->post("department"); //@pravesh-03062024-department name field to be added in main field
         $is_new_password = $this->input->post("is_new_password"); // for mandatory password change #vipin@24Apr2024
+        // @maulik@13122024 - ## add user designation, role type and date of joining
+        $user_designation = $this->input->post("user_designation");
+        $role_type = $this->input->post("role_type");
+        $date_of_joining = $this->input->post("date_of_joining");
+
         header('Content-Type: application/json');
         if (!$email || !$password || !$firstname || !$employee_id) {
             $response = array('success' => false, 'error' => 'Please complete all fields.');
@@ -2846,7 +2868,7 @@ class UserController extends CI_Controller
             return false;
         }
         //@maulik23jan2024 Validate mobile number length
-        if ($mobile_number !== '' && strlen($mobile_number) !== 10 || $mobile_number2 !== '' && strlen($mobile_number2) !== 10) {
+        if ($mobile_number !== '' && strlen($mobile_number) !== 10) {
             $response = array('success' => false, 'error' => 'Mobile number must be 10 digits only.');
             echo json_encode($response);
             return false;
@@ -2854,7 +2876,6 @@ class UserController extends CI_Controller
 
         // @gunjan@20092024 - Call the custom helper function to validate the password
         if ($password) {
-            $this->load->helper('custom');
             $validation = validate_password($password);
             if ($validation !== true) {
                 $response = array('success' => false, 'error' => $validation);
@@ -2875,12 +2896,7 @@ class UserController extends CI_Controller
         // @Maulik @30-05-2024 Add check to verify mobile_number,mobile_number2, land_line_no1 and land_line_no2 are not same
         $response = [];
         $errorMessages = [
-            [$mobile_number, $mobile_number2, 'Mobile number 1 and mobile number 2 must be different.'],
-            [$mobile_number, $land_line_no1, 'Mobile number 1 and land line number 1 must be different.'],
-            [$mobile_number, $land_line_no2, 'Mobile number 1 and land line number 2 must be different.'],
-            [$mobile_number2, $land_line_no1, 'Mobile number 2 and land line number 1 must be different.'],
-            [$mobile_number2, $land_line_no2, 'Mobile number 2 and land line number 2 must be different.'],
-            [$land_line_no1, $land_line_no2, 'Land line number 1 and land line number 2 must be different.']
+            [$mobile_number, $land_line_no1, 'Mobile number and land line number must be different.'],
         ];
 
         foreach ($errorMessages as $error) {
@@ -2913,13 +2929,13 @@ class UserController extends CI_Controller
             $employee_id = $emp_id_prefix . $employee_id;
         }
         //end@maulik
-
+        
         //Check employee already exits //@pravesh@10052024-add employee id prefix  
         //$condition = array("employee_id" => $emp_id_prefix . $employee_id, "deleted_at" => "0000-00-00 00:00:00", "company_id" => $company_id); //@gunjan@21112024 -  code commented by gunjan
         $condition = array("employee_id" => $employee_id, "deleted_at" => "0000-00-00 00:00:00", "company_id" => $company_id); //@gunjan@21112024 -  fix employee id duplication
         if ($user_id) {
             $condition['user_id !='] = $user_id;
-        }
+        } //print_r($condition);die;
         $employe_already = $this->Sitefunction->fetchData("users", $condition, "user_id")[0] ?? "";
         if ($employe_already) {
             $response = array('success' => false, 'error' => 'Employee ID already exists.');
@@ -2950,8 +2966,11 @@ class UserController extends CI_Controller
             "mobile_number2" => $mobile_number2,
             "landline1" => $land_line_no1,
             "landline2" => $land_line_no2,
-            'department' => $department
-        );
+            'department' => $department,
+            'user_designation' => $user_designation ?? null,
+            'role_type' => strtolower($role_type) ?? null,
+            'date_of_joining' => !empty($date_of_joining) ? date('Y-m-d', strtotime($date_of_joining)) : null
+        ); 
         if ($this->user_role == 5) {
             $insert_array['site_id'] = $this->site_id;
         }
@@ -3004,7 +3023,7 @@ class UserController extends CI_Controller
             $this->ActivityLogModel->log_activity($logData);
         }
         //end
-        
+
         $inserted_id = $this->Sitefunction->updateData("users", "user_id", $user_id, $insert_array);
         //@maulik@mixpanel-11/11/2024
         $this->MixPanelModal->trackActivity(
@@ -3016,7 +3035,7 @@ class UserController extends CI_Controller
                 'User Name' => $firstname.' '.$lastname,
             )
         );
-        
+
         $response = array('success' => true, 'message' => 'Updated succesfully');
         echo json_encode($response);
         return true;
@@ -3044,7 +3063,7 @@ class UserController extends CI_Controller
 
     //change password mandatory on requestion from admin #vipin@23Apr2024
     public function mandatoryNewPassword($encrypt_user_id)
-    { 
+    {
         $user_id = $this->Sitefunction->decrypt($encrypt_user_id);
         if (!empty($user_id)) {
             $data['user_id'] = $user_id;
@@ -3116,10 +3135,12 @@ class UserController extends CI_Controller
         }
     }
 
-    
+
     // @maulik@27092024 - ##MFA
     public function updateUserMFAStatus()
     {
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
+        
         $mfa_status = $this->input->post("mfa_status");
         $user_id = $this->input->post("user_id");
         if ($user_id) {
@@ -3129,7 +3150,7 @@ class UserController extends CI_Controller
     }
 
     // @maulik@30092024 ##changePasswordNewForm
-    public function changePassword() 
+    public function changePassword()
     {
         if (isset($this->session->userdata("is_user_logged_in")['USER_ID'])) {
             $user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
@@ -3147,16 +3168,14 @@ class UserController extends CI_Controller
     {
         //Validate CSRF token
         validateCsrf("custom_csrf_token_user_controller");
-        
+
         $new_password = $this->input->post("new_password");
         $confirm_password = $this->input->post("confirm_password");
         $old_password = $this->input->post("old_password");
         $user_id = $this->input->post("user_id");
 
         // @gunjan@03102024 - Call the custom helper function to validate the password
-        if($new_password)
-        { 
-            $this->load->helper('custom');
+        if ($new_password) {
             $validation = validate_password($new_password);
             if ($validation !== true) {
                 $this->session->set_flashdata('error', $validation);
@@ -3169,11 +3188,11 @@ class UserController extends CI_Controller
             $old_password_encrypt = $this->Sitefunction->encrypt($old_password);
             $matchdata = $this->db->query("SELECT user_id FROM users WHERE user_id = " . $user_id . " AND password = '" . $old_password_encrypt . "'");
             if ($matchdata->num_rows() > 0) {
-                $newPasswordEncrypt = $this->Sitefunction->encrypt($new_password);//@mitesh@28102024
-                if($old_password_encrypt != $newPasswordEncrypt) //@mitesh@28102024
+                $newPasswordEncrypt = $this->Sitefunction->encrypt($new_password); //@mitesh@28102024
+                if ($old_password_encrypt != $newPasswordEncrypt) //@mitesh@28102024
                 {
                     $array_update['password'] = $newPasswordEncrypt;
-                    $array_update['password_updated_at'] = CURRENT_DATETIME; 
+                    $array_update['password_updated_at'] = CURRENT_DATETIME;
                     $upd = $this->CommonConnectionModel->updateData("users", "user_id", $user_id, $array_update);
                     $this->session->set_flashdata('success', 'Password Changed Successfully.');
                     //@maulik@01102024 - ##ActivityLog-start
@@ -3188,9 +3207,7 @@ class UserController extends CI_Controller
                     $this->ActivityLogModel->log_activity($logData);
                     //@maulik@01102024 ##ActivityLog-end
                     redirect($_SERVER['HTTP_REFERER']);
-                }
-                else
-                {
+                } else {
                     //@mitesh@28102024
                     $this->session->set_flashdata('error', 'The new password cannot be the same as your old password. Please try a different one.');
                     redirect($_SERVER['HTTP_REFERER']);
@@ -3209,14 +3226,46 @@ class UserController extends CI_Controller
     // @gunjan@29102024 - ##90 days password
     public function updateUserPasswordStatus()
     {
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
+
         $password_status = $this->input->post("password_status");
         $user_id = $this->input->post("user_id");
         if ($user_id) {
             // Check password status and set dateTime accordingly
-            $dateTime = ($password_status == 1) ? date("Y-m-d H:i:s") : null; 
-            $statusData = array("enable_password" => $password_status,"password_updated_at" => $dateTime);
+            $dateTime = ($password_status == 1) ? date("Y-m-d H:i:s") : null;
+            $statusData = array("enable_password" => $password_status, "password_updated_at" => $dateTime);
             $this->Sitefunction->updateData("users", "user_id", $user_id, $statusData);
         }
+    }
+    //@end
+
+    // @gunjan@29102024 - ##mandatory change password
+    public function updateUserMandatoryChangePasswordStatus()
+    {
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
+
+        $password_status = $this->input->post("password_status");
+        $user_id = $this->input->post("user_id");
+        if ($user_id) {
+            // Check password status and set dateTime accordingly
+            $dateTime = ($password_status == 1) ? date("Y-m-d H:i:s") : null;
+            $statusData = array("is_new_password" => $password_status);
+            $this->Sitefunction->updateData("users", "user_id", $user_id, $statusData);
+        }
+    }
+    //@end
+
+    //@gunjan@11122024 - Mandatory password alert view page
+    public function mandatoryPasswordAlert()
+    { 
+        //$user_id = $this->Sitefunction->decrypt($encrypt_user_id);
+        //$user_id = $encrypt_user_id;
+        $user_id = $this->Sitefunction->encrypt($this->session->userdata("is_user_logged_in")['USER_ID']);
+        if (!empty($user_id)) {
+            $data['user_id'] = $user_id;
+
+            $this->load->view('user/mandatoryPasswordAlert', $data);die; //New UI - @mitesh@12112024
+        } 
     }
     //@end
 }

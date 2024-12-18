@@ -16,7 +16,7 @@
                 <p style="color: #555555;">Dear User</p>
                 <p style="color: #555555;">The ticket no <?= $service_ticket_no ?> has been pending for <?= $hours_passed ?> hours. Kindly take the necessary action to resolve this as soon as possible.</p>
                 <p style="color: #555555;">Thanks and Regards,</p>
-                <p style="color: #555555;">The NRV Designx PVT LTD Team</p>
+                <p style="color: #555555;">Designx Team</p>
             </td>
         </tr>
         <!-- <tr>

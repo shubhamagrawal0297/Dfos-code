@@ -691,6 +691,7 @@ class ComputerVisionController extends CI_Controller {
 	
 	public function TagsInserts_new()
     {  
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
 
         if (isset($this->session->userdata("is_user_logged_in")['USER_ID']))
         {
@@ -1500,7 +1501,7 @@ class ComputerVisionController extends CI_Controller {
 			}
 			
 			$insertData['updated_at'] = CURRENT_DATETIME;   
-             // echo "<pre>";print_r($insertData);exit;             
+            //  echo "<pre>";print_r($insertData);exit;             
 			$data_insert_id = $this->Sitefunction->updateData("ank_analog","analog_id",$up_id,$insertData);
 			$this->session->set_flashdata('success', 'Update Successfully.');
 			redirect("admin/booleanList/".$tag_id."?alarm_id=".$alarm_id."");die();

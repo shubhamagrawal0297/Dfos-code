@@ -414,7 +414,7 @@ $this->load->view("layout/header");
                         var matrix_btn = "";
                         var table_activation_btn = "";
                         //@Nilesh@22072024 enable planning add metrix button if status = 1  && detail.planning_status == 1 
-                        if (detail.compatibility_status == 1 && detail.planning_status == 1) {
+                        if (detail.compatibility_status == 1 && detail.planning_status == 1 && detail.planning_required_status == 1) {
                             matrix_btn = `<a href="${site_url}admin/mould/add/${detail.machine_id}" class="btn btn-blueButton ml-2 mb-2">Add Matrix</a>`;
                             table_activation_btn = `<a href="javascript:void(0)" class="btn btn-primary ml-2 mb-2 tbl_btn" rel="${detail.machine_id}" data-rel="${detail.machine_name}" >Table Action</a>`;
                         }

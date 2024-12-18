@@ -99,7 +99,7 @@ class DynamicLabelingNewController extends CI_Controller {
 
     public function LabelAddNew()
     {
-        $this->User->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
         $dynamic_labels = $this->DynamicLabelingModel->getDynamicLabelCompany(array("company_id"=>$this->company_id));
         $this->data['dynamic_labels'] = $dynamic_labels;
         $this->load->view('settings/dynamiclabeling/new/dynamic_company_labels',$this->data);
@@ -107,6 +107,7 @@ class DynamicLabelingNewController extends CI_Controller {
 
     public function LabelStoreNew()
     {
+        $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
         $default_label = $this->input->post('default_label');
         $dynamic_label = $this->input->post('dynamic_label');
         $label_type = $this->input->post('label_type');

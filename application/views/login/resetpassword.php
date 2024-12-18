@@ -12,28 +12,7 @@ $login_logo = $logo_data['login_logo'];
 	<title>
 		<?= APP_TITLE; ?> | Reset Password
 	</title>
-	<meta http-equiv="X-UA-Compatible" content="IE=edge">
-	<meta http-equiv="Cache-Control" content="no-cache" />
-	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-	<meta name="description" content="Fully Featured Audit based Web Application.">
-	<link rel="stylesheet" href="<?= site_url(); ?>assets/login/css/style.css" />
-	<link rel="preconnect" href="https://fonts.googleapis.com" />
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-	<link
-		href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap"
-		rel="stylesheet" />
-	<link
-		href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-		rel="stylesheet"
-		integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
-		crossorigin="anonymous" />
-	<script
-		src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-		integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
-		crossorigin="anonymous"></script>
-	<script src="https://cdn.tailwindcss.com"></script>
-	<script src="<?= site_url(); ?>assets/login/js/TailwindCss.js"></script>
-	<link rel="shortcut icon" href="<?= $login_logo; ?>" type="image/x-icon" />
+	<?php $this->load->view('login/ui_head.php', ['login_logo' => $login_logo]) ?>
 	<style>
 		.error {
 			color: red;
@@ -47,6 +26,10 @@ $login_logo = $logo_data['login_logo'];
 
 		.alert-danger {
 			color: #f59595;
+		}
+		#confirmpassword-error
+		{
+			color:white!important;
 		}
 	</style>
 </head>
@@ -114,6 +97,31 @@ $login_logo = $logo_data['login_logo'];
 						</div>
 						<div id="password-error-container"></div>
 					</div>
+
+					<div class="md:px-[20px] px-[10px] pt-[20px] md:pt-[40px]">
+						<div
+							class="relative mx-auto">
+							<input
+								type="password"
+								name="confirmpassword"
+								id="confirmpassword"
+								class="w-full h-[50px] rounded-[10px] text-[14px] lg:text-[16px] 2xl:text-[18px] placeholder-[#A7BBEC] pl-[50px] focus:outline-none"
+								placeholder="Confirm Password"
+								oninput="validatePassword()"
+								required />
+							<img
+								src="<?= site_url(); ?>assets/login/media/password.svg"
+								alt="Password Icon"
+								class="absolute top-1/2 transform -translate-y-1/2 left-[10px] lg:left-[15px] w-[20px] h-[20px] md:w-[26px] md:h-[26px]" />
+							<img
+								src="<?= site_url(); ?>assets/login/media/show_password.svg"
+								alt="Show Password Icon"
+								id="toggleConfirmPassword"
+								class="absolute top-1/2 transform -translate-y-1/2 right-[10px] lg:right-[10px] xl:right-[20px] cursor-pointer w-[25px] h-[20px] md:w-[25px] md:h-[25px]" />
+						</div>
+						<div id="confirm_password-error-container"></div>
+					</div>
+
 					<div
 						class="flex justify-between items-center mt-[30px] text-white w-full  mx-auto md:px-[20px] px-[10px]">
 						<button
@@ -154,6 +162,32 @@ $login_logo = $logo_data['login_logo'];
 			//$(this).toggleClass('fa-eye fa-eye-slash');
 		});
 	});
+
+	$(document).ready(function() {
+		$('#toggleConfirmPassword').click(function() {
+			const passwordField = $('#confirmpassword');
+			const type = passwordField.attr('type') === 'password' ? 'text' : 'password';
+			passwordField.attr('type', type);
+			// Toggle the eye icon
+			//$(this).toggleClass('fa-eye fa-eye-slash');
+		});
+	});
+
+	function validatePassword() { 
+    var newPassword = $('#password').val(); // Get the value of new password
+    var confirmPassword = $('#confirmpassword').val(); // Get the value of confirm password
+    var passwordError = $('#confirm_password-error-container');
+    var submitButton = $('button[type="Submit"]');
+
+    if (confirmPassword !== newPassword) {
+        passwordError.text("Password and confirm password do not match").css("color", "white").show(); // Show the error message
+        submitButton.prop('disabled', true); // Disable submit button
+    } else {
+        passwordError.hide(); // Hide the error message
+        submitButton.prop('disabled', false); // Enable submit button
+        passwordError.text("Passwords match!").css("color", "white").show(); // Show success message
+    }
+}
 </script>
 <script type="text/javascript">
 	function checkIEbrowser() {

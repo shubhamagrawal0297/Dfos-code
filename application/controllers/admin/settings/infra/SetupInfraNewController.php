@@ -22,7 +22,7 @@ class SetupInfraNewController extends CI_Controller {
 	}
 
     public function setupInfraView(){
-        $this->User->canAcessSetupInfra();//@mitesh@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSetupInfra();//@mitesh@27112024#brokenaccesscontrol
         $this->data['company_name'] = $this->session->userdata("company_data")['company_name'];
         $this->data['site_list'] = $this->getSiteListNew();
         $this->data['plantadmins'] = $this->User->getPlantAdmins($this->company_id);
@@ -42,6 +42,8 @@ class SetupInfraNewController extends CI_Controller {
     }
     public function getPlantListNew($site_id)
     {
+        $this->UrlAccessModel->canAcessSetupInfra();//@mitesh@27112024#brokenaccesscontrol
+
         $this->db->select('plant_id, plant_name, deleted_at,is_tracking_allowed');
         $this->db->where("site_id", $site_id);
         $this->db->where("deleted_at", "0000-00-00 00:00:00");
@@ -57,6 +59,8 @@ class SetupInfraNewController extends CI_Controller {
 
     public function getDepartmentListNew($plant_id)
     {
+        $this->UrlAccessModel->canAcessSetupInfra();//@mitesh@27112024#brokenaccesscontrol
+
         $this->db->select('department_id, plant_id, department_name, deleted_at');
         $this->db->where("plant_id", $plant_id);
         $this->db->where("deleted_at", "0000-00-00 00:00:00");
@@ -71,6 +75,8 @@ class SetupInfraNewController extends CI_Controller {
 
     public function getLineListNew($department_id)
     {
+        $this->UrlAccessModel->canAcessSetupInfra();//@mitesh@27112024#brokenaccesscontrol
+
         $this->db->select('line_id, department_id, line_name, deleted_at');
         $this->db->where("department_id", $department_id);
         $this->db->where("deleted_at", "0000-00-00 00:00:00");
@@ -85,6 +91,8 @@ class SetupInfraNewController extends CI_Controller {
 
     public function getLocationMapLine($line_id)
     {
+        $this->UrlAccessModel->canAcessSetupInfra();//@mitesh@27112024#brokenaccesscontrol
+
         $result = array();
         if($line_id){
             $result = $this->db->select('l.location_id,l.location_name')->join('locations l','l.location_id = mm.location_id')->where('mm.line_id',$line_id)->group_by('mm.location_id')->get('machine_maps mm')->result();

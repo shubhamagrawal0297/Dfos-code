@@ -9,6 +9,9 @@ class DFDController extends CI_Controller {
             redirect("login",'refresh');die();
         }
         $this->company_id = $this->session->userdata('company_data')['company_id'];
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
     }
     
     public function index($form_id){

@@ -270,6 +270,7 @@
 				{data: 'machine_name'},
 				{data: 'actual_production',className: 'text-right'},
 				{data: 'rejection_qty',className: 'text-right'},
+				// {data: 'rejection',className: 'text-right'},
 				{data: 'rejection_reason',className: 'text-right'},
 				{data: 'rejection_weight',className: 'text-right'},
 				{data: 'station_master'},

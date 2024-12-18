@@ -15,7 +15,6 @@
 					<h3 class="m-portlet__head-text">
 						<?php
 						//@mitesh-14062024-Tasktome filter and and on click of card redirect it to applied filter when click on back button
-						$this->load->helper('custom'); //Load the custom helper
 						// Get the previous URL from the cookie
 						$backUrl = get_ttm_previous_url_cookie();
 						// Check if the cookie exists and set a default value if it doesn't

@@ -86,6 +86,12 @@ class CI_Controller {
 		$this->load =& load_class('Loader', 'core');
 		$this->load->initialize();
 		log_message('info', 'Controller Class Initialized');
+
+		//@kiran@28112024#vaptratelimit
+		if (strpos(current_url(), 'api') == false) {
+			throttle_ratelimit(current_url(),'web');
+		}
+		//End
 	}
 
 	// --------------------------------------------------------------------

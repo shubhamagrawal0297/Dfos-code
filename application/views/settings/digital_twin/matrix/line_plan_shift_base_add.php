@@ -224,6 +224,7 @@ $this->load->view("layout/header");
                 				$production_weight = round($row->total_plan_production * $cavity_weight,7);
                 			}
                 			$check_plan_exteded = $this->SitefunctionIot->get_data_by_id("tbl_production_planning_log","planning_id",$row->id);
+							$plan_status = $this->SitefunctionIot->get_plan_status($row->location_id,$row->id);
 							$i++;
 							?>
 							<tr>
@@ -244,24 +245,47 @@ $this->load->view("layout/header");
 								<td><?=date('d-m-Y',strtotime($row->end_date));?></td>
 								<td><?=$row->end_time;?></td>
 								<td><?=date('d-m-Y H:i:s',strtotime($row->created_at));?></td>
-								<td>
-									<?php if($row->production_status == 1) : ?>
-										<label class="m-checkbox" id="stoppedId_<?=$row->id?>" title="Stop" ><input type="checkbox" class="status_btn" <?=$row->production_status == 1 ? 'checked' : '';?> rel="<?=$row->id?>" >Active<span></span></label>
+								<td style="background-color: <?=($row->planned_status == 'Active' ? 'green' : ($row->planned_status == 'Planned' ? '#b6b606' : ($row->planned_status == 'Stopped' ? 'red' : '#808080')))?>; color:#FFF;text-align:center;" >
+
+									<?php if($row->planned_status == 'Active' && $row->production_status == 1) : ?>
+										<label class="m-checkbox" style="color: #FFFFFF !important;" id="stoppedId_<?=$row->id?>" title="Stop" ><input type="checkbox" class="status_btn" <?=$row->production_status == 1 ? 'checked' : '';?> rel="<?=$row->id?>" >Active<span></span></label>
 									<?php else: ?>
-										<label class="m-checkbox" style="color:red;">Stopped</label>
-									<?php endif;?>
+										<span >
+											<?php if(!empty($row->remark) && $row->remark != "") : ?>
+												<i class="fa fa-info-circle plan_stopped" rel="<?=$row->remark ?? '';?>" title="<?=$row->remark ?? '';?>" id="show-remark" style="cursor: pointer; font-size: 24px;"></i>  
+												&nbsp;
+											<?php endif;?>
+											<span style="margin-top: 2px;">
+												<strong>
+													<?=$row->planned_status;?>
+												</strong>
+											</span>
+										</span>
+									<?php endif; ?>
 								</td>
+
 								<td>
 									<?php if($row->production_status != 1) : ?>
 										<?=date('d-m-Y H:i:s',strtotime($row->updated_at));?>
 									<?php endif; ?>
 								</td>
-								<td style="display:inline-flex;">
-									<?php if(empty($check_plan_exteded) && $row->plan_active_status == 2) : ?>
-										<a class="btn action_btn extend_plan_btn ml-2" title="Extend Plan" rel="<?=$row->id;?>" ><i class="flaticon-edit-1 editIcon" title="Edit"></i> Extend Plan</a>
+								<td >
+									<?php if(empty($check_plan_exteded) && $row->plan_active_status == 2 && !empty($plan_status)) : ?>
+										<a class="btn action_btn extend_plan_btn ml-2" title="Extend Plan" rel="<?=$row->id;?>" rel1="<?=date('d-m-Y',strtotime($row->end_date));?>" data-id1="<?=$row->end_time;?>" ><i class="flaticon-edit-1 editIcon" title="Edit"></i> Extend Plan</a>
 									<?php endif; ?>
-									<?php if($user_role == 2) : ?>
-										<a class="btn action_btn" href="<?=site_url('admin/settings/digital_twin/DigitaltwinController/deleteplanProduction/');?><?=$row->id;?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon" title="Delete"></i></a>
+									
+									<?php if($row->extend_status == 1  && !empty($plan_status)) : ?>
+										<span style="color: green;"><strong>Plan Extended</strong></span>
+									<?php endif; ?>
+									<?php if($user_role == 2 || $user_role == 8 || $user_role == 5) : ?>
+
+										<?php if($row->production_status == 1 && empty($plan_status)) : ?>
+											<!-- <span style="color: red;">Plan Expired</span> -->
+										<?php else : ?>
+											<?php if($row->extend_status == 0 && count($plan_status) > 0 && $row->planned_status == 'Planned') : ?>
+												<a class="btn action_btn" href="<?=site_url('admin/settings/digital_twin/DigitaltwinController/deleteplanProduction/');?><?=$row->id;?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon" title="Delete"></i></a>
+											<?php endif; ?>
+										<?php endif; ?>
 									<?php endif; ?>
 								</td>
 							</tr>
@@ -303,7 +327,62 @@ $this->load->view("layout/header");
             </div>
         </div>
     </div>
-</div>			
+</div>
+
+<!-- @Nilesh@20112024 plan status model  -->
+<div class="modal fade" id="planned-status-model" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+					Are you sure want to <span id="stText"></span> ?
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+				<form method="get" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/updatePlanStatus');?>">
+					<input type="hidden" id="plan_id_input" name="planned_id" value="" >
+					<input type="hidden" id="status_input" name="status" value="" >
+					<div class="form-group">
+						<label for="remark">Add a remark:</label>
+						<input class="form-control m-input" type="text" name="remark" id="remark" required />		
+					</div>
+					<div class="form-group text-right">
+                		<input type="submit" class="btn btn-primary" name="Update" value="Update" />
+                	</div>
+				</form>				
+            </div>
+        </div>
+    </div>
+</div>
+<!-- end -->
+
+<!-- @Nilesh@20112024 plan stopped remark model  -->
+<div class="modal fade" id="planned-stopped-remakr-model" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+					Plan Stopped Remark
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+				<div class="form-group">
+					<label id="remark-lb" style="font-size: 16px !important;color: #808080;" ></label>		
+				</div>
+            </div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-secondary" data-dismiss="modal">
+					Close
+				</button>
+			</div>
+        </div>
+    </div>
+</div>
+<!-- end -->			
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
 <script type="text/javascript">
@@ -682,36 +761,58 @@ $this->load->view("layout/header");
     		});
     	}
     }
-    $("#sample_1").on("click", ".status_btn", function(e, state){
+    // $("#sample_1").on("click", ".status_btn", function(e, state){
+    // 	var status = e.target.checked;
+    // 	var planned_id = $(this).attr('rel');
+    // 	status = status == true ? 'Active' : 'InActive';
+    // 	if(confirm("Are you sure want to "+status+"?")){
+    //         $.ajax({
+    //             type: 'get',
+    //             url: site_url+'admin/settings/digital_twin/DigitaltwinController/changePlanStatus',
+    //             data:{status:status,planned_id:planned_id},   
+    //             success:function(res){
+    //             	var response = JSON.parse(res);
+    //             	if(response == "success"){
+    //             		$("#stoppedId_"+planned_id).html('<label class="" style="color:red;">Stopped</label>');
+    //             	}
+    //             }
+    //         });
+    //     }else{
+    //         if(status == true){
+    //             $(this).prop( "checked", false ).change();
+    //         }else{
+    //             $(this).prop( "checked", true ).change();
+    //         }
+    //     }
+
+    // });
+
+	$("#sample_1").on("click", ".status_btn", function(e, state){
     	var status = e.target.checked;
     	var planned_id = $(this).attr('rel');
     	status = status == true ? 'Active' : 'InActive';
-    	// alert(status);
-    	if(confirm("Are you sure want to "+status+"?")){
-            $.ajax({
-                type: 'get',
-                url: site_url+'admin/settings/digital_twin/DigitaltwinController/changePlanStatus',
-                data:{status:status,planned_id:planned_id},   
-                success:function(res){
-                	var response = JSON.parse(res);
-                	if(response == "success"){
-                		$("#stoppedId_"+planned_id).html('<label class="" style="color:red;">Stopped</label>');
-                		// alert(response);
-                	}
-                }
-            });
-        }else{
-            if(status == true){
-                $(this).prop( "checked", false ).change();
-            }else{
-                $(this).prop( "checked", true ).change();
-            }
-        }
-
+		$("#stText").text(status);
+		$("#plan_id_input").val(planned_id);
+		$("#status_input").val(status);
+		$('#planned-status-model').modal('toggle');
+		return false;
     });
-    $(".extend_plan_btn").on("click", function(){
+
+	$("#sample_1").on("click", ".plan_stopped", function(){
+		var remark = $(this).attr('rel');
+		$("#remark-lb").text("Remark : " + remark);
+		$('#planned-stopped-remakr-model').modal('toggle');
+		// alert(remark);
+	});
+
+	$(".extend_plan_btn").on("click", function(){
     	var planned_id = $(this).attr('rel');
+		var end_time = $(this).data('id1');
+		var end_date = $(this).attr('rel1');
+		// alert(end_date);
     	$("#planning_id").val(planned_id);
+		$(".plan_end_date").val(end_date);
+		$(".plan_end_time").val(end_time);
     	$('#planned-extend-model').modal('toggle');
     });
 </script>

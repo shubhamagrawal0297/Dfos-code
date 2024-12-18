@@ -220,7 +220,6 @@
                             <?php endif; ?>
 
                             <?php if ($value->ncform_obj->is_nc_form_btn && $screen != 'task_to_me' && false) :
-                                $this->load->helper('custom'); //Load the custom helper
                                 set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                             ?>
                                 <hr>
@@ -293,7 +292,6 @@
                         foreach ($secondaryFormPending->forms as $pendingform) :
                             if ($pendingform->secondary_audit_status == '1') :
 
-                                $this->load->helper('custom'); //Load the custom helper
                                 set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
 
                                 $current_url = base_url(uri_string()) . '?' . $_SERVER['QUERY_STRING'];

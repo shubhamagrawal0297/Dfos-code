@@ -12,10 +12,10 @@ class LocationController extends CI_Controller {
             redirect("login",'refresh');die();
         }
         $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
-        $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
         $this->company_id = $this->session->userdata('company_data')['company_id'];
         $this->module_type = $this->session->userdata("is_user_logged_in")['module_type'];
         $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
+        $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
     }
 
 	public function locationList($department_id)
@@ -56,6 +56,8 @@ class LocationController extends CI_Controller {
         $this->load->view('settings/infra/infraSettings/location/location_list',$data);
     }
     public function locationCSV() {
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
+
         $location_id = $this->input->get("location_id");
         if($location_id !=''){
             $data['edit_data'] = $this->LocationModel->getLocationIdWiseData($location_id);
@@ -153,6 +155,8 @@ class LocationController extends CI_Controller {
 
     public function locationDelete($id)
     {
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
+
         $machine = $this->input->get("machine");
         if($id !=''){
 
@@ -240,6 +244,8 @@ class LocationController extends CI_Controller {
     // @maulik@08112024 - allow machines to update modules for same machines through bulk upload
     public function locationCSVStore()
     {
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
+
         $url = $_SERVER['HTTP_REFERER'];
         if ($_FILES['location_csv_file']['size'] == 0) {
             $this->session->set_flashdata('error_csv', 'Please fill all field.');
@@ -441,7 +447,8 @@ class LocationController extends CI_Controller {
 
     public function locationAdditionalInfoAdd()
     {
-        $this->User->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed        
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
+                
         $location_id = $this->input->get("location_id");
 
         //get data according to map of modules with form #vipin@28mar2023
@@ -491,7 +498,8 @@ class LocationController extends CI_Controller {
 
     public function additionalInfoStore()
     {
-
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
+        
         $location_id = $this->input->post("location_id");
         $resource_id = $this->input->post("resource_id");
         $resource_qrcode = $this->input->post("resource_qrcode");
@@ -780,6 +788,8 @@ class LocationController extends CI_Controller {
     }
     public function locationCompatibilityChange()
     {
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
+
         $status = $this->input->post("status");
         $location_id = $this->input->post("location_id");
         if($location_id !=''){
@@ -804,9 +814,10 @@ class LocationController extends CI_Controller {
                 //         return false;
                 //     }
                 // }
-                if(!$this->db->table_exists($table_name_countbool)){
-                    $this->createTable($table_name_countbool);
-                }
+                // @Nilesh@28112024##-stop creating countbool table 
+                // if(!$this->db->table_exists($table_name_countbool)){
+                    // $this->createTable($table_name_countbool);
+                // }
                 if ($this->db->table_exists($table_name))
                 {   
                     # Some code if table already exist;
@@ -1021,7 +1032,8 @@ class LocationController extends CI_Controller {
     }
     
     public function mapmachineStore(){
-       
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
+
         $user_modules = $this->input->post("user_modules");
         $machine_id = $this->input->post("machine_id");
         $user_area = $this->input->post("user_area");
@@ -1070,7 +1082,6 @@ class LocationController extends CI_Controller {
         }
 
         $this->db->update('machine_maps',array('area_id' =>$user_area,'line_id' =>$user_line),array('location_id' =>$machine_id));
-        $locationData = $this->Sitefunction->fetchData("locations",array("location_id"=>$machine_id),"location_name")[0]??"";//@maulik@mixpanel-11/11/2024
         //@maulik@mixpanel-11/11/2024
         $locationData = $this->Sitefunction->fetchData("locations",array("location_id"=>$machine_id),"location_name")[0]??"";//@maulik@mixpanel-11/11/2024
         $this->MixPanelModal->trackActivity(
@@ -1089,6 +1100,8 @@ class LocationController extends CI_Controller {
     /* end */
 
     public function locationStatusChange(){
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
+
         $status = $this->input->post("status");
         $id = $this->input->post("id");
         $statusType = ($status == 'Enable') ? 1 : 0;
@@ -1099,6 +1112,8 @@ class LocationController extends CI_Controller {
     }
     // to update status of QR code Detail in machine #vipin@28mar2023
     public function QRDetailStatusChange(){
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
+
         $status = $this->input->post("status");
         $id = $this->input->post("id");
         $is_showdetail_qrcode = ($status == 'Enable') ? 1 : 0;

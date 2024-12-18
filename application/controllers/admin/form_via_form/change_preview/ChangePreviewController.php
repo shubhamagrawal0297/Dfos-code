@@ -20,13 +20,8 @@ class ChangePreviewController extends CI_Controller
 
     public function formViaFormFieldMainOrderChange($fvf_main_form_id)
     {
-        //@kiran@20062024#userAdminModule - @kiran@14112024#brokenaccesscontrol
-        $isAdmin = $this->User->checkModuleAdmin();
-        if(!$isAdmin):
-            show_error('Access Denied', 403);
-            die;
-        endif;
-        //End
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
 
         $data['fvf_main_form_id'] = $fvf_main_form_id;
         $data['main_form_data'] = $this->Sitefunction->fetchData("form_via_form_main_forms",array("fvf_main_form_id" => $fvf_main_form_id),"fvf_main_form_name")[0] ?? "";
@@ -37,15 +32,10 @@ class ChangePreviewController extends CI_Controller
     }
 
     public function getQuestionsBySection($section_id, $mainForm_id) {
-
-        //@kiran@20062024#userAdminModule - @kiran@14112024#brokenaccesscontrol
-        $isAdmin = $this->User->checkModuleAdmin();
-        if(!$isAdmin):
-            show_error('Access Denied', 403);
-            die;
-        endif;
-        //End
         
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         $redirect = $this->input->get('redirect'); //Back button url;
         $data['section_data'] = $this->Sitefunction->fetchData("form_via_form_main_sections",array("fvf_section_id"=>$section_id),"fvf_section_name")[0] ?? "";
         $data['questions'] = $this->Sitefunction->fetchData("form_via_form_main_fields",array("fvf_section_id"=>$section_id, "deleted_at"=>"0000-00-00 00:00:00"),"fvf_main_field_id,fvf_section_id,fvf_main_form_id,fvf_main_field_type,fvf_main_field_name,order_sequence","order_sequence","asc"); // Fetch questions based on section ID

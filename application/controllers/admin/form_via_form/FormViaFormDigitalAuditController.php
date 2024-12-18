@@ -12,6 +12,9 @@ class FormViaFormDigitalAuditController extends CI_Controller {
         $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
         $this->company_id = $this->session->userdata('company_data')['company_id'];
         $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
     }
     
     public function digitalAudit($fvf_main_form_id){

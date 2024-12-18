@@ -82,9 +82,8 @@ class MicroservicesApiController extends REST_Controller {
                 "subresource_id"=>$subresource_id ? $subresource_id : 0,
                 "fvf_schedule_frequency_daily"=>$fvf_schedule_frequency_daily ?? 1,
                 "schedule_description"=>$fvf_schedule_description,
-                "reference_audit_id"=>$reference_audit_id //@gunjan@19112024 - added reference_audit_id column to store reference_audit_id
+                "reference_audit_id"=>$reference_audit_id, //@gunjan@19112024 - added reference_audit_id column to store reference_audit_id
                 "schedule_json_data" => $schedule_json_data //@gunjan@28112024 - added schedule_json_data column to store schedule json data
-                
             );
             
                 $array_insert['created_at'] = CURRENT_DATETIME;

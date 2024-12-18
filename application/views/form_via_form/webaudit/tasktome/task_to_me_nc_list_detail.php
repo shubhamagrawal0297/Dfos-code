@@ -96,7 +96,6 @@
 				<div class="float-left mt-3 mr-3">
 					<?php
 					//@mitesh-14062024-Tasktome filter and and on click of card redirect it to applied filter when click on back button
-					$this->load->helper('custom'); //Load the custom helper
 					// Get the previous URL from the cookie
 					$backUrl = get_ttm_previous_url_cookie();
 					// Check if the cookie exists and set a default value if it doesn't
@@ -216,7 +215,6 @@
 										$redirectUrl = site_url() . 'admin/web/formviaform/tasktome/nc-detail?audit_id=' . $data->audit_id . '&nc_id=' . $data->answer_id . '&screen=' . ($screen === "tabular_view" ? 'tabular_view' : 'nc-audit-list-detail');
 										if (isset($data->is_closureform_pending) && $data->is_closureform_pending == 1) //@mitesh@24062024-redirect to closure form question listing page
 										{
-											$this->load->helper('custom'); //Load the custom helper
 											set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
 											$redirectUrl = site_url() . 'admin/web/formviaform/main/formfields/' . $data->nc_form_id . '?nc_id=' . $data->answer_id . '&redirect=tasktome_nc&reference_screen_name=ttmnclist&nc_audit_id=' . $data->audit_id . '&screen=' . ($screen === "tabular_view" ? 'tabular_view' : 'nc-audit-list-detail')."&backbtn=" . base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']);
 										}

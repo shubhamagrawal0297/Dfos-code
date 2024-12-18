@@ -13,7 +13,6 @@ class FormWebNcAuditApprovalController extends CI_Controller{
         $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
         $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
         $this->Authorization = $this->AuditDashModel->getUserAuthToken($this->user_id);
-        $this->load->helper('custom');//Custom helper loaded @mitesh-17032024
     }
 
     public function getQueryStringFilter()

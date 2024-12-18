@@ -1,4 +1,4 @@
-<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (! defined('BASEPATH')) exit('No direct script access allowed');
 
 class DigitalTwinNewShiftController extends CI_Controller {
 
@@ -6,8 +6,8 @@ class DigitalTwinNewShiftController extends CI_Controller {
         parent::__construct();
 
         //@gunjan@10092024 - #vaptreport - Absence of Rate Limit on Shift Creation
-        // $this->load->helper('ratelimit');
-        // limitRequests($this->input->ip_address());
+        //$this->load->helper('ratelimit_helper');
+        //limitRequests($this->input->ip_address());
         //@end
 
         if (!isset($this->session->userdata("is_user_logged_in")['USER_ID'])){
@@ -20,12 +20,14 @@ class DigitalTwinNewShiftController extends CI_Controller {
     /* ------------ shift ----------------*/
 
     public function digitalTwinShift(){
-        $this->User->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
-        
+
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
         $data['active_twin'] = 'shift';
         $this->load->view("digital_twin_new/shift/digital_twin_shift",$data);
     }
     public function shiftFilter(){
+
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
 
         $this->load->model('DigitalTwinModel');
 
@@ -58,6 +60,8 @@ class DigitalTwinNewShiftController extends CI_Controller {
         echo json_encode($response);
     }
     public function shiftDelete($id){
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
+
         if(!$id){
             redirect($_SERVER['HTTP_REFERER']);
         }
@@ -93,18 +97,21 @@ class DigitalTwinNewShiftController extends CI_Controller {
     }
     public function shiftInsert(){
 
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
+
         //@gunjan@10092024 - #vaptreport - Absence of Rate Limit on Shift Creation
         // Load the rate limit helper
-        $this->load->helper('ratelimit_helper');
+        //$this->load->helper('ratelimit_helper');
 
         // Get the user's IP address
-        $ip_address = getIpAddress(); // Use your existing function or $_SERVER['REMOTE_ADDR']
+        //$ip_address = getIpAddress(); // Use your existing function or $_SERVER['REMOTE_ADDR']
     
         // Enforce rate limiting: max 3 requests every 5 minutes (300 seconds)
-        limitRequests($ip_address, 1, 300); 
+        //limitRequests($ip_address, 3, 300); 
         //@end
 
         $shift_name = $this->input->post("shift_name");
+        //$shift_name = preg_replace('/[0-9+]/', '', $shift_name);
         $start_time = $this->input->post("start_time");
         $end_time = $this->input->post("end_time");
         $total_hours = $this->input->post("total_hours");
@@ -134,8 +141,8 @@ class DigitalTwinNewShiftController extends CI_Controller {
             }else{
                 $dataArray['company_id'] = $this->company_id;
             }
-            if(!empty($shift_id) && $shift_id > 0){
-                $this->Sitefunction->updateData("tbl_shift","shift_id",$shift_id,$dataArray);
+            if (!empty($shift_id) && $shift_id > 0) {
+                $this->Sitefunction->updateData("tbl_shift", "shift_id", $shift_id, $dataArray);
                 //@maulik@mixpanel-13/11/2024
                 $this->MixPanelModal->trackActivity(
                     $this->user_id,
@@ -146,8 +153,8 @@ class DigitalTwinNewShiftController extends CI_Controller {
                         'Shift Name' => $shift_name,
                     )
                 );
-                $this->session->set_flashdata('success', 'Shift Updated Successfully.'); 
-            }else{
+                $this->session->set_flashdata('success', 'Shift Updated Successfully.');
+            } else {
                 $dataArray['created_at'] = CURRENT_DATETIME;
                 $shift_id = $this->Sitefunction->insertData("tbl_shift",$dataArray);
                 $this->session->set_flashdata('success', 'Shift inserted Successfully.'); 
@@ -259,7 +266,4 @@ class DigitalTwinNewShiftController extends CI_Controller {
     public function shiftModuleStore(){
         echo "<pre>";print_r($this->input->post());
     }
-    
 }
-
-?>

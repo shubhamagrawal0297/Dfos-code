@@ -20,21 +20,46 @@ class IotController extends REST_Controller {
 	public function triggerList_get()
 	{
 		$offset = $this->input->get('offset');
+		$pagelimit = 10;
 		if($this->input->get('module_id') != '' && $this->input->get('alarm_id') != '')
 		{
-			$ww['module_id'] = $this->input->get('module_id');
-			$ww['alarm_id'] = $this->input->get('alarm_id');
+			// $ww['module_id'] = $this->input->get('module_id');
+			// $ww['alarm_id'] = $this->input->get('alarm_id');
 			// $fromdate = $this->input->get('fromdate');
 			// $todate = $this->input->get('todate');
 			// $post = array("todate"=>$todate,"fromdate"=>$fromdate);
-			$trigger_data = $this->Sitefunction->gettableAllDataDesc('ank_trigger_push_notification','id','DESC',$ww); 
+			// $trigger_data = $this->Sitefunction->gettableAllDataDesc('ank_trigger_push_notification','id','DESC',$ww); 
 			//echo $this->db->last_query(); exit;
+
+			$this->db->select("*");
+			$this->db->from("ank_trigger_push_notification");
+			$this->db->where("module_id",$this->input->get('module_id'));
+			$this->db->where("alarm_id",$this->input->get('alarm_id'));
+			if(isset($offset) && $offset >= 0){
+				$this->db->limit($pagelimit,$offset);
+			}
+			$this->db->order_by("id","desc");
+        	$trigger_data = $this->db->get()->result() ?? array();
+
 			if(isset($trigger_data) && $trigger_data !='false' && !empty($trigger_data))
 			{
-				$data[] = $trigger_data;
-				$status = "success";
-				$message = "Record found Successfully.";
-				$techfiles = $trigger_data;
+				// $data[] = $trigger_data;
+				// $status = "success";
+				// $message = "Record found Successfully.";
+				// $techfiles = $trigger_data;
+
+				$is_more_data = count($trigger_data) === $pagelimit;
+				$offset = $is_more_data ? count($trigger_data) + $offset : $offset;
+
+				$response = [
+					'status' => 'success',
+					'message' => 'Listed successfully',
+					'is_more_data' => $is_more_data,
+					'offset' => $offset,
+					'Root' => $trigger_data
+				];
+				$this->response($response, 200);
+
 			}
 			else
 			{
@@ -66,9 +91,21 @@ class IotController extends REST_Controller {
 					}
 					$data[] = $value;
 				}
-				$status = "success";
-				$message = "Record found Successfully.";
-				$techfiles = $data;
+				// $status = "success";
+				// $message = "Record found Successfully.";
+				// $techfiles = $data;
+
+				$is_more_data = count($data) === $pagelimit;
+				$offset = $is_more_data ? count($data) + $offset : $offset;
+
+				$response = [
+					'status' => 'success',
+					'message' => 'Listed successfully',
+					'is_more_data' => $is_more_data,
+					'offset' => $offset,
+					'Root' => $data
+				];
+				$this->response($response, 200);
 			}
 			else
 			{
@@ -82,24 +119,31 @@ class IotController extends REST_Controller {
 			$this->db->select("*");
 			$this->db->from("ank_trigger_push_notification");
 			if(isset($offset) && $offset >= 0){
-				$this->db->limit(10,$offset);
+				$this->db->limit($pagelimit,$offset);
 			}
 			$this->db->order_by("id","desc");
-        	$trigger_data = $this->db->get()->result() ?? array();
+        	$data = $this->db->get()->result() ?? array();
 
 			
 			#$trigger_data = $this->Sitefunction->gettableAllData('ank_trigger_push_notification');
 			// $trigger_data = $this->Sitefunction->gettableAllDataDesc('ank_trigger_push_notification','id','DESC');
 			
-			if(isset($trigger_data) && $trigger_data !='false' && !empty($trigger_data))
+			if(isset($data) && $data !='false' && !empty($data))
 			{
-				$data = array();
 
-				$data[] = $trigger_data;
 
-				$status = "success";
-				$message = "Record found Successfully.";
-				$techfiles = $data;
+				$is_more_data = count($data) === $pagelimit;
+				$offset = $is_more_data ? count($data) + $offset : $offset;
+
+				$response = [
+					'status' => 'success',
+					'message' => 'Listed successfully',
+					'is_more_data' => $is_more_data,
+					'offset' => $offset,
+					'Root' => $data
+				];
+				$this->response($response, 200);
+
 			}
 			else
 			{

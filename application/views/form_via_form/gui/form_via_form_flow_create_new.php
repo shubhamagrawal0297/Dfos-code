@@ -1026,11 +1026,17 @@
                         <div class="col-md-6 form-group m-form__group">
                             <label>BOT API Password</label>
                             <!-- @maulik@25102024 ## password masking -->
-                            <div class="input-group toggle-password" id="show_hide_password">
-                                <input type="password" name="bot_pass[]" id="botpass" value="" class="form-control" />
-                                <div class="input-group-addon">
-                                    <a href=""><i class="fa fa-eye-slash" aria-hidden="true"></i></a>
-                                </div>
+                            <div id="show_hide_password">
+                                <div class="relative w-full mx-auto mt-[20px] md:mt-[40px]" style="display:flex;">
+                                    <input type="password" name="bot_pass[]" id="botpass" value="" class="form-control" />
+                                    <img
+                                        src="<?= site_url(); ?>assets/login/media/show_password.svg"
+                                        alt="Show Password Icon"
+                                        id="togglePassword"
+                                        class="absolute top-1/2 transform -translate-y-1/2 right-[10px] lg:right-[10px] xl:right-[20px] cursor-pointer w-[25px] h-[20px] md:w-[25px] md:h-[25px]"
+                                        style="height:25px;position:relative;left:5px;"
+                                        />
+						        </div>
                             </div>
                             <!-- end -->
                         </div>
@@ -3597,19 +3603,23 @@ $(document).on('keypress', '[name="user_group[]"], [name="main_form_name[]"], [n
 
 <!-- @maulik@25102024 ## password masking -->
 <script type="text/javascript">
-    $(document).ready(function() {
-        // Initialize toggle functionality for all elements with the 'toggle-password' class
-        $(".toggle-password a").on('click', function(event) {
-            event.preventDefault();
-            var input = $(this).closest('.toggle-password').find('input');
-            var icon = $(this).find('svg');
-            
-            if (input.attr("type") == "password") {
-                input.attr('type', 'text');
-                icon.removeClass("fa-eye-slash").addClass("fa-eye");
+    $(document).ready(function () {
+        $(document).on('click','#togglePassword', function(){
+            // Debugging: Check if the click event is triggered
+            console.log('Toggle password clicked');
+
+            const passwordField = $('#botpass');
+            const currentType = passwordField.attr('type');
+
+            // Toggle password field type
+            const newType = currentType === 'password' ? 'text' : 'password';
+            passwordField.attr('type', newType);
+
+            // Change the image source based on the field type
+            if (newType === 'text') {
+                $(this).attr('src', '<?= site_url(); ?>assets/login/media/hide_password.svg');
             } else {
-                input.attr('type', 'password');
-                icon.removeClass("fa-eye").addClass("fa-eye-slash");
+                $(this).attr('src', '<?= site_url(); ?>assets/login/media/show_password.svg');
             }
         });
     });

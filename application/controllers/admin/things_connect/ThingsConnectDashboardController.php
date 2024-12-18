@@ -112,6 +112,35 @@
 			);
 			echo json_encode($response);
 		}
+
+		// @Nilesh@26112024 machine plan info data
+		public function planInfo(){
+			$machine_id = $this->input->get("machine_id");
+			$fromdate = $this->input->get("fromdate");
+			$todate = $this->input->get("todate");
+			$active_multipler = $this->input->get("active_multipler");
+			$plan_production = $this->input->get("plan_production");
+
+
+			$data['location_name'] = $this->SitefunctionIot->get_data_by_id("locations","location_id",$machine_id,"location_name")[0]->location_name ?? "";
+
+			$tablename = "plc_floattable_".$machine_id;
+
+			$production_tag = $this->SitefunctionIot->get_data_by_id("ank_tags","resource_id",$machine_id,"CONCAT('tag',tag_id) AS tag_id",array("parameter_datatype"=>"23","deleted_at"=>"0000-00-00 00:00:00","parameter_name"=>"counter"),"","","","row")->tag_id ?? "";
+
+			$fromdate = !empty($fromdate) && $fromdate != '-' ? date('Y-m-d H:i:s',strtotime($fromdate)) : '';
+            $todate = !empty($todate) && $todate != '-' ? date('Y-m-d H:i:s',strtotime($todate)) : '';
+			$active_multipler = $active_multipler != '-' && $active_multipler > 0 ? $active_multipler : 1;
+			$actual_shots = 0;
+			if($this->db->table_exists($tablename) && $production_tag != '' && $fromdate != '-' && $todate != '-'){
+                $actual_shots = $this->db->query("SELECT ROUND(SUM(".$production_tag.")) AS actual_shots FROM ".$tablename." WHERE created_at BETWEEN '".$fromdate."' AND '".$todate."'")->row()->actual_shots ?? 0;
+            }
+			$data['plan_production'] = $plan_production;
+            $data['actual_production'] = $actual_shots > 0 ? round($actual_shots * $active_multipler) : 0;
+            $data['balance_quantity'] = round($plan_production - $data['actual_production']);
+
+			$this->load->view("things_connect/dashboard/new_design/plan_info_model",$data);
+		}
 		// end
 		// @Nilesh@08082024##- machine planned list 
 		public function machinePlan(){

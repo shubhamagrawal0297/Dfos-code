@@ -22,7 +22,7 @@ class MaterialController extends CI_Controller {
     //get all sku data
     public function materialtypeList()
     {
-        $this->User->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
 
         $materialtype_id = $this->input->get("materialtype_id");
         $data['selected_sub_sku'] = array();
@@ -60,6 +60,8 @@ class MaterialController extends CI_Controller {
 
     public function materialTypeStore()
     {
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
+
         $material_type = $this->input->post("material_type");
         $material_sku_code = $this->input->post("material_sku_code");
         $material_unit = $this->input->post("material_unit");
@@ -420,6 +422,8 @@ class MaterialController extends CI_Controller {
 
     public function materialTypeUpload()
     {
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
+
         $user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
          
         $company_id = $this->session->userdata("company_data")['company_id'];
@@ -500,6 +504,8 @@ class MaterialController extends CI_Controller {
     // store modules mapping with SKU #vipin@03042023
     public function materialModuleMapStore()
     {
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
+
         $user_modules = $this->input->post("user_modules");
         $material_id = $this->input->post("material_id");
 
@@ -519,6 +525,8 @@ class MaterialController extends CI_Controller {
     }
 
     public function addEditMaterial(){
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
+
         $url = $_SERVER['HTTP_REFERER'];
         $material_id = $this->input->post('material_id');
         // $material_name = $this->input->post("material_name");
@@ -659,6 +667,7 @@ class MaterialController extends CI_Controller {
     }
     public function editMaterial()
     {
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
         
         $material_id = $this->input->get("material_id");
         if($material_id !=''){
@@ -699,6 +708,8 @@ class MaterialController extends CI_Controller {
 
     public function materialTypeDelete($id)
     {
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
+
         if($id !=''){
             $deleteUp = array("deleted_at"=>CURRENT_DATETIME);
             $this->Sitefunction->updateData("material_types","materialtype_id",$id,$deleteUp);
@@ -1328,6 +1339,8 @@ class MaterialController extends CI_Controller {
     # Code By Ankit
     public function materialStatusChange()
     {
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
+
         $status = $this->input->post("status");
         $material_id = $this->input->post("material_id");
         
@@ -1517,7 +1530,8 @@ class MaterialController extends CI_Controller {
     }
     //store mapping of sku and sub sku 
     public function mapmaterialStore(){
-       
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
+        
         $user_modules = $this->input->post("user_modules");
         $material_id = $this->input->post("material_id");
 
@@ -1604,8 +1618,7 @@ class MaterialController extends CI_Controller {
     // sub sku list @vipin
     public function materialsubskuList()
     {
-        $this->User->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
-
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
         $materialsubsku_id = $this->input->get("materialsubsku_id");
         // in case of edit
         if($materialsubsku_id !=''){
@@ -1631,6 +1644,7 @@ class MaterialController extends CI_Controller {
     }
     //add subsku data @vipin
     public function materialsubSkuStore(){
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
         
         $material_name = $this->input->post("material_name");
         $material_code = $this->input->post("material_code");
@@ -1687,6 +1701,8 @@ class MaterialController extends CI_Controller {
     // to delete sub sku
     public function materialSubskuDelete($id)
     {
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
+
         //check if id already exist
         if($id !=''){
             $deleteUp = array("deleted_at"=>CURRENT_DATETIME);

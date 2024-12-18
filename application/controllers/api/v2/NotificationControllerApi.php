@@ -45,7 +45,8 @@ class NotificationControllerApi extends REST_Controller {
         
         $fromdate = date("Y-m-d");
         $todate = date("Y-m-d", strtotime("-3 day"));
-        $array_arg = array("user_id"=>$user_id,"fromdate"=>$fromdate,"todate"=>$todate,"offset"=>$offset);
+        $pagelimit = 10;
+        $array_arg = array("user_id"=>$user_id,"fromdate"=>$fromdate,"todate"=>$todate,"offset"=>$offset,"pagelimit"=>$pagelimit);
         $listdata = $this->NotificationModel->getUserNotificationListApi($array_arg);
 
         if(count($listdata) == 0){
@@ -54,11 +55,24 @@ class NotificationControllerApi extends REST_Controller {
             $techfiles = array();
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
+
+        $is_more_data = count($listdata) === $pagelimit;
+        $offset = $is_more_data ? count($listdata) + $offset : $offset;
+
+        $response = [
+            'status' => 'success',
+            'message' => 'Listed successfully',
+            'is_more_data' => $is_more_data,
+            'offset' => $offset,
+            'Root' => $listdata
+        ];
+        $this->response($response, 200);
+
         
-        $status = "success";
-        $message = "Notification listed.";
-        $techfiles = $listdata;
-        $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        // $status = "success";
+        // $message = "Notification listed.";
+        // $techfiles = $listdata;
+        // $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
     }
 
 }

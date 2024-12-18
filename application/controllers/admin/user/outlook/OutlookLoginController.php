@@ -74,7 +74,8 @@ class OutlookLoginController extends CI_Controller {
             'logged_in' => TRUE,
             'USER_ROLE' => $login_data->user_role,
             'user_avatar'=>$login_data->user_avatar,
-            "token"=>$login_data->Authorization
+            "token"=>$login_data->Authorization,
+            "last_password_update" => $login_data->password_updated_at
          );
 
          $this->session->set_userdata('is_user_logged_in', $session_data);

@@ -14,11 +14,12 @@ class DigitalTwinNewController extends CI_Controller {
     
     /* --------------------------- Materials ---------------- */
     public function digitalTwinMaterials(){
-        $this->User->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
         $data['active_twin'] = 'material';
         $this->load->view("digital_twin_new/materials/digital_twin_materials",$data);
     }
     public function materialFilter(){
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
 
         $this->load->model('MaterialModel');
         
@@ -52,6 +53,8 @@ class DigitalTwinNewController extends CI_Controller {
         echo json_encode($response);  
     }
     public function materialDelete($id){
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
+
         if(!$id){
             redirect($_SERVER['HTTP_REFERER']);
         }
@@ -192,11 +195,12 @@ class DigitalTwinNewController extends CI_Controller {
     /* ------------ SAP ----------------*/
 
     public function digitalTwinSap(){
-        $this->User->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
         $data['active_twin'] = 'sap';
         $this->load->view("digital_twin_new/sap/digital_twin_sap",$data);
     }
     public function sapFilter(){
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
 
         $this->load->model('DigitalTwinModel');
 
@@ -229,6 +233,8 @@ class DigitalTwinNewController extends CI_Controller {
         echo json_encode($response);
     }
     public function sapDelete($id){
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
+
         if(!$id){
             redirect($_SERVER['HTTP_REFERER']);
         }
@@ -247,6 +253,8 @@ class DigitalTwinNewController extends CI_Controller {
         $this->load->view("digital_twin_new/sap/sap_add_new",$data);
     }
     public function sapInsert(){
+
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
 
         $sap_name = $this->input->post('sap_name');
         $sap_url = $this->input->post('sap_url');
@@ -281,12 +289,13 @@ class DigitalTwinNewController extends CI_Controller {
     /* ------------ BOT -------------*/
 
     public function digitalTwinBot(){
-        $this->User->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
         $data['active_twin'] = 'bot';
         $this->load->view("digital_twin_new/bot/digital_twin_bot",$data);
     }
     public function botFilter(){
-
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
+        
         $this->load->model('DigitalTwinModel');
 
         $postData = $this->input->post();
@@ -318,6 +327,8 @@ class DigitalTwinNewController extends CI_Controller {
         echo json_encode($response);
     }
     public function botDelete($id){
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
+
         if(!$id){
             redirect($_SERVER['HTTP_REFERER']);
         }
@@ -335,6 +346,8 @@ class DigitalTwinNewController extends CI_Controller {
         $this->load->view("digital_twin_new/bot/bot_add_new",$data);
     }
     public function botInsert(){
+
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
 
         $bot_name = $this->input->post('bot_name');
         $bot_url = $this->input->post('bot_url');

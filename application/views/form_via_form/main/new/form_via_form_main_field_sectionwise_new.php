@@ -1614,6 +1614,14 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                                                             </div>
                                                                         </div>
                                                                         <div class="tab-pane fade" id="nav-question-info<?= $qvalue->question_id ?>" role="tabpanel" aria-labelledby="nav-question-info-tab">
+                                                                            <!-- @maulik@12-11-2024 ##-question-prefix -->
+                                                                            <div class="row col-md-12" style="margin: 2px;padding: 13px;margin-bottom: 17px;border: 1px solid #ccc;">
+                                                                                <div class="col-md-12 mb-3">
+                                                                                    <label class="form-label" for="question-prefix">Question Prefix</label>
+                                                                                    <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->question_prefix : ''; ?>" name="question_prefix[<?= $qvalue->question_id ?>]" placeholder="Enter Prefix ##">
+                                                                                </div>
+                                                                            </div>
+                                                                            <!-- end -->
                                                                             <div class="row col-md-12" style="margin: 2px;padding: 13px;margin-bottom: 17px;border: 1px solid #ccc;">
                                                                                 <div class="col-md-6 mb-3"> 
                                                                                     <?php $jsonString = $qvalue->is_question_json; // is_question_json in json string
@@ -2665,6 +2673,12 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                                 </div>
 
                                                 <div class="tab-pane fade" id="nav-question-info" role="tabpanel" aria-labelledby="nav-question-info-tab">
+                                                    <!-- @maulik@12-11-2024 ##-question-prefix -->
+                                                    <div class="form-group m-form__group row">
+                                                        <label class="form-label" for="question-prefix">Question Prefix</label>
+                                                        <input class="form-control m-input" type="text" value="" name="question_prefix" placeholder="Enter Prefix ##">
+                                                    </div>
+                                                    <!-- end -->
                                                     <div class="form-group m-form__group row">
                                                         <label for="example-email-input" class="form-label">
                                                             Question Information
@@ -2833,7 +2847,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                                         <label for="example-email-input" class="form-label">
                                                             Question Image
                                                         </label><span style="margin-left: 79%; display: none;" id="removeImageIcon"><a href="#" id="imageRemove">Remove Image</a></span>
-                                                        <input class="form-control m-input" type="file" value="" accept="image/png, image/jpeg, image/jpg" name="question_image" onchange="readImageUpload1(this);">
+                                                        <input class="form-control m-input" type="file" accept="image/png, image/jpeg, image/jpg" value="" name="question_image" onchange="readImageUpload1(this);">
                                                         <img id="imagepreview" src="" alt="" />
                                                     </div>
 
@@ -4314,6 +4328,8 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
         answerTypes.find('.questionInformationPopup').find('input[name="question_info_3"]').attr('name', 'question_info_3[' + newEle + ']');
         answerTypes.find('.questionInformationPopup').find('input[name="question_info_4"]').attr('name', 'question_info_4[' + newEle + ']');
         answerTypes.find('.questionInformationPopup').find('input[name="question_info_5"]').attr('name', 'question_info_5[' + newEle + ']');
+        answerTypes.find('.questionInformationPopup').find('input[name="question_prefix"]').attr('name', 'question_prefix[' + newEle + ']');//@maulik@12-11-2024 ##-question-prefix
+
 
         //Add information Checkbox with question id
         answerTypes.find('.questionInformationPopup').find('input[name="informationCheckbox1"]').attr('name', 'informationCheckbox1[' + newEle + ']');
@@ -5840,96 +5856,85 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
     // });
 
 // @gunjan@07082024 - Select all functionality for User, Material, SKU and Resource
+// $(document)
+//     //select all for Resources
+//     .on('click', '.checked_resource', function () {
+//         var nodeId = $(this).data('id'); // Get the ID of the checkbox
+//         var dropdown = $(this).closest('.form-group').find('select'); // Find the select element within the same form-group
+
+//         if ($(this).prop('checked')) {
+//             // Select all options in the dropdown
+//             dropdown.find('option').prop('selected', true);
+//         } else {
+//             // Deselect all options in the dropdown
+//             dropdown.find('option').prop('selected', false);
+//         }
+
+//         // Trigger change event to update the UI
+//         dropdown.trigger('change');
+//     })
+//     // select all for Users
+//     // @maulik@03122024 - ## select all checkbox for user answer type not working 
+//     .on('click', '.checked_user', function () {
+//         var nodeId = $(this).data('id'); // Get the ID of the checkbox
+//         var dropdown = $(this).closest('.form-group').find('select'); // Find the select element within the same form-group
+
+//         if ($(this).prop('checked')) {
+//             // Select all options in the dropdown
+//             dropdown.find('option').prop('selected', true);
+//         } else {
+//             // Deselect all options in the dropdown
+//             dropdown.find('option').prop('selected', false);
+//         }
+
+//         // Trigger change event to update the UI
+//         dropdown.trigger('change');
+//     })
+//     // end
+
+//     //select all for Material
+//     .on('click', '.checked_material', function() {
+//         var nodeId = $(this).data('id'); // Get the ID of the checkbox
+//         var dropdown = $(this).closest('.form-group').find('select'); // Find the select element within the same form-group
+
+//         if ($(this).prop('checked')) {
+//             // Select all options in the dropdown
+//             dropdown.find('option').prop('selected', true);
+//         } else {
+//             // Deselect all options in the dropdown
+//             dropdown.find('option').prop('selected', false);
+//         }
+
+//         // Trigger change event to update the UI
+//         dropdown.trigger('change');
+//     })
+    
+//     // select all for SKU
+//     .on('click', '.checked_sku', function() {
+//         var nodeId = $(this).data('id'); // Get the ID of the checkbox
+//         var dropdown = $(this).closest('.form-group').find('select'); // Find the select element within the same form-group
+
+//         if ($(this).prop('checked')) {
+//             // Select all options in the dropdown
+//             dropdown.find('option').prop('selected', true);
+//         } else {
+//             // Deselect all options in the dropdown
+//             dropdown.find('option').prop('selected', false);
+//         }
+
+//         // Trigger change event to update the UI
+//         dropdown.trigger('change');
+//     });
+//     //@end
+
 $(document)
-    //select all for Resources
-    .on('click','.checked_resource', function(){ 
-    
-        var nodeId = $(this).data('id');
-        
-        $('.checked_resource').attr('data-id', nodeId);
-        $('#question_resources').addClass('checked_specific_resource'+nodeId);
-        
-                    
-        if($(this).prop('checked') == true){ 
-            $('.checked_specific_resource'+nodeId+' option').prop("selected","selected");
-            $('.checked_specific_resource'+nodeId+' option').trigger("change"); 
-        }else{
-            $('.checked_specific_resource'+nodeId+' option').prop("selected","");
-            $('.checked_specific_resource'+nodeId+' option').trigger("change"); 
-        } 
+    .on('click', '.checked_resource, .checked_user, .checked_material, .checked_sku', function () {
+        var dropdown = $(this).closest('.form-group').find('select'); // Find the select element within the same form-group
 
-        if ($(this).prop('checked')){}
-        else
-        {
-            $('.checked_resource').prop('checked',false);
-        }
+        // Select or deselect all options in the dropdown
+        dropdown.find('option').prop('selected', $(this).prop('checked'));
 
-    })
-    // select all for Users
-    .on('click', '.checked_user', function() {
-        var nodeId = $(this).data('id');
-        
-        $('.checked_user').attr('data-id', nodeId);
-        $('#question_user').addClass('checked_specific_user'+nodeId);
-                 
-        if($(this).prop('checked') == true){ 
-            $('.checked_specific_user'+nodeId+' option').prop("selected","selected");
-            $('.checked_specific_user'+nodeId+' option').trigger("change"); 
-        }else{
-            $('.checked_specific_user'+nodeId+' option').prop("selected","");
-            $('.checked_specific_user'+nodeId+' option').trigger("change"); 
-        } 
-
-        if ($(this).prop('checked')){}
-        else
-        {
-            $('.checked_resource').prop('checked',false);
-        }
-    })
-
-    //select all for Material
-    .on('click', '.checked_material', function() {
-        var nodeId = $(this).data('id'); 
-        
-        $('.checked_material').attr('data-id', nodeId);
-        $('#question_material').addClass('checked_specific_material'+nodeId);
-               
-        if($(this).prop('checked') == true){ 
-            $('.checked_specific_material'+nodeId+' option').prop("selected","selected");
-            $('.checked_specific_material'+nodeId+' option').trigger("change"); 
-        }else{
-            $('.checked_specific_material'+nodeId+' option').prop("selected","");
-            $('.checked_specific_material'+nodeId+' option').trigger("change"); 
-        } 
-
-        if ($(this).prop('checked')){}
-        else
-        {
-            $('.checked_material').prop('checked',false);
-        }
-    })
-    
-    // select all for SKU
-    .on('click', '.checked_sku', function() {
-        var nodeId = $(this).data('id');
-        
-        $('.checked_sku').attr('data-id', nodeId);
-        $('#question_sku').addClass('checked_specific_sku'+nodeId);
-            
-        if($(this).prop('checked') == true){ 
-            $('.checked_specific_sku'+nodeId+' option').prop("selected","selected");
-            $('.checked_specific_sku'+nodeId+' option').trigger("change"); 
-        }else{
-            $('.checked_specific_sku'+nodeId+' option').prop("selected","");
-            $('.checked_specific_sku'+nodeId+' option').trigger("change"); 
-        } 
-
-        if ($(this).prop('checked')){}
-        else
-        {
-            $('.checked_sku').prop('checked',false);
-        }
+        // Trigger change event to update the UI
+        dropdown.trigger('change');
     });
-    //@end
-
 </script>

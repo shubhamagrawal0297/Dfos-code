@@ -354,6 +354,7 @@ $this->load->view("layout/header");
         </div> -->
     <!--  end  -->
     <!-- @maulik@17062024 - Workflow Update status add 3 more status-->
+    <!-- @maulik@21112024 - Workflow approval status add 3 new status-->
     <div class="modal fade" id="workflowApproval<?= $fvf_main_form_id; ?>" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
@@ -372,7 +373,7 @@ $this->load->view("layout/header");
                         </div>
                     </div>
                     <div class="row">
-                        <div class="col-md-12">
+                        <div class="col-md-6">
                             <div class="form-group m-form__group" style="margin-left: 15px;">
                                 <div class="form-check">
                                     <input class="form-check-input" type="radio" name="workflow_status" id="pending" value="0" <?= $workflow_approve_status == 0 ? 'checked' : '' ?>>
@@ -411,6 +412,13 @@ $this->load->view("layout/header");
                                         Pending at Approver 1
                                     </label>
                                 </div>
+                                
+                                <!-- end -->
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group m-form__group" style="margin-left: 15px;">
+                                <!-- @maulik@20062024 - Workflow Update status add 3 more status -->
                                 <div class="form-check">
                                     <input class="form-check-input" type="radio" name="workflow_status" id="pending_at_approver_2" value="6" <?= $workflow_approve_status ==  6? 'checked' : '' ?>>
                                     <label class="form-check-label" for="pending_at_approver_2">
@@ -429,6 +437,26 @@ $this->load->view("layout/header");
                                         Hidden
                                     </label>
                                 </div>
+                                <!-- @maulik@21112024 - add 3 new workflow approval status -->
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="workflow_status" id="npd_master" value="9" <?= $workflow_approve_status == 9 ? 'checked' : '' ?>>
+                                    <label class="form-check-label" for="npd_master">
+                                        NPD Master
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="workflow_status" id="npd_draft" value="10" <?= $workflow_approve_status == 10 ? 'checked' : '' ?>>
+                                    <label class="form-check-label" for="npd_draft">
+                                        NPD Draft
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="workflow_status" id="npd_qav" value="11" <?= $workflow_approve_status == 11 ? 'checked' : '' ?>>
+                                    <label class="form-check-label" for="npd_qav">
+                                        NPD QAV
+                                    </label>
+                                </div>
+                                <!-- end -->
                             </div>
                         </div>
                     </div>
@@ -588,9 +616,9 @@ $this->load->view("layout/header");
                     <a href="<?= site_url(); ?>admin/formviaform/digitalaudit/add/<?= $fvf_main_form_id; ?>"><button class="btn btn-primary btn-md" style="margin: 5px;" fdprocessedid="7nku38">Digital Audit</button></a>
                 </div>
             <?php endif; ?>
-            <div class="col-2 controls_btn">
+            <!-- //@kiran@26112024 <div class="col-2 controls_btn">
                 <a href="<?= site_url(); ?>admin/formviaform/sub/form/orderchange?fvf_main_form_id=<?= $fvf_main_form_id; ?>"><button class="btn btn-primary btn-md" style="margin: 5px;">Change Sequence</button></a>
-            </div>
+            </div> -->
             <div class="col-2 controls_btn">
                 <a href="<?= site_url(); ?>admin/formviaform/sub/form/manage-dfd/<?= $fvf_main_form_id; ?>"><button class="btn btn-primary btn-md" style="margin: 5px;" title="Manage Process Flow Diagram">Manage PFD</button></a>
             </div>

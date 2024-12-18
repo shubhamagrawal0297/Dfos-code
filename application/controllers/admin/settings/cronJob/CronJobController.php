@@ -6444,7 +6444,6 @@ class CronJobController extends CI_Controller {
         echo "success";exit();
     }
     public function sendPlantDowntimeAlert(){
-        return false;
         $company_id = $this->input->get("company_id");
         $company_status = $this->SitefunctionIot->get_data_by_id("companies","company_id",$company_id,"email_notification",array(),"","","","row")->email_notification ?? 0;
         if($company_status == 0){

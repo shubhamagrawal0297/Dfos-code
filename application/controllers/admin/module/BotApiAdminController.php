@@ -27,7 +27,7 @@ class BotApiAdminController extends CI_Controller
 
     public function botAPIAdd()
     {
-        $this->User->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
         $modules_url_id = $this->input->get("modules_url_id");
         $button_url_type = $this->input->get("button_url_type");//@kiran@11072024#botforbuttonNew
 
@@ -71,6 +71,7 @@ class BotApiAdminController extends CI_Controller
 
     public function botAPIStore()
     {
+        $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
         // Retrieve form data
         $moduleId = $this->input->post("module_id");
         $buttonTitle = $this->input->post("button_title");
@@ -248,6 +249,7 @@ class BotApiAdminController extends CI_Controller
 
     public function botApiDelete($modules_url_id)
     {
+        $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
         if($modules_url_id){
             $this->Sitefunction->deleteData("modules_url","modules_url_id",$modules_url_id);
             $this->session->set_flashdata('success', 'Deleted Successfully');

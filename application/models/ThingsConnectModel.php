@@ -2344,4 +2344,14 @@ Class ThingsConnectModel extends CI_Model
 
 		return $res->num_rows() > 0 ? $res->result() : array();
 	}
+
+	public function line_wise_plan($line_id,$planning_type = 'quantity'){
+    	$this->db->select("pd.*,(CASE WHEN pd.production_status = 1 THEN( CASE WHEN '".CURRENT_DATETIME."' BETWEEN CONCAT(pd.start_date, ' ', pd.start_time) AND CONCAT(pd.end_date, ' ',pd.end_time) THEN 2 ELSE 1 END)ELSE 0 END) AS plan_active_status,(CASE WHEN pd.production_status = 1 AND '".CURRENT_DATETIME."' < CONCAT(pd.start_date,' ',pd.start_time) THEN 'Planned' ELSE (CASE  WHEN pd.production_status = 1 AND '".CURRENT_DATETIME."' BETWEEN CONCAT(pd.start_date,' ',pd.start_time) AND CONCAT(pd.end_date,' ',pd.end_time) THEN 'Active' ELSE (CASE WHEN pd.production_status = 0 AND pd.stopped_datetime IS NOT NULL THEN 'Stopped' ELSE 'Expired' END) END)END) AS planned_status");
+    	$this->db->from("tbl_production_planning AS pd");
+    	$this->db->where("pd.line_id",$line_id);
+    	$this->db->where("pd.plan_production_type",$planning_type);
+    	$this->db->order_by("pd.id","DESC");
+    	$res = $this->db->get();
+    	return $res->num_rows() > 0 ? $res->result() : false;
+    }
 }

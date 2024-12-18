@@ -27,7 +27,7 @@ class ReasonMasterController extends CI_Controller
 	}
     
     public function addStationMaster(){
-        $this->User->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
         $master_id = $this->input->get("master_id");
         if(!empty($master_id) && $master_id > 0){
             $this->data['edit_data'] = $this->Sitefunction->getIdWiseData("tbl_station_master","id",$master_id);
@@ -36,7 +36,7 @@ class ReasonMasterController extends CI_Controller
         }
         $this->data['user_id'] = $this->user_id;
         $this->data['result'] = $this->SitefunctionIot->get_data_by_id("tbl_station_master","company_id",$this->company_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"));
-        $this->data['locations'] = $this->SitefunctionIot->get_data_by_id("locations","company_id",$this->company_id,"location_id,location_name,compatibility_status",array("compatibility_status"=>"1","deleted_at"=>"0000-00-00 00:00:00","location_status"=>1));
+        $this->data['locations'] = $this->SitefunctionIot->get_data_by_id("locations","company_id",$this->company_id,"location_id,location_name,compatibility_status",array("compatibility_status"=>"1","deleted_at"=>"0000-00-00 00:00:00","location_status"=>1,"planning_required_status"=>1));
         // echo "<pre>";print_r($this->data['locations']);exit();
         $this->load->view("reason_master/station_master",$this->data);
         // echo "Station Master";
@@ -46,7 +46,7 @@ class ReasonMasterController extends CI_Controller
         Created By: Vipin
     */
     public function addDepartmentMaster(){
-        $this->User->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
         $master_id = $this->input->get("master_id");
         if(!empty($master_id) && $master_id > 0){
             $this->data['edit_data'] = $this->Sitefunction->getIdWiseData("tbl_department_master","id",$master_id);
@@ -63,10 +63,24 @@ class ReasonMasterController extends CI_Controller
         Created By: Vipin
     */
     public function department_master_add(){
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
+
         $id = $this->input->post("id");
         $master_name = $this->input->post("master_name");
         if(!empty($master_name) && !empty($master_name[0])){
             foreach ($master_name as $key => $master) {
+                // @maulik@03122024 Check for existing record with the same company_id and master_name
+                $existing = $this->db->get_where('tbl_department_master', [
+                    'company_id' => $this->company_id,
+                    'master_name' => $master
+                ])->row();
+
+                if (!empty($existing) && (empty($id[$key]) || $existing->id != $id[$key])) {
+                    // Show error message if a duplicate exists
+                    $this->session->set_flashdata('error', 'Master name "' . $master . '" already exists.');
+                    redirect('admin/department/master/add', 'refresh');
+                }
+                // end
                 $dataArray = array(
                     "company_id" => $this->company_id,
                     "user_id" => $this->user_id,
@@ -90,6 +104,8 @@ class ReasonMasterController extends CI_Controller
 
 
     public function master_add(){
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
+        
         // echo "<pre>"; print_r($this->input->post());exit();
         $id = $this->input->post("id");
         $master_name = $this->input->post("master_name");
@@ -118,6 +134,7 @@ class ReasonMasterController extends CI_Controller
         redirect('admin/station/master/add','refresh');
     }
     public function delete_station_master($id){
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
         if(!empty($id) && $id > 0){
             $this->Sitefunction->deleteData("tbl_station_master","id",$id);
             $this->session->set_flashdata('success', 'Deleted succesfully.');
@@ -130,6 +147,7 @@ class ReasonMasterController extends CI_Controller
         Created By: Vipin
     */
     public function delete_department_master($id){
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
         if(!empty($id) && $id > 0){
             $this->Sitefunction->deleteData("tbl_department_master","id",$id);
             //added by vipin #26Oct2023
@@ -140,13 +158,13 @@ class ReasonMasterController extends CI_Controller
         redirect($_SERVER['HTTP_REFERER'],'refresh');
     }
     public function addRejectionReason(){
-        $this->User->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
         $reason_id = $this->input->get("reason_id");
         if(!empty($reason_id) && $reason_id > 0){
             $this->data['edit_data'] = $this->Sitefunction->getIdWiseData("tbl_reason_master","id",$reason_id);
         }
         $this->data['user_id'] = $this->user_id;
-        $this->data['location_list'] = $this->SitefunctionIot->get_data_by_id("locations","company_id",$this->company_id,"location_id,location_name",array("location_status"=>"1","compatibility_status"=>"1","deleted_at"=>"0000-00-00 00:00:00"));
+        $this->data['location_list'] = $this->SitefunctionIot->get_data_by_id("locations","company_id",$this->company_id,"location_id,location_name",array("location_status"=>"1","compatibility_status"=>"1","deleted_at"=>"0000-00-00 00:00:00","planning_required_status"=>1));
    
         $this->data['module_list'] = $this->SitefunctionIot->get_data_by_id("modules","company_id",$this->company_id,"module_id,module_name,module_status",array("module_type"=>"things_connect_performance","deleted_at"=>"0000-00-00 00:00:00","module_status"=>0));
 
@@ -156,6 +174,7 @@ class ReasonMasterController extends CI_Controller
         $this->load->view("reason_master/rejection_reason",$this->data);
     }
     public function rejectionStore(){
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
         // echo "<pre>";print_r($this->input->post());exit();
         $id = $this->input->post("id");
         $rejection_reason = $this->input->post("rejection_reason");
@@ -192,6 +211,7 @@ class ReasonMasterController extends CI_Controller
         redirect($url,'refresh');
     }
     public function deleteRejectionReason($id){
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
         if(!empty($id) && $id > 0){
             $this->Sitefunction->deleteData("tbl_reason_master","id",$id);
             $this->session->set_flashdata('success', 'Deleted succesfully.');
@@ -199,6 +219,7 @@ class ReasonMasterController extends CI_Controller
         redirect($_SERVER['HTTP_REFERER'],'refresh');
     }
     public function deletedReason(){
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
         $id = $this->input->get('id');
         if(!empty($id) && $id > 0){
             $this->Sitefunction->deleteData("tbl_reason_master","id",$id);
@@ -206,18 +227,19 @@ class ReasonMasterController extends CI_Controller
     }
 
     public function addDowntimeReason(){
-        $this->User->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
         $reason_id = $this->input->get("reason_id");
         if(!empty($reason_id) && $reason_id > 0){
             $this->data['edit_data'] = $this->Sitefunction->getIdWiseData("tbl_reason_master","id",$reason_id);
         }
         $this->data['user_id'] = $this->user_id;
         $this->data['result'] = $this->SitefunctionIot->get_data_by_id("tbl_reason_master","company_id",$this->company_id,"*",array("reason_type"=>"downtime"));
-        $this->data['location_list'] = $this->SitefunctionIot->get_data_by_id("locations","company_id",$this->company_id,"location_id,location_name",array("location_status"=>"1","compatibility_status"=>"1","deleted_at"=>"0000-00-00 00:00:00"));
+        $this->data['location_list'] = $this->SitefunctionIot->get_data_by_id("locations","company_id",$this->company_id,"location_id,location_name",array("location_status"=>"1","compatibility_status"=>"1","deleted_at"=>"0000-00-00 00:00:00","planning_required_status"=>1));
         $this->data['module_list'] = $this->SitefunctionIot->get_data_by_id("modules","company_id",$this->company_id,"module_id,module_name,module_status",array("module_type"=>"things_connect_performance","deleted_at"=>"0000-00-00 00:00:00","module_status"=>0));
         $this->load->view("reason_master/downtime_reason",$this->data);
     }
     public function uptimeRejectedReason(){
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
         $uptimeid = $this->input->get("uptimeid");
         $resource_id = $this->input->get("resource_id");
         $reason_type = $this->input->get("reason_type");
@@ -243,6 +265,7 @@ class ReasonMasterController extends CI_Controller
     }
     // old
     public function downtimeRejectedReason(){
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
         $uptimeid = $this->input->get("uptimeid");
         $resource_id = $this->input->get("resource_id");
         $reason_type = $this->input->get("reason_type");
@@ -278,6 +301,7 @@ class ReasonMasterController extends CI_Controller
     }
     // new
     public function downtimeRejectedReason_new(){
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
         $hour_id = $this->input->get("hour_id");
         $resource_id = $this->input->get("resource_id");
         $active_date = $this->input->get("fromdate");
@@ -303,6 +327,7 @@ class ReasonMasterController extends CI_Controller
         }
     }
     public function delete_hourly_reason_new(){
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
         $id = $this->input->get('id');
         if(!empty($id) && $id > 0){
             $downtime_data = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","id",$id,"*",array(),"","","","row");
@@ -348,6 +373,7 @@ class ReasonMasterController extends CI_Controller
         }
     }
     public function hourlyRejectedReason(){
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
         $resource_id = $this->input->get("resource_id");
         $tag_id = $this->input->get("tag_id");
         $hour_id = $this->input->get("hour_id");
@@ -387,6 +413,7 @@ class ReasonMasterController extends CI_Controller
         }
     }
     public function dateValidation(){
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
         $datetime = $this->input->get("datetime");
         $defaultStartTime = $this->input->get("defaultStartTime");
         $defaultEndTime = $this->input->get("defaultEndTime");
@@ -406,6 +433,7 @@ class ReasonMasterController extends CI_Controller
         }
     }
     public function storeUpTimeRejection(){
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
         $id = $this->input->post("id");
         $start_time = $this->input->post("start_time");
         $end_time = $this->input->post("end_time");
@@ -457,6 +485,7 @@ class ReasonMasterController extends CI_Controller
         redirect($url,'refresh');
     }
     public function deleteReason(){
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
         $id = $this->input->get('id');
         if(!empty($id) && $id > 0){
             $this->Sitefunction->deleteData("tbl_up_down_time_reason","id",$id);
@@ -464,6 +493,7 @@ class ReasonMasterController extends CI_Controller
         }
     }
     public function storeDownTimeRejection(){
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
         $id = $this->input->post("id");
         $rejection_id = $this->input->post("rejection_id");
         $booean_dashboard_id = $this->input->post("booean_dashboard_id");
@@ -502,6 +532,7 @@ class ReasonMasterController extends CI_Controller
         redirect($url,'refresh');
     }
     public function hourly_downtime_insert(){
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
         // echo "<pre>";print_r($this->input->post());exit();
         $hour_id = $this->input->post("hour_id");
         $shift_id = $this->input->post("shift_id");
@@ -576,6 +607,7 @@ class ReasonMasterController extends CI_Controller
     }
     
     public function upTimeRejectionReason(){
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
         // echo "<pre>";print_r($this->input->post());exit();
         $id = $this->input->post("id");
         $reason_date = $this->input->post("reason_date");
@@ -636,7 +668,7 @@ class ReasonMasterController extends CI_Controller
     * Goto Model Add Screen
     */
     public function addModel(){
-        $this->User->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
         /*
         * get model id form get paramete to edit data
         */
@@ -647,7 +679,7 @@ class ReasonMasterController extends CI_Controller
         /*
         * get company wise model list 
         */
-        $this->data['resource_list'] = $this->SitefunctionIot->get_data_by_id("locations","company_id",$this->company_id,"location_id,location_name",array("compatibility_status"=>"1","deleted_at"=>"0000-00-00 00:00:00"));
+        $this->data['resource_list'] = $this->SitefunctionIot->get_data_by_id("locations","company_id",$this->company_id,"location_id,location_name",array("compatibility_status"=>"1","deleted_at"=>"0000-00-00 00:00:00","planning_required_status"=>1));
         // echo $this->db->last_query();exit();
         // echo "<pre>";print_r($this->data['resource_list']);exit();
         // $this->data['mould_list'] = $this->Sitefunction->getIdWiseDataAllData("tbl_mould_planning","company_id",$this->company_id);
@@ -704,7 +736,7 @@ class ReasonMasterController extends CI_Controller
     
     /*@Nilesh @12/12/2023*/
     public function modelBulkUpload(){
-        $this->User->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
         $location_id = $this->input->get("location_id");
         $this->load->view("reason_master/model/bulk_upload",array("location_id"=>$location_id ?? ""));
     }
@@ -715,6 +747,7 @@ class ReasonMasterController extends CI_Controller
 
     /*upload Model CSV*/
     public function uploadModelCSV(){
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
         if(!$_FILES['model_csv']['size'] > 0){
             $this->session->set_flashdata('error', 'Please upload file.');
             redirect($_SERVER['HTTP_REFERER']);
@@ -761,6 +794,10 @@ class ReasonMasterController extends CI_Controller
                     $resource_res = array_filter($new_array_ids, array($this,'isNumeric'));
                     $resource_ids = !empty($resource_res) ? implode(",", $resource_res) : "";
 
+                    $machine_ids = $this->SitefunctionIot->check_machine_planning_status($resource_ids);
+
+                    // echo "<pre>";print_r($machine_ids);exit;
+
                   /*  $checkModelExists = $this->SitefunctionIot->get_data_by_id("tbl_mould_planning","mould_name",$mould_name,"*",array("resource_ids"=>$resource_ids,"deleted_at"=>"0000-00-00 00:00:00"));
 
                     if(!empty($checkModelExists[0])){
@@ -772,14 +809,14 @@ class ReasonMasterController extends CI_Controller
 
                     $dataArray = array(
                         "company_id" => $this->company_id,
-                        "resource_ids" => $resource_ids,
+                        "resource_ids" => $machine_ids,
                         "mould_name" => $mould_name,
                         "sap_code" => $sap_code ?? '',
-                        "no_of_cavities" => !empty($no_of_cavities) ? $no_of_cavities : 1,
-                        "active_cavities" => !empty($active_cavities) ? $active_cavities : 1,
-                        "cavity_weight" => !empty($cavity_weight) ? $cavity_weight : 0,
-                        "energy_multipler" => !empty($energy_multipler) ? $energy_multipler : 0,
-                        "ideal_cycle_time" => !empty($ideal_cycle_time) ? $ideal_cycle_time : 0,
+                        "no_of_cavities" => !empty($no_of_cavities) && $no_of_cavities > 0 ? $no_of_cavities : 1,
+                        "active_cavities" => !empty($active_cavities) && $active_cavities > 0 ? $active_cavities : 1,
+                        "cavity_weight" => !empty($cavity_weight) && $cavity_weight >= 0 ? $cavity_weight : 0,
+                        "energy_multipler" => !empty($energy_multipler) && $energy_multipler >= 0 ? $energy_multipler : 0,
+                        "ideal_cycle_time" => !empty($ideal_cycle_time) && $ideal_cycle_time >= 0 ? $ideal_cycle_time : 0,
                         "ict_frequency" => $ict_frequency,
                         "updated_at" => CURRENT_DATETIME,
                     );
@@ -810,6 +847,7 @@ class ReasonMasterController extends CI_Controller
     * store model list 
     */
     public function model_store(){
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
         /*
         * get list of model parameter
         */
@@ -966,7 +1004,7 @@ class ReasonMasterController extends CI_Controller
     * 
     */
     public function interLockMapping(){
-        $this->User->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
         /*
         * get model mapping id form get paramete to edit data
         */
@@ -988,6 +1026,7 @@ class ReasonMasterController extends CI_Controller
     * interlock model mapping store 
     */
     public function modelMappingStore(){
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
         // get list of post parameter 
         $model_id = $this->input->post("model_id");
         $part_no = $this->input->post("part_no");
@@ -1027,6 +1066,7 @@ class ReasonMasterController extends CI_Controller
     * interlock model mapping delete
     */
     public function delete_mapping($id){
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
         if(!empty($id) && $id > 0){
             // delete from database 
             $this->SitefunctionIot->deleteData("tbl_model_mapping","id",$id);
@@ -1052,6 +1092,7 @@ class ReasonMasterController extends CI_Controller
 
     // @Nilesh@16082024 ##- model status update 
     public function modelStatusChange(){
+        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
         $status = $this->input->post("status");
         $id = $this->input->post("id");
         $statusType = ($status == 'Enable') ? 1 : 0;

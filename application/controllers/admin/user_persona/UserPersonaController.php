@@ -28,7 +28,7 @@ class UserPersonaController extends CI_Controller
 
     public function manageGroups()
     {
-        $this->User->canAcessUserPersona(); //@mitesh@25112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessUserPersona(); //@mitesh@25112024#brokenaccesscontrol
         $group_list = $this->Sitefunction->fetchData("user_persona_groups", array("company_id"=>$this->company_id,"deleted_at"=>NULL));
         $data['group_list'] = $group_list;
         // echo '<pre>';print_r($data);exit;
@@ -37,7 +37,7 @@ class UserPersonaController extends CI_Controller
 
     public function userGroupAddView()
     {
-        $this->User->canAcessUserPersona(); //@mitesh@25112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessUserPersona(); //@mitesh@25112024#brokenaccesscontrol
         $user_group_id = $this->input->get('user_group_id');
         // echo '<pre>';print_r($user_group_id);exit;
         $data['user_group_id'] = $user_group_id;
@@ -56,7 +56,7 @@ class UserPersonaController extends CI_Controller
 
     public function userGroupStore()
     {
-        $this->User->canAcessUserPersona(); //@mitesh@25112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessUserPersona(); //@mitesh@25112024#brokenaccesscontrol
         $groupName = $this->input->post("name");
         $user_group_id = $this->input->post("user_group_id");
         
@@ -100,7 +100,7 @@ class UserPersonaController extends CI_Controller
 
     public function userGroupDelete($userGroupId)
     {
-        $this->User->canAcessUserPersona(); //@mitesh@25112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessUserPersona(); //@mitesh@25112024#brokenaccesscontrol
         $delete_array = array(
             "deleted_at"=>CURRENT_DATETIME
         );
@@ -117,8 +117,7 @@ class UserPersonaController extends CI_Controller
 
     public function manageControls()
     {
-        $this->User->canAcessUserPersona(); //@mitesh@25112024#brokenaccesscontrol
-        $this->User->canAcessUserPersona();
+        $this->UrlAccessModel->canAcessUserPersona(); //@mitesh@25112024#brokenaccesscontrol
         $group_id = $this->input->get('group_id');
         $group_list = $this->Sitefunction->fetchData("user_persona_groups", array("company_id"=>$this->company_id,"deleted_at" => NULL), 'id,name,deleted_at');
         $data['group_list'] = $group_list;
@@ -163,7 +162,7 @@ class UserPersonaController extends CI_Controller
 
     public function saveControls()
     {
-        $this->User->canAcessUserPersona(); //@mitesh@25112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessUserPersona(); //@mitesh@25112024#brokenaccesscontrol
         $formData = $this->input->post('data');
         $lastGroupId = null;
 

@@ -16,13 +16,14 @@ class DigitalTwinNewUserController extends CI_Controller {
     }
     
     public function digitalTwinUsers(){
-        $this->User->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
         $data['active_twin'] = 'man';
         $this->load->view("digital_twin_new/users/digital_twin_user",$data);
     }
     
     public function usersFilter(){
-        
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
+
         $postData = $this->input->post();
 
         ## Read value
@@ -59,6 +60,7 @@ class DigitalTwinNewUserController extends CI_Controller {
 
 
     public function digitalTwinSubUsers(){
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
         $data['active_twin'] = 'subusers';  
         $this->load->view("digital_twin_new/users/digital_twin_subuser",$data);
     } 
@@ -66,7 +68,7 @@ class DigitalTwinNewUserController extends CI_Controller {
 
 
     public function SubUsersFilter(){
-
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
         $postData = $this->input->post();
 
         ## Read value
@@ -111,6 +113,8 @@ class DigitalTwinNewUserController extends CI_Controller {
 
         $resource_list = $this->User->resourcesFromUserModules(array("user_id"=>$user_id,"user_modules"=>$user_data->user_modules));
         $module_list = $this->ModuleModel->getModulesFromCompanyIds(array('id'=>$this->company_id));
+
+        // echo $this->db->last_query();exit;
         // @maulik@29-08-2024 ##Userpersona
         $user_group = $this->Sitefunction->fetchData("user_persona_groups",array("company_id" => $this->company_id,"deleted_at"=>Null),"id,name");
         

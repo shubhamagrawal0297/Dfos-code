@@ -369,6 +369,8 @@ class IOTCronJobController extends CI_Controller {
                     $raw_data = $this->ComputerVisionModel->resourceRawTableData($raw_arg);
 
                     $lastRow = $raw_data[$time_duration - 1] ?? array(); // first row to get from value  
+
+                    // echo "<pre>";print_r($raw_data[0]);exit;
                     
                     $lastActiveTime = $lastRow->created_at;
                     $lastRawData = $raw_data[0]->$tag_id;
@@ -422,7 +424,6 @@ class IOTCronJobController extends CI_Controller {
                                     $this->SitefunctionIot->updateData("ank_trigger_push_notification","id",$checkTime->id,$updateArray); //update minutes diff
                                 }
                             }
-                           
                         }
                     }
                     //If any condition get satisfied

@@ -18,7 +18,7 @@ class GlobalTagsController extends CI_Controller {
 
     public function gtags_resource_list()
     {
-        
+        $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
         $global_tag_id = $this->input->get("global_tag_id");
 
         if($global_tag_id !=''){
@@ -37,6 +37,7 @@ class GlobalTagsController extends CI_Controller {
 
     public function gtags_resource_store()
     {
+        $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
         $global_tag_name = $this->input->post("global_tag_name");
         $site_id = $this->input->post("site_id");
         $plant_id = $this->input->post("plant_id");
@@ -78,6 +79,7 @@ class GlobalTagsController extends CI_Controller {
 
     public function gtagsResourceDelete($id)
     {
+        $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
         if($id !=''){
             $deleteUp = array("deleted_at"=>CURRENT_DATETIME);
             $this->Sitefunction->updateData("global_tags","global_tag_id",$id,$deleteUp);
@@ -88,7 +90,7 @@ class GlobalTagsController extends CI_Controller {
 
     public function gtags_question_list()
     {
-        $this->User->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
         $global_tag_id = $this->input->get("global_tag_id");
         if($global_tag_id !=''){
             $data['edit_data'] = $this->Sitefunction->getIdWiseData("global_tags","global_tag_id",$global_tag_id);
@@ -116,6 +118,7 @@ class GlobalTagsController extends CI_Controller {
 
     public function gtags_question_store()
     {
+        $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
         // echo '<pre>';print_r($_REQUEST);exit;
         $global_tag_name = $this->input->post("global_tag_name");
         $global_tag_module_type = $this->input->post("global_tag_module_type");
@@ -168,6 +171,7 @@ class GlobalTagsController extends CI_Controller {
 
     public function gtagsQuestionDelete($id)
     {
+        $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
         if($id !=''){
             $deleteUp = array("deleted_at"=>CURRENT_DATETIME);
             $this->Sitefunction->updateData("global_tags","global_tag_id",$id,$deleteUp);

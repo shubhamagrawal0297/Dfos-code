@@ -29,12 +29,14 @@
                 </p>
                 <p style="color: #555555;">If you did not request a password reset, please ignore this email.</p>
                 <p style="color: #555555;">Thank you,</p>
-                <p style="color: #555555;">The NRV DesignX PVT LTD Team</p>
+                <!-- <p style="color: #555555;">The NRV DesignX PVT LTD Team</p> -->
+                <p style="color: #555555;">DesignX</p> <!--@gunjan@10122024 - Modify templates for Change Password and Forgot Password.-->
             </td>
         </tr>
         <tr>
             <td style="background-color: #f4f4f4; padding: 10px; text-align: center; color: #777777;">
-                &copy; 2024 NRV DesignX PVT LTD. All rights reserved.
+                <!-- &copy; 2024 NRV DesignX PVT LTD. All rights reserved. -->
+                &copy; DesignX. All rights reserved. <!--@gunjan@10122024 - Modify templates for Change Password and Forgot Password.-->
             </td>
         </tr>
     </table>

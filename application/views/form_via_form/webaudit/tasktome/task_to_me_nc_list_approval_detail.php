@@ -125,7 +125,6 @@ padding-right: 142.8625px !important;
 				<div class="float-left mt-3 mr-3">
 					<?php
 					//@mitesh-14062024-Tasktome filter and and on click of card redirect it to applied filter when click on back button
-					$this->load->helper('custom');//Load the custom helper
 					// Get the previous URL from the cookie
 					$backUrl = get_ttm_previous_url_cookie();
 					// Check if the cookie exists and set a default value if it doesn't

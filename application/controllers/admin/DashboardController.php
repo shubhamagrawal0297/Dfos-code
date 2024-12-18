@@ -47,7 +47,7 @@ class DashboardController extends CI_Controller
         $module_id = $this->input->get("module_id") ?? $this->module_id;
         $type = $this->input->get("type");
         $data['module_id'] = $module_id;
-        $data['module_url'] = $this->SitefunctionIot->get_data_by_id("modules_url", "module_id", $module_id, "modules_url_id,url,height,title,url_status",array("url_status"=>'1'));
+        $data['module_url'] = $this->SitefunctionIot->get_data_by_id("modules_url", "module_id", $module_id, "modules_url_id,url,height,title,url_status", array("url_status" => '1'));
         $dashboard_list = $this->ModuleModel->audit_dashboard_list($module_id);
         if (!$type && !empty($dashboard_list) && $dashboard_list[0]->dashboard_id != 9) {
             $url = site_url() . $dashboard_list[0]->dashboard_url . "?module_id=" . $module_id;
@@ -64,7 +64,7 @@ class DashboardController extends CI_Controller
                 // get module data
                 $module_data = $this->SitefunctionIot->get_data_by_id("modules_url", "module_id", $this->module_id, "modules_url_id,url,height,title,url_status");
                 $data['module_data'] = $module_data;
-                
+
                 $user_data = $this->Sitefunction->getIdWiseData("users", "user_id", $this->user_id);
                 $user_resources = !empty($user_data) && $user_data->user_resources != '' ? explode(",", $user_data->user_resources) : '';
                 // get user wise resources 
@@ -89,7 +89,7 @@ class DashboardController extends CI_Controller
                     if ($dashboard_style != '' && $dashboard_style == '2') {
                         $this->load->view('dashboard/new/iot_dashboard_style2', $data);
                     } else if ($dashboard_style != '' && $dashboard_style == '3') {
-                        
+
                         // echo "<pre>";print_r($data);exit();
                         $this->load->view('dashboard/new/iot_dashboard_style3', $data);
                     } else if ($dashboard_style != '' && $dashboard_style == '1') {
@@ -354,6 +354,7 @@ class DashboardController extends CI_Controller
         if ($clear) {
             $module_session = $this->session->userdata("is_user_logged_in");
             $module_session['selected_module'] = "";
+            $module_session['module_id'] = "";
             $this->User->setSessionModuleId($this->user_id, null);
             $this->session->set_userdata('is_user_logged_in', $module_session);
         }
@@ -400,8 +401,16 @@ class DashboardController extends CI_Controller
         if ($clear) {
             $module_session = $this->session->userdata("is_user_logged_in");
             $module_session['selected_module'] = "";
+             // Check if 'module_id' exists //@mitesh@26112024 #brokenaccesscontrol
+             if (isset($module_session['module_id'])) {
+                unset($module_session['module_id']); // Remove the 'module_id' key
+            }
             $this->User->setSessionModuleId($this->user_id, null);
             $this->session->set_userdata('is_user_logged_in', $module_session);
+        }
+        else
+        {
+            $this->UrlAccessModel->canAcessDashboard();//@mitesh@26112024#brokenaccesscontrol
         }
 
         // Check if module list is already came in post request or not @mitesh@23092024 #localsearch
@@ -412,8 +421,7 @@ class DashboardController extends CI_Controller
             $module_list = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
             $data['module_list_api_result'] = $module_list;
             // echo "<pre>";print_r($module_list);die;
-        } 
-        else if ($isFilterCall && $search_data != '') { //When search ajax call execute @mitesh@23092024 #localsearch
+        } else if ($isFilterCall && $search_data != '') { //When search ajax call execute @mitesh@23092024 #localsearch
             // Use array_filter to filter the array
             $filteredModules = array_filter($module_list, function ($module) use ($search_data) {
                 return stripos($module->module_name, $search_data) !== false; // Case-insensitive match
@@ -564,6 +572,7 @@ class DashboardController extends CI_Controller
 
         if ($clear) {
             $module_session['selected_module'] = "";
+            $module_session['module_id'] = "";
             $this->User->setSessionModuleId($this->user_id, null);
         }
 
@@ -573,14 +582,15 @@ class DashboardController extends CI_Controller
 
     public function dashboardModuleAdd()
     {
+        $this->UrlAccessModel->canAcessDashboard(2,5,7);////@mitesh@26112024#brokenaccesscontrol
         //@gunjan@10092024 - #vaptreport - Absence of Rate Limit on Module Creation
-        $this->load->helper('ratelimit_helper');
+        //$this->load->helper('ratelimit_helper');
 
         // Get the user's IP address
-        $ip_address = getIpAddress();// Use your existing function or $_SERVER['REMOTE_ADDR']
-    
+        $ip_address = getIpAddress(); // Use your existing function or $_SERVER['REMOTE_ADDR']
+
         // Enforce rate limiting: max 3 requests every 5 minutes (300 seconds)
-        limitRequests($ip_address, 1, 300);
+        //limitRequests($ip_address, 3, 300);
         //@end
 
         $url = $_SERVER['HTTP_REFERER'];
@@ -634,6 +644,7 @@ class DashboardController extends CI_Controller
                 'Module Name' => $moduleData->module_name
             )
         );
+
         if (!empty($data_insert_id) && $data_insert_id > 0 && $insertData['module_type'] == 'audit') {
             $iot_url = site_url('admin/iot/dashboard/view') . '?module_id=' . $data_insert_id;
             $dataArray = array(

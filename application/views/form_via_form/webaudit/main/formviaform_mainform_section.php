@@ -34,7 +34,6 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 			<div class="AuditView" style="border-radius: 0;text-align: center;">
 			    <?php
 					//@mitesh-14062024-Tasktome filter and and on click of card redirect it to applied filter when click on back button
-					$this->load->helper('custom');//Load the custom helper
 					// Get the previous URL from the cookie
 					$backUrl = get_ttm_previous_url_cookie();
 					// Check if the cookie exists and set a default value if it doesn't
@@ -94,7 +93,6 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 						$url.="&reference_answer_id=".$_GET['reference_answer_id'];
 					}
 					
-					$this->load->helper('custom'); //Load the custom helper
 					set_audit_previous_url_cookie(current_url().'?'.$_SERVER['QUERY_STRING']);
 			?>
 				<a class="show_loader" style="color: black;text-decoration: none;<?=$disable_click;?>" href="<?=$url;?>">

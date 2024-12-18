@@ -65,10 +65,10 @@
                             </select>
                         </td>
                         <td>
-                            <input type="number" class="form-control m-input" value="<?=(!empty($row->rejection_quantity) ? $row->rejection_quantity : 0);?>" onchange="functionRejectionValue(this,1)" name="rejection_quantity[]" min="0" required >
+                            <input type="number" class="form-control m-input" value="<?=(!empty($row->rejection_quantity) ? $row->rejection_quantity : 0);?>" onchange="functionRejectionValue(this,<?=$key+1?>)" name="rejection_quantity[]" min="0" required >
                         </td>
                         <td>
-                            <input type="number" class="form-control m-input"  value="<?=(!empty($row->rejection_weight) ? $row->rejection_weight : 0);?>" name="rejection_weight[]" id="rejectionWeight_1"  step="any" >
+                            <input type="number" class="form-control m-input"  value="<?=(!empty($row->rejection_weight) ? $row->rejection_weight : 0);?>" name="rejection_weight[]" id="rejectionWeight_<?=$key+1?>"  step="any" >
                             <!-- readonly -->
                         </td>
                         <td>
@@ -284,6 +284,6 @@
         if(cavity_weight > 0 && rejection_quantity > 0){
             rejection_weight_value = (rejection_quantity * cavity_weight);
         }
-        // $(rejectionWeightId).val(rejection_weight_value);
+        $(rejectionWeightId).val(rejection_weight_value);
     }
 </script>

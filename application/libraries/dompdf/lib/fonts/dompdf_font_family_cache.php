@@ -77,6 +77,10 @@
     'italic' => $fontDir . '/DejaVuSerif-Italic',
     'normal' => $fontDir . '/DejaVuSerif',
   ),
+  // 'myDevanagari' => array(
+  //   'normal' => $fontDir . 'Arvo-Regular',
+  //   'bold' => $fontDir . 'Arvo-Bold',
+  // ),
   'summernote' => array(
     'normal' => $fontDir . '/370434816ef938f0201f2e2211c468c5',
   ),
@@ -101,7 +105,26 @@
   'glyphicons halflings' => array(
     'normal' => $fontDir . '/6ed5261475a72ba92983868bca0014c4',
   ),
-  'hind' => array(
-    'normal' => $fontDir . '/78de7bd2a18ba6ef7e8417fb7aecfc3c',
-  ),
+  // 'noto sans devanagari' => array(
+  //   'normal' => $fontDir . '/11b580253d15f6f998af946e52695800',
+  // ),
+  // 'notosansdevanagari' => array(
+  //   'normal' => $fontDir . '/b4f4cfa6ed3db525affe424186313556',
+  // ),
+  // 'hind' => array(
+  //   'normal' => $fontDir . '/b4f4cfa6ed3db525affe424186313556',
+  // ),
+  // 'devanagari' => array(
+  //   'bold' => $fontDir . '/NotoSansDevanagari-Bold',
+  //   'normal' => $fontDir . '/NotoSansDevanagari-Regular',
+  // ),
+  // 'yomogi' => array(
+  //   'normal' => $fontDir . '/9db6888673a3e860320c276d4e7f5afe',
+  // ),
+  // 'notosansregular' => array(
+  //   'normal' => $fontDir . '/b4f4cfa6ed3db525affe424186313556',
+  // ),
+  // 'noto sans' => array(
+  //   'normal' => $fontDir . '/fff4855adddcc309f4965600a5dd1252',
+  // ),
 ) ?>

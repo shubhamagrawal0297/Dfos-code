@@ -27,6 +27,9 @@ class NotificationTemplateController extends CI_Controller {
             "asc"#OrderByVal
         );
 
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$moduleId,"is_page"=>"module"));
+
         $this->load->view("form_via_form/notification_template/index", $data);
     }
 
@@ -70,6 +73,9 @@ class NotificationTemplateController extends CI_Controller {
 
     public function addNewRule($moduleId, $type)
     {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$moduleId,"is_page"=>"module"));
+
         if ($type=='update') {
             $record = $this->Sitefunction->fetchDataSingleRow(
                 "module_email_template_rules",
@@ -159,6 +165,9 @@ class NotificationTemplateController extends CI_Controller {
         $triggerOnId = $this->input->post('trigger_on_id');
         $ccUserId = $this->input->post('cc_user_ids');
         $toUserId = $this->input->post('to_user_ids');
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$moduleId,"is_page"=>"module"));
 
         if (!$moduleId):
             $this->session->set_flashdata('error', 'Please complete all fields.');
@@ -353,6 +362,9 @@ class NotificationTemplateController extends CI_Controller {
 
     public function manageTemplate($moduleId)
     {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$moduleId,"is_page"=>"module"));
+
         $data['module_id'] = $moduleId;
         $data['templates'] = $this->templatesArray();
         $this->load->view("form_via_form/notification_template/manage_template", $data);
@@ -398,6 +410,9 @@ class NotificationTemplateController extends CI_Controller {
 
     public function createNewTemplate($moduleId)
     {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$moduleId,"is_page"=>"module"));
+        
         $data['dynamicVariables'] = $this->NotificationModel->dynamicEmailVariables();
         $data['module_id'] = $moduleId;
         $data['module_data'] = $this->Sitefunction->fetchDataSingleRow(
@@ -471,6 +486,9 @@ class NotificationTemplateController extends CI_Controller {
         $mailContent = $this->input->post('mail_content');
         $sendAttachment = $this->input->post('send_attachment');
 
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$moduleId,"is_page"=>"module"));
+
         if (!$moduleId):
             $this->session->set_flashdata('error', 'Please complete all fields.');
             redirect($url);
@@ -532,6 +550,9 @@ class NotificationTemplateController extends CI_Controller {
             ),"id,module_id"
         );
 
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$record->module_id,"is_page"=>"module"));
+
         if ($record) {
             #Check if this template is assigned to any rule
 
@@ -577,6 +598,9 @@ class NotificationTemplateController extends CI_Controller {
         $users = $this->User->getUserlistResponsiblity($arrayArg);
         $data['users'] = $users;
 
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$moduleId,"is_page"=>"module"));
+
         $this->load->view("form_via_form/notification_template/list", $data);
     }
 
@@ -619,6 +643,9 @@ class NotificationTemplateController extends CI_Controller {
         $content = $this->input->post('message');
         $cc_user_ids = $this->input->post('cc_user_ids');
         $id = $this->input->post('id');
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$moduleId,"is_page"=>"module"));
 
         if (!$moduleId):
             $this->session->set_flashdata('error', 'Please complete all fields.');

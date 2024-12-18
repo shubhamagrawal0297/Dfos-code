@@ -35,7 +35,6 @@ $this->load->view("form_via_form/webaudit/main/v3/question_form_css");
             <div class="AuditView">
                 <!-- @maulik@17072024 - Back button not required in the Open URL form -->
                 <?php if (!$is_open_url) {
-                    $this->load->helper('custom'); //Load the custom helper
                     // Get the previous URL from the cookie
                     if (isset($_GET['backbtn']) && $_GET['backbtn']) {
                         $backUrl = base64_decode($_GET['backbtn']);
@@ -296,8 +295,8 @@ $this->load->view("form_via_form/webaudit/main/v3/question_form_css");
                             #Singnature
                             if ($is_signature == 1 && !$fvf_main_audit_id) { ?>
                                 <div class="col-md-8 row">
-                                    <label class="col-form-label">Auditor Signature</label>
-                                    <div class="m-signature-pad">
+                                    <label class="col-form-label">Signature</label>
+                                    <div class="m-signature-pad col-md-12 p-0">
                                         <div class="m-signature-pad--body">
                                             <canvas id="signature-pad" class="signature-pad" width="700" height="250"></canvas>
                                             <input type="hidden" name="auditor_signature" id="auditor_signature" value="">
@@ -389,8 +388,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     var avgValue;
     var is_min_max_sku = <?= $other_data ? $other_data->is_min_max_sku : '""' ?>;
     var is_min_max_avg = <?= $other_data ? $other_data->is_min_max_avg : '""' ?>;
+    var isOpenUrl = '<?= $is_open_url ? 1 : 0 ?>';
     var is_error = 0;
-    var isOpenUrl = '<?=$is_open_url?1:0?>';
     calculateTotalScore();
 
     function calculateTotalScore() { //@kiran@23102023
@@ -499,7 +498,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             data: {
                 'form_id': form_id,
                 'section_id': section_id,
-                'repeat_section_count': (repeatSectionNumber + 1)
+                'repeat_section_count': (repeatSectionNumber + 1),
+                'is_open_url': isOpenUrl
             },
             dataType: 'json',
             success: function(res) {
@@ -1581,7 +1581,12 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             var min = parseFloat(sliderInput.attr("data-slider-min"));
             var max = parseFloat(sliderInput.attr("data-slider-max"));
             var step = parseFloat(sliderInput.attr("data-slider-step"));
-            var sliderValue = parseFloat(sliderInput.attr("data-slider-value"));
+            var sliderValue = parseFloat(sliderInput.attr("data-slider-value")); //Check for draft answer first
+            if(!sliderValue) //If not draft answer then check for changed slider value
+            {
+                sliderValue = parseFloat(sliderInput.attr("data-value"));
+            }
+            
             sliderInput.slider({
                 min: min,
                 max: max,
@@ -1958,6 +1963,20 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         ?>
         //end@mitesh@24072024-To show draft message alert if draft exist
     });
+</script>
+<!-- #Maulik@18062024 - dynamic variable -->
+<script type="text/javascript" src="<?= site_url(); ?>assets/externaljscss/dynamic-variable.js"></script>
+<script>
+    var dynamicVariables = {
+        module_id: <?= json_encode(isset($module_id) ? $module_id : ''); ?>,
+        form_id: <?= json_encode(isset($other_data->fvf_main_form_id) ? $other_data->fvf_main_form_id : ''); ?>,
+        audit_id: <?= json_encode(isset($linked_mainaudit_id) ? $linked_mainaudit_id : ''); ?>,
+        nc_id: <?= json_encode(isset($nc_id) ? $nc_id : ''); ?>,
+        // #M0407@maulik@04072024 - add section id dynamic
+        section_id: <?= json_encode(isset($sectionlist) ? $sectionlist[0]->fvf_section_id : ''); ?>
+    };
+
+    replaceDynamicVariable(dynamicVariables);
 </script>
 
 <?php

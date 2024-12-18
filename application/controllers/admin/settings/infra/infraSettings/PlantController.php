@@ -10,6 +10,7 @@ class PlantController extends CI_Controller {
             $this->load->model('User');
             $this->load->model('Sitefunction');
             $this->load->model('PlantModel');
+            
     }
 
     public function plant_list($site_id)
@@ -46,6 +47,8 @@ class PlantController extends CI_Controller {
 
     public function plant_add()
     {
+        $this->UrlAccessModel->canAcessSetupInfra();//@mitesh@27112024#brokenaccesscontrol
+        
         $this->Sitefunction->checkIsUserLogin();
         $user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
         $plant_name = $this->input->post("plant_name");
@@ -90,6 +93,7 @@ class PlantController extends CI_Controller {
                     'Plant Name' => $plant_name,
                 )
             );
+
             $this->session->set_flashdata('success', 'Updated Successfully.');
             redirect($_SERVER['HTTP_REFERER'],'refresh');
         }
@@ -104,6 +108,8 @@ class PlantController extends CI_Controller {
 
     public function plantListAjax()
     {
+        $this->UrlAccessModel->canAcessSetupInfra();//@mitesh@27112024#brokenaccesscontrol
+
         $this->Sitefunction->checkIsUserLogin();
         $site_id = $this->input->get("site_id");
         $plant_list = $this->PlantModel->getPlantList($site_id);
@@ -112,6 +118,8 @@ class PlantController extends CI_Controller {
     
     public function plantDelete($id)
     {
+        $this->UrlAccessModel->canAcessSetupInfra();//@mitesh@27112024#brokenaccesscontrol
+
         $this->Sitefunction->checkIsUserLogin();
         if($id !=''){
 

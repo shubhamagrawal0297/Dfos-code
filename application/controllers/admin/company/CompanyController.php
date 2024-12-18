@@ -18,10 +18,15 @@ class CompanyController extends CI_Controller {
 
         $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
         $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
-        $this->load->helper('custom'); //Load the custom helper @mitesh@29102024
     }
     
     public function companyList()
+    {
+        $data['company_list'] = $this->CompanyModel->getCompanyList("companies","deleted");
+        $this->load->view('company/company_list',$data);
+    }
+
+    public function companyList05122024()
     {
         $company_id = $this->input->get("company_id");
         if($company_id){
@@ -431,6 +436,7 @@ class CompanyController extends CI_Controller {
         //@gunjan@11062024-Add theme color
         $theme_color = trim($this->input->post('theme_color'));
 
+        // if(!$company_name || !$industry_id || !$firstname || !$email || !$company_base_url){
         if(!$company_name || !$industry_id || !$firstname || !$email){
             $this->session->set_flashdata('error', 'Please fill all field.');
             redirect($_SERVER['HTTP_REFERER']);
@@ -439,7 +445,6 @@ class CompanyController extends CI_Controller {
         // @gunjan@20092024 - Call the custom helper function to validate the password
         if($password)
         {
-            $this->load->helper('custom');
             $validation = validate_password($password);
             if ($validation !== true) {
                 $this->session->set_flashdata('error', $validation);
@@ -518,7 +523,7 @@ class CompanyController extends CI_Controller {
             $user_id = $this->Sitefunction->insertData("users",$insert_admin);
 
             $this->session->set_flashdata('success', 'Inserted Successfully.');
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect("admin/company/list");
         }
 
     }
@@ -1434,6 +1439,24 @@ class CompanyController extends CI_Controller {
         redirect($_SERVER['HTTP_REFERER']);
     }
     /*end*/
+
+    // @maulik@04122024 - ## add new company
+    public function addCompany(){
+        $company_id = $this->input->get("company_id");
+        if($company_id){
+            $edit_data = $this->Sitefunction->getIdWiseData("companies","company_id",$company_id);
+            $data['edit_data'] = $edit_data;
+            $data['company_id'] = $company_id;
+            $company_admindata = $this->CompanyModel->getCompanyAdminDetail($company_id);
+            $password_de = $this->Sitefunction->decrypt($company_admindata->password);
+            $company_admindata->password = $password_de;
+            $data['company_admindata'] = $company_admindata;
+             // echo "<pre>";print_r($data['edit_data']);exit();
+        }
+        // $data['company_list'] = $this->CompanyModel->getCompanyList("companies","deleted");
+        // echo $this->db->last_query();exit();
+        $this->load->view('company/add_new_company', $data);
+    }
 }
 
 ?>

@@ -19,7 +19,7 @@ class ExternalReportController extends CI_Controller
     }
     public function addExternalReports()
     {
-        $this->User->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
         // add module_id filter #vipin@21Dec2023
         $report_id = $this->input->get("report_id");
         $module_id = $this->input->get("module_id") ?? 0;
@@ -58,6 +58,7 @@ class ExternalReportController extends CI_Controller
     }
     public function externalReportStore()
     {
+        $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
         // #Maulik#27-March-2024 unique report title company wise and remove delete report then insert new logic
         $report_title = $this->input->post("report_title");
         $report_url = $this->input->post("report_url");
@@ -103,6 +104,7 @@ class ExternalReportController extends CI_Controller
 
     public function externalReportDelete()
     {
+        $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
         $report_id = $this->input->get("id");
         $type = $this->input->get("type");
         if($report_id){
@@ -115,6 +117,7 @@ class ExternalReportController extends CI_Controller
     }
 
     public function reportView($id){
+        $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
         $this->data['report_data'] = $this->Sitefunction->getIdWiseData("tbl_external_reports","report_id",$id);
         $this->load->view("company/externla_reports/report_view",$this->data);
     }

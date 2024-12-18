@@ -426,18 +426,18 @@ class SiteFunction extends CI_Model
     protected $table_module_email_templates = "module_email_templates";
     protected $table_email_triggers = "email_triggers";
     protected $table_module_email_template_rules = "module_email_template_rules";
-    protected $table_bot_configurations = "bot_configurations";//@kiran@01072024#botApiImplementation
-    protected $table_user_persona_groups = "user_persona_groups";//@maulik@16082024#userpersona
-    protected $table_user_persona_screen_access = "user_persona_screen_access";//@maulik@27082024#userpersona
-    protected $table_user_persona_screens = "user_persona_screens";//@maulik@27082024#userpersona
-    protected $table_user_persona_access_levels = "user_persona_access_levels";//@maulik@27082024#userpersona
+    protected $table_bot_configurations = "bot_configurations"; //@kiran@01072024#botApiImplementation
+    protected $table_user_persona_groups = "user_persona_groups"; //@maulik@16082024#userpersona
+    protected $table_user_persona_screen_access = "user_persona_screen_access"; //@maulik@27082024#userpersona
+    protected $table_user_persona_screens = "user_persona_screens"; //@maulik@27082024#userpersona
+    protected $table_user_persona_access_levels = "user_persona_access_levels"; //@maulik@27082024#userpersona
 
     //@kiran@23102024#grafanalogin
     protected $table_grafana_codes = "grafana_codes";
     protected $table_grafana_clients = "grafana_clients";
     protected $table_grafana_tokens = "grafana_tokens";
 
-    protected $table_failed_login_attempts = "failed_login_attempts";//@gunjan@26112024#failedLoginAttempts
+    protected $table_failed_login_attempts = "failed_login_attempts";
 
     public function checkCompanyAndModuleSelect()
     {
@@ -498,8 +498,8 @@ class SiteFunction extends CI_Model
             return false;
         }
     }
-//@shraddha@28052024
-    public function getAllSites($where,$fvf_main_sites)
+    //@shraddha@28052024
+    public function getAllSites($where, $fvf_main_sites)
     {
         $this->db->select("sites.site_id, sites.site_name");
         $this->db->from("sites");
@@ -512,15 +512,15 @@ class SiteFunction extends CI_Model
             return false;
         }
         // $this->db->where("`sites`.`site_id` NOT IN $fvf_main_sites");
-    //     $res = $this->db->get();
-    //     // echo $this->db->last_query(); exit;
-    //     print_r($res->num_rows()); die;
-    //     if ($res->num_rows() > 0) {
-    //         return $res->result();
-    //     } else {
-    //         return false;
-    //     }
-    }//End
+        //     $res = $this->db->get();
+        //     // echo $this->db->last_query(); exit;
+        //     print_r($res->num_rows()); die;
+        //     if ($res->num_rows() > 0) {
+        //         return $res->result();
+        //     } else {
+        //         return false;
+        //     }
+    } //End
 
     function tableFieldList($table_name = "")
     {
@@ -700,14 +700,20 @@ class SiteFunction extends CI_Model
         }
     }
 
-    public function validateHeaderToken($token, $user_id)
+    public function validateHeaderToken($token, $user_id, $screenName=null)
     {
 
         //@kiran@01102024 - Logout user from app in case of delete or disable user from admin
-        $this->db->where("user_status",0);
-        $this->db->where("deleted_at",'0000-00-00 00:00:00');
+        $this->db->where("user_status", 0);
+        $this->db->where("deleted_at", '0000-00-00 00:00:00');
 
         $this->db->where("Authorization", $token);
+        //@gunjan@10122024 - Mandatory password validation
+        if($screenName==null)
+        {
+            $this->db->where("is_new_password", 0); 
+        }
+        //@end
         $this->db->where("user_id", $user_id);
         $this->db->select('*');
         $token_list = $this->db->get($this->table_users);
@@ -786,7 +792,7 @@ class SiteFunction extends CI_Model
         return $dompdf->stream($data['filename'] . ".pdf");
     }
 
-    public function generateQRcode($data)
+    public function generateQRcode_03122024($data)
     {
         $this->load->library('ci_qr_code');
         $this->config->load('qr_code');
@@ -820,6 +826,57 @@ class SiteFunction extends CI_Model
         $file = $params['savename'];
 
         return $data['image_name'];
+    }
+
+    //@kiran@03122024 - Check is GD library loaded for QR-generate
+    public function generateQRcode($data){
+        try {
+            
+            // Check if the GD library is installed and enabled
+            if (!extension_loaded('gd')) {
+                //throw new Exception('GD library is not installed or enabled. Please install/enable it to generate QR codes.');
+                return false;
+            }
+
+            // Load the necessary libraries and configurations
+            $this->load->library('ci_qr_code');
+            $this->config->load('qr_code');
+
+            // Set up the image directory
+            $imagedir = isset($data['imagedir']) && $data['imagedir'] ? $data['imagedir'] : $this->config->item('imagedir');
+
+            // Configure QR code settings
+            $qr_code_config = array(
+                'cacheable' => $this->config->item('cacheable'),
+                'cachedir'  => $this->config->item('cachedir'),
+                'imagedir'  => $imagedir,
+                'errorlog'  => $this->config->item('errorlog'),
+                'ciqrcodelib' => $this->config->item('ciqrcodelib'),
+                'quality'   => $this->config->item('quality'),
+                'size'      => $this->config->item('size'),
+                'black'     => $this->config->item('black'),
+                'white'     => $this->config->item('white'),
+            );
+            $this->ci_qr_code->initialize($qr_code_config);
+
+            // Set QR code parameters
+            $params['data'] = $data['codeContents'];
+            $params['level'] = 'H'; // Error correction level
+            $params['size'] = 2; // Size of the QR code
+
+            // Create the directory if it doesn't exist
+            $this->createDirectoryMultiple(['pathInfo' => $qr_code_config['imagedir']]);
+
+            // Generate the QR code
+            $params['savename'] = FCPATH . $qr_code_config['imagedir'] . $data['image_name'];
+            $this->ci_qr_code->generate($params);
+
+            // Return the image name if successful
+            return $data['image_name'];
+        } catch (Exception $e) {
+            log_message('error', 'QR Code generation failed: ' . $e->getMessage());
+            return false;
+        }
     }
 
     public function createDirectoryMultiple($array_arg)
@@ -888,25 +945,26 @@ class SiteFunction extends CI_Model
     // }
 
     // Start code by Pravesh for row count
-    public function countData($table,$condition){
-        return $result = $this->db->get_where($table, $condition)->num_rows(); 
+    public function countData($table, $condition)
+    {
+        return $result = $this->db->get_where($table, $condition)->num_rows();
     }
-   // Start code by Pravesh for row count
+    // Start code by Pravesh for row count
 
     public function getTableRowCount($table, $where)
-    { 
+    {
         $tablename = 'table_' . $table;
         $result = $this->db->get_where($this->$tablename, $where);
         return $result->num_rows();
     }
 
-    public function getTableRowCountWithFindInSet($table, $where,$findInSet=false)
+    public function getTableRowCountWithFindInSet($table, $where, $findInSet = false)
     {
         $tablename = 'table_' . $table;
         $findInSetID = $findInSet['value'];
         $findInSetColumn = $findInSet['column'];
         $this->db->group_start();
-        foreach($findInSetID as $recordId) {
+        foreach ($findInSetID as $recordId) {
             $this->db->or_where("FIND_IN_SET('$recordId',$findInSetColumn) > 0");
         }
         $this->db->group_end();
@@ -928,14 +986,13 @@ class SiteFunction extends CI_Model
         return $result->result();
     }
 
-    public function fetchDataSingleRow($table, $data, $fields = null,$findInSet=false)
+    public function fetchDataSingleRow($table, $data, $fields = null, $findInSet = false)
     {
         $tablename = 'table_' . $table;
         if ($fields) {
             $this->db->select($fields);
         }
-        if($findInSet)
-        {
+        if ($findInSet) {
             $findInSetID = $findInSet['value'];
             $findInSetColumn = $findInSet['column'];
             $this->db->where("FIND_IN_SET('$findInSetID',$findInSetColumn) > 0");
@@ -963,7 +1020,7 @@ class SiteFunction extends CI_Model
             //$this->db->where("user_id", $user_id);
             $this->db->where("is_deleted", 0);
             $res = $this->db->get($this->table_dynamic_labels);
-            
+
             if ($res->num_rows() > 0) {
                 return $res->row();
             } else {
@@ -989,7 +1046,7 @@ class SiteFunction extends CI_Model
         }
     }
 
-    function callAPI($method, $url, $data, $token, $return_status = null,$header=null)
+    function callAPI($method, $url, $data, $token, $return_status = null, $header = null)
     {
         $curl = curl_init();
 
@@ -999,9 +1056,8 @@ class SiteFunction extends CI_Model
             'platform_type: 1'
         );
 
-        if($header && isset($header['filter_json']))
-        {
-            $curlHeader[] = 'filter_json: '.$header['filter_json'];
+        if ($header && isset($header['filter_json'])) {
+            $curlHeader[] = 'filter_json: ' . $header['filter_json'];
         }
 
         switch ($method) {
@@ -1086,7 +1142,7 @@ class SiteFunction extends CI_Model
         // OPTIONS:
         curl_setopt($curl, CURLOPT_URL, $url);
         curl_setopt($curl, CURLOPT_HTTPHEADER, array(
-            'api_version: 7',//@kiran@05082024#saveasdraftapikiran change from 5 to 7
+            'api_version: 7', //@kiran@05082024#saveasdraftapikiran change from 5 to 7
             'Authorization:' . $token,
             'Content-Type: multipart/form-data',
             'platform_type: 1'
@@ -1511,18 +1567,18 @@ class SiteFunction extends CI_Model
         }
     }
 
-    public function getTableUserDataDesc($user_id, $alarm_id = null,$offset = null)
+    public function getTableUserDataDesc($user_id, $alarm_id = null, $offset = null)
     {
         $cond = '';
         if ($alarm_id) {
             $cond = ' AND alarm_id = "' . $alarm_id . '" ';
         }
         $limit = "";
-        if($offset != null && $offset >= 0){
-            $limit = ' LIMIT '.$offset.', 10 ';
+        if ($offset != null && $offset >= 0) {
+            $limit = ' LIMIT ' . $offset . ', 10 ';
         }
 
-        $query = $this->db->query("select * from ank_trigger_push_notification join ank_numbers on char_length(user_id) - char_length(replace(user_id, ',', '')) >= n - 1 where substring_index( substring_index(user_id, ',', n), ',', -1 ) = '" . $user_id . "' " . $cond . " ORDER by id desc".$limit);
+        $query = $this->db->query("select * from ank_trigger_push_notification join ank_numbers on char_length(user_id) - char_length(replace(user_id, ',', '')) >= n - 1 where substring_index( substring_index(user_id, ',', n), ',', -1 ) = '" . $user_id . "' " . $cond . " ORDER by id desc" . $limit);
         if ($query->num_rows() > 0) {
             return $query->result();
         } else {
@@ -2048,15 +2104,15 @@ class SiteFunction extends CI_Model
     // @Maulik @10-05-2024 Get count if nc + secondary + sub + audit approvals + nc approvals
     public function getPendingTasksCount($pend_arg)
     {
-        return 0;//@kiran@27052024-code removed
-        
+        return 0; //@kiran@27052024-code removed
+
         // nc main
         $formvia_taskcount_main = $this->FormViaFormTaskModel->getMainformTaskListApi($pend_arg);
-        $formvia_taskcount_main = empty($formvia_taskcount_main) ? '0':$formvia_taskcount_main;
+        $formvia_taskcount_main = empty($formvia_taskcount_main) ? '0' : $formvia_taskcount_main;
 
         // nc sub
         $formvia_taskcount_sub = $this->FormViaFormTaskModel->getSubformTaskListApi($pend_arg);
-        $formvia_taskcount_sub = empty($formvia_taskcount_sub) ? '0':$formvia_taskcount_sub;
+        $formvia_taskcount_sub = empty($formvia_taskcount_sub) ? '0' : $formvia_taskcount_sub;
 
         // secondary
         $formvia_taskcount_secondary = $this->FormViaFormTaskModel->getSecondaryTaskListAPI($pend_arg);
@@ -2069,7 +2125,7 @@ class SiteFunction extends CI_Model
         //audit approval
         $formvia_taskcount_approval_audit = $this->FormViaFormTaskModel->auditsTaskApprovalList($pend_arg);
         $formvia_taskcount_approval_audit = empty($formvia_taskcount_approval_audit) ? '0' : $formvia_taskcount_approval_audit;
-        
+
         // nc approval
         $formvia_taskcount_ncApprovals = $this->FormViaFormTaskModel->ncAuditApprovalList($pend_arg);
         $formvia_taskcount_ncApprovals = empty($formvia_taskcount_ncApprovals) ? '0' : $formvia_taskcount_ncApprovals;
@@ -2084,10 +2140,11 @@ class SiteFunction extends CI_Model
         return $totalCount;
     }
 
-    public function getDynamicLabel($user_id, $module_id) {
-        $labelApi = site_url()."api/v3/common/dynamiclabel/label-list?user_id=".$user_id."&module_id=".$module_id."&is_web=1"; //."&is_flag=1"
+    public function getDynamicLabel($user_id, $module_id)
+    {
+        $labelApi = site_url() . "api/v3/common/dynamiclabel/label-list?user_id=" . $user_id . "&module_id=" . $module_id . "&is_web=1"; //."&is_flag=1"
         $labelData = $this->callAPI("GET", $labelApi, "", "");
-        if(empty($labelData)) {
+        if (empty($labelData)) {
             $labelData = (object) array(
                 "approval_date_details" => "Approval Date",
                 "approved_by_details" => "Approved By",
@@ -2102,5 +2159,91 @@ class SiteFunction extends CI_Model
             );
         }
         return $labelData;
+    }
+
+    //@mitesh@15112024 For Sidebar_new.php
+    public function multipleDynamicLabelWithDisplay($arg)
+    {
+        $labelKey = $arg['labelKey'];
+        $module_id = $arg['module_id'] ?? 0;
+        $company_id = $arg['company_id'];
+
+        //@mitesh@18112024#QueryCaching - Implementing cache for common quiries
+        // Generate a unique cache key
+        $cache_key = $this->getLabelCacheKey($module_id, $company_id);
+        // Check if the result is cached
+        $cached_data = $this->getCache($cache_key);
+
+        if ($cached_data) {
+            // Return the cached result
+            return $cached_data;
+        }
+
+        $this->db->select('IFNULL(dldm.web_name, dld.label_name) as label_name,IFNULL(dldm.is_column_display, 1) as is_display,dld.label_slug')->from('new_dynamic_label dld');
+        if ($module_id) :
+            $this->db->join('new_dynamic_label_modulwise dldm', '(dld.id = dldm.dynamic_label_id AND dldm.module_id = ' . $module_id . ')', 'LEFT');
+            $this->db->where('dld.label_type', 2);
+        else :
+            $this->db->join('new_dynamic_label_modulwise dldm', '(dld.id = dldm.dynamic_label_id AND dldm.company_id = ' . $company_id . ')', 'LEFT');
+            $this->db->where('dld.label_type', 1);
+        endif;
+        $this->db->where_in('dld.label_slug', $labelKey);
+        // echo $this->db->last_query();die;
+        $query = $this->db->get();
+        $result = $query->result();
+
+        $output = [];
+
+        foreach ($result as $row) {
+            $output[$row->label_slug] = $row->label_name;
+        }
+
+        //setcache //@mitesh@18112024#QueryCaching
+        $this->setCache($cache_key, $output);
+
+        return $output;
+    }
+
+    //@mitesh@18112024#QueryCaching
+    public function setCache($cache_key, $cache_data, $time = 86400) //(e.g., cache for 1 day)
+    {
+        $this->load->driver('cache');
+        if ($this->cache->file) {
+            // Cache the result for future use (e.g., cache for 1 hour)
+            $this->cache->file->save($cache_key, $cache_data, $time);
+        }
+    }
+
+    //@mitesh@18112024#QueryCaching
+    public function getCache($cache_key)
+    {
+        $this->load->driver('cache');
+        if ($this->cache->file) {
+            return $this->cache->file->get($cache_key);
+        }
+    }
+
+    //@mitesh@18112024#QueryCaching
+    public function deleteCache($cache_key)
+    {
+        $this->load->driver('cache');
+        if ($this->cache->file) {
+            $this->cache->file->delete($cache_key);
+        }
+    }
+
+    //@mitesh@18112024#QueryCaching - Get label cache key. Unique function so easily managed in case of name change
+    public function getLabelCacheKey($module_id, $company_id)
+    {
+        $module_id = $module_id ? $module_id : "0";
+        return 'labels_' . md5($module_id . "_" . $company_id);
+    }
+
+    //@mitesh@18112024#QueryCaching - Delete the cache on Update of labels
+    public function deleteLabelCache($module_id, $company_id)
+    {
+        $module_id = $module_id ? $module_id : "0";
+        $cache_key = $this->getLabelCacheKey($module_id, $company_id);
+        $this->deleteCache($cache_key);
     }
 }

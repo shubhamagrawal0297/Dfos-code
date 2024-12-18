@@ -19,7 +19,6 @@ class SettingController extends CI_Controller {
         $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
         $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
         $this->company_id = $this->session->userdata('company_data')['company_id'];
-        $this->load->helper('custom'); //Load the custom helper //@mitesh@30102024
     }
 
     public function companySubscribeList()

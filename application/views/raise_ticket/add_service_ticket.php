@@ -1,4 +1,4 @@
-<?php 
+<?php
 $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
 $SITE_ID = $this->session->userdata("is_user_logged_in")['SITE_ID'];
 $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
@@ -6,6 +6,13 @@ $is_plant_asset = $this->session->userdata("is_user_logged_in")['is_plant_asset'
 $dylabels = $this->Sitefunction->getDynamicLables();
 $email = isset($this->session->userdata("is_user_logged_in")['USER_EMAIL']) ? $this->session->userdata("is_user_logged_in")['USER_EMAIL'] : ''; 
 
+// @maulik @02122024 ##userpersona
+$group_id = $this->session->userdata("is_user_logged_in")['group_id'];//  @maulik@02122024 ##userpersona
+$isActionAvailable = $this->UserPersona->getAccessLevelData(array(
+    "group_id" => $group_id,
+    "screen_slug" => 'raise_ticket',
+    "access_level_slug" => 'raise_ticket_action_column'
+));
 ?>
 <?php $this->load->view("layout/header");?>
 <!-- END: Left Aside -->
@@ -20,6 +27,23 @@ $email = isset($this->session->userdata("is_user_logged_in")['USER_EMAIL']) ? $t
     </div>
 </div> -->
 
+<!-- // @maulik@25-11-2024 - ## raise ticket ui changes -->
+<div class="modal fade" id="ticketClosureModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Ticket Closure</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body ticket_closure_div">
+                <!-- Content will be loaded here via AJAX -->
+            </div>
+        </div>
+    </div>
+</div>
+<!-- end -->
 <div class="m-content">
     <div class="row">
         <div class="col-md-12">
@@ -53,7 +77,7 @@ $email = isset($this->session->userdata("is_user_logged_in")['USER_EMAIL']) ? $t
                                     <label for="example-text-input" class="form-label">
                                         Name*
                                     </label>
-                                    <input required type="text" name="name" class="form-control">
+                                    <input required type="text" name="name" class="form-control" value="<?= $username ?>" readonly> <!-- @maulik@30102024 - ## show logged in user name -->
                                 </div>
                             </div>
                             
@@ -75,7 +99,7 @@ $email = isset($this->session->userdata("is_user_logged_in")['USER_EMAIL']) ? $t
                                     <input type="hidden" name="module_type">
 
                                     <label for="example-text-input" class="form-label">
-                                        Module Id
+                                        Module Name
                                     </label>
                                     <select class="form-control" id="sel1" name="module_id">
                                         <option value="">Select Module</option>    
@@ -102,7 +126,8 @@ $email = isset($this->session->userdata("is_user_logged_in")['USER_EMAIL']) ? $t
                                     <label for="example-text-input" class="form-label">
                                         Image
                                     </label>
-                                    <input type="file" name="imageFile" accept="image/png, image/gif, image/jpeg"  class="form-control" id="imgInp" >
+                                    <input type="file" name="service_images[]" accept="image/png, image/gif, image/jpeg"  multiple class="form-control" id="imgInp"> <!-- @maulik@30102024 - ## allow multiple image upload -->
+                                    <!-- <input type="file" name="imageFile" accept="image/png, image/gif, image/jpeg" class="form-control" id="imgInp" > -->
                                     <img id="blah" src="#" width="100PX" alt="" />
                                 </div>
                             </div>
@@ -172,16 +197,22 @@ $email = isset($this->session->userdata("is_user_logged_in")['USER_EMAIL']) ? $t
                         <th>TICKET NO. </th>
                         <th>NAME</th>
                         <th>SUBJECT</th>
-                        <th>TYPE</th>
+                        <!-- <th>TYPE</th> -->
                         <th>MODULE</th>
                         <th>REMARK</th>
                         <th>USERNAME</th>
                         <th>IMAGE</th>
                         <th>STATUS</th>
-                        <th>CLOSED REMARK</th>
+                        <th>CLOSURE REMARK</th><!-- // @maulik@25-11-2024 - ## raise ticket ui changes -->
+                        <th>CLOSURE ATTACHMENT</th><!-- // @maulik@25-11-2024 - ## raise ticket ui changes -->
                         <th>CLOSE</th>
                         <th>CREATED AT</th>
-                        
+                        <?php if ($isActionAvailable) : ?><!-- @maulik@02122024 ##userpersona -->
+                            <!-- @maulik@17122024 - Hide actiion column if user role 8:Machine Manager -->
+                            <th class="action-column" style="<?=$user_role == 8 ? 'display:none' : ''?>">Action</th>
+                        <?php endif; ?>
+                        <!-- <th>Action</th>// @maulik@25-11-2024 - ## raise ticket ui changes -->
+
                     </tr>
                 </thead>
                 <tbody>
@@ -189,25 +220,53 @@ $email = isset($this->session->userdata("is_user_logged_in")['USER_EMAIL']) ? $t
                         if(isset($ticket_list) && $ticket_list !=''){
                             foreach ($ticket_list as $key => $row) {
                     ?>
-                    <tr>
-                        <td><?=$row->service_ticket_no;?></td>
-                        <td><?=$row->raised_by;?></td>
-                        <td><?=$row->service_subject;?></td>
-                        <td><?=ucfirst($row->service_type);?></td>
-                        <td><?=$row->module_name;?></td>
-                        <td><?=$row->service_remark;?></td>
-                        <td><?=$row->user_name;?></td>
-                        <td>
-                        <?php if($row->service_image):?>
-                        <img src="<?=$row->service_image;?>" width="100">
-                        <?php endif;?>
-                        </td>
-                        <td><?=$row->status_name;?></td>
-                        <td><?=$row->closed_remark;?></td>
-                        <td><?=empty($row->closed_at)? '' : date('d-m-Y H:i:s',strtotime($row->closed_at));?></td>
-                        <td><?=date('d-m-Y H:i:s',strtotime($row->created_at));?></td>
-                        
-                    </tr>
+                            <tr>
+                                <td><?= $row->service_ticket_no; ?></td>
+                                <td><?= $row->raised_by; ?></td>
+                                <td><?= $row->service_subject; ?></td>
+                                <!-- <td><?= ucfirst($row->service_type); ?></td> -->
+                                <td><?= $row->module_name; ?></td>
+                                <td><?= $row->service_remark; ?></td>
+                                <td><?= $row->user_name; ?></td>
+                                <!-- @maulik@01112024 - ## show all the images -->
+                                <td style="<?=($row->service_image ? 'display: flex;' : '')?>">
+                                    <?php if ($row->service_image):
+                                        foreach ($row->service_image as $key => $image) {
+                                    ?>
+                                            <img src="<?= $image; ?>" style="margin-right: 5px;" height="70" width="70">
+                                    <?php }
+                                    endif; ?>
+                                </td>
+                                <!-- end -->
+                                <td><?= $row->status_name; ?></td>
+                                <td><?= $row->closed_remark; ?></td>
+                                <!-- // @maulik@25-11-2024 - ## raise ticket ui changes -->
+                                <td style="<?= $row->issue_attachment ? 'display: flex' : '' ?>">
+                                    <?php if ($row->issue_attachment): ?>
+                                        <img src="<?= $row->issue_attachment; ?>" style="margin-right: 5px;" height="70" width="70">
+                                    <?php endif; ?>
+                                </td>
+                                <td><?= empty($row->closed_at) ? '' : date('d-m-Y H:i:s', strtotime($row->closed_at)); ?></td>
+                                <td><?= date('d-m-Y H:i:s', strtotime($row->created_at)); ?></td>
+                                <?php if ($isActionAvailable) : ?><!--@maulik@02122024 ##userpersona-->
+                                    <td style="<?=$user_role == 8 ? 'display:none' : ''?>">
+                                        <!-- // @maulik@15102024 - ## Check if the ticket is pending and more than 48 hours old -->
+                                        <div>
+                                            <?php if($row->is_escalation_show == 1 && $row->is_escalation_send == 0 && $row->status == 1):?>
+                                                <a href="<?=site_url();?>admin/TicketController/serviceTicketEscalation/<?=$row->id;?>" class="btn btn-primary" name="escalation_btn" id="escalation_btn" style="color: white;margin-bottom:5px;">Escalation</a>
+                                            <?php endif;?>
+                                        
+                                            <?php if ($row->status == 1): ?>
+                                                <a href="#" name="close_ticket" class="btn btn-primary showTicketClosurePopup"
+                                                    data-ticket-id="<?= $row->id; ?>" data-toggle="modal" data-target="#exampleModal">
+                                                    Close Ticket
+                                                </a>
+                                            <?php endif; ?>
+                                        </div>
+                                    </td>
+                                <?php endif; ?>
+                                <!-- <td><a href="#" name="close_ticket" class="btn btn-primary showTicketClosurePopup" data-ticket-id="<?= $row->id; ?>" data-toggle="modal" data-target="#exampleModal">Close Ticket</a></td> -->
+                            </tr>
                     <?php
                             }
                         }
@@ -255,3 +314,33 @@ function resetForm() {
     $('#sel1').val(null).trigger('change');
 }
 </script>
+<!-- // @maulik@25-11-2024 - ## raise ticket ui changes -->
+<script type="text/javascript">
+    $(document).ready(function() {
+        $('.showTicketClosurePopup').click(function() {
+            var ticket_id = $(this).data('ticket-id');
+            if (ticket_id) {
+                $.ajax({
+                    type: 'GET',
+                    url: '<?= site_url('admin/TicketController/viewTicketClosure'); ?>',
+                    data: {
+                        ticket_id: ticket_id,
+                    },
+                    success: function(response) {
+                        console.log(response);
+                        if (response) {
+                            $(".ticket_closure_div").html(response);
+                            $("#ticketClosureModal").modal('show');
+                        } else {
+                            alert("Failed to load ticket details.");
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error("AJAX Error: " + error);
+                    }
+                });
+            }
+        });
+    });
+</script>
+<!-- end -->

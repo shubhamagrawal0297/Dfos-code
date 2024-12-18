@@ -18,7 +18,8 @@ class SubResourceController extends CI_Controller
 
     public function subresourceList($resource_id)
     {
-        $this->User->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
+        
         $subresource_id = $this->input->get("id");
         if ($subresource_id != '') {
             $data['edit_data'] = $this->Sitefunction->getIdWiseData("subresources", "subresource_id", $subresource_id);
@@ -33,6 +34,8 @@ class SubResourceController extends CI_Controller
 
     public function subresourceStore()
     {
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
+        
         $subresource_name = $this->input->post("subresource_name");
         $resource_id = $this->input->post("resource_id");
         $id = $this->input->post("id");
@@ -215,6 +218,8 @@ class SubResourceController extends CI_Controller
 
     public function subresourceDelete($id)
     {
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
+
         if ($id != '') {
             $deleteUp = array("deleted_at" => CURRENT_DATETIME);
             $this->Sitefunction->updateData("subresources", "subresource_id", $id, $deleteUp);
@@ -232,6 +237,7 @@ class SubResourceController extends CI_Controller
 
     public function subresourceCSVStore()
     {
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
 
         $resource_id = $this->input->post("resource_id");
 

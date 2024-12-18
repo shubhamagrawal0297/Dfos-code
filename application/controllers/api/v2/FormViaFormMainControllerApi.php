@@ -1028,18 +1028,18 @@ class FormViaFormMainControllerApi extends REST_Controller {
         
         $formdata = $this->FormViaFormMainModel->getMainFormDetailApi($fvf_main_form_id);
 
-        //@kiran@07112024 - Feature - On scanning the Checksheet QR code, open the existing draft audit if the is_shift_wise_audit check is enabled. - API
-        $formdata->fvf_main_audit_id = "";
-        if($formdata->is_section_wise_audit == 1 && $formdata->is_section_shift_audit == 1){
-            $auditID = $this->FormViaFormMainModel->getShiftLastAuditID($formdata);
-            $formdata->fvf_main_audit_id = $auditID ?? "";
-        }
-
         if(!$formdata){
             $status = "error";
             $message = "No record found";
             $techfiles = (object) array();
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        }
+
+        //@kiran@07112024 - Feature - On scanning the Checksheet QR code, open the existing draft audit if the is_shift_wise_audit check is enabled. - API
+        $formdata->fvf_main_audit_id = "";
+        if($formdata->is_section_wise_audit == 1 && $formdata->is_section_shift_audit == 1){
+            $auditID = $this->FormViaFormMainModel->getShiftLastAuditID($formdata);
+            $formdata->fvf_main_audit_id = $auditID ?? "";
         }
         
         $status = "success";

@@ -338,6 +338,7 @@ class FormNCDetailController extends REST_Controller {
             $form_data = $this->db->get_where("form_via_form_main_forms",array('fvf_main_form_id' => $audit->fvf_main_form_id))->row();
             $audit->fvf_main_form_id = $audit->fvf_main_form_id;  
             $audit->fvf_main_form_name = $form_data->fvf_main_form_name; 
+
             if($arg->screen_name=='nc_closure')
             {
                 $audit->is_allow_multiple_audit = $form_data->is_allow_multiple_audit; 
@@ -345,6 +346,17 @@ class FormNCDetailController extends REST_Controller {
             else{
                 $audit->is_allow_multiple_audit = 0;
             }
+
+            //@kiran@02122024 - Bug :- A user who is not assigned to a secondary form is able to audit that form via multiple audit in Android and iOS
+            if($form_data->is_allow_multiple_audit == 1 && !empty($form_data->assigned_users)) {
+                $statusData = $this->Sitefunction->fetchData('form_via_form_ifblock_status',['audit_id'=>$arg->linked_mainaudit_id,'form_id'=>$form_data->fvf_main_form_id])[0] ?? "";
+                $assigned_users = $statusData->ifblock_users ? $statusData->ifblock_users : $form_data->assigned_users;
+                $assigned_users_ex = array_filter(explode(',',$assigned_users));
+                if($assigned_users_ex && !in_array($arg->user_id,$assigned_users_ex)){
+                    $audit->is_allow_multiple_audit = '0'; // Remove multiple audit icon
+                }
+            }
+            //End
 
             $audit->linked_mainaudit_id = $arg->linked_mainaudit_id;
             $audit->linked_main_form = $arg->fvf_main_form_id;
@@ -406,6 +418,17 @@ class FormNCDetailController extends REST_Controller {
                 
                 $secondForm->lastAuditData = (object)[];
                 $statusData = $this->Sitefunction->fetchData('form_via_form_ifblock_status',['audit_id'=>$fvf_main_audit_id,'form_id'=>$secondForm->fvf_main_form_id])[0] ?? "";
+
+                //@kiran@02122024 - Bug :- A user who is not assigned to a secondary form is able to audit that form via multiple audit in Android and iOS
+                if($secondForm->is_allow_multiple_audit == 1 && !empty($secondForm->assigned_users)) {
+                    $assigned_users = $statusData->ifblock_users ? $statusData->ifblock_users : $secondForm->assigned_users;
+                    $assigned_users_ex = array_filter(explode(',',$assigned_users));
+                    if($assigned_users_ex && !in_array($user_id,$assigned_users_ex)){
+                        $secondForm->is_allow_multiple_audit = '0'; // Remove multiple audit icon
+                    }
+                }
+                //End
+                
                 $secondForm->secondary_audit_status = "1";
                 if($secondForm->auditor_id):
                     $secondForm->secondary_audit_status = "2";
@@ -507,7 +530,7 @@ class FormNCDetailController extends REST_Controller {
 
     public function getSecondaryFormsListApi($arg){
 
-        $this->db->select("sf.fvf_main_form_id,lsf.fvf_main_form_name,a.fvf_main_audit_id,a.linked_mainaudit_id,MAX(a.created_at) as audit_date,a.user_id as auditor_id,sf.is_allow_multiple_audit,sf.is_section_show,sf.is_section_wise_audit,COUNT(a.fvf_main_audit_id) as total_audit,sf.module_id,sf.is_hide_disabled_subform,sf.is_approval_required, sf.linked_main_form, sf.is_ncclose_mandatory,1 as is_detail_view");
+        $this->db->select("sf.fvf_main_form_id,lsf.fvf_main_form_name,a.fvf_main_audit_id,a.linked_mainaudit_id,MAX(a.created_at) as audit_date,a.user_id as auditor_id,sf.is_allow_multiple_audit,sf.is_section_show,sf.is_section_wise_audit,COUNT(a.fvf_main_audit_id) as total_audit,sf.module_id,sf.is_hide_disabled_subform,sf.is_approval_required, sf.linked_main_form, sf.is_ncclose_mandatory,1 as is_detail_view,sf.assigned_users");
         $this->db->from("form_via_form_main_forms sf");
         $this->db->join("form_via_form_main_forms lsf","sf.fvf_main_form_id = lsf.fvf_main_form_id");
         $this->db->join("form_via_form_main_audits a","a.fvf_main_form_id = sf.fvf_main_form_id AND a.linked_mainaudit_id = {$arg->fvf_main_audit_id} AND a.deleted_at = '0000-00-00 00:00:00'","LEFT");

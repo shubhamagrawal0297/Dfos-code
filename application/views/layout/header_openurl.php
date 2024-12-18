@@ -96,7 +96,8 @@
 							<div class="m-stack m-stack--ver m-stack--general">
 								<div class="m-stack__item m-stack__item--middle m-stack__item--center m-brand__logo">
 									<a href="<?=site_url();?>admin/dashboard?clear=1" class="m-brand__logo-wrapper">
-										<img alt="" src="<?=$name_logo;?>" width="100"/>
+										<!-- <img alt="" src="<?=$name_logo;?>" width="100"/> -->
+										<img alt="" src="<?=$name_logo;?>" width="100" style="height:55px; width:100px;"/><!-- @maulik@05122024 ##fixed header image size -->
 									</a>
 								</div>
 								<div class="m-stack__item m-stack__item--middle m-brand__tools">

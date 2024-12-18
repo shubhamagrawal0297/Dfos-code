@@ -229,7 +229,6 @@ class FormViaFormWebOpenUrlNewController extends CI_Controller {
     public function openUrlFormFields($fvf_main_form_id){
         $this->session->unset_userdata('is_open_audit');
         //Vipin @01Nov2023
-        $this->load->helper('custom'); //Load the custom helper
         set_audit_previous_url_cookie(current_url().'?'.$_SERVER['QUERY_STRING']);
         $url = site_url().'admin/web/formviaform/main/formfields/'.$fvf_main_form_id.'?is_open_url=1';
         redirect($url);
@@ -1504,7 +1503,6 @@ class FormViaFormWebOpenUrlNewController extends CI_Controller {
             redirect($_SERVER['HTTP_REFERER']);
         }
 
-        $this->load->helper('custom'); //Load the custom helper
         set_audit_previous_url_cookie(current_url().'?'.$_SERVER['QUERY_STRING']);
         
         $url = 'admin/web/formviaform/main/formfields/'.$api_response->fvf_main_form_id.'?form_unique_number='.$form_unique_number;

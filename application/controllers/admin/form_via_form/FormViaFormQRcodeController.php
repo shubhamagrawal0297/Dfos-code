@@ -13,9 +13,13 @@ class FormViaFormQRcodeController extends CI_Controller {
         }
         $this->company_id = $this->session->userdata('company_data')['company_id'];
         $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
     }
 
     public function qrcodeList($form_id){
+
         $form_type = $this->input->get("form_type");
 
         if(!$form_type || !$form_id){
@@ -53,6 +57,7 @@ class FormViaFormQRcodeController extends CI_Controller {
     }
 
     public function qrcodeStore(){
+
         $form_id = $this->input->post("form_id");
         $form_type = $this->input->post("form_type");
         $resource_id = $this->input->post("resource_id");
@@ -106,6 +111,7 @@ class FormViaFormQRcodeController extends CI_Controller {
     }
 
     public function qrcodeDelete($qrcode_id){
+        
         $qrdata = $this->Sitefunction->getIdWiseData("form_via_form_qrcodes","fvf_qrcode_id",$qrcode_id);
         if($qrcode_id && $qrdata){
             $this->Sitefunction->deleteData("form_via_form_qrcodes","fvf_qrcode_id",$qrcode_id);

@@ -669,7 +669,7 @@ Class ModuleModel extends CI_Model
 
     public function getModulesFromCompanyIds($array_arg)
     {
-        $this->db->where_in("company_id",$array_arg['id']);
+        $this->db->where_in("company_id",$array_arg['id']); 
         $this->db->where("module_status",0);
         $this->db->where("deleted_at","0000-00-00 00:00:00");
         if(isset($array_arg['module_type']) && $array_arg['module_type']){

@@ -72,26 +72,28 @@ $this->load->view("layout/header");
 									<td>
 										<input type="hidden" value="<?=(!empty($edit_data) ? $edit_data->mould_id : '');?>" name="id[]">
 										<div class="form-group">
-											<input type='text' class="form-control m-input" value="<?=(!empty($edit_data) ? $edit_data->mould_name : '');?>" name="mould_name[]"    placeholder="Model Name" required="required" />
+											<input type='text' class="form-control m-input" value="<?=(!empty($edit_data) ? $edit_data->mould_name : '');?>" list="modelLIst_1" onkeyup="modelSearch(1)" onchange="handleModelSelection(1)" id="mould_name_1" name="mould_name[]"    placeholder="Model Name" required="required" />
+											<datalist id="modelLIst_1">
+											</datalist>
 										</div>
 									</td>
 									<td>
-										<input type='text' class="form-control m-input" name="sap_code[]" value="<?=(!empty($edit_data) ? $edit_data->sap_code : '');?>"   placeholder="FG/SAP Code" required="required" />
+										<input type='text' class="form-control m-input" id="sap_code_1" name="sap_code[]" value="<?=(!empty($edit_data) ? $edit_data->sap_code : '');?>"   placeholder="FG/SAP Code" required="required" />
 									</td>
 									<td>
-										<input type='number' class="form-control m-input" name="no_of_cavities[]" min="1"  value="<?=(!empty($edit_data) ? $edit_data->no_of_cavities : 1);?>"   placeholder="No. Of Cavities" required="required" />
+										<input type='number' class="form-control m-input" id="no_of_cavities_1" name="no_of_cavities[]" min="1"  value="<?=(!empty($edit_data) ? $edit_data->no_of_cavities : 1);?>"   placeholder="No. Of Cavities" required="required" />
 									</td>
 									<td>
-										<input type='number' class="form-control m-input" name="active_cavities[]" min="1" value="<?=(!empty($edit_data) ? $edit_data->active_cavities : 1);?>"    placeholder="No. of Active Cavities" required="required" />
+										<input type='number' class="form-control m-input" id="active_cavities_1" name="active_cavities[]" min="1" value="<?=(!empty($edit_data) ? $edit_data->active_cavities : 1);?>"    placeholder="No. of Active Cavities" required="required" />
 									</td>
 									<td>
-										<input type='number' class="form-control m-input" name="cavity_weight[]" value="<?=(!empty($edit_data) ? $edit_data->cavity_weight : "");?>"    placeholder="Cavity Weight (In Gram)" required="required" />
+										<input type='number' class="form-control m-input" id="cavity_weight_1" name="cavity_weight[]" value="<?=(!empty($edit_data) ? $edit_data->cavity_weight : "");?>"    placeholder="Cavity Weight (In Gram)" required="required" />
 									</td>
 									<td>
-										<input type='number' class="form-control m-input" name="energy_multipler[]" value="<?=(!empty($edit_data) ? $edit_data->energy_multipler : "");?>"    placeholder="Energy Multiplier" required="required" />
+										<input type='number' class="form-control m-input" id="energy_multipler_1" name="energy_multipler[]" value="<?=(!empty($edit_data) ? $edit_data->energy_multipler : "");?>"    placeholder="Energy Multiplier" required="required" />
 									</td>
 									<td>
-										<input type='number' class="form-control m-input" name="ideal_cycle_time[]" min="1" value="<?=(!empty($edit_data) ? $edit_data->ideal_cycle_time : 1);?>"   placeholder="Ideal Cycle Time" required="required" />
+										<input type='number' class="form-control m-input" id="ideal_cycle_time_1" name="ideal_cycle_time[]" min="1" value="<?=(!empty($edit_data) ? $edit_data->ideal_cycle_time : 1);?>"   placeholder="Ideal Cycle Time" required="required" />
 									</td>
 									<!-- <td>
 										<input type='number' class="form-control m-input" name="ict_frequency[]" min="0" value="<?=(!empty($edit_data) ? $edit_data->ict_frequency : "");?>"    placeholder="No. of Active Cavities" required="required" />
@@ -152,6 +154,11 @@ $this->load->view("layout/header");
 					<?php if(!empty($mould_list)) : $i = 0; ?>
 						<?php foreach ($mould_list as $key => $row) {
 							$machine_data = $this->SitefunctionIot->get_data_by_id("locations","line_id",$line_id,"GROUP_CONCAT(location_name) AS location_name",array("compatibility_status"=>"1"),"","","","row");
+
+							$lineNames = $this->SitefunctionIot->line_name_list($row->line_id);
+
+							// echo $this->db->last_query();
+
 							$qr_code = "";
 							if($row->model_qrcode && file_exists(QR_CODE_PATH."models/".$row->model_qrcode)){
 								$qr_code = site_url().QR_CODE_PATH."models/".$row->model_qrcode;
@@ -166,7 +173,7 @@ $this->load->view("layout/header");
 									<a href="<?=$qr_code;?>" class=" ml-2" target="_blank" style="padding: 15px 10px 12px 10px;"><img src="<?=$qr_code;?>" width="30"></a>
 								<?php endif; ?>
 								</td>
-								<td><?=$line_data ? $line_data->line_name : '';?></td>
+								<td><?=$lineNames ? $lineNames : '';?></td>
 								<td><?=$machine_data ? $machine_data->location_name : '';?></td>
 								<td><?=$row->sap_code ?? '';?></td>
 								<td><?=$row->no_of_cavities;?></td>
@@ -217,7 +224,7 @@ $this->load->view("layout/header");
     var j = 1;
     $(".addNewRow").on("click", function (){
     	j++;
-    	var rowHtml = '<tr><td><input type="hidden" value="" name="id[]"><div class="form-group"><input type="text" class="form-control m-input" value="" name="mould_name[]"    placeholder="Model Name" required="required" /></div></td><td><input type="text" class="form-control m-input" name="sap_code[]"  value=""   placeholder="FG/SAP Code" required="required" /></td><td><input type="number" class="form-control m-input" name="no_of_cavities[]" min="1"  value="1"   placeholder="No. Of Cavities" required="required" /></td><td><input type="number" class="form-control m-input" name="active_cavities[]" min="1" value="1"    placeholder="No. of Active Cavities" required="required" /></td><td><input type="number" class="form-control m-input" name="cavity_weight[]" value=""    placeholder="Cavity Weight (In Gram)" required="required" /></td><td><input type="number" class="form-control m-input" name="energy_multipler[]" value=""    placeholder="Energy Multiplier" required="required" /></td><td><input type="number" class="form-control m-input" name="ideal_cycle_time[]" min="1" value="1"   placeholder="Ideal Cycle Time" required="required" /></td><td><input type="file" accept="image/*" class="form-control m-input"  name="model_image[]"></td><td><i style="float: left;cursor: pointer;" class="fa fa-close ml-3 unitkpideleterow" data-id="" data-rel="checkboxOptionTable"></i></td></tr>';
+    	var rowHtml = '<tr><td><input type="hidden" value="" name="id[]"><div class="form-group"><input type="text" class="form-control m-input" onkeyup="modelSearch('+j+')" onchange="handleModelSelection('+j+')" id="mould_name_'+j+'" list="modelLIst_'+j+'" value="" name="mould_name[]"    placeholder="Model Name" required="required" /><datalist id="modelLIst_'+j+'"></datalist></div></td><td><input type="text" class="form-control m-input" id="sap_code_'+j+'" name="sap_code[]"  value=""   placeholder="FG/SAP Code" required="required" /></td><td><input type="number" class="form-control m-input" id="no_of_cavities_'+j+'" name="no_of_cavities[]" min="1"  value="1"   placeholder="No. Of Cavities" required="required" /></td><td><input type="number" class="form-control m-input" id="active_cavities_'+j+'" name="active_cavities[]" min="1" value="1"    placeholder="No. of Active Cavities" required="required" /></td><td><input type="number" class="form-control m-input" id="cavity_weight_'+j+'" name="cavity_weight[]" value=""    placeholder="Cavity Weight (In Gram)" required="required" /></td><td><input type="number" class="form-control m-input" id="energy_multipler_'+j+'" name="energy_multipler[]" value=""    placeholder="Energy Multiplier" required="required" /></td><td><input type="number" class="form-control m-input" id="ideal_cycle_time_'+j+'" name="ideal_cycle_time[]" min="1" value="1"   placeholder="Ideal Cycle Time" required="required" /></td><td><input type="file" accept="image/*" class="form-control m-input"  name="model_image[]"></td><td><i style="float: left;cursor: pointer;" class="fa fa-close ml-3 unitkpideleterow" data-id="" data-rel="checkboxOptionTable"></i></td></tr>';
 		// <td><input type="number" class="form-control m-input" name="ict_frequency[]" min="0" value=""    placeholder="No. of Active Cavities" required="required" /></td>
     	$("#sample_2").append(rowHtml);
     	// var rowHtml = '<div class="row col-md-12" id="rowId_'+j+'" ><div class="col-md-3"><div class="form-group"><input type="hidden" value="" name="id[]"><input type="text" class="form-control m-input" name="mould_name[]"    placeholder="Model Name"/></div></div><div class="col-md-2"><div class="form-group"><input type="number" class="form-control m-input" min="1" name="no_of_cavities[]"    placeholder="No. Of Cavities"/></div></div><div class="col-md-2"><div class="form-group"><input type="number" class="form-control m-input" min="1" name="active_cavities[]"    placeholder="No. of Active Cavities"/></div></div><div class="col-md-3"><div class="form-group" style="display: flex;" ><input type="number" class="form-control m-input" min="1" name="ideal_cycle_time[]"    placeholder="Ideal Cycle Time"/></div></div><div class="col-md-2"><div class="form-group" style="display: flex;"><input type="number" class="form-control m-input" name="ict_frequency[]" min="0" value="0" placeholder="No. of Active Cavities"/><i style="float: left;cursor: pointer;" class="fa fa-close mt-3 ml-3 unitkpideleterow" data-id="" data-rel="checkboxOptionTable" onclick="functionDeleteRow('+j+')" ></i></div></div></div>';
@@ -260,6 +267,93 @@ $this->load->view("layout/header");
         }else{
         	$(divRow).remove();
         }
+    }
+
+	function modelSearch(index = 1) {
+		var sap_code = "#sap_code_"+index;
+		var no_of_cavities = "#no_of_cavities_"+index;
+		var active_cavities = "#active_cavities_"+index;
+		var cavity_weight = "#cavity_weight_"+index;
+		var energy_multipler = "#energy_multipler_"+index;
+		var ideal_cycle_time = "#ideal_cycle_time_"+index;
+
+		var query = document.getElementById('mould_name_' + index).value; // Get search input
+		if(query.length > 0) {
+			// Use AJAX to send the query to the server
+			$.ajax({
+				url: site_url+'admin/settings/digital_twin/DigitaltwinController/search_model_list', // The PHP file to handle the search
+				type: 'GET',
+				data: { search: query }, // Send the search query
+				success: function(response) {
+					var option_list = JSON.parse(response);
+					if(option_list != ''){
+						document.getElementById('modelLIst_' + index).innerHTML = option_list; // Update the result div
+					}else{
+						$(sap_code).val("");
+						$(no_of_cavities).val("");
+						$(active_cavities).val("");
+						$(cavity_weight).val("");
+						$(energy_multipler).val("");
+						$(ideal_cycle_time).val("");
+						document.getElementById('modelLIst_' + index).innerHTML = '';
+					}
+				}
+			});
+		} else {
+			$(sap_code).val("");
+			$(no_of_cavities).val("");
+			$(active_cavities).val("");
+			$(cavity_weight).val("");
+			$(energy_multipler).val("");
+			$(ideal_cycle_time).val("");
+			document.getElementById('modelLIst_' + index).innerHTML = ''; // Clear results if no input
+		}
+	}
+
+	function handleModelSelection(index = 1) {
+		var input = document.getElementById('mould_name_'+ index);
+        var selectedValue = input.value; // Get the selected or typed value
+
+		var sap_code = "#sap_code_"+index;
+		var no_of_cavities = "#no_of_cavities_"+index;
+		var active_cavities = "#active_cavities_"+index;
+		var cavity_weight = "#cavity_weight_"+index;
+		var energy_multipler = "#energy_multipler_"+index;
+		var ideal_cycle_time = "#ideal_cycle_time_"+index;
+
+		if(selectedValue != ""){
+			$.ajax({
+				url: site_url+'admin/settings/digital_twin/DigitaltwinController/get_model_data', // The PHP file to handle the search
+				type: 'GET',
+				data: { selectedValue: selectedValue }, // Send the search query
+				success: function(response) {
+					var option_list = JSON.parse(response);
+					if(option_list != ''){
+						// console.log(option_list);
+						$(sap_code).val(option_list.sap_code);
+						$(no_of_cavities).val(option_list.no_of_cavities);
+						$(active_cavities).val(option_list.active_cavities);
+						$(cavity_weight).val(option_list.cavity_weight);
+						$(energy_multipler).val(option_list.energy_multipler);
+						$(ideal_cycle_time).val(option_list.ideal_cycle_time);
+					}else{
+						$(sap_code).val("");
+						$(no_of_cavities).val("");
+						$(active_cavities).val("");
+						$(cavity_weight).val("");
+						$(energy_multipler).val("");
+						$(ideal_cycle_time).val("");
+					}
+				}
+			});
+		}else{
+			$(sap_code).val("");
+			$(no_of_cavities).val("");
+			$(active_cavities).val("");
+			$(cavity_weight).val("");
+			$(energy_multipler).val("");
+			$(ideal_cycle_time).val("");
+		}
     }
 </script>
 

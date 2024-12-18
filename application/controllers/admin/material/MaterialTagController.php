@@ -23,8 +23,7 @@ class MaterialTagController extends CI_Controller {
     
     public function materialtypetagList()
     {   
-        $this->User->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
-        
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
         $materialtag_id = $this->input->get("materialtag_id");  
         if($materialtag_id !=''){
 
@@ -53,6 +52,8 @@ class MaterialTagController extends CI_Controller {
 
     public function materialTagStore()
     {   
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
+
         $material_tag = $this->input->post("material_tag");
         $id = $this->input->post("materialtag_id");
         $url = $_SERVER['HTTP_REFERER'];
@@ -248,6 +249,8 @@ class MaterialTagController extends CI_Controller {
 
     public function materialTypeTagDelete($id)
     {
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
+
         if($id !=''){
             $deleteUp = array("deleted_at"=>CURRENT_DATETIME);
             

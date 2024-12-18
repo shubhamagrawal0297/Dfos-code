@@ -119,7 +119,8 @@ $login_logo = $logo_data['login_logo'];
 							<div class="m-stack m-stack--ver m-stack--general">
 								<div class="m-stack__item m-stack__item--middle m-stack__item--center m-brand__logo">
 									<a href="<?=site_url();?>admin/dashboard?clear=1" class="m-brand__logo-wrapper">
-										<img alt="" src="<?=$name_logo;?>" width="100"/>
+										<!-- <img alt="" src="<?=$name_logo;?>" width="100"/> -->
+										<img alt="" src="<?=$name_logo;?>" width="100" style="height:55px; width:100px;"/><!-- @maulik@05122024 ##fixed header image size -->
 									</a>
 								</div>
 								<div class="m-stack__item m-stack__item--middle m-brand__tools">
@@ -177,6 +178,14 @@ $login_logo = $logo_data['login_logo'];
 											</a>
 										</li>
 										
+										<!-- @maulik@15102024 - ## add raise ticket code -->
+										<li class="m-nav__item m-topbar__quick-actions m-topbar__quick-actions--img">
+											<a href="<?= site_url(); ?>admin/raise/ticket" class="m-nav__link">
+												<img class="raise_ticket" src="<?= site_url(); ?>/assets/image_used/raise_ticket.png" alt="No image" title="Raise Ticket"/>
+											</a>
+										</li>
+										<!-- end -->
+										 
 										<!-- @maulik@09102024 - ##hide icons: cart,setting,modules icon -->
 										<!--<li class="m-nav__item m-topbar__quick-actions m-topbar__quick-actions--img">
 											<a href="<?=site_url();?>admin/shop/view" class="m-nav__link">

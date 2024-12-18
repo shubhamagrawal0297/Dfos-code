@@ -93,6 +93,9 @@ class FormViaFormMainController extends CI_Controller {
         //Validate CSRF token //@mitesh@30102024
         validateCsrf("custom_csrf_token_view_controls");
 
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         $id = $this->Sitefunction->decrypt($this->input->post('fvf_main_form_id'));
         if(!$id){
             redirect($_SERVER['HTTP_REFERER']);
@@ -348,6 +351,10 @@ class FormViaFormMainController extends CI_Controller {
     }
 
     public function formViaFormMainFieldDelete($id){
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+        
         if($id !=''){
             $deleteUp = array("deleted_at"=>CURRENT_DATETIME);
             $this->Sitefunction->updateData("form_via_form_main_fields","fvf_main_field_id",$id,$deleteUp);
@@ -399,6 +406,9 @@ class FormViaFormMainController extends CI_Controller {
     */ 
     public function changeMainFieldOrderSequenceNew()
     {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         // echo '<pre>';print_r($_REQUEST);exit;
         $question = array_filter($_POST['question']);
         $q = 1;
@@ -415,6 +425,10 @@ class FormViaFormMainController extends CI_Controller {
     }
 
     public function formViaFormMainQuestionAssign(){
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+        
         // #maulik#18-03-2024 multi select questions add
         // #maulik#01-04-2024 add answer_prefix
         $fvf_form_main_question = $this->input->post("fvf_form_main_question");
@@ -423,12 +437,12 @@ class FormViaFormMainController extends CI_Controller {
         //update is_display_resource #vipin@04Oct2023
         $is_display_resource = $this->input->post("is_display_resource");
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
-        $answer_prefix = $this->input->post("answer_prefix");
+        // $answer_prefix = $this->input->post("answer_prefix");
         if ($fvf_main_form_id) {
             $array_up = array(
                 "fvf_form_main_question" => $fvf_form_main_question_str ? $fvf_form_main_question_str : 0,
                 "is_display_resource" => $is_display_resource ? $is_display_resource : 0,
-                "answer_prefix" => $answer_prefix
+                // "answer_prefix" => $answer_prefix
             );
             $inserted_id = $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $array_up);
         }
@@ -441,6 +455,9 @@ class FormViaFormMainController extends CI_Controller {
         // add is_section_shift_audit,is_lastsubmitdate_show #vipin@27Apr2023
         // add is_section_show also bring all checkbox data in this function #vipin@28Apr2023
         //add is enable deep link with android,web, ios and android screen package #vipin@21Apr2023
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
 
         $is_checksheet_display_type = $this->input->post("is_checksheet_display_type");
         $is_checksheet_question = $this->input->post("is_checksheet_question");
@@ -587,6 +604,10 @@ class FormViaFormMainController extends CI_Controller {
     
 
     public function formViaFormMainImageQuestionAssign(){
+        
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         $fvf_form_main_image_question = $this->input->post("fvf_form_main_image_question");
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         $array_up = array("fvf_form_main_image_question"=>$fvf_form_main_image_question);
@@ -890,6 +911,9 @@ class FormViaFormMainController extends CI_Controller {
 
     public function fvfMainInfraStore()
     {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         $is_fvf_main_site = $this->input->post("is_fvf_main_site");
         $fvf_main_sites = $this->input->post("fvf_main_sites");
@@ -980,13 +1004,8 @@ class FormViaFormMainController extends CI_Controller {
 
     public function fvfMainInfraView($fvf_main_form_id){ 
 
-        //@kiran@20062024#userAdminModule - @kiran@14112024#brokenaccesscontrol
-        $isAdmin = $this->User->checkModuleAdmin();
-        if(!$isAdmin):
-            show_error('Access Denied', 403);
-            die;
-        endif;
-        //End
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
         
         // add is_fvf_main_sku,fvf_main_skus #vipin@27june2023
         // add fvf_main_lines,is_fvf_main_line #vipin@08Aug2023
@@ -1014,6 +1033,9 @@ class FormViaFormMainController extends CI_Controller {
     /* Checksheet gallery*/
     public function checksheetGallery($checksheet_id){
 
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         $checksheet_data = $this->Sitefunction->fetchData("form_via_form_main_forms",array("fvf_main_form_id"=>$checksheet_id,"deleted_at"=>"0000-00-00 00:00:00"),"fvf_main_form_id,fvf_main_form_name")[0] ?? "";
         if(!$checksheet_data){
             redirect($_SERVER['HTTP_REFERER']);
@@ -1037,11 +1059,11 @@ class FormViaFormMainController extends CI_Controller {
         $this->load->view("form_via_form/checksheet_gallery/list",["checksheet_data"=>$checksheet_data,"gallery_images"=>$gallery_images]);
     }
 
-
-
-
      /* Checksheet control*/
     public function checksheetControl($checksheet_id){
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
 
         $checksheet_data = $this->Sitefunction->fetchData("form_via_form_main_forms",array("fvf_main_form_id"=>$checksheet_id,"deleted_at"=>"0000-00-00 00:00:00"),"fvf_main_form_id,fvf_main_form_name")[0] ?? "";
         if(!$checksheet_data){
@@ -1074,6 +1096,9 @@ class FormViaFormMainController extends CI_Controller {
 
 
     public function checksheetGalleryStore(){
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
         
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         $gallery_images = array_filter($_FILES['gallery_images']);
@@ -1101,6 +1126,10 @@ class FormViaFormMainController extends CI_Controller {
         redirect($_SERVER['HTTP_REFERER']);
     }
     public function checksheetGalleryDelete(){
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         $name_url = $this->input->post("name_url");
         if(!$name_url){
             return;
@@ -1114,6 +1143,10 @@ class FormViaFormMainController extends CI_Controller {
 
     /* checksheet tag */
     public function checksheetTagStore(){
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         $global_tag_id = $this->input->post("global_tag_id");
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         if(!$fvf_main_form_id){
@@ -1130,7 +1163,7 @@ class FormViaFormMainController extends CI_Controller {
 
       /* checksheet mpcp flag */
      public function checksheetMpCpInfoStore(){
-
+        
         $is_mpcp_tag_id = $this->input->post("is_mpcp_tag_id"); 
         $fvf_main_form_id = $this->input->post("fvf_main_form_id"); 
         if(!$fvf_main_form_id){

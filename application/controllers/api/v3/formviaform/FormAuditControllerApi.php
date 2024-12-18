@@ -327,8 +327,8 @@ class FormAuditControllerApi extends REST_Controller
                 //@kiran@16082024#processcategoryaudit
                 //$audit->process_cate_auditcolor = "";//commented kiran
                 $audit->process_cate_auditcolor = $audit->process_cate_auditcolor ? $audit->process_cate_auditcolor : ""; 
-                //end@kiran
-                if ($activity_type == 1) :
+                //end@kiran //@kiran@12122024 - !$audit->process_cate_auditcolor
+                if ($activity_type == 1 && !$audit->process_cate_auditcolor) :
                     $argpr = array("fvf_main_form_id" => $audit->fvf_main_form_id, "fvf_main_audit_id" => $audit->fvf_main_audit_id);
                     $audit->process_cate_auditcolor = $this->Form_audit_model->processCategorizationApi($argpr);
                 endif;
@@ -583,6 +583,11 @@ class FormAuditControllerApi extends REST_Controller
                         {
                             //@kiran@30112023
                             $ncData->ncform_obj->is_allow_multiple_audit = $ncFormData->is_allow_multiple_audit;
+
+                            //@kiran@12122024 - Bug :- A user who is not assigned to a secondary form is able to audit that form via multiple audit in Android and iOS
+                            if($ncData->ncform_obj->is_allow_multiple_audit == 1 && $user_id != $ncAuditData->user_id){
+                                $ncData->ncform_obj->is_allow_multiple_audit = '0';   
+                            }
                         }
                         else
                         {

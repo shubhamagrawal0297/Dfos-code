@@ -304,16 +304,7 @@ if ($mainform_data->is_secondary == '1') {
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                     <div class="m-portlet__body">
                         <div class="col-12 row">
-                            <div class="col-md-6">
-                                <label>Prefix</label>
-                                <input class="form-control m-input" type="text" value="<?= $mainform_data->answer_prefix ? $mainform_data->answer_prefix : ""; ?>" name="answer_prefix" placeholder="Enter Prefix ##">
-                                <div style="padding-top: 10px;">
-                                    <button type="Submit" class="btn btn-success mt-1"><!-- <?= $mainform_data->is_display_resource ? "disabled" : ""; ?> -->
-                                        Submit
-                                    </button>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
+                            <div class="col-md-12">
                                 <label>Form Main Question</label>
                                 <!-- #Maulik#18-03-2024 multiselect form main question -->
                                 <select class="form-control" name="fvf_form_main_question[]" id="fvf_form_main_question" multiple="">
@@ -333,6 +324,11 @@ if ($mainform_data->is_secondary == '1') {
                                             <input type="checkbox" id="is_display_resource" data-target="<?= site_url(); ?>admin/formviaform/main/question/displayresource?fvf_main_form_id=<?= $fvf_main_form_id; ?>" name="is_display_resource" value="1" class="checkbox" <?= $mainform_data->is_display_resource ? "checked" : ""; ?>>&nbsp;&nbsp;<strong>Display Resource</strong>
                                         </div>
                                     </div>
+                                </div>
+                                <div style="padding-top: 10px;">
+                                    <button type="Submit" class="btn btn-success mt-1"><?= $mainform_data->is_display_resource ? "disabled" : ""; ?>
+                                        Submit
+                                    </button>
                                 </div>
                             </div>
                         </div>

@@ -30,6 +30,9 @@ class ModuleDynamicButtonController extends CI_Controller
         $modules_url_id = $this->input->get("modules_url_id");
         $button_url_type = $this->input->get("button_url_type");//@kiran@11072024#botforbuttonNew
 
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+
         //@kiran@11072024#botforbuttonNew - Location Array
         $btnLocationArray = array(
             "1"=>"NC",
@@ -91,6 +94,9 @@ class ModuleDynamicButtonController extends CI_Controller
         $bot_user = $this->input->post("bot_user");
         $bot_pass = $this->input->post("bot_pass");
         //End
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$moduleId,"is_page"=>"module"));
 
         if(!$moduleId){
             $this->session->set_flashdata('error', 'please complete all fields.');

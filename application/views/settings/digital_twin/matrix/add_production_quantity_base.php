@@ -537,6 +537,9 @@ $this->load->view("layout/header");
 								if(dataGet.status == 'error'){
 									alert(dataGet.error_message);
 								}else{
+									if(dataGet.newtime != ''){
+										$(startTime).val(dataGet.newtime);
+									}
 									$("#total_npa").val(dataGet.total_allnpa);
 									called_count = 0;   
 									if(response && response !='' && response !='false'){

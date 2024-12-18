@@ -1,7 +1,11 @@
 <style type="text/css">
-    .select2-dropdown{
+    /* .select2-dropdown{
         z-index: 1050 !important;
+    } */
+    .select2-container {
+        z-index: 9999 !important; /* Ensure Select2 has a high z-index */
     }
+
 </style>
 <form action="<?=site_url();?>admin/audit/ChecksheetController/mapClosureFormStore" method="post" id="editAnsForm">
     
@@ -11,7 +15,6 @@
     
     <div class="row">
         <div class="col-md-12">
-
             <?php if($alarm_data->closure_form_id):?>
                 <div style="text-align:right;">
                     <a href="<?=site_url();?>admin/audit/ChecksheetController/deleteClosureForm?alarm_id=<?=$alarm_data->alarm_id;?>" class="btn btn-danger">Remove Form</a>
@@ -20,7 +23,7 @@
 
             <div class="form-group m-form__group">
                 <label class="form-label">Modules</label>
-                <select class="form-control module_select m-bootstrap-select m_selectpicker" name="closure_module_id" style="width:100%;" data-live-search="true" >
+                <select class="form-control module_select" name="closure_module_id" style="width:100%;" multiple >
                     <option value=""></option>
                     <?php foreach($modules as $module) :?>
                         <option value="<?=$module->module_id;?>" <?=$alarm_data->closure_module_id == $module->module_id ? 'selected' : '';?>><?=$module->module_name;?></option>
@@ -45,35 +48,19 @@
 </form>
 <script type="text/javascript">
 
-    //== Class definition
-    var BootstrapSelect = function () {
-        
-        //== Private functions
-        var demos = function () {
-            // minimum setup
-            $('.module_select').selectpicker();
-        }
+    $(document).ready(function() {
+        $(".module_select").select2({
+            placeholder: "Select Modules",
+            // allowClear: true,
+            maximumSelectionLength: 1 // Limit to 3 selections
+        });
 
-        return {
-            // public functions
-            init: function() {
-                demos(); 
-            }
-        };
-    }();
-
-    jQuery(document).ready(function() {    
-        BootstrapSelect.init();
+        $(".module_select").on("select2:clearing", function(e) {
+            // Reset or clear any other specific actions here if needed
+            console.log('Select2 value cleared');
+        });
     });
 
-    // $(".module_select").select2({
-        // placeholder:"Select Module",
-        // allowClear: true
-    // });
-    // $(".form_select").select2({
-    //     placeholder:"Select Form",
-    //     allowClear: true
-    // });
 </script>
 
 <script type="text/javascript">

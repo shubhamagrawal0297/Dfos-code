@@ -51,7 +51,6 @@
 		<?php if ($nc_detail->ncform_obj->is_nc_detail_btn) { ?>
 			<?php if ($nc_detail->ncform_obj->is_allow_multiple_audit) { 
 				
-				$this->load->helper('custom'); //Load the custom helper
         		set_audit_previous_url_cookie(current_url().'?'.$_SERVER['QUERY_STRING']);
 				
 				?>

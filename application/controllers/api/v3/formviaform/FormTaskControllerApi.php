@@ -979,10 +979,21 @@ class FormTaskControllerApi extends REST_Controller {
                     $this->load->model('v3/Form_audit_model');
                     $getQuestionColor = $this->Form_audit_model->getQuestionColor($secondForm->fvf_main_audit_id);
                     $secondForm->activity_tabstatus_code = $getQuestionColor->color_code ?? '';
-                //@end  
+                //@end
 
                 $secondForm->lastAuditData = (object)[];
                 $statusData = $this->Sitefunction->fetchData('form_via_form_ifblock_status',['audit_id'=>$fvf_main_audit_id,'form_id'=>$secondForm->fvf_main_form_id])[0] ?? "";
+
+                //@kiran@02122024 - Bug :- A user who is not assigned to a secondary form is able to audit that form via multiple audit in Android and iOS
+                if($secondForm->is_allow_multiple_audit == 1 && !empty($secondForm->assigned_users)) {
+                    $assigned_users = $statusData->ifblock_users ? $statusData->ifblock_users : $secondForm->assigned_users;
+                    $assigned_users_ex = array_filter(explode(',',$assigned_users));
+                    if($assigned_users_ex && !in_array($user_id,$assigned_users_ex)){
+                        $secondForm->is_allow_multiple_audit = '0'; // Remove multiple audit icon
+                    }
+                }
+                //End
+                
                 $secondForm->secondary_audit_status = "1";
                 if($secondForm->auditor_id):
                     $secondForm->secondary_audit_status = "2";

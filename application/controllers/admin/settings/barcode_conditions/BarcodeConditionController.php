@@ -7,6 +7,10 @@ class BarcodeConditionController extends CI_Controller {
     }
 
     public function add($module_id){
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+
         $list = $this->Sitefunction->fetchData("form_barcode_conditions",array("module_id"=>$module_id));
         $module_data = $this->Sitefunction->fetchData("modules",array("module_id"=>$module_id),"module_name")[0] ?? "";
         if(!$module_data){
@@ -24,6 +28,9 @@ class BarcodeConditionController extends CI_Controller {
         $start = $this->input->post('start');
         $end = $this->input->post('end');
         $delete_ids = $this->input->post('delete_ids');
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
         
         if(!$module_id){
             $this->session->set_flashdata('error', 'Please complete all fields.');

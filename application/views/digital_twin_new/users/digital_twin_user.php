@@ -64,6 +64,12 @@ $is90DaysPasswordAvailable = $this->UserPersona->getAccessLevelData(array(
 ));
 
 // @end@maulik
+
+$isMandatoryChangePassword = $this->UserPersona->getAccessLevelData(array(
+    "group_id" => $group_id,
+    "screen_slug" => 'man_digital_twin',
+    "access_level_slug" => 'man_digital_mandatory_change_password'
+));
 ?>
 <style type="text/css">
     #sample_1 th:nth-child(2) { min-width: 250px; }
@@ -97,10 +103,14 @@ $is90DaysPasswordAvailable = $this->UserPersona->getAccessLevelData(array(
                         <th>Modules</th>
                         <th>User Role</th>
                         <th>User type</th>
+                        <th>Designation</th> <!-- @maulik@13122024 ## add designation field -->
+                        <th>Role Type</th> <!-- @maulik@13122024 ## add role type field -->
+                        <th>Date of Joining</th> <!-- @maulik@13122024 ## add doj field -->
                         <th>Employee ID</th>
                         <th <?= $isStatusAvailable ? '' : 'style="background-color: lightgrey;"'?>>Status</th>
                         <th <?= $isNotificationAvailable ? '' : 'style="background-color: lightgrey;"'?>>Email Notification</th>
                         <th <?= $isNotificationAvailable ? '' : 'style="background-color: lightgrey;"'?>>Push Notification</th>
+                        <th <?= $isMandatoryChangePassword ? '' : 'style="background-color: lightgrey;"'?>>Mandatory Change Password</th><!--@gunjan@0312024 ##enable Mandatory Change Password -->
                         <!-- // @maulik @05112024 ##userpersona -->
                         <th <?= $isMFAAvailable ? '' : 'style="background-color: lightgrey;"' ?>>MFA</th> <!--@maulik@27092024 ##MFA-->
                         <th <?= $is90DaysPasswordAvailable ? '' : 'style="background-color: lightgrey;"' ?>>90 Days Password</th> <!--@gunjan@29102024 ##enable 90 days password update-->
@@ -199,6 +209,8 @@ $(document).ready(function(){
 function ajaxTableLoad(is_filter=null){
     var isStatusAvailable = `<?=$isStatusAvailable ? true : false;?>`;
     var isNotificationAvailable = `<?=$isNotificationAvailable ? true : false;?>`;
+    //@gunjan@03122024 - emable mandatory change password
+    let isMandatoryChangePassword = `<?=$isMandatoryChangePassword ? true : false;?>`;
     // @maulik @05112024 ##userpersona
     let isMFAAvailable = `<?=$isMFAAvailable ? true : false;?>`;
     let is90DaysPasswordAvailable = `<?=$is90DaysPasswordAvailable ? true : false;?>`;
@@ -215,6 +227,7 @@ function ajaxTableLoad(is_filter=null){
            // $(".user_status_change").bootstrapSwitch();
            /* $(".user_notification_email").bootstrapSwitch();
             $(".user_notification_push").bootstrapSwitch();*/
+            $(".mandatoryChangePassword_switch").bootstrapSwitch(); // @gunjan@29102024 ##mandatory change password
             $(".mfa_switch").bootstrapSwitch(); // @maulik@27092024 ##MFA
             $(".password_switch").bootstrapSwitch(); // @gunjan@29102024 ##MFA
         },
@@ -286,6 +299,19 @@ function ajaxTableLoad(is_filter=null){
             // end
             { data: 'user_role_name' },
             { data: 'user_type' },
+            { data: 'user_designation' },// @maulik@13122024 ## add designation field
+            { data: 'role_type' }, // @maulik@13122024 ## add role type field
+            {  // @maulik@13122024 ## add doj field
+                // data: 'date_of_joining' 
+                data: '',
+                render: function (data, type, detail, meta) {
+                    if(detail.date_of_joining != null){
+                        return moment(detail.date_of_joining).format('DD/MM/YYYY');
+                    } else {
+                        return '';
+                    }
+                }
+            },
             { data: 'employee_id'},
             {
                 data:'',
@@ -331,6 +357,18 @@ function ajaxTableLoad(is_filter=null){
                         /*return `<input data-switch="true" class="user_notification_push make-switch" rel="${detail.user_id}" type="checkbox" data-on-text="Enable" data-off-text="Disable" ${is_checkd} data-on-color="brand" >`;*/
                     },
                 },
+
+                // @gunjan @03122024 ##Mandatory Change Password
+                {
+                    data: '',
+                    render: function(data, type, detail, meta) {
+                        var is_checkd = detail.is_new_password == 1 ? 'checked' : '';
+                        var disabledAttr = isMandatoryChangePassword ? '' : 'disabled';
+                        var greyStyle = isMandatoryChangePassword ? '' : 'style="background-color: lightgrey;"';
+                        return `<input data-switch="true" class="mandatoryChangePassword_switch make-switch" type="checkbox" data-on-text="Enable" rel="${detail.user_id}" data-off-text="Disable" ${is_checkd} data-on-color="brand" ${disabledAttr} ${greyStyle}>`;
+                    },
+                },
+
                 // @maulik @27092024 ##MFA
                 {
                     data: '',
@@ -344,7 +382,7 @@ function ajaxTableLoad(is_filter=null){
                     },
                 },
 
-                // @gunjan @27092024 ##MFA
+                // @gunjan @27092024 ##90 days password policy
                 {
                     data: '',
                     render: function(data, type, detail, meta) {
@@ -688,6 +726,50 @@ $(document).on('switchChange.bootstrapSwitch', '.password_switch', function(e, s
                 },
                 success: function(data) {
                     Swal.fire('Updated!', '90 Days Password status has been updated.', 'success');
+                },
+                error: function() {
+                    Swal.fire('Error!', 'An unexpected error occurred.', 'error');
+                    $this.bootstrapSwitch('state', !state, true);
+                }
+            });
+        } else {
+            // User cancelled the change, revert the checkbox to its previous state
+            $this.bootstrapSwitch('state', !state, true);
+        }
+    });
+});
+//@end
+
+// @gunjan@03122024 - ##mandatory change  password
+$(document).on('switchChange.bootstrapSwitch', '.mandatoryChangePassword_switch', function(e, state) {
+    var $this = $(this);
+    var password_status = e.target.checked; // Use the `state` parameter to determine the status
+    password_status = password_status == true ? 1 : 0;
+    var user_id = $this.attr("rel");
+    var csrf_token = '<?=$this->security->get_csrf_hash();?>';
+
+    Swal.fire({
+        title: 'Are you sure?',
+        text: "Do you really want to change the mandatory password status?",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        cancelButtonText: 'Cancel',
+        confirmButtonText: 'Yes'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            // User confirmed the change, make the AJAX call
+            $.ajax({
+                type: 'POST',
+                url: site_url + 'admin/user/UserController/updateUserMandatoryChangePasswordStatus',
+                data: {
+                    password_status: password_status,
+                    user_id: user_id,
+                    'csrf_token': csrf_token
+                },
+                success: function(data) {
+                    Swal.fire('Updated!', 'Mandatory change password status has been updated.', 'success');
                 },
                 error: function() {
                     Swal.fire('Error!', 'An unexpected error occurred.', 'error');

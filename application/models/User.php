@@ -52,7 +52,7 @@ Class User extends CI_Model
         $email = trim($email);
         $password = trim($password);
 
-        $this->db->select("user_id,firstname,lastname,email,user_avatar,user_type,mobile_number,company_id,user_role,selected_module_id,site_id,Authorization,is_new_password,group_id,password_updated_at,created_at,failed_attempts,last_failed_login,enable_mfa,enable_password"); // @gunjan@26092024 - added created_at column fot 90 days password policy //@gunjan@27092024 - added failed_attempts and last_failed_login column to check user login failed attempts //@gunjan@30092024 - added enable_infra column to check multifactor authentication //@gunjan@20102024 - added enable_password to check 90 days password update
+        $this->db->select("user_id,firstname,lastname,email,user_avatar,user_type,mobile_number,company_id,user_role,selected_module_id,site_id,Authorization,is_new_password,group_id,password_updated_at,created_at,failed_attempts,last_failed_login,enable_mfa,enable_password"); // @gunjan@26092024 - added created_at column fot 90 days password policy //@gunjan@27092024 - added failed_attempts and last_failed_login column to check user login failed attempts //@gunjan@30092024 - added enable_infra column to check multifactor authentication //@gunjan@20102024 - added enable_password to check 90 days password update 
         $this->db->where("password",$password);
         $this->db->where("(email = '".$email."' OR unique_id = '".$email."' OR employee_id = '".$email."')");
         $this->db->where("user_status",0);  
@@ -567,7 +567,8 @@ Class User extends CI_Model
         // @maulik@08112024 - ## add user_id field also when search user with their id
         $this->db->where("deleted_at","0000-00-00 00:00:00");
         if($arg['searchValue']){
-            $this->db->having("(user_id LIKE '%".$arg['searchValue']."%' OR firstname LIKE '%".$arg['searchValue']."%' OR lastname LIKE '%".$arg['searchValue']."%' OR CONCAT(firstname,' ',lastname) LIKE '%".$arg['searchValue']."%' OR email LIKE '%".$arg['searchValue']."%' OR employee_id LIKE '%".$arg['searchValue']."%' OR user_modules_name LIKE '%".$arg['searchValue']."%' OR user_type LIKE '%".$arg['searchValue']."%' OR user_role.role_name LIKE '%".$arg['searchValue']."%')");
+            // @maulik@13122024 ## add user_designation and role type for search
+            $this->db->having("(user_id LIKE '%".$arg['searchValue']."%' OR firstname LIKE '%".$arg['searchValue']."%' OR lastname LIKE '%".$arg['searchValue']."%' OR CONCAT(firstname,' ',lastname) LIKE '%".$arg['searchValue']."%' OR email LIKE '%".$arg['searchValue']."%' OR employee_id LIKE '%".$arg['searchValue']."%' OR user_modules_name LIKE '%".$arg['searchValue']."%' OR user_type LIKE '%".$arg['searchValue']."%' OR user_role.role_name LIKE '%".$arg['searchValue']."%' OR user_designation LIKE '%".$arg['searchValue']."%'  OR role_type LIKE '%".$arg['searchValue']."%')");
         }
         if($arg['is_limit']){
             $this->db->limit($arg['rowperpage'], $arg['start']);
@@ -886,6 +887,11 @@ Class User extends CI_Model
     {
         $this->db->where('user_id', $userId);
         $this->db->update($this->table_users, array('web_session_module_id' => $moduleId));
+
+        //Update module session
+        $module_session = $this->session->userdata("is_user_logged_in");
+        $module_session['module_id'] = NULL;
+        $this->session->set_userdata('is_user_logged_in', $module_session);
     }
 
     public function getSessionModuleId($userId)
@@ -1299,7 +1305,7 @@ Class User extends CI_Model
             //@end
         );
 
-        //@kiran@25112024 - Session fixation issue resolved
+        //@kiran@25112024 - VAPT Session fixation issue resolved
         $this->session->sess_regenerate(TRUE);
 
         // echo "<pre>";print_r($session_data);exit();
@@ -1491,56 +1497,6 @@ Class User extends CI_Model
         }
     }
     //@end
-
-    //@mitesh@14112024#brokenaccesscontrol
-    public function canAcessDigitalTwin($allowed_roles = array(2, 5, 7))
-    {
-        //2=Company Admin
-        //5=Normal Admin
-        //7=IT Admin
-        $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
-        if (!in_array($user_role, $allowed_roles)) {
-            show_error('Access Denied', 403);
-            exit;
-        }
-    }
-
-    //@mitesh@14112024#brokenaccesscontrol
-    public function canAcessSettings($allowed_roles = array(2, 7))
-    {
-        //2=Company Admin
-        //7=IT Admin
-        $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
-        if (!in_array($user_role, $allowed_roles)) {
-            show_error('Access Denied', 403);
-            exit;
-        }
-    }
-
-    //@mitesh@25112024#brokenaccesscontrol
-    public function canAcessUserPersona($allowed_roles = array(2))
-    {
-        //2=Company Admin
-        //7=IT Admin
-        $user_role = $this->session->userdata("is_user_logged_in") ['USER_ROLE'];
-        if (!in_array($user_role, $allowed_roles)) {
-            show_error('Access Denied', 403);
-            exit;
-        }
-    }
-
-    //@mitesh@26112024#brokenaccesscontrol
-    public function canAcessSetupInfra($allowed_roles = array(2,7))
-    {
-        //2=Company Admin
-        //7=IT Admin
-        $user_role = $this->session->userdata("is_user_logged_in") ['USER_ROLE'];
-        if (!in_array($user_role, $allowed_roles)) {
-            show_error('Access Denied', 403);
-            exit;
-        }
-    }
-
 }
 
 ?>

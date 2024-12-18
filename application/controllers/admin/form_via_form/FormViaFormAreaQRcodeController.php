@@ -11,6 +11,9 @@ class FormViaFormAreaQRcodeController extends CI_Controller {
         }
         $this->company_id = $this->session->userdata('company_data')['company_id'];
         $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
     }
     
     public function areaQrcodeList($form_id){

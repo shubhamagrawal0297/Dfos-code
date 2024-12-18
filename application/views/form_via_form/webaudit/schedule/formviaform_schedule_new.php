@@ -1,22 +1,27 @@
-<?php 
+<?php
 $this->load->view("layout/header");
 ?>
 <style type="text/css">
-    .schedule-div{
+    .schedule-div {
         border: 2px solid lightgrey;
         padding: 7px;
         border-radius: 10px;
         max-height: 450px;
         overflow-y: scroll;
     }
+
     .schedule-div::-webkit-scrollbar {
-      width: 7px;
+        width: 7px;
     }
+
     .schedule-div::-webkit-scrollbar-thumb {
-      background: #888; /* Background color of the thumb */
-      border-radius: 5px; /* Rounded corners of the thumb */
+        background: #888;
+        /* Background color of the thumb */
+        border-radius: 5px;
+        /* Rounded corners of the thumb */
     }
-    .schedule-row{
+
+    .schedule-row {
         padding: 7px;
         border-radius: 5px;
         margin: 10px;
@@ -24,25 +29,29 @@ $this->load->view("layout/header");
         color: #000;
         font-size: 1.1rem;
     }
-    .schedule-pending{
+
+    .schedule-pending {
         background: #F7C033 !important;
     }
-    .schedule-completed{
+
+    .schedule-completed {
         background: #59B054 !important;
     }
-    .schedule-pending-daily{
+
+    .schedule-pending-daily {
         background: lightgrey !important;
     }
-    .schedule-skip{
+
+    .schedule-skip {
         background: #EA4334 !important;
     }
-    .datepicker-inline{
+
+    .datepicker-inline {
         z-index: 99 !important;
     }
 </style>
 <?php
-$this->load->helper('custom'); //Load the custom helper
-set_audit_previous_url_cookie(current_url().'?'.$_SERVER['QUERY_STRING']);
+set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
 ?>
 <div class="m-content">
     <div class="row">
@@ -74,40 +83,40 @@ set_audit_previous_url_cookie(current_url().'?'.$_SERVER['QUERY_STRING']);
 </div>
 <!-- Map model -->
 <div class="modal fade" id="add_remark_model" tabindex="-1" role="dialog" aria-hidden="true">
-  <div class="modal-dialog" role="document">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">
-          Schedule Remark : (ReferenceID : #<span class="referenceID"></span>)
-        </h5>
-      </div>
-      <div class="modal-body">
-          <div class="map-scheduleview">
-            <div class="remarkAddDiv">
-                <div class="row">
-                    <div class="col-md-12">
-                        <form action="<?=site_url();?>admin/web/formviaform/schedule/remarkstore" method="post">
-                            <input type="hidden" name="fvf_schedule_id" value="" class="fvf_schedule_id_cls">
-                            <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
-                            <div class="form-group">
-                                <label>Remark</label>
-                                <textarea class="form-control" name="schedule_user_remark" id="schedule_user_remark_id" placeholder="Remark"></textarea>
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    Schedule Remark : (ReferenceID : #<span class="referenceID"></span>)
+                </h5>
+            </div>
+            <div class="modal-body">
+                <div class="map-scheduleview">
+                    <div class="remarkAddDiv">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <form action="<?= site_url(); ?>admin/web/formviaform/schedule/remarkstore" method="post">
+                                    <input type="hidden" name="fvf_schedule_id" value="" class="fvf_schedule_id_cls">
+                                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                                    <div class="form-group">
+                                        <label>Remark</label>
+                                        <textarea class="form-control" name="schedule_user_remark" id="schedule_user_remark_id" placeholder="Remark"></textarea>
+                                    </div>
+                                    <div class="form-group">
+                                        <button type="submit" class="btn btn-primary">Submit</button>
+                                    </div>
+                                </form>
                             </div>
-                            <div class="form-group">
-                                <button type="submit" class="btn btn-primary">Submit</button>
-                            </div>
-                        </form>
+                        </div>
                     </div>
                 </div>
             </div>
-          </div>
-      </div>
+        </div>
     </div>
-  </div>
 </div>
 <!-- End map model -->
-<?php $this->load->view("layout/footer");?>
-<?php $this->load->view("layout/DatatableJsCss");?>
+<?php $this->load->view("layout/footer"); ?>
+<?php $this->load->view("layout/DatatableJsCss"); ?>
 <script type="text/javascript">
     $("#sample_1").DataTable();
     $('#m_datepicker_1').datepicker({
@@ -117,51 +126,54 @@ set_audit_previous_url_cookie(current_url().'?'.$_SERVER['QUERY_STRING']);
             rightArrow: '<i class="la la-angle-right"></i>'
         }
     });
-    
-    let current_date = `<?=$current_date;?>`;
+
+    let current_date = `<?= $current_date; ?>`;
     let date = current_date;
 
     let offset = 0;
     const contentContainer = document.getElementById("scheduleList");
     const loadMoreButton = document.getElementById("load-more-btn");
-    getSchedules(current_date,1);
+    getSchedules(current_date, 1);
 
-    loadMoreButton.addEventListener("click", function () {
+    loadMoreButton.addEventListener("click", function() {
         getSchedules(date);
     });
-    $('#m_datepicker_1').on('changeDate', function (e) {
+    $('#m_datepicker_1').on('changeDate', function(e) {
         date = e.format('yyyy-mm-dd');
         offset = 0;
-        getSchedules(date,2);
+        getSchedules(date, 2);
     });
 
-    function getSchedules(date,flag=false){
+    function getSchedules(date, flag = false) {
         $.ajax({
             type: 'GET',
-            url: site_url+"admin/web/formviaform/schedule/filter",
-            data : {date:date,offset:offset},
-            success: function (data){
-                
+            url: site_url + "admin/web/formviaform/schedule/filter",
+            data: {
+                date: date,
+                offset: offset
+            },
+            success: function(data) {
+
                 var jsondata = jQuery.parseJSON(data);
                 let schedule_html = ``;
-                
-                if( (flag == 1 || flag == 2) && !jsondata.length){//Pageload
+
+                if ((flag == 1 || flag == 2) && !jsondata.length) { //Pageload
                     contentContainer.innerHTML = 'No record found';
                     loadMoreButton.style.display = "none";
                     return false;
                 }
-                if(flag == 2 && jsondata.length){//Date change
+                if (flag == 2 && jsondata.length) { //Date change
                     contentContainer.innerHTML = '';
                     contentContainer.scrollTop = 0;
                 }
 
                 loadMoreButton.style.display = 'block';
-                if(!jsondata.length){
+                if (!jsondata.length) {
                     loadMoreButton.style.display = "none";
                     return false;
                 }
-                
-                offset += jsondata.length;//Change offset value
+
+                offset += jsondata.length; //Change offset value
 
                 $.each(jsondata, function(i, value) {
                     let plant_html = '';
@@ -173,68 +185,75 @@ set_audit_previous_url_cookie(current_url().'?'.$_SERVER['QUERY_STRING']);
                     let audit_url = '';
                     let audit_btn = '';
                     let audit_remark_btn = '';
+                    let schedule_json_data = '';
 
                     let status_class = value.schedule_audit_status == 'Pending' ? 'schedule-pending' : (value.schedule_audit_status == 'Completed' ? 'schedule-completed' : 'schedule-skip');
                     let is_auditbtn = false;
-                    if(value.schedule_audit_status == "Pending" && date == current_date){
+                    if (value.schedule_audit_status == "Pending" && date == current_date) {
                         is_auditbtn = true;
-                        if(value.is_section_wise_audit == 1 && value.is_section_show == 1){
-                            audit_url = "<?=site_url();?>admin/web/formviaform/main/section/"+value.fvf_main_form_id+"?fvf_schedule_id="+value.fvf_schedule_id;
-                        }else if(value.is_section_wise_audit == 1 && value.is_section_show == 0){
-                            audit_url = "<?=site_url();?>admin/web/formviaform/main/formfields/"+value.fvf_main_form_id+"?fvf_schedule_id="+value.fvf_schedule_id+"&fvf_section_id="+value.fvf_section_id;
-                        }else{
-                            audit_url = "<?=site_url();?>admin/web/formviaform/main/formfields/"+value.fvf_main_form_id+"?fvf_schedule_id="+value.fvf_schedule_id;
+                        if (value.is_section_wise_audit == 1 && value.is_section_show == 1) {
+                            audit_url = "<?= site_url(); ?>admin/web/formviaform/main/section/" + value.fvf_main_form_id + "?fvf_schedule_id=" + value.fvf_schedule_id;
+                        } else if (value.is_section_wise_audit == 1 && value.is_section_show == 0) {
+                            audit_url = "<?= site_url(); ?>admin/web/formviaform/main/formfields/" + value.fvf_main_form_id + "?fvf_schedule_id=" + value.fvf_schedule_id + "&fvf_section_id=" + value.fvf_section_id;
+                        } else {
+                            audit_url = "<?= site_url(); ?>admin/web/formviaform/main/formfields/" + value.fvf_main_form_id + "?fvf_schedule_id=" + value.fvf_schedule_id;
                         }
-                    }else if(value.schedule_audit_status == 'Completed' && value.is_daily_frequency == 1){
+                    } else if (value.schedule_audit_status == 'Completed' && value.is_daily_frequency == 1) {
                         status_class = 'schedule-pending-daily';
                         is_auditbtn = true;
-                        if(value.is_section_wise_audit == 1 && value.is_section_show == 1){
-                            audit_url = "<?=site_url();?>admin/web/formviaform/main/section/"+value.fvf_main_form_id+"?fvf_schedule_id="+value.fvf_schedule_id;
-                        }else if(value.is_section_wise_audit == 1 && value.is_section_show == 0){
-                            audit_url = "<?=site_url();?>admin/web/formviaform/main/formfields/"+value.fvf_main_form_id+"?fvf_schedule_id="+value.fvf_schedule_id+"&fvf_section_id="+value.fvf_section_id;
-                        }else{
-                            audit_url = "<?=site_url();?>admin/web/formviaform/main/formfields/"+value.fvf_main_form_id+"?fvf_schedule_id="+value.fvf_schedule_id;
+                        if (value.is_section_wise_audit == 1 && value.is_section_show == 1) {
+                            audit_url = "<?= site_url(); ?>admin/web/formviaform/main/section/" + value.fvf_main_form_id + "?fvf_schedule_id=" + value.fvf_schedule_id;
+                        } else if (value.is_section_wise_audit == 1 && value.is_section_show == 0) {
+                            audit_url = "<?= site_url(); ?>admin/web/formviaform/main/formfields/" + value.fvf_main_form_id + "?fvf_schedule_id=" + value.fvf_schedule_id + "&fvf_section_id=" + value.fvf_section_id;
+                        } else {
+                            audit_url = "<?= site_url(); ?>admin/web/formviaform/main/formfields/" + value.fvf_main_form_id + "?fvf_schedule_id=" + value.fvf_schedule_id;
                         }
                     }
 
-                    if(audit_url)
-                    {
-                        audit_url +="&backbtn='<?=base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING'])?>'";
+                    if (audit_url) {
+                        audit_url += "&backbtn='<?= base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']) ?>'";
                     }
 
-                    if(is_auditbtn){
+                    if (is_auditbtn) {
                         audit_btn = `<a href="${audit_url}" class="btn btn-primary col-md-5" style="width:100%">Click to Perform audit</a>`;
                     }
-                    if(status_class !='schedule-completed'){
+                    if (status_class != 'schedule-completed') {
                         audit_remark_btn = `<button class="btn btn-danger col-md-5" onclick="loadRemarkModel(${value.fvf_schedule_id})" style="width:100%">Add Remark</button>`;
                     }
 
                     let colspace = '';
-                    if(audit_btn && audit_remark_btn){
+                    if (audit_btn && audit_remark_btn) {
                         colspace = `<div class="col-md-1"></div>`;
                     }
 
-                    if(value.plant_name){
+                    if (value.plant_name) {
                         plant_html = `<div class="col-md-6 mb-2"><strong><span>${value.plant_label}</span></strong> : <span>${value.plant_name}</span></div>
                         `;
                     }
-                    if(value.area_name){
+                    if (value.area_name) {
                         area_html = `<div class="col-md-6 mb-2"><strong><span>${value.area_label}</span></strong> : <span>${value.area_name}</span></div>
                         `;
                     }
-                    if(value.resource_name){
+                    if (value.resource_name) {
                         resource_html = `<div class="col-md-6 mb-2"><strong><span>${value.resource_label}</span></strong> : <span>${value.resource_name}</span></div>
                         `;
                     }
-                    if(value.subresource_name){
+                    if (value.subresource_name) {
                         subresource_html = `<div class="col-md-6 mb-2"><strong><span>${value.subresource_label}</span></strong> : <span>${value.subresource_name}</span></div>
                         `;
                     }
-                    if(value.schedule_user_remark){
+                    if (value.schedule_user_remark) {
                         remark_html = `<div class="col-md-6 mb-2"><strong><span>Remark</span></strong> : <span>${value.schedule_user_remark}</span></div>
                         `;
                     }
-                    if(value.audit_done_today > 0){
+                    if (value.schedule_json_data) {
+                        let parsedScheduleJson = JSON.parse(value.schedule_json_data);
+                        $.each(parsedScheduleJson, function(jsonKey, jsonVal) {
+                            schedule_json_data += `<div class="col-md-6 mb-2"><strong><span>${jsonKey}</span></strong> : <span>${jsonVal}</span></div>
+                        `;
+                        });
+                    }
+                    if (value.audit_done_today > 0) {
                         audit_done_html = `<div class="col-md-6 mb-2"><strong><span>Audit done today</span></strong> : <span>${value.audit_done_today} / ${value.audit_total_today}</span></div>
                         `;
                     }
@@ -252,6 +271,7 @@ set_audit_previous_url_cookie(current_url().'?'.$_SERVER['QUERY_STRING']);
                         ${resource_html}
                         ${subresource_html}
                         ${remark_html}
+                        ${schedule_json_data}
                         ${audit_done_html}
                         <div class="col-md-12" style="display:flex;">
                             ${audit_btn}
@@ -266,7 +286,8 @@ set_audit_previous_url_cookie(current_url().'?'.$_SERVER['QUERY_STRING']);
             }
         });
     }
-    function loadRemarkModel(schedule_id){
+
+    function loadRemarkModel(schedule_id) {
         $(".fvf_schedule_id_cls").val(schedule_id);
         $(".referenceID").html(schedule_id);
         $("#add_remark_model").modal('toggle');

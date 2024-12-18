@@ -14,10 +14,13 @@ class SiteController extends CI_Controller {
         }
         $this->company_id = $this->session->userdata("company_data")['company_id'];
         $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
+        
     }
 
     public function site_list()
     {   
+        $this->UrlAccessModel->canAcessSetupInfra();//@mitesh@27112024#brokenaccesscontrol
+
         $site_id = $this->input->get("site_id");
         if($site_id !=''){
             $data['edit_data'] = $this->Sitefunction->getIdWiseData("sites","site_id",$site_id);
@@ -30,10 +33,11 @@ class SiteController extends CI_Controller {
 
     public function site_add()
     {
+        $this->UrlAccessModel->canAcessSetupInfra();//@mitesh@27112024#brokenaccesscontrol
+
         $site_name = $this->input->post("site_name");
         $url = $_SERVER['HTTP_REFERER'];
         $id= $this->input->post("site_id"); //update
-
         if(!$site_name) {
             redirect($url);die();
         }
@@ -72,6 +76,8 @@ class SiteController extends CI_Controller {
 
     public function siteDelete($id)
     {
+        $this->UrlAccessModel->canAcessSetupInfra();//@mitesh@27112024#brokenaccesscontrol
+
         //Commented code @kiran@06022024
         /*if($id !=''){
             $deleteUp = array("deleted_at"=>CURRENT_DATETIME);
@@ -163,7 +169,6 @@ class SiteController extends CI_Controller {
                 'Site Name' => $site_data->site_name,
             )
         );
-        
         redirect($_SERVER['HTTP_REFERER']);
     }
 }

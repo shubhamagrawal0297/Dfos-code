@@ -460,11 +460,13 @@ class ChecksheetController extends CI_Controller {
     public function mapClosureFormsList(){
         $this->load->model('AlarmModel');
         $module_id = $this->input->get("module_id");
-        $forms = $this->AlarmModel->getClosureForms(array("module_id"=>$module_id));
+        $moduleId = !empty($module_id) && is_array($module_id) ? $module_id[0] : $module_id;
+
+        $forms = $this->AlarmModel->getClosureForms(array("module_id"=>$moduleId));
         print_r(json_encode($forms));
     }
     public function mapClosureFormStore(){
-        
+        // echo "<pre>";print_r($this->input->post());exit;
         $alarm_id = $this->input->post("alarm_id");
         $closure_module_id = $this->input->post("closure_module_id");
         $closure_form_id = $this->input->post("closure_form_id"); 

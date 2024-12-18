@@ -2569,7 +2569,8 @@ Class FormViaFormMainModel extends CI_Model
         // Use a direct condition for the clone reference ID
         $this->db->where("clone_reference_id", $reference_form_id);
 
-        // Filter by user role, restrict if not company admin //@kiran@22112024-Hidden workflow display for IT admin
+        // Filter by user role, restrict if not company admin
+        //@kiran@22112024-Hidden workflow display for IT admin
         if ($array_arg['user_role'] != 2 && $array_arg['user_role'] !=7) {
             $this->db->where("workflow_approve_status !=", 8);
         }
@@ -2706,7 +2707,7 @@ Class FormViaFormMainModel extends CI_Model
         $this->db->update($this->table_form_via_form_main_forms, $data);
         return  $this->db->affected_rows();
     }
-
+    
     function getShiftTimeAudit($module_id,$lastAuditTime){
         $auditShift = $this->db->query("SELECT * FROM tbl_shift WHERE module_id = {$module_id} AND deleted_at = '0000-00-00 00:00:00' ORDER BY end_day DESC")->result();
         if(!empty($auditShift)):

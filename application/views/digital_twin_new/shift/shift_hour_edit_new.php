@@ -97,7 +97,7 @@
                             </td>
                             <td>
                                 <div class="form-group"  >
-                                    <input class="form-control m-input npa_endtime" onclick="function_endtime(this,'<?=$key;?>')"  id="npa_end_time_<?=$key;?>" type="text" style="border-radius: 0;" value="<?=!empty($row->npa_end_time) && $row->npa_end_time != '00:00:00' ? $row->npa_end_time : '00:00:00';?>" name="npa_end_time[]" placeholder="00:00:00"  >
+                                    <input class="form-control m-input npa_endtime" onclick="function_endtime(this,'<?=$key;?>')"  id="npa_end_time_<?=$key;?>" type="text" style="border-radius: 0;" value="<?=!empty($row->npa_end_time) && $row->npa_end_time != '00:00:00' ? $row->npa_end_time : '00:00:00';?>" name="npa_end_time[]" required="" placeholder="00:00:00"  >
                                 </div>
                             </td>
                             <td style="background-color: #f1f1f1 !important;">
@@ -147,7 +147,7 @@
                         </td>
                         <td>
                             <div class="form-group">
-                                <input class="form-control m-input npa_starttime" onclick="function_starttime(this,'0')"  id="npa_start_Time_0" rel="0" type="text" style="border-radius: 0;" value="00:00:00" name="npa_start_Time[]" placeholder="00:00:00" >
+                                <input class="form-control m-input npa_starttime" onclick="function_starttime(this,'0')"  id="npa_start_Time_0" rel="0" type="text" style="border-radius: 0;" value="00:00:00" name="npa_start_Time[]"  placeholder="00:00:00" >
                             </div>
                         </td>
                         <td>

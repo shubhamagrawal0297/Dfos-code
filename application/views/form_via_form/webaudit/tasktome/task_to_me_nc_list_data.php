@@ -7,10 +7,8 @@ if ($nc_list) {
             if (isset($data->is_closureform_pending) && $data->is_closureform_pending == 1) //@mitesh@24062024-redirect to closure form question listing page
             {
                 //@mitesh@17092024 - code commented as its create issue in set_cookie function
-                // $this->load->helper('custom'); //Load the custom helper
                 // set_audit_previous_url_cookie(current_url().'?'.$_SERVER['QUERY_STRING']);
                 $backBtnUrlEncoded = isset($backBtnUrl)?base64_encode($backBtnUrl):(base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']));
-
                 $redirectUrl = site_url() . 'admin/web/formviaform/main/formfields/' . $data->nc_form_id . '?nc_id=' . $data->answer_id . '&redirect=tasktome_nc&reference_screen_name=ttmnclist&nc_audit_id=' . $data->audit_id."&backbtn=" . $backBtnUrlEncoded;
             }
             ?>

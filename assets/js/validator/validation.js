@@ -138,6 +138,14 @@
 						noSpecialCharsExceptSpace:true,
 						remote: {
 							url: site_url+"admin/login/UserLoginController/checkCompanyAlready",
+							data: {
+								user_id: function () {
+									return $('[name="company_id"]').val();
+								},
+								current_company_name: function () {
+									return $('[name="company_name"]').attr('data-current'); //@maulik@03122024
+								}
+							},//@maulik@03122024
 							type: "get"
 						}
 	                },
@@ -191,6 +199,7 @@
 						remote:"This email already registerd with us. Please try with sign up with another email.",
 					}
 				},
+				
 				errorPlacement: function (error, element) {
 		            if (element.hasClass('m-select2')){
 		                //error.insertAfter('.select2');

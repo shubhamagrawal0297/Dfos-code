@@ -21,10 +21,13 @@ class FormViaFormGuiNewController extends CI_Controller {
         $this->company_id = $this->session->userdata('company_data')['company_id'];
         $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
         $this->plant_id = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
-        $this->load->helper('custom'); //Load the custom helper //@mitesh@30102024
     }
      
     public function formViaFormGuiFlowNew(){
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+        
         $this->data['currentModuleId'] = $this->module_id;
         $this->data['moduleData'] =  $this->Sitefunction->fetchData(
             "modules",
@@ -51,19 +54,15 @@ class FormViaFormGuiNewController extends CI_Controller {
             );
         }
 
-        //@kiran@20062024#userAdminModule - @kiran@14112024#brokenaccesscontrol
-        $isAdmin = $this->User->checkModuleAdmin();
-        if(!$isAdmin):
-            show_error('Access Denied', 403);
-            die;
-        endif;
-        //End
-
         $this->load->view('form_via_form/gui/form_via_form_flow_new',$this->data);
     }
     
     //@pravesh @09052024 update Form name value
     public function formViaFormGuiFlowNewFNameUpdate(){
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         $formtable = 'form_via_form_main_forms';
         $form_name_id = $this->input->get("fn_id");
         //$new_form_name = $this->input->get("new_form_name");
@@ -102,6 +101,10 @@ class FormViaFormGuiNewController extends CI_Controller {
 
     //@pravesh @09052024 update remark from module list 
     public function formViaFormGuiFlowNewRemarkUpdate(){
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         $formtable = 'form_via_form_main_forms';
         $form_name_id = $this->input->get("fn_id");
         //$remark = $this->input->get("remark");
@@ -111,8 +114,12 @@ class FormViaFormGuiNewController extends CI_Controller {
         return $this->FormViaFormMainModel->updateformnamevalue($fieldname,$form_name_id,$data,$formtable);  
     } 
 
-/*@pravesh @09052024 update Sec-Form name value*/    
+    /*@pravesh @09052024 update Sec-Form name value*/    
     public function formViaFormGuiFlowNewSecFNameUpdate(){
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         $formtable = 'form_via_form_main_forms';
         $form_name_id = $this->input->get("fn_id");
         //$new_form_name = $this->input->get("new_form_name");
@@ -334,13 +341,8 @@ class FormViaFormGuiNewController extends CI_Controller {
 
     public function formViaFormViewControls($fvf_main_form_id)
     {
-        //@kiran@20062024#userAdminModule - @kiran@14112024#brokenaccesscontrol
-        $isAdmin = $this->User->checkModuleAdmin();
-        if(!$isAdmin):
-            show_error('Access Denied', 403);
-            die;
-        endif;
-        //End
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
         
         $this->data['fvf_main_form_id'] = $fvf_main_form_id;
         $this->data['module_id'] = $this->module_id;

@@ -92,22 +92,24 @@ $this->load->view("layout/header");
     </div>
     <div class="m-portlet m-portlet--mobile">
         <div class="datefilter row pt-4 mr-0 ml-0">
-            <div class="col-md-7"></div>
-            <div class="col-md-2">
+            <div class="col-md-9"></div>
+            <!-- <div class="col-md-2">
                 <div class='input-group date' id='datefilter'>
                     <input type='text' class="form-control m-input" name="formdate" id="formdate" value="<?=date('d-m-Y');?>" readonly  placeholder="DD-MM-YYYY"/>
                     <span class="input-group-addon">
                         <i class="la la-calendar"></i>
                     </span>
                 </div>
-            </div>
+            </div> -->
             <div class="col-md-2">
                 <div class="form-group">
                     <select class="form-control m-input" id="status" name="status" >
-                        <option value="">Select Status</option>
+                        <option value="" selected >All</option>
                         <option value="1">Active</option>
                         <option value="2">Expired</option>
                         <option value="3">Stopped</option>
+                        <option value="4">No Plan</option>
+                        <option value="5">Future Plan</option>
                     </select>
                 </div>
             </div>
@@ -130,11 +132,11 @@ $this->load->view("layout/header");
                             <th>Model</th>
                             <th>Cycle Time</th>
                             <th>Model Code</th>
-                            <th>Status</th>
+                            <th id="mxwidcol">Status</th>
                             <th id="mxwidcol">Planned Date Time</th>
                             <th>Plan Production</th>
-                            <th>Actual Production</th>
-                            <th>Balance Quantity</th>
+                            <!-- <th>Actual Production</th> -->
+                            <!-- <th>Balance Quantity</th> -->
                             <th>Multiplier</th>
                             <th>Active Multiplier</th>
                             <th id="mxwidcol">Start Date Time</th>
@@ -148,15 +150,23 @@ $this->load->view("layout/header");
     </div>
 </div>
 
+<div class="modal fade" id="plan-info-model" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content" id="planInfoDiv">
+           
+        </div>
+    </div>
+</div>
+
 
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 <script type="text/javascript">
 
     $('#datefilter').datepicker({
-    	format: 'dd-mm-yyyy',
-    	todayBtn: "linked",
-    	clearBtn: true,
+        format: 'dd-mm-yyyy',
+        todayBtn: "linked",
+        clearBtn: true,
         todayHighlight: true,
         orientation: "bottom left",
         templates: {
@@ -165,9 +175,9 @@ $this->load->view("layout/header");
         }
     });
     $('.applydatefilter').on('click',function(e){
-		e.preventDefault();
-		    ajaxTableLoad();
-	});
+        e.preventDefault();
+            ajaxTableLoad();
+    });
     var user_role = '<?= $user_role; ?>';
     $(document).ready(function() {
         ajaxTableLoad();
@@ -266,9 +276,22 @@ $this->load->view("layout/header");
                 // },
                 {data: 'plan_status'},
                 {data: 'plan_datetime'},
-                {data: 'plan_production'},
-                {data: 'actual_production'},
-                {data: 'balance_quantity'},
+                {
+                    data: '',
+                    render: function(data, type, detail, meta) {
+                        var html_action = "";
+                        if(detail.plan_production != '-' && detail.plan_production > 0){
+                            html_action += `<span>${detail.plan_production}<i class="fa fa-info-circle plan_info" rel="${detail.location_id}" data-id="${detail.start_datetime}" data-id1="${detail.end_datetime}" data-id2="${detail.active_multiplier}" data-id3="${detail.plan_production}" title="Plan Quantity Info" style="cursor: pointer; font-size: 24px;margin-left:4px;"></i></span>`;
+                        }else{
+                            html_action += '-';
+                        }
+                        
+                        return html_action;
+                    },
+                },
+                // {data: 'plan_production'},
+               // {data: 'actual_production'},
+              //  {data: 'balance_quantity'},
                 {data: 'multiplier'},
                 {data: 'active_multiplier'},
                 {data: 'start_datetime'},
@@ -279,4 +302,23 @@ $this->load->view("layout/header");
             ]
         });
     }
+    $("#sample_1").on("click", ".plan_info", function() {
+        var machine_id = $(this).attr('rel');
+        var fromdate = $(this).data('id');
+        var todate = $(this).data('id1');
+        var active_multipler = $(this).data('id2');
+        var plan_production = $(this).data('id3');
+        // alert(plan_production);
+        if(plan_production > 0){
+            $.ajax({
+                type: 'get',
+                url: site_url + 'admin/things_connect/ThingsConnectDashboardController/planInfo',
+                data: {machine_id: machine_id,fromdate:fromdate,todate:todate,active_multipler:active_multipler,plan_production:plan_production},
+                success: function(data) {
+                    $("#planInfoDiv").html(data);
+                    $('#plan-info-model').modal('toggle');
+                }
+            });
+        }
+    });
 </script>

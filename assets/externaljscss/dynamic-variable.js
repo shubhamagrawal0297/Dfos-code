@@ -41,7 +41,6 @@ function replaceDynamicVariable(data){
 }
 
 // #M0307@maulik@03072024 - function for calling api
-// @maulik@03102024 - show dynamic msg in popup
 // @maulik@24102024 - refresh page after click on ok button in popup
 function callAPI(url){ // with new sweeet alert js
 	$.ajax({
@@ -79,32 +78,7 @@ function callAPI(url){ // with new sweeet alert js
 	});
 }
 
-// #M0307@maulik@03072024 - function for calling api
-// function callAPI(url){ // with old sweeet alert js
-// 	$.ajax({
-// 		url: url,
-// 		type: 'GET',
-// 		success: function() {
-// 			swal({
-// 				title: "Success!",
-// 				icon: "success"
-// 			}).then(() => {
-// 				location.reload();
-// 			});
-// 		},
-// 		error: function(xhr, status, error) {
-// 			swal({
-// 				title: "Error!",
-// 				text: xhr.responseJSON.message,
-// 				icon: "error"
-// 			});
-// 		}
-// 	});
-// }
-
-
 //@kiran@05072024#botforbutton
-// @maulik@03102024 - show dynamic msg in popup
 // @maulik@24102024 - refresh page after click on ok button in popup
 $(".botApibutton").click(function(e){
 	let id = $(this).attr('data-id');

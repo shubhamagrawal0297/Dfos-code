@@ -866,7 +866,7 @@ $this->load->view("layout/header");
                     render: function(data, type, row) {
                         let fvf_main_form_id = row.fvf_main_form_id;
                         let isEditIconAvailable = `<?=$isEditIconAvailable ? true : false;?>`;
-                        let maxLength = 40; // Define the character limit for displaying "View more"
+                        let maxLength = 35; // Define the character limit for displaying "View more"
 
                         // Check if form name length exceeds the maxLength
                         let isLongName = data.length > maxLength;
@@ -887,7 +887,7 @@ $this->load->view("layout/header");
                             return `
                                 <div class="d-flex1">
                                     <a href="javascript:void(0)" onclick="openFormNameModal(${fvf_main_form_id}, '${datanew}')" 
-                                    title="Edit Form Name" style="color: #1B7EBC; margin-left: 10px; margin-right: 20px;" 
+                                    title="Edit Form Name" style="color: #1B7EBC; margin-left: 10px; margin-right: 10px;" 
                                     class="btn btn-light-primary font-weight-bold form_name form_name_edit${fvf_main_form_id}">
                                         ${isLongName ? viewMoreHtml : data}
                                     </a>
@@ -899,7 +899,7 @@ $this->load->view("layout/header");
                         } else {
                             return `
                                 <div class="d-flex1">
-                                    <a href="javascript:void(0)" style="color: #1B7EBC; margin-left: 10px; margin-right: 20px;" 
+                                    <a href="javascript:void(0)" style="color: #1B7EBC; margin-left: 10px;  margin-right: 10px;" 
                                         class="btn btn-light-primary font-weight-bold form_name form_name_edit_disabled${fvf_main_form_id}">
                                         ${isLongName ? viewMoreHtml : data}
                                     </a>
@@ -913,7 +913,8 @@ $this->load->view("layout/header");
                     // end
                 },
                 //@pravesh@24052024 - Workflow Update status
-                //@maulik@17062024 - add 2 more status type
+                //@maulik@17062024 - add 2 more status type hidden, Master File
+                //@maulik@21112024 - add 3 more status type NPD Master, NPD Draft, NPD Qav
                 {
                     data: 'workflow_approve_status',
                     render: function(data, type, row) {
@@ -935,6 +936,12 @@ $this->load->view("layout/header");
                             return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: #96284d;color: white;">Master File</a>';
                         } else if (data == 8) { // maulik@25062024 - add 'hidden' status type showing for company admin only
                             return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: #767676;color: white;">Hidden</a>';
+                        } else if (data == 9) { // maulik@21112024 - add 'NPD Master' status type showing for company admin only
+                            return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: #1e5c8f;color: white;">NPD Master</a>';
+                        } else if (data == 10) { // maulik@21112024 - add 'NPD Draft' status type showing for company admin only
+                            return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: #569a06;color: white;">NPD Draft</a>';
+                        } else if (data == 11) { // maulik@21112024 - add 'NPD Qav' status type showing for company admin only
+                            return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: #633aad;color: white;">NPD QAV</a>';
                         } else {
                             return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air  btn-warning">Pending</a>';
                         }

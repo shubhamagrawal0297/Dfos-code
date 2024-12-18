@@ -61,6 +61,46 @@ class ImageUpload extends CI_Model
         }
     }
 
+    // @maulik@30102024 - ## new function for backup
+    public function file_upload_new($path, $filename, $imagename = null, $index)
+    {
+        $tmp = $_FILES[$filename]['tmp_name'][$index];
+        $file = $_FILES[$filename]['name'][$index];
+        
+        $fileType = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+        // echo '<pre>';print_r($fileType);exit;
+        // Define the allowed file types
+        $allowedExtensions = array('jpg', 'jpeg', 'png', 'gif', 'pdf', 'mp4', 'webm', 'ogg', 'mov', 'wmv', 'avi', 'flv', 'f4v', 'swf', 'csv', 'xls', 'xlsx','json','ppt','octet-stream','docx','PDF','pptx');
+        
+        // Check if the uploaded file has an allowed extension
+        if (!in_array($fileType, $allowedExtensions)) {
+            return "";
+            exit;
+        }
+        
+        
+        
+        // echo '<pre>';print_r(123);exit;
+        if ($imagename != null) {
+            $imagename = $imagename;
+        } else {
+            $ext = explode(".", $file);
+            $curr_time = strtotime(CURRENT_DATETIME);
+            $imagename = $curr_time . rand(10, 50) . "." . end($ext);
+        }
+
+        $movefilename = $path . $imagename;
+        
+        $array_cmd = array("pathInfo" => $path);
+        $this->Sitefunction->createDirectoryMultiple($array_cmd);
+        if (move_uploaded_file($tmp, $movefilename)) {
+            return $imagename;
+        } else {
+            return "";
+        }
+    }
+    // end
+    
     public function trainingVideoUpload($path, $filename, $id)
     {
         $tmp = $_FILES[$filename]['tmp_name'];
@@ -175,15 +215,41 @@ class ImageUpload extends CI_Model
         $config['file_name'] = $new_filename;
         $this->load->library('upload', $config);
 
+        // if ($this->upload->do_upload($fileName)) {
+        //     $data = $this->upload->data();
+        //     return $data['file_name'];
+        // }
+
+        //@gunjan@20092024 - #vaptreport - Exif information is not being removed from uploaded images
         if ($this->upload->do_upload($fileName)) {
             $data = $this->upload->data();
+            $uploaded_file = $upload_path . $data['file_name'];
+    
+            // Check if the uploaded file is an image and remove EXIF data
+            $image_types = ['jpeg', 'jpg', 'png', 'gif'];
+            $extension = strtolower(pathinfo($uploaded_file, PATHINFO_EXTENSION));
+            
+            if (in_array($extension, $image_types)) {
+                // Use Imagick to remove EXIF data
+                try {
+                    $imagick = new \Imagick($uploaded_file);
+                    $imagick->stripImage(); // Remove EXIF data
+                    $imagick->writeImage($uploaded_file); // Save the image
+                    $imagick->clear();
+                    $imagick->destroy();
+                } catch (Exception $e) {
+                    return 'Error removing EXIF data: ' . $e->getMessage();
+                }
+            }
+    
             return $data['file_name'];
         }
+        //@end
 
         return false;
     }
 
-    public function imageUploadNew($arg)
+    public function imageUploadNew13122024($arg)
     {
         $is_date = $arg->is_date;
         $date = $arg->date ? $arg->date : date('Y-m-d', strtotime(CURRENT_DATETIME));
@@ -221,6 +287,7 @@ class ImageUpload extends CI_Model
         $config['file_name'] = $new_filename;
         $this->load->library('upload', $config);
 
+        //@gunjan@20092024 - #vaptreport - Exif information is not being removed from uploaded images
         if ($this->upload->do_upload($fileName)) {
             $data = $this->upload->data();
             $uploaded_file = $upload_path . $data['file_name'];
@@ -265,6 +332,97 @@ class ImageUpload extends CI_Model
         
             return $data['file_name'];
         }
+        //@end
+
+        return false;
+    }
+
+    public function imageUploadNew($arg)
+    {
+        $is_date = $arg->is_date;
+        $date = $arg->date ? $arg->date : date('Y-m-d', strtotime(CURRENT_DATETIME));
+        $upload_path = $arg->upload_path;
+        $fileName = $arg->fileName;
+        $is_name = $arg->is_name;
+        $original_name = $_FILES[$fileName]['name'];
+        
+        if ($is_name) :
+            $new_filename = $original_name;
+        else :
+            $timestamp = time();
+            $extension = pathinfo($original_name, PATHINFO_EXTENSION);
+            $random_string = rand(10, 50);
+            $new_filename = $timestamp . $random_string . '.' . $extension;
+        endif;
+
+        if ($is_date === 1) :
+            $year = date('Y', strtotime($date));
+            $month = date('m', strtotime($date));
+            $upload_path = $upload_path . $year . '/' . $month . '/';
+            if (!is_dir($upload_path)) :
+                mkdir($upload_path, 0777, true);
+                $this->createIndexHtml($upload_path);
+            endif;
+        else :
+            if (!is_dir($upload_path)) :
+                mkdir($upload_path, 0777, true);
+                $this->createIndexHtml($upload_path);
+            endif;
+        endif;
+
+        $config['upload_path'] = $upload_path;
+        $config['allowed_types'] = 'gif|jpg|png|jpeg|pdf|mp4|webm|ogg|mov|wmv|avi|flv|f4v|csv|xls|xlsx|ppt|octet-stream|docx|PDF|pptx'; //@gunjan@22112024 - removed svg,swf extention for #vapt - XSS Via SVG File Upload
+        $config['file_name'] = $new_filename;
+        $this->load->library('upload', $config);
+
+        //@gunjan@20092024 - #vaptreport - Exif information is not being removed from uploaded images
+        if ($this->upload->do_upload($fileName)) {
+            $data = $this->upload->data();
+            $uploaded_file = $upload_path . $data['file_name'];
+        
+            // Check if the uploaded file is an image and remove EXIF data
+            $image_types = ['jpeg', 'jpg', 'png', 'gif'];
+            $extension = strtolower(pathinfo($uploaded_file, PATHINFO_EXTENSION));
+            
+            if (in_array($extension, $image_types)) {
+                if (extension_loaded('imagick')) {
+                    // Use Imagick to remove EXIF data
+                    try {
+                        $imagick = new \Imagick($uploaded_file);
+                        $imagick->stripImage(); // Remove EXIF data
+                        $imagick->writeImage($uploaded_file); // Save the image
+                        $imagick->clear();
+                        $imagick->destroy();
+                    } catch (Exception $e) {
+                        return 'Error removing EXIF data with Imagick: ' . $e->getMessage();
+                    }
+                } else {
+                    // Fallback to GD if Imagick is not available
+                    try {
+                        if ($extension === 'jpeg' || $extension === 'jpg') {
+                            $image = imagecreatefromjpeg($uploaded_file);
+                            imagejpeg($image, $uploaded_file, 100); // Save the image without EXIF data
+                            imagedestroy($image);
+                        } elseif ($extension === 'png') {
+                            $image = imagecreatefrompng($uploaded_file);
+                            imagealphablending($image, false); // @maulik@13122024 ## Disable alpha blending 
+                            imagesavealpha($image, true); // @maulik@13122024 ## Save alpha channel (transparency)
+                            imagepng($image, $uploaded_file); // Save the image
+                            imagedestroy($image);
+                        } elseif ($extension === 'gif') {
+                            $image = imagecreatefromgif($uploaded_file);
+                            imagegif($image, $uploaded_file); // Save the image
+                            imagedestroy($image);
+                        }
+                    } catch (Exception $e) {
+                        return 'Error removing EXIF data with GD: ' . $e->getMessage();
+                    }
+                }
+            }
+        
+            return $data['file_name'];
+        }
+        //@end
 
         return false;
     }

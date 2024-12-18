@@ -1,9 +1,10 @@
 <?php
 
 //@kiran@9092024#newfirebasenotificationnew
-require_once APPPATH . '../vendor/autoload.php';
-use Google\Auth\Credentials\ServiceAccountCredentials;
-use GuzzleHttp\Client;
+$autoloadPath = APPPATH . '../vendor/autoload.php';
+if (file_exists($autoloadPath)) {
+    require_once $autoloadPath;
+}
 //End@kiran
 
 Class NotificationModel extends CI_Model
@@ -165,9 +166,20 @@ Class NotificationModel extends CI_Model
             $serviceAccount = APPPATH . 'config/keys/techfiles-361e5-firebase-adminsdk-q3anf-c668f9d43c.json';
             $serviceAccount = json_decode(file_get_contents($serviceAccount), true);
 
-            //Get access token oauth2
+            //@kiran@29112024 - Check class added before loading Get access token oauth2
+            if (class_exists('Google\Auth\Credentials\ServiceAccountCredentials') && class_exists('GuzzleHttp\Client')) {
+                $googleAuthClass = 'Google\Auth\Credentials\ServiceAccountCredentials';
+                $guzzleHttpClass = 'GuzzleHttp\Client';
+            }
+            if (!$googleAuthClass || !$guzzleHttpClass) {
+                return false;
+            }
+            //End
+
+            $googleAuthClass = 'Google\Auth\Credentials\ServiceAccountCredentials';
+            $guzzleHttpClass = 'GuzzleHttp\Client';
             $scopes = ['https://www.googleapis.com/auth/firebase.messaging'];
-            $credentials = new ServiceAccountCredentials($scopes, $serviceAccount);
+            $credentials = new $googleAuthClass($scopes, $serviceAccount);
             $accessToken = $credentials->fetchAuthToken()['access_token'];
 
             //Data used in app to redirect to screen
@@ -198,7 +210,7 @@ Class NotificationModel extends CI_Model
                 ]
             ];
 
-            $client = new Client();
+            $client = new $guzzleHttpClass();
             $response = $client->post($url, [
                 'headers' => [
                     'Authorization' => 'Bearer ' . $accessToken,
@@ -691,7 +703,7 @@ Class NotificationModel extends CI_Model
         }
 
         if(isset($array_arg['offset']) && $array_arg['offset'] >= 0){
-            $this->db->limit(10,$array_arg['offset']);
+            $this->db->limit($array_arg['pagelimit'],$array_arg['offset']);
         }
 
         $this->db->order_by("created_at","desc");

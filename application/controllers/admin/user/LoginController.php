@@ -8,13 +8,15 @@ class LoginController extends CI_Controller
         $this->load->model('User');
 
         //@gunjan@10092024 - #vaptreport - Absence of Rate Limit on Sending Password Reset Link
-        $this->load->helper('ratelimit');
-        limitRequests($this->input->ip_address());
+        // $this->load->helper('ratelimit');
+        // limitRequests($this->input->ip_address());
         //@end
     }
 
     public function login()
     {
+
+      
         $previousURL = $_SERVER['HTTP_REFERER'];
 
         //@mitesh@28102024
@@ -171,29 +173,7 @@ class LoginController extends CI_Controller
         // {
         //     redirect('user/reset/newpassword/' . $encrypt_user_id);
         // }
-
         //@end
-        // create/update a profile @mitesh@mixpanel
-        $this->mp->people->set($login_data->user_id, array(
-            '$email'            => $login_data->email,
-            '$name'       => $login_data->firstname . " " . $login_data->lastname,
-            'Platform'            => 'web',
-            'Company' => $login_data->company_name,
-            'Config Url' => base_url(),
-            'IP Adddress' => getIpAddress(),
-            'User Agent' => getBrowserData()
-        ));
-
-        //@mitesh@mixpanel
-        $this->mp->identify($this->user_id);
-        $this->mp->track("Login", array(
-            "User Id" => $login_data->user_id,
-            'Name' => $login_data->firstname . " " . $login_data->lastname,
-            "Email" => $login_data->email,
-            'Config Url' => base_url(),
-            'IP Adddress' => getIpAddress(),
-            'User Agent' => getBrowserData()
-        ));
 
         $session_data = array(
             'USER_ID' => $login_data->user_id,
@@ -494,7 +474,6 @@ class LoginController extends CI_Controller
         if ($user_id && $password) {
 
             // @gunjan@20092024 - Call the custom helper function to validate the password
-            $this->load->helper('custom');
             $validation = validate_password($password);
             if ($validation !== true) {
                 // session_start();
@@ -604,7 +583,6 @@ class LoginController extends CI_Controller
             // @gunjan@03102024 - Call the custom helper function to validate the password
             if($password)
             {
-                $this->load->helper('custom');
                 $validation = validate_password($password);
                 if ($validation !== true) {
                     $this->session->set_flashdata('error', $validation);
@@ -632,6 +610,7 @@ class LoginController extends CI_Controller
                         "Email" => $email
                     )
                 );
+
                 $insert_company = array(
                     "company_name" => $company_name,
                     "company_postal_code" => $company_postal_code ? $company_postal_code : '',
@@ -717,8 +696,7 @@ class LoginController extends CI_Controller
     public function checkEmailAlready()
     {
         $email = $this->input->get("email");
-        $user_id = $this->input->get("user_id");
-
+        $user_id = $this->input->get("user_id"); 
         //@gunjan@18112024 - Decrypt user id
         if(is_numeric($user_id))
         {
@@ -728,7 +706,6 @@ class LoginController extends CI_Controller
              $user_id = $this->Sitefunction->decrypt($user_id);//@gunjan@18112024 - Decrypt user id
         } 
         //@end
-
         if ($email) {
             $data = $this->CommonConnectionModel->checkValueAlreadyExits("users", "email", $email, "user_id", $user_id);
         }
@@ -748,7 +725,6 @@ class LoginController extends CI_Controller
         $emp_id_prefix = $this->input->get("emp_id_prefix");
         $emp_id_prefix = $emp_id_prefix ?? "";
         $user_id = $this->input->get("user_id");
-        
         //@gunjan@18112024 - Decrypt user id
         if(is_numeric($user_id))
         {
@@ -758,7 +734,6 @@ class LoginController extends CI_Controller
              $user_id = $this->Sitefunction->decrypt($user_id);//@gunjan@18112024 - Decrypt user id
         }
         //@end
-        
         $check_arg = array("employee_id" => $emp_id_prefix . $employee_id, "deleted_at" => "0000-00-00 00:00:00");
         if ($user_id):
             $check_arg['user_id !='] = $user_id;
@@ -876,7 +851,6 @@ class LoginController extends CI_Controller
         $old_password = $this->input->post("old_password");
         // exit;
         // @gunjan@30092024 - Call the custom helper function to validate the password
-        $this->load->helper('custom');
         $validation = validate_password($password);
         if ($validation !== true) {
             $this->session->set_flashdata('error', $validation);

@@ -217,52 +217,52 @@ class UserController extends REST_Controller {
 
                 //@gunjan@14102024 - MFA feature
                 //if ($res->enable_mfa == 1 && !$device_type) {
-                    if ($res->enable_mfa == 1) {
+                if ($res->enable_mfa == 1) {
 
-                        //@gunjan@29102024 - check 90 Days Password Update
-                        if ($res->enable_password == 1) {
-                            //@gunjan@26092024 - 90 days password Validation
-                        $encrypt_user_id = $this->User->checkPasswordChange($res);//die;
-                            if ($encrypt_user_id) { //echo "hello";die;
-                                $res->is_new_password = "1";
-                                $res->is_new_password_Msg = 'Your password has expired as part of our 90-day security policy. Please update your password to continue accessing your account.';
-                            }
+                    //@gunjan@29102024 - check 90 Days Password Update
+                    if ($res->enable_password == 1) {
+                        //@gunjan@26092024 - 90 days password Validation
+                    $encrypt_user_id = $this->User->checkPasswordChange($res);//die;
+                        if ($encrypt_user_id) { //echo "hello";die;
+                            $res->is_new_password = "1";
+                            $res->is_new_password_Msg = 'Your password has expired as part of our 90-day security policy. Please update your password to continue accessing your account.';
                         }
-                        //@end
-                        
-                        //@14112024encrypt email :
-                        $key = '07df08a974f8abf0ee3d9b0b067e719bfb9457feee73563f4197281676dcb42e';
-                        $iv = openssl_random_pseudo_bytes(openssl_cipher_iv_length('aes-256-cbc'));
-                        $emailToEncrypt = $res->email;
-                        $encryptedEmail = openssl_encrypt($emailToEncrypt, 'aes-256-cbc', $key, 0, $iv);
-                        $encryptedEmailPayload = base64_encode($encryptedEmail . '::' . $iv);
-                        $res->email_encrypted=$encryptedEmailPayload;
-                        
-                        // Convert $otp_userData to JSON format
-                        $dataToEncrypt = json_encode($res);
-                        //print_r($api_response->Root->email_encrypted);die;
-                        // Encrypt the data
-                        $encryptedData = openssl_encrypt($dataToEncrypt, 'aes-256-cbc', $key, 0, $iv);
-    
-                        // Encode both the encrypted data and the IV in base64 to send them in a URL-friendly way
-                        $encryptedPayload = base64_encode($encryptedData . '::' . $iv);
-                        
-                        $res->dataValue = $encryptedPayload;
-    
-                        // Send OTP to user's email and redirect to OTP verification page
-                        $params = array("user_id" => $res->user_id, 'email' => $encryptedEmailPayload); 
-                        //$params = array("user_id" => $res->user_id, 'email' => $res->email, 'password' => $password, 'is_admin' => $is_admin, 'device_type' => $device_type, 'device_token' => $device_token);
-                        $url  = site_url() . "api/v4/send_otp";
-                        $api_response = $this->Sitefunction->callAPI("POST", $url, $res, $this->Authorization, 'response');//print_r($res);die;
-                        $status = $api_response->status;
-                        $message = $api_response->message;
-                        if($status=='success')
-                        {
-                            $newstatus = 'otp_success';
-                        }
-                        $this->response(array('status'=>$status,'newstatus'=>$newstatus,'message'=>$message,'Root'=>$res), 200);
-                        //$this->response(array('status'=>$status,'message'=>$message,'Root'=>$api_response->Root), 200);
                     }
+                    //@end
+                    
+                    //@14112024encrypt email :
+                    $key = '07df08a974f8abf0ee3d9b0b067e719bfb9457feee73563f4197281676dcb42e';
+			        $iv = openssl_random_pseudo_bytes(openssl_cipher_iv_length('aes-256-cbc'));
+                    $emailToEncrypt = $res->email;
+                    $encryptedEmail = openssl_encrypt($emailToEncrypt, 'aes-256-cbc', $key, 0, $iv);
+                    $encryptedEmailPayload = base64_encode($encryptedEmail . '::' . $iv);
+                    $res->email_encrypted=$encryptedEmailPayload;
+                    
+                    // Convert $otp_userData to JSON format
+                    $dataToEncrypt = json_encode($res);
+                    //print_r($api_response->Root->email_encrypted);die;
+                    // Encrypt the data
+                    $encryptedData = openssl_encrypt($dataToEncrypt, 'aes-256-cbc', $key, 0, $iv);
+
+                    // Encode both the encrypted data and the IV in base64 to send them in a URL-friendly way
+                    $encryptedPayload = base64_encode($encryptedData . '::' . $iv);
+                    
+                    $res->dataValue = $encryptedPayload;
+
+                    // Send OTP to user's email and redirect to OTP verification page
+                    $params = array("user_id" => $res->user_id, 'email' => $encryptedEmailPayload); 
+                    //$params = array("user_id" => $res->user_id, 'email' => $res->email, 'password' => $password, 'is_admin' => $is_admin, 'device_type' => $device_type, 'device_token' => $device_token);
+                    $url  = site_url() . "api/v4/send_otp";
+                    $api_response = $this->Sitefunction->callAPI("POST", $url, $res, $this->Authorization, 'response');//print_r($res);die;
+                    $status = $api_response->status;
+                    $message = $api_response->message;
+                    if($status=='success')
+                    {
+                        $newstatus = 'otp_success';
+                    }
+                    $this->response(array('status'=>$status,'newstatus'=>$newstatus,'message'=>$message,'Root'=>$res), 200);
+                    //$this->response(array('status'=>$status,'message'=>$message,'Root'=>$api_response->Root), 200);
+                }
                 //@end
 
                 //@gunjan@29102024 - check 90 Days Password Update
@@ -324,10 +324,9 @@ class UserController extends REST_Controller {
                             //$this->User->reset_failed_attempts($res->user_id);
                             $message = "You have exceeded the maximum number of login attempts. Please try again after 10 minutescc.";
                         }
-                        //$message = "You have exceeded the maximum number of login attempts. Please try again after 10 minutes.";
+                    //$message = "You have exceeded the maximum number of login attempts. Please try again after 10 minutes.";
                     }
                     //@end
-                    //$message = "You have exceeded the maximum number of login attempts. Please try again after 10 minutes.";
                 }
                 //$message = "Username or password does not match. You have " . $remaining_attempts . " remaining attempt(s).";
                 //@end
@@ -356,7 +355,6 @@ class UserController extends REST_Controller {
 
     public function login_post()
     {
-        
         header("Access-Control-Allow-Origin: *");
         $email = trim($this->input->post('email'));
         $password = trim($this->input->post('password'));
@@ -483,6 +481,13 @@ class UserController extends REST_Controller {
                 // @gunjan@30092024 -  reset failed_attempts and last_failed_login column while login is successfull after 10 min or before 3 unsuccessfull attempt
                 //$this->User->reset_failed_attempts($res->user_id);
                 $this->LoginAttemptModel->reset_failed_attempts($failed_attemptsId);
+                //@end
+
+                // @gunjan@12122024 -  to show message for mandatory change password
+                if($res->is_new_password == 1)
+                {
+                    $res->is_new_password_Msg = "Your session has expired. Please change your password for your accounts security.";
+                }
                 //@end
 
                 //@gunjan@14102024 - MFA feature
@@ -814,6 +819,7 @@ class UserController extends REST_Controller {
 
     public function forgotpassword_post()
     {
+        
         $email = trim($this->input->post('email'));
 
         if (isset($email) && $email != '') {
@@ -822,8 +828,9 @@ class UserController extends REST_Controller {
                 // $email_content = $this->EmailModel->getEmailContent('1');
                 $token = $this->Sitefunction->encrypt($user_data->user_id);
                 $subject = "DFOS : Forgot your password";
-                //$password_link = site_url() . "user/resetpassword?link=" . $token;
-                $password_link = site_url() . "user/resetpassword?link=" . strtotime(date('Y-m-d H:i:s')) . '-' . $token; // @gunjan@26112024 - #vaptreport - Reset Password link can be used multiple times
+               // $password_link = site_url() . "user/resetpassword?link=" . $token;
+               $password_link = site_url() . "user/resetpassword?link=" . strtotime(date('Y-m-d H:i:s')) . '-' . $token; // @gunjan@26112024 - #vaptreport - Reset Password link can be used multiple times
+
                 $email_content = array(
                     'firstname' => $user_data->firstname,
                     'lastname' => $user_data->lastname,
@@ -1183,8 +1190,9 @@ class UserController extends REST_Controller {
             $headers = $this->input->request_headers();
             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
             if (!empty($headers['Authorization'])) 
-            {
-                $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
+            {   
+                $isMandatoryPassword = 1; //@gunjan@10122024 - Mandatory password validation
+                $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id, $isMandatoryPassword);
 
                 if($decodedToken != false) 
                 {
@@ -1202,7 +1210,7 @@ class UserController extends REST_Controller {
                         if($up_res){
 
                             $status = "success";
-                            $message = "Password changed successfully.";
+                            $message = "Your password has been changed successfully. Please log in with your new password."; //@gunjan@11122024 - updated password change message
                             $techfiles = array();
 
                         }else{

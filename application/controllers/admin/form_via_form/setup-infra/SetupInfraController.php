@@ -20,6 +20,9 @@ class SetupInfraController extends CI_Controller {
         $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
         $this->plant_id = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
         $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
     }
 
     /* site infra */

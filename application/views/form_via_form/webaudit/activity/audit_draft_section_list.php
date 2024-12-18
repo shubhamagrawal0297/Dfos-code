@@ -85,7 +85,6 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 						$value->section_audit_status = "Disabled";
 						$url = "";
 					}
-					$this->load->helper('custom'); //Load the custom helper
 					set_audit_previous_url_cookie(current_url().'?'.$_SERVER['QUERY_STRING']);
 
 					if($url)

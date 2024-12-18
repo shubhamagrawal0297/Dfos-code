@@ -1681,7 +1681,7 @@ $route['admin/web/formviaform/main/get-hidden-question'] = 'admin/form_via_form/
 // $route['admin/web/formviaform/main/audit/(:any)'] = 'admin/form_via_form/webaudit/v3web/FormViaFormWebAuditNewController/mainFormFields/$1';//@mitesh@11092024 (NEW URL)- Move New UI to Old Working URL - Comment this
 $route['admin/web/formviaform/main/audit/(:any)'] = 'admin/form_via_form/webaudit/FormViaFormWebController/mainFormFields/$1'; //@mitesh@11092024 (NEW URL POINTED TO OLD CONTROLLER)- Move New UI to Old Working URL - UnComment this
 $route['admin/web/formviaform/main/formfields/(:any)'] = 'admin/form_via_form/webaudit/v3web/FormViaFormWebAuditNewController/mainFormFields/$1'; //@mitesh@11092024 (OLD URL POINTED TO NEW CONTROLLER)- Move New UI to Old Working URL  - UnComment this
-$route['admin/web/formviaform/main/formlist'] = 'admin/form_via_form/webaudit/v3web/FormViaFormWebAuditNewController/formViaFormMainList';//@mitesh@11092024 (OLD URL POINTED TO NEW CONTROLLER)- Move New UI to Old Working URL  - UnComment this
+$route['admin/web/formviaform/main/formlist'] = 'admin/form_via_form/webaudit/v3web/FormViaFormWebAuditNewController/formViaFormMainList'; //@mitesh@11092024 (OLD URL POINTED TO NEW CONTROLLER)- Move New UI to Old Working URL  - UnComment this
 
 $route['admin/web/formviaform/get_question'] = 'admin/form_via_form/webaudit/v3web/FormViaFormWebAuditNewController/getQuestionList';
 $route['admin/web/formviaform/get_question_info'] = 'admin/form_via_form/webaudit/v3web/FormViaFormWebAuditNewController/questionInfoWeb';
@@ -1835,7 +1835,7 @@ $route['admin/formviaform/tabular/breakdownabove/(:num)'] = "admin/form_via_form
 
 
 /* kiran  */
-$route['admin/formviaform/report/audit/delete'] = 'admin/form_via_form/FormViaFormReportController/deleteFormAudit';//@mitesh@30102024 - Converted to post method and remvoved get parameter from url
+$route['admin/formviaform/report/audit/delete'] = 'admin/form_via_form/FormViaFormReportController/deleteFormAudit'; //@mitesh@30102024 - Converted to post method and remvoved get parameter from url
 $route['admin/formviaform/report/audit/multipledelete'] = 'admin/form_via_form/FormViaFormReportController/deleteMultipleAuditData'; //@shraddha@27052024
 $route['admin/module/new/assignreport'] = 'admin/module/ModuleController/assignReport';
 /* end */
@@ -3640,3 +3640,17 @@ $route['api/v3/scheduleEndDate'] = "api/v3/microservices/drilldownApi/DrilldownA
 
 //@mitesh@15112024#notificationCountViaAjax
 $route['admin/ttm_notification_count'] = 'admin/DashboardController/getNotificationCount';
+
+// @Nilesh@15112024##-minute wise plan production transfer for all modules 
+$route['api/v3/plan/production/transfer'] = "api/v3/things_connect/ThingConnectDataTransferController/iotPlanDataTransfer";
+
+// @Maulik@04122024##-seperate page for add company 
+$route['admin/company/add-company'] = 'admin/company/CompanyController/addCompany';
+
+// @maulik@15102024 - ## service ticket escalation api
+$route['admin/setting/ticket/escalation/(:num)'] = 'admin/TicketController/serviceTicketEscalation/$1';
+$route['api/v3/setting/ticket/escalation'] = 'api/v3/setting/RaiseTicketEscalationcontrollerApi/escalateTicket';
+// end
+
+//@gunjan@11122024 - Mandatory Password Alert view
+$route['admin/mandatoryPasswordAlert'] = "admin/user/UserController/mandatoryPasswordAlert"; 

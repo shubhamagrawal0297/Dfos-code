@@ -29,6 +29,9 @@ class ModuleSubscriptionController extends CI_Controller
     // get module subscriptions page
     public function getSubscriptionPage($module_id)
     {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+
         $this->data['module_id'] = $module_id;
         $this->data['company_id'] = $this->company_id;
 
@@ -50,6 +53,10 @@ class ModuleSubscriptionController extends CI_Controller
         $poNumber = $this->input->post('po_number');
         $poAmount = $this->input->post('po_amount');
         $subscription_id = $this->input->post('subscription_id');
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+        
         if ($module_id) {
             $update_module_data = array(
                 "expiry_date" => date('Y-m-d', strtotime($expiryDate)),

@@ -622,809 +622,880 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
     
     public function mainformInsertRepeatSection_post(){
 
-        $isDraft = trim($this->input->post("is_draft"));//@mitesh-saveasdraft
-        $user_id = trim($this->input->post("user_id"));
-        $module_id = trim($this->input->post("module_id"));
-        $fvf_main_form_id = trim($this->input->post("fvf_main_form_id"));
-        $form_answer_json = trim($this->input->post("form_answer_json"));
-        //add sku_id #vipin@27june2023
-        $sku_id = trim($this->input->post("sku_id"));
-        $site_id = trim($this->input->post("site_id"));
-        $plant_id = trim($this->input->post("plant_id"));
-        $area_id = trim($this->input->post("area_id"));
-        //add sku_id #vipin@27june2023
-        $line_id = trim($this->input->post("line_id"));
-        $resource_id = trim($this->input->post("resource_id"));
-        $resource_question = trim($this->input->post("resource_question"));
-
-        $fvf_schedule_id = trim($this->input->post("fvf_schedule_id"));
-
-        $fvf_section_id = trim($this->input->post("fvf_section_id"));//Section wise audit
-        $fvf_main_audit_id = trim($this->input->post("fvf_main_audit_id"));
-
-        $form_resource = trim($this->input->post("form_resource"));
-        $form_material = trim($this->input->post("form_material"));
-        $fvf_qrcode_id = trim($this->input->post("fvf_qrcode_id"));
-
-        // Alarm Closure
-        $alarm_notification_id = trim($this->input->post("alarm_notification_id"));
-        $alarm_type = trim($this->input->post("alarm_type"));
-
-        //subresource and proxy
-        $subresource_id = trim($this->input->post("subresource_id"));
-        $subresource_question = trim($this->input->post("subresource_question"));
-        $proxydate_question = trim($this->input->post("proxydate_question"));
-        $sku_question = trim($this->input->post("sku_question"));
-        $proxy_date = trim($this->input->post("proxy_date"));
-        $is_process_termination = trim($this->input->post("is_process_termination"));
-
-        $audit_duration = trim($this->input->post("audit_duration"));
-
-        $form_unique_number = trim($this->input->post("form_unique_number"));
-        //for secondary form, it need to link with main audit id #vipin@06May2023
-        $linked_mainaudit_id = trim($this->input->post("linked_mainaudit_id"));
-        // checks its secondary form or main form #vipin@06May2023
-        $is_secondary_audit = trim($this->input->post("is_secondary_audit"));
-
-        $nc_id = trim($this->input->post('nc_id'));
-        //Vipin@01Nov2023
-        $is_open_url = trim($this->input->post('is_open_url'));
-
-        //@kiran@17102024#answerreferenceaudit - Feature - Hero Answer Audit Refrence for drill down answer type - API
-        $reference_answer_id = trim($this->input->post('reference_answer_id'));
-        $isFreshAudit = $fvf_main_audit_id ? 0 : 1;
-        //End
-
-        //@mitesh@22072024 - saveasdraft
-        $isDraftSave = $fvf_section_id ? ($isDraft?1:0) : 0;
-
-        if(!$user_id || !$fvf_main_form_id || !$form_answer_json)
+        try 
         {
-            $status = 'incomplete';
-            $message = 'Please complete all fields.';
-            $techfiles = (object) array();
-            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
-        }
-        
-        $headers = $this->input->request_headers();
+            $isDraft = trim($this->input->post("is_draft"));//@mitesh-saveasdraft
+            $user_id = trim($this->input->post("user_id"));
+            $module_id = trim($this->input->post("module_id"));
+            $fvf_main_form_id = trim($this->input->post("fvf_main_form_id"));
+            $form_answer_json = trim($this->input->post("form_answer_json"));
+            //add sku_id #vipin@27june2023
+            $sku_id = trim($this->input->post("sku_id"));
+            $site_id = trim($this->input->post("site_id"));
+            $plant_id = trim($this->input->post("plant_id"));
+            $area_id = trim($this->input->post("area_id"));
+            //add sku_id #vipin@27june2023
+            $line_id = trim($this->input->post("line_id"));
+            $resource_id = trim($this->input->post("resource_id"));
+            $resource_question = trim($this->input->post("resource_question"));
 
-        //@gunjan@11092024 - Add platform_type parameter in main audit table where 1:Web , 2:Android , 3:Iphone
-        $platform_type = $headers['platform_type'];
+            $fvf_schedule_id = trim($this->input->post("fvf_schedule_id"));
 
-        $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
-        if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
-            $status = "header request failed";
-            $message = '';
-            $techfiles = (object) array();
-            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
-        }
+            $fvf_section_id = trim($this->input->post("fvf_section_id"));//Section wise audit
+            $fvf_main_audit_id = trim($this->input->post("fvf_main_audit_id"));
 
-        $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
-        
-        if (!$decodedToken) {
-            $status = "invalid";
-            $message = SESSION_EXPIRE_MSG;
-            $techfiles = (object) array();
-            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
-        }
+            $form_resource = trim($this->input->post("form_resource"));
+            $form_material = trim($this->input->post("form_material"));
+            $fvf_qrcode_id = trim($this->input->post("fvf_qrcode_id"));
 
-        if(!$this->is_json($form_answer_json))  {
-            $status = "error";
-            $message = "Wrong Json format.";
-            $techfiles = (object) array();
-            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
-        }
+            // Alarm Closure
+            $alarm_notification_id = trim($this->input->post("alarm_notification_id"));
+            $alarm_type = trim($this->input->post("alarm_type"));
 
-        //@kiran@17102024#answerreferenceaudit - Check is already audited
-        if($reference_answer_id && $isFreshAudit) {
-            $checkAudited = $this->db->query("SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE fvf_main_form_id = {$fvf_main_form_id} AND reference_answer_id = {$reference_answer_id} AND deleted_at ='0000-00-00 00:00:00' LIMIT 1")->row();
-            if($checkAudited):
-                $status = "error";
-                $message = "This form has already been audited.";
+            //subresource and proxy
+            $subresource_id = trim($this->input->post("subresource_id"));
+            $subresource_question = trim($this->input->post("subresource_question"));
+            $proxydate_question = trim($this->input->post("proxydate_question"));
+            $sku_question = trim($this->input->post("sku_question"));
+            $proxy_date = trim($this->input->post("proxy_date"));
+            $is_process_termination = trim($this->input->post("is_process_termination"));
+
+            $audit_duration = trim($this->input->post("audit_duration"));
+
+            $form_unique_number = trim($this->input->post("form_unique_number"));
+            //for secondary form, it need to link with main audit id #vipin@06May2023
+            $linked_mainaudit_id = trim($this->input->post("linked_mainaudit_id"));
+            // checks its secondary form or main form #vipin@06May2023
+            $is_secondary_audit = trim($this->input->post("is_secondary_audit"));
+
+            $nc_id = trim($this->input->post('nc_id'));
+            //Vipin@01Nov2023
+            $is_open_url = trim($this->input->post('is_open_url'));
+
+            //@kiran@17102024#answerreferenceaudit - Feature - Hero Answer Audit Refrence for drill down answer type - API
+            $reference_answer_id = trim($this->input->post('reference_answer_id'));
+            $isFreshAudit = $fvf_main_audit_id ? 0 : 1;
+            //End
+
+            //@mitesh@22072024 - saveasdraft
+            $isDraftSave = $fvf_section_id ? ($isDraft?1:0) : 0;
+
+            if(!$user_id || !$fvf_main_form_id || !$form_answer_json)
+            {
+                $status = 'incomplete';
+                $message = 'Please complete all fields.';
                 $techfiles = (object) array();
                 $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
-            endif;
-        }
-        //End
-
-        /*@kiran@01122023 - Check secondary-form already audited*/
-        //@kiran@16082024#processcategoryaudit - added linked_main_form
-        $formdata = $this->Sitefunction->fetchData("form_via_form_main_forms",array("fvf_main_form_id"=>$fvf_main_form_id),"is_section_show,is_section_shift_audit,is_section_wise_audit,is_sku_planning,is_secondary,is_allow_multiple_audit,is_soft_interlock,is_api_validation,approver_users,linked_main_form")[0] ?? "";
-        if($linked_mainaudit_id && !$formdata->is_allow_multiple_audit):
-            $checkAudited = $this->db->query("SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE fvf_main_form_id = {$fvf_main_form_id} AND linked_mainaudit_id = {$linked_mainaudit_id} AND deleted_at ='0000-00-00 00:00:00' AND is_draft_save !=1 LIMIT 1")->row();
-            if($checkAudited):
-                $status = "error";
-                $message = "This form has already been audited.";
-                $techfiles = (object) array();
-                $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
-            endif;
-        endif;
-        /*end*/
-        $form_answer_array = json_decode($form_answer_json);
-        // add for Api Validation. To validate through hidden and external api type answer#vipin@13Feb2024
-        if($formdata->is_api_validation && $headers['api_version'] >= 5){
-            //$external_api_question = $this->Sitefunction->fetchData("form_via_form_main_fields",array("fvf_main_form_id"=>$fvf_main_form_id,'fvf_main_field_type'=>'ExternalApi','is_hide_question'=>'1'),"fvf_main_field_id")[0] ?? "";
-            //@kiran@10042024#torayapivalidation
-            $current_sectionID = $form_answer_array[0]->fvf_section_id;
-            $external_api_question = $this->Sitefunction->fetchData("form_via_form_main_fields",array("fvf_main_form_id"=>$fvf_main_form_id,'fvf_main_field_type'=>'ExternalApi',"fvf_section_id"=>$current_sectionID,'is_hide_question'=>'1',"deleted_at"=>"0000-00-00 00:00:00"),"fvf_main_field_id")[0] ?? "";
+            }
             
-            $external_api_conf_url = $this->Sitefunction->fetchData("form_via_form_main_field_configurations",array("question_id"=>$external_api_question->fvf_main_field_id,'configuration_type'=>'url'),"parameter_value")[0] ?? "";
+            $headers = $this->input->request_headers();
 
-            if(empty($external_api_conf_url->parameter_value)){
-                $status = "error";
-                $message = 'Something went wrong with External api configuration.';
-                $techfiles = (object) array();
-                $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
-            }
-            $external_api_url  = $external_api_conf_url->parameter_value;
-            $api_response = $this->Sitefunction->callAPI("POST", $external_api_url, $this->input->post(), '', "return_status");
+            //@gunjan@11092024 - Add platform_type parameter in main audit table where 1:Web , 2:Android , 3:Iphone
+            $platform_type = $headers['platform_type'];
 
-            if($api_response->status == 'error'){
-                $status = "error";
-                $message = $api_response->message;
-                $techfiles = (object) array();
-                $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
-            }
-        }
-
-        //end
-
-
-        // add for soft interlock. To check id model and resource are mapped #vipin@23Jan2024
-        if($formdata->is_soft_interlock && $headers['api_version'] >= 5){
-            $resource_field_data = $this->Sitefunction->fetchData("form_via_form_main_fields",array("fvf_main_form_id"=>$fvf_main_form_id,"qrcode_type" => 'resource'),"fvf_main_field_id,fvf_section_id")[0] ?? "";
-            if(empty($resource_field_data)){
-                $status = "error";
-                $message = "No Resource Question Mapped.";
-                $techfiles = (object) array();
-                $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
-            }
-            $model_field_data = $this->Sitefunction->fetchData("form_via_form_main_fields",array("fvf_main_form_id"=>$fvf_main_form_id,"qrcode_type" => 'model'),"fvf_main_field_id,fvf_section_id")[0] ?? "";
-            if(empty($model_field_data)){
-                $status = "error";
-                $message = "No Model Question Mapped.";
-                $techfiles = (object) array();
-                $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
-            }
-            // model value
-            $model_section_key = array_search($model_field_data->fvf_section_id, array_column($form_answer_array, 'fvf_section_id'));
-            $model_field_key = array_search($model_field_data->fvf_main_field_id, array_column($form_answer_array[$model_section_key]->question_array[0], 'fvf_main_field_id'));
-            $model_id = $form_answer_array[$model_section_key]->question_array[0][$model_field_key]->answer;
-
-            // resource value
-            $resource_section_key = array_search($resource_field_data->fvf_section_id, array_column($form_answer_array, 'fvf_section_id'));
-            $resource_field_key = array_search($resource_field_data->fvf_main_field_id, array_column($form_answer_array[$resource_section_key]->question_array[0], 'fvf_main_field_id'));
-            $resource_id = $form_answer_array[$resource_section_key]->question_array[0][$resource_field_key]->answer;
-            if(empty($model_id) || empty($resource_id)){
-                $status = "error";
-                $message = "Not Mapped.";
-                $techfiles = (object) array();
-                $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
-            }
-            $planning_data =$this->db->query("SELECT tm.resource_ids,tp.location_id FROM tbl_mould_planning tm JOIN tbl_production_planning tp ON tp.mould_id = tm.mould_id WHERE tm.mould_id = ".$model_id."  ORDER BY tp.id DESC LIMIT 0,1")->row();
-
-            if( !in_array($resource_id, explode(',', $planning_data->resource_ids)) || !($planning_data->location_id == $resource_id)){
-                $status = "error";
-                $message = "Not Mapped.";
+            $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
+            if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
+                $status = "header request failed";
+                $message = '';
                 $techfiles = (object) array();
                 $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
             }
 
-        }
+            $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
+            
+            if (!$decodedToken) {
+                $status = "invalid";
+                $message = SESSION_EXPIRE_MSG;
+                $techfiles = (object) array();
+                $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            }
 
-        //end
+            if(!$this->is_json($form_answer_json))  {
+                $status = "error";
+                $message = "Wrong Json format.";
+                $techfiles = (object) array();
+                $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            }
 
-        /* Check Material QTY */
-        
-        foreach ($form_answer_array as $key_s => $value_section) {
-            $question_array = $value_section->question_array;
-            foreach ($question_array as $key_q => $value_question) {
-                $reworktype_answer = "";
-                if($fvf_main_form_id == 2239):
-                    $key_drp = array_search('Dropdown', array_column($value_question, 'fvf_main_field_type'));
-                    $reworktype_answer = $value_question[$key_drp] ? $value_question[$key_drp]->answer : "";
+            //@kiran@17102024#answerreferenceaudit - Check is already audited
+            if($reference_answer_id && $isFreshAudit) {
+                $checkAudited = $this->db->query("SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE fvf_main_form_id = {$fvf_main_form_id} AND reference_answer_id = {$reference_answer_id} AND deleted_at ='0000-00-00 00:00:00' LIMIT 1")->row();
+                if($checkAudited):
+                    $status = "error";
+                    $message = "This form has already been audited.";
+                    $techfiles = (object) array();
+                    $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
                 endif;
-                foreach ($value_question as $key_qvalue => $value) {
-                    if($value->fvf_main_field_type == "Material" && $value->is_value){
-                        
-                        $array_arg = array("material_name"=>$value->answer,"company_id"=>$decodedToken->company_id);
-                        $material_data = $this->FormViaFormMainModel->getMaterialIdFromName($array_arg);
-                        $field_data = $this->Sitefunction->fetchData("form_via_form_main_fields",array("fvf_main_field_id"=>$value->fvf_main_field_id),"is_value_operation,is_value,is_value_approval")[0] ?? "";
-                        $form_answer_array[$key_s]->question_array[$key_q][$key_qvalue]->is_value_operation = $field_data->is_value_operation;
-                        $form_answer_array[$key_s]->question_array[$key_q][$key_qvalue]->is_value_approval = $field_data->is_value_approval;
-                        if($material_data){
-                            //Static condition check for jorrs company
-                            $material_data->form_id = $fvf_main_form_id;
-                            $material_data->reworktype_answer = $reworktype_answer;
+            }
+            //End
 
-                            $formstaticary = [2237,2238,2251,2239,2285,2638];
-                            if($fvf_main_form_id == 2772 && $value->is_value_operation == 1):
-                                array_push($formstaticary,2772);
-                            endif;
+            /*@kiran@01122023 - Check secondary-form already audited*/
+            //@kiran@16082024#processcategoryaudit - added linked_main_form
+            $formdata = $this->Sitefunction->fetchData("form_via_form_main_forms",array("fvf_main_form_id"=>$fvf_main_form_id),"is_section_show,is_section_shift_audit,is_section_wise_audit,is_sku_planning,is_secondary,is_allow_multiple_audit,is_soft_interlock,is_api_validation,approver_users,linked_main_form")[0] ?? "";
+            if($linked_mainaudit_id && !$formdata->is_allow_multiple_audit):
+                $checkAudited = $this->db->query("SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE fvf_main_form_id = {$fvf_main_form_id} AND linked_mainaudit_id = {$linked_mainaudit_id} AND deleted_at ='0000-00-00 00:00:00' AND is_draft_save !=1 LIMIT 1")->row();
+                if($checkAudited):
+                    $status = "error";
+                    $message = "This form has already been audited.";
+                    $techfiles = (object) array();
+                    $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+                endif;
+            endif;
+            /*end*/
+            $form_answer_array = json_decode($form_answer_json);
+            // add for Api Validation. To validate through hidden and external api type answer#vipin@13Feb2024
+            if($formdata->is_api_validation && $headers['api_version'] >= 5){
+                //$external_api_question = $this->Sitefunction->fetchData("form_via_form_main_fields",array("fvf_main_form_id"=>$fvf_main_form_id,'fvf_main_field_type'=>'ExternalApi','is_hide_question'=>'1'),"fvf_main_field_id")[0] ?? "";
+                //@kiran@10042024#torayapivalidation
+                $current_sectionID = $form_answer_array[0]->fvf_section_id;
+                $external_api_question = $this->Sitefunction->fetchData("form_via_form_main_fields",array("fvf_main_form_id"=>$fvf_main_form_id,'fvf_main_field_type'=>'ExternalApi',"fvf_section_id"=>$current_sectionID,'is_hide_question'=>'1',"deleted_at"=>"0000-00-00 00:00:00"),"fvf_main_field_id")[0] ?? "";
+                
+                $external_api_conf_url = $this->Sitefunction->fetchData("form_via_form_main_field_configurations",array("question_id"=>$external_api_question->fvf_main_field_id,'configuration_type'=>'url'),"parameter_value")[0] ?? "";
 
-                            if(in_array($fvf_main_form_id,$formstaticary)):
-                                $available_qty = $this->MaterialModel->getMaterialAvalQtyJorrsStaticApi($material_data);
-                                if($value->is_value > $available_qty && ( strval($value->is_value) != strval($available_qty) ) ):
-                                    $is_not_qty = 1;
+                if(empty($external_api_conf_url->parameter_value)){
+                    $status = "error";
+                    $message = 'Something went wrong with External api configuration.';
+                    $techfiles = (object) array();
+                    $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+                }
+                $external_api_url  = $external_api_conf_url->parameter_value;
+                $api_response = $this->Sitefunction->callAPI("POST", $external_api_url, $this->input->post(), '', "return_status");
+
+                if($api_response->status == 'error'){
+                    $status = "error";
+                    $message = $api_response->message;
+                    $techfiles = (object) array();
+                    $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+                }
+            }
+
+            //end
+
+
+            // add for soft interlock. To check id model and resource are mapped #vipin@23Jan2024
+            if($formdata->is_soft_interlock && $headers['api_version'] >= 5){
+                $resource_field_data = $this->Sitefunction->fetchData("form_via_form_main_fields",array("fvf_main_form_id"=>$fvf_main_form_id,"qrcode_type" => 'resource'),"fvf_main_field_id,fvf_section_id")[0] ?? "";
+                if(empty($resource_field_data)){
+                    $status = "error";
+                    $message = "No Resource Question Mapped.";
+                    $techfiles = (object) array();
+                    $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+                }
+                $model_field_data = $this->Sitefunction->fetchData("form_via_form_main_fields",array("fvf_main_form_id"=>$fvf_main_form_id,"qrcode_type" => 'model'),"fvf_main_field_id,fvf_section_id")[0] ?? "";
+                if(empty($model_field_data)){
+                    $status = "error";
+                    $message = "No Model Question Mapped.";
+                    $techfiles = (object) array();
+                    $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+                }
+                // model value
+                $model_section_key = array_search($model_field_data->fvf_section_id, array_column($form_answer_array, 'fvf_section_id'));
+                $model_field_key = array_search($model_field_data->fvf_main_field_id, array_column($form_answer_array[$model_section_key]->question_array[0], 'fvf_main_field_id'));
+                $model_id = $form_answer_array[$model_section_key]->question_array[0][$model_field_key]->answer;
+
+                // resource value
+                $resource_section_key = array_search($resource_field_data->fvf_section_id, array_column($form_answer_array, 'fvf_section_id'));
+                $resource_field_key = array_search($resource_field_data->fvf_main_field_id, array_column($form_answer_array[$resource_section_key]->question_array[0], 'fvf_main_field_id'));
+                $resource_id = $form_answer_array[$resource_section_key]->question_array[0][$resource_field_key]->answer;
+                if(empty($model_id) || empty($resource_id)){
+                    $status = "error";
+                    $message = "Not Mapped.";
+                    $techfiles = (object) array();
+                    $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+                }
+                $planning_data =$this->db->query("SELECT tm.resource_ids,tp.location_id FROM tbl_mould_planning tm JOIN tbl_production_planning tp ON tp.mould_id = tm.mould_id WHERE tm.mould_id = ".$model_id."  ORDER BY tp.id DESC LIMIT 0,1")->row();
+
+                if( !in_array($resource_id, explode(',', $planning_data->resource_ids)) || !($planning_data->location_id == $resource_id)){
+                    $status = "error";
+                    $message = "Not Mapped.";
+                    $techfiles = (object) array();
+                    $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+                }
+
+            }
+
+            //end
+
+            /* Check Material QTY */
+            
+            foreach ($form_answer_array as $key_s => $value_section) {
+                $question_array = $value_section->question_array;
+                foreach ($question_array as $key_q => $value_question) {
+                    $reworktype_answer = "";
+                    if($fvf_main_form_id == 2239):
+                        $key_drp = array_search('Dropdown', array_column($value_question, 'fvf_main_field_type'));
+                        $reworktype_answer = $value_question[$key_drp] ? $value_question[$key_drp]->answer : "";
+                    endif;
+                    foreach ($value_question as $key_qvalue => $value) {
+                        if($value->fvf_main_field_type == "Material" && $value->is_value){
+                            
+                            $array_arg = array("material_name"=>$value->answer,"company_id"=>$decodedToken->company_id);
+                            $material_data = $this->FormViaFormMainModel->getMaterialIdFromName($array_arg);
+                            $field_data = $this->Sitefunction->fetchData("form_via_form_main_fields",array("fvf_main_field_id"=>$value->fvf_main_field_id),"is_value_operation,is_value,is_value_approval")[0] ?? "";
+                            $form_answer_array[$key_s]->question_array[$key_q][$key_qvalue]->is_value_operation = $field_data->is_value_operation;
+                            $form_answer_array[$key_s]->question_array[$key_q][$key_qvalue]->is_value_approval = $field_data->is_value_approval;
+                            if($material_data){
+                                //Static condition check for jorrs company
+                                $material_data->form_id = $fvf_main_form_id;
+                                $material_data->reworktype_answer = $reworktype_answer;
+
+                                $formstaticary = [2237,2238,2251,2239,2285,2638];
+                                if($fvf_main_form_id == 2772 && $value->is_value_operation == 1):
+                                    array_push($formstaticary,2772);
                                 endif;
-                            else:
-                                if($field_data->is_value_operation == 1):
-                                    $available_qty = $this->MaterialModel->getMaterialAvalQtyApi($material_data);
+
+                                if(in_array($fvf_main_form_id,$formstaticary)):
+                                    $available_qty = $this->MaterialModel->getMaterialAvalQtyJorrsStaticApi($material_data);
                                     if($value->is_value > $available_qty && ( strval($value->is_value) != strval($available_qty) ) ):
                                         $is_not_qty = 1;
                                     endif;
+                                else:
+                                    if($field_data->is_value_operation == 1):
+                                        $available_qty = $this->MaterialModel->getMaterialAvalQtyApi($material_data);
+                                        if($value->is_value > $available_qty && ( strval($value->is_value) != strval($available_qty) ) ):
+                                            $is_not_qty = 1;
+                                        endif;
+                                    endif;
                                 endif;
-                            endif;
+                            }
                         }
-                    }
-                    
-                    $hide_question_ar = $value->option_question_answer;
-                    if($hide_question_ar && !$is_not_qty){
-                        foreach($hide_question_ar as $key_h => $value_hide){
-                            if($value_hide->answer_type == "Material"){
-                                
-                                $array_arg = array("material_name"=>$value_hide->fvf_main_op_quest_answer,"company_id"=>$decodedToken->company_id);
-                                $material_data = $this->FormViaFormMainModel->getMaterialIdFromName($array_arg);
-                                $hide_field_data = $this->Sitefunction->fetchData("form_via_form_main_fields_opt_questions",array("opt_question_id"=>$value_hide->opt_question_id),"is_value_operation,is_value")[0] ?? "";
-                                $form_answer_array[$key_s]->question_array[$key_q][$key_qvalue]->option_question_answer[$key_h]->is_value_operation = $hide_field_data->is_value_operation;
+                        
+                        $hide_question_ar = $value->option_question_answer;
+                        if($hide_question_ar && !$is_not_qty){
+                            foreach($hide_question_ar as $key_h => $value_hide){
+                                if($value_hide->answer_type == "Material"){
+                                    
+                                    $array_arg = array("material_name"=>$value_hide->fvf_main_op_quest_answer,"company_id"=>$decodedToken->company_id);
+                                    $material_data = $this->FormViaFormMainModel->getMaterialIdFromName($array_arg);
+                                    $hide_field_data = $this->Sitefunction->fetchData("form_via_form_main_fields_opt_questions",array("opt_question_id"=>$value_hide->opt_question_id),"is_value_operation,is_value")[0] ?? "";
+                                    $form_answer_array[$key_s]->question_array[$key_q][$key_qvalue]->option_question_answer[$key_h]->is_value_operation = $hide_field_data->is_value_operation;
 
-                                if($material_data && $hide_field_data->is_value_operation == 1){
-                                    $available_qty = $this->MaterialModel->getMaterialAvalQtyApi($material_data);
-                                    if($value_hide->is_value > $available_qty){
-                                        $is_not_qty = 1;
+                                    if($material_data && $hide_field_data->is_value_operation == 1){
+                                        $available_qty = $this->MaterialModel->getMaterialAvalQtyApi($material_data);
+                                        if($value_hide->is_value > $available_qty){
+                                            $is_not_qty = 1;
+                                        }
                                     }
                                 }
                             }
                         }
-                    }
-                    
-                    if($is_not_qty){
-                        $status = "error";
-                        $message = "Selected material is out of stock. So you are not allowed to proceed for this audit. ";
-                        $techfiles = (object) array();
-                        $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
-                    }
-                }
-            }
-        }
-        /* End */
-
-        $auditor_signature = '';
-        if($_FILES['auditor_signature'] && $_FILES['auditor_signature']['tmp_name']){
-            $pathext = $_FILES['auditor_signature']['name'];
-            $ext = pathinfo($pathext, PATHINFO_EXTENSION);
-            $signature_image_name = strtotime(CURRENT_DATETIME).".".$ext;
-            $upload_path = IMAGES_UPLOAD_DISPLAY_PATH."form_via_form/auditor_signature/";
-            $auditor_signature = $this->ImageUpload->file_upload($upload_path,'auditor_signature');
-        }
-        $auditor_signature_base64 = $this->input->post("auditor_signature_base64");
-        if($auditor_signature_base64){
-            $signature_image_name = strtotime(CURRENT_DATETIME).".png";
-            $upload_path = IMAGES_UPLOAD_DISPLAY_PATH."form_via_form/auditor_signature/";
-            $auditor_signature = $this->ImageUpload->uploadbase64Image($auditor_signature_base64,$upload_path,$signature_image_name);
-        }
-
-        if(!$fvf_schedule_id && !$fvf_main_audit_id){
-            $this->load->model("FormViaFormScheduleModel");
-            $array_scheck = array("fvf_main_form_id"=>$fvf_main_form_id,"user_id"=>$user_id,"date"=>date("Y-m-d"),"area_id"=>$area_id,"line_id"=>$line_id,"resource_id"=>$resource_id,"subresource_id"=>$subresource_id);
-            $schedule_data = $this->FormViaFormScheduleModel->checkAnyScheduleExitsForUserApi($array_scheck);
-            if($schedule_data){
-                $fvf_schedule_id = $schedule_data->fvf_schedule_id;
-            }
-        }
-
-        if($fvf_main_audit_id && $audit_duration):
-            $audit_data = $this->Sitefunction->fetchData("form_via_form_main_audits",array("fvf_main_audit_id"=>$fvf_main_audit_id),"audit_duration")[0] ?? "";
-            if($audit_data->audit_duration):
-                $audit_duration_old = strtotime($audit_data->audit_duration) - strtotime('TODAY');
-                $audit_duration_final = $audit_duration_old + $audit_duration;
-                $audit_duration_new = gmdate("H:i:s",$audit_duration_final);
-                $update_audit_time = array("audit_duration"=>$audit_duration_new);
-                $this->Sitefunction->updateData("form_via_form_main_audits","fvf_main_audit_id",$fvf_main_audit_id,$update_audit_time);
-            endif;
-        endif;
-        
-        if(!$fvf_main_audit_id){
-
-            if($area_id || $resource_id){
-                if(!$area_id && $resource_id){
-                    $resource_data = $this->Sitefunction->fetchData("locations",array("location_id"=>$resource_id),"department_id")[0] ?? "";
-                    $area_id = $resource_data->department_id;
-                }
-                $area_data = $this->Sitefunction->fetchData("departments",array("department_id"=>$area_id),"plant_id")[0] ?? "";
-                $plant_data = $this->Sitefunction->fetchData("plants",array("plant_id"=>$area_data->plant_id ?? 0),"plant_id,site_id")[0] ?? "";
-                if($plant_data):
-                    $site_id = $plant_data->site_id;
-                    $plant_id = $plant_data->plant_id;
-                endif;
-            }
-            
-            $insert_audit = array(
-                "user_id"=>$user_id,
-                "fvf_main_form_id"=>$fvf_main_form_id,
-                "module_id"=>$module_id,
-                "sku_id"=>$sku_id ? $sku_id : 0,
-                "site_id"=>$site_id ? $site_id : 0,
-                "plant_id"=>$plant_id ? $plant_id : 0,
-                "area_id"=>$area_id ? $area_id : 0,
-                "line_id"=>$line_id ? $line_id : 0,
-                "resource_id"=>$resource_id ? $resource_id : 0,
-                "resource_question"=>$resource_question ? $resource_question : NULL,
-                "auditor_signature"=>$auditor_signature,
-                "fvf_schedule_id"=>$fvf_schedule_id,
-                // "is_draft_save"=>$fvf_section_id ? 1 : 0, //@mitesh-before_saveasdraft
-                "is_draft_save"=>$fvf_section_id ? ($isDraft?1:0) : 0, //@mitesh-saveasdraft
-                "form_resource"=>$form_resource ? $form_resource : null,
-                "form_material"=>$form_material ? $form_material : null,
-                "fvf_qrcode_id"=>$fvf_qrcode_id ? $fvf_qrcode_id : null,
-                "alarm_notification_id"=>$alarm_notification_id ?? null,
-                "alarm_type"=>$alarm_type ?? null,
-                "subresource_question"=>$subresource_question ?? null,
-                "subresource_id"=>$subresource_id ? $subresource_id : 0,
-                "proxydate_question"=>$proxydate_question ?? null,
-                "sku_question"=>$sku_question ?? null,
-                "proxy_date"=>$proxy_date ? $proxy_date.date(' H:i:s') : CURRENT_DATETIME,
-                "audit_duration"=>$audit_duration ? gmdate("H:i:s", $audit_duration) : NULL,
-                "form_unique_number"=>$form_unique_number ?? null,
-                "linked_mainaudit_id"=>$linked_mainaudit_id ? $linked_mainaudit_id : 0,
-                "is_secondary_audit"=>$is_secondary_audit ? $is_secondary_audit : 0,
-                "open_url_status"=>$is_open_url ? 1 : 0,
-                "platform_type"=>$platform_type, //@gunjan@11092024 - Add platform_type parameter in main audit table where 1:Web , 2:Android , 3:Iphone
-                "created_at"=>CURRENT_DATETIME,
-                "updated_at"=>CURRENT_DATETIME
-            );
-
-            //NC form
-            if($nc_id):
-                //@kiran@17102023 - NC audit_id insert
-                $nc_audit_id = $this->Sitefunction->fetchData("form_via_form_main_audit_answers",array("fvf_main_ans_id"=>$nc_id),"fvf_main_audit_id")[0]->fvf_main_audit_id ?? null;
-                $insert_audit['nc_id'] = $nc_id;
-                $insert_audit['nc_audit_id'] = $nc_audit_id;
-                $insert_audit['fvf_schedule_id'] = 0;
-            endif;
-            //end
-
-            /*@kiran@22-6-2023 If the shift starts at 10 pm and ends at 6 am, then the "created_at" date to consider as the start of the shift needs to be determined.*/
-            if($fvf_schedule_id):
-                $shiftQ = $this->db->query("SELECT * FROM tbl_shift WHERE module_id = ".$module_id." AND deleted_at = '0000-00-00 00:00:00' AND end_day = '1' AND shift_id IN (SELECT shift_id FROM form_via_form_schedules WHERE fvf_schedule_id = ".$fvf_schedule_id." AND deleted_at = '0000-00-00 00:00:00')");
-                if($shiftQ->num_rows() > 0):
-                    $shiftData = $shiftQ->row();
-                    $currentTimestamp = strtotime(CURRENT_DATETIME);
-                    $fxStartTime = strtotime('today midnight');
-                    $shiftEndTime = strtotime($shiftData->end_time);
-                    if ($currentTimestamp >= $fxStartTime && $currentTimestamp <= $shiftEndTime):
-                        $currentDate = date('Y-m-d', strtotime('-1 day', $currentTimestamp));
-                        $auditStartTime = $shiftData->start_time ? $shiftData->start_time : date('H:i:s');
-                        $insert_audit['created_at'] = $currentDate . ' ' . $auditStartTime;
-                        $insert_audit['updated_at'] = $currentDate . ' ' . $auditStartTime;
-                        if(!$proxy_date):
-                            $insert_audit['proxy_date'] = $insert_audit['created_at'];
-                        endif;
-                    endif;
-                endif;
-            endif;
-            /*End*/
-
-            // @kiran@05032024#sequenceapproval-ApprovalType store
-            //$insert_audit['approval_type'] = ($area_id > 0) ? 1 : ((!empty($formdata->approver_users)) ? 2 : ($this->Sitefunction->fetchData("form_via_form_main_approvers", ["form_id" => $fvf_main_form_id], 'id')[0] ? 3 : 0));
-            // End
-            
-            //@kiran@15052024#arealevelapprovalcheck - Check user type for area level approval
-            $insert_audit['approval_type'] = 0;
-            if($area_id > 0){
-                $areaLevelApr = $this->db->query("SELECT id FROM user_areas WHERE area_id = ".$area_id." AND user_id IN (SELECT user_id FROM users WHERE user_type = 'Approver' AND deleted_at = '0000-00-00 00:00:00')")->row();
-                if($areaLevelApr):
-                    $insert_audit['approval_type'] = 1;//Area level
-                endif;
-            }
-            if(!$insert_audit['approval_type'] && !empty($formdata->approver_users)):
-                $insert_audit['approval_type'] = 2;//Approver Node level
-            endif;
-            if(!$insert_audit['approval_type']):
-                $insert_audit['approval_type'] = $this->Sitefunction->fetchData("form_via_form_main_approvers", ["form_id" => $fvf_main_form_id], 'id')[0] ? 3 : $insert_audit['approval_type'];
-            endif;
-            //End@kiran@15052024
-            
-            //@kiran@17102024#answerreferenceaudit
-            if($reference_answer_id){
-                $insert_audit['reference_answer_id'] = $reference_answer_id;
-            }
-            //end
-
-            $fvf_main_audit_id = $this->Sitefunction->insertData("form_via_form_main_audits",$insert_audit);
-             
-            if($fvf_schedule_id):
-                $this->load->model('FormViaFormScheduleModel');
-                $arg_int = array("audit_id"=>$fvf_main_audit_id,"fvf_schedule_id"=>$fvf_schedule_id,"user_id"=>$user_id,"date"=>date('Y-m-d'));
-                $this->FormViaFormScheduleModel->updateScheduleIntervalStatus($arg_int);
-            endif;   
-        }
-
-        if(!$fvf_main_audit_id){
-            $status = "error";
-            $message = "Something went wrong.";
-            $techfiles = (object) array();
-            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
-        }
-
-        $send_report_ids = "";
-        
-        /*
-        if($isDraft) //@mitesh@29072024-repeat section delete
-        {
-            //if is draft then updated deleted_at = Date time to prevent repeat section delete issue. and then in insert/update answer data pass deleted_at = 0000-00-00 00:00:00
-            $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_audit_id",$fvf_main_audit_id,['deleted_at'=>date('Y-m-d H:i:s')]);
-        }
-        */
-
-        //@kiran@16082024#processcategoryaudit - Process categorization to be inserted audits level
-        $processCategorizationColorValue = false;
-        $processCategorizationAuditData = false;
-
-        foreach ($form_answer_array as $key_s => $value_section) {
-
-            $fvf_section_id = $value_section->fvf_section_id;
-            $fvf_section_name = $value_section->fvf_section_name;
-            $question_array = $value_section->question_array;
-
-            $is_repeat_section = $value_section->is_repeat_section ? $value_section->is_repeat_section :0;//@mitesh@saveasdraft@09072024 - To identify if section is repeat section or not
-
-            foreach ($question_array as $key_q => $value_question) {
-                
-                $section_repeat_id = $key_q;
-
-                foreach ($value_question as $key_qvalue => $value) {
-
-                    if(!$value->answer && $value->answer != 0):
-                        $is_continue = 1;
-                        if(in_array($value->fvf_main_field_type,["no_answer_type","SpecialBarcode","Attachment"])) $is_continue = null;
-                        if($is_process_termination == 1) $is_continue = null;
-                        if($value->is_na) $is_continue = null;
-                        if($is_continue) continue;
-                    endif;
-                    if($value->is_na):
-                        $value->answer = "";
-                    endif;
-
-                    if($value->fvf_main_field_type == 'MultipleImage' && $value->answer):
-                        $value->answer = implode(',',array_filter(explode(',',$value->answer)));
-                    endif;
-                    if($value->audit_temp_image):
-                        $value->audit_temp_image = implode(',',array_filter(explode(',',$value->audit_temp_image)));
-                    endif;
-                    
-                    $requireMonth = date('m',strtotime('-1 month'));
-                    $requireYear = date('Y',strtotime('-1 month'));
-
-                    $requireYearMonth = $requireYear.'-'.$requireMonth;
-
-                    //@kiran@04092024 - Bug :- unable to open secondary form after this issue-in text answer type--(In DIY report, wherever there's null value, it should be printed as (-). (Poka Yoke and JH) )
-                    $value->answer = str_replace("'", "", $value->answer);
-                    $value->answer_remark = str_replace("'", "", $value->answer_remark);
-                    $value->nc_remark = str_replace("'", "", $value->nc_remark);
-                    //End
-
-                    $insert_ar = array(
-                        "user_id"=>$user_id,
-                        "fvf_main_form_id"=>$fvf_main_form_id,
-                        "fvf_main_audit_id"=>$fvf_main_audit_id,
-                        "fvf_main_field_id"=>$value->fvf_main_field_id,
-                        "fvf_main_field_name"=>$value->fvf_main_field_name,
-                        "fvf_main_field_type"=>$value->fvf_main_field_type,
-                        "answer"=>(($value->answer || $value->answer == 0) && $value->answer !=NULL) ? $value->answer : "",
-                        "answer_image"=>isset($value->audit_temp_image) && $value->audit_temp_image ? $value->audit_temp_image : "",
-                        "answer_remark"=>isset($value->answer_remark) && $value->answer_remark ? $value->answer_remark : "",
-                        "fvf_main_field_option_id"=>isset($value->fvf_main_field_option_id) && $value->fvf_main_field_option_id ? $value->fvf_main_field_option_id : 0,
-                        "answer_option_value"=>isset($value->fvf_main_field_option_value) && $value->fvf_main_field_option_value ? $value->fvf_main_field_option_value : "",//@kiran@12012024
-                        "is_nc_marked"=>isset($value->is_nc_marked) && $value->is_nc_marked ? 1 : 0,
-                        "marked_nc_type"=>isset($value->marked_nc_type) && $value->marked_nc_type ? $value->marked_nc_type : 0,
-                        "nc_remark"=>isset($value->nc_remark) ? $value->nc_remark : "",
-                        "fvf_section_id"=>$fvf_section_id ? $fvf_section_id : 0,
-                        "fvf_section_name"=>$fvf_section_name ? $fvf_section_name : "",
-                        "is_value"=>isset($value->is_value) ? $value->is_value : NULL,
-                        "section_repeat_id"=>$section_repeat_id,
-                        "is_rnc"=>$value->is_rnc ?? 0,
-                        "is_improvement"=>$value->is_improvement ?? 0,
-                        "answer_number_value"=>$value->answer_number_value ?? null,
-                        "answer_attachment"=>$value->answer_attachment ?? null, // @maulik@21062024 - answer-attachment
-                        "is_na"=>$value->is_na ? 'NA' : null,
-                        "linked_mainaudit_id"=>$linked_mainaudit_id ? $linked_mainaudit_id : 0,
-                        "is_secondary_audit"=>$is_secondary_audit ? $is_secondary_audit : 0,
-                        "created_at"=>CURRENT_DATETIME,
-                        "monthyear" => $requireYearMonth,
-                        "location_latlong"=>$value->location_latlong,
-                        //"deleted_at"=>"0000-00-00 00:00:00" //@mitesh@29072024-repeat section delete
-                    );
-
-                    if(!$value->fvf_main_field_option_id && in_array($value->fvf_main_field_type,['Dropdown','Radio','Checkbox'])):
-                        $array_op = array("fvf_main_field_id"=>$value->fvf_main_field_id,"field_answer"=>$value->answer);
-                        $option_data = $this->FormViaFormMainModel->getAnsOptionId($array_op);
-                        if($option_data && $option_data->optionids):
-                            $insert_ar['fvf_main_field_option_id'] = $option_data->optionids;
-                            $insert_ar['answer_option_value'] = $option_data->fvf_main_field_option_value;
-                            //$send_report_ids = $option_data->report_usersids ? $option_data->report_usersids : $send_report_ids;
-                        endif;
-                    endif;
-                    //#vipin@22May2023
-                    if(!$value->fvf_main_field_option_id && in_array($value->fvf_main_field_type,['sku'])):
-                        $array_op = array("company_id"=>$decodedToken->company_id,"field_answer"=>$value->answer);
-                        $option_data = $this->FormViaFormMainModel->getSKUOptionId($array_op);
-                        if($option_data && $option_data->optionid):
-                            $insert_ar['fvf_main_field_option_id'] = $option_data->optionid;
-                            $insert_ar['answer_option_value'] = $value->answer;
-                            //$send_report_ids = $option_data->report_usersids ? $option_data->report_usersids : $send_report_ids;
-                        endif;
-                    endif;
-
-                    if(!$value->fvf_main_field_option_id && $value->fvf_main_field_type == "Resource"){
-                        $array_arg = array("location_name"=>$value->answer,"company_id"=>$decodedToken->company_id);
-                        $resource_data = $this->FormViaFormMainModel->getResourceIdFromName($array_arg);
-                        if($resource_data){
-                            $insert_ar['location_id'] = $resource_data->location_id;
-                            $insert_ar['fvf_main_field_option_id'] = $resource_data->location_id;
-                        }
-                    }
-                    
-                    $is_material_qty_add = 0;
-                    if(!$value->fvf_main_field_option_id && $value->fvf_main_field_type == "Material"){
-                        $array_arg = array("material_name"=>$value->answer,"company_id"=>$decodedToken->company_id);
-                        $material_data = $this->FormViaFormMainModel->getMaterialIdFromName($array_arg);
-                        if($material_data){
-                            $insert_ar['fvf_main_field_option_id'] = $material_data->material_id;
-                            if($value->is_value){
-                                $is_material_qty_add = 1;
-                                if($value->is_value_approval):
-                                    $insert_ar['is_value_approved'] = 0;
-                                endif;
-                            }
-                        }
-                    }
-                    
-                    if(!$value->fvf_main_field_option_id && $value->fvf_main_field_type == "User"){
-                        $array_arg = array("username"=>$value->answer,"company_id"=>$decodedToken->company_id);
-                        $userdata = $this->FormViaFormMainModel->getUserIdFromName($array_arg);
-                        if($userdata){
-                            $insert_ar['fvf_main_field_option_id'] = $userdata->user_id;
-                        }
-                    }
-
-                    //@kiran@12012024-option-id passed
-                    if($value->fvf_main_field_option_id && $value->fvf_main_field_type == 'Resource'):
-                        $insert_ar['location_id'] = $value->fvf_main_field_option_id;
-                    endif;
-                    if($value->fvf_main_field_option_id && $value->fvf_main_field_type == 'Material' && $value->is_value):
-                        $is_material_qty_add = 1;
-                        if($value->is_value_approval):
-                            $insert_ar['is_value_approved'] = 0;
-                        endif;
-                    endif;
-                    //end
-                    
-                    if($value->is_nc_marked){
-                        $insert_ar['task_responsibility_id'] = $value->task_responsibility_id ? $value->task_responsibility_id : 0;
-                        $insert_ar['task_target_date'] = $value->task_target_date ? $value->task_target_date : "0000-00-00";
-                        $insert_ar['task_status'] = 1;
-                        $insert_ar['task_assigned_at'] = CURRENT_DATETIME;
-
-                        $insert_ar['is_nc_hold'] = NULL;
-                        if($value->is_nc_hold){
-                            $insert_ar['is_nc_hold'] = 1;
-                            $insert_ar['task_status'] = 3;//NC Hold
-                        }
                         
-                        //@kiran@10-8-2023 - Workflow-new
-                        if($value->workflow_type):
-                            $insert_ar['workflow_type'] = $value->workflow_type;
-                            $insert_ar['workflow_userids'] = $value->workflow_userids;
-                            $insert_ar['workflow_ncform_id'] = $value->workflow_ncform_id ?? NULL;
-                            if($value->workflow_type && $value->task_responsibility_id):
-                                $insert_ar['workflow_userids'] = $value->task_responsibility_id;
+                        if($is_not_qty){
+                            $status = "error";
+                            $message = "Selected material is out of stock. So you are not allowed to proceed for this audit. ";
+                            $techfiles = (object) array();
+                            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+                        }
+                    }
+                }
+            }
+            /* End */
+
+            $auditor_signature = '';
+            if($_FILES['auditor_signature'] && $_FILES['auditor_signature']['tmp_name']){
+                $pathext = $_FILES['auditor_signature']['name'];
+                $ext = pathinfo($pathext, PATHINFO_EXTENSION);
+                $signature_image_name = strtotime(CURRENT_DATETIME).".".$ext;
+                $upload_path = IMAGES_UPLOAD_DISPLAY_PATH."form_via_form/auditor_signature/";
+                $auditor_signature = $this->ImageUpload->file_upload($upload_path,'auditor_signature');
+            }
+            $auditor_signature_base64 = $this->input->post("auditor_signature_base64");
+            if($auditor_signature_base64){
+                $signature_image_name = strtotime(CURRENT_DATETIME).".png";
+                $upload_path = IMAGES_UPLOAD_DISPLAY_PATH."form_via_form/auditor_signature/";
+                $auditor_signature = $this->ImageUpload->uploadbase64Image($auditor_signature_base64,$upload_path,$signature_image_name);
+            }
+
+            if(!$fvf_schedule_id && !$fvf_main_audit_id){
+                $this->load->model("FormViaFormScheduleModel");
+                $array_scheck = array("fvf_main_form_id"=>$fvf_main_form_id,"user_id"=>$user_id,"date"=>date("Y-m-d"),"area_id"=>$area_id,"line_id"=>$line_id,"resource_id"=>$resource_id,"subresource_id"=>$subresource_id);
+                $schedule_data = $this->FormViaFormScheduleModel->checkAnyScheduleExitsForUserApi($array_scheck);
+                if($schedule_data){
+                    $fvf_schedule_id = $schedule_data->fvf_schedule_id;
+                }
+            }
+
+            //@kiran@13122024 - Bug :- Audit record still appearing in the draft section. Upon reviewing, audit was found completely submitted.
+            $sectionData = false;
+            if($fvf_section_id){
+                $sectionData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_sections",[
+                    "fvf_section_id" => $fvf_section_id
+                ],'is_repeat_section');
+            }
+            //End
+
+            //@kiran@13122024#trycatchauditsubmit - Begin transction of audit submission
+            $this->db->trans_start();
+
+            if($fvf_main_audit_id && $audit_duration):
+                $audit_data = $this->Sitefunction->fetchData("form_via_form_main_audits",array("fvf_main_audit_id"=>$fvf_main_audit_id),"audit_duration")[0] ?? "";
+                if($audit_data->audit_duration):
+                    $audit_duration_old = strtotime($audit_data->audit_duration) - strtotime('TODAY');
+                    $audit_duration_final = $audit_duration_old + $audit_duration;
+                    $audit_duration_new = gmdate("H:i:s",$audit_duration_final);
+                    $update_audit_time = array("audit_duration"=>$audit_duration_new);
+                    $this->Sitefunction->updateData("form_via_form_main_audits","fvf_main_audit_id",$fvf_main_audit_id,$update_audit_time);
+                endif;
+            endif;
+            
+            if(!$fvf_main_audit_id){
+
+                if($area_id || $resource_id){
+                    if(!$area_id && $resource_id){
+                        $resource_data = $this->Sitefunction->fetchData("locations",array("location_id"=>$resource_id),"department_id")[0] ?? "";
+                        $area_id = $resource_data->department_id;
+                    }
+                    $area_data = $this->Sitefunction->fetchData("departments",array("department_id"=>$area_id),"plant_id")[0] ?? "";
+                    $plant_data = $this->Sitefunction->fetchData("plants",array("plant_id"=>$area_data->plant_id ?? 0),"plant_id,site_id")[0] ?? "";
+                    if($plant_data):
+                        $site_id = $plant_data->site_id;
+                        $plant_id = $plant_data->plant_id;
+                    endif;
+                }
+                
+                $insert_audit = array(
+                    "user_id"=>$user_id,
+                    "fvf_main_form_id"=>$fvf_main_form_id,
+                    "module_id"=>$module_id,
+                    "sku_id"=>$sku_id ? $sku_id : 0,
+                    "site_id"=>$site_id ? $site_id : 0,
+                    "plant_id"=>$plant_id ? $plant_id : 0,
+                    "area_id"=>$area_id ? $area_id : 0,
+                    "line_id"=>$line_id ? $line_id : 0,
+                    "resource_id"=>$resource_id ? $resource_id : 0,
+                    "resource_question"=>$resource_question ? $resource_question : NULL,
+                    "auditor_signature"=>$auditor_signature,
+                    "fvf_schedule_id"=>$fvf_schedule_id,
+                    // "is_draft_save"=>$fvf_section_id ? 1 : 0, //@mitesh-before_saveasdraft
+                    "is_draft_save"=>$fvf_section_id ? ($isDraft?1:0) : 0, //@mitesh-saveasdraft
+                    "form_resource"=>$form_resource ? $form_resource : null,
+                    "form_material"=>$form_material ? $form_material : null,
+                    "fvf_qrcode_id"=>$fvf_qrcode_id ? $fvf_qrcode_id : null,
+                    "alarm_notification_id"=>$alarm_notification_id ?? null,
+                    "alarm_type"=>$alarm_type ?? null,
+                    "subresource_question"=>$subresource_question ?? null,
+                    "subresource_id"=>$subresource_id ? $subresource_id : 0,
+                    "proxydate_question"=>$proxydate_question ?? null,
+                    "sku_question"=>$sku_question ?? null,
+                    "proxy_date"=>$proxy_date ? $proxy_date.date(' H:i:s') : CURRENT_DATETIME,
+                    "audit_duration"=>$audit_duration ? gmdate("H:i:s", $audit_duration) : NULL,
+                    "form_unique_number"=>$form_unique_number ?? null,
+                    "linked_mainaudit_id"=>$linked_mainaudit_id ? $linked_mainaudit_id : 0,
+                    "is_secondary_audit"=>$is_secondary_audit ? $is_secondary_audit : 0,
+                    "open_url_status"=>$is_open_url ? 1 : 0,
+                    "platform_type"=>$platform_type, //@gunjan@11092024 - Add platform_type parameter in main audit table where 1:Web , 2:Android , 3:Iphone
+                    "created_at"=>CURRENT_DATETIME,
+                    "updated_at"=>CURRENT_DATETIME
+                );
+
+                //NC form
+                if($nc_id):
+                    //@kiran@17102023 - NC audit_id insert
+                    $nc_audit_id = $this->Sitefunction->fetchData("form_via_form_main_audit_answers",array("fvf_main_ans_id"=>$nc_id),"fvf_main_audit_id")[0]->fvf_main_audit_id ?? null;
+                    $insert_audit['nc_id'] = $nc_id;
+                    $insert_audit['nc_audit_id'] = $nc_audit_id;
+                    $insert_audit['fvf_schedule_id'] = 0;
+                endif;
+                //end
+
+                /*@kiran@22-6-2023 If the shift starts at 10 pm and ends at 6 am, then the "created_at" date to consider as the start of the shift needs to be determined.*/
+                if($fvf_schedule_id):
+                    $shiftQ = $this->db->query("SELECT * FROM tbl_shift WHERE module_id = ".$module_id." AND deleted_at = '0000-00-00 00:00:00' AND end_day = '1' AND shift_id IN (SELECT shift_id FROM form_via_form_schedules WHERE fvf_schedule_id = ".$fvf_schedule_id." AND deleted_at = '0000-00-00 00:00:00')");
+                    if($shiftQ->num_rows() > 0):
+                        $shiftData = $shiftQ->row();
+                        $currentTimestamp = strtotime(CURRENT_DATETIME);
+                        $fxStartTime = strtotime('today midnight');
+                        $shiftEndTime = strtotime($shiftData->end_time);
+                        if ($currentTimestamp >= $fxStartTime && $currentTimestamp <= $shiftEndTime):
+                            $currentDate = date('Y-m-d', strtotime('-1 day', $currentTimestamp));
+                            $auditStartTime = $shiftData->start_time ? $shiftData->start_time : date('H:i:s');
+                            $insert_audit['created_at'] = $currentDate . ' ' . $auditStartTime;
+                            $insert_audit['updated_at'] = $currentDate . ' ' . $auditStartTime;
+                            if(!$proxy_date):
+                                $insert_audit['proxy_date'] = $insert_audit['created_at'];
                             endif;
                         endif;
+                    endif;
+                endif;
+                /*End*/
+
+                // @kiran@05032024#sequenceapproval-ApprovalType store
+                //$insert_audit['approval_type'] = ($area_id > 0) ? 1 : ((!empty($formdata->approver_users)) ? 2 : ($this->Sitefunction->fetchData("form_via_form_main_approvers", ["form_id" => $fvf_main_form_id], 'id')[0] ? 3 : 0));
+                // End
+                
+                //@kiran@15052024#arealevelapprovalcheck - Check user type for area level approval
+                $insert_audit['approval_type'] = 0;
+                if($area_id > 0){
+                    $areaLevelApr = $this->db->query("SELECT id FROM user_areas WHERE area_id = ".$area_id." AND user_id IN (SELECT user_id FROM users WHERE user_type = 'Approver' AND deleted_at = '0000-00-00 00:00:00')")->row();
+                    if($areaLevelApr):
+                        $insert_audit['approval_type'] = 1;//Area level
+                    endif;
+                }
+                if(!$insert_audit['approval_type'] && !empty($formdata->approver_users)):
+                    $insert_audit['approval_type'] = 2;//Approver Node level
+                endif;
+                if(!$insert_audit['approval_type']):
+                    $insert_audit['approval_type'] = $this->Sitefunction->fetchData("form_via_form_main_approvers", ["form_id" => $fvf_main_form_id], 'id')[0] ? 3 : $insert_audit['approval_type'];
+                endif;
+                //End@kiran@15052024
+                
+                //@kiran@17102024#answerreferenceaudit
+                if($reference_answer_id){
+                    $insert_audit['reference_answer_id'] = $reference_answer_id;
+                }
+                //end
+
+                $fvf_main_audit_id = $this->Sitefunction->insertData("form_via_form_main_audits",$insert_audit);
+
+                //@kiran@13122024#trycatchauditsubmit - Function check is there any database error
+                $error = $this->db->error();
+                if ($error['code'] !=0 || !$fvf_main_audit_id) {
+                    $this->db->trans_rollback();
+                    throw new Exception($error['message'] ? $error['message'] : 'Something went wrong with submission of audit.',0);
+                }
+                 
+                if($fvf_schedule_id):
+                    $this->load->model('FormViaFormScheduleModel');
+                    $arg_int = array("audit_id"=>$fvf_main_audit_id,"fvf_schedule_id"=>$fvf_schedule_id,"user_id"=>$user_id,"date"=>date('Y-m-d'));
+                    $this->FormViaFormScheduleModel->updateScheduleIntervalStatus($arg_int);
+                endif;   
+            }
+
+            if(!$fvf_main_audit_id){
+                $status = "error";
+                $message = "Something went wrong.";
+                $techfiles = (object) array();
+                $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            }
+
+            $send_report_ids = "";
+            
+            /*
+            if($isDraft) //@mitesh@29072024-repeat section delete
+            {
+                //if is draft then updated deleted_at = Date time to prevent repeat section delete issue. and then in insert/update answer data pass deleted_at = 0000-00-00 00:00:00
+                $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_audit_id",$fvf_main_audit_id,['deleted_at'=>date('Y-m-d H:i:s')]);
+            }
+            */
+
+            //@kiran@16082024#processcategoryaudit - Process categorization to be inserted audits level
+            $processCategorizationColorValue = false;
+            $processCategorizationAuditData = false;
+
+            foreach ($form_answer_array as $key_s => $value_section) {
+
+                $fvf_section_id = $value_section->fvf_section_id;
+                $fvf_section_name = $value_section->fvf_section_name;
+                $question_array = $value_section->question_array;
+
+                $is_repeat_section = $value_section->is_repeat_section ? $value_section->is_repeat_section :0;//@mitesh@saveasdraft@09072024 - To identify if section is repeat section or not
+
+                foreach ($question_array as $key_q => $value_question) {
+                    
+                    $section_repeat_id = $key_q;
+
+                    foreach ($value_question as $key_qvalue => $value) {
+
+                        if(!$value->answer && $value->answer != 0):
+                            $is_continue = 1;
+                            if(in_array($value->fvf_main_field_type,["no_answer_type","SpecialBarcode","Attachment"])) $is_continue = null;
+                            if($is_process_termination == 1) $is_continue = null;
+                            if($value->is_na) $is_continue = null;
+                            if($is_continue) continue;
+                        endif;
+                        if($value->is_na):
+                            $value->answer = "";
+                        endif;
+
+                        if($value->fvf_main_field_type == 'MultipleImage' && $value->answer):
+                            $value->answer = implode(',',array_filter(explode(',',$value->answer)));
+                        endif;
+                        if($value->audit_temp_image):
+                            $value->audit_temp_image = implode(',',array_filter(explode(',',$value->audit_temp_image)));
+                        endif;
+                        
+                        $requireMonth = date('m',strtotime('-1 month'));
+                        $requireYear = date('Y',strtotime('-1 month'));
+
+                        $requireYearMonth = $requireYear.'-'.$requireMonth;
+
+                        //@kiran@04092024 - Bug :- unable to open secondary form after this issue-in text answer type--(In DIY report, wherever there's null value, it should be printed as (-). (Poka Yoke and JH) )
+                        $value->answer = str_replace("'", "", $value->answer);
+                        $value->answer_remark = str_replace("'", "", $value->answer_remark);
+                        $value->nc_remark = str_replace("'", "", $value->nc_remark);
                         //End
-                    }
 
-                    //@mitesh@saveasdraft@08072024
-                    $insert_ar['is_draft_answer'] = 0;//@mitesh@saveasdraft-To identify if form is saved as draft from answer table - Default 0
-                    if($isDraft == 1)
-                    {
-                        $insert_ar['is_draft_answer'] = 1;//@mitesh@saveasdraft-To identify if form is saved as draft from answer table
-                    }
-                    //@mitesh@saveasdraft@08072024
+                        $insert_ar = array(
+                            "user_id"=>$user_id,
+                            "fvf_main_form_id"=>$fvf_main_form_id,
+                            "fvf_main_audit_id"=>$fvf_main_audit_id,
+                            "fvf_main_field_id"=>$value->fvf_main_field_id,
+                            "fvf_main_field_name"=>$value->fvf_main_field_name,
+                            "fvf_main_field_type"=>$value->fvf_main_field_type,
+                            "answer"=>(($value->answer || $value->answer == 0) && $value->answer !=NULL) ? $value->answer : "",
+                            "answer_image"=>isset($value->audit_temp_image) && $value->audit_temp_image ? $value->audit_temp_image : "",
+                            "answer_remark"=>isset($value->answer_remark) && $value->answer_remark ? $value->answer_remark : "",
+                            "fvf_main_field_option_id"=>isset($value->fvf_main_field_option_id) && $value->fvf_main_field_option_id ? $value->fvf_main_field_option_id : 0,
+                            "answer_option_value"=>isset($value->fvf_main_field_option_value) && $value->fvf_main_field_option_value ? $value->fvf_main_field_option_value : "",//@kiran@12012024
+                            "is_nc_marked"=>isset($value->is_nc_marked) && $value->is_nc_marked ? 1 : 0,
+                            "marked_nc_type"=>isset($value->marked_nc_type) && $value->marked_nc_type ? $value->marked_nc_type : 0,
+                            "nc_remark"=>isset($value->nc_remark) ? $value->nc_remark : "",
+                            "fvf_section_id"=>$fvf_section_id ? $fvf_section_id : 0,
+                            "fvf_section_name"=>$fvf_section_name ? $fvf_section_name : "",
+                            "is_value"=>isset($value->is_value) ? $value->is_value : NULL,
+                            "section_repeat_id"=>$section_repeat_id,
+                            "is_rnc"=>$value->is_rnc ?? 0,
+                            "is_improvement"=>$value->is_improvement ?? 0,
+                            "answer_number_value"=>$value->answer_number_value ?? null,
+                            "answer_attachment"=>$value->answer_attachment ?? null, // @maulik@21062024 - answer-attachment
+                            "is_na"=>$value->is_na ? 'NA' : null,
+                            "linked_mainaudit_id"=>$linked_mainaudit_id ? $linked_mainaudit_id : 0,
+                            "is_secondary_audit"=>$is_secondary_audit ? $is_secondary_audit : 0,
+                            "created_at"=>CURRENT_DATETIME,
+                            "monthyear" => $requireYearMonth,
+                            "location_latlong"=>$value->location_latlong,
+                            //"deleted_at"=>"0000-00-00 00:00:00" //@mitesh@29072024-repeat section delete
+                        );
 
-                    //$audited_id = $this->Sitefunction->insertData("form_via_form_main_audit_answers",$insert_ar);//@mitesh-before_saveasdraft
-                    
-                    //@mitesh-saveasdraft
-                    $insertAnswersFlag = true;#To identify wheather have to insert the record in form_via_form_main_audit_answers table or update the record
+                        if(!$value->fvf_main_field_option_id && in_array($value->fvf_main_field_type,['Dropdown','Radio','Checkbox'])):
+                            $array_op = array("fvf_main_field_id"=>$value->fvf_main_field_id,"field_answer"=>$value->answer);
+                            $option_data = $this->FormViaFormMainModel->getAnsOptionId($array_op);
+                            if($option_data && $option_data->optionids):
+                                $insert_ar['fvf_main_field_option_id'] = $option_data->optionids;
+                                $insert_ar['answer_option_value'] = $option_data->fvf_main_field_option_value;
+                                //$send_report_ids = $option_data->report_usersids ? $option_data->report_usersids : $send_report_ids;
+                            endif;
+                        endif;
+                        //#vipin@22May2023
+                        if(!$value->fvf_main_field_option_id && in_array($value->fvf_main_field_type,['sku'])):
+                            $array_op = array("company_id"=>$decodedToken->company_id,"field_answer"=>$value->answer);
+                            $option_data = $this->FormViaFormMainModel->getSKUOptionId($array_op);
+                            if($option_data && $option_data->optionid):
+                                $insert_ar['fvf_main_field_option_id'] = $option_data->optionid;
+                                $insert_ar['answer_option_value'] = $value->answer;
+                                //$send_report_ids = $option_data->report_usersids ? $option_data->report_usersids : $send_report_ids;
+                            endif;
+                        endif;
 
-                    
-                    if(isset($value->fvf_main_ans_id) && $value->fvf_main_ans_id) //@mitesh@saveasdraft@12072024 - if $value->fvf_main_ans_id is exist and having some value then update the answer against that id else insert new record
-                    {
-                    // if($isDraft) //@mitesh-before_saveasdraft
-                    // { //@mitesh-before_saveasdraft
-                        $audited_id = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_audit_answers",
-                            array(
-                                "fvf_main_ans_id"=>$value->fvf_main_ans_id,
-                                "fvf_main_form_id"=>$fvf_main_form_id,
+                        if(!$value->fvf_main_field_option_id && $value->fvf_main_field_type == "Resource"){
+                            $array_arg = array("location_name"=>$value->answer,"company_id"=>$decodedToken->company_id);
+                            $resource_data = $this->FormViaFormMainModel->getResourceIdFromName($array_arg);
+                            if($resource_data){
+                                $insert_ar['location_id'] = $resource_data->location_id;
+                                $insert_ar['fvf_main_field_option_id'] = $resource_data->location_id;
+                            }
+                        }
+                        
+                        $is_material_qty_add = 0;
+                        if(!$value->fvf_main_field_option_id && $value->fvf_main_field_type == "Material"){
+                            $array_arg = array("material_name"=>$value->answer,"company_id"=>$decodedToken->company_id);
+                            $material_data = $this->FormViaFormMainModel->getMaterialIdFromName($array_arg);
+                            if($material_data){
+                                $insert_ar['fvf_main_field_option_id'] = $material_data->material_id;
+                                if($value->is_value){
+                                    $is_material_qty_add = 1;
+                                    if($value->is_value_approval):
+                                        $insert_ar['is_value_approved'] = 0;
+                                    endif;
+                                }
+                            }
+                        }
+                        
+                        if(!$value->fvf_main_field_option_id && $value->fvf_main_field_type == "User"){
+                            $array_arg = array("username"=>$value->answer,"company_id"=>$decodedToken->company_id);
+                            $userdata = $this->FormViaFormMainModel->getUserIdFromName($array_arg);
+                            if($userdata){
+                                $insert_ar['fvf_main_field_option_id'] = $userdata->user_id;
+                            }
+                        }
+
+                        //@kiran@12012024-option-id passed
+                        if($value->fvf_main_field_option_id && $value->fvf_main_field_type == 'Resource'):
+                            $insert_ar['location_id'] = $value->fvf_main_field_option_id;
+                        endif;
+                        if($value->fvf_main_field_option_id && $value->fvf_main_field_type == 'Material' && $value->is_value):
+                            $is_material_qty_add = 1;
+                            if($value->is_value_approval):
+                                $insert_ar['is_value_approved'] = 0;
+                            endif;
+                        endif;
+                        //end
+                        
+                        if($value->is_nc_marked){
+                            $insert_ar['task_responsibility_id'] = $value->task_responsibility_id ? $value->task_responsibility_id : 0;
+                            $insert_ar['task_target_date'] = $value->task_target_date ? $value->task_target_date : "0000-00-00";
+                            $insert_ar['task_status'] = 1;
+                            $insert_ar['task_assigned_at'] = CURRENT_DATETIME;
+
+                            $insert_ar['is_nc_hold'] = NULL;
+                            if($value->is_nc_hold){
+                                $insert_ar['is_nc_hold'] = 1;
+                                $insert_ar['task_status'] = 3;//NC Hold
+                            }
+                            
+                            //@kiran@10-8-2023 - Workflow-new
+                            if($value->workflow_type):
+                                $insert_ar['workflow_type'] = $value->workflow_type;
+                                $insert_ar['workflow_userids'] = $value->workflow_userids;
+                                $insert_ar['workflow_ncform_id'] = $value->workflow_ncform_id ?? NULL;
+                                if($value->workflow_type && $value->task_responsibility_id):
+                                    $insert_ar['workflow_userids'] = $value->task_responsibility_id;
+                                endif;
+                            endif;
+                            //End
+                        }
+
+                        //@mitesh@saveasdraft@08072024
+                        $insert_ar['is_draft_answer'] = 0;//@mitesh@saveasdraft-To identify if form is saved as draft from answer table - Default 0
+                        if($isDraft == 1)
+                        {
+                            $insert_ar['is_draft_answer'] = 1;//@mitesh@saveasdraft-To identify if form is saved as draft from answer table
+                        }
+                        //@mitesh@saveasdraft@08072024
+
+                        //$audited_id = $this->Sitefunction->insertData("form_via_form_main_audit_answers",$insert_ar);//@mitesh-before_saveasdraft
+                        
+                        //@mitesh-saveasdraft
+                        $insertAnswersFlag = true;#To identify wheather have to insert the record in form_via_form_main_audit_answers table or update the record
+
+                        //@kiran@13122024 - Bug :- Audit record still appearing in the draft section. Upon reviewing, audit was found completely submitted.
+                        if(!$isDraft && !$isFreshAudit && !$value->fvf_main_ans_id && $formdata->is_section_show == 1 && $fvf_section_id && $sectionData->is_repeat_section == 0) {
+                            $answerDataDraft = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_audit_answers",
+                                array(
                                 "fvf_main_audit_id"=>$fvf_main_audit_id,
+                                "fvf_main_form_id"=>$fvf_main_form_id,
+                                "fvf_section_id"=>$fvf_section_id,
                                 "fvf_main_field_id"=>$value->fvf_main_field_id
                             ),
                             "fvf_main_ans_id");
-                        if($audited_id)
-                        {
-                            $insertAnswersFlag = false;
-                            $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$audited_id->fvf_main_ans_id,$insert_ar);
-                        } 
-                    // } //@mitesh-before_saveasdraft
-                    }
-
-                    if($insertAnswersFlag)
-                    {
-                        $audited_id = $this->Sitefunction->insertData("form_via_form_main_audit_answers",$insert_ar);
-                    }
-                    //@mitesh-saveasdraft
-
-                    //@kiran check is Exit form submitted via QRscan then add is exit 1 in fvf_main_ans_id answers table
-                    if($value->fvf_qrscan_answer_id):
-                        $update_exit_ans = array("is_value_exit"=>1);
-                        $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$value->fvf_qrscan_answer_id,$update_exit_ans);
-                    endif;
-                    
-                    if($is_material_qty_add):
-                        $flag_material = $value->is_value_operation ?? 1;
-                        $material_stock = array("material_id"=>$material_data->material_id,"quantity"=>$value->is_value,"user_id"=>$user_id,"flag"=>$flag_material,"answer_id"=>$audited_id,"audit_id"=>$fvf_main_audit_id,"form_id"=>$fvf_main_form_id);
-                        if($value->is_value_approval):
-                            $material_stock['is_approved'] = 2; // Not approved
-                        endif;
-                        $this->insertMaterialStock($material_stock);
-                    endif;
-
-                    if($audited_id && isset($value->option_question_answer) && $value->option_question_answer){
-                        $insert_arg = array("option_question_answer"=>$value->option_question_answer,"audit_id"=>$audited_id,"user_id"=>$user_id,"company_id"=>$decodedToken->company_id,'isDraft'=>$isDraft);//@mitesh-saveasdraft
-                        //$insert_arg = array("option_question_answer"=>$value->option_question_answer,"audit_id"=>$audited_id,"user_id"=>$user_id,"company_id"=>$decodedToken->company_id); //@mitesh-before_saveasdraft
-                        $this->insertFvFOptionQuestionAudit($insert_arg);
-                    }
-
-                    //@kiran@16082024#processcategoryaudit - Process categorization to be inserted audits level
-                    try {
-                        if($insert_ar['answer'] !=='') {
-                            $formType = $formdata->linked_main_form ? 3 : 1;
-                            $matchAnswer = $insert_ar['answer'];
-                            $processCategoryData = $this->db->query("SELECT color_code FROM form_via_form_processcate_conditions WHERE left_form_id = {$fvf_main_form_id} AND left_form_type = {$formType} AND process_type = 1 AND question_id = {$insert_ar['fvf_main_field_id']} AND answer_value = '{$matchAnswer}' LIMIT 1")->row();
-                            if($processCategoryData) {
-                                $processCategorizationAuditData = json_encode(array("audit_id"=>$fvf_main_audit_id,"answer_id"=>$audited_id,"answer"=>$insert_ar['answer']));
-                                $processCategorizationColorValue = $processCategoryData->color_code;
+                            if($answerDataDraft){
+                                $value->fvf_main_ans_id = $answerDataDraft->fvf_main_ans_id;
                             }
                         }
-                    } catch (Exception $e) {
-                        //Some error   
+                        //End
+
+                        
+                        if(isset($value->fvf_main_ans_id) && $value->fvf_main_ans_id) //@mitesh@saveasdraft@12072024 - if $value->fvf_main_ans_id is exist and having some value then update the answer against that id else insert new record
+                        {
+                        // if($isDraft) //@mitesh-before_saveasdraft
+                        // { //@mitesh-before_saveasdraft
+                            $audited_id = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_audit_answers",
+                                array(
+                                    "fvf_main_ans_id"=>$value->fvf_main_ans_id,
+                                    "fvf_main_form_id"=>$fvf_main_form_id,
+                                    "fvf_main_audit_id"=>$fvf_main_audit_id,
+                                    "fvf_main_field_id"=>$value->fvf_main_field_id
+                                ),
+                                "fvf_main_ans_id");
+                            if($audited_id)
+                            {
+                                $insertAnswersFlag = false;
+                                $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$audited_id->fvf_main_ans_id,$insert_ar);
+                            } 
+                        // } //@mitesh-before_saveasdraft
+                        }
+
+                        if($insertAnswersFlag)
+                        {
+                            $audited_id = $this->Sitefunction->insertData("form_via_form_main_audit_answers",$insert_ar);
+
+                            //@kiran@13122024#trycatchauditsubmit - Check if the query failed
+                            if(!$audited_id):
+                                // If any query fails, rollback the transaction and exit the loop
+                                $this->db->trans_rollback();
+                                $error = [
+                                    'status' => 'error',
+                                    'message' => 'Something went wrong with database operation.'
+                                ];
+                                $this->response($error, 500);
+                            endif;
+
+                        }
+                        //@mitesh-saveasdraft
+
+                        //@kiran check is Exit form submitted via QRscan then add is exit 1 in fvf_main_ans_id answers table
+                        if($value->fvf_qrscan_answer_id):
+                            $update_exit_ans = array("is_value_exit"=>1);
+                            $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$value->fvf_qrscan_answer_id,$update_exit_ans);
+                        endif;
+                        
+                        if($is_material_qty_add):
+                            $flag_material = $value->is_value_operation ?? 1;
+                            $material_stock = array("material_id"=>$material_data->material_id,"quantity"=>$value->is_value,"user_id"=>$user_id,"flag"=>$flag_material,"answer_id"=>$audited_id,"audit_id"=>$fvf_main_audit_id,"form_id"=>$fvf_main_form_id);
+                            if($value->is_value_approval):
+                                $material_stock['is_approved'] = 2; // Not approved
+                            endif;
+                            $this->insertMaterialStock($material_stock);
+                        endif;
+
+                        if($audited_id && isset($value->option_question_answer) && $value->option_question_answer){
+                            $insert_arg = array("option_question_answer"=>$value->option_question_answer,"audit_id"=>$audited_id,"user_id"=>$user_id,"company_id"=>$decodedToken->company_id,'isDraft'=>$isDraft);//@mitesh-saveasdraft
+                            //$insert_arg = array("option_question_answer"=>$value->option_question_answer,"audit_id"=>$audited_id,"user_id"=>$user_id,"company_id"=>$decodedToken->company_id); //@mitesh-before_saveasdraft
+                            $this->insertFvFOptionQuestionAudit($insert_arg);
+                        }
+
+                        //@kiran@16082024#processcategoryaudit - Process categorization to be inserted audits level
+                        try {
+                            if($insert_ar['answer'] !=='') {
+                                $formType = $formdata->linked_main_form ? 3 : 1;
+                                $matchAnswer = $insert_ar['answer'];
+                                $processCategoryData = $this->db->query("SELECT color_code FROM form_via_form_processcate_conditions WHERE left_form_id = {$fvf_main_form_id} AND left_form_type = {$formType} AND process_type = 1 AND question_id = {$insert_ar['fvf_main_field_id']} AND answer_value = '{$matchAnswer}' LIMIT 1")->row();
+                                if($processCategoryData) {
+                                    $processCategorizationAuditData = json_encode(array("audit_id"=>$fvf_main_audit_id,"answer_id"=>$audited_id,"answer"=>$insert_ar['answer']));
+                                    $processCategorizationColorValue = $processCategoryData->color_code;
+                                }
+                            }
+                        } catch (Exception $e) {
+                            //Some error   
+                        }
+                        //End@kiran
+                        
                     }
-                    //End@kiran
-                    
                 }
             }
-        }
 
-        //@kiran@16082024#processcategoryaudit
-        if($processCategorizationColorValue):
-            $updateCateAudit = array("process_cate_auditcolor"=>$processCategorizationColorValue,"process_cate_auditdata"=>$processCategorizationAuditData);
-            $mainAuditID = $linked_mainaudit_id ? $linked_mainaudit_id : $fvf_main_audit_id;
-            $this->Sitefunction->updateData("form_via_form_main_audits","fvf_main_audit_id",$mainAuditID,$updateCateAudit);
-        endif;
-        //end@kiran
-        
-        $is_final_audited = 0; //Check is audited or not
-        $isDraftSave = 0;
-        //Check section count
-        if($fvf_section_id){
-            $array_arg_sec = array("fvf_main_audit_id"=>$fvf_main_audit_id,"fvf_main_form_id"=>$fvf_main_form_id);
-            $count_check = $this->FormViaFormMainModel->checkAuditedSections($array_arg_sec);
-            if(!$count_check){ //all sections are audited
+            //@kiran@16082024#processcategoryaudit
+            if($processCategorizationColorValue):
+                $updateCateAudit = array("process_cate_auditcolor"=>$processCategorizationColorValue,"process_cate_auditdata"=>$processCategorizationAuditData);
+                $mainAuditID = $linked_mainaudit_id ? $linked_mainaudit_id : $fvf_main_audit_id;
+                $this->Sitefunction->updateData("form_via_form_main_audits","fvf_main_audit_id",$mainAuditID,$updateCateAudit);
+            endif;
+            //end@kiran
+            
+            $is_final_audited = 0; //Check is audited or not
+            $isDraftSave = 0;
+            //Check section count
+            if($fvf_section_id){
+                $array_arg_sec = array("fvf_main_audit_id"=>$fvf_main_audit_id,"fvf_main_form_id"=>$fvf_main_form_id);
+                $count_check = $this->FormViaFormMainModel->checkAuditedSections($array_arg_sec);
+                if(!$count_check){ //all sections are audited
 
-                $isDraftSave = $isDraft?1:0;
-                $is_final_audited = 1;
-                if(!$isDraft) //at the time of audit submission (Clicked on submit button) //@mitesh@22072024
-                {
-                    //check if is there any is_draft_answer in fvf_main_audit_answers table
-                    $checkIfAuditHasAnyDraftAnswer = $this->FormViaFormMainModel->checkIfAuditHasAnyDraftAnswer($array_arg_sec);
-                    if($checkIfAuditHasAnyDraftAnswer) //Found that any answer/section is drafted
+                    $isDraftSave = $isDraft?1:0;
+                    $is_final_audited = 1;
+                    if(!$isDraft) //at the time of audit submission (Clicked on submit button) //@mitesh@22072024
                     {
-                        $isDraftSave = 1;
-                        $is_final_audited = 0;
+                        //check if is there any is_draft_answer in fvf_main_audit_answers table
+                        $checkIfAuditHasAnyDraftAnswer = $this->FormViaFormMainModel->checkIfAuditHasAnyDraftAnswer($array_arg_sec);
+                        if($checkIfAuditHasAnyDraftAnswer) //Found that any answer/section is drafted
+                        {
+                            $isDraftSave = 1;
+                            $is_final_audited = 0;
+                        }
                     }
+
+                    //$update_draft = array("is_draft_save"=>0,"updated_at"=>CURRENT_DATETIME);//@mitesh-before_saveasdraft
+                    //$update_draft = array("is_draft_save"=>($isDraftSave),"updated_at"=>CURRENT_DATETIME); //@mitesh-saveasdraft //Commneted by @mitesh@26072024 
+                    //$this->Sitefunction->updateData("form_via_form_main_audits","fvf_main_audit_id",$fvf_main_audit_id,$update_draft);
+                }
+                else //All sections are not audited @mitesh@25072024
+                {
+                    $isDraftSave = 1;
                 }
 
-                //$update_draft = array("is_draft_save"=>0,"updated_at"=>CURRENT_DATETIME);//@mitesh-before_saveasdraft
-                //$update_draft = array("is_draft_save"=>($isDraftSave),"updated_at"=>CURRENT_DATETIME); //@mitesh-saveasdraft //Commneted by @mitesh@26072024 
-                //$this->Sitefunction->updateData("form_via_form_main_audits","fvf_main_audit_id",$fvf_main_audit_id,$update_draft);
+                $update_draft = array("is_draft_save"=>($isDraftSave),"updated_at"=>CURRENT_DATETIME); //@mitesh-saveasdraft @mitesh@25072024
+                $this->Sitefunction->updateData("form_via_form_main_audits","fvf_main_audit_id",$fvf_main_audit_id,$update_draft); //@mitesh@25072024
+
+                /* If sectionlist show flag in not enabled and this form is marked as section wise audit then pass next section id*/
+                $next_section_id = "";
+                if($formdata->is_section_wise_audit == 1 && $formdata->is_section_show != 1){
+                    $sectionData = $this->FormViaFormMainModel->nextSectionIdApi(array("fvf_main_form_id"=>$fvf_main_form_id,"user_id"=>$user_id,"fvf_main_audit_id"=>$fvf_main_audit_id ?? ""));
+                    $next_section_id = $sectionData->fvf_section_id ?? "";
+                }
+
+            }else{
+                $is_final_audited = 1;
             }
-            else //All sections are not audited @mitesh@25072024
-            {
-                $isDraftSave = 1;
+            
+            /*Generate QR*/
+            $qrdata = array("fvf_main_audit_id"=>$fvf_main_audit_id,"type"=>"main_form_audit");
+            $this->FormViaFormMainModel->generateAuditQr($qrdata);
+            /* end */
+
+            // Alarm Closure Audit
+            if($alarm_notification_id && $alarm_type == "alarm_audit"){
+                $trigger_closure = array(
+                    "alarm_trigger_id"=>$alarm_notification_id,
+                    "date"=>date('Y-m-d'),
+                    "closure_by"=>$user_id,
+                );
+                $this->Sitefunction->insertData("alarm_closure",$trigger_closure);
             }
+            
+            //NC form task complete
+            if($nc_id):
+                $update_nc = array(
+                    "task_responsibility_id"=>$user_id ? $user_id : 0, //@kiran@28062024 - Hide NC accept flow in case of closure form assigned
+                    "task_completion_date"=>CURRENT_DATETIME,
+                    "task_status"=>2,
+                    "task_submitted_date"=>CURRENT_DATETIME,
+                    "task_completion_at"=>CURRENT_DATETIME,
+                    "is_remark_checked"=>0 //@gunjan@13082024 - add is_remark_checked=0 while completing NC form task
+                );
+                //@kiran@30072024#ncsecondaryclosure
+                $update_nc['nc_secondary_users'] = $user_id ? $user_id : null;
+                //End@kiran
+                
+                //@kiran@13122024#trycatchauditsubmit
+                $isSuccess = $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$nc_id,$update_nc);
+                if(!$isSuccess):
+                    $this->db->trans_rollback();
+                    $error = [
+                        'status' => 'error',
+                        'message' => 'Something went wrong with database operation - NC closure.'
+                    ];
+                    $this->response($error, 500);
+                endif;
 
-            $update_draft = array("is_draft_save"=>($isDraftSave),"updated_at"=>CURRENT_DATETIME); //@mitesh-saveasdraft @mitesh@25072024
-            $this->Sitefunction->updateData("form_via_form_main_audits","fvf_main_audit_id",$fvf_main_audit_id,$update_draft); //@mitesh@25072024
+            endif;
+            // end
 
-            /* If sectionlist show flag in not enabled and this form is marked as section wise audit then pass next section id*/
-            $next_section_id = "";
-            if($formdata->is_section_wise_audit == 1 && $formdata->is_section_show != 1){
-                $sectionData = $this->FormViaFormMainModel->nextSectionIdApi(array("fvf_main_form_id"=>$fvf_main_form_id,"user_id"=>$user_id,"fvf_main_audit_id"=>$fvf_main_audit_id ?? ""));
-                $next_section_id = $sectionData->fvf_section_id ?? "";
-            }
-
-        }else{
-            $is_final_audited = 1;
-        }
-        
-        /*Generate QR*/
-        $qrdata = array("fvf_main_audit_id"=>$fvf_main_audit_id,"type"=>"main_form_audit");
-        $this->FormViaFormMainModel->generateAuditQr($qrdata);
-        /* end */
-
-        // Alarm Closure Audit
-        if($alarm_notification_id && $alarm_type == "alarm_audit"){
-            $trigger_closure = array(
-                "alarm_trigger_id"=>$alarm_notification_id,
-                "date"=>date('Y-m-d'),
-                "closure_by"=>$user_id,
-            );
-            $this->Sitefunction->insertData("alarm_closure",$trigger_closure);
-        }
-        
-        //NC form task complete
-        if($nc_id):
-            $update_nc = array(
-                "task_responsibility_id"=>$user_id ? $user_id : 0, //@kiran@28062024 - Hide NC accept flow in case of closure form assigned
-                "task_completion_date"=>CURRENT_DATETIME,
-                "task_status"=>2,
-                "task_submitted_date"=>CURRENT_DATETIME,
-                "task_completion_at"=>CURRENT_DATETIME,
-                "is_remark_checked"=>0 //@gunjan@13082024 - add is_remark_checked=0 while completing NC form task
-            );
-            //@kiran@30072024#ncsecondaryclosure
-            $update_nc['nc_secondary_users'] = $user_id ? $user_id : null;
-            //End@kiran
-            $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$nc_id,$update_nc);
-        endif;
-        // end
-
-        //@kiran@29092023 - Model-planning-sku
-        if($formdata->is_sku_planning && $sku_id):
-            $this->insertModelPlanningData(array("sku_id"=>$sku_id,"resource_id"=>$resource_id));
-        endif;
-        //End
-
-        if($isDraft)
-        {
-            $is_final_audited = 0;//@mitesh@22072024 - Flag set to 0 if isdraft
-        }
-
-        //@kiran@01072024#botApiImplementation - Call bot api after audit submit
-        if($is_final_audited):
-            $this->load->model("v3/BotModel");
-            //@kiran@16082024 - pass nc_id in bot
-            if($linked_mainaudit_id && !$nc_id):
-                $ncAuditQry = "SELECT nc_id FROM form_via_form_main_audits  WHERE (nc_id IS NOT NULL OR nc_id !=0) AND fvf_main_audit_id = $linked_mainaudit_id AND deleted_at = '0000-00-00 00:00:00'";
-                $ncData = $this->db->query($ncAuditQry)->row();
-                $nc_id = $ncData && $ncData->nc_id ? $ncData->nc_id : $nc_id;
+            //@kiran@29092023 - Model-planning-sku
+            if($formdata->is_sku_planning && $sku_id):
+                $this->insertModelPlanningData(array("sku_id"=>$sku_id,"resource_id"=>$resource_id));
             endif;
             //End
-            $argb = array("form_id"=>$fvf_main_form_id,"audit_id"=>$fvf_main_audit_id,"audit_date"=>CURRENT_DATETIME,"nc_id"=>$nc_id);
-            $this->BotModel->auditSubmitBotApi($argb);
-        endif;
-        //End@kiran@01072024#botApiImplementation
 
-        //@kiran@17102024#answerreferenceaudit
-        if($reference_answer_id && $isFreshAudit == 1){
-            $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$reference_answer_id,['reference_audit_id' => $fvf_main_audit_id]);
+            if($isDraft)
+            {
+                $is_final_audited = 0;//@mitesh@22072024 - Flag set to 0 if isdraft
+            }
+
+            //@kiran@01072024#botApiImplementation - Call bot api after audit submit
+            if($is_final_audited):
+                $this->load->model("v3/BotModel");
+                //@kiran@16082024 - pass nc_id in bot
+                if($linked_mainaudit_id && !$nc_id):
+                    $ncAuditQry = "SELECT nc_id FROM form_via_form_main_audits  WHERE (nc_id IS NOT NULL OR nc_id !=0) AND fvf_main_audit_id = $linked_mainaudit_id AND deleted_at = '0000-00-00 00:00:00'";
+                    $ncData = $this->db->query($ncAuditQry)->row();
+                    $nc_id = $ncData && $ncData->nc_id ? $ncData->nc_id : $nc_id;
+                endif;
+                //End
+                $argb = array("form_id"=>$fvf_main_form_id,"audit_id"=>$fvf_main_audit_id,"audit_date"=>CURRENT_DATETIME,"nc_id"=>$nc_id);
+                $this->BotModel->auditSubmitBotApi($argb);
+            endif;
+            //End@kiran@01072024#botApiImplementation
+
+            //@kiran@17102024#answerreferenceaudit
+            if($reference_answer_id && $isFreshAudit == 1){
+                $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$reference_answer_id,['reference_audit_id' => $fvf_main_audit_id]);
+            }
+            //end
+
+            //@kiran@13122024#trycatchauditsubmit - Audit Submission done (Final submit)
+            $this->db->trans_commit();
+
+            $status = "success";
+            $message = "Audited successfully.";
+            $techfiles = (object) array("fvf_main_audit_id"=>(string)$fvf_main_audit_id,"linked_mainaudit_id"=>$linked_mainaudit_id ? $linked_mainaudit_id : '',"is_final_audited"=>$is_final_audited,"next_section_id"=>$next_section_id ?? 0,"is_section_show"=>$formdata->is_section_show,"isDraftSave"=>$isDraftSave);
+            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+
+        }catch (Exception $e) {
+            $error = [
+                'status' => 'error',
+                'message' => $e->getMessage()//$e->getLine()
+            ];
+            $this->response($error, 500);
         }
-        //end
-
-        $status = "success";
-        $message = "Audited successfully.";
-        $techfiles = (object) array("fvf_main_audit_id"=>(string)$fvf_main_audit_id,"linked_mainaudit_id"=>$linked_mainaudit_id ? $linked_mainaudit_id : '',"is_final_audited"=>$is_final_audited,"next_section_id"=>$next_section_id ?? 0,"is_section_show"=>$formdata->is_section_show,"isDraftSave"=>$isDraftSave);
-        $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
     }
 
     //@kiran@29092023 - Insert model-planning data for IOT

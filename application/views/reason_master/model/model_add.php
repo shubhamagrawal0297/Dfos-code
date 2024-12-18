@@ -111,16 +111,16 @@ $this->load->view("layout/header");
 										<input type='text' class="form-control m-input" name="sap_code[]" value="<?= (!empty($edit_data) ? $edit_data->sap_code : ''); ?>" placeholder="FG/SAP Code" required />
 									</td>
 									<td>
-										<input type='number' class="form-control m-input" name="no_of_cavities[]" min="1" value="<?= (!empty($edit_data) ? $edit_data->no_of_cavities : 1); ?>" placeholder="No. Of Cavities" required />
+										<input type='number' class="form-control m-input" name="no_of_cavities[]" min="1" value="<?= (!empty($edit_data) ? $edit_data->no_of_cavities : 1); ?>"  placeholder="No. Of Cavities" required />
 									</td>
 									<td>
 										<input type='number' class="form-control m-input" name="active_cavities[]" step="0.01" min="0" value="<?= (!empty($edit_data) ? $edit_data->active_cavities : ""); ?>" placeholder="No. of Active Cavities" required />
 									</td>
 									<td>
-										<input type='number' class="form-control m-input" name="cavity_weight[]" value="<?= (!empty($edit_data) ? $edit_data->cavity_weight : ""); ?>" placeholder="Cavity Weight (In Gram)" required />
+										<input type='number' class="form-control m-input" name="cavity_weight[]" value="<?= (!empty($edit_data) ? $edit_data->cavity_weight : ""); ?>" min="0" placeholder="Cavity Weight (In Gram)" required />
 									</td>
 									<td>
-										<input type='number' class="form-control m-input" name="energy_multipler[]" value="<?= (!empty($edit_data) ? $edit_data->energy_multipler : ""); ?>" placeholder="Energy Multiplier" required />
+										<input type='number' class="form-control m-input" name="energy_multipler[]" value="<?= (!empty($edit_data) ? $edit_data->energy_multipler : ""); ?>"  min="0"  placeholder="Energy Multiplier" required />
 									</td>
 									<td>
 										<input type='number' class="form-control m-input" name="ideal_cycle_time[]" min="1" value="<?= (!empty($edit_data) ? $edit_data->ideal_cycle_time : 1); ?>" placeholder="Ideal Cycle Time" required />

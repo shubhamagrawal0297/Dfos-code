@@ -12,7 +12,13 @@ $main_form_name_clm = $this->ReportColumnDynamicModel->findReportColumnName($rep
 $remark_clm = $this->ReportColumnDynamicModel->findReportColumnName($report_columns, "remark");
 $qr_code_clm = $this->ReportColumnDynamicModel->findReportColumnName($report_columns, "qr_code");
 $audited_by_clm = $this->ReportColumnDynamicModel->findReportColumnName($report_columns, "audited_by");
-// echo '<pre>';print_r($report_columns); echo '</pre>';exit;
+$group_id = $this->session->userdata("is_user_logged_in")['group_id'];// @maulik @20112024 ##userpersona
+// @maulik @20112024 ##userpersona
+$isAuditDeleteAvailable = $this->UserPersona->getAccessLevelData(array(
+    "group_id" => $group_id, 
+    "screen_slug"=>'audit_report',
+    "access_level_slug"=>'audit_report_audit_delete'
+));
 ?>
 <?php $this->load->view("layout/header"); ?>
 
@@ -87,7 +93,7 @@ $audited_by_clm = $this->ReportColumnDynamicModel->findReportColumnName($report_
                 <input type="button" class="btn btn-primary" name="Filter" value="filter" id="filterButton">
             </div>
             <!-- @shraddha@27052024- multi delete -->
-            <?php if($user_role == 2){?>
+            <?php if($isAuditDeleteAvailable){?>
             <div>
                 <button class="btn btn-primary" id="DelAuditBtn" onclick="deleteMultipleRecords()" name="Delete Audits" style="margin-bottom: 5px;">Delete Audits</button>
             </div>
@@ -104,9 +110,10 @@ $audited_by_clm = $this->ReportColumnDynamicModel->findReportColumnName($report_
                         <th><?= $remark_clm->columnName; ?></th>
                         <th><?= $qr_code_clm->columnName; ?></th>
                         <th><?= $audited_by_clm->columnName; ?></th>
-                        <?php if ($user_role == 2) : ?>
+                        <th>Action</th><!-- @maulik @20112024 ##userpersona -->
+                        <!-- <?php if ($isAuditDeleteAvailable) : ?>
                             <th>Action</th>
-                        <?php endif; ?>
+                        <?php endif; ?> -->
                     </tr>
                 </thead>
             </table>
@@ -255,7 +262,8 @@ var uploadPath = "<?=MAIN_UPLOAD_PATH;?>";
 
     function ajaxTableLoad(is_filter = null) {
         var showAdminColumns = <?php echo ($user_role == 2) ? 'true' : 'false'; ?>;
-
+        // @maulik@20112024 ##userpersona
+        var isAuditDeleteAvailable = `<?=$isAuditDeleteAvailable ? true : false;?>`;
         $('#sample_1').DataTable().destroy();
         var table = $('#sample_1').dataTable({
             order: [],
@@ -290,7 +298,7 @@ var uploadPath = "<?=MAIN_UPLOAD_PATH;?>";
                 //@shraddha27052024
                 {
                     data: "",
-                    visible: showAdminColumns,
+                    visible: isAuditDeleteAvailable,// @maulik @20112024 ##userpersona
                     render: function(data, type, detail, meta) {
                         var html_action = '';
                         html_action += `<input type="checkbox" name="checked_id[]" class="checkbox" value="${detail.fvf_main_audit_id}"/>`;
@@ -350,70 +358,75 @@ var uploadPath = "<?=MAIN_UPLOAD_PATH;?>";
                 },
                 {
                     data: "",
-                    visible: showAdminColumns,
+                    visible: isAuditDeleteAvailable,// @maulik @20112024 ##userpersona
                     render: function(data, type, detail, meta) {
-                        // let auditqrpath = site_url+"uploads/form_via_form/audit_qrcodes/qrcodeaudit_"+detail.fvf_main_audit_id+".png";
                         let html_action = '';
                         let created_at = moment(detail.created_at).format('DD/MM/YYYY');
                         let created_at1 = moment(detail.created_at).format('MM/DD/YYYY');
                         let proxy_date = moment(detail.proxy_date).format('DD/MM/YYYY');
                         let proxy_date1 = moment(detail.proxy_date).format('MM/DD/YYYY');
-                        html_action += `<form id="deleteForm${detail.fvf_main_audit_id}" action="${site_url}admin/formviaform/report/audit/delete" method="POST" style="display: inline;">
-                                        <input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
-                                        <input type="hidden" name="fvf_main_audit_id" value="${detail.fvf_main_audit_id}">
-                                        <a href="javascript:void(0);" onclick="confirmDelete(${detail.fvf_main_audit_id})">
-                                            <i class="fa fa-trash-o deleteIcon"></i>
-                                        </a>
-                                    </form>
+                        
+                        // @maulik @20112024 ##userpersona
+                        if (isAuditDeleteAvailable) {
+                            html_action += `<form id="deleteForm${detail.fvf_main_audit_id}" action="${site_url}admin/formviaform/report/audit/delete" method="POST" style="display: inline;">
+                                <input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
+                                <input type="hidden" name="fvf_main_audit_id" value="${detail.fvf_main_audit_id}">
+                                <a href="javascript:void(0);" onclick="confirmDelete(${detail.fvf_main_audit_id})">
+                                    <i class="fa fa-trash-o deleteIcon"></i>
+                                </a>
+                            </form>`;
+                        }
 
-                                    <a data-toggle="modal" data-target="#auditDateedit${detail.fvf_main_audit_id}" style="cursor: pointer;">    <i class="fa fa-edit deleteIcon"></i>
-                                    </a>
-                                    <div class="modal fade" id="auditDateedit${detail.fvf_main_audit_id}" tabindex="-1" role="dialog" aria-hidden="true">
-                                        <div class="modal-dialog" role="document">
-                                            <div class="modal-content">
-                                                <div class="modal-header">
-                                                    <h5 class="modal-title">Audit Date Change : ${detail.fvf_main_audit_id}</h5>
-                                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                                        <span aria-hidden="true">&times;</span>
-                                                    </button>
-                                                </div>
-                                                <div class="modal-body">
-                                                    <form action="${site_url}admin/formviaform/report/edit-audit-date" method="post">
-                                                        <input type="hidden" name="fvf_main_audit_id" value="${detail.fvf_main_audit_id}">
-                                                        <div class="row">
-                                                            <div class="col-md-12">
-                                                                <p><strong>Audit Date : </strong>  ${created_at}</p>
-                                                                <div class="form-group m-form__group">
-                                                                    <label class="form-label">Audit Date</label>
-                                                                    <input type="text" name="audit_date" class="form-control audit_date_cls" value="${created_at1}">
-                                                                </div>
+                        if (user_role == 2 || !isAuditDeleteAvailable) {
+                            html_action += `
+                                <a data-toggle="modal" data-target="#auditDateedit${detail.fvf_main_audit_id}" style="cursor: pointer;">
+                                    <i class="fa fa-edit deleteIcon"></i>
+                                </a>
+                                <div class="modal fade" id="auditDateedit${detail.fvf_main_audit_id}" tabindex="-1" role="dialog" aria-hidden="true">
+                                    <div class="modal-dialog" role="document">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">Audit Date Change : ${detail.fvf_main_audit_id}</h5>
+                                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                    <span aria-hidden="true">&times;</span>
+                                                </button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <form action="${site_url}admin/formviaform/report/edit-audit-date" method="post">
+                                                    <input type="hidden" name="fvf_main_audit_id" value="${detail.fvf_main_audit_id}">
+                                                    <div class="row">
+                                                        <div class="col-md-12">
+                                                            <p><strong>Audit Date : </strong> ${created_at}</p>
+                                                            <div class="form-group m-form__group">
+                                                                <label class="form-label">Audit Date</label>
+                                                                <input type="text" name="audit_date" class="form-control audit_date_cls" value="${created_at1}">
                                                             </div>
                                                         </div>
-
-                                                        <div class="row">
-                                                            <div class="col-md-12">
-                                                                <p><strong>Proxy Date : </strong>  ${proxy_date}</p>
-                                                                <div class="form-group m-form__group">
-                                                                    <label class="form-label">Proxy Date</label>
-                                                                    <input type="text" name="proxy_date" class="form-control audit_date_cls" value="${proxy_date1}">
-                                                                </div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-md-12">
+                                                            <p><strong>Proxy Date : </strong> ${proxy_date}</p>
+                                                            <div class="form-group m-form__group">
+                                                                <label class="form-label">Proxy Date</label>
+                                                                <input type="text" name="proxy_date" class="form-control audit_date_cls" value="${proxy_date1}">
                                                             </div>
                                                         </div>
-
-                                                        <div class="row">
-                                                            <div class="col-12">
-                                                                <button type="Submit" class="btn btn-success">Update</button>
-                                                            </div>
+                                                    </div>
+                                                    <div class="row">
+                                                        <div class="col-12">
+                                                            <button type="submit" class="btn btn-success">Update</button>
                                                         </div>
-                                                    </form>
-                                                </div>
+                                                    </div>
+                                                </form>
                                             </div>
                                         </div>
-                                    </div>`;
-
+                                    </div>
+                                </div>`;
+                        }
+                        // end
                         return html_action;
                     },
-                }
+                },
             ],
         });
         var user_role = '<?= $user_role ?>';
@@ -424,10 +437,11 @@ var uploadPath = "<?=MAIN_UPLOAD_PATH;?>";
         var remark_clm = '<?= $remark_clm->is_display; ?>';
         var qr_code_clm = '<?= $qr_code_clm->is_display; ?>';
         var audited_by_clm = '<?= $audited_by_clm->is_display; ?>';
+        
 
-        if (user_role != 2) {
-            table.api().columns([0]).visible(false);
-        }
+        // if (user_role != 2) {
+        //     table.api().columns([0]).visible(false);
+        // }
         if (id_clm == 0) {
             table.api().columns([1]).visible(false);
         }

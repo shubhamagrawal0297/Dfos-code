@@ -17,10 +17,13 @@ class LineController extends CI_Controller {
         }
 
         $this->company_id = $this->session->userdata('company_data')['company_id'];
+        
     }
 
     public function lineInsert()
     {   
+        $this->UrlAccessModel->canAcessSetupInfra();//@mitesh@27112024#brokenaccesscontrol
+
         if (!isset($this->session->userdata("is_user_logged_in")['USER_ID']))
         {
             redirect("login",'refresh');die();
@@ -28,7 +31,7 @@ class LineController extends CI_Controller {
         $user_id_login = $this->session->userdata("is_user_logged_in")['USER_ID'];
         $url = $_SERVER['HTTP_REFERER'];
         $insertData = $_POST;
-        
+
         $insertData['user_id'] = $user_id_login;
         $array_arg_check = array("table"=>"lines","fieldname"=>"line_name","id"=>$_POST['line_name'],"fieldname2"=>"department_id","id2"=>$_POST['department_id'],"fieldnotequal"=>"line_id","fieldnotid"=>isset($_POST['line_id']) ? $_POST['line_id'] : null);
         $already = $this->Sitefunction->checkAlreadyExitsName($array_arg_check);
@@ -73,6 +76,8 @@ class LineController extends CI_Controller {
 
     public function lineDelete($id)
     {
+        $this->UrlAccessModel->canAcessSetupInfra();//@mitesh@27112024#brokenaccesscontrol
+
         if($id !=''){
             $this->db->trans_start(); #StartTransaction
             
@@ -116,7 +121,7 @@ class LineController extends CI_Controller {
                     'Department Name' => $line_data->line_name,
                 )
             );
-            
+
             if ($this->db->trans_status() === FALSE) {
                 $this->db->trans_rollback(); #Rollback
                 $this->session->set_flashdata('error', 'Something went wrong! Please try again');

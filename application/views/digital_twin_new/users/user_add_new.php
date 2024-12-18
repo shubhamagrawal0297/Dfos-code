@@ -12,6 +12,10 @@
     .input-group-addon a, a:hover{color:#565252;}
     .input-group .input-group-addon{background-color: #d5d6d9;}
     /* end */
+    /* @maulik@13122024 ##add designation,role type and date of joining */
+    .datepicker {
+        z-index: 10001 !important; /* Ensure it's above the modal (z-index of Bootstrap modal is 1050) */
+    }
 </style>
 
 <div id="validationMessageContainer" class="col-md-12"></div>
@@ -75,8 +79,10 @@
                     <!-- end -->
                     <!-- <input class="form-control m-input" type="text" id="password" value="<?= $user_data->password_de ?? ''; ?>" name="password" placeholder="Password *" title="Password"> -->
                     <!-- @maulik@01102024 - remove user role condition to show checkbox to normal admin and it admin also -->
-                    <input class="form-check-input form-control" type="checkbox" name="is_new_password" <?=($user_data->is_new_password == '1' ? 'checked':''); ?> value="1" id="flexCheckDefault">
-                    <span class="_checkbox_span"> Change Password on Login</span> 
+
+                    <!-- @gunjan@03122024 - code commented by gunjan for checkbox -->
+                    <!-- <input class="form-check-input form-control" type="checkbox" name="is_new_password" <?=($user_data->is_new_password == '1' ? 'checked':''); ?> value="1" id="flexCheckDefault">
+                    <span class="_checkbox_span"> Change Password on Login</span>  -->
                 </div>
             </div>
             <!-- end -->
@@ -85,8 +91,8 @@
         <div class="row row_margin10">
             <div class="col-md-6">
                 <div class="form-group">
-                    <label class="form-label">Mobile No. 1</label>
-                    <input id="mobile_number" class="form-control m-input" type="number" value="<?= $user_data->mobile_number ?? ''; ?>" name="mobile_number" placeholder="Mobile number" oninput="validateMobileNumber1()" title="Mobile No. 1">
+                    <label class="form-label">Mobile No</label>
+                    <input id="mobile_number" class="form-control m-input" type="number" value="<?= $user_data->mobile_number ?? ''; ?>" name="mobile_number" placeholder="Mobile number" oninput="validateMobileNumber1()" title="Mobile No">
                     <span><strong>Note : </strong>Please do not enter prefix country code.</span>
                     <div id="mobileNumberError1" class="error"></div>
                 </div>
@@ -94,29 +100,34 @@
 
             <div class="col-md-6">
                 <div class="form-group">
-                    <label class="form-label">Land Line No. 1</label> 
-                    <input id="LandLineNo1" class="form-control m-input" type="number" value="<?= $user_data->landline1 ?? ''; ?>" name="land_line_no1" placeholder="Land Line No. 1" title="Land Line No. 1">
+                    <label class="form-label">Land Line No</label> 
+                    <input id="LandLineNo1" class="form-control m-input" type="number" value="<?= $user_data->landline1 ?? ''; ?>" name="land_line_no1" placeholder="Land Line No" title="Land Line No">
                 </div>
             </div>
         </div>
+        <!-- @maulik@13122024 ##add designation,role type and date of joining -->
         <div class="row row_margin10">
             <div class="col-md-6">
                 <div class="form-group">
-                    <label class="form-label">Mobile No. 2</label>
-                    <input id="mobile_number2" class="form-control m-input" type="number" value="<?= $user_data->mobile_number2 ?? ''; ?>" name="mobile_number2" placeholder="Mobile number 2" oninput="validateMobileNumber2()" title="Mobile No. 2">
-                    <span><strong>Note : </strong>Please do not enter prefix country code.</span>
-                    <div id="mobileNumberError2" class="error"></div>
+                    <label class="form-label">Designation</label>
+                    <input id="user_designation" class="form-control m-input" type="text" value="<?= $user_data->user_designation ?? ''; ?>" name="user_designation" placeholder="Designation" title="Designation" autocomplete="false">
                 </div>
             </div>
 
             <div class="col-md-6">
                 <div class="form-group">
-                    <label class="form-label">Land Line No. 2</label> 
-                    <input id="LandLineNo2" class="form-control m-input" type="number" value="<?= $user_data->landline2 ?? ''; ?>" name="land_line_no2" placeholder="Land Line No.2" title="Land Line No. 2">
+                    <label class="form-label">Role Type</label> 
+                    <select class="modulelist" id="role_type" name="role_type" style="width: 100%;">
+                    <?php $user_data->role_type ?>
+                        <option></option>
+                        <option <?=($user_data->role_type === "On Role" || $user_data->role_type === "on role") ? 'selected' : '' ?>>On Role</option>
+                        <option <?=($user_data->role_type === "Contractual" || $user_data->role_type === "contractual") ? 'selected' : '' ?>>Contractual</option>
+                    </select>
                 </div>
             </div>
 
         </div>
+        <!-- end -->
         <!-- @pravesh-03062024-department name field to be added in main field -->
         <div class="row row_margin10">
             <div class="col-md-6">
@@ -139,6 +150,17 @@
                 </div>
             </div>
         </div>
+        <!-- @maulik@13122024 ##add designation,role type and date of joining -->
+        <div class="row row_margin10">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label class="form-label">Date Of Joining (MM/DD/YY)</label>
+                    <!-- <input type="text" id="date_of_joining" name="date_of_joining" value="<?= isset($user_data->date_of_joining) ? date('m/d/Y', strtotime($user_data->date_of_joining)) : date('m/d/Y') ?>" class="date_of_joining form-control"> -->
+                    <input type="text" id="date_of_joining" name="date_of_joining" value="<?= isset($user_data) ? (!empty($user_data->date_of_joining) ? date('m/d/Y', strtotime($user_data->date_of_joining)) : '') : date('m/d/Y') ?>" class="date_of_joining form-control" autocomplete="off">
+                </div>
+            </div>
+        </div>
+        <!-- end -->
         <div class="row row_margin10">
             <div class="col-md-12">
                 <div class="form-group">
@@ -246,6 +268,17 @@
                 icon.removeClass("fa-eye").addClass("fa-eye-slash");
             }
         });
+    });
+</script>
+<!-- end -->
+
+<!-- @maulik@13122024 ##add designation,role type and date of joining -->
+<script type="text/javascript">
+    $("#role_type").select2({
+        placeholder: "Select Role"
+    });
+    $(".date_of_joining").datepicker({
+        dateFormat: "dd/mm/yy" // Sets the date format to day/month/year
     });
 </script>
 <!-- end -->

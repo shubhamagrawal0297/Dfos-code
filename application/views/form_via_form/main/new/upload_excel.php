@@ -210,7 +210,7 @@ if ($mainform_data->is_secondary == 1) {
         </div>
 
         <!-- ndp pqcs show-->
-        <div class="row" style="padding-top: 19px;display:block">
+        <div class="row" style="padding-top: 19px;display:none;">
             <div class="col-md-12">
                 <div class="m-portlet m-portlet--tab">
                     <!--@gunjan@17102024-NDP PQCS excel file upload --> 

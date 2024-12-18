@@ -429,38 +429,46 @@ class ThingsConnectDashboardController extends REST_Controller {
             $todate = date('Y-m-d');
         }
         $location_array = array();
-        $location_array[256] = array("production_tag"=>"tag1665","speed"=>270,"location_id"=>256,"fvf_main_form_id"=>4559,"fvf_main_field_id"=>77660);
-        $location_array[274] = array("production_tag"=>"tag1750","speed"=>300,"location_id"=>274,"fvf_main_form_id"=>4557,"fvf_main_field_id"=>77641);
-        $location_array[271] = array("production_tag"=>"tag1738","speed"=>270,"location_id"=>271,"fvf_main_form_id"=>4555,"fvf_main_field_id"=>77622);
-        $location_array[272] = array("production_tag"=>"tag1742","speed"=>120,"location_id"=>272,"fvf_main_form_id"=>4553,"fvf_main_field_id"=>77603);
-        $location_array[277] = array("production_tag"=>"tag1762","speed"=>200,"location_id"=>277,"fvf_main_form_id"=>4456,"fvf_main_field_id"=>75842);
+        $location_array[256] = array("production_tag"=>"tag1665","sku_id_tag"=>"tag3612","speed"=>270,"location_id"=>256,"fvf_main_form_id"=>4559,"fvf_main_field_id"=>77660);
+        $location_array[274] = array("production_tag"=>"tag1750","sku_id_tag"=>"tag3613","speed"=>300,"location_id"=>274,"fvf_main_form_id"=>4557,"fvf_main_field_id"=>77641);
+        $location_array[271] = array("production_tag"=>"tag1738","sku_id_tag"=>"tag3614","speed"=>270,"location_id"=>271,"fvf_main_form_id"=>4555,"fvf_main_field_id"=>77622);
+        $location_array[272] = array("production_tag"=>"tag1742","sku_id_tag"=>"tag3615","speed"=>120,"location_id"=>272,"fvf_main_form_id"=>4553,"fvf_main_field_id"=>77603);
+        $location_array[277] = array("production_tag"=>"tag1762","sku_id_tag"=>"tag3601","speed"=>200,"location_id"=>277,"fvf_main_form_id"=>4456,"fvf_main_field_id"=>75842);
 
         // mespack machine 
-        $location_array[127] = array("production_tag"=>"tag950","speed"=>330,"location_id"=>127,"fvf_main_form_id"=>4567,"fvf_main_field_id"=>77736);
-        $location_array[133] = array("production_tag"=>"tag986","speed"=>330,"location_id"=>133,"fvf_main_form_id"=>4567,"fvf_main_field_id"=>77736);
-        $location_array[134] = array("production_tag"=>"tag990","speed"=>330,"location_id"=>134,"fvf_main_form_id"=>4567,"fvf_main_field_id"=>77736);
-        $location_array[136] = array("production_tag"=>"tag1000","speed"=>330,"location_id"=>136,"fvf_main_form_id"=>4567,"fvf_main_field_id"=>77736);
-        $location_array[137] = array("production_tag"=>"tag1005","speed"=>330,"location_id"=>137,"fvf_main_form_id"=>4567,"fvf_main_field_id"=>77736);
-        $location_array[201] = array("production_tag"=>"tag1249","speed"=>270,"location_id"=>201,"fvf_main_form_id"=>4561,"fvf_main_field_id"=>77679);
-        $location_array[202] = array("production_tag"=>"tag1255","speed"=>170,"location_id"=>202,"fvf_main_form_id"=>4563,"fvf_main_field_id"=>77698);
+        $location_array[127] = array("production_tag"=>"tag950","sku_id_tag"=>"tag3606","speed"=>330,"location_id"=>127,"fvf_main_form_id"=>4567,"fvf_main_field_id"=>77736);
+        $location_array[133] = array("production_tag"=>"tag986","sku_id_tag"=>"tag3607","speed"=>330,"location_id"=>133,"fvf_main_form_id"=>4567,"fvf_main_field_id"=>77736);
+        $location_array[134] = array("production_tag"=>"tag990","sku_id_tag"=>"tag3608","speed"=>330,"location_id"=>134,"fvf_main_form_id"=>4567,"fvf_main_field_id"=>77736);
+        $location_array[136] = array("production_tag"=>"tag1000","sku_id_tag"=>"tag3610","speed"=>330,"location_id"=>136,"fvf_main_form_id"=>4567,"fvf_main_field_id"=>77736);
+        $location_array[137] = array("production_tag"=>"tag1005","sku_id_tag"=>"tag3611","speed"=>330,"location_id"=>137,"fvf_main_form_id"=>4567,"fvf_main_field_id"=>77736);
+        $location_array[201] = array("production_tag"=>"tag1249","sku_id_tag"=>"tag3605","speed"=>270,"location_id"=>201,"fvf_main_form_id"=>4561,"fvf_main_field_id"=>77679);
+        $location_array[202] = array("production_tag"=>"tag1255","sku_id_tag"=>"tag3604","speed"=>170,"location_id"=>202,"fvf_main_form_id"=>4563,"fvf_main_field_id"=>77698);
 
-        $location_array[214] = array("production_tag"=>"tag3221","speed"=>70,"location_id"=>214,"fvf_main_form_id"=>4569,"fvf_main_field_id"=>77755);
-        $location_array[282] = array("production_tag"=>"tag1785","speed"=>1.82,"location_id"=>282,"fvf_main_form_id"=>0,"fvf_main_field_id"=>0);
-        $location_array[297] = array("production_tag"=>"tag2158","speed"=>1.5,"location_id"=>297,"fvf_main_form_id"=>0,"fvf_main_field_id"=>0);
-        $location_array[298] = array("production_tag"=>"tag2164","speed"=>1.25,"location_id"=>298,"fvf_main_form_id"=>0,"fvf_main_field_id"=>0);
-        $location_array[299] = array("production_tag"=>"tag2170","speed"=>1.25,"location_id"=>299,"fvf_main_form_id"=>0,"fvf_main_field_id"=>0);
-        $location_array[300] = array("production_tag"=>"tag2176","speed"=>1.25,"location_id"=>300,"fvf_main_form_id"=>0,"fvf_main_field_id"=>0);
-        $location_array[301] = array("production_tag"=>"tag2182","speed"=>1.25,"location_id"=>301,"fvf_main_form_id"=>0,"fvf_main_field_id"=>0);
-        $location_array[233] = array("production_tag"=>"tag1540","speed"=>1.25,"location_id"=>233,"fvf_main_form_id"=>0,"fvf_main_field_id"=>0);
-        $location_array[234] = array("production_tag"=>"tag1547","speed"=>1.25,"location_id"=>234,"fvf_main_form_id"=>0,"fvf_main_field_id"=>0);
-        $location_array[235] = array("production_tag"=>"tag1554","speed"=>1.25,"location_id"=>235,"fvf_main_form_id"=>0,"fvf_main_field_id"=>0);
-        $location_array[236] = array("production_tag"=>"tag1561","speed"=>1.25,"location_id"=>236,"fvf_main_form_id"=>0,"fvf_main_field_id"=>0);
-        $location_array[237] = array("production_tag"=>"tag1568","speed"=>1.25,"location_id"=>237,"fvf_main_form_id"=>0,"fvf_main_field_id"=>0);
+        $location_array[214] = array("production_tag"=>"tag3221","sku_id_tag"=>"tag3602","speed"=>70,"location_id"=>214,"fvf_main_form_id"=>4569,"fvf_main_field_id"=>77755);
+        $location_array[282] = array("production_tag"=>"tag1785","sku_id_tag"=>"","speed"=>1.82,"location_id"=>282,"fvf_main_form_id"=>0,"fvf_main_field_id"=>0);
+        $location_array[297] = array("production_tag"=>"tag2158","sku_id_tag"=>"","speed"=>1.5,"location_id"=>297,"fvf_main_form_id"=>0,"fvf_main_field_id"=>0);
+        $location_array[298] = array("production_tag"=>"tag2164","sku_id_tag"=>"","speed"=>1.25,"location_id"=>298,"fvf_main_form_id"=>0,"fvf_main_field_id"=>0);
+        $location_array[299] = array("production_tag"=>"tag2170","sku_id_tag"=>"","speed"=>1.25,"location_id"=>299,"fvf_main_form_id"=>0,"fvf_main_field_id"=>0);
+        $location_array[300] = array("production_tag"=>"tag2176","sku_id_tag"=>"","speed"=>1.25,"location_id"=>300,"fvf_main_form_id"=>0,"fvf_main_field_id"=>0);
+        $location_array[301] = array("production_tag"=>"tag2182","sku_id_tag"=>"","speed"=>1.25,"location_id"=>301,"fvf_main_form_id"=>0,"fvf_main_field_id"=>0);
+        $location_array[233] = array("production_tag"=>"tag1540","sku_id_tag"=>"","speed"=>1.25,"location_id"=>233,"fvf_main_form_id"=>0,"fvf_main_field_id"=>0);
+        $location_array[234] = array("production_tag"=>"tag1547","sku_id_tag"=>"","speed"=>1.25,"location_id"=>234,"fvf_main_form_id"=>0,"fvf_main_field_id"=>0);
+        $location_array[235] = array("production_tag"=>"tag1554","sku_id_tag"=>"","speed"=>1.25,"location_id"=>235,"fvf_main_form_id"=>0,"fvf_main_field_id"=>0);
+        $location_array[236] = array("production_tag"=>"tag1561","sku_id_tag"=>"","speed"=>1.25,"location_id"=>236,"fvf_main_form_id"=>0,"fvf_main_field_id"=>0);
+        $location_array[237] = array("production_tag"=>"tag1568","sku_id_tag"=>"","speed"=>1.25,"location_id"=>237,"fvf_main_form_id"=>0,"fvf_main_field_id"=>0);
         // echo "<pre>";print_r($location_array);
+        // testing parpose
+        // $location_ids = array();
+        // foreach ($location_array as $key => $value) {
+        //     $location_ids[] = array("location_id"=>$value['location_id'],"production_tag"=>$value['location_id']);
+        // }
+        // echo "<pre>";print_r($location_ids);exit;
+
 
         $shift_a_minutes = $shift_a_production = 0;
         $shift_b_minutes = $shift_b_production = 0;
         $shift_c_minutes = $shift_c_production = 0;
+        $prod_tons_shift_a = $prod_tons_shift_b = $prod_tons_shift_c = $prod_tons_all_shift = 0;
 
         $table_name = "plc_floattable_".$resource_id."_countbool";
         if(!empty($quarter_type) && !empty($quarter_year)){
@@ -472,6 +480,7 @@ class ThingsConnectDashboardController extends REST_Controller {
         }
         $resource_data = $location_array[$resource_id] ?? array();
         $production_tag = $resource_data['production_tag'] ?? '';
+        $sku_id_tag = $resource_data['sku_id_tag'] ?? '';
         $speed = $resource_data['speed'] ?? 0;
         $fvf_main_form_id = $resource_data['fvf_main_form_id'] ?? 0;
         $fvf_main_field_id = $resource_data['fvf_main_field_id'] ?? 0;
@@ -589,11 +598,20 @@ class ThingsConnectDashboardController extends REST_Controller {
         //     $shift_a_oee = $shiftOee;
         // }
         //@end
+
+        // @Nilesh@29112024##-shift A prod tons
+        if($sku_id_tag != '' && $production_tag != ''){
+            $prod_tons_shift_a = $this->db->query("WITH production_date AS (SELECT SUM(".$production_tag.") AS units FROM (SELECT ".$production_tag.",CASE WHEN TIME(NEWdate) >= '06:01:00' AND TIME(NEWdate) < '14:01:00' THEN 'Shift A' WHEN TIME(NEWdate) >= '14:01:00' AND TIME(NEWdate) < '22:01:00' THEN 'Shift B' ELSE 'Shift C' END AS shift_name,NEWdate FROM (SELECT ".$production_tag.",CASE WHEN TIME(created_at) <= '06:01:00' THEN DATE_SUB(created_at, INTERVAL 1 DAY) ELSE created_at END AS NEWdate FROM ".$table_name." ORDER BY id DESC LIMIT 1500) t1) t3 WHERE DATE(NEWdate) BETWEEN '".$fromdate."' AND '".$todate."' AND shift_name = 'Shift A'),sku_data AS (SELECT SUM(tag3596) AS sku_value FROM (SELECT DISTINCT ".$sku_id_tag." FROM (SELECT ".$sku_id_tag.",CASE WHEN TIME(NEWdate) >= '06:01:00' AND TIME(NEWdate) < '14:01:00' THEN 'Shift A' WHEN TIME(NEWdate) >= '14:01:00' AND TIME(NEWdate) < '22:01:00' THEN 'Shift B' ELSE 'Shift C' END AS shift_name,NEWdate FROM (SELECT ".$sku_id_tag.",CASE WHEN TIME(created_at) <= '06:01:00' THEN DATE_SUB(created_at, INTERVAL 1 DAY) ELSE created_at END AS NEWdate FROM ".$table_name." ORDER BY id DESC LIMIT 1500) t1) t3 WHERE DATE(NEWdate)  BETWEEN '".$fromdate."' AND '".$todate."' AND shift_name = 'Shift A') t1 LEFT JOIN (SELECT * FROM plc_floattable_466 WHERE created_at = (SELECT MAX(created_at) FROM plc_floattable_466) ) t2 ON t1.".$sku_id_tag." = t2.tag3597) SELECT ROUND((units * sku_value) / POW(10, 6), 2) AS prod_tons FROM production_date, sku_data")->row()->prod_tons ?? 0;
+        }
+
+
+
         $response[]= (object) array(
             "shift_name" => 'Shift A',
             "total_minutes" => $shift_a_minutes,
             "speed" => $speed,
             "production" => $shift_a_production,
+            "production_tons" => $prod_tons_shift_a, //@Nilesh@29112024##-production tons added
             "oee" => $shift_a_oee,
             "sku" => !empty($shift_a_sku) ? implode(",",$shift_a_sku) : "",
         );
@@ -612,11 +630,18 @@ class ThingsConnectDashboardController extends REST_Controller {
         //     $shift_b_oee = $shiftOee;
         // }
         //@end
+
+        // @Nilesh@29112024##-shift b prod tons
+        if($sku_id_tag != '' && $production_tag != ''){
+            $prod_tons_shift_b = $this->db->query("WITH production_date AS (SELECT SUM(".$production_tag.") AS units FROM (SELECT ".$production_tag.",CASE WHEN TIME(NEWdate) >= '06:01:00' AND TIME(NEWdate) < '14:01:00' THEN 'Shift A' WHEN TIME(NEWdate) >= '14:01:00' AND TIME(NEWdate) < '22:01:00' THEN 'Shift B' ELSE 'Shift C' END AS shift_name,NEWdate FROM (SELECT ".$production_tag.",CASE WHEN TIME(created_at) <= '06:01:00' THEN DATE_SUB(created_at, INTERVAL 1 DAY) ELSE created_at END AS NEWdate FROM ".$table_name." ORDER BY id DESC LIMIT 1500) t1) t3 WHERE DATE(NEWdate) BETWEEN '".$fromdate."' AND '".$todate."' AND shift_name = 'Shift B'),sku_data AS (SELECT SUM(tag3596) AS sku_value FROM (SELECT DISTINCT ".$sku_id_tag." FROM (SELECT ".$sku_id_tag.",CASE WHEN TIME(NEWdate) >= '06:01:00' AND TIME(NEWdate) < '14:01:00' THEN 'Shift A' WHEN TIME(NEWdate) >= '14:01:00' AND TIME(NEWdate) < '22:01:00' THEN 'Shift B' ELSE 'Shift C' END AS shift_name,NEWdate FROM (SELECT ".$sku_id_tag.",CASE WHEN TIME(created_at) <= '06:01:00' THEN DATE_SUB(created_at, INTERVAL 1 DAY) ELSE created_at END AS NEWdate FROM ".$table_name." ORDER BY id DESC LIMIT 1500) t1) t3 WHERE DATE(NEWdate)  BETWEEN '".$fromdate."' AND '".$todate."' AND shift_name = 'Shift B') t1 LEFT JOIN (SELECT * FROM plc_floattable_466 WHERE created_at = (SELECT MAX(created_at) FROM plc_floattable_466) ) t2 ON t1.".$sku_id_tag." = t2.tag3597) SELECT ROUND((units * sku_value) / POW(10, 6), 2) AS prod_tons FROM production_date, sku_data")->row()->prod_tons ?? 0;
+        }
+
         $response[]= (object) array(
             "shift_name" => 'Shift B',
             "total_minutes" => $shift_b_minutes,
             "speed" => $speed,
             "production" => $shift_b_production,
+            "production_tons" => $prod_tons_shift_b, //@Nilesh@29112024##-production tons added
             "oee" => $shift_b_oee,
             "sku" => !empty($shift_b_sku) ? implode(",",$shift_b_sku) : "",
         );
@@ -635,11 +660,17 @@ class ThingsConnectDashboardController extends REST_Controller {
         //     $shift_c_oee = $shiftOee;
         // }
         //@end
+
+        // @Nilesh@29112024##-shift c prod tons
+        if($sku_id_tag != '' && $production_tag != ''){
+            $prod_tons_shift_c = $this->db->query("WITH production_date AS (SELECT SUM(".$production_tag.") AS units FROM (SELECT ".$production_tag.",CASE WHEN TIME(NEWdate) >= '06:01:00' AND TIME(NEWdate) < '14:01:00' THEN 'Shift A' WHEN TIME(NEWdate) >= '14:01:00' AND TIME(NEWdate) < '22:01:00' THEN 'Shift B' ELSE 'Shift C' END AS shift_name,NEWdate FROM (SELECT ".$production_tag.",CASE WHEN TIME(created_at) <= '06:01:00' THEN DATE_SUB(created_at, INTERVAL 1 DAY) ELSE created_at END AS NEWdate FROM ".$table_name." ORDER BY id DESC LIMIT 1500) t1) t3 WHERE DATE(NEWdate) BETWEEN '".$fromdate."' AND '".$todate."' AND shift_name = 'Shift C'),sku_data AS (SELECT SUM(tag3596) AS sku_value FROM (SELECT DISTINCT ".$sku_id_tag." FROM (SELECT ".$sku_id_tag.",CASE WHEN TIME(NEWdate) >= '06:01:00' AND TIME(NEWdate) < '14:01:00' THEN 'Shift A' WHEN TIME(NEWdate) >= '14:01:00' AND TIME(NEWdate) < '22:01:00' THEN 'Shift B' ELSE 'Shift C' END AS shift_name,NEWdate FROM (SELECT ".$sku_id_tag.",CASE WHEN TIME(created_at) <= '06:01:00' THEN DATE_SUB(created_at, INTERVAL 1 DAY) ELSE created_at END AS NEWdate FROM ".$table_name." ORDER BY id DESC LIMIT 1500) t1) t3 WHERE DATE(NEWdate)  BETWEEN '".$fromdate."' AND '".$todate."' AND shift_name = 'Shift C') t1 LEFT JOIN (SELECT * FROM plc_floattable_466 WHERE created_at = (SELECT MAX(created_at) FROM plc_floattable_466) ) t2 ON t1.".$sku_id_tag." = t2.tag3597) SELECT ROUND((units * sku_value) / POW(10, 6), 2) AS prod_tons FROM production_date, sku_data")->row()->prod_tons ?? 0;
+        }
         $response[]= (object) array(
             "shift_name" => 'Shift C',
             "total_minutes" => $shift_c_minutes,
             "speed" => $speed,
             "production" => $shift_c_production,
+            "production_tons" => $prod_tons_shift_c, //@Nilesh@29112024##-production tons added
             "oee" => $shift_c_oee,
             "sku" => !empty($shift_c_sku) ? implode(",",$shift_c_sku) : "",
         );
@@ -662,11 +693,16 @@ class ThingsConnectDashboardController extends REST_Controller {
         //     $all_shift_oee = $shiftOee;
         // }
         //@end
+        // @Nilesh@29112024##- All shift prod tons
+        if($sku_id_tag != '' && $production_tag != ''){
+            $prod_tons_all_shift = $this->db->query("WITH production_date AS (SELECT SUM(".$production_tag.") AS units FROM (SELECT ".$production_tag.",CASE WHEN TIME(NEWdate) >= '06:01:00' AND TIME(NEWdate) < '14:01:00' THEN 'Shift A' WHEN TIME(NEWdate) >= '14:01:00' AND TIME(NEWdate) < '22:01:00' THEN 'Shift B' ELSE 'Shift C' END AS shift_name,NEWdate FROM (SELECT ".$production_tag.",CASE WHEN TIME(created_at) <= '06:01:00' THEN DATE_SUB(created_at, INTERVAL 1 DAY) ELSE created_at END AS NEWdate FROM ".$table_name." ORDER BY id DESC LIMIT 1500) t1) t3 WHERE DATE(NEWdate) BETWEEN '".$fromdate."' AND '".$todate."'),sku_data AS (SELECT SUM(tag3596) AS sku_value FROM (SELECT DISTINCT ".$sku_id_tag." FROM (SELECT ".$sku_id_tag.",CASE WHEN TIME(NEWdate) >= '06:01:00' AND TIME(NEWdate) < '14:01:00' THEN 'Shift A' WHEN TIME(NEWdate) >= '14:01:00' AND TIME(NEWdate) < '22:01:00' THEN 'Shift B' ELSE 'Shift C' END AS shift_name,NEWdate FROM (SELECT ".$sku_id_tag.",CASE WHEN TIME(created_at) <= '06:01:00' THEN DATE_SUB(created_at, INTERVAL 1 DAY) ELSE created_at END AS NEWdate FROM ".$table_name." ORDER BY id DESC LIMIT 1500) t1) t3 WHERE DATE(NEWdate)  BETWEEN '".$fromdate."' AND '".$todate."') t1 LEFT JOIN (SELECT * FROM plc_floattable_466 WHERE created_at = (SELECT MAX(created_at) FROM plc_floattable_466) ) t2 ON t1.".$sku_id_tag." = t2.tag3597) SELECT ROUND((units * sku_value) / POW(10, 6), 2) AS prod_tons FROM production_date, sku_data")->row()->prod_tons ?? 0;
+        }
         $response[]= (object) array(
             "shift_name" => 'All Shift',
             "total_minutes" => $all_minutes,
             "speed" => $speed,
             "production" => $all_production,
+            "production_tons" => $prod_tons_all_shift, //@Nilesh@29112024##-production tons added
             "oee" => $all_shift_oee
         );
 

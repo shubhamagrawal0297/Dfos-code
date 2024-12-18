@@ -2623,7 +2623,7 @@ class FormViaFormReportController extends CI_Controller
     public function deleteMultipleAuditData()
     {
         //Validate CSRF token //@mitesh@30102024
-        //validateCsrf("custom_csrf_token_fvf_audit_delete"); - its creating issue if you dont reload the page after ajax
+        //validateCsrf("custom_csrf_token_fvf_audit_delete"); - its creating issue if you dont reload the page after ajax delete - So validating csrf token is commented @mitesh@30102024
 
         $fvf_main_audit_id = $this->input->post('fvf_main_audit_ids');
         

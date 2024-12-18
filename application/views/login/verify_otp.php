@@ -12,28 +12,7 @@ $login_logo = $logo_data['login_logo'];
 	<title>
 		<?= APP_TITLE; ?> | Verify OTP
 	</title>
-	<meta http-equiv="X-UA-Compatible" content="IE=edge">
-	<meta http-equiv="Cache-Control" content="no-cache" />
-	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-	<meta name="description" content="Fully Featured Audit based Web Application.">
-	<link rel="stylesheet" href="<?= site_url(); ?>assets/login/css/style.css" />
-	<link rel="preconnect" href="https://fonts.googleapis.com" />
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-	<link
-		href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Ubuntu:ital,wght@0,300;0,400;0,500;0,700;1,300;1,400;1,500;1,700&display=swap"
-		rel="stylesheet" />
-	<link
-		href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-		rel="stylesheet"
-		integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
-		crossorigin="anonymous" />
-	<script
-		src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-		integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
-		crossorigin="anonymous"></script>
-	<script src="https://cdn.tailwindcss.com"></script>
-	<script src="<?= site_url(); ?>assets/login/js/TailwindCss.js"></script>
-	<link rel="shortcut icon" href="<?= $login_logo; ?>" type="image/x-icon" />
+	<?php $this->load->view('login/ui_head.php', ['login_logo' => $login_logo]) ?>
 	<style type="text/css">
 		.m-login.m-login--1 .m-login__wrapper {
 			/*padding: 5% 10rem 2rem 2rem;*/
@@ -120,26 +99,6 @@ $login_logo = $logo_data['login_logo'];
 				</div>
 
 				<div class="" id="responseDiv" style="margin-top: 15px; padding: 5px; text-align: center; font-size: 16px; display: none;"></div>
-				<?php //print_r($otp_userData);
-				// Encryption key and IV (use a secure, random key in production)
-				//$key = bin2hex(random_bytes(32)); // 16, 24, or 32 bytes for AES-128, AES-192, AES-256
-				// $key = '07df08a974f8abf0ee3d9b0b067e719bfb9457feee73563f4197281676dcb42e';
-				// $iv = openssl_random_pseudo_bytes(openssl_cipher_iv_length('aes-256-cbc'));
-
-				// // Convert $otp_userData to JSON format
-				// $dataToEncrypt = json_encode($otp_userData);
-
-				// // Encrypt the data
-				// $encryptedData = openssl_encrypt($dataToEncrypt, 'aes-256-cbc', $key, 0, $iv);
-
-				// // Encode both the encrypted data and the IV in base64 to send them in a URL-friendly way
-				// $encryptedPayload = base64_encode($encryptedData . '::' . $iv);
-				// Pass $encryptedPayload to your HTML or AJAX request
-
-				// $emailToEncrypt = $otp_userData->email;
-				// $encryptedEmail = openssl_encrypt($emailToEncrypt, 'aes-256-cbc', $key, 0, $iv);
-				// $encryptedEmailPayload = base64_encode($encryptedEmail . '::' . $iv);
-				?>
 
 				<form class="m-login__form m-form" action="<?= site_url(); ?>admin/loginAction" method="post" id="otp-form" novalidate>
 					<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />

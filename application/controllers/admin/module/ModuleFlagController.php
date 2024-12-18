@@ -24,6 +24,9 @@ class ModuleFlagController extends CI_Controller
 
     public function moduleFlag($module_id)
     {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+        
         $this->data['module_id'] = $module_id;
         $array_arg = array("label_type" => 2, 'module_id' => $module_id, "is_flag" => 1);
         $this->data['dynamic_labels'] = $this->getDynamicLabels($array_arg);
@@ -49,6 +52,10 @@ class ModuleFlagController extends CI_Controller
         $app_name = $this->input->post("app_name");
         $is_column_display = $this->input->post("is_column_display");
         $label_type = $this->input->post("label_type");
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+        
         if ($label_type == 2) {
             if (!$module_id || !$web_name || !$app_name || !$dynamic_label_id) {
                 $this->session->set_flashdata('error', 'Please complete all fields.');

@@ -10,7 +10,6 @@ class FormViaFormWebController extends CI_Controller
         $this->load->model('AuditDashModel');
         $this->load->model('FormViaFormMainModel');
         $this->load->model('FormViaFormSubModel');
-        $this->load->helper('custom'); //Load the custom helper
         //For open url vipin@01Nov2023
         $is_open_url = $this->input->get('is_open_url') ?: $this->input->post('is_open_url');
         if ($is_open_url) :

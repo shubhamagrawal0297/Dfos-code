@@ -20,8 +20,10 @@ class Post_controller_check_password
                     else
                     {
                         if(strpos($current_uri, 'user/reset/mandatorypassword') === false){
+                            $CI->session->set_flashdata('success', 'Your session has expired. Please change your password for your account security.'); //@gunjan@10122024 - Display message on the change password screen if mandatory password change request is enabled
                             $encrypt_user_id = $CI->Sitefunction->encrypt($user_id);
-                            redirect('user/reset/mandatorypassword/'.$encrypt_user_id);
+                            //redirect('user/reset/mandatorypassword/'.$encrypt_user_id);
+                            redirect('admin/mandatoryPasswordAlert/'); //@gunjan@12122024 -  redirect page to show alert before sending to change password screen
                         }
                     }
                 }

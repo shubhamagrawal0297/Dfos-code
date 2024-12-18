@@ -581,9 +581,22 @@ Class FormViaFormScheduleModel extends CI_Model
         $offset = $arg['offset'];
         //$filter_status = $offset && !$filter_status ? 1 : $filter_status;
 
-        $this->db->select("sd.*,sdinter.id,sdinter.startdate,sdinter.enddate,sdinter.audit_id,sdinter.is_notplanned_marked,(SELECT fvf_main_form_name FROM form_via_form_main_forms WHERE fvf_main_form_id = sd.fvf_main_form_id) as form_name,(SELECT department_name FROM departments WHERE department_id = sd.area_id) as area_name,(SELECT location_name FROM locations WHERE location_id = sd.resource_id) as resource_name");
+        $this->db->select("
+            sd.*,
+            sdinter.id,
+            sdinter.startdate,
+            sdinter.enddate,
+            sdinter.audit_id,
+            sdinter.is_notplanned_marked,
+            mf.fvf_main_form_name as form_name,
+            mf.is_section_wise_audit,
+            mf.is_section_shift_audit,
+            mf.is_section_show,
+            (SELECT department_name FROM departments WHERE department_id = sd.area_id) as area_name,(SELECT location_name FROM locations WHERE location_id = sd.resource_id) as resource_name
+        ");
         $this->db->from("form_via_form_schedule_intervals sdinter");
         $this->db->join("form_via_form_schedules sd","sdinter.fvf_schedule_id = sd.fvf_schedule_id");
+        $this->db->join("form_via_form_main_forms mf","sd.fvf_main_form_id = mf.fvf_main_form_id"); //@kiran@02122024
         $this->db->where("sd.module_id",$module_id);
         $this->db->where("fvf_schedule_status",0);//@kiran@15092023
         //@kiran for skip schedule feature (1 as skip)
@@ -592,6 +605,8 @@ Class FormViaFormScheduleModel extends CI_Model
         $this->db->where("sdinter.is_notplanned_marked",0);
 
         $this->db->where("sd.deleted_at","0000-00-00 00:00:00");
+        $this->db->where("mf.deleted_at","0000-00-00 00:00:00"); //@kiran@02122024
+
         $this->db->where("('".$date."' BETWEEN sdinter.startdate AND sdinter.enddate)");
 
         //@kiran@02072024 - Bug :- Schedule has expired in 2023, but even after that it is still visible in today's date.
@@ -620,7 +635,10 @@ Class FormViaFormScheduleModel extends CI_Model
 
         foreach($schedules as $scheduledata):
 
-            $form_data = $this->Sitefunction->fetchData("form_via_form_main_forms",array("fvf_main_form_id"=>$scheduledata->fvf_main_form_id ?? 0),"is_section_wise_audit,fvf_main_form_id,is_section_shift_audit,is_section_show")[0] ?? "";
+            //$form_data = $this->Sitefunction->fetchData("form_via_form_main_forms",array("fvf_main_form_id"=>$scheduledata->fvf_main_form_id ?? 0),"is_section_wise_audit,fvf_main_form_id,is_section_shift_audit,is_section_show")[0] ?? "";
+            //@kiran@02122024 - Bug :Even after deleting checksheet, Schedule is visible for the user.
+            $form_data = (object) array("fvf_main_form_id"=>$scheduledata->fvf_main_form_id,"is_section_wise_audit"=>$scheduledata->is_section_wise_audit,"is_section_shift_audit"=>$scheduledata->is_section_shift_audit,"is_section_show"=>$scheduledata->is_section_show);
+
             $plant_data = $this->Sitefunction->fetchData("plants",array("plant_id"=>$scheduledata->plant_id ?? 0),"plant_name")[0] ?? "";
             $subresource_data = $this->Sitefunction->fetchData("subresources",array("subresource_id"=>$scheduledata->subresource_id),"subresource_name")[0] ?? "";
 
@@ -684,6 +702,15 @@ Class FormViaFormScheduleModel extends CI_Model
             $argSchRrm = array('fvf_schedule_id'=>$scheduledata->fvf_schedule_id,"user_id"=>$user_id,"fromdate"=>$scheduledata->startdate,"todate"=>$scheduledata->enddate);
             $scheduleUserRemark = $this->FormViaFormScheduleModel->findScheduleRemark($argSchRrm);
             $return_response['schedule_user_remark'] = $scheduleUserRemark ? $scheduleUserRemark->schedule_user_remark : '';
+
+            //@kiran@22112024 - Feature - Scheduling cards to display schedule description JSON - API
+            $return_response['schedule_json_data'] = ""; // Initialize with an empty string
+            if ($scheduledata->schedule_json_data) {
+                json_decode($scheduledata->schedule_json_data);
+                if (json_last_error() === JSON_ERROR_NONE) {
+                    $return_response['schedule_json_data'] = $scheduledata->schedule_json_data;
+                }
+            }
 
             $data[] = $return_response;
 

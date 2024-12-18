@@ -4,8 +4,14 @@ Class ServiceTicketModel extends CI_Model
 {
 	public function getServiceTicketsApi($arg){
 
-		$this->db->select("id,module_id,service_ticket_no,service_subject,service_type,user_name,service_remark,service_image,status,closed_by,closed_remark,closed_at,created_at");
-		$this->db->where("user_id",$arg['user_id']);
+		$this->db->select("id,module_id,service_ticket_no,service_subject,service_type,user_name,service_remark,service_image,status,closed_by,closed_remark,closed_at,created_at,issue_attachment,is_escalation_send,contact_number,issue_related_to");
+		// @maulik@11122024 ## pass logged in user role
+		if ($arg['user_role'] != 2 && $arg['user_role'] != 7) {
+			// Fetch records only for the logged-in user for roles other than 2 or 7
+			$this->db->where("user_id", $arg['user_id']);
+		}
+		// end
+		// $this->db->where("user_id",$arg['user_id']);
 		$this->db->where("deleted_at",NULL);
 		$this->db->where("DATE(created_at) BETWEEN DATE_SUB(NOW(), INTERVAL 60 DAY) AND NOW()");
 		$this->db->order_by("id","desc");
@@ -17,8 +23,19 @@ Class ServiceTicketModel extends CI_Model
 
 		$result = $res->result();
 		$data = array();
+		$current_time = time(); // @maulik@15102024 - ## check if ticket is 48 hours old or not.
 		foreach($result as $value):
 			$value->raised_by = $arg['name'];
+			// @maulik@15102024 - ## Check if the ticket is pending and more than 48 hours old
+			$created_time = strtotime($value->created_at);
+			$time_diff = ($current_time - $created_time) / 3600; // Calculate time difference in hours
+	
+			// Add 'is_escalation_show = 1' if ticket is created more than 48 hours ago and status is still pending and escation mail is not send
+			$value->is_escalation_show = 0;
+			if($value->status == 1 && $time_diff >= 48 && $value->is_escalation_send == 0) {
+				$value->is_escalation_show = 1;
+			}
+			// end @maulik
             if($value->closed_by):
                 $closed_user = $this->User->getUserdataFromId($value->closed_by);
                 $value->closed_by = $closed_user->name ?? "";
@@ -30,8 +47,35 @@ Class ServiceTicketModel extends CI_Model
                 $value->module_name = $module_data->module_name ?? "";
             endif;
 
-            $image_url = IMAGES_UPLOAD_DISPLAY_PATH."service_images/".$value->service_image;
-            $value->service_image = $value->service_image && file_exists($image_url) ? site_url().$image_url : "";
+			// Process service images
+			// @maulik@01112024 - ## show multiple images
+			$image_urls = [];
+			if ($value->service_image) {
+				$images = explode(',', $value->service_image); // Split comma-separated image names
+				foreach ($images as $image_name) {
+					$image_url = IMAGES_UPLOAD_DISPLAY_PATH . "service_images/" . trim($image_name);
+					if (file_exists($image_url)) {
+						$image_urls[] = site_url() . $image_url; // Add full URL if image exists
+					}
+				}
+			}
+			$value->service_image = $image_urls;
+			// echo '<pre>';print_r($value);exit;
+			// @maulik@25-11-2024 - ## raise ticket ui changes
+			$issue_attach = null;
+			if ($value->issue_attachment) {
+				$attachment_url = IMAGES_UPLOAD_DISPLAY_PATH . "closure_attachment/" . trim($value->issue_attachment);
+				if (file_exists($attachment_url)) {
+					$issue_attach = site_url() . $attachment_url; // Add full URL if image exists
+				}
+			}
+			$value->issue_attachment = $issue_attach;
+			// end
+			// end
+			// old
+            // $image_url = IMAGES_UPLOAD_DISPLAY_PATH."service_images/".$value->service_image;
+            // $value->service_image = $value->service_image && file_exists($image_url) ? site_url().$image_url : "";
+			// old end
 
             $value->status_name = $value->status == 1 ? "Pending" : ($value->status == 2 ? 'Completed' : "");
 

@@ -24,6 +24,9 @@ class FormViaFormMainQuestionController extends CI_Controller
     /** New Design **/
     public function formViaFormMainFieldNew($fvf_main_form_id)
     {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         $fvf_main_field_id = $this->input->get("id");
         $module_flow_id = $this->input->get("module_flow_id");
         if ($fvf_main_field_id != '') {
@@ -76,6 +79,8 @@ class FormViaFormMainQuestionController extends CI_Controller
 
     public function formViaFormMainFieldStoreNew()
     {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
 
         // add is_repeat_label in this function #vipin@15Apr2023
         // add fvf_section_user in this function #vipin@27Apr2023
@@ -1208,6 +1213,8 @@ class FormViaFormMainQuestionController extends CI_Controller
 
     public function excelUploadMainForm()
     {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
 
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         if (!isset($_FILES["question_excel_file"]["name"])) {
@@ -1458,6 +1465,9 @@ class FormViaFormMainQuestionController extends CI_Controller
 
     public function ncuserStore()
     {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+        
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         $fvf_nc_users = $this->input->post("fvf_nc_users");
         if ($fvf_main_form_id) {
@@ -1470,6 +1480,9 @@ class FormViaFormMainQuestionController extends CI_Controller
     // add nc monitor user upto 3 level #vipin@04Apr2023
     public function ncmonitoruserStore()
     {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         //get post data
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         $fvf_nc_monitor_users_level_1 = $this->input->post("fvf_nc_monitor_users_level_1");
@@ -1633,13 +1646,8 @@ class FormViaFormMainQuestionController extends CI_Controller
 
     public function mainSections($fvf_main_form_id)
     {
-        //@kiran@20062024#userAdminModule - @kiran@14112024#brokenaccesscontrol
-        $isAdmin = $this->User->checkModuleAdmin();
-        if(!$isAdmin):
-            show_error('Access Denied', 403);
-            die;
-        endif;
-        //End
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
 
         // @maulik@18102024 - get linked_main_form,is_informationform column
         $mainform = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "fvf_main_form_name,fvf_main_form_id,is_fvf_main_site,is_fvf_main_plant,is_fvf_main_area,fvf_main_sites,fvf_main_plants,fvf_main_areas,is_fvf_main_resource,fvf_main_resources,fvf_main_resource_question,fvf_main_subresource_question,is_fvf_main_subresource,fvf_main_subresources,fvf_main_proxydate_question,is_fvf_main_proxydate,fvf_form_main_question,is_display_resource,is_esg_form,fvf_nc_users,is_hira_checksheet,fvf_form_main_image_question,global_tag_id,is_hide_submit_btn,fvf_nc_approvers,nc_form_id,is_defaultans_accept,is_mpcp_tag_id,fvf_main_question_specification_first,fvf_main_question_specification_second,fvf_main_question_specification_third,fvf_main_question_specification_fourth,fvf_main_question_specification_fifth,is_hide_disabled_subform,fvf_main_nc_label_first,fvf_main_nc_label_second,fvf_main_nc_label_third,fvf_main_nc_label_fourth,is_secondary,workflow_approve_status,linked_main_form,is_informationform")[0] ?? "";
@@ -1702,6 +1710,9 @@ class FormViaFormMainQuestionController extends CI_Controller
 
     public function mainSectionStore()
     {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         $fvf_section_name = trim($this->input->post("fvf_section_name"));
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
 
@@ -1733,6 +1744,9 @@ class FormViaFormMainQuestionController extends CI_Controller
 
     public function mainSectionQuestions($fvf_main_form_id, $fvf_section_id)
     {
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
 
         $mainform = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "fvf_main_form_name,fvf_main_form_id,fvf_form_main_question,is_display_resource,is_esg_form,fvf_nc_users,is_hira_checksheet,fvf_main_nc_label_first,fvf_main_nc_label_second,fvf_main_nc_label_third,fvf_main_nc_label_fourth,assigned_users,fvf_main_question_specification_first,fvf_main_question_specification_second,fvf_main_question_specification_third,fvf_main_question_specification_fourth,fvf_main_question_specification_fifth")[0] ?? "";
 
@@ -1779,6 +1793,10 @@ class FormViaFormMainQuestionController extends CI_Controller
 
     public function mainSectionDelete($fvf_section_id)
     {
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         $section_data = $this->Sitefunction->fetchData("form_via_form_main_sections", array("fvf_section_id" => $fvf_section_id), 'fvf_main_form_id')[0] ?? "";
         if (!$fvf_section_id || !$section_data) {
             $this->session->set_flashdata('error', 'Delete error.');
@@ -1793,6 +1811,9 @@ class FormViaFormMainQuestionController extends CI_Controller
 
     public function exportQuestionExcel($form_id)
     {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         $formdata = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $form_id), "fvf_main_form_id,fvf_main_form_name")[0] ?? "";
         if (!$formdata) {
             return;
@@ -1962,6 +1983,9 @@ class FormViaFormMainQuestionController extends CI_Controller
     /* Planned value*/
     public function plannedValueView($question_id)
     {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         $filteryear = $this->input->get("filteryear");
         $data['question_data'] = $this->Sitefunction->fetchData("form_via_form_main_fields", array("fvf_main_field_id" => $question_id), "fvf_main_field_name,fvf_main_field_id,fvf_section_id,fvf_main_form_id")[0] ?? "";
         if (!$data['question_data']) {
@@ -1977,6 +2001,9 @@ class FormViaFormMainQuestionController extends CI_Controller
     }
     public function plannedValueStore()
     {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         $planned_value = $this->input->post("planned_value");
         $question_id = $this->input->post("question_id");
 
@@ -2014,6 +2041,9 @@ class FormViaFormMainQuestionController extends CI_Controller
 
     public function ncapproverStore()
     {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         $fvf_nc_approvers = $this->input->post("fvf_nc_approvers");
         $selfNcApprove = $this->input->post("selfNcApprove");
@@ -2030,6 +2060,9 @@ class FormViaFormMainQuestionController extends CI_Controller
 
     public function ncformStore()
     {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         $nc_form_id = $this->input->post("nc_form_id");
         if ($fvf_main_form_id) {
@@ -2087,13 +2120,9 @@ class FormViaFormMainQuestionController extends CI_Controller
 
     public function checksheetControl($fvf_main_form_id)
     {
-        //@kiran@20062024#userAdminModule - @kiran@14112024#brokenaccesscontrol
-        $isAdmin = $this->User->checkModuleAdmin();
-        if(!$isAdmin):
-            show_error('Access Denied', 403);
-            die;
-        endif;
-        //End
+        
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
 
         //added is_checksheet_display_type,is_checksheet_question,checksheet_masking_name #vipin@27mar2023
         //added fvf_nc_monitor_users_level_1,fvf_nc_monitor_users_level_2,fvf_nc_monitor_users_level_3,fvf_nc_monitor_users_time #vipin@04Apr2023
@@ -2137,6 +2166,9 @@ class FormViaFormMainQuestionController extends CI_Controller
     // Nilesh 18/04/2023
     public function checksheetSubmissionAdd()
     {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         $no_of_submission = $this->input->post("no_of_submission");
         $startdate = $this->input->post("startdate");
@@ -2305,6 +2337,9 @@ class FormViaFormMainQuestionController extends CI_Controller
     */
     public function processCateChecksheetStore()
     {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+        
         $process_cate_color = $this->input->post('process_cate_color');
         if (!$process_cate_color) {
             redirect($_SERVER['HTTP_REFERER']);
@@ -2320,13 +2355,8 @@ class FormViaFormMainQuestionController extends CI_Controller
     /*Vipin #31Oct2023*/
     public function mainSectionQuestionsNew($fvf_main_form_id, $fvf_section_id)
     {
-        //@kiran@20062024#userAdminModule - @kiran@14112024#brokenaccesscontrol
-        $isAdmin = $this->User->checkModuleAdmin();
-        if(!$isAdmin):
-            show_error('Access Denied', 403);
-            die;
-        endif;
-        //End
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
 
         $mainform = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "is_informationform,fvf_main_form_name,fvf_main_form_id,fvf_form_main_question,is_display_resource,is_esg_form,fvf_nc_users,is_hira_checksheet,fvf_main_nc_label_first,fvf_main_nc_label_second,fvf_main_nc_label_third,fvf_main_nc_label_fourth,assigned_users,fvf_main_question_specification_first,fvf_main_question_specification_second,fvf_main_question_specification_third,fvf_main_question_specification_fourth,fvf_main_question_specification_fifth,workflow_approve_status")[0] ?? "";
 
@@ -2387,6 +2417,10 @@ class FormViaFormMainQuestionController extends CI_Controller
     // @maulik@11072024 - save section settigns
     public function formViaFormMainSectionSettingsStore()
     {
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         $section_name = $this->input->post("section_name");
         $section_id = $this->input->post("section_id");
         $is_hide_section = $this->input->post("is_hide_section");
@@ -2418,6 +2452,10 @@ class FormViaFormMainQuestionController extends CI_Controller
     // end
     public function formViaFormNewMainFieldStore()
     {
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+        
         // echo '<pre>';print_r($_REQUEST);die();
 
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
@@ -2580,6 +2618,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         $is_view_info_button = $this->input->post("is_view_info_button");
         // to know which type of qrCode is scanned in qrcode type question #Vipin@24Jan2024
         $qrcode_type = $this->input->post("qrcode_type");
+        $question_prefix = $this->input->post("question_prefix");//@maulik@12-11-2024 ##-question-prefix
         if (!$fvf_main_form_id) {
             $this->session->set_flashdata('error', 'please complete all fields.');
             redirect($_SERVER['HTTP_REFERER']);
@@ -2758,7 +2797,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                 "drilldown_relational_qn_id" => $drillDownRelationQuestionID[$qkey] ? $drillDownRelationQuestionID[$qkey] : null,
                 "is_answer_reference_audit" => $is_answer_reference_audit[$qkey] ? $is_answer_reference_audit[$qkey] : 0, //@kiran@17102024#answerreferenceaudit
                 "created_at" => CURRENT_DATETIME,
-                "is_question_json" => $jsonData //@gunjan@13072024 - Add is_question_json column to get text color and checkbox flag for question informationa nd specification
+                "is_question_json" => $jsonData, //@gunjan@13072024 - Add is_question_json column to get text color and checkbox flag for question informationa nd specification
+                "question_prefix" => $question_prefix[$qkey] ? $question_prefix[$qkey] : '',//@maulik@12-11-2024 ##-question-prefix
             );
             
             // echo "<pre>";
@@ -2892,10 +2932,12 @@ class FormViaFormMainQuestionController extends CI_Controller
 
                 $insertedOptionVsClonningOptionMapping = $ans_arr;
                 foreach ($ans_arr as $dkey => $dvalue) {
-                    if(!$dvalue)
-                    {
+                    // if(!$dvalue)
+                    // @maulik@04122024 - ## change condition to allow 0 also
+                    if ($dvalue === null || $dvalue === '') {
                         continue;
                     }
+                    // end@maulik
 
                     $is_notok_flag_value = $is_notok_flag[$qkey][$dkey];
                     $ans_option_value_val = $ans_option_value[$qkey][$dkey];
@@ -3048,6 +3090,9 @@ class FormViaFormMainQuestionController extends CI_Controller
     // @Maulik@08042024-section quesion excel insert add condition of "!== false"
     public function excelUploadMainFormNew()
     {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         if (!isset($_FILES["question_excel_file"]["name"])) {
             $this->session->set_flashdata('error', 'Please select an excel file.');
@@ -3903,6 +3948,9 @@ class FormViaFormMainQuestionController extends CI_Controller
 
     public function excelUploadMainFormNewPQCS()
     {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
          $fvf_main_form_id = $this->input->post("fvf_main_form_id");
          
        //echo site_url().'admin/web/formviaform/main/draft/section/list/'.$linkedFormID.'/'.$auditID.'?is_informationform=1&redirect=workflow_list';exit;die;
@@ -6188,13 +6236,8 @@ class FormViaFormMainQuestionController extends CI_Controller
     ##Code by Mitesh Panchal 08 April 2024
     function uploadExcel($formId)
     {
-        //@kiran@20062024#userAdminModule - @kiran@14112024#brokenaccesscontrol
-        $isAdmin = $this->User->checkModuleAdmin();
-        if(!$isAdmin):
-            show_error('Access Denied', 403);
-            die;
-        endif;
-        //End
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
         
         // if($_SERVER['HTTP_HOST'] == HERO_URL)
         // {
@@ -6231,6 +6274,9 @@ class FormViaFormMainQuestionController extends CI_Controller
 
     public function processExcel_meetesh()
     {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         if($_SERVER['HTTP_HOST'] == HERO_URL)
         {
             $fvf_main_form_id = $this->input->post("fvf_main_form_id");
@@ -6717,6 +6763,9 @@ class FormViaFormMainQuestionController extends CI_Controller
     
     public function processExcel()
     {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+        
         if($_SERVER['HTTP_HOST'] == HERO_URL)
         {
             $fvf_main_form_id = $this->input->post("fvf_main_form_id");
@@ -8810,6 +8859,9 @@ class FormViaFormMainQuestionController extends CI_Controller
     //@gunjan@17102024 - function for PQCS NDP excel upload
     public function PqcsNdpExcelUpload()
     {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+        
          $fvf_main_form_id = $this->input->post("fvf_main_form_id");
          
        //echo site_url().'admin/web/formviaform/main/draft/section/list/'.$linkedFormID.'/'.$auditID.'?is_informationform=1&redirect=workflow_list';exit;die;

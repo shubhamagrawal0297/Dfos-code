@@ -194,7 +194,6 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 
 											<?php if ($value->closure_form_id) : 
 												
-												$this->load->helper('custom'); //Load the custom helper
         										set_audit_previous_url_cookie(current_url().'?'.$_SERVER['QUERY_STRING']);
 												
 												?>

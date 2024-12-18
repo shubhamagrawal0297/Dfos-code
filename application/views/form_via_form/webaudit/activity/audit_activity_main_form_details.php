@@ -165,7 +165,6 @@ if (!empty($secondary_forms)) {
                                 if (!in_array($secondary_form->fvf_main_form_id, $plusSignDisplayed)) { #in_array if starts
                                     $plusSignDisplayed[] = $secondary_form->fvf_main_form_id;
                                     //changes by vipin#18nov2023
-                                    $this->load->helper('custom'); //Load the custom helper
                                     set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
 
                                     $varRedirect = $page_screen == 'ncclosure_secondary' ? 'ncclosure_secondary' : 'tasktome_secondary';
@@ -195,6 +194,7 @@ if (!empty($secondary_forms)) {
                 <div class="m-accordion__item-body collapse" id="m_accordion_5_item_<?= $header_id; ?>_body"
                     class=" " role="tabpanel" aria-labelledby="m_accordion_5_item_<?= $header_id; ?>_head"
                     data-parent="#m_accordion_5" style="margin:10px;">
+                    Loading ...
                 </div>
             </div>
         <?php
@@ -239,7 +239,6 @@ if (!empty($secondary_forms)) {
                             //@mitesh-27062024-- if this page called from secondary form detail page then following details will be attached
                             if ($secondary_form->is_allow_multiple_audit) {
                                 //changes by vipin#18nov2023
-                                $this->load->helper('custom'); //Load the custom helper
                                 set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
 
                                 $varRedirect = $page_screen == 'ncclosure_secondary' ? 'ncclosure_secondary' : 'tasktome_secondary';
@@ -268,6 +267,7 @@ if (!empty($secondary_forms)) {
                 <div class="m-accordion__item-body collapse" id="m_accordion_5_item_<?= $header_id; ?>_body"
                     class=" " role="tabpanel" aria-labelledby="m_accordion_5_item_<?= $header_id; ?>_head"
                     data-parent="#m_accordion_5" style="margin:10px;">
+                    Loading ...
                 </div>
             </div>
             <?php
@@ -287,7 +287,6 @@ if (!empty($secondary_forms)) {
                 if ($redirectionUrl) {
                     $redirectionUrl .= "&backbtn=" . base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']);
                 }
-                $this->load->helper('custom'); //Load the custom helper
                 set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
             }
             if ($secondary_form->fvf_main_form_name) {

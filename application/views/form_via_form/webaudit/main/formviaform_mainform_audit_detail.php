@@ -340,7 +340,6 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 
 									<?php if ($value->ncform_obj->is_nc_detail_btn) : ?>
 										<?php if ($value->ncform_obj->is_allow_multiple_audit) : 
-											$this->load->helper('custom'); //Load the custom helper
 											set_audit_previous_url_cookie(current_url().'?'.$_SERVER['QUERY_STRING']);
 											?>
 											<div class="col-md-12">
@@ -440,7 +439,6 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 									<?php endif; ?>
 
 									<?php if ($value->ncform_obj->is_nc_form_btn) : 
-										$this->load->helper('custom'); //Load the custom helper
 										set_audit_previous_url_cookie(current_url().'?'.$_SERVER['QUERY_STRING']);
 										?>
 										<hr>

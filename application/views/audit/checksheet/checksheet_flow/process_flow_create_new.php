@@ -105,7 +105,8 @@ $this->load->view("layout/header_flow"); ?>
         <div id="leftcard">
             <div>
                 <!-- <a href="<?=site_url();?>admin/process/flow/view" class="btn btn-default mt-2">Back</a> -->
-                <a href="<?=site_url();?>admin/process/flow/view?type=<?=(!empty($process_flow_type) ? $process_flow_type : (isset($alarm_id) ? 'iot' : 'checksheet'));?>" class="btn btn-default mt-2">Back</a>
+                <a href="<?=site_url();?>admin/process/flow/view" class="btn btn-default mt-2">Back</a>
+                <!-- ?type=<?=(!empty($process_flow_type) ? $process_flow_type : (isset($alarm_id) ? 'iot' : 'checksheet'));?> -->
                 <?php if($edit_data) :?>
 
                 <!---- In url new add by ankit ------->
@@ -175,7 +176,7 @@ $this->load->view("layout/header_flow"); ?>
                 }?>
 
                 <div id="triggers" class="<?= (!empty($process_flow_type) && $process_flow_type == 'iot') ? 'navactive side' : (isset($checksheet_id) ? '' : (isset($alarm_id) ? 'navactive' : 'side') )?>" >IOT</div>
-                <div id="triggers" class="<?= (!empty($process_flow_type) && $process_flow_type == 'checksheet') ? 'navactive side' : (isset($alarm_id) ? '' : (isset($checksheet_id) ? 'navactive' : 'side') )?>">Other Things</div>
+                <!-- <div id="triggers" class="<?= (!empty($process_flow_type) && $process_flow_type == 'checksheet') ? 'navactive side' : (isset($alarm_id) ? '' : (isset($checksheet_id) ? 'navactive' : 'side') )?>">Other Things</div> -->
 
                <!--  <div id="triggers" class="<?= (!empty($process_flow_type) && $process_flow_type == 'checksheet') ? 'navactive side' : '' ?>">Other Things</div>
                 <div id="triggers" class="<?= (!empty($process_flow_type) && $process_flow_type == 'iot') ? 'navactive side' : '' ?>" >IOT</div>
@@ -778,7 +779,7 @@ $this->load->view("layout/header_flow"); ?>
     });
 
     $(document).on('click', '.side', function(){
-        editor.clear();
+        // editor.clear();
         //$('#removeblockid').trigger('click');
         /*flowy.deleteBlocks();
         $("#1-icon").css("pointer-events","visible");
@@ -803,15 +804,15 @@ $this->load->view("layout/header_flow"); ?>
         //$('.model-body').find('#checksheet_approvers').select2('destroy').val('').select2();
         //$('.model-body').find('ul li.select2-selection__choice').remove();
         $('.model-body').find('#checksheet_approvers').select2('val','');
-
+        
         $('.side').removeClass('navactive');
         if($(this).text() == 'IOT'){
             $('#blocklistAlaram').show();
             $('#blocklist').hide();
-
             $(this).addClass('navactive');
             var formUrl = '<?= site_url()?>admin/alarm/flow/store';
             $('#createFlow').attr('action',formUrl);
+            // window.location.reload();
         }else{
             $('#blocklistAlaram').hide();
             $('#blocklist').show();
@@ -821,7 +822,10 @@ $this->load->view("layout/header_flow"); ?>
             var formUrl = '<?= site_url()?>admin/alarm/flow/store';
             $('#createFlow').attr('action',formUrl);
         }
+        
     });
+
+
 
     $(document).on('click', '#removeblockid', function(){
         //$('#createFlow').find("input[type=hidden]").val("");

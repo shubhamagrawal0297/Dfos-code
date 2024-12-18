@@ -107,6 +107,10 @@ $this->load->view("layout/header");
     #loading_ajax {
         display: block;
     }
+    /* @maulik@14112024 */
+        .swal2-icon.swal2-warning {
+        font-size: 14px !important;
+    }
 </style>
 <div class="m-content">
     <div class="m-content">
@@ -376,6 +380,11 @@ $this->load->view("layout/header");
                     <?php endif; ?>
 
                     <?php if ($module_data->module_type === 'things_connect_performance') : ?>
+                        <div class="col-2 controls_btn">
+                            <a class="btn" href="<?= $base_url ?>admin/module/shift/<?= $module_id ?>" title="Module Shift"><img src="<?= $base_url ?>assets/image_used/module_shift.svg" alt="no img" />
+                                <h5>Module Shift</h5>
+                            </a>
+                        </div>
                         <div class="col-2 controls_btn">
                             <a href="<?=site_url('admin/module/offline/machine/alert/')?><?= $module_id ?>" class="btn " rel="<?= $module_id ?>" title="Offline Machine Alert"><img src="<?= $base_url ?>assets/image_used/auto_mailer_report.svg" alt="no img" />
                                 <h5>Offline Machine Alert</h5>
@@ -994,16 +1003,47 @@ $this->load->view("layout/header");
         }
         var module_id = $(thisStatus).attr("rel");
         var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
-        $.ajax({
-            type: 'POST',
-            url: site_url + 'admin/module/ModuleController/moduleStatusChange',
-            data: {
-                status: assign_status,
-                module_id: module_id,
-                'csrf_token': csrf_token
-            },
-            success: function(data) {
-                location.reload();
+        // @maulik@14112024 ## add confirmation popup
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "Do you really want to change module status?",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            cancelButtonText: 'Cancel',
+            confirmButtonText: 'Yes',
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    type: 'POST',
+                    url: site_url + 'admin/module/ModuleController/moduleStatusChange',
+                    data: {
+                        status: assign_status,
+                        module_id: module_id,
+                        'csrf_token': csrf_token
+                    },
+                    success:function(data){
+                        Swal.fire(
+                            'Success!',
+                            'Module status has been updated.',
+                            'success'
+                        ).then(() => {
+                            location.reload();
+                        });
+                    },
+                    error: function(xhr, status, error) {
+                        // Revert the checkbox to its original state if the request fails
+                        $this.prop("checked", !$this.is(":checked"));
+                        Swal.fire(
+                            'Error!',
+                            'An error occurred while updating the push notification status.',
+                            'error'
+                        );
+                    }
+                });
+            } else {
+                $this.prop("checked", !$this.is(":checked"));
             }
         });
     }
@@ -1019,18 +1059,50 @@ $this->load->view("layout/header");
             dashboard_status = 'Disable';
         }
         var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
-        $.ajax({
-            type: 'POST',
-            url: site_url + 'admin/module/ModuleController/moduleDashboardStatusChange',
-            data: {
-                status: dashboard_status,
-                module_id: module_id,
-                'csrf_token': csrf_token
-            },
-            success: function(data) {
-                location.reload();
+
+        // @maulik@14112024 ## add confirmation popup
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "Do you really want to change module dashboard status?",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            cancelButtonText: 'Cancel',
+            confirmButtonText: 'Yes',
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                type: 'POST',
+                url: site_url + 'admin/module/ModuleController/moduleDashboardStatusChange',
+                data: {
+                    status: dashboard_status,
+                    module_id: module_id,
+                    'csrf_token': csrf_token
+                },
+                success: function(data) {
+                    Swal.fire(
+                        'Success!',
+                        'module dashboard status has been updated.',
+                        'success'
+                    ).then(() => {
+                        location.reload();
+                    });
+                },
+                error: function(xhr, status, error) {
+                    // Revert the checkbox to its original state if the request fails
+                    $this.prop("checked", !$this.is(":checked"));
+                    Swal.fire(
+                        'Error!',
+                        'An error occurred while updating the push notification status.',
+                        'error'
+                    );
+                }
+            });
+            } else {
+                $this.prop("checked", !$this.is(":checked"));
             }
-        });
+        })
     }
 
     // notification switch
@@ -1044,16 +1116,46 @@ $this->load->view("layout/header");
         }
         var module_id = $(thisStatus).attr("rel");
         var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
-        $.ajax({
-            type: 'POST',
-            url: site_url + 'admin/module/ModuleController/moduleNotificationStatus',
-            data: {
-                status: status,
-                module_id: module_id,
-                'csrf_token': csrf_token
-            },
-            success: function(data) {
-                location.reload();
+        
+        // @maulik@14112024 ## add confirmation popup
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "Do you really want to change the email notification status?",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            cancelButtonText: 'Cancel',
+            confirmButtonText: 'Yes',
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                type: 'POST',
+                url: site_url + 'admin/module/ModuleController/moduleNotificationStatus',
+                data: {
+                    status: status,
+                    module_id: module_id,
+                    'csrf_token': csrf_token
+                },
+                success: function(data) {
+                    Swal.fire(
+                        'Success!',
+                        'Email notification status has been updated.',
+                        'success'
+                    ).then(() => {
+                        location.reload();
+                    });
+                },
+                error: function(xhr, status, error) {
+                    // Revert the checkbox to its original state if the request fails
+                    $this.prop("checked", !$this.is(":checked"));
+                    Swal.fire(
+                        'Error!',
+                        'An error occurred while updating the push notification status.',
+                        'error'
+                    );
+                }
+            });
             }
         });
     }

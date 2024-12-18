@@ -17,12 +17,12 @@ class DigitalTwinNewMachineController extends CI_Controller {
         $this->load->model('ImageUpload');
         $this->load->model('DepartmentModel');
         // error_reporting(E_ALL);
-        // ini_set('display_errors', '1');
- 
+        // ini_set('display_errors', '1'); 
     }
     
     public function digitalTwinMachines(){
-        $this->User->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
+
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
 
         $data['active_twin'] = 'machine';
         $data['user_role'] = $this->user_role;
@@ -33,6 +33,7 @@ class DigitalTwinNewMachineController extends CI_Controller {
         $this->load->view("digital_twin_new/machines/digital_twin_machines",$data);
     }
     public function machinesFilter(){
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
         
         $postData = $this->input->post();
       
@@ -95,6 +96,8 @@ class DigitalTwinNewMachineController extends CI_Controller {
         $this->load->view("digital_twin_new/machines/machine_map_new",$data);
     }
     public function machineOperatorMapView(){
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
+        
         $machine_id = $this->input->get("machine_id");
         if(!$machine_id){
             return "";
@@ -171,6 +174,8 @@ class DigitalTwinNewMachineController extends CI_Controller {
         // redirect('admin/digital/twin?machine=2','refresh');
     }
     public function updateOperator(){
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
+
         $machine_id = $this->input->post("machine_id");
         $operator_assigned = $this->input->post("operator_assigned");
         //remove condition to check empty operator assigned #vipin@08june2023
@@ -228,11 +233,14 @@ class DigitalTwinNewMachineController extends CI_Controller {
     }
 
     public function machineInsert(){
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
         
+        // echo "<pre>";print_r($this->input->post());exit;
         $machine_name = trim($this->input->post("machine_name"));
         $machine_id = $this->input->post("machine_id");
         $machine_modules = $this->input->post("machine_modules");
         $resource_qrcode = $this->input->post("resource_qrcode");
+        $planning_required_status = $this->input->post("planning_required_status");
         
         $resource_address = $this->input->post("resource_address");
         if(!$machine_name){
@@ -254,7 +262,8 @@ class DigitalTwinNewMachineController extends CI_Controller {
             "user_id"=>$this->user_id,
             "company_id"=>$this->company_id,
             "resource_address"=>$resource_address,
-            "location_status" => 1
+            "location_status" => 1,
+            "planning_required_status" => $planning_required_status ?? 0,
         );
 
         if($machine_id){
@@ -323,7 +332,7 @@ class DigitalTwinNewMachineController extends CI_Controller {
 
     /* Area Digital twin */
     public function digitalTwinAreas(){
-        $this->User->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
         $data['active_twin'] = 'area';
         $data['user_role'] = $this->user_role;
         $data['dylabels'] = $this->Sitefunction->getDynamicLables();
@@ -335,7 +344,7 @@ class DigitalTwinNewMachineController extends CI_Controller {
     *  Created At: 01july2023
     */
     public function digitalTwinLines(){
-        $this->User->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
         $data['active_twin'] = 'line';
         $data['user_role'] = $this->user_role;
         $this->load->view("digital_twin_new/lines/digital_twin_lines",$data);
@@ -353,6 +362,8 @@ class DigitalTwinNewMachineController extends CI_Controller {
         $this->load->view("digital_twin_new/lines/line_operator_map",$data);
     }
     public function updateLineOperator(){
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
+
         $line_id = $this->input->post("line_id");
         $operator_assigned = $this->input->post("operator_assigned");
         //remove condition to check empty operator assigned #vipin@08june2023
@@ -365,6 +376,7 @@ class DigitalTwinNewMachineController extends CI_Controller {
         redirect('admin/digital-twin-new/lines','refresh');
     }
     public function areasFilter(){
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
 
         $this->load->model('DepartmentModel');
 
@@ -401,6 +413,8 @@ class DigitalTwinNewMachineController extends CI_Controller {
     *  Created At: 02july2023
     */
     public function lineDelete($id){
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
+
         if(!$id){
             redirect($_SERVER['HTTP_REFERER']);
         }
@@ -440,6 +454,7 @@ class DigitalTwinNewMachineController extends CI_Controller {
     *  Created At: 02july2023
     */
     public function LinesFilter(){
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
 
         $this->load->model('LineModel');
 
@@ -535,6 +550,8 @@ class DigitalTwinNewMachineController extends CI_Controller {
         $this->load->view("digital_twin_new/areas/area_approver_map_new",$data);
     }
     public function areaDelete($id){
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
+
         if(!$id){
             redirect($_SERVER['HTTP_REFERER']);
         }
@@ -817,6 +834,8 @@ class DigitalTwinNewMachineController extends CI_Controller {
         exit();
     }
     public function locatioBatchnCompatibilityChange(){
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
+
         $status = $this->input->post("status");
         $location_id = $this->input->post("location_id");
         if($location_id !=''){
@@ -941,6 +960,8 @@ class DigitalTwinNewMachineController extends CI_Controller {
     /*@Nilesh 29/06/2023*/
     /*@update user role for machine operation*/
     public function uploadUserRole(){
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
+        
         // echo "<pre>";print_r($this->input->post());exit();
         $machine_id = $this->input->post("machine_id");
         $operator_id = $this->input->post("operator_id");
@@ -981,6 +1002,8 @@ class DigitalTwinNewMachineController extends CI_Controller {
     }
     /*End*/
     public function updatedBatchData(){
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
+
         // echo "<pre>";print_r($this->input->post());
         $machine_id = $this->input->post("machine_id");
         $dashboard_status = $this->input->post("hide_machine_dashboard_status");

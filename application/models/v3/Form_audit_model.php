@@ -1142,15 +1142,33 @@ class Form_audit_model extends CI_Model
             $sku_name = $sku_data->material_type ?? "";
         endif;
 
+        // if ($audit->fvf_form_main_question) :
+        //     //@kiran@19032024#questionmultianswer-Multiple answers separeted with \n for new line
+        //     //@Maulik@01042024#Answer prefix add to answers
+        //     $mainansData = $this->db->query("SELECT fvf_main_field_id,GROUP_CONCAT(CONCAT('{$audit->answer_prefix}', ' ', answer) SEPARATOR '\n') AS answer, answer_image 
+        //         FROM form_via_form_main_audit_answers aa
+        //         WHERE fvf_main_audit_id = {$audit->fvf_main_audit_id}
+        //         AND fvf_main_field_id
+        //         IN ({$audit->fvf_form_main_question})")->row();
+        //     $question_answer = $mainansData->answer ?? $audit->answer;
+        // endif;
+        // @maulik@12-11-2024 ##-question-prefix
         if ($audit->fvf_form_main_question) :
-            //@kiran@19032024#questionmultianswer-Multiple answers separeted with \n for new line
+            //@kiran@19032024#questionmultianswer-Multiple answers separated with \n for new line
             //@Maulik@01042024#Answer prefix add to answers
-            $mainansData = $this->db->query("SELECT fvf_main_field_id,GROUP_CONCAT(CONCAT('{$audit->answer_prefix}', ' ', answer) SEPARATOR '\n') AS answer, answer_image 
+        
+            // Fetch question prefixes and answers, grouped by audit ID
+            $mainansData = $this->db->query("
+                SELECT GROUP_CONCAT(CONCAT(q.question_prefix, ' ', aa.answer) SEPARATOR '\n') AS prefixed_answer, 
+                       GROUP_CONCAT(aa.answer_image) AS answer_images
                 FROM form_via_form_main_audit_answers aa
-                WHERE fvf_main_audit_id = {$audit->fvf_main_audit_id}
-                AND fvf_main_field_id
-                IN ({$audit->fvf_form_main_question})")->row();
-            $question_answer = $mainansData->answer ?? $audit->answer;
+                JOIN form_via_form_main_fields q ON q.fvf_main_field_id = aa.fvf_main_field_id
+                WHERE aa.fvf_main_audit_id = {$audit->fvf_main_audit_id}
+                  AND aa.fvf_main_field_id IN ({$audit->fvf_form_main_question})
+            ")->row();
+        
+            // Set the combined answer text
+            $question_answer = $mainansData->prefixed_answer ?? $audit->answer;
         endif;
 
         return (object)array(

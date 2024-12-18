@@ -59,6 +59,9 @@ class FormViaFormCloneFormController extends CI_Controller {
 
     function cloneChecksheet()
     {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+        
         $userRole = $this->user_role;
         $formId = $_POST['form_id'];
         $selectType = $_POST['select_option'];
@@ -378,13 +381,34 @@ class FormViaFormCloneFormController extends CI_Controller {
                                 $if_block->created_at = CURRENT_DATETIME;
                                 $insert_block = array();
                                 foreach($if_block as $key=>$val) { 
-                                        if($key != "id") {
-                                            $insert_block[$key] = $val; 
-                                        }
+                                    if($key != "id") {
+                                        $insert_block[$key] = $val; 
+                                    }
                                 }
-                               
-                                 $this->db->insert('form_via_form_if_blocks',$insert_block);
-                                 $l_id = $this->db->insert_id();
+                                // @maulik@29112024 ##Get user IDs mapped to the current module
+                                // Remove IF block users when cloning a checksheet from one module to another in cases where the module is not assigned to the IF block user.
+                                $this->db->select('user_id');
+                                $this->db->from('users');
+                                $this->db->where("FIND_IN_SET($moduleId, user_modules) > 0");
+                                $module_users_query = $this->db->get();
+                                $module_users = $module_users_query->result_array();
+                                $module_user_ids = array_column($module_users, 'user_id'); // Extract user IDs
+
+                                // Check if if_block_users is set and matches the module users
+                                if (!empty($insert_block['if_block_users'])) {
+                                    $if_block_users = explode(',', $insert_block['if_block_users']);
+                                    $valid_users = array_intersect($if_block_users, $module_user_ids); // Get valid users
+
+                                    if (!empty($valid_users)) {
+                                        $insert_block['if_block_users'] = implode(',', $valid_users); // Keep only valid users
+                                    } else {
+                                        $insert_block['if_block_users'] = null; // No match, set to null
+                                    }
+                                } else {
+                                    $insert_block['if_block_users'] = null; // No if_block_users, set to null
+                                }
+                                $this->db->insert('form_via_form_if_blocks',$insert_block);
+                                $l_id = $this->db->insert_id();
                                 if($unique_id == 0){
                                     $this->db->update('form_via_form_if_blocks',array('unique_id' => $l_id),array('id' => $l_id));
                                     $unique_id = $l_id;

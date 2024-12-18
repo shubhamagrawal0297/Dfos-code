@@ -18,6 +18,10 @@ class FormViaFormScheduleController extends CI_Controller {
     }
     
     public function scheduleCreate($fvf_main_form_id){
+        
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+        
         $fvf_schedule_id = $this->input->get("id");
         $formdata = $this->Sitefunction->getIdWiseData("form_via_form_main_forms","fvf_main_form_id",$fvf_main_form_id);
         if(!$formdata){
@@ -55,6 +59,9 @@ class FormViaFormScheduleController extends CI_Controller {
 
     public function scheduleStore()
     {   
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+        
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         $fvf_schedule_type = $this->input->post("fvf_schedule_type");
         $fvf_schedule_users = $this->input->post("fvf_schedule_users");
@@ -75,7 +82,41 @@ class FormViaFormScheduleController extends CI_Controller {
         $shift_id = $this->input->post("shift_id");
         //@maulik@12072024 - schedule description
         $schedule_description = $this->input->post("schedule_description");
+        // @maulik@22112024 - ##schedulejsondata
+        $schedule_json_data = $this->input->post("schedule_json_data");
 
+        //@kiran@03122024 - validated selected module before storing data schedule create
+        $formData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_forms",array("fvf_main_form_id"=>$fvf_main_form_id),"module_id");
+        if($formData && $this->module_id != $formData->module_id){
+            $this->session->set_flashdata('error', 'Something went wrong. Please select a valid workflow to update for the current module');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+        
+        // Function to check if JSON is valid
+        function isValidJson($json) {
+            json_decode($json);
+            return (json_last_error() === JSON_ERROR_NONE);
+        }
+
+        // Validate JSON before proceeding
+        if(!empty($schedule_json_data)){ // @maulik@02122024 - add empty condition
+            if (!isValidJson($schedule_json_data)) {
+                // JSON is invalid, handle error
+                if ($is_ajax_edit) {
+                    echo json_encode(array("message" => "Invalid JSON format! Please provide a valid JSON.", "status" => 0));
+                    die();
+                } else {
+                    $this->session->set_flashdata('error', 'Invalid JSON format! Please provide a valid JSON.');
+                    redirect($_SERVER['HTTP_REFERER']);
+                }
+            }
+             // If JSON is valid, remove unnecessary whitespace and compact it
+            $decodedData = json_decode($schedule_json_data, true); // Decode to array
+            $compactJsonData = json_encode($decodedData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); // Re-encode without whitespace
+            // end
+        }
+        
+       
         $fvf_schedule_users = array_filter($fvf_schedule_users);
 
         if($id):
@@ -109,7 +150,7 @@ class FormViaFormScheduleController extends CI_Controller {
                 $fvf_overdue_reminder_users = null;
 
             }
-            $update_sc = array("fvf_schedule_users"=>implode(',',$fvf_schedule_users_final),"is_overdue_reminder" => $is_overdue_reminder,"fvf_overdue_reminder_users" => $fvf_overdue_reminder_users);
+            $update_sc = array("fvf_schedule_users"=>implode(',',$fvf_schedule_users_final),"is_overdue_reminder" => $is_overdue_reminder,"fvf_overdue_reminder_users" => $fvf_overdue_reminder_users,"schedule_json_data"=>$compactJsonData ?? ""); // @maulik@22112024 - ##schedulejsondata for update
             $this->Sitefunction->updateData("form_via_form_schedules","fvf_schedule_id",$id,$update_sc);
             
             if(!$scheduledata->is_allow_once):
@@ -143,7 +184,7 @@ class FormViaFormScheduleController extends CI_Controller {
             if($is_ajax_edit):
                 echo json_encode(array("status"=>1));die();
             else:
-                $this->session->set_flashdata('success', 'Successfully assigned.');
+                $this->session->set_flashdata('success', 'Schedule Updated Successfully.');
                 redirect("admin/formviaform/schedule/list/".$fvf_main_form_id);
             endif;
 
@@ -218,7 +259,8 @@ class FormViaFormScheduleController extends CI_Controller {
                 "subresource_id"=>$subresource_id ? $subresource_id : 0,
                 "fvf_schedule_frequency_daily"=>$fvf_schedule_frequency_daily ?? 1,
                 //@maulik@12072024 - schedule description
-                "schedule_description"=>$schedule_description
+                "schedule_description"=>$schedule_description ?? "",
+                "schedule_json_data"=>$compactJsonData ?? "" // @maulik@22112024 - ##schedulejsondata
             );
             
             if($id){
@@ -288,6 +330,9 @@ class FormViaFormScheduleController extends CI_Controller {
         // $this->session->set_flashdata('success', 'Deleted Successfully');
         // redirect($_SERVER['HTTP_REFERER']);
 
+       //@kiran@26112024#brokenaccesscontrol
+       $this->UrlAccessModel->validateModuleAccess();
+
         //@kiran@24092024 - Remove functionality of audit deletion on schedule delete
         $array_update = array("deleted_at"=>CURRENT_DATETIME);
         $updated = $this->Sitefunction->updateData("form_via_form_schedules","fvf_schedule_id",$id,$array_update);
@@ -341,6 +386,10 @@ class FormViaFormScheduleController extends CI_Controller {
 
     /* All Schedules */
     public function scheduleAll(){
+        
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         $data['infra_label'] = $this->Sitefunction->infraLabels(array("company_id"=>$this->company_id,"label_type"=>"infra"));
         $data['user_role'] = $this->user_role;
         $this->load->view('form_via_form/schedule/schedule_list_all',$data);
@@ -376,6 +425,10 @@ class FormViaFormScheduleController extends CI_Controller {
         echo json_encode($response);
     }
     public function scheduleEditView(){
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         $fvf_schedule_id = $this->input->get("fvf_schedule_id");
         if(!$fvf_schedule_id){
             return;
@@ -404,6 +457,10 @@ class FormViaFormScheduleController extends CI_Controller {
     /* end */
 
     public function addScheduleIntervals(){
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         //http://localhost/dfos/admin/form_via_form/FormViaFormScheduleController/addScheduleIntervals
         $company_id = $this->input->get('company_id');
         $module_id = $this->input->get('module_id');
@@ -434,6 +491,13 @@ class FormViaFormScheduleController extends CI_Controller {
 
     //@kiran for schedule skip
     public function scheduleSkipStore(){
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         $skip_fromdate = $this->input->post('skip_fromdate');
         $skip_todate = $this->input->post('skip_todate');
         $fvf_schedule_id = $this->input->post('fvf_schedule_id');
@@ -455,6 +519,10 @@ class FormViaFormScheduleController extends CI_Controller {
 
     /*@kiran@13092023 - Schedule Bulk-upload*/
     public function scheduleBulkUploadView(){//@kiran@22112023
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+        
         $fvf_main_form_id = $this->input->get('fvf_main_form_id');
         $data['fvf_main_form_id'] = $fvf_main_form_id;
         if($fvf_main_form_id):
@@ -463,6 +531,10 @@ class FormViaFormScheduleController extends CI_Controller {
         $this->load->view('form_via_form/schedule/schedule_bulkupload',$data);
     }
     public function scheduleBulkUpload(){
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         $fvf_main_form_id = $this->input->post('fvf_main_form_id');
         $year = $this->input->post('year');
         $excel_file = $this->input->post('excel_file');
@@ -712,6 +784,10 @@ class FormViaFormScheduleController extends CI_Controller {
 
     /*@kiran@18092023 - Schedule Reminder */
     public function scheduleReminderNew($schedule_id){
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         $scheduledata = $this->Sitefunction->fetchData(
             "form_via_form_schedules",
             array(
@@ -735,6 +811,10 @@ class FormViaFormScheduleController extends CI_Controller {
         $this->load->view('form_via_form/schedule/schedule_reminder',$data);
     }
     public function scheduleReminderStore() {
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         $fvf_schedule_id = $this->input->post('fvf_schedule_id');
         $reminder_type = $this->input->post('reminder_type');
         $reminder_time = $this->input->post('reminder_time');
@@ -763,6 +843,10 @@ class FormViaFormScheduleController extends CI_Controller {
         redirect($_SERVER['HTTP_REFERER']);
     }
     public function scheduleReminderDelete($id){
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         $this->Sitefunction->deleteData("form_via_form_schedule_reminders","id",$id);
         $this->session->set_flashdata('success', 'Schedule reminder deleted successfully');
         redirect($_SERVER['HTTP_REFERER']);

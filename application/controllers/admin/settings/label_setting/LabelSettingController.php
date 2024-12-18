@@ -20,13 +20,8 @@ class LabelSettingController extends CI_Controller {
     }
     public function addModuleLabel($module_id){
 
-        //@kiran@20062024#userAdminModule - @kiran@14112024#brokenaccesscontrol
-        $isAdmin = $this->User->checkModuleAdmin(array("module_id"=>$module_id));
-        if(!$isAdmin):
-            show_error('Access Denied', 403);
-            die;
-        endif;
-        //End
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
         
         $array_mcheck = array("module_id"=>$module_id,"company_id"=>$this->company_id);
         $module_data = $this->Sitefunction->fetchData("modules",$array_mcheck);
@@ -47,6 +42,9 @@ class LabelSettingController extends CI_Controller {
         $is_display = $this->input->post("is_display");
         $defualt_name = $this->input->post("defualt_name");
         $edit_id = $this->input->post("edit_id");
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
 
         if(!empty($app_id) && !empty($module_id)){
             foreach ($app_id as $key => $applabel_id) {
@@ -76,6 +74,11 @@ class LabelSettingController extends CI_Controller {
         $label_type = $this->input->post("label_type");
         $module_type = $this->input->post("module_type");
         $is_display = $this->input->post("is_display");
+        $module_id = $this->input->post("module_id");
+        
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+        
         if(!empty($defaultName) && $defaultName != ""){
          
             $dataArray = array(

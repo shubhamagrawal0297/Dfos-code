@@ -2,8 +2,10 @@
 	div.m-content {
 		min-height: 587px !important;
 	}
+
 	/* @maulik@09102024 - ## scrollToTop and scrollToBottom icon */
-	#scrollToTopBtn, #scrollToBottomBtn {
+	#scrollToTopBtn,
+	#scrollToBottomBtn {
 		display: none;
 		position: fixed;
 		bottom: 30px;
@@ -24,15 +26,26 @@
 		transform: scale(1.5);
 	}
 
-	#scrollToTopBtn:hover, #scrollToBottomBtn:hover {
+	#scrollToTopBtn:hover,
+	#scrollToBottomBtn:hover {
 		transform: scale(1.8);
 	}
+
 	button img {
-		width: 30px; /* Adjust the size of the image */
-		height: 30px; /* Adjust the size of the image */
+		width: 30px;
+		/* Adjust the size of the image */
+		height: 30px;
+		/* Adjust the size of the image */
 	}
+
 	button:focus {
-		outline: none; /* Remove focus outline */
+		outline: none;
+		/* Remove focus outline */
+	}
+
+	/* @mitesh@04122024 - To prevent dropdown overlapping on header */
+	.select2-dropdown{
+		z-index: 99;
 	}
 </style>
 </div>
@@ -97,10 +110,11 @@
 
 <script src="<?= site_url(); ?>assets/js/serverJS/serverAjaxCall.js?<?= time(); ?>" type="text/javascript"></script>
 <!-- @mitesh@08082024 - Downloaded the sweetalert js and load it -->
-<!-- <script src="<?=site_url();?>assets/js/sweetalert.min.js"></script> -->
+<!-- <script src="<?= site_url(); ?>assets/js/sweetalert.min.js"></script> -->
 <script src="<?= site_url(); ?>assets/externaljscss/gui-flow/sweetalert2@9.js"></script>
 </body>
 <!-- end::Body -->
+
 </html>
 <style>
 	.m-aside-menu.m-aside-menu--skin-dark .m-menu__nav>.m-menu__item .m-menu__submenu .m-menu__item.m-menu__item--active>.m-menu__heading .m-menu__link-text,
@@ -178,6 +192,7 @@
 				});
 			}
 		}, 1000);
+
 	});
 </script>
 <script type="text/javascript">
@@ -257,68 +272,68 @@
 
 <!-- @maulik@09102024 - ## scrollToTop and scrollToBottom icon -->
 <script type="text/javascript">
-// Scroll to the top of the document and hide the button after reaching the top
-function scrollToTop() {
-    window.scrollTo({
-        top: 0,
-        behavior: 'smooth'
-    });
+	// Scroll to the top of the document and hide the button after reaching the top
+	function scrollToTop() {
+		window.scrollTo({
+			top: 0,
+			behavior: 'smooth'
+		});
 
-    // Check if the scroll is completed using requestAnimationFrame
-    function checkIfScrolledToTop() {
-        if (window.scrollY === 0) {
-            // Hide the "scroll to top" button after reaching the top
-            document.getElementById("scrollToTopBtn").style.display = "none";
-        } else {
-            // Keep checking until the scroll is finished
-            requestAnimationFrame(checkIfScrolledToTop);
-        }
-    }
+		// Check if the scroll is completed using requestAnimationFrame
+		function checkIfScrolledToTop() {
+			if (window.scrollY === 0) {
+				// Hide the "scroll to top" button after reaching the top
+				document.getElementById("scrollToTopBtn").style.display = "none";
+			} else {
+				// Keep checking until the scroll is finished
+				requestAnimationFrame(checkIfScrolledToTop);
+			}
+		}
 
-    requestAnimationFrame(checkIfScrolledToTop);
-}
+		requestAnimationFrame(checkIfScrolledToTop);
+	}
 
-// Scroll to the bottom of the document
-function scrollToBottom() {
-    window.scrollTo({
-        top: document.documentElement.scrollHeight,
-        behavior: 'smooth'
-    });
-}
+	// Scroll to the bottom of the document
+	function scrollToBottom() {
+		window.scrollTo({
+			top: document.documentElement.scrollHeight,
+			behavior: 'smooth'
+		});
+	}
 
-// Show/hide buttons based on scroll position
-window.onscroll = function() {
-    toggleScrollButtons();
-};
+	// Show/hide buttons based on scroll position
+	window.onscroll = function() {
+		toggleScrollButtons();
+	};
 
-function toggleScrollButtons() {
-    let scrollTopBtn = document.getElementById("scrollToTopBtn");
-    let scrollBottomBtn = document.getElementById("scrollToBottomBtn");
+	function toggleScrollButtons() {
+		let scrollTopBtn = document.getElementById("scrollToTopBtn");
+		let scrollBottomBtn = document.getElementById("scrollToBottomBtn");
 
-    // Show the "scroll to bottom" arrow after scrolling down 100px
-    if (document.body.scrollTop > 100 || document.documentElement.scrollTop > 100) {
-        scrollBottomBtn.style.display = "block"; // Show bottom arrow
-        // scrollBottomBtn.style.visibility = "visible"; // Show bottom arrow
+		// Show the "scroll to bottom" arrow after scrolling down 100px
+		if (document.body.scrollTop > 100 || document.documentElement.scrollTop > 100) {
+			scrollBottomBtn.style.display = "block"; // Show bottom arrow
+			// scrollBottomBtn.style.visibility = "visible"; // Show bottom arrow
 
-    } else {
-        scrollBottomBtn.style.display = "none"; // Hide bottom arrow
-        // scrollBottomBtn.style.visibility = "hidden"; // Hide bottom arrow
-    }
+		} else {
+			scrollBottomBtn.style.display = "none"; // Hide bottom arrow
+			// scrollBottomBtn.style.visibility = "hidden"; // Hide bottom arrow
+		}
 
-    // Show the "scroll to top" button after scrolling down 300px
-    if (document.body.scrollTop > 300 || document.documentElement.scrollTop > 300) {
-        scrollTopBtn.style.display = "block"; // Show top arrow
-        // scrollTopBtn.style.visibility = "visible"; // Show top arrow
+		// Show the "scroll to top" button after scrolling down 300px
+		if (document.body.scrollTop > 300 || document.documentElement.scrollTop > 300) {
+			scrollTopBtn.style.display = "block"; // Show top arrow
+			// scrollTopBtn.style.visibility = "visible"; // Show top arrow
 
-    } else {
-        scrollTopBtn.style.display = "none"; // Hide top arrow
-        // scrollTopBtn.style.visibility = "hidden"; // Hide top arrow
-    }
+		} else {
+			scrollTopBtn.style.display = "none"; // Hide top arrow
+			// scrollTopBtn.style.visibility = "hidden"; // Hide top arrow
+		}
 
-    // Hide the "scroll to bottom" arrow if user is at the bottom
-    if ((window.innerHeight + window.scrollY) >= document.documentElement.scrollHeight) {
-        scrollBottomBtn.style.display = "none";
-        // scrollBottomBtn.style.visibility = "hidden";
-    }
-}
+		// Hide the "scroll to bottom" arrow if user is at the bottom
+		if ((window.innerHeight + window.scrollY) >= document.documentElement.scrollHeight) {
+			scrollBottomBtn.style.display = "none";
+			// scrollBottomBtn.style.visibility = "hidden";
+		}
+	}
 </script>

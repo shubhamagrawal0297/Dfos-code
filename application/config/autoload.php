@@ -89,7 +89,7 @@ $autoload['drivers'] = array();
 |
 |	$autoload['helper'] = array('url', 'file');
 */
-$autoload['helper'] = array('url', 'form' ,'file','jwt', 'authorization', 'date','custom');
+$autoload['helper'] = array('url', 'form' ,'file','jwt', 'authorization', 'date','custom','throttle_helper');
 
 /*
 | -------------------------------------------------------------------
@@ -132,4 +132,4 @@ $autoload['language'] = array();
 |
 |	$autoload['model'] = array('first_model' => 'first');
 */
-$autoload['model'] = array('Sitefunction','SitefunctionIot',"EmailModel","NotificationModel","CommonConnectionModel","ModuleModel","User","TableFilterModel","AuditDashModel","ImageUpload","ActivityLogModel","UserPersona","MixPanelModal");
+$autoload['model'] = array('Sitefunction','SitefunctionIot',"EmailModel","NotificationModel","CommonConnectionModel","ModuleModel","User","TableFilterModel","AuditDashModel","ImageUpload","ActivityLogModel","UserPersona","MixPanelModal","v3/UrlAccessModel");

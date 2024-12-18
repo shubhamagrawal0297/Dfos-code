@@ -46,6 +46,24 @@
         </div>
       </div>
       <?php endif;?>
+        
+        <div class="col-md-6 mt-4">
+            <div class="form-check-inline">
+                <label class="form-check-label">
+                    Planning Required ?
+                </label>
+            </div>
+            <div class="form-check-inline">
+                <label class="form-check-label">
+                    <input type="radio" class="form-check-input" <?=!empty($machine_data) && $machine_data->planning_required_status == 0 ? '' : 'checked';?> value="1"  name="planning_required_status">Yes
+                </label>
+            </div>
+            <div class="form-check-inline">
+                <label class="form-check-label">
+                    <input type="radio" class="form-check-input" <?=!empty($machine_data) && $machine_data->planning_required_status == 0 ? 'checked' : '';?> value="0" name="planning_required_status">No
+                </label>
+            </div>
+      </div>
     </div>
   </div>
   <div class="m-portlet__foot m-portlet__foot--fit">

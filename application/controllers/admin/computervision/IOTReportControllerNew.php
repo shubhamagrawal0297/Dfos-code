@@ -23,6 +23,9 @@ class IOTReportControllerNew extends CI_Controller
 	{
 		$array_arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id);
         $this->data['machine_list'] = $this->ModuleModel->getModuleResourceListNew($this->module_id);
+
+        // echo $this->db->last_query();exit;
+
         // $this->data['search_data'] = $this->IOTModel->getUserFilterHistory($this->user_id,$this->company_id,$this->module_id,"row");
         if(!empty($this->data['search_data']) && $this->data['search_data']->resources_ids != ''){
             $this->data['tags_list'] = $this->SitefunctionIot->get_data_by_id("ank_tags","resource_id",$this->data['machine_list'][0]->location_id,'tag_id,tag_type',array("deleted_at"=>"0000-00-00 00:00:00"));

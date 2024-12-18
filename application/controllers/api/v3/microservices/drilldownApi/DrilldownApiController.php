@@ -53,9 +53,15 @@ class DrilldownApiController extends REST_Controller {
             // Create an array of dates for one year starting from the schedule start date
             $dates = [];
             for ($i = 0; $i < 365; $i++) {
-                //$dates[] = date('Y-m-d', strtotime("+$i days", strtotime($scheduleStartDate)));
-                //$dates[] = date('d M Y', strtotime("+$i days", strtotime($scheduleStartDate)));
-                $formattedDate = date('d M Y', strtotime("+$i days", strtotime($scheduleStartDate)));
+                $dateToAdd = date('Y-m-d', strtotime("+$i days", strtotime($scheduleStartDate)));
+            
+            // Check if the date is a Sunday (0 = Sunday)
+            if (date('w', strtotime($dateToAdd)) == 0) {
+                continue; // Skip Sundays
+            }
+            
+            // Format the date and add it to the array
+            $formattedDate = date('d M Y', strtotime($dateToAdd));
             $dates[] = ['id' => $formattedDate];
             }
 
@@ -115,16 +121,40 @@ class DrilldownApiController extends REST_Controller {
             }
 
             // Generate dates from the start date for a specified number of days
+            // $dates = [];
+            // for ($i = 0; $i < $plusDays; $i++) {
+            //     $dateValue = date('d M Y', strtotime("+$i days", strtotime($formattedStartDate)));
+            //     $dates[] = array(
+            //         "fvf_main_field_option_id" => $i + 1, // Example ID, you can change this
+            //         "fvf_main_field_type" => "Date",
+            //         "fvf_main_field_option_name" => $dateValue,
+            //         "fvf_main_field_option_value" => $dateValue
+            //     );
+            // }
+
             $dates = [];
-            for ($i = 0; $i < $plusDays; $i++) {
-                $dateValue = date('d M Y', strtotime("+$i days", strtotime($formattedStartDate)));
-                $dates[] = array(
-                    "fvf_main_field_option_id" => $i + 1, // Example ID, you can change this
-                    "fvf_main_field_type" => "Date",
-                    "fvf_main_field_option_name" => $dateValue,
-                    "fvf_main_field_option_value" => $dateValue
-                );
+        $daysAdded = 0; // Counter to ensure we add exactly $plusDays dates excluding Sundays
+        $i = 0; // Incremental day counter
+        while ($daysAdded < $plusDays) {
+            $dateValue = date('d M Y', strtotime("+$i days", strtotime($formattedStartDate)));
+
+            // Check if the day is a Sunday (0 represents Sunday in PHP's `w` format)
+            if (date('w', strtotime($dateValue)) == 0) {
+                $i++; // Skip this date and move to the next day
+                continue;
             }
+
+            // Add date to array if it's not a Sunday
+            $dates[] = array(
+                "fvf_main_field_option_id" => $daysAdded + 1, // Example ID, you can change this
+                "fvf_main_field_type" => "Date",
+                "fvf_main_field_option_name" => $dateValue,
+                "fvf_main_field_option_value" => $dateValue
+            );
+
+            $daysAdded++; // Increment only if date is added
+            $i++; // Increment day counter
+        }
             
             // Prepare and send the response
             $response = [

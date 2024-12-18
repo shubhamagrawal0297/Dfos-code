@@ -28,6 +28,9 @@ class FormViaFormMainSectionCloneController extends CI_Controller
 
     public function sectionClone($fvf_main_old_section_id, $fvf_main_form_id)
     {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+        
         if($fvf_main_old_section_id && $fvf_main_form_id)
         {
             $this->db->trans_start(); #StartTransaction

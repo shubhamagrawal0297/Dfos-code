@@ -12,7 +12,6 @@
 					<h3 class="m-portlet__head-text">
 						<?php
 						//@mitesh-14062024-Tasktome filter and and on click of card redirect it to applied filter when click on back button
-						$this->load->helper('custom');//Load the custom helper
 						// Get the previous URL from the cookie
 						$backUrl = get_ttm_previous_url_cookie();
 						// Check if the cookie exists and set a default value if it doesn't
@@ -71,7 +70,6 @@
 				
 					if($value->secondary_audit_status == '1')
 					{
-						$this->load->helper('custom'); //Load the custom helper
                 		set_audit_previous_url_cookie(current_url().'?'.$_SERVER['QUERY_STRING']);
 
 						$url_pending = site_url() . "admin/web/formviaform/main/formfields/" . $value->fvf_main_form_id . "?linked_mainaudit_id=" . $value->linked_mainaudit_id . "&redirect=tasktome_secondary";
@@ -134,7 +132,6 @@
 
 						<?php if ($value->is_allow_multiple_audit)
 						{
-							$this->load->helper('custom'); //Load the custom helper
                 			set_audit_previous_url_cookie(current_url().'?'.$_SERVER['QUERY_STRING']);
 							
 							//changes by vipin#18nov2023

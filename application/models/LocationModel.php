@@ -553,7 +553,8 @@ Class LocationModel extends CI_Model
         $this->db->from("locations AS l");
 
         if(strtotime($arg['fromdate']) <= strtotime(date('Y-m-d',strtotime(CURRENT_DATETIME)))){
-            $this->db->join("tbl_production_planning AS p", "(p.location_id = l.location_id AND ('".$arg['fromdate']."' BETWEEN p.start_date AND p.end_date))", "left");
+            // $this->db->join("tbl_production_planning AS p", "(p.location_id = l.location_id AND ('".$arg['fromdate']."' BETWEEN p.start_date AND p.end_date))", "left");
+            $this->db->join("tbl_production_planning AS p", "(p.location_id = l.location_id AND ('".$arg['fromdate']."' BETWEEN p.start_date AND p.end_date OR p.start_date > '".$arg['fromdate']."'))", "left");
         }else{
             $this->db->join("tbl_production_planning AS p", "(p.location_id = l.location_id AND ('".$arg['fromdate']."' BETWEEN p.start_date AND p.end_date OR p.start_date > '".$arg['fromdate']."'))", "left");
         }
@@ -562,10 +563,11 @@ Class LocationModel extends CI_Model
         // $this->db->where("l.user_id", $arg['user_id']);  //@preamshankar@13062024 - To verify machines based on user
         $this->db->where("l.deleted_at", "0000-00-00 00:00:00");
         $this->db->where("l.location_id IN(SELECT l.location_id FROM locations AS l JOIN users AS u ON FIND_IN_SET(l.location_id, u.user_resources) WHERE u.user_id = ".$arg['user_id'].")");
-        $this->db->where("location_status",1);
+        $this->db->where("l.location_status",1);
         $this->db->where("compatibility_status",'1');
+        $this->db->where("planning_required_status",'1');
 
-        if($arg['status'] != '' && $arg['status'] == 1){
+        if($arg['status'] != '' && ($arg['status'] == 1 || $arg['status'] == 5)){
             $this->db->having("plan_status","Active");
         }
         if($arg['status'] != '' && $arg['status'] == 2){
@@ -573,6 +575,10 @@ Class LocationModel extends CI_Model
         }
         if($arg['status'] != '' && $arg['status'] == 3){
             $this->db->having("plan_status","Stopped");
+        }
+        // @Nilesh@27112024##-not planned status 
+        if($arg['status'] != '' && $arg['status'] == 4){
+            $this->db->having("plan_status",'-');
         }
 
         if($arg['searchValue']){
@@ -599,25 +605,21 @@ Class LocationModel extends CI_Model
         }
         $data = array();
         foreach ($result as $key => $value) {
-            $tablename = "plc_floattable_".$value->location_id;
 
-            $production_tag = $this->SitefunctionIot->get_data_by_id("ank_tags","resource_id",$value->location_id,"CONCAT('tag',tag_id) AS tag_id",array("parameter_datatype"=>"23","deleted_at"=>"0000-00-00 00:00:00","parameter_name"=>"counter"),"","","","row")->tag_id ?? "";
-
-            $actual_shots = 0;
-            if($this->db->table_exists($tablename) && $production_tag != '' && $value->start_datetime != '-' && $value->end_datetime != '-'){
-                $actual_shots = $this->db->query("SELECT ROUND(SUM(".$production_tag.")) AS actual_shots FROM ".$tablename." WHERE created_at BETWEEN '".$value->start_datetime."' AND '".$value->end_datetime."'")->row()->actual_shots ?? 0;
-                // echo $this->db->last_query();
+            if($value->resource_qrcode_url == '' || !file_exists($value->resource_qrcode_url)){
+                $value->resource_qrcode_url = "";
             }
-            $active_multiplier = $value->active_multiplier != '-' && $value->active_multiplier > 0 ? $value->active_multiplier : 1;
-
-            $value->actual_production = $actual_shots > 0 ? round($actual_shots * $active_multiplier) : 0;
-            $value->balance_quantity = round($value->plan_production - $value->actual_production);
 
             $value->plan_datetime = !empty($value->plan_datetime) && $value->plan_datetime != '-' ? date('d-m-Y H:i:s',strtotime($value->plan_datetime)) : '-';
             $value->start_datetime = !empty($value->start_datetime) && $value->start_datetime != '-' ? date('d-m-Y H:i:s',strtotime($value->start_datetime)) : '-';
             $value->end_datetime = !empty($value->end_datetime) && $value->end_datetime != '-' ? date('d-m-Y H:i:s',strtotime($value->end_datetime)) : '-';
             $value->stopped_time = !empty($value->stopped_time) && $value->stopped_time != '-' ? date('d-m-Y H:i:s',strtotime($value->stopped_time)) : '-';
 
+            if($value->plan_status == 'Active' && $arg['status'] == 5){
+                if(strtotime(CURRENT_DATETIME) > strtotime($value->start_datetime)){
+                    continue;
+                }
+            }
             if($value->plan_status == 'Stopped'){
                 $value->plan_status = '<span style="padding: 10px;color:#fff;background-color:red;">'.$value->plan_status.'</span>';
             }
@@ -626,7 +628,10 @@ Class LocationModel extends CI_Model
             }
             if($value->plan_status == 'Active'){
                 if(strtotime(CURRENT_DATETIME) < strtotime($value->start_datetime)){
-                    $value->plan_status = '<span style="padding: 10px;color:#fff;background-color:#b6b606;">'.$value->plan_status.'</span>';
+                    if($arg['status'] == 1){
+                        continue;
+                    }
+                    $value->plan_status = '<span style="padding: 10px;color:#fff;background-color:#b6b606;">Future Plan</span>';
                 }else{
                     $value->plan_status = '<span style="padding: 10px;color:#fff;background-color:green;">'.$value->plan_status.'</span>';
                 }
@@ -648,6 +653,7 @@ Class LocationModel extends CI_Model
         // $data = $result;
         return $data;
     }
+
 
 }
 

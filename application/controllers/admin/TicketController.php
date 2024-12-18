@@ -9,12 +9,14 @@ class TicketController extends CI_Controller
         $this->load->model('AuditDashModel');
         $this->load->model('CommonConnectionModel');
         $this->load->model('ModuleModel');
+        $this->load->model('ImageUpload');// @maulik@25-11-2024 - ## raise ticket ui changes
         if (!isset($this->session->userdata("is_user_logged_in")['USER_ID'])) {
             redirect("login", 'refresh');
             die();
         }
         $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
         $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
+        $this->user_name = $this->session->userdata("is_user_logged_in")['USER_NAME']; //@maulik@30102024 - ## raise ticket new changes
         $this->company_id = $this->session->userdata('company_data')['company_id'];
         $this->Authorization = $this->AuditDashModel->getUserAuthToken($this->user_id);
     }
@@ -25,7 +27,7 @@ class TicketController extends CI_Controller
 
     public function serviceTicket()
     {
-        $this->User->canAcessSettings([2,3,5,7]); //@mitesh@14112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSettings([2,3,5,7,8]); //@mitesh@14112024#brokenaccesscontrol @maulik@17122024 - add user role 8: machine manager to access raise ticket
         // module list #vipin@18Jan2023
         $url  = site_url() . "api/v1/module/list?user_id=" . $this->user_id;
         $data['module_list'] = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
@@ -33,11 +35,62 @@ class TicketController extends CI_Controller
         // module list #vipin@18Jan2023
         $url  = site_url() . "api/v2/service/tickets?user_id=" . $this->user_id;
         $data['ticket_list'] = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
+
+        // @maulik@30102024 - ## raise ticket new changes
+        $data['username'] = $this->user_name;
+
+        // echo '<pre>';print_r($data['ticket_list']);exit;
         $this->load->view('raise_ticket/add_service_ticket', $data);
     }
 
+    // @maulik@30102024 - ## raise ticket new changes
     public function addServiceTicket()
     {
+        $insert_data['user_id'] = $this->user_id;
+        $insert_data['module_id'] = $this->input->post('module_id');
+        $insert_data['service_subject'] = $this->input->post('subject');
+        $insert_data['service_type'] = 'self';
+        $insert_data['user_name'] = $this->input->post('name');
+        $insert_data['service_remark'] = $this->input->post('description');
+        $insert_data['contact_number'] = $this->input->post('contact_number');
+
+        if (empty($insert_data['user_id']) || empty($insert_data['user_name']) || empty($insert_data['service_remark'])) {
+            $this->session->set_flashdata('error', 'Please fill all required fields.');
+            redirect('admin/raise/ticket');
+            die();
+        }
+
+        // Process multiple images
+        $imagesArray = [];
+        if (isset($_FILES["service_images"]) && is_array($_FILES["service_images"]["tmp_name"])) {
+            foreach ($_FILES["service_images"]["tmp_name"] as $index => $tmpName) {
+                if ($_FILES["service_images"]["error"][$index] == UPLOAD_ERR_OK) {
+                    $imagesArray["service_images[$index]"] = new CURLFile($tmpName, $_FILES["service_images"]["type"][$index], $_FILES["service_images"]["name"][$index]);
+                }
+            }
+        }
+
+        // Add images array to insert data
+        $insert_data = array_merge($insert_data, $imagesArray);
+
+        // echo '<pre>';print_r($insert_data);exit;
+        // Send API request with multiple images
+        $url = site_url() . "api/v2/service/tickets/store";
+        $api_response = $this->Sitefunction->callAPI("POST", $url, $insert_data, $this->Authorization, "return_status");
+        // echo '<pre>';print_r($api_response);exit;
+        
+        if ($api_response->status == 'success') {
+            $this->session->set_flashdata('success', $api_response->message);
+        } else {
+            $this->session->set_flashdata('error', $api_response->message);
+        }
+        
+        redirect('admin/raise/ticket');
+    }
+
+    public function addServiceTicket30102024()
+    {
+        // echo '<pre>';print_r($_REQUEST);exit;
         $insert_data['user_id'] = $this->user_id;
         $insert_data['module_id'] = $this->input->post('module_id');
         $insert_data['service_subject'] = $this->input->post('subject');
@@ -167,4 +220,44 @@ class TicketController extends CI_Controller
         redirect('admin/raise/ticket');
     }
     
+    // @maulik@25-11-2024 - ## raise ticket ui changes
+    public function viewTicketClosure()
+    {
+        $service_ticket_id = $this->input->get("ticket_id");
+        $ticket_data = $this->Sitefunction->fetchData("service_tickets",array("id"=>$service_ticket_id))[0] ?? '';
+        // echo '<pre>';print_r($ticket_data);exit;
+        $data['ticket_data'] = $ticket_data;
+        $this->load->view('raise_ticket/service_ticket_closure', $data);
+    }
+
+    public function closeTicket(){
+        // echo '<pre>';print_r($_REQUEST);exit;
+        // $service_ticket_id = $this->input->post("ticket_id");
+        $ticket_id = $this->input->post("ticket_id");
+        $issue_related_to = $this->input->post("issue_related_to");
+        $closure_remark = $this->input->post("closure_remark");
+
+        // echo '<pre>';print_r($_FILES['closure_attachment']);exit;
+        $closure_attachment = null;
+        if (isset($_FILES['closure_attachment']) && $_FILES['closure_attachment']['tmp_name']) {
+            if ($_FILES['closure_attachment'] && $_FILES['closure_attachment']['tmp_name']) {
+                $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . "closure_attachment/";
+                $closure_attachment = $this->ImageUpload->file_upload($upload_path, 'closure_attachment');
+            }
+        }
+        $update_data = array(
+            "id" => $ticket_id,
+            "issue_related_to" => $issue_related_to ?? '',
+            "closed_remark" => $closure_remark ?? '',
+            "closed_by" => $this->user_id,
+            "status" => 2,
+            "issue_attachment" => $closure_attachment ?? null,
+            "closed_at" => CURRENT_DATETIME
+        );
+        
+        $this->Sitefunction->updateData("service_tickets","id",$ticket_id,$update_data);
+        $this->session->set_flashdata('success', "Ticket Closed Successfully");
+        redirect('admin/raise/ticket');
+        
+    }
 }

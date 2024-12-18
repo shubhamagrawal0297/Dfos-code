@@ -55,6 +55,9 @@ class FormViaFormGuiController extends CI_Controller
 
     public function updateMqttSetting()
     {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         //echo "<pre>";print_r($this->input->post());exit();
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         $ip_address = $this->input->post("ip_address");
@@ -102,6 +105,9 @@ class FormViaFormGuiController extends CI_Controller
 
     public function updateNotificationUser()
     {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         // echo "<pre>";print_r($this->input->post());exit();
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         $users_id = $this->input->post("users");
@@ -161,13 +167,8 @@ class FormViaFormGuiController extends CI_Controller
     /* Create - Edit Worflow New function created by @kiran 10-03-2023 */
     public function form_flow_create_new()
     {
-        //@kiran@20062024#userAdminModule - @kiran@14112024#brokenaccesscontrol
-        $isAdmin = $this->User->checkModuleAdmin();
-        if(!$isAdmin):
-            show_error('Access Denied', 403);
-            die;
-        endif;
-        //End
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
         
         $fvf_main_form_id = $this->input->get("fvf_main_form_id");
         $totalCountLists = $this->FormViaFormMainModel->formViaFormMainListCount(array("company_id" => $this->company_id, "module_id" => $this->module_id));
@@ -261,9 +262,10 @@ class FormViaFormGuiController extends CI_Controller
 
         //Generate Custom Csrf Token //@mitesh@25102024
         $data['csrfTime'] = strtotime("now");
-        $csrfCookieName = "custom_csrf_token_fvf_gui_".$data['csrfTime'];
-        $token = generate_csrf_token($csrfCookieName,172800);//This cookie will expire after 48 hour @mitesh@20112024
-        $data['csrf'] = $token;
+        //$csrfCookieName = "custom_csrf_token_fvf_gui_".$data['csrfTime'];
+        //$token = generate_csrf_token($csrfCookieName,172800);//This cookie will expire after 48 hour @mitesh@20112024
+        //$data['csrf'] = $token;
+        $data['csrf'] = '';
 
         $this->load->view('form_via_form/gui/form_via_form_flow_create_new', $data);
     }
@@ -371,8 +373,11 @@ class FormViaFormGuiController extends CI_Controller
     public function formViaFormMainStoreNew()
     {
         //Validate CSRF token
-        $csrfTime = $this->input->post('csrf_time');
-        validateCsrf("custom_csrf_token_fvf_gui_".$csrfTime); //@mitesh@25102024
+        //$csrfTime = $this->input->post('csrf_time');
+        //validateCsrf("custom_csrf_token_fvf_gui_".$csrfTime); //@mitesh@25102024
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
 
         // echo '<pre>';print_r($_REQUEST);exit;
         $this->db->trans_start();
@@ -539,7 +544,7 @@ class FormViaFormGuiController extends CI_Controller
                 $insert_data['is_total_score'] = 0;
                 $inserted_id = $this->Sitefunction->insertData("form_via_form_main_forms", $insert_data);
                 $this->saveSequentialApprover($_POST, 'main', $inserted_id, $main_form_node);
-
+                
                 //@mitesh@mixpanel
                 $this->MixPanelModal->trackActivity(
                     $this->user_id,
@@ -1490,6 +1495,9 @@ class FormViaFormGuiController extends CI_Controller
 
     public function updateFormStyle()
     {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+        
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         $is_section_wise_audit = $this->input->post("is_section_wise_audit");
         $dashboard_style = $this->input->post("dashboard_style");
@@ -1506,6 +1514,9 @@ class FormViaFormGuiController extends CI_Controller
 
     public function formViaFormMainRemoveNode()
     {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+        
         $node1 = $this->input->post('node1');
         $node2 = $this->input->post('node2');
         $fvf_main_form_id = $this->input->post('fvf_main_form_id');
@@ -1771,6 +1782,9 @@ class FormViaFormGuiController extends CI_Controller
 
     public function mainFormAccessQrcode()
     {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         $status = $this->input->post("status");
         $id = $this->input->post("id");
         $statusType = ($status == 'Enable') ? 1 : 0;
@@ -1782,6 +1796,9 @@ class FormViaFormGuiController extends CI_Controller
 
     public function mainFormAccessCalendar()
     {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         $status = $this->input->post("status");
         $id = $this->input->post("id");
         $statusType = ($status == 'Enable') ? 1 : 0;
@@ -1793,6 +1810,9 @@ class FormViaFormGuiController extends CI_Controller
 
     public function cronjobStatusAction()
     {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         $status = $this->input->post("status");
         $id = $this->input->post("id");
         $statusType = ($status == 'Enable') ? 1 : 0;
@@ -1805,6 +1825,9 @@ class FormViaFormGuiController extends CI_Controller
     /* @shraddha@03062024 - Update- Check sheet display status */
     public function checkSheetDisplayStatus()
     {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+        
         $status = $this->input->post("status");
         $id = $this->input->post("id");
         $statusType = ($status == 'Enable') ? 1 : 0;
@@ -1827,6 +1850,9 @@ class FormViaFormGuiController extends CI_Controller
 
     public function subformStatusAction()
     {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+        
         $status = $this->input->post("status");
         $id = $this->input->post("id");
         $statusType = ($status == 'Enable') ? 0 : 1;
@@ -1916,6 +1942,10 @@ class FormViaFormGuiController extends CI_Controller
     }
     //@maulik@17062024 - Workflow Update status
     public function updateformStatus(){ 
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         $fvf_main_form_id = $this->input->get("fvf_main_form_id"); 
         $status = $this->input->get("status");
         $data = array('workflow_approve_status'=>$status);
@@ -2030,6 +2060,9 @@ class FormViaFormGuiController extends CI_Controller
 
     public function addUniqueNumber()
     {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         $form_unique_number = $this->input->post("form_unique_number");
 
@@ -2172,6 +2205,9 @@ class FormViaFormGuiController extends CI_Controller
     //@kiran@25122023
     public function checksheetSettingStore()
     {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         $fvf_main_form_style = $this->input->post("fvf_main_form_style");
         if (!$fvf_main_form_id) {

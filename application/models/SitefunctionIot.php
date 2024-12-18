@@ -914,7 +914,7 @@ class SitefunctionIot extends CI_Model
     // @Nilesh@05062024 npa calculation query 
     public function npaCount($company_id,$fromdate,$todate,$today_date){
         $result = $this->db->query("SELECT mt.shift_name,mt.starttime,mt.endtime,(CASE 
-        WHEN mt.npa_start_Time != '00:00:00' THEN CONCAT((CASE WHEN mt.npa_start_Time >= '00:00:00' THEN DATE(mt.endtime) ELSE DATE(mt.starttime) END), ' ', mt.npa_start_Time) ELSE '0000-00-00 00:00:00'END) AS npa_start_time,(CASE WHEN mt.npa_end_time != '00:00:00' THEN CONCAT(DATE(mt.endtime),' ',mt.npa_end_time) ELSE '0000-00-00 00:00:00' END) AS npa_end_time,mt.available_minutes,mt.npa_time FROM (SELECT q.shift_name,q.npa_time,(CASE WHEN q.starttime >= q.endtime THEN CONCAT(q.starttime + INTERVAL -1 DAY) ELSE q.starttime END) AS starttime,q.endtime,q.npa_start_Time,q.npa_end_time,ROUND(((TIMESTAMPDIFF(SECOND, (CASE WHEN q.starttime >= q.endtime THEN CONCAT(q.starttime + INTERVAL -1 DAY) ELSE q.starttime END), q.endtime)) / 60) - q.npa_time) AS available_minutes FROM(SELECT sf.shift_name,sh.npa_time,CASE WHEN sh.hour_start_time >= '00:00:01' AND sh.hour_end_time < (SELECT start_time FROM tbl_shift WHERE company_id = ".$company_id." ORDER BY shift_id ASC LIMIT 1) THEN CONCAT('".$today_date."' + INTERVAL 1 DAY, ' ', sh.hour_start_time) ELSE CONCAT('".$today_date."', ' ', sh.hour_start_time) END AS starttime,CASE WHEN sh.hour_end_time >= '00:00:01' AND sh.hour_end_time < (SELECT start_time FROM tbl_shift WHERE company_id = ".$company_id." ORDER BY shift_id ASC LIMIT 1) THEN CONCAT('".$today_date."' + INTERVAL 1 DAY, ' ', sh.hour_end_time) ELSE CONCAT('".$today_date."', ' ', sh.hour_end_time) END AS endtime,sh.npa_start_Time,sh.npa_end_time FROM tbl_shift_hours AS sh JOIN tbl_shift AS sf ON sf.shift_id = sh.shift_id WHERE sf.company_id = ".$company_id." AND sh.npa_start_Time != '00:00:00' AND sh.deleted_at = '0000-00-00 00:00:00' AND sf.deleted_at = '0000-00-00 00:00:00') AS q) AS mt WHERE mt.starttime BETWEEN '".$fromdate."' AND '".$todate."' OR mt.endtime BETWEEN '".$fromdate."' AND '".$todate."' ORDER BY mt.starttime ASC")->result() ?? array();
+		WHEN mt.npa_start_Time != '00:00:00' THEN CONCAT((CASE WHEN mt.npa_start_Time >= '00:00:00' THEN DATE(mt.endtime) ELSE DATE(mt.starttime) END), ' ', mt.npa_start_Time) ELSE '0000-00-00 00:00:00'END) AS npa_start_time,(CASE WHEN mt.npa_end_time != '00:00:00' THEN CONCAT(DATE(mt.endtime),' ',mt.npa_end_time) ELSE '0000-00-00 00:00:00' END) AS npa_end_time,mt.available_minutes,mt.npa_time FROM (SELECT q.shift_name,q.npa_time,(CASE WHEN q.starttime >= q.endtime THEN CONCAT(q.starttime + INTERVAL -1 DAY) ELSE q.starttime END) AS starttime,q.endtime,q.npa_start_Time,q.npa_end_time,ROUND(((TIMESTAMPDIFF(SECOND, (CASE WHEN q.starttime >= q.endtime THEN CONCAT(q.starttime + INTERVAL -1 DAY) ELSE q.starttime END), q.endtime)) / 60) - q.npa_time) AS available_minutes FROM(SELECT sf.shift_name,sh.npa_time,CASE WHEN sh.hour_start_time >= '00:00:01' AND sh.hour_end_time < (SELECT start_time FROM tbl_shift WHERE company_id = ".$company_id." ORDER BY shift_id ASC LIMIT 1) THEN CONCAT('".$today_date."' + INTERVAL 1 DAY, ' ', sh.hour_start_time) ELSE CONCAT('".$today_date."', ' ', sh.hour_start_time) END AS starttime,CASE WHEN sh.hour_end_time >= '00:00:01' AND sh.hour_end_time < (SELECT start_time FROM tbl_shift WHERE company_id = ".$company_id." ORDER BY shift_id ASC LIMIT 1) THEN CONCAT('".$today_date."' + INTERVAL 1 DAY, ' ', sh.hour_end_time) ELSE CONCAT('".$today_date."', ' ', sh.hour_end_time) END AS endtime,sh.npa_start_Time,sh.npa_end_time FROM tbl_shift_hours AS sh JOIN tbl_shift AS sf ON sf.shift_id = sh.shift_id WHERE sf.company_id = ".$company_id." AND sh.npa_start_Time != '00:00:00' AND sh.deleted_at = '0000-00-00 00:00:00' AND sf.deleted_at = '0000-00-00 00:00:00') AS q) AS mt WHERE mt.starttime BETWEEN '".$fromdate."' AND '".$todate."' OR mt.endtime BETWEEN '".$fromdate."' AND '".$todate."' ORDER BY mt.starttime ASC")->result() ?? array();
 
         $npa_count = 0;
         $fromTime = strtotime($fromdate);
@@ -933,8 +933,6 @@ class SitefunctionIot extends CI_Model
         }
         return $npa_count;
     }
-
-
     // @Nilesh@25062024##Shift Hours data with NPA starttime endtime
     public function get_shift_data($company_id,$todate,$current_hour = ""){
         $wh = "";
@@ -1044,5 +1042,30 @@ class SitefunctionIot extends CI_Model
         return $this->db->query("SELECT mould_id,CONCAT(start_date,' ',start_time) AS startdate,CONCAT(end_date,' ',end_time) AS enddate FROM tbl_production_planning WHERE mould_id = ".$model_id." AND '".CURRENT_DATETIME."' BETWEEN CONCAT(start_date,' ',start_time) AND CONCAT(end_date,' ',end_time)")->row() ?? "";
     }
     // end
+
+    // @Nilesh@19112024##-Line wise model list 
+    public function get_model_list($line_id){
+        return $this->db->query("SELECT * FROM tbl_mould_planning WHERE FIND_IN_SET(".$line_id.",line_id) AND deleted_at = '0000-00-00 00:00:00' ORDER BY mould_id DESC")->result() ?? array();
+    }
+    // end
+
+    // @Nilesh@03122024##-line map list model wise  
+    public function line_name_list($line_id){
+        $db_name = $this->db->database;
+        return $this->db->query("SELECT GROUP_CONCAT(line_name) AS line_name FROM ".$db_name.".lines WHERE deleted_at = '0000-00-00 00:00:00' AND line_id IN (".$line_id.")")->row()->line_name ?? "";
+    }
+    // end
+    // @Nilesh@16122024##check machine planning enable 
+    public function check_machine_planning_status($ids){
+        $this->db->select("GROUP_CONCAT(location_id) AS location_id");
+        $this->db->from("locations");
+        $this->db->where("compatibility_status",'1');
+        $this->db->where("planning_required_status",1);
+        $this->db->where("location_status",1);
+        $this->db->where("deleted_at","0000-00-00 00:00:00");
+        $this->db->where_in("location_id",explode(",",$ids));
+        return $this->db->get()->row()->location_id ?? "";
+        
+    }
 } 
 ?>

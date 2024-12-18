@@ -18,7 +18,7 @@ class ServiceTicketController extends CI_Controller {
     }
     
     public function list(){
-        $this->User->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
         $todate = date('Y-m-d');
         $fromdate = date('Y-m-d',strtotime("-15 days"));
         $arg = array("company_id"=>$this->company_id,"fromdate"=>$fromdate,"todate"=>$todate);
@@ -27,6 +27,7 @@ class ServiceTicketController extends CI_Controller {
     }
 
     public function listFilter(){
+        $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
         $fromdate = $this->input->get("fromdate");
         $todate = $this->input->get("todate");
         $fromdate = date('Y-m-d',strtotime($fromdate));
@@ -37,7 +38,7 @@ class ServiceTicketController extends CI_Controller {
     }
 
     public function closeTicket(){
-
+        $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
         $id = trim($this->input->post("id"));
         $closed_remark = trim($this->input->post("closed_remark"));
 

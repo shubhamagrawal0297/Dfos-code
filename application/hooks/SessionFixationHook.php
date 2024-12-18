@@ -27,12 +27,6 @@ class SessionFixationHook {
             $currentUserAgent = $_SERVER['HTTP_USER_AGENT'] ?? '';
             $currentIpAddress = $_SERVER['REMOTE_ADDR'] ?? '';
 
-            // Before the comparison
-            log_message('debug', 'Session IP Address: ' . $sessionIpAddress);
-            log_message('debug', 'Current IP Address: ' . $currentIpAddress);
-            log_message('debug', 'Session User-Agent: ' . $sessionUserAgent);
-            log_message('debug', 'Current User-Agent: ' . $currentUserAgent);
-
             // Check if the IP address or User-Agent has changed
             if (($sessionIpAddress && $currentIpAddress !== $sessionIpAddress) || 
                 ($sessionUserAgent && $currentUserAgent !== $sessionUserAgent)) {

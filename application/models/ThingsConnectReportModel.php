@@ -112,7 +112,9 @@ Class ThingsConnectReportModel extends CI_Model
         
         foreach ($result as $key => $value) {
             // $station_master = $this->SitefunctionIot->get_station_master($value->machine_id,$hour_id,$fromdate);
-
+            if($value->downtime <= 0){
+                $value->downtime = 0;
+            }
 
             // echo $this->db->last_query();exit;
 
@@ -177,12 +179,17 @@ Class ThingsConnectReportModel extends CI_Model
         }
 
 
+        // @Nilesh@28112024##-query updation
+        // $sql = " WITH main AS (SELECT p.shift, p.shift_date, TIME(p.starttime_working) AS shift_hour_start, TIME(p.endtime_working) AS shift_hour_end, CONCAT(TIME(p.starttime_working), ' - ', TIME(p.endtime_working)) AS hours, p.model_id, p.machine_id, p.machine_name,ROUND(SUM(p.plan_production)) AS plan_production, ROUND(SUM(p.actual_production)) AS actual_production, p.starttime_working, p.endtime_working FROM ".$arg['tablename']." AS p WHERE p.shift_date = '".$arg['fromdate']."' ".$searchvalue." ".$shift_filter." AND (p.machine_id IN(".$resource_ids.")) GROUP BY p.starttime_working, p.machine_id ORDER BY p.starttime_working ASC),rej AS (SELECT reason_date,start_time,end_time,SUM(rejection_quantity) AS rejjj,SUM(rejection_weight) as rejection_weight FROM tbl_up_down_time_reason WHERE resource_id IN (".$resource_ids.")  GROUP BY 1, 2),main_of_main AS (SELECT main.*, rej.rejjj,rej.rejection_weight FROM main LEFT JOIN rej ON main.shift_date = rej.reason_date AND main.shift_hour_start = rej.start_time AND main.shift_hour_end = rej.end_time) SELECT shift,shift_date,shift_hour_start,shift_hour_end,hours,model_id,machine_id,machine_name,ROUND(plan_production) AS plan_production,ROUND(actual_production) AS actual_production,starttime_working,endtime_working,COALESCE(rejjj, 0) AS rejection,COALESCE(rejection_weight, 0) AS rejection_weight FROM main_of_main ".$limit;
 
-        $sql = " WITH main AS (SELECT p.shift, p.shift_date, TIME(p.starttime_working) AS shift_hour_start, TIME(p.endtime_working) AS shift_hour_end, CONCAT(TIME(p.starttime_working), ' - ', TIME(p.endtime_working)) AS hours, p.model_id, p.machine_id, p.machine_name,ROUND(SUM(p.plan_production)) AS plan_production, ROUND(SUM(p.actual_production)) AS actual_production, p.starttime_working, p.endtime_working FROM ".$arg['tablename']." AS p WHERE p.shift_date = '".$arg['fromdate']."' ".$searchvalue." ".$shift_filter." AND (p.machine_id IN(".$resource_ids.")) GROUP BY p.starttime_working, p.machine_id ORDER BY p.starttime_working ASC),rej AS (SELECT reason_date,start_time,end_time,SUM(rejection_quantity) AS rejjj FROM tbl_up_down_time_reason WHERE resource_id IN (".$resource_ids.")  GROUP BY 1, 2),main_of_main AS (SELECT main.*, rej.rejjj FROM main LEFT JOIN rej ON main.shift_date = rej.reason_date AND main.shift_hour_start = rej.start_time AND main.shift_hour_end = rej.end_time) SELECT shift,shift_date,shift_hour_start,shift_hour_end,hours,model_id,machine_id,machine_name,ROUND(plan_production) AS plan_production,ROUND(actual_production) AS actual_production,starttime_working,endtime_working,COALESCE(rejjj, 0) AS rejection FROM main_of_main ".$limit;
+        $sql = " SELECT p.shift, p.shift_date, TIME(p.starttime_working) AS shift_hour_start, TIME(p.endtime_working) AS shift_hour_end, CONCAT(TIME(p.starttime_working), ' - ', TIME(p.endtime_working)) AS hours, p.model_id, p.machine_id, p.machine_name,ROUND(SUM(p.plan_production)) AS plan_production, ROUND(SUM(p.actual_production)) AS actual_production, p.starttime_working, p.endtime_working FROM ".$arg['tablename']." AS p WHERE p.shift_date = '".$arg['fromdate']."' ".$searchvalue." ".$shift_filter." AND (p.machine_id IN(".$resource_ids.")) GROUP BY p.starttime_working, p.machine_id ORDER BY p.starttime_working ASC ".$limit;
+
 
         $res = $this->db->query($sql);
        
-        // echo "<pre>";print_r($arg);exit;
+        // echo $this->db->last_query();exit;
+        
+        // echo "<pre>";print_r($res);exit;
         // $this->db->select("p.shift,p.shift_date,TIME(p.starttime_working) AS shift_hour_start,TIME(p.endtime_working) AS shift_hour_end,CONCAT(TIME(p.starttime_working),' - ',TIME(p.endtime_working)) AS hours,p.model_id,p.machine_id,p.machine_name,ROUND(SUM(p.actual_production)) AS actual_production,ROUND(SUM(p.rejection)) AS rejection,p.starttime_working,p.endtime_working");
         // $this->db->from($arg['tablename']." AS p");
         // $this->db->where("p.shift_date", $arg['fromdate']);
@@ -219,6 +226,13 @@ Class ThingsConnectReportModel extends CI_Model
         
         foreach ($result as $key => $value) {
             // rejection quantity 
+            // $value->rejection_qty = 0;
+            // $value->rejection_weight = 0;
+            // $value->rejection_reason = "";
+            // $value->station_master = "";
+            // $value->rework_trial_qty = 0;
+            // $value->remark = "";
+
             $value->rejection_qty = $this->db->query("SELECT sum(rejection_quantity) as rejected_qty FROM tbl_up_down_time_reason WHERE resource_id = ".$value->machine_id." AND  reason_date = '".$value->shift_date."' AND start_time = '".$value->shift_hour_start."' AND end_time = '".$value->shift_hour_end."'")->row()->rejected_qty ?? 0;
 
             // rejection weight

@@ -908,7 +908,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $opt_question_name = $this->input->post("opt_question_name");
         $answer_type = $this->input->post("answer_type");
         $option_question_answer = $this->input->post("option_question_answer");
-        $option_question_answer = array_filter($option_question_answer);
+        $option_question_answer = $option_question_answer?array_filter($option_question_answer):[];
 
         $fvf_section_id_audit = $this->input->post("fvf_section_id_audit");
         $fvf_main_audit_id = $this->input->post("fvf_main_audit_id");
@@ -1312,7 +1312,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 ** If submitted secondary form's linked main form is closure form then it will be redirect to back page 
                 ** else it will be redicted to TTM - Secondary Form Listing
                 */
-                if ($isLinkedMainFormIsClosureForm == 1) {
+                if ($isLinkedMainFormIsClosureForm == 1 && !$api_responsedata->is_final_audited) {
                     $previous_url = $backUrl;
                 } else {
                     $previous_url = $redirect_url;

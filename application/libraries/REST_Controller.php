@@ -315,6 +315,9 @@ abstract class REST_Controller extends CI_Controller
                 $this->_check_whitelist_auth();
             }
         }
+
+        //@kiran@28112024#vaptratelimit
+        throttle_ratelimit(current_url(),'api');
     }
 
     /**

@@ -17,6 +17,7 @@ class DepartmentController extends CI_Controller {
         }
 
         $this->company_id = $this->session->userdata('company_data')['company_id'];
+        
     }
 
 	public function departmentList($plant_id)
@@ -57,6 +58,7 @@ class DepartmentController extends CI_Controller {
     {
         // error_reporting(E_ALL);
         // ini_set('display_errors', '1');
+        $this->UrlAccessModel->canAcessSetupInfra();//@mitesh@27112024#brokenaccesscontrol
 
         
         if (!isset($this->session->userdata("is_user_logged_in")['USER_ID']))
@@ -67,6 +69,7 @@ class DepartmentController extends CI_Controller {
         $user_id_login = $this->session->userdata("is_user_logged_in")['USER_ID'];
         $url = $_SERVER['HTTP_REFERER'];
         $insertData = $_POST;
+
         if(isset($_POST['area_owner'])){
             $insertData['area_owner'] = implode(',', $_POST['area_owner']);
         }
@@ -130,6 +133,8 @@ class DepartmentController extends CI_Controller {
 
     public function departmentDelete($id)
     {
+        $this->UrlAccessModel->canAcessSetupInfra();//@mitesh@27112024#brokenaccesscontrol
+
         if($id !=''){
             $deleteUp = array("deleted_at"=>CURRENT_DATETIME);
             $this->Sitefunction->updateData("departments","department_id",$id,$deleteUp);
@@ -158,7 +163,7 @@ class DepartmentController extends CI_Controller {
                     'Department Name' => $dept_data->department_name,
                 )
             );
-            
+
             //@kiran@14102024 - Set department & line 0 in locations table
             $currenttime = CURRENT_DATETIME;
             $this->db->query("UPDATE locations lt

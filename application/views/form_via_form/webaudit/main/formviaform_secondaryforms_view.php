@@ -19,7 +19,6 @@
     </div>
     <?php if ($value->is_allow_multiple_audit) :
 
-        $this->load->helper('custom'); //Load the custom helper
         set_audit_previous_url_cookie(current_url().'?'.$_SERVER['QUERY_STRING']);
         //changes by vipin#18nov2023
         $url_pending = site_url() . "admin/web/formviaform/main/formfields/" . $value->fvf_main_form_id . "?linked_mainaudit_id=" . $value->linked_mainaudit_id;
@@ -48,7 +47,6 @@
 <?php foreach ($secondaryFormList->pending_forms as $value) : ?>
     <?php
     
-    $this->load->helper('custom'); //Load the custom helper
     set_audit_previous_url_cookie(current_url().'?'.$_SERVER['QUERY_STRING']);
 
     $url_pending = site_url() . "admin/web/formviaform/main/formfields/" . $value->fvf_main_form_id . "?linked_mainaudit_id=" . $value->linked_mainaudit_id;

@@ -55,17 +55,20 @@ if (!function_exists('set_audit_previous_url_cookie')) {
     //set_audit_previous_url_cookie(current_url().'?'.$_SERVER['QUERY_STRING']);
     function set_audit_previous_url_cookie($url, $expire = 3600, $secure = TRUE)
     {
-        // $CI = &get_instance();
-        // $CI->load->helper('cookie');
+        /*
+        * // As this function creating issue in generate csrf so its commented by @mitesh@21112024
+        $CI = &get_instance();
+        $CI->load->helper('cookie');
+        
+        $cookie = array(
+            'name'   => 'audit_previous_url',
+            'value'  => $url,
+            'expire' => $expire,
+            'secure' => $secure
+        );
 
-        // $cookie = array(
-        //     'name'   => 'audit_previous_url',
-        //     'value'  => $url,
-        //     'expire' => $expire,
-        //     'secure' => $secure
-        // );
-
-        // set_cookie($cookie);
+        set_cookie($cookie);
+        */
     }
 }
 
@@ -114,12 +117,12 @@ if (!function_exists('validate_password')) {
 
 if (!function_exists('generate_csrf_token')) {
 
-    function generate_csrf_token($name="custom_csrf_token",$time=3600)
+    function generate_csrf_token($name = "custom_csrf_token", $time = 3600)
     {
         $token = bin2hex(random_bytes(32));
         $CI = &get_instance();
         $CI->load->helper('cookie');
-
+        
         $cookie = array(
             'name'   => $name,
             'value'  => $token,
