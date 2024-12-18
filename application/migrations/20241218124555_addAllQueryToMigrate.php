@@ -26,13 +26,13 @@ class Migration_AddAllQueryToMigrate extends CI_Migration {
         if (!$this->db->field_exists('planning_required_status', 'locations')) {
             $this->db->query("ALTER TABLE `locations` ADD COLUMN `planning_required_status` INT NULL DEFAULT 1 AFTER `compatibility_status`;");
         }
-
+        
         if (!$this->db->field_exists('issue_related_to', 'service_tickets')) {
-            $this->db->query("ALTER TABLE `service_tickets` ADD COLUMN `issue_related_to` VARCHAR(255) NULL DEFAULT NULL AFTER `is_escalation_send`;");
+            $this->db->query("ALTER TABLE `service_tickets` ADD COLUMN `issue_related_to` VARCHAR(255) NULL DEFAULT NULL AFTER `closed_at`;");
         }
-
+        
         if (!$this->db->field_exists('issue_attachment', 'service_tickets')) {
-            $this->db->query("ALTER TABLE `service_tickets` ADD COLUMN `issue_attachment` TEXT NULL AFTER `issue_related_to`;");
+            $this->db->query("ALTER TABLE `service_tickets` ADD COLUMN `issue_attachment` TEXT NULL AFTER `closed_at`;");
         }
 
         $this->db->query("ALTER TABLE `service_tickets` CHANGE COLUMN `service_image` `service_image` TEXT NULL COLLATE 'utf8mb4_0900_ai_ci' AFTER `service_remark`;");
