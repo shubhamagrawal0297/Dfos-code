@@ -1756,6 +1756,214 @@ class UserController extends CI_Controller
     public function userInsertCSV()
     {
         $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
+ 
+        $user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
+        $company_id = $this->session->userdata("company_data")['company_id'];
+        $assign_modules = $this->input->post("assign_modules");
+        $user_modules = '';
+        if (!empty($assign_modules)) {
+            $user_modules = implode(',', $assign_modules);
+        }
+        if (!$_FILES['user_csv']['size'] > 0) {
+            $this->session->set_flashdata('error', 'Please upload file.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+ 
+        $ext = pathinfo($_FILES['user_csv']['name'], PATHINFO_EXTENSION);
+ 
+        if ($ext != 'csv') {
+            $this->session->set_flashdata('error', 'Please upload csv file.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+ 
+        $file = $_FILES['user_csv']['tmp_name'];
+        $handle = fopen($file, "r");
+ 
+        // Validate CSV header
+        $headers = fgetcsv($handle, 10000, ",");
+        if ($headers !== ['firstname', 'lastname', 'email', 'department', 'employee_id', 'user_type', 'password', 'mobile_number', 'mobile_number2', 'land_line_no1', 'land_line_no2', 'plant_id', 'area_id', 'line_id', 'resource_id']) {
+            $this->session->set_flashdata('error', 'Invalid CSV format. Please try correct format.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+ 
+        $second_incre = 1;
+        while (($data = fgetcsv($handle, 1000, ",")) !== FALSE) {
+            $duration = "10" . $second_incre;
+            $current_date =  date("Y-m-d H:i:s", strtotime("+$duration sec"));
+ 
+            $firstname = addslashes($data[0]) ?? '';
+            $lastname = addslashes($data[1]) ?? '';
+            $email = addslashes($data[2]) ?? '';
+            $department = addslashes($data[3]) ?? '';
+            $employee_id = addslashes($data[4]) ?? '';
+ 
+            if (!empty($firstname) && !preg_match('/^[A-Za-z\s]+$/', trim($firstname)) || (!empty($lastname) && !preg_match('/^[A-Za-z\s]+$/', trim($lastname)))) {
+                $this->session->set_flashdata('error', 'First Name and Last Name should be only alphabet.');
+                redirect($_SERVER['HTTP_REFERER']);
+            }
+ 
+            $user_type = addslashes($data[5]);
+            $user_type = ($user_type != 'Approver') ? "Normal" : $user_type;
+ 
+            $password = !empty($data[6]) ? addslashes($data[6]) : 12345;
+            $mobile1 = isset($data[7]) ? addslashes($data[7]) : '';
+            $mobile2 = isset($data[8]) ? addslashes($data[8]) : '';
+            $land_line_no1 = isset($data[9]) ? addslashes($data[9]) : '';
+            $land_line_no2 = isset($data[10]) ? addslashes($data[10]) : '';
+ 
+            if (!empty($mobile1) && !preg_match('/^[0-9]{10}$/', $mobile1)) {
+                continue;
+            }
+            if (!empty($mobile2) && !preg_match('/^[0-9]{10}$/', $mobile2)) {
+                continue;
+            }
+ 
+            if (!$email || !$firstname) {
+                continue;
+            }
+            // echo '<pre>';print_r($data);exit;
+            $password_new = $this->Sitefunction->encrypt($password);
+            $plant_id = !empty($data[11]) ? addslashes($data[11]) : '';
+ 
+            $area_ids_str = !empty($data[12]) ? addslashes($data[12]) : '';
+            $area_ids = explode('##', $area_ids_str);
+ 
+            $line_ids_str = !empty($data[13]) ? addslashes($data[13]) : '';
+            $line_ids = explode('##', $line_ids_str);
+ 
+            // @maulik@26-07-2024 - append emp_id prefix with emp id
+            $prefix = $this->Sitefunction->fetchData("companies", array("company_id" => $company_id))[0] ?? "";
+            if (!empty($prefix)) {
+                $newEmpId = $prefix->emp_id_prefix . $employee_id;
+            }
+            $insert_user = array(
+                "firstname" => $firstname ?? '',
+                "lastname" => $lastname ?? '',
+                "email" => $email,
+                "user_type" => $user_type,
+                "user_role" => 3,
+                "company_id" => $company_id,
+                "password" => $password_new,
+                "user_modules" => $user_modules ?? "",
+                // "employee_id" => $employee_id ?? "",
+                "employee_id" => $newEmpId ?? "",
+                "created_at" => $current_date,
+                "user_status" => 0,
+                "mobile_number" => $mobile1,
+                "mobile_number2" => $mobile2,
+                "landline1" => $land_line_no1,
+                "landline2" => $land_line_no2,
+                "department" => $department,
+                "is_new_password" => 1  //@gunjan@26092024 - is_new_password check is on while uploading bulk users for password validation
+            );
+ 
+ 
+            $plantdata = $this->Sitefunction->fetchData("plants", array("plant_id" => $plant_id, "deleted_at" => '0000-00-00 00:00:00'), "site_id")[0] ?? "";
+            $companyMatch = false;
+ 
+            if ($plantdata) {
+                $sitedata = $this->Sitefunction->fetchData("sites", array("site_id" => $plantdata->site_id, "deleted_at" => '0000-00-00 00:00:00'), "company_id")[0] ?? "";
+                if ($company_id == $sitedata->company_id && $sitedata) {
+                    $insert_user["site_id"] = $plantdata->site_id;
+                    $insert_user["plant_id"] = $plant_id;
+                    $companyMatch = true;
+                } else {
+                    $insert_user["site_id"] = '';
+                }
+            } else {
+                $insert_user["site_id"] = '';
+            }
+ 
+            $email_already = $this->Sitefunction->fetchData("users", array("email" => $email, "deleted_at" => "0000-00-00 00:00:00"), "user_id")[0] ?? "";
+            // echo '<pre>';print_r($email_already->user_id);exit;
+            $employee_id_already = $this->Sitefunction->fetchData("users", array("employee_id" => $prefix->emp_id_prefix . $employee_id, "deleted_at" => "0000-00-00 00:00:00"), "user_id")[0] ?? "";
+            // update records
+            if ($email_already) {
+                // echo '<pre>';print_r('update');exit;
+                $insert = false;
+                $plantArray = array("plant_id" => $plant_id);
+                $plant_already = $this->Sitefunction->fetchData("user_plants", array("user_id" => $email_already->user_id, "plant_id" => $plant_id))[0] ?? "";
+                if (!$plant_already) {
+                    $this->mapPlantToUser($plant_id, $email_already->user_id);
+                }
+ 
+ 
+                if (!empty($area_ids)) {
+                    $areadataToRemove = $this->Sitefunction->fetchData("user_areas", array("user_id" => $email_already->user_id))[0] ?? "";
+                    if ($areadataToRemove) {
+                        $this->Sitefunction->deleteData("user_areas", "user_id", $email_already->user_id);
+                    }
+                    foreach ($area_ids as $value) {
+                        $area_already = $this->Sitefunction->fetchData("user_areas", array("user_id" => $email_already->user_id, "area_id" => $value));
+                        if (!$area_already) {
+                            $this->mapAreasToUser($plant_id, $area_ids, $email_already->user_id);
+                        }
+                    }
+                }
+                if (!empty($line_ids)) {
+                    $lineDataToRemove = $this->Sitefunction->fetchData("user_lines", array("user_id" => $email_already->user_id))[0] ?? "";
+                    if ($lineDataToRemove) {
+                        $this->Sitefunction->deleteData("user_lines", "user_id", $email_already->user_id);
+                    }
+                    foreach ($line_ids as $value) {
+                        $line_already = $this->Sitefunction->fetchData("user_lines", array("user_id" => $email_already->user_id, "line_id" => $value))[0] ?? "";
+                        if (!$line_already) {
+                            $this->mapLinesToUser($area_ids, $line_ids, $email_already->user_id);
+                        }
+                    }
+                }
+ 
+                if (empty($data[11])) {
+                    $this->Sitefunction->deleteData("user_plants", "user_id", $email_already->user_id);
+                }
+                if (empty($data[12])) {
+                    $this->Sitefunction->deleteData("user_areas", "user_id", $email_already->user_id);
+                }
+                if (empty($data[13])) {
+                    $this->Sitefunction->deleteData("user_lines", "user_id", $email_already->user_id);
+                }
+                $this->Sitefunction->updateData("users", "user_id", $email_already->user_id, $insert_user);
+                $this->session->set_flashdata('success', 'User updated successfully');
+            } else if ($employee_id_already) {
+                $this->session->set_flashdata('error', 'Employee id already exist');
+                redirect($_SERVER['HTTP_REFERER']);
+            } else {
+                // inserting user with plant,area and line
+                $insert = true;
+                $inserted_id = $this->Sitefunction->insertData("users", $insert_user);
+ 
+                if ($companyMatch && $insert) {
+                    $plant_already = $this->Sitefunction->fetchData("user_plants", array("user_id" => $inserted_id, "plant_id" => $plant_id))[0] ?? "";
+                    if (!$plant_already) {
+                        $this->mapPlantToUser($plant_id, $inserted_id);
+                    }
+ 
+                    foreach ($area_ids as $value) {
+                        $area_already = $this->Sitefunction->fetchData("user_areas", array("user_id" => $inserted_id, "area_id" => $value))[0] ?? "";
+                        if (!$area_already) {
+                            $this->mapAreasToUser($plant_id, $area_ids, $inserted_id);
+                        }
+                    }
+ 
+                    foreach ($line_ids as $value) {
+                        $line_already = $this->Sitefunction->fetchData("user_lines", array("user_id" => $inserted_id, "line_id" => $value))[0] ?? "";
+                        if (!$line_already) {
+                            $this->mapLinesToUser($area_ids, $line_ids, $inserted_id);
+                        }
+                    }
+                }
+                $this->session->set_flashdata('success', 'User added successfully');
+            }
+            $second_incre++;
+        }
+        fclose($handle);
+        redirect($_SERVER['HTTP_REFERER']);
+    }
+ 
+
+    public function userInsertCSVBackup18122024()
+    {
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
 
         $user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
         $company_id = $this->session->userdata("company_data")['company_id'];

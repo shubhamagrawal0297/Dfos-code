@@ -275,6 +275,9 @@ class MicroservicesApiController extends REST_Controller {
                 {
                     //Concate audit answsers with module first 6 letters and with static P letter in statrting.
                     $formName = 'P-'.$moduleName.'-'.$answerData->new_form_name;
+
+                    //@gunjan@18122024 - Remove special characters from $formName
+                    $formName = preg_replace('/[^A-Za-z0-9\-]/', '', $formName); // Keeps letters, numbers, and dashes
                     
                     //@gunjan@03102024 - Improvement - Duplicate main form name should not be able to create in same module 
                     // Fetch data to check if form name already exists
