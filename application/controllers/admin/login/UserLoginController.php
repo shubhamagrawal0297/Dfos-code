@@ -403,6 +403,14 @@ class UserLoginController extends CI_Controller
         $password = $this->input->post("password");
         $confirmpassword = $this->input->post("confirmpassword");
 
+        // @gunjan@30092024 - Call the custom helper function to validate the password
+        $validation = validate_password($password);
+        if ($validation !== true) {
+            $this->session->set_flashdata('error', $validation);
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+            //@end
+
         // @gunjan@10092024 - #vaptreport - update is_reset_password to 1 when forgot link is sent - Reset Password link can be used multiple times
         $user_data = $this->Sitefunction->fetchData("users", array("user_id" => $user_id))[0] ?? '';
         $resetPasswordStatus = $user_data->is_reset_password;
