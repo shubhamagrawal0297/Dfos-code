@@ -43,7 +43,7 @@ class ServiceTicketApiController extends REST_Controller
             $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
         }
 
-        $arg = array("user_id" => $user_id, "name" => $decodedToken->firstname . ' ' . $decodedToken->lastname, "user_role" => $decodedToken->user_role); // @maulik@11122024 ## pass logged in user role
+        $arg = array("user_id" => $user_id, "name" => $decodedToken->firstname . ' ' . $decodedToken->lastname, "user_role" => $decodedToken->user_role, "company_id" => $decodedToken->company_id); // @maulik@11122024 ## pass logged in user role
         $tickets = $this->ServiceTicketModel->getServiceTicketsApi($arg);
 
         if (count($tickets) == 0) {

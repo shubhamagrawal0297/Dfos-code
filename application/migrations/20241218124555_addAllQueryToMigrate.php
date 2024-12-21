@@ -40,6 +40,10 @@ class Migration_AddAllQueryToMigrate extends CI_Migration {
             $this->db->query("ALTER TABLE `service_tickets` ADD COLUMN `issue_attachment` TEXT NULL AFTER `closed_at`;");
         }
 
+        if (!$this->db->field_exists('is_escalation_send', 'service_tickets')) {
+            $this->db->query("ALTER TABLE `service_tickets` ADD COLUMN `is_escalation_send` INT NOT NULL DEFAULT '0' AFTER `deleted_at`;");
+        }
+
         $this->db->query("ALTER TABLE `service_tickets` CHANGE COLUMN `service_image` `service_image` TEXT NULL COLLATE 'utf8mb4_0900_ai_ci' AFTER `service_remark`;");
 
     }

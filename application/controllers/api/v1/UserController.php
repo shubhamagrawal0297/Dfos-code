@@ -823,13 +823,15 @@ class UserController extends REST_Controller {
         $email = trim($this->input->post('email'));
 
         if (isset($email) && $email != '') {
-            //$user_data = $this->Sitefunction->getIdWiseData("users", "email", $email);
+            //$user_data = $this->Sitefunction->getIdWiseData("users", "email", $email); //@gunjan@19122024 - code commented by gunjan
+            //@gunjan@19122024 - get user email with deleted_at check
             $this->db->select('*');
                         $this->db->from('users');
                         $this->db->where('email', $email);
                         $this->db->where('deleted_at', '0000-00-00 00:00:00');
                         $query = $this->db->get();
-                        $user_data = $query->row(); //print_r($user_data);die;
+                        $user_data = $query->row(); 
+            //@end
             if ($user_data) {
                 // $email_content = $this->EmailModel->getEmailContent('1');
                 $token = $this->Sitefunction->encrypt($user_data->user_id);

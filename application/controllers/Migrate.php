@@ -17,6 +17,11 @@ class Migrate extends CI_Controller {
 
     public function index()
     {
+        //@kiran@21122024 - Added to resolve migration version mismatch issue
+        if ($this->db->table_exists('migrations')) {
+            $this->db->query("UPDATE migrations SET version = 0");
+        }
+
         // Run the latest migration
         if ($this->migration->latest() === FALSE) {
             show_error($this->migration->error_string());

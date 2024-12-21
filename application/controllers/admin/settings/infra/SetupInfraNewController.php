@@ -95,7 +95,8 @@ class SetupInfraNewController extends CI_Controller {
 
         $result = array();
         if($line_id){
-            $result = $this->db->select('l.location_id,l.location_name')->join('locations l','l.location_id = mm.location_id')->where('mm.line_id',$line_id)->group_by('mm.location_id')->get('machine_maps mm')->result();
+            // @maulik@19122024 - ## add check for prevent deleted locations
+            $result = $this->db->select('l.location_id,l.location_name')->join('locations l','l.location_id = mm.location_id')->where('mm.line_id',$line_id)->where('l.deleted_at', '0000-00-00 00:00:00')->group_by('mm.location_id')->get('machine_maps mm')->result();
             if($result){
                 echo json_encode($result);
             } else {

@@ -817,7 +817,7 @@ class ReasonMasterController extends CI_Controller
                         "cavity_weight" => !empty($cavity_weight) && $cavity_weight >= 0 ? $cavity_weight : 0,
                         "energy_multipler" => !empty($energy_multipler) && $energy_multipler >= 0 ? $energy_multipler : 0,
                         "ideal_cycle_time" => !empty($ideal_cycle_time) && $ideal_cycle_time >= 0 ? $ideal_cycle_time : 0,
-                        "ict_frequency" => $ict_frequency,
+                        "ict_frequency" => $ict_frequency >= 1 ? $ict_frequency : 1,
                         "updated_at" => CURRENT_DATETIME,
                     );
                     if(!empty($model_id) && $model_id > 0){
