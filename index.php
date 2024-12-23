@@ -60,7 +60,7 @@
 	@ini_set('expose_php', 'off'); //@gunjan@03092024 #vaptreport - Server Version in Response Header 
 	header("X-Frame-Options: DENY"); //@gunjan@03092024 #vaptreport - Application is vulnerable to Clickjacking
 	//header("Content-Security-Policy: style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; object-src 'none'; frame-ancestors 'none'; connect-src 'self'; font-src 'self'; media-src 'self'; form-action 'self'; base-uri 'self';"); //@gunjan@03092024 #vaptreport - Content Security Policy (CSP) Header is Missing
-	header("Content-Security-Policy: img-src 'self' data: https:; media-src 'self'; form-action 'self'; base-uri 'self';"); //@gunjan@03092024 #vaptreport - Content Security Policy (CSP) Header is Missing
+	//header("Content-Security-Policy: img-src 'self' data: https:; media-src 'self'; form-action 'self'; base-uri 'self';"); //@gunjan@03092024 #vaptreport - Content Security Policy (CSP) Header is Missing //@kiran@23122024 - commented this line due to export issue in embeded bold-report
 
 	header("Strict-Transport-Security: max-age=31536000; includeSubDomains"); //@gunjan@03092024 #vaptreport -  HSTS Header is Missing
 	header("X-Content-Type-Options: nosniff"); //@gunjan@03092024 #vaptreport - Missing headers
