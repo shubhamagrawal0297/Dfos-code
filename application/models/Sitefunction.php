@@ -1053,7 +1053,8 @@ class SiteFunction extends CI_Model
         $curlHeader = array(
             'Authorization:' . $token,
             'Content-Type: multipart/form-data',
-            'platform_type: 1'
+            'platform_type: 1',
+            'api_version: 7', //@kiran@26122024 - External api validation not working webapp
         );
 
         if ($header && isset($header['filter_json'])) {
