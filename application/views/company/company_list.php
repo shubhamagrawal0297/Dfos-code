@@ -12,6 +12,10 @@ $this->load->view("layout/header");
         margin-right: 5px;
         cursor:pointer;
     }
+	/* @maulik@27092024 ## confirmation popup */
+	.swal2-icon.swal2-warning {
+       	font-size: 14px !important;
+    }
 </style>
 <div class="m-content">
 	<div class="row">
@@ -227,43 +231,6 @@ $this->load->view("layout/header");
             });
     	}
     });
-    $('#sample_1').on('switchChange.bootstrapSwitch', '.company_notification_change', function(event, state) {
-	  	var status = event.target.checked;
-	    var company_id = $(this).attr("rel");
-
-	    status = status == true ? 1 : 0;
-	    
-	    $.ajax({
-			type: 'GET',
-			url: site_url+"admin/company/CompanyController/changeNotificationStatus",
-			data:{notification_status:status,company_id:company_id},	
-			success:function(data){
-				//location.reload();
-			}
-		});
-	});
-	
-	$('#sample_1').on('switchChange.bootstrapSwitch', '.is_schedule_fun', function(event, state) {
-	    var status = event.target.checked;
-	    var company_id = $(this).attr("rel");
-	    status = status == true ? 1 : 0;
-	    let status_name = status == true ? 'Active' : 'In-active';
-	    if (confirm(`Are you sure to ${status_name} schedule functionality?`)) {
-	        $.ajax({
-	            type: 'GET',
-	            url: site_url + "admin/company/CompanyController/changeScheduleFunctionalityStatus",
-	            data: { schedule_fun_status: status, company_id: company_id },
-	            success: function(data) {
-	                // Handle success or remove this block if not needed
-	            }
-	        });
-	    } else {
-	        var originalState = status == 1 ? 0 : 1;
-	        $(this).bootstrapSwitch('state', originalState,true);
-	    }
-	});
-
-
 </script>
 
 <script src="<?=site_url();?>assets/demo/demo3/custom/components/forms/widgets/bootstrap-switch.js" type="text/javascript"></script>
@@ -272,4 +239,144 @@ $this->load->view("layout/header");
 	$("#industry_id").select2({
 		placeholder:"Select Industry"
     });
+
+	// @maulik@17122024 - ## SwalConfirmationPopup
+	$('#sample_1').on('switchChange.bootstrapSwitch', '.company_status_change', function(event, state) {
+		var $this = $(event.target); // The specific checkbox
+		var status = event.target.checked;
+		var company_id = $this.attr("rel");
+		status = status == true ? 0 : 1;
+
+		Swal.fire({
+			title: 'Are you sure?',
+			text: "Do you really want to change the company status?",
+			icon: 'warning',
+			showCancelButton: true,
+			confirmButtonColor: '#3085d6',
+			cancelButtonColor: '#d33',
+			cancelButtonText: 'Cancel',
+			confirmButtonText: 'Yes',
+		}).then((result) => {
+			if (result.isConfirmed) {
+				// User confirmed the change, proceed with the status update
+				$.ajax({
+					type: 'GET',
+					url: site_url + "admin/company/changeStatus/",
+					data: { company_status: status, company_id: company_id },
+					success: function(data) {
+						Swal.fire(
+							'Updated!',
+							'Company status has been updated.',
+							'success'
+						);
+					},
+					error: function(xhr, status, error) {
+						// Revert the checkbox to its original state if the request fails
+						$this.bootstrapSwitch('state', !$this.bootstrapSwitch('state'), true);
+						Swal.fire(
+							'Error!',
+							'An error occurred while updating the company status.',
+							'error'
+						);
+					}
+				});
+			} else {
+				// User cancelled the change, revert the checkbox to its previous state
+				$this.bootstrapSwitch('state', !state, true);
+			}
+		});
+	});
+
+
+    $('#sample_1').on('switchChange.bootstrapSwitch', '.company_notification_change', function(event, state) {
+		var $this = $(event.target);
+		var status = event.target.checked;
+	    var company_id = $(this).attr("rel");
+
+	    status = status == true ? 1 : 0;
+	    Swal.fire({
+			title: 'Are you sure?',
+			text: "Do you really want to change email notification status?",
+			icon: 'warning',
+			showCancelButton: true,
+			confirmButtonColor: '#3085d6',
+			cancelButtonColor: '#d33',
+			cancelButtonText: 'Cancel',
+			confirmButtonText: 'Yes',
+		}).then((result) => {
+			if (result.isConfirmed) {
+				$.ajax({
+					type: 'GET',
+					url: site_url+"admin/company/CompanyController/changeNotificationStatus",
+					data:{notification_status:status,company_id:company_id},	
+					success:function(data){
+						Swal.fire(
+							'Updated!',
+							'Company notification status updated successfully',
+							'success'
+						);
+					},
+					error: function(xhr, status, error) {
+						// Revert the checkbox to its original state if the request fails
+						$this.bootstrapSwitch('state', !$this.bootstrapSwitch('state'), true);
+						Swal.fire(
+							'Error!',
+							'An error occurred while updating the company status.',
+							'error'
+						);
+					}
+				});
+			} else {
+				// User cancelled the change, revert the checkbox to its previous state
+				$this.bootstrapSwitch('state', !state, true);
+			}
+		});
+	});
+
+	$('#sample_1').on('switchChange.bootstrapSwitch', '.is_schedule_fun', function(event, state) {
+	    var $this = $(event.target);
+		var status = event.target.checked;
+	    var company_id = $(this).attr("rel");
+	    status = status == true ? 1 : 0;
+	    let status_name = status == true ? 'Active' : 'In-active';
+
+		Swal.fire({
+			title: 'Are you sure?',
+			text: "Do you really want to change schedule status?",
+			icon: 'warning',
+			showCancelButton: true,
+			confirmButtonColor: '#3085d6',
+			cancelButtonColor: '#d33',
+			cancelButtonText: 'Cancel',
+			confirmButtonText: 'Yes',
+		}).then((result) => {
+			if (result.isConfirmed) {
+				$.ajax({
+					type: 'GET',
+					url: site_url + "admin/company/CompanyController/changeScheduleFunctionalityStatus",
+					data: { schedule_fun_status: status, company_id: company_id },
+					success: function(data) {
+						Swal.fire(
+							'Updated!',
+							'Company schedule status updated successfully',
+							'success'
+						);
+					},
+					error: function(xhr, status, error) {
+						// Revert the checkbox to its original state if the request fails
+						$this.bootstrapSwitch('state', !$this.bootstrapSwitch('state'), true);
+						Swal.fire(
+							'Error!',
+							'An error occurred while updating the company status.',
+							'error'
+						);
+					}
+				});
+			} else {
+				// User cancelled the change, revert the checkbox to its previous state
+				$this.bootstrapSwitch('state', !state, true);
+			}
+		});
+	});
+	// end
 </script>

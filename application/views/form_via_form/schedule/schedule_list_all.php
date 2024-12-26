@@ -6,6 +6,10 @@ $this->load->view("layout/header");
     .buttons-excel{ margin-left: 10px; }
     th{text-transform: uppercase;}
     .control_icons{ cursor: pointer; }
+    /* @maulik@24122024 ## word overlapping */
+    .user-ids {
+        word-break: break-all !important;
+    }
 </style>
 <div class="m-content">
     <a href="<?= site_url(); ?>admin/formviaform/gui/flow" class="btn btn-secondary mb-2 ml-0">BACK</a>
@@ -122,7 +126,10 @@ function ajaxTableLoad(is_filter=null){
                 { data: 'fvf_main_form_name' },
                 { data: 'fvf_main_form_id' },
                 { data: 'fvf_schedule_users_name' },
-                { data: 'fvf_schedule_users_ids'},
+                { 
+                    data: 'fvf_schedule_users_ids',
+                    className: 'user-ids' // @maulik@24122024 ## word overlapping
+                },
                 { data: 'area_name' },
                 { data: 'area_id' },
                 { data: 'resource_name' },

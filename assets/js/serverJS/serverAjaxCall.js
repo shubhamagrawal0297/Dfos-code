@@ -349,21 +349,22 @@ if(typeof site_id !='undefined'){
 	$("#siteList").val(site_id).trigger('change');
 }
 
-$('#sample_1').on('switchChange.bootstrapSwitch', '.company_status_change', function(event, state) {
-  	var status = event.target.checked;
-    var company_id = $(this).attr("rel");
+// code moved to company_list.php file by @maulik@17122024
+// $('#sample_1').on('switchChange.bootstrapSwitch', '.company_status_change', function(event, state) {
+//   	var status = event.target.checked;
+//     var company_id = $(this).attr("rel");
 
-    status = status == true ? 0 : 1;
+//     status = status == true ? 0 : 1;
     
-    $.ajax({
-		type: 'GET',
-		url: site_url+"admin/company/changeStatus/",
-		data:{company_status:status,company_id:company_id},	
-		success:function(data){
-			//location.reload();
-		}
-	});
-});
+//     $.ajax({
+// 		type: 'GET',
+// 		url: site_url+"admin/company/changeStatus/",
+// 		data:{company_status:status,company_id:company_id},	
+// 		success:function(data){
+// 			//location.reload();
+// 		}
+// 	});
+// });
 
 $('#sample_1').on('switchChange.bootstrapSwitch', '.company_subscribe_status_change', function(event, state) {
   	var status = event.target.checked;
