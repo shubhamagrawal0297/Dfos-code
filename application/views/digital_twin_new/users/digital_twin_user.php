@@ -65,11 +65,11 @@ $is90DaysPasswordAvailable = $this->UserPersona->getAccessLevelData(array(
 
 // @end@maulik
 
-$isMandatoryChangePassword = $this->UserPersona->getAccessLevelData(array(
-    "group_id" => $group_id,
-    "screen_slug" => 'man_digital_twin',
-    "access_level_slug" => 'man_digital_mandatory_change_password'
-));
+// $isMandatoryChangePassword = $this->UserPersona->getAccessLevelData(array(
+//     "group_id" => $group_id,
+//     "screen_slug" => 'man_digital_twin',
+//     "access_level_slug" => 'man_digital_mandatory_change_password'
+// ));
 ?>
 <style type="text/css">
     #sample_1 th:nth-child(2) { min-width: 250px; }
@@ -110,7 +110,8 @@ $isMandatoryChangePassword = $this->UserPersona->getAccessLevelData(array(
                         <th <?= $isStatusAvailable ? '' : 'style="background-color: lightgrey;"'?>>Status</th>
                         <th <?= $isNotificationAvailable ? '' : 'style="background-color: lightgrey;"'?>>Email Notification</th>
                         <th <?= $isNotificationAvailable ? '' : 'style="background-color: lightgrey;"'?>>Push Notification</th>
-                        <th <?= $isMandatoryChangePassword ? '' : 'style="background-color: lightgrey;"'?>>Mandatory Change Password</th><!--@gunjan@0312024 ##enable Mandatory Change Password -->
+                        <!-- <th <?= $isMandatoryChangePassword ? '' : 'style="background-color: lightgrey;"'?>>Mandatory Change Password</th>@gunjan@0312024 ##enable Mandatory Change Password -->
+                        <th>Mandatory Change Password</th><!--@gunjan@0312024 ##enable Mandatory Change Password -->
                         <!-- // @maulik @05112024 ##userpersona -->
                         <th <?= $isMFAAvailable ? '' : 'style="background-color: lightgrey;"' ?>>MFA</th> <!--@maulik@27092024 ##MFA-->
                         <th <?= $is90DaysPasswordAvailable ? '' : 'style="background-color: lightgrey;"' ?>>90 Days Password</th> <!--@gunjan@29102024 ##enable 90 days password update-->
@@ -210,7 +211,7 @@ function ajaxTableLoad(is_filter=null){
     var isStatusAvailable = `<?=$isStatusAvailable ? true : false;?>`;
     var isNotificationAvailable = `<?=$isNotificationAvailable ? true : false;?>`;
     //@gunjan@03122024 - emable mandatory change password
-    let isMandatoryChangePassword = `<?=$isMandatoryChangePassword ? true : false;?>`;
+    //let isMandatoryChangePassword = `<?=$isMandatoryChangePassword ? true : false;?>`;
     // @maulik @05112024 ##userpersona
     let isMFAAvailable = `<?=$isMFAAvailable ? true : false;?>`;
     let is90DaysPasswordAvailable = `<?=$is90DaysPasswordAvailable ? true : false;?>`;
@@ -363,9 +364,10 @@ function ajaxTableLoad(is_filter=null){
                     data: '',
                     render: function(data, type, detail, meta) {
                         var is_checkd = detail.is_new_password == 1 ? 'checked' : '';
-                        var disabledAttr = isMandatoryChangePassword ? '' : 'disabled';
-                        var greyStyle = isMandatoryChangePassword ? '' : 'style="background-color: lightgrey;"';
-                        return `<input data-switch="true" class="mandatoryChangePassword_switch make-switch" type="checkbox" data-on-text="Enable" rel="${detail.user_id}" data-off-text="Disable" ${is_checkd} data-on-color="brand" ${disabledAttr} ${greyStyle}>`;
+                        // var disabledAttr = isMandatoryChangePassword ? '' : 'disabled';
+                        // var greyStyle = isMandatoryChangePassword ? '' : 'style="background-color: lightgrey;"';
+                        // return `<input data-switch="true" class="mandatoryChangePassword_switch make-switch" type="checkbox" data-on-text="Enable" rel="${detail.user_id}" data-off-text="Disable" ${is_checkd} data-on-color="brand" ${disabledAttr} ${greyStyle}>`;
+                        return `<input data-switch="true" class="mandatoryChangePassword_switch make-switch" type="checkbox" data-on-text="Enable" rel="${detail.user_id}" data-off-text="Disable" ${is_checkd} data-on-color="brand">`;
                     },
                 },
 
