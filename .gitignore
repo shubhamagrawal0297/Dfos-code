@@ -44,7 +44,6 @@ error_log
 pem/*
 php.ini
 .user.ini
-sample_csv/*
 phpinfo.php
 user_avatar_default.png
 license.txt
