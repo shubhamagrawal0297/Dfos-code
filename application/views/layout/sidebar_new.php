@@ -417,6 +417,16 @@ $is_aggregator = $user_data['is_aggregator'];
                     </a>
                 </li>
                 <!-- end@maulik -->
+                <!-- @mitesh@19122024 - Download Image Zip -->
+                <li class="m-menu__item dashboardMenu" aria-haspopup="true">
+                    <a href="<?= site_url(); ?>admin/image-repository" class="m-menu__link ">
+                        <i class="m-menu__link-icon flaticon-download"></i>
+                        <span class="m-menu__link-text">
+                        Image Repository
+                        </span>
+                    </a>
+                </li>
+                <!-- end@@mitesh@19122024 -->
             <?php endif; ?>
 
             <?php //add raise ticket for normal user #vipin@18Jan2024

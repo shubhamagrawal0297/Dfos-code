@@ -3653,4 +3653,9 @@ $route['api/v3/setting/ticket/escalation'] = 'api/v3/setting/RaiseTicketEscalati
 // end
 
 //@gunjan@11122024 - Mandatory Password Alert view
-$route['admin/mandatoryPasswordAlert'] = "admin/user/UserController/mandatoryPasswordAlert"; 
+$route['admin/mandatoryPasswordAlert'] = "admin/user/UserController/mandatoryPasswordAlert";
+
+#@mitesh@19122024 - Image Repository - SuperAdmin
+$route['admin/image-repository'] = "super_admin/ImageRepositoryController/createZip"; 
+$route['admin/download-image-zip'] = "super_admin/ImageRepositoryController/downloadZip"; 
+$route['api/download-image-zip/(:num)'] = "super_admin/ImageRepositoryController/downloadZip/$1"; 
