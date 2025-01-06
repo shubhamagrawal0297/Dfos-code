@@ -22,13 +22,72 @@ $this->load->view("layout/header");
                     </div>
                 </div>
                 <?php $this->load->view("layout/flash_messages"); ?>
-                <form id="image-repo-form" class="m-login__form m-form" action="<?= site_url(); ?>admin/download-image-zip" method="post" novalidate>
+                <form id="image-repo-form" class="m-login__form m-form" action="<?= site_url(); ?>admin/download-image-zip" method="post">
                     <div class="m-portlet__body">
                         <div class="row">
                             <?php
                             $companyList = $this->Sitefunction->getTableData("companies");
                             ?>
                             <div class="row col-md-12">
+                                <!-- <div class="col-md-2">
+                                    <div class="form-group">
+                                        <label>Select Month <span style="color:red;">*</span> </label>
+                                        <select id="month" name="month" class="form-control" required="">
+                                            <option value=""></option>
+                                            <?php
+                                            $months = [
+                                                'January',
+                                                'February',
+                                                'March',
+                                                'April',
+                                                'May',
+                                                'June',
+                                                'July',
+                                                'August',
+                                                'September',
+                                                'October',
+                                                'November',
+                                                'December'
+                                            ];
+                                            foreach ($months as $index => $month) {
+                                                $value = str_pad($index + 1, 2, '0', STR_PAD_LEFT); // Formats as "01", "02", etc.
+                                                echo "<option value=\"$value\">$month</option>";
+                                            }
+                                            ?>
+                                            <?php
+                                            ?>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <div class="form-group">
+                                        <label>Select Year <span style="color:red;">*</span> </label>
+                                        <select id="year" name="year" class="form-control" required="">
+                                            <option value=""></option>
+                                            <?php
+                                            for ($y = 2015; $y <= date("Y"); $y++) {
+                                            ?>
+                                                <option value="<?= $y; ?>"><?= $y; ?></option>
+                                            <?php
+                                            }
+                                            ?>
+                                            <?php
+                                            ?>
+                                        </select>
+                                    </div>
+                                </div> -->
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label>Start Date <span style="color:red;">*</span></label>
+                                        <input type="date" name="start_date" class="form-control" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="form-group">
+                                        <label>End Date <span style="color:red;">*</span></label>
+                                        <input type="date" name="end_date" class="form-control" required>
+                                    </div>
+                                </div>
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label>Select Company <span style="color:red;">*</span> </label>
@@ -69,6 +128,12 @@ $this->load->view("layout/header");
     $("#company_id").select2({
         placeholder: "Select Company"
     });
+    // $("#month").select2({
+    //     placeholder: "Select Month"
+    // });
+    // $("#year").select2({
+    //     placeholder: "Select Year"
+    // });
     /*
     $("#image-repo-form").submit(function(){
         $("#loading_ajax").show();

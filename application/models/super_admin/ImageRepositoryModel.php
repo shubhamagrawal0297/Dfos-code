@@ -8,19 +8,23 @@ class ImageRepositoryModel extends CI_Model
         parent::__construct();
     }
 
-    public function getCompanyAnswerImages($companyId)
+    public function getCompanyAnswerImages($companyId, $start_date=null, $end_date=null)
     {
         $this->db->select('ans.fvf_main_ans_id,ans.fvf_main_form_id,ans.fvf_main_audit_id, ans.answer, ans.answer_image, ans.task_completion_image, ans.fvf_main_field_type, ans.created_at,a.auditor_signature,f.form_logo');
         $this->db->from('form_via_form_main_audit_answers ans');
         $this->db->join('form_via_form_main_forms f', 'f.fvf_main_form_id = ans.fvf_main_form_id');
         $this->db->join('form_via_form_main_audits a', 'a.fvf_main_audit_id = ans.fvf_main_audit_id');
         $this->db->where('f.company_id', $companyId);
-        $this->db->where("(ans.answer_image !='' OR (ans.fvf_main_field_type = 'MultipleImage' AND ans.answer !=''))");
+        if($start_date && $end_date){ // @kiran@06012025
+            $this->db->where("DATE(ans.created_at) >=",$start_date);
+            $this->db->where("DATE(ans.created_at) <=",$end_date);
+        }
+        $this->db->where("(ans.answer_image !='' OR (ans.fvf_main_field_type = 'MultipleImage' AND ans.answer !='') OR (ans.is_nc_marked = 1 AND ans.task_completion_image !=''))");
         $query = $this->db->get();
         return $query->result_array();
     }
 
-    public function getCompanyAnswerImagesBk($companyId)
+    public function getCompanyAnswerImagesBk($companyId, $month, $year)
     {
         $this->db->select('ans.fvf_main_ans_id,ans.fvf_main_form_id,ans.fvf_main_audit_id, ans.answer, ans.answer_image, ans.task_completion_image, ans.fvf_main_field_type, ans.created_at,qr.qrcode,a.auditor_signature,f.form_logo');
         $this->db->from('form_via_form_main_audit_answers ans');

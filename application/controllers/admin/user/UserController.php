@@ -1781,7 +1781,7 @@ class UserController extends CI_Controller
  
         // Validate CSV header
         $headers = fgetcsv($handle, 10000, ",");
-        if ($headers !== ['firstname', 'lastname', 'email', 'department', 'employee_id', 'user_type', 'password', 'mobile_number', 'mobile_number2', 'land_line_no1', 'land_line_no2', 'plant_id', 'area_id', 'line_id', 'resource_id']) {
+        if ($headers !== ['firstname', 'lastname', 'email', 'department', 'employee_id', 'user_type', 'password', 'mobile_number', 'land_line_no1', 'plant_id', 'area_id', 'line_id', 'resource_id', 'user_designation', 'role_type', 'date_of_joining(dd/mm/yyyy)']) {
             $this->session->set_flashdata('error', 'Invalid CSV format. Please try correct format.');
             redirect($_SERVER['HTTP_REFERER']);
         }
@@ -1807,9 +1807,9 @@ class UserController extends CI_Controller
  
             $password = !empty($data[6]) ? addslashes($data[6]) : 12345;
             $mobile1 = isset($data[7]) ? addslashes($data[7]) : '';
-            $mobile2 = isset($data[8]) ? addslashes($data[8]) : '';
-            $land_line_no1 = isset($data[9]) ? addslashes($data[9]) : '';
-            $land_line_no2 = isset($data[10]) ? addslashes($data[10]) : '';
+            // $mobile2 = isset($data[8]) ? addslashes($data[8]) : '';
+            $land_line_no1 = isset($data[8]) ? addslashes($data[8]) : '';
+            // $land_line_no2 = isset($data[10]) ? addslashes($data[10]) : '';
  
             if (!empty($mobile1) && !preg_match('/^[0-9]{10}$/', $mobile1)) {
                 continue;
@@ -1823,14 +1823,19 @@ class UserController extends CI_Controller
             }
             // echo '<pre>';print_r($data);exit;
             $password_new = $this->Sitefunction->encrypt($password);
-            $plant_id = !empty($data[11]) ? addslashes($data[11]) : '';
+            $plant_id = !empty($data[9]) ? addslashes($data[9]) : '';
  
-            $area_ids_str = !empty($data[12]) ? addslashes($data[12]) : '';
+            $area_ids_str = !empty($data[10]) ? addslashes($data[10]) : '';
             $area_ids = explode('##', $area_ids_str);
  
-            $line_ids_str = !empty($data[13]) ? addslashes($data[13]) : '';
+            $line_ids_str = !empty($data[11]) ? addslashes($data[11]) : '';
             $line_ids = explode('##', $line_ids_str);
  
+            //@maulik@16122024 - add field user designation, role type and date of joining
+            $user_designation = isset($data[13]) ? addslashes($data[13]) : '';
+            $role_type = isset($data[14]) ? addslashes($data[14]) : '';
+            $doj = isset($data[15]) ? addslashes($data[15]) : '';
+
             // @maulik@26-07-2024 - append emp_id prefix with emp id
             $prefix = $this->Sitefunction->fetchData("companies", array("company_id" => $company_id))[0] ?? "";
             if (!empty($prefix)) {
@@ -1854,7 +1859,10 @@ class UserController extends CI_Controller
                 "landline1" => $land_line_no1,
                 "landline2" => $land_line_no2,
                 "department" => $department,
-                "is_new_password" => 1  //@gunjan@26092024 - is_new_password check is on while uploading bulk users for password validation
+                "is_new_password" => 1,  //@gunjan@26092024 - is_new_password check is on while uploading bulk users for password validation
+                "user_designation" => $user_designation ?? null,  //@maulik@16122024 - add field user designation, role type and date of joining
+                "role_type" => $role_type ?? null,  //@maulik@16122024 - add field user designation, role type and date of joining
+                "date_of_joining" => !empty($doj) ? date('Y-m-d H:i:s', strtotime($doj)) : null  //@maulik@16122024 - add field user designation, role type and date of joining
             );
  
  

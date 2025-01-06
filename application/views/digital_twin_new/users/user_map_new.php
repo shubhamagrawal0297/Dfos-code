@@ -91,8 +91,6 @@
 					?>
 				</select>
 				<label><input type="checkbox" id="checkAllModules" name="checkAllModules"> Select All</label>
-				<!-- @maulik@04112024 - ## Improvement - See More & See Less Functionality in Digital Twin - Man Module Mapping -->
-				<div id="toggleModules" style="cursor: pointer; color: #5867dd; font-size: 14px; margin-left: 10px; display: none;">See More...</div>
 			</div>
 		</div>
 
@@ -313,103 +311,5 @@ $selected_resources = $user_data->user_resources; // PHP array
         $("#user_resources").trigger("change");
     });
 	// end@maulik@01102024
-</script>
-<!-- end -->
-
-<!-- @maulik@04112024 - ## Improvement - See More & See Less Functionality in Digital Twin - Man Module Mapping -->
-<!-- @maulik@20112024 - ## module search is not showing if searching module which is after 20th option in dropdown -->
-<script type="text/javascript">
-	$(document).ready(function () {
-		// Array to store all options with selection status
-		const fullOptions = [];
-		const initiallySelectedModules = []; // Array to store initially selected options
-		
-		$('#user_modules option').each(function () {
-			const option = { id: $(this).val(), text: $(this).text(), selected: $(this).is(':selected') };
-			fullOptions.push(option);
-			if (option.selected) initiallySelectedModules.push(option.id); // Store initially selected options
-		});
-
-		// Separate selected options
-		let selectedOptions = fullOptions.filter(option => option.selected);
-		let showingAll = false;
-
-		// Determine the limitedOptions (first 20 selected + all unselected)
-		let limitedOptions = selectedOptions.slice(0, 20).concat(fullOptions.filter(option => !option.selected));
-		initializeSelect2(limitedOptions);  // Load limited options on page load
-
-		// Show "See More" if selected options are more than 20
-		if (selectedOptions.length > 20) {
-			$('#toggleModules').show();
-		}
-
-		$('#toggleModules').on('click', function () {
-			showingAll = !showingAll;
-			if (showingAll) {
-				initializeSelect2(fullOptions);  // Show all options, both selected and unselected
-				$(this).text('See Less...');
-			} else {
-				// Show only first 20 selected options if selected options are more than 20
-				// initializeSelect2(limitedOptions);
-				initializeSelect2(selectedOptions.length > 20 ? selectedOptions.slice(0, 20).concat(fullOptions.filter(option => !option.selected)) : fullOptions);
-				$(this).text('See More...');
-			}
-		});
-
-		$('#user_modules').on('change', function () {
-			// Update selected options list with the currently selected options
-			selectedOptions = fullOptions.filter(option => $('#user_modules').val().includes(option.id));
-			if (selectedOptions.length > 20) {
-				$('#toggleModules').show();  // Show "See More" if selected options are more than 20
-			} else {
-				$('#toggleModules').hide();  // Hide "See More" if selected options are 20 or fewer
-			}
-		});
-
-		// Handle the 'Select All' for Modules
-        $("#checkAllModules").click(function () {
-            if ($(this).prop('checked')) {
-                // Select all modules when "Select All" is checked
-                fullOptions.forEach(option => option.selected = true); // Set all options to selected
-                showingAll = true; // Ensure all options are displayed
-                initializeSelect2(fullOptions); // Reinitialize Select2 with all options selected
-                $('#toggleModules').text('See Less...'); // Update the button text
-                $('#toggleModules').show(); // Show "See Less" button
-            } else {
-                if (initiallySelectedModules.length === 0) {
-                    // If initiallySelectedModules is empty, unselect everything
-                    fullOptions.forEach(option => option.selected = false);
-                } else {
-                    // Unselect only the modules that were not initially selected
-                    fullOptions.forEach(option => {
-                        option.selected = initiallySelectedModules.includes(option.id);
-                    });
-                }
-                showingAll = false; // Limit the options display
-                initializeSelect2(limitedOptions); // Reinitialize Select2 with updated selection
-                $('#toggleModules').text('See More...');
-            }
-        });
-
-		function initializeSelect2(options) {
-			// Destroy any existing select2 instance
-			$('#user_modules').empty().select2('destroy');
-			// Populate the select element with the specified options
-			fullOptions.forEach(option => {
-				// Add all options to the dropdown, making sure to preserve their selection status
-				const isSelected = options.some(opt => opt.id === option.id) ? option.selected : false;
-				$('#user_modules').append(
-					new Option(option.text, option.id, isSelected, isSelected)
-				);
-			});
-			// Initialize select2 with the updated options
-			$('#user_modules').select2({
-				placeholder: "Select Modules",
-				width: '100%',
-				allowClear: false,
-				closeOnSelect: false
-			});
-		}
-	});
 </script>
 <!-- end -->

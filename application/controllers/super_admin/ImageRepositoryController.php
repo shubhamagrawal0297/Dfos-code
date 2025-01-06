@@ -32,10 +32,12 @@ class ImageRepositoryController extends CI_Controller
 
         if ($companyId) {
             $storeInFolder = true;
-            #$this->db = $this->load->database('prod_db', TRUE);
         }
 
         $companyId = $companyId ? $companyId : $this->input->post('company_id');
+        $start_date = $this->input->post('start_date');
+        $end_date = $this->input->post('end_date');
+
         if ($companyId) {
             ini_set('memory_limit', '-1');
             $this->load->library('zip');
@@ -80,9 +82,9 @@ class ImageRepositoryController extends CI_Controller
             }
 
             $addedFiles = []; // Array to track already added files
-
+            
             #List of company wise files
-            $companyAnswerImages = $this->ImageRepositoryModel->getCompanyAnswerImages($companyId);
+            $companyAnswerImages = $this->ImageRepositoryModel->getCompanyAnswerImages($companyId,$start_date,$end_date);
             
             if ($companyAnswerImages) {
                 foreach ($companyAnswerImages as $image) {
