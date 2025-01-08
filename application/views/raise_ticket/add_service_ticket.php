@@ -86,7 +86,9 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
                                     <label for="example-text-input" class="form-label">
                                         Contact Number*
                                     </label>
-                                    <input type="Number" name="contact_number" class="form-control" required>
+                                    <!-- @maulik@23122024 - ## contact no must be 10 digit only -->
+                                    <input type="Number" id="contact_number" name="contact_number" class="form-control" oninput="validateContactNo()" required>
+                                    <div id="contactNoError" class="error"></div>
                                 </div>
                             </div>
                         </div>
@@ -342,5 +344,27 @@ function resetForm() {
             }
         });
     });
+</script>
+<!-- end -->
+
+<!-- @maulik@23122024 - ## contact no must be 10 digit only -->
+<script type="text/javascript">
+    function validateContactNo() {
+        var contactNoInput = document.getElementById('contact_number');
+        var contactNoError = document.getElementById('contactNoError');
+        var submitBtn = document.getElementById('btn-submit');
+
+        var contactNo = contactNoInput.value.trim(); // Remove leading/trailing spaces
+
+        // checking number length and also checking it should be numeric only
+        if ((contactNo.length === 10 && /^\d+$/.test(contactNo)) || (contactNo.length === 0)) {
+            contactNoError.textContent = '';
+            submitBtn.removeAttribute('disabled');
+            
+        } else {
+            contactNoError.textContent = 'Please enter a valid 10-digit mobile number';
+            submitBtn.setAttribute('disabled', 'true'); 
+        }
+    }
 </script>
 <!-- end -->
