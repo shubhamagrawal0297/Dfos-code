@@ -341,6 +341,17 @@ class FormViaFormWebAuditNewController extends CI_Controller
 
         $data['isLinkedMainFormIsClosureForm'] = $isLinkedMainFormIsClosureForm;
 
+		$is_clone_icon = $this->input->get('is_clone_icon'); //@mitesh@saveasdraft@08072024
+        $is_clone_icon = $is_clone_icon ? 1 : 0; //@mitesh@saveasdraft@08072024
+
+	 	if ($is_clone_icon == 1 && $mainFormlist->fvf_main_form_style == 4) { 
+            /*
+            @mitesh@24122024 - 
+            if clone icon clicked and form is of style 4 then convert it to style 1 for clone purpose
+            */
+            $mainFormlist->fvf_main_form_style = 1;
+        }
+
         if ($mainFormlist && $mainFormlist->fvf_main_form_style == 4) //Desktop view check
         {
             if($referenceModuleId)
@@ -375,9 +386,6 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $data['alarm_notification_id'] = $alarm_notification_id;
         $data['alarm_type'] = $alarm_type;
         $data['closure_module_id'] = $closure_module_id;
-
-        $is_clone_icon = $this->input->get('is_clone_icon'); //@mitesh@saveasdraft@08072024
-        $is_clone_icon = $is_clone_icon ? 1 : 0; //@mitesh@saveasdraft@08072024
 
         $is_draft_audit = $this->input->get('is_draft_audit'); //@mitesh@saveasdraft@10072024
         $is_draft_audit = $is_draft_audit ? 1 : 0; //@mitesh@saveasdraft@10072024
