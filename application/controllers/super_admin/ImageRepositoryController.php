@@ -82,10 +82,10 @@ class ImageRepositoryController extends CI_Controller
             }
 
             $addedFiles = []; // Array to track already added files
-            
+
             #List of company wise files
-            $companyAnswerImages = $this->ImageRepositoryModel->getCompanyAnswerImages($companyId,$start_date,$end_date);
-            
+            $companyAnswerImages = $this->ImageRepositoryModel->getCompanyAnswerImages($companyId, $start_date, $end_date);
+
             if ($companyAnswerImages) {
                 foreach ($companyAnswerImages as $image) {
                     if ($image['fvf_main_field_type'] == 'MultipleImage') {
@@ -99,19 +99,24 @@ class ImageRepositoryController extends CI_Controller
                             }
                         }
                     } else if ($image['fvf_main_field_type'] == 'Attachment') {
-                        $path = MAIN_UPLOAD_PATH . 'uploads/form_via_form/answertype_attachment/' . $image['answer'];
-                        if (!in_array($path, $addedFiles)) {
-                            $this->add_files_to_zip($this->zip, $path);
-                            $addedFiles[] = $path; // Track the added file
+                        $answer = explode(",", $image['answer']);
+                        foreach ($answer as $file) {
+                            $path = MAIN_UPLOAD_PATH . 'uploads/form_via_form/answertype_attachment/' . $file;
+                            if (!in_array($path, $addedFiles)) {
+                                $this->add_files_to_zip($this->zip, $path);
+                                $addedFiles[] = $path; // Track the added file
+                            }
                         }
                     }
 
                     if ($image['answer_image']) {
-                        #actual image
-                        $path = ANSWER_IMAGE_PATH . date('Y/m', strtotime($image['created_at'])) . '/' . $image['answer_image'];
-                        if (!in_array($path, $addedFiles)) {
-                            $this->add_files_to_zip($this->zip, $path);
-                            $addedFiles[] = $path; // Track the added file
+                        $answer = explode(",", $image['answer_image']);
+                        foreach ($answer as $file) {
+                            $path = ANSWER_IMAGE_PATH . date('Y/m', strtotime($image['created_at'])) . '/' . $file;
+                            if (!in_array($path, $addedFiles)) {
+                                $this->add_files_to_zip($this->zip, $path);
+                                $addedFiles[] = $path; // Track the added file
+                            }
                         }
                     }
 
@@ -124,10 +129,13 @@ class ImageRepositoryController extends CI_Controller
 
                     #auditor_signature
                     if ($image['auditor_signature']) {
-                        $path = MAIN_UPLOAD_PATH . 'uploads/form_via_form/auditor_signature/' . $image['auditor_signature'];
-                        if (!in_array($path, $addedFiles)) {
-                            $this->add_files_to_zip($this->zip, $path);
-                            $addedFiles[] = $path; // Track the added file
+                        $answer = explode(",", $image['auditor_signature']);
+                        foreach ($answer as $file) {
+                            $path = MAIN_UPLOAD_PATH . 'uploads/form_via_form/auditor_signature/' . $file;
+                            if (!in_array($path, $addedFiles)) {
+                                $this->add_files_to_zip($this->zip, $path);
+                                $addedFiles[] = $path; // Track the added file
+                            }
                         }
                     }
 
@@ -139,19 +147,25 @@ class ImageRepositoryController extends CI_Controller
 
                     #form_logo
                     if ($image['form_logo']) {
-                        $path = MAIN_UPLOAD_PATH . 'uploads/form_via_form/form_logo/' . $image['form_logo'];
-                        if (!in_array($path, $addedFiles)) {
-                            $this->add_files_to_zip($this->zip, $path);
-                            $addedFiles[] = $path; // Track the added file
+                        $answer = explode(",", $image['form_logo']);
+                        foreach ($answer as $file) {
+                            $path = MAIN_UPLOAD_PATH . 'uploads/form_via_form/form_logo/' . $file;
+                            if (!in_array($path, $addedFiles)) {
+                                $this->add_files_to_zip($this->zip, $path);
+                                $addedFiles[] = $path; // Track the added file
+                            }
                         }
                     }
 
-                    #form_logo
+                    #task_completion_image
                     if ($image['task_completion_image']) {
-                        $path = MAIN_UPLOAD_PATH . 'uploads/form_via_form/task_images/' . $image['task_completion_image'];
-                        if (!in_array($path, $addedFiles)) {
-                            $this->add_files_to_zip($this->zip, $path);
-                            $addedFiles[] = $path; // Track the added file
+                        $answer = explode(",", $image['task_completion_image']);
+                        foreach ($answer as $file) {
+                            $path = MAIN_UPLOAD_PATH . 'uploads/form_via_form/task_images/' . $file;
+                            if (!in_array($path, $addedFiles)) {
+                                $this->add_files_to_zip($this->zip, $path);
+                                $addedFiles[] = $path; // Track the added file
+                            }
                         }
                     }
                 }
@@ -163,10 +177,13 @@ class ImageRepositoryController extends CI_Controller
                 foreach ($companyAnswerQR as $image) {
                     #areaqrcodes
                     if ($image['qrcode']) {
-                        $path = MAIN_UPLOAD_PATH . 'uploads/form_via_form/areaqrcodes/' . $image['qrcode'];
-                        if (!in_array($path, $addedFiles)) {
-                            $this->add_files_to_zip($this->zip, $path);
-                            $addedFiles[] = $path; // Track the added file
+                        $answer = explode(",", $image['qrcode']);
+                        foreach ($answer as $file) {
+                            $path = MAIN_UPLOAD_PATH . 'uploads/form_via_form/areaqrcodes/' . $file;
+                            if (!in_array($path, $addedFiles)) {
+                                $this->add_files_to_zip($this->zip, $path);
+                                $addedFiles[] = $path; // Track the added file
+                            }
                         }
                     }
                 }
@@ -177,10 +194,13 @@ class ImageRepositoryController extends CI_Controller
             $companyFormFieldOption = $this->ImageRepositoryModel->getCompanyFormFieldOption($companyId);
             if ($companyFormFieldOption) {
                 foreach ($companyFormFieldOption as $image) {
-                    $path = MAIN_UPLOAD_PATH . 'uploads/form_via_form/option_image/' . $image['fvf_main_field_option_image'];
-                    if (!in_array($path, $addedFiles)) {
-                        $this->add_files_to_zip($this->zip, $path);
-                        $addedFiles[] = $path; // Track the added file
+                    $answer = explode(",", $image['fvf_main_field_option_image']);
+                    foreach ($answer as $file) {
+                        $path = MAIN_UPLOAD_PATH . 'uploads/form_via_form/option_image/' . $file;
+                        if (!in_array($path, $addedFiles)) {
+                            $this->add_files_to_zip($this->zip, $path);
+                            $addedFiles[] = $path; // Track the added file
+                        }
                     }
                 }
             }
@@ -189,10 +209,13 @@ class ImageRepositoryController extends CI_Controller
             $companyFormMainQrCode = $this->ImageRepositoryModel->getCompanyFormMainQrCode($companyId);
             if ($companyFormMainQrCode) {
                 foreach ($companyFormMainQrCode as $image) {
-                    $path = MAIN_UPLOAD_PATH . 'uploads/form_via_form/qrcodes/' . $image['fvf_main_qrcode'];
-                    if (!in_array($path, $addedFiles)) {
-                        $this->add_files_to_zip($this->zip, $path);
-                        $addedFiles[] = $path; // Track the added file
+                    $answer = explode(",", $image['fvf_main_qrcode']);
+                    foreach ($answer as $file) {
+                        $path = MAIN_UPLOAD_PATH . 'uploads/form_via_form/qrcodes/' . $file;
+                        if (!in_array($path, $addedFiles)) {
+                            $this->add_files_to_zip($this->zip, $path);
+                            $addedFiles[] = $path; // Track the added file
+                        }
                     }
                 }
             }
@@ -201,10 +224,13 @@ class ImageRepositoryController extends CI_Controller
             $companyFormFieldImage = $this->ImageRepositoryModel->getCompanyFormFieldImage($companyId);
             if ($companyFormFieldImage) {
                 foreach ($companyFormFieldImage as $image) {
-                    $path = MAIN_UPLOAD_PATH . 'uploads/form_via_form/question_image/' . $image['fvf_main_field_image'];
-                    if (!in_array($path, $addedFiles)) {
-                        $this->add_files_to_zip($this->zip, $path);
-                        $addedFiles[] = $path; // Track the added file
+                    $answer = explode(",", $image['fvf_main_field_image']);
+                    foreach ($answer as $file) {
+                        $path = MAIN_UPLOAD_PATH . 'uploads/form_via_form/question_image/' . $file;
+                        if (!in_array($path, $addedFiles)) {
+                            $this->add_files_to_zip($this->zip, $path);
+                            $addedFiles[] = $path; // Track the added file
+                        }
                     }
                 }
             }
@@ -213,10 +239,13 @@ class ImageRepositoryController extends CI_Controller
             $companyFormFieldPdf = $this->ImageRepositoryModel->getCompanyFormFieldPdf($companyId);
             if ($companyFormFieldPdf) {
                 foreach ($companyFormFieldPdf as $image) {
-                    $path = MAIN_UPLOAD_PATH . 'uploads/form_via_form/question_pdf/' . $image['fvf_main_field_pdf'];
-                    if (!in_array($path, $addedFiles)) {
-                        $this->add_files_to_zip($this->zip, $path);
-                        $addedFiles[] = $path; // Track the added file
+                    $answer = explode(",", $image['fvf_main_field_pdf']);
+                    foreach ($answer as $file) {
+                        $path = MAIN_UPLOAD_PATH . 'uploads/form_via_form/question_pdf/' . $file;
+                        if (!in_array($path, $addedFiles)) {
+                            $this->add_files_to_zip($this->zip, $path);
+                            $addedFiles[] = $path; // Track the added file
+                        }
                     }
                 }
             }
@@ -225,16 +254,19 @@ class ImageRepositoryController extends CI_Controller
             $companyFormFieldVideo = $this->ImageRepositoryModel->getCompanyFormFieldVideo($companyId);
             if ($companyFormFieldVideo) {
                 foreach ($companyFormFieldVideo as $image) {
-                    $path = MAIN_UPLOAD_PATH . 'uploads/form_via_form/question_video/' . $image['fvf_main_field_video'];
-                    if (!in_array($path, $addedFiles)) {
-                        $this->add_files_to_zip($this->zip, $path);
-                        $addedFiles[] = $path; // Track the added file
+                    $answer = explode(",", $image['fvf_main_field_video']);
+                    foreach ($answer as $file) {
+                        $path = MAIN_UPLOAD_PATH . 'uploads/form_via_form/question_video/' . $file;
+                        if (!in_array($path, $addedFiles)) {
+                            $this->add_files_to_zip($this->zip, $path);
+                            $addedFiles[] = $path; // Track the added file
+                        }
                     }
                 }
             }
 
             // Set the name for the zip file
-            $zip_name = 'uploads_' .$companyId."__". date("Y-m-d-H-i-s") . '.zip';
+            $zip_name = 'uploads_' . $companyId . "__" . date("Y-m-d-H-i-s") . '.zip';
 
             if ($storeInFolder) {
                 #### Save to Folder
@@ -255,7 +287,7 @@ class ImageRepositoryController extends CI_Controller
                     echo "Failed to create the zip file.";
                 }
                 ###### Save to Folder
-                
+
             } else {
                 // Download the zip
                 $this->zip->download($zip_name);
