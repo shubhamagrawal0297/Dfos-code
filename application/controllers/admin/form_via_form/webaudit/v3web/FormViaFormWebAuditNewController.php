@@ -829,11 +829,26 @@ class FormViaFormWebAuditNewController extends CI_Controller
 
     public function mainFormAuditStore()
     {
+        $isAjaxCall = $this->input->is_ajax_request(); //@mitesh@08012025
+        $ajaxResponse = [
+            'status' => false,
+            'message' => 'Something went wrong! Please try again',
+            'redirection_url' => site_url() . "admin/web/formviaform/main/formlist",
+            'csrf_token'=>''
+        ];
+
         //Validate CSRF token
-        validateCsrf("custom_csrf_token_fvf_web_audit_controller"); //@mitesh@25102024 -- Do comment this in case of any issue in submission so it will works fine as before
-        
+        //validateCsrf("custom_csrf_token_fvf_web_audit_controller",$isAjaxCall); //@mitesh@25102024 -- Do comment this in case of any issue in submission so it will works fine as before #comment_csrf
+
+        /*
+        ##comment_csrf
+        if ($isAjaxCall) {
+            $token = generate_csrf_token("custom_csrf_token_fvf_web_audit_controller");
+            $ajaxResponse['csrf_token'] = $token;
+        }
+        */
         // by date picker => 06-2024,  > 2024-02
-        // echo '<pre>';print_r($_REQUEST); echo '</pre>';exit;
+        //echo '<pre>';print_r($_REQUEST); echo '</pre>';exit;
 
         /*
         ** @mitesh@23092024 - get back url value from hidden input 
@@ -877,9 +892,16 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $nc_id = $this->input->post('nc_id');
 
         if (!$isValidSubmission && !$nc_id) {
-            $this->session->set_flashdata('error', "Invalid submission! Please re-select the module and try again");
-            redirect(site_url() . "admin/web/formviaform/main/formlist");
-            die;
+            $errorMessage = "Invalid submission! Please re-select the module and try again";
+            $this->session->set_flashdata('error', $errorMessage);
+
+            if ($isAjaxCall) {
+                $ajaxResponse['message'] = $errorMessage;
+                $ajaxResponse['redirection_url'] = site_url() . "admin/web/formviaform/main/formlist";
+                $this->sendSaveAuditAjaxResponse($ajaxResponse);
+            } else {
+                redirect(site_url() . "admin/web/formviaform/main/formlist");
+            }
         }
 
         //open url vipin@01Nov2023
@@ -916,7 +938,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $opt_question_name = $this->input->post("opt_question_name");
         $answer_type = $this->input->post("answer_type");
         $option_question_answer = $this->input->post("option_question_answer");
-        $option_question_answer = $option_question_answer?array_filter($option_question_answer):[];
+        $option_question_answer = ($option_question_answer && is_array($option_question_answer)) ? array_filter($option_question_answer) : [];
 
         $fvf_section_id_audit = $this->input->post("fvf_section_id_audit");
         $fvf_main_audit_id = $this->input->post("fvf_main_audit_id");
@@ -988,8 +1010,16 @@ class FormViaFormWebAuditNewController extends CI_Controller
         if (empty($linked_mainaudit_id)) {
             $linked_mainaudit_id = 0;
         }
+
         if (!$fvf_main_form_id || !$fvf_main_field_id) {
-            redirect($_SERVER['HTTP_REFERER']);
+            if ($isAjaxCall) {
+                $errorMessage = "Request form is not found. Please check and try again";
+                $ajaxResponse['message'] = $errorMessage;
+                $ajaxResponse['redirection_url'] = $_SERVER['HTTP_REFERER'];
+                $this->sendSaveAuditAjaxResponse($ajaxResponse);
+            } else {
+                redirect($_SERVER['HTTP_REFERER']);
+            }
         }
 
         $form_answer_json = array();
@@ -1050,7 +1080,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
 
                     $field_array['answer_number_value'] = "";
                     if ($answer_number_value[$key][$keyA][$keyQ]) {
-                        $field_array['answer_number_value'] = implode(',', array_filter($answer_number_value[$key][$keyA][$keyQ]));
+                        $field_array['answer_number_value'] = is_array($answer_number_value[$key][$keyA][$keyQ]) ? implode(',', array_filter($answer_number_value[$key][$keyA][$keyQ])) : [];
                     }
 
                     // @maulik@21062024 - asnwer_attachment value
@@ -1104,7 +1134,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                     if (isset($option_question_answer[$key][$keyA][$keyQ]) && $option_question_answer[$key][$keyA][$keyQ] !== '') {
 
                         $option_question_answer_pass = array();
-                        $option_question_answer_new = array_filter($option_question_answer[$key][$keyA][$keyQ], function ($optFilterValue) {
+                        $option_question_answer_new = array_filter((is_array($option_question_answer[$key][$keyA][$keyQ]) ? $option_question_answer[$key][$keyA][$keyQ] : []), function ($optFilterValue) {
                             return $optFilterValue !== false && $optFilterValue !== null && $optFilterValue !== '';  // Remove false, null, and empty strings
                         });
 
@@ -1122,7 +1152,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                                 }
                             }
                         } else { //When answer object is empty -- Case - Checkbox - all relational checkbox are unchecked @mitesh@19092024
-                            $option_question_ids = array_filter($opt_question_id[$key][$keyA][$keyQ]);
+                            $option_question_ids = is_array($opt_question_id[$key][$keyA][$keyQ]) ? array_filter($opt_question_id[$key][$keyA][$keyQ]) : [];
                             foreach ($option_question_ids as $keyoq => $value_opq) {
                                 if ($value_opq) {
                                     $ar_add = array();
@@ -1175,6 +1205,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
 
         $post_data['is_draft'] = $isDraft; #To identify if -- IsDraft button clicked or not //@mitesh-saveasdraft
         $post_data['reference_answer_id'] = $referenceAnswerId; #@mitesh@18102024
+        $post_data['clone_reference_audit_id'] = $this->input->post('clone_reference_audit_id'); #@mitesh@02012025
 
         if ($audit_duration) {
             $post_data['audit_duration'] = time() - $audit_duration;
@@ -1186,7 +1217,13 @@ class FormViaFormWebAuditNewController extends CI_Controller
 
         if ($api_response && $api_response->status == "error") {
             $this->session->set_flashdata('error', $api_response->message);
-            redirect($_SERVER['HTTP_REFERER']);
+            if ($isAjaxCall) {
+                $ajaxResponse['message'] = $api_response->message;
+                $ajaxResponse['redirection_url'] = $_SERVER['HTTP_REFERER'];
+                $this->sendSaveAuditAjaxResponse($ajaxResponse);
+            } else {
+                redirect($_SERVER['HTTP_REFERER']);
+            }
         }
 
         $api_responsedata = $api_response->Root;
@@ -1234,8 +1271,14 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 $openURLRedirection .= "&link=$ncFormOpenUrl";
             }
             #openurl_redirect - @mitesh@02082024-end
-            redirect($openURLRedirection);
-            exit;
+            if ($isAjaxCall) {
+                $ajaxResponse['status'] = true;
+                $ajaxResponse['message'] = $api_response->message;
+                $ajaxResponse['redirection_url'] = site_url($openURLRedirection);
+                $this->sendSaveAuditAjaxResponse($ajaxResponse);
+            } else {
+                redirect($openURLRedirection);
+            }
         }
         //end
 
@@ -1244,9 +1287,25 @@ class FormViaFormWebAuditNewController extends CI_Controller
             if ($api_responsedata->next_section_id) {
                 set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                 if ($isDraft || $api_responsedata->isDraftSave == 1) {
-                    redirect("admin/web/formviaform/main/formfields/" . $fvf_main_form_id . "?fvf_main_audit_id=" . $api_responsedata->fvf_main_audit_id . "&fvf_section_id=" . $api_responsedata->next_section_id . "&linked_mainaudit_id=" . $api_responsedata->linked_mainaudit_id . "&redirect=" . $redirect . "&is_draft_audit=1");
+                    $responseRedirection = "admin/web/formviaform/main/formfields/" . $fvf_main_form_id . "?fvf_main_audit_id=" . $api_responsedata->fvf_main_audit_id . "&fvf_section_id=" . $api_responsedata->next_section_id . "&linked_mainaudit_id=" . $api_responsedata->linked_mainaudit_id . "&redirect=" . $redirect . "&is_draft_audit=1";
+                    if ($isAjaxCall) {
+                        $ajaxResponse['status'] = true;
+                        $ajaxResponse['message'] = $api_response->message;
+                        $ajaxResponse['redirection_url'] = site_url($responseRedirection);
+                        $this->sendSaveAuditAjaxResponse($ajaxResponse);
+                    } else {
+                        redirect($responseRedirection);
+                    }
                 } else {
-                    redirect("admin/web/formviaform/main/formfields/" . $fvf_main_form_id . "?fvf_main_audit_id=" . $api_responsedata->fvf_main_audit_id . "&fvf_section_id=" . $api_responsedata->next_section_id . "&linked_mainaudit_id=" . $api_responsedata->linked_mainaudit_id . "&redirect=" . $redirect);
+                    $responseRedirection = "admin/web/formviaform/main/formfields/" . $fvf_main_form_id . "?fvf_main_audit_id=" . $api_responsedata->fvf_main_audit_id . "&fvf_section_id=" . $api_responsedata->next_section_id . "&linked_mainaudit_id=" . $api_responsedata->linked_mainaudit_id . "&redirect=" . $redirect;
+                    if ($isAjaxCall) {
+                        $ajaxResponse['status'] = true;
+                        $ajaxResponse['message'] = $api_response->message;
+                        $ajaxResponse['redirection_url'] = site_url($responseRedirection);
+                        $this->sendSaveAuditAjaxResponse($ajaxResponse);
+                    } else {
+                        redirect($responseRedirection);
+                    }
                 }
             }
             if ($api_responsedata->is_section_show) :
@@ -1257,52 +1316,142 @@ class FormViaFormWebAuditNewController extends CI_Controller
                     $redirectionUrl .= "&reference_answer_id=$referenceAnswerId";
                 }
 
-                redirect($redirectionUrl);
+                if ($isAjaxCall) {
+                    $ajaxResponse['status'] = true;
+                    $ajaxResponse['message'] = $api_response->message;
+                    $ajaxResponse['redirection_url'] = site_url($redirectionUrl);
+                    $this->sendSaveAuditAjaxResponse($ajaxResponse);
+                } else {
+                    redirect($redirectionUrl);
+                }
             endif;
 
             if ($isDraft || $api_responsedata->isDraftSave == 1) {
                 if ($referenceAnswerId) {
                     //@mitesh@21102024 - If reference audit id found then get the audit id from it and redirect it to audit detail page
                     $auditDetails = $this->getReferenceAuditDetails($referenceAnswerId);
-                    redirect('admin/web/formviaform/main/auditedform/list/detail/' . $auditDetails->fvf_main_audit_id);
+                    $responseRedirection = 'admin/web/formviaform/main/auditedform/list/detail/' . $auditDetails->fvf_main_audit_id;
+                    if ($isAjaxCall) {
+                        $ajaxResponse['status'] = true;
+                        $ajaxResponse['message'] = $api_response->message;
+                        $ajaxResponse['redirection_url'] = site_url($responseRedirection);
+                        $this->sendSaveAuditAjaxResponse($ajaxResponse);
+                    } else {
+                        redirect($responseRedirection);
+                    }
                 } else {
-                    redirect("admin/web/formviaform/main/auditedforms?is_draft=1"); //@mitesh@22072024 - saveasdraft
+                    $responseRedirection = "admin/web/formviaform/main/auditedforms?is_draft=1";
+                    if ($isAjaxCall) {
+                        $errorMessage = "";
+                        $ajaxResponse['status'] = true;
+                        $ajaxResponse['message'] = $errorMessage;
+                        $ajaxResponse['redirection_url'] = site_url($responseRedirection);
+                        $this->sendSaveAuditAjaxResponse($ajaxResponse);
+                    } else {
+                        redirect($responseRedirection); //@mitesh@22072024 - saveasdraft
+                    }
                 }
             }
 
             if (!empty($redirect_url)) {
-                redirect($redirect_url);
+                if ($isAjaxCall) {
+                    $errorMessage = "";
+                    $ajaxResponse['status'] = true;
+                    $ajaxResponse['message'] = $errorMessage;
+                    $ajaxResponse['redirection_url'] = site_url($redirect_url);
+                    $this->sendSaveAuditAjaxResponse($ajaxResponse);
+                } else {
+                    redirect($redirect_url);
+                }
             } else {
-                redirect("admin/web/formviaform/main/auditedforms");
+                $responseRedirection = "admin/web/formviaform/main/auditedforms";
+                if ($isAjaxCall) {
+                    $errorMessage = "";
+                    $ajaxResponse['status'] = true;
+                    $ajaxResponse['message'] = $errorMessage;
+                    $ajaxResponse['redirection_url'] = site_url($responseRedirection);
+                    $this->sendSaveAuditAjaxResponse($ajaxResponse);
+                } else {
+                    redirect($responseRedirection);
+                }
             }
         }
 
         // Alarm Closure
         if ($alarm_notification_id) {
-            $this->session->set_flashdata('success', 'Alarm Closed Successfully');
-            echo "<script>window.history.go(-2);</script>";
-            die();
+            $successMessage = "Alarm Closed Successfully";
+            $this->session->set_flashdata('success', $successMessage);
+            if ($isAjaxCall) {
+                $ajaxResponse['status'] = true;
+                $ajaxResponse['message'] = $successMessage;
+                $ajaxResponse['redirection_url'] = "backStep2";
+                $this->sendSaveAuditAjaxResponse($ajaxResponse);
+            } else {
+                echo "<script>window.history.go(-2);</script>";
+                die();
+            }
         }
 
         //@kiran@26042024#ifblockapicall
         if ($api_responsedata->is_final_audited) :
             $this->load->model("v3/Form_audit_model");
-            $this->Form_audit_model->fnIfblockApiCall($this->user_id, $api_responsedata->fvf_main_audit_id);
+            $this->Form_audit_model->fnIfblockApiCall($this->user_id, $api_responsedata->fvf_main_audit_id,$isAjaxCall);
         endif;
         //End
 
-        if ($nc_id) :
-            $this->session->set_flashdata('success', 'NC Closed Successfully');
+        #@mitesh@03012024 --Redirect to NC Details screen if linked_mainaudit_id found and that linked audit have nc_id
+        $ncRedirectionUrl = false;
 
-            if ($backUrl) {
-                redirect($backUrl);
+        if ($linked_mainaudit_id) { #@mitesh@03012024
+            #Get audit details
+            $linkedAuditData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_audits", array("fvf_main_audit_id" => $linked_mainaudit_id));
+            if ($linkedAuditData && $linkedAuditData->nc_id) {
+                $ncRedirectionUrl = "admin/web/formviaform/tasktome/nc-detail?audit_id={$linkedAuditData->nc_audit_id}&nc_id={$linkedAuditData->nc_id}&nc_audit_id={$linkedAuditData->nc_audit_id}&screen=nc-audit-list-detail";
+            }
+        } else if ($nc_id) {
+            $linkedAuditData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_audits", array("fvf_main_audit_id" => $api_responsedata->fvf_main_audit_id));
+            if ($linkedAuditData && $linkedAuditData->nc_id) {
+                $ncRedirectionUrl = "admin/web/formviaform/tasktome/nc-detail?audit_id={$linkedAuditData->nc_audit_id}&nc_id={$linkedAuditData->nc_id}&nc_audit_id={$linkedAuditData->nc_audit_id}&screen=nc-audit-list-detail";
+            }
+        }
+
+        if ($nc_id) :
+            $successMessage = 'NC Closed Successfully';
+            $this->session->set_flashdata('success', $successMessage);
+            if ($ncRedirectionUrl) {
+                if ($isAjaxCall) {
+                    $ajaxResponse['status'] = true;
+                    $ajaxResponse['message'] = $successMessage;
+                    $ajaxResponse['redirection_url'] = site_url($ncRedirectionUrl);
+                    $this->sendSaveAuditAjaxResponse($ajaxResponse);
+                } else {
+                    redirect($ncRedirectionUrl);
+                }
+            } else if ($backUrl) {
+                if ($isAjaxCall) {
+                    $ajaxResponse['status'] = true;
+                    $ajaxResponse['message'] = $api_response->message;
+                    $ajaxResponse['redirection_url'] = $backUrl;
+                    $this->sendSaveAuditAjaxResponse($ajaxResponse);
+                } else {
+                    redirect($backUrl);
+                }
             } else {
-                echo "<script>window.history.go(-2);</script>";
-                die();
+                if ($isAjaxCall) {
+                    $ajaxResponse['status'] = true;
+                    $ajaxResponse['message'] = $api_response->message;
+                    $ajaxResponse['redirection_url'] = "backStep2";
+                    $this->sendSaveAuditAjaxResponse($ajaxResponse);
+                } else {
+                    echo "<script>window.history.go(-2);</script>";
+                    die();
+                }
             }
         endif;
 
-        $this->session->set_flashdata('success', 'Audit Submitted Successfully');
+        // $successMessage = 'Audit Submitted Successfully';
+        $successMessage = $api_response->message;
+        $this->session->set_flashdata('success', $successMessage);
 
         //@kiran@16082023 - IF-block status api in background
         $this->session->set_userdata('last_auditid', $api_responsedata->fvf_main_audit_id);
@@ -1326,31 +1475,94 @@ class FormViaFormWebAuditNewController extends CI_Controller
                     $previous_url = $redirect_url;
                 }
             }
-            redirect($previous_url);
+
+            if ($isAjaxCall) {
+                $ajaxResponse['status'] = true;
+                $ajaxResponse['message'] = $successMessage;
+                $ajaxResponse['redirection_url'] = $previous_url;
+                $this->sendSaveAuditAjaxResponse($ajaxResponse);
+            } else {
+                redirect($previous_url);
+            }
         endif;
 
         if ($module_data && $module_data->selected_page_id == 1) :
-            redirect("admin/web/formviaform/main/scan-unique-number");
+            $responseRedirection = "admin/web/formviaform/main/scan-unique-number";
+            if ($isAjaxCall) {
+                $ajaxResponse['status'] = true;
+                $ajaxResponse['message'] = $successMessage;
+                $ajaxResponse['redirection_url'] = site_url($responseRedirection);
+                $this->sendSaveAuditAjaxResponse($ajaxResponse);
+            } else {
+                redirect($responseRedirection);
+            }
         // elseif($is_secondary_audit):
         //     redirect($previous_url);
         else :
             //vipin@11Apr2024
-            if (!empty($redirect_url)) {
-                redirect($redirect_url);
+            if ($ncRedirectionUrl) { #@mitesh@03012024
+                if ($isAjaxCall) {
+                    $ajaxResponse['status'] = true;
+                    $ajaxResponse['message'] = $successMessage;
+                    $ajaxResponse['redirection_url'] = site_url($ncRedirectionUrl);
+                    $this->sendSaveAuditAjaxResponse($ajaxResponse);
+                } else {
+                    redirect($ncRedirectionUrl);
+                }
+            } else if (!empty($redirect_url)) {
+                if ($isAjaxCall) {
+                    $ajaxResponse['status'] = true;
+                    $ajaxResponse['message'] = $successMessage;
+                    $ajaxResponse['redirection_url'] = $redirect_url;
+                    $this->sendSaveAuditAjaxResponse($ajaxResponse);
+                } else {
+                    redirect($redirect_url);
+                }
             } else {
                 if ($isDraft) {
-                    redirect("admin/web/formviaform/main/auditedforms?is_draft=1");
+                    $responseRedirection = "admin/web/formviaform/main/auditedforms?is_draft=1";
+                    if ($isAjaxCall) {
+                        $ajaxResponse['status'] = true;
+                        $ajaxResponse['message'] = $successMessage;
+                        $ajaxResponse['redirection_url'] = site_url($responseRedirection);
+                        $this->sendSaveAuditAjaxResponse($ajaxResponse);
+                    } else {
+                        redirect($responseRedirection);
+                    }
                 } else {
                     if ($referenceAnswerId) {
                         //@mitesh@21102024 - If reference audit id found then get the audit id from it and redirect it to audit detail page
                         $auditDetails = $this->getReferenceAuditDetails($referenceAnswerId);
-                        redirect('admin/web/formviaform/main/auditedform/list/detail/' . $auditDetails->fvf_main_audit_id);
+
+                        $responseRedirection = 'admin/web/formviaform/main/auditedform/list/detail/' . $auditDetails->fvf_main_audit_id;
+                        if ($isAjaxCall) {
+                            $ajaxResponse['status'] = true;
+                            $ajaxResponse['message'] = $successMessage;
+                            $ajaxResponse['redirection_url'] = site_url($responseRedirection);
+                            $this->sendSaveAuditAjaxResponse($ajaxResponse);
+                        } else {
+                            redirect($responseRedirection);
+                        }
                     } else {
-                        redirect("admin/web/formviaform/main/auditedforms");
+                        $responseRedirection = "admin/web/formviaform/main/auditedforms";
+                        if ($isAjaxCall) {
+                            $ajaxResponse['status'] = true;
+                            $ajaxResponse['message'] = $successMessage;
+                            $ajaxResponse['redirection_url'] = site_url($responseRedirection);
+                            $this->sendSaveAuditAjaxResponse($ajaxResponse);
+                        } else {
+                            redirect($responseRedirection);
+                        }
                     }
                 }
             }
         endif;
+    }
+
+    public function sendSaveAuditAjaxResponse($ajaxResponse)
+    {
+        echo json_encode($ajaxResponse);
+        die;
     }
 
     public function getReferenceAuditDetails($referenceAnswerId)
@@ -3124,6 +3336,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
             $url = site_url() . "api/v3/formviaform/questions?fvf_main_form_id=" . $formId . "&user_id=" . $this->user_id . "&fvf_section_id=" . $sectionId;
             $apiData = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
             if ($apiData && isset($apiData->section_data) && isset($apiData->section_data[0])) {
+		$other_data = $apiData->other_data;#@mitesh@16012025 - #Answer_Formula
 
                 $mainFormlist = $this->Sitefunction->getIdWiseData("form_via_form_main_forms", "fvf_main_form_id", $formId);
                 $columnstyle = $mainFormlist->fvf_main_form_style == 1 ? 'col-md-12' : ($mainFormlist->fvf_main_form_style == 2 ? 'col-md-6' : 'col-md-4');
@@ -3137,7 +3350,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
                     'uniqueSectionCount' => $repeatSectionCount,
                     'question_count' => 0,
                     'columnstyle' => $columnstyle,
-                    'responsibility_list' => $apidata_responsbility
+                    'responsibility_list' => $apidata_responsbility,
+                    'other_data'=>$other_data #@mitesh@16012025 - #Answer_Formula
                 ], true);
 
                 $response = [
