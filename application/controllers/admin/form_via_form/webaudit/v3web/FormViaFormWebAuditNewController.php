@@ -3336,6 +3336,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
             $url = site_url() . "api/v3/formviaform/questions?fvf_main_form_id=" . $formId . "&user_id=" . $this->user_id . "&fvf_section_id=" . $sectionId;
             $apiData = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
             if ($apiData && isset($apiData->section_data) && isset($apiData->section_data[0])) {
+		$other_data = $apiData->other_data;#@mitesh@16012025 - #Answer_Formula
 
                 $other_data = $apiData->other_data;#@mitesh@16012025 - #Answer_Formula
 
