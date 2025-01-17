@@ -36,12 +36,14 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                 <label for="url" class="form-label">
                                     Select Module (Map only for DIY Reports)
                                 </label>
-                                <select class="form-control module_list" style="width: 97%" name="module_id">
+                                <select class="form-control module_names" style="width: 97%" name="module_id">
                                     <option value="">No Module</option>
                                     <?php
                                     foreach ($modules_data as $key => $value) {
                                     ?>
-                                        <option <?= $module_id == $value->module_id ? "selected" : ""; ?> value="<?= $value->module_id; ?>"><?= $value->module_name; ?></option>
+                                    
+                                        <option <?= ($report_id) ? ($module_id == $value->module_id ? "selected" : "") : ""; ?> value="<?= $value->module_id; ?>"><?= $value->module_name; ?></option>
+                                        <!-- <option value="<?= $value->module_id; ?>"><?= $value->module_name; ?></option> -->
                                     <?php
                                     }
                                     ?>
@@ -87,7 +89,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                 <div class="col-md-9">
                                 </div>
                                 <div class="col-md-3">
-                                    <a href="<?=site_url('admin/external/report/add');?>" class="btn btn-secondary" style="float: right; margin-right: -16%; margin-left: 3%">Cancel</a>
+                                    <a href="<?=site_url('admin/external/report/add?module_id=' . $module_id);?>" class="btn btn-secondary" style="float: right; margin-right: -16%; margin-left: 3%">Cancel</a>
                                     <button type="Submit" class="btn btn-success" style="float: right">Submit</button>
                                 </div>
                             </div>
@@ -97,9 +99,26 @@ $company_id = $this->session->userdata('company_data')['company_id'];
             </div>
         </div>
     </div>
-    <div class="m-portlet m-portlet--mobile">
+    <div class="m-portlet m-portlet--mobile report_data" id="table_data">
         <div class="m-portlet__body">
             <div class="table-responsive">
+                <!-- @maulik@18122024 ## add module selection dropdown add above the table -->
+                <div class="form-group col-md-4" style="position: relative; left: -1rem;">
+                    <label for="url" class="form-label">
+                        Select Module (Map only for DIY Reports)
+                    </label>
+                    <select class="form-control module_list" style="width: 97%" name="module_name">
+                        <option value="">No Module</option>
+                        <?php
+                        foreach ($modules_data as $key => $value) {
+                        ?>
+                            <option <?= $module_id == $value->module_id ? "selected" : ""; ?> value="<?= $value->module_id; ?>"><?= $value->module_name; ?></option>
+                        <?php
+                        }
+                        ?>
+                    </select>
+                </div>
+                <!-- end -->
                 <!--begin: Datatable -->
                 <table id="sample_1" class="table table-bordered display nowrap" style="width:100%">
                     <thead>
@@ -176,50 +195,57 @@ $company_id = $this->session->userdata('company_data')['company_id'];
 </script>
 <script type="text/javascript">
     $('.module_list').select2();
+    $('.module_names').select2(); // @maulik@18122024 ## initialize new dropdown
 
+    // $(".module_list").on("change", function (e) {
+    //     let module_id = $(this).find(":selected").val();
+    //     let id = $('.report_data').attr('id');
+
+    //     $.ajax({
+    //         type: 'GET',
+    //         url: site_url + "admin/company/ExternalReportController/addExternalReports",
+    //         data: { module_id: module_id }, // Send module_id as part of the request
+    //         success: function (data) {
+    //             // Assuming `data` contains the HTML or JSON response
+    //             $('#table_data').html(data); // Update table content dynamically
+    //             $('html, body').animate({
+    //                 scrollTop: $('#table_data').offset().top
+    //             }, 500); // Scroll to the table after updating
+    //         },
+    //         error: function (xhr) {
+    //             console.error("Error fetching data:", xhr.responseText);
+    //         }
+    //     });
+    // });
     $(".module_list").on("change",function(e){
         let module_id = $(this).find(":selected").val();
-        window.location.href = site_url+"admin/external/report/add?module_id="+module_id;
+        let id = $('.report_data').attr('id');
+        // console.log(id)
+        // $.ajax({
+        //     type: 'get',
+        //     url: site_url+"admin/company/ExternalReportController/addExternalReports",
+        //     data: {module_id:module_id},
+        //     success: function (data) {
+        //         window.location.reload();
+        //         // $('#sample_1').DataTable().draw();
+        //     }
+        // });
+        window.location.href = site_url+"admin/external/report/add?module_id="+module_id+"#"+id;
     });
-    // $(document).ready(function (){
-    //        // on form submit
-    //       $("#module_url_forms").on('submit', function() {
-    //           // to each unchecked checkbox
-    //           $(this + 'input[type=checkbox]:not(:checked)').each(function () {
-    //               // set value 0 and check it
-    //               $(this).attr('checked', true).val(0);
-    //           });
+    
+</script>
 
-    //       })
-    // });
-    // $(document).on('click', '.addURL', function(){
-    //   var lastDiv = $('.urlSection:last');
-    //   var newDiv = lastDiv.clone();
-    //   newDiv.find(':text').val('');
-    //   newDiv.find(':checkbox').prop('checked', false);
-    //   newDiv.find('.removeURL').removeAttr('data-rel');
-    //   lastDiv.after(newDiv);
-    // });
-    // $(document).on('click', '.removeURL', function(){
-    //   var id = $(this).attr("data-rel");
-    //     if(typeof id != 'undefined'){
-    //         var confirm_action = confirm("Are you sure to delete!");
-    //         if (confirm_action == true) {
-    //           $(this).parents('.urlSection').remove();
-    //             $.ajax({
-    //                 type: 'get',
-    //                 url: site_url+"admin/company/ExternalReportController/externalReportDelete",
-    //                 data: {id:id},
-    //                 success: function (data) {
-    //                   window.location.reload();
-    //                 }
-    //             });
-    //         }else{
-    //             return false;
-    //         }
-    //     }else{
-    //       $(this).parents('.urlSection').remove();
-    //     }
-    //   // }
-    // });
+<script>
+$(document).ready(function () {
+    // Check if the URL contains the #table_data hash
+    if (window.location.hash === "#table_data") {
+        // Smooth scroll to the #table_data div
+        const target = $('#table_data');
+        if (target.length) { // Ensure the element exists
+            $('html, body').animate({
+                scrollTop: 400
+            }, 500); // Adjust 500ms for the scrolling duration
+        }
+    }
+});
 </script>

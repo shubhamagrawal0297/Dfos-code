@@ -79,13 +79,22 @@
 						</span>
 					</div>
 				</div>
+				<!-- <div class="col-md-3">
+					<label>Date</label>
+					<input class="form-control form-control-inline" size="16" type="hidden" name="fromdate" id="fromdate" value="<?=(!empty($search_data->formdate) && $search_data->formdate != '' ? date('d-m-Y',strtotime($search_data->formdate)) : '');?>" />
+					<input class="form-control form-control-inline" size="16" type="hidden" name="todate" id="todate" value="<?=(!empty($search_data) && $search_data->todate != '' ? date('d-m-Y',strtotime($search_data->todate)) : '');?>"  />
+					<div id="datepicker_todate" style="background: #fff; cursor: pointer; padding: 5px 10px; border: 1px solid #ccc; width: 100%">
+					    <i class="fa fa-calendar"></i>&nbsp;
+					    <span></span> <i class="fa fa-caret-down"></i>
+					</div>
+				</div> -->
 				<div class="col-md-4">
 					<div class="form-group">
 						<label>Resource</label>
 						<select class="form-control m-input" name="resource_id[]" id="resource_id" multiple>
 							<?php if(!empty($machine_list)) : ?>
 								<?php foreach ($machine_list as $key => $l_row)  : ?>
-									<option value="<?=($l_row->location_id);?>" <?=(!empty($machine_array) && in_array($l_row->location_id,$machine_array) ? "selected" : ($machine_id == $l_row->location_id ? "selected" : ""));?> ><?=($l_row->location_id);?> - <?=($l_row->location_name);?></option>
+									<option value="<?=($l_row->location_id);?>" <?=(!empty($machine_array) && is_array($machine_array) && in_array($l_row->location_id,$machine_array) ? "selected" : ($machine_id == $l_row->location_id ? "selected" : ""));?> ><?=($l_row->location_id);?> - <?=($l_row->location_name);?></option>
 								<?php endforeach;?>
 							<?php endif; ?>
 						</select>
@@ -120,6 +129,7 @@
                                 <th>Shift</th>
 								<th id="mxwidcol">Hour</th>
 								<th id="mxwidcol">Machine Name</th>
+								<th id="mxwidcol">Model Name</th>
 								<th align="right">Production</th>
 								<!-- <th align="right">Shots</th> -->
 								<th align="right">Rejection Qty</th>
@@ -195,7 +205,72 @@
 	});
 </script>
 <script type="text/javascript">
-     $('#datefilter').datepicker({
+
+	// Nilesh@13012025##-date-range filter new future added
+	// var start = moment().set('hour', 0).set('minute',0);	//moment().subtract(29, 'days');	//To pass default one month
+	// var end = moment().set('hour', 23);
+
+	// var start = moment().startOf('month'); // First day of the current month
+	// var end = moment().endOf('month');     // Last day of the current month
+
+	// function cb(start, end) {
+	// 	$('#datepicker_todate span').html(start.format('DD-MM-YYYY') + ' - ' + end.format('DD-MM-YYYY'));
+    // 	$('#fromdate').attr('value', start.format('MM/DD/YYYY'));
+    // 	$('#todate').attr('value', end.format('MM/DD/YYYY'));
+
+    // }
+	// var today = new Date();
+	// var startNew = moment(today, "DD-MM-YYYY");
+	// var endNew = moment(today, "DD-MM-YYYY");
+
+	// $('#datepicker_todate').daterangepicker({
+	// 	alwaysShowCalendars: true,
+	// 	startDate: start,
+	// 	endDate: end,
+	// 	autoUpdateInput: false,
+	// 	locale: {
+	// 		format: 'DD-MM-YYYY',
+	// 		cancelLabel: 'Clear'
+	// 	}
+	// }, cb);
+    // cb(start, end);
+
+	var start = moment().startOf('month');  // First day of the current month
+	var end = moment().endOf('month');      // Last day of the current month
+
+	function cb(start, end) {
+		$('#datepicker_todate span').html(start.format('DD-MM-YYYY') + ' - ' + end.format('DD-MM-YYYY'));
+		$('#fromdate').val(start.format('MM/DD/YYYY'));
+		$('#todate').val(end.format('MM/DD/YYYY'));
+	}
+
+	$('#datepicker_todate').daterangepicker({
+		alwaysShowCalendars: true,
+		showDropdowns: true,              // Enables month and year selection
+		startDate: start,
+		endDate: end,
+		autoUpdateInput: false,
+		locale: {
+			format: 'DD-MM-YYYY',
+			cancelLabel: 'Clear'
+		},
+		isInvalidDate: function(date) {
+			// Restrict date selection to the current selected month
+			return date.month() !== start.month() || date.year() !== start.year();
+		}
+	}, function(start, end) {
+		// Update the selected range within the same month
+		var newStart = moment(start).startOf('month');
+		var newEnd = moment(start).endOf('month');
+		cb(start, end);
+	});
+
+	// Initialize with the current month pre-selected
+	cb(start, end);
+
+	// end
+
+    $('#datefilter').datepicker({
     	format: 'dd-mm-yyyy',
     	todayBtn: "linked",
     	clearBtn: true,
@@ -206,6 +281,18 @@
             rightArrow: '<i class="la la-angle-right"></i>'
         }
     });
+
+	// $('#todate').datepicker({
+    // 	format: 'dd-mm-yyyy',
+    // 	todayBtn: "linked",
+    // 	clearBtn: true,
+    //     todayHighlight: true,
+    //     orientation: "bottom left",
+    //     templates: {
+    //         leftArrow: '<i class="la la-angle-left"></i>',
+    //         rightArrow: '<i class="la la-angle-right"></i>'
+    //     }
+    // });
 
 	$('.applydatefilter').on('click',function(e){
 		e.preventDefault();
@@ -218,6 +305,7 @@
 	
 	function ajaxTableLoad(is_filter = null) {
         var fromdate = $('input[name=formdate').val();
+		// var todate = $('input[name=todate').val();
 		var resource_id = $("#resource_id").val();
 		var shift = $("#shift").find("option:selected").val();
         $('#sample_1').DataTable().destroy();
@@ -249,6 +337,7 @@
                 'url': site_url + 'admin/things-connect/rejection-report-filter',
                 'data': function(data) {
                     data.fromdate = fromdate,
+					// data.todate = todate,
 					data.resource_id = resource_id,
 					data.shift = shift
                 }
@@ -268,6 +357,7 @@
 				{data: 'shift'},
                 {data: 'hours'},
 				{data: 'machine_name'},
+				{data: 'model_name'},
 				{data: 'actual_production',className: 'text-right'},
 				{data: 'rejection_qty',className: 'text-right'},
 				// {data: 'rejection',className: 'text-right'},
@@ -316,10 +406,10 @@
 				// end
 
 				// Update the footer with the total values
-				$(api.column(5).footer()).html(samVal(5).toFixed(2));
 				$(api.column(6).footer()).html(samVal(6).toFixed(2));
 				$(api.column(7).footer()).html(samVal(7).toFixed(2));
-				$(api.column(8).footer()).html(samVal(8).toFixed(2));
+				$(api.column(9).footer()).html(samVal(9).toFixed(2));
+				$(api.column(10).footer()).html(samVal(10).toFixed(2));
 			}
         });
     }

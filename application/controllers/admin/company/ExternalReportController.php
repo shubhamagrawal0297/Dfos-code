@@ -17,7 +17,7 @@ class ExternalReportController extends CI_Controller
         $this->plant_id = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
         $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
     }
-    public function addExternalReports()
+    public function addExternalReports17012025()
     {
         $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
         // add module_id filter #vipin@21Dec2023
@@ -55,6 +55,52 @@ class ExternalReportController extends CI_Controller
         $data['module_id'] = $module_id;
 
         $this->load->view("company/externla_reports/report_list", $data);
+    }
+
+    public function addExternalReports()
+    {
+        $this->UrlAccessModel->canAcessSettings([2, 7]);
+        
+        $report_id = $this->input->get("report_id");
+        $module_id = $this->input->get("module_id") ?? 0;
+        
+        if ($report_id) {
+            $edit_data = $this->Sitefunction->fetchData("tbl_external_reports", ["report_id" => $report_id]);
+            $data['edit_data'] = $edit_data[0];
+            $module_id = $edit_data[0]->module_id;
+        }
+
+        $data['report_data'] = $this->Sitefunction->fetchData("tbl_external_reports", [
+            "company_id" => $this->company_id,
+            "module_id" => $module_id
+        ]);
+        // echo '<pre>';print_r($this->input->is_ajax_request());exit;
+        if ($this->input->is_ajax_request()) {
+            // If it's an AJAX request, load only the table part
+            echo $data;
+            // $this->load->view("company/externla_reports/report_list", $data);
+        } else {
+            // Load the full page otherwise
+            $user_role = $this->user_role;
+            if ($user_role == 7) {
+                $user_data = $this->CommonConnectionModel->getIdWiseData("users", "user_id", $this->user_id);
+                $user_admin_modules = $user_data->user_admin_modules ? $user_data->user_admin_modules : '';
+                $arg = ["company_id" => $this->company_id, 'user_modules' => $user_admin_modules];
+                $modules_data = $this->ModuleModel->module_list($arg);
+                $data['modules_data'] = $modules_data;
+            } else {
+                $data['modules_data'] = $this->Sitefunction->fetchData("modules", [
+                    "company_id" => $this->company_id,
+                    "deleted_at" => "0000-00-00 00:00:00",
+                    "module_status" => 0
+                ]);
+            }
+
+            $data['report_id'] = $report_id;
+            $data['module_id'] = $module_id;
+
+            $this->load->view("company/externla_reports/report_list", $data);
+        }
     }
     public function externalReportStore()
     {

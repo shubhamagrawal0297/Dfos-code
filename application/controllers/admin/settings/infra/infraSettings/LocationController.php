@@ -1082,6 +1082,10 @@ class LocationController extends CI_Controller {
         }
 
         $this->db->update('machine_maps',array('area_id' =>$user_area,'line_id' =>$user_line),array('location_id' =>$machine_id));
+
+        // @maulik@17012025 update department_id and line_id when mapped resourses
+        $this->db->update('locations', array('department_id' => $user_area, 'line_id' => $user_line), array('location_id' => $machine_id)); 
+        
         //@maulik@mixpanel-11/11/2024
         $locationData = $this->Sitefunction->fetchData("locations",array("location_id"=>$machine_id),"location_name")[0]??"";//@maulik@mixpanel-11/11/2024
         $this->MixPanelModal->trackActivity(

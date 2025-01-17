@@ -268,26 +268,25 @@ $selected_resources = $user_data->user_resources; // PHP array
     var initiallySelectedResources = <?php echo json_encode(!empty($selected_resources) ? explode(',', $selected_resources) : []); ?>;
 
     // Handle the 'Select All' for Modules
-    // $("#checkAllModules").click(function() {
-    //     if ($(this).prop('checked') == true) {
-    //         // Select all modules when "Select All" is checked
-    //         $("#user_modules > option").prop("selected", "selected");
-    //     } else {
-    //         if (initiallySelectedModules.length === 0) {
-    //             // If initiallySelectedModules is empty, unselect everything
-    //             $("#user_modules > option").prop("selected", false);
-    //         } else {
-    //             // Unselect only the modules that were not initially selected when "Select All" is unchecked
-    //             $("#user_modules > option").each(function() {
-    //                 if (!initiallySelectedModules.includes($(this).val())) {
-    //                     $(this).prop("selected", false);
-    //                 }
-    //             });
-    //         }
-    //     }
-    //     $("#user_modules").trigger("change");
-    // });
-	// Handle the 'Select All' for Modules
+    $("#checkAllModules").click(function() {
+        if ($(this).prop('checked') == true) {
+            // Select all modules when "Select All" is checked
+            $("#user_modules > option").prop("selected", "selected");
+        } else {
+            if (initiallySelectedModules.length === 0) {
+                // If initiallySelectedModules is empty, unselect everything
+                $("#user_modules > option").prop("selected", false);
+            } else {
+                // Unselect only the modules that were not initially selected when "Select All" is unchecked
+                $("#user_modules > option").each(function() {
+                    if (!initiallySelectedModules.includes($(this).val())) {
+                        $(this).prop("selected", false);
+                    }
+                });
+            }
+        }
+        $("#user_modules").trigger("change");
+    });
 
 
     // Handle the 'Select All' for Resources

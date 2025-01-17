@@ -88,6 +88,9 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 			<div class="m-portlet__head-caption">
 				<div class="m-portlet__head-title">
 					<h3 class="m-portlet__head-text">
+						<?php if(!empty($alarm_id) && $alarm_id > 0) { ?>
+							<a href="<?=site_url('admin/alarmMail/details/')?><?=$alarm_id;?>" class="btn btn-secondary" style="background: #ccc">BACK</a>&nbsp; &nbsp;&nbsp; &nbsp;
+						<?php }else{ ?>
 						<?php if ($screentype == 'activity') : ?>
 							<a href="<?= $refrrer_url ?>" class="btn btn-secondary" style="background: #ccc">BACK</a>&nbsp; &nbsp;&nbsp; &nbsp;
 						<?php elseif ($screentype == 'approval'): #kiran@06032024#sequenceapproval ?>
@@ -95,6 +98,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 						<?php else : ?>
 							<a href="<?= site_url() ?>admin/web/formviaform/main/task/list/new" class="btn btn-secondary" style="background: #ccc">BACK</a>&nbsp; &nbsp;&nbsp; &nbsp;
 						<?php endif ?>
+						<?php } ?>
 						<strong>Submitted By</strong> : <?= $other_data->audited_by; ?> &nbsp; | &nbsp;
 						<strong>Date</strong> : <?= date("d M, Y h:i A", strtotime($other_data->audited_date)); ?>&nbsp; | &nbsp;
 						<strong>Submission Duration</strong> : <?= $other_data->audit_duration; ?>

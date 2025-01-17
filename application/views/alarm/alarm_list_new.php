@@ -19,6 +19,10 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 	.action_btn:hover {
 		text-decoration: none;
 	}
+	.datepicker {
+	    z-index: 1051 !important;
+	}
+
 </style>
 <div class="m-content">
 	<!-- #Maulik#15March2024 Add back button -->
@@ -110,7 +114,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 						if ($result) {
 							foreach ($result as $key => $value) {
 								$chkClosure = $this->Sitefunction->getIdWiseData('alarm_closure', 'alarm_trigger_id', $value->id);
-								//print_r($value); exit;	
+								// print_r($value); exit;	
 
 						?>
 								<tr>
@@ -121,7 +125,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 											$value->fvf_main_audit_id = $audit_data->fvf_main_audit_id ?? "";
 										?>
 											<?php if ($value->fvf_main_audit_id) : ?>
-												<a href="<?= site_url(); ?>admin/web/formviaform/main/auditedform/detail/<?= $value->fvf_main_audit_id; ?>" class="btn action_btn">
+												<a href="<?= site_url(); ?>admin/web/formviaform/main/auditedform/detail/<?= $value->fvf_main_audit_id; ?>?alarm_id=<?=$value->alarm_id?>" class="btn action_btn">
 													<i class="fa fa-eye" style="color: <?= ($chkClosure->closure_by) ? 'limegreen' : '#000' ?>" title="View"></i>
 												</a>
 											<?php else : ?>
@@ -156,7 +160,14 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 																		<label for="max" class="form-label">
 																			Date
 																		</label>
-																		<input type="date" name="date" class="form-control" placeholder="Enter Date" value="<?= $chkClosure->date ?>" />
+																		<div class='input-group date' id='datefilternew'>
+																			<input type='text' class="form-control m-input" name="date" id="formdate" value="<?=(!empty($chkClosure->date) ? date('d-m-Y',strtotime($chkClosure->date)) : date('d-m-Y'));?>" readonly  placeholder="DD-MM-YYYY"/>
+																			<span class="input-group-addon">
+																				<i class="la la-calendar"></i>
+																			</span>
+																		</div>
+
+																		<!-- <input type="date" name="date" class="form-control" placeholder="Enter Date" value="<?= $chkClosure->date ?>" /> -->
 																	</div>
 																	<div class="form-group col-md-12">
 																		<label for="control-limit-3" class="form-label">
@@ -241,7 +252,13 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 																			<label for="max" class="form-label">
 																				Date
 																			</label>
-																			<input type="date" name="date" class="form-control" placeholder="Enter Date" value="" required="" />
+																			<!-- <input type="date" name="date" class="form-control" placeholder="Enter Date" value="<?=date('d-m-Y');?>" required="" /> -->
+																			<div class='input-group date' id='datefilternew1'>
+																				<input type='text' class="form-control m-input" name="date" id="formdate" value="<?=(date('d-m-Y'));?>" readonly  placeholder="DD-MM-YYYY"/>
+																				<span class="input-group-addon">
+																					<i class="la la-calendar"></i>
+																				</span>
+																			</div>
 																		</div>
 																		<div class="form-group col-md-12">
 																			<label for="control-limit-3" class="form-label">
@@ -323,6 +340,30 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 			}]
 		});
 	});
+	
+	$('#datefilternew1').datepicker({
+    	format: 'dd-mm-yyyy',
+    	todayBtn: "linked",
+    	clearBtn: true,
+        todayHighlight: true,
+        orientation: "bottom left",
+        templates: {
+            leftArrow: '<i class="la la-angle-left"></i>',
+            rightArrow: '<i class="la la-angle-right"></i>'
+        }
+    });
+
+	$('#datefilternew').datepicker({
+    	format: 'dd-mm-yyyy',
+    	todayBtn: "linked",
+    	clearBtn: true,
+        todayHighlight: true,
+        orientation: "bottom left",
+        templates: {
+            leftArrow: '<i class="la la-angle-left"></i>',
+            rightArrow: '<i class="la la-angle-right"></i>'
+        }
+    });
 
 	var start = moment().subtract(6, 'days'); //moment().subtract(29, 'days');	//To pass default one month
 	var end = moment();

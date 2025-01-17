@@ -32,7 +32,7 @@
             $value->fvf_main_audit_id = $audit_data->fvf_main_audit_id ?? "";
           ?>
             <?php if($value->fvf_main_audit_id):?>
-              <a href="<?=site_url();?>admin/web/formviaform/main/auditedform/detail/<?=$value->fvf_main_audit_id;?>" class="btn action_btn">
+              <a href="<?=site_url();?>admin/web/formviaform/main/auditedform/detail/<?=$value->fvf_main_audit_id;?>?alarm_id=<?=$value->alarm_id?>" class="btn action_btn">
                 <i class="fa fa-eye" style="color: <?= ($chkClosure->closure_by) ? 'limegreen' : '#000'?>" title="View"></i>
               </a>
             <?php else:?>

@@ -53,7 +53,7 @@ $this->load->view("layout/header");
                             </span>
                             <h3 class="m-portlet__head-text">
                             	<span><?=$line_data ? $line_data->line_name : '';?> / Shift Based Production Planning Add</span>
-                            	<a style="float: right;" href="<?=site_url('admin/digital-twin-new/machines');?>" class="btn btn-blueButton "> Back</a>
+                            	<!-- <a style="float: right;" href="<?=site_url('admin/digital-twin-new/machines');?>" class="btn btn-blueButton "> Back</a> -->
                             </h3>
                         </div>
                     </div>
@@ -63,6 +63,7 @@ $this->load->view("layout/header");
 					<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
 					<input type="hidden" name="line_id" value="<?=$line_id;?>">
 					<input type="hidden" name="plan_production_type" value="shift">
+					<input type="hidden" name="total_npa" id="npaCount_1" value="0">
 					<div class="m-portlet__body">
 						<div class="row">
 							<div class="row col-md-12">
@@ -149,7 +150,7 @@ $this->load->view("layout/header");
 						</div>
 						<div class="row">
                             <div class="col-8 text-left">
-                            	<strong style="text-decoration: underline;cursor: pointer;" class="addNewRow" data-rel="checkboxOptionTable" >Add New Value</strong>
+                            	<!-- <strong style="text-decoration: underline;cursor: pointer;" class="addNewRow" data-rel="checkboxOptionTable" >Add New Value</strong> -->
                             </div>
                             <div class="col-4 text-right">
                                 <button type="Submit" class="btn btn-success">
@@ -237,9 +238,9 @@ $this->load->view("layout/header");
 								<td><?=$row->total_plan_production;?></td>
 								<td><?=$tt_prod;?></td>
 								<td><?=!empty($production_weight) ? $production_weight : 0;?></td>
-								<td><?=!empty($production_weight) ? round($production_weight / $minutesDiff,7) : 0;?></td>
+								<td><?=!empty($production_weight) ? round($production_weight / $total_available_min,7) : 0;?></td>
 								<td><?=$row->plan_npa;?></td>
-								<td><?=$total_minutes_active;?></td>
+								<td><?=$total_available_min;?></td>
 								<td><?=date('d-m-Y',strtotime($row->start_date));?></td>
 								<td><?=$row->start_time;?></td>
 								<td><?=date('d-m-Y',strtotime($row->end_date));?></td>
@@ -277,7 +278,7 @@ $this->load->view("layout/header");
 									<?php if($row->extend_status == 1  && !empty($plan_status)) : ?>
 										<span style="color: green;"><strong>Plan Extended</strong></span>
 									<?php endif; ?>
-									<?php if($user_role == 2 || $user_role == 8 || $user_role == 5) : ?>
+									<?php if($user_role == 2 || $user_role == 8 || $user_role == 5 || $user_role == 7) : ?>
 
 										<?php if($row->production_status == 1 && empty($plan_status)) : ?>
 											<!-- <span style="color: red;">Plan Expired</span> -->
@@ -665,6 +666,7 @@ $this->load->view("layout/header");
     	var startTime = ".startTime_"+indexID;
     	var startDate = ".startDate_"+indexID;
     	var plantdate = ".plantdate_"+indexID;
+		var npaCount = "#npaCount_"+indexID;
     	var endTime = ".endTime_"+indexID;
     	var endDate = ".endDate_"+indexID;
     	var modelSelected = "#modelId_"+indexID;
@@ -741,12 +743,14 @@ $this->load->view("layout/header");
 					            success : function(response) { 
 					            	var plan_count = JSON.parse(response);  
 					            	called_count = 0;   
-					                if(plan_count && plan_count !='' && plan_count !='false'){
-					                	$(productionPlan).val(plan_count);
+					                if(plan_count.plan_production && plan_count.plan_production !='' && plan_count !='false'){
+					                	$(productionPlan).val(plan_count.plan_production);
+										$(npaCount).val(plan_count.npa_count);
 					                	$(productionPlan).removeClass("error");
 					                	$(errorId).hide();
 					                }else{
 					                	$(productionPlan).val("");
+										$(npaCount).val("");
 					                }
 					            },
 					            error : function(request,error)

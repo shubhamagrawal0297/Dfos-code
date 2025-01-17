@@ -8,7 +8,6 @@ class FormViaFormCloneFormController extends CI_Controller {
             redirect("login",'refresh');
             die();
         }
-        
         $this->load->model("FormViaFormMainModel");
         $this->load->model("CommonConnectionModel");
         $this->load->model('ChecksheetModel');
@@ -743,135 +742,145 @@ class FormViaFormCloneFormController extends CI_Controller {
                     $form_questions = $this->Sitefunction->fetchData("form_via_form_main_fields",$where_question);
 
                     $mappingFormQueId = []; #to store old form's question ids with new form ques ids
-            
-                    foreach ($form_questions as $value) {
-                        
-                        $insert_question = array();
-                        foreach($value as $key=>$val) { 
-                            if($key != "fvf_main_field_id") {
-                                if($key == "created_at" || $key == "updated_at"){
-                                    $val = CURRENT_DATETIME;
-                                }   
-                                if($key == "fvf_main_form_id"){
-                                    $val = $array_arg['new_fvf_main_form_id'];
-                                }
-                                if($key == "fvf_section_id"){
-                                    $val = $new_fvf_section_id;
-                                }
-                                if($key == "fvf_main_field_workflow_targetdate"){
-                                    $val = 0;
-                                }
-                                if($key == "fvf_main_field_workflow_targetdate" || $key == "fvf_main_field_workflow_is_volunteer"){
-                                    $val = 0;
-                                }
-                                if($key == "fvf_main_field_workflow_users"){
-                                    $val = "";
-                                }
-                                if($key == "drilldown_relational_qn_id"){ //@mitesh-21062024- while clone dont save any relational answer id for drill down
-                                    $val = 0;
-                                }
-                                $insert_question[$key] = $val;
-                            }
-                        }
-                        
-                        if($insert_question){
-                            
-                            $this->db->insert("form_via_form_main_fields",$insert_question);
-                            $new_fvf_main_field_id = $this->db->insert_id();
 
-                            $mappingFormQueId[$value->fvf_main_field_id] = $new_fvf_main_field_id;
-
-                            $this->db->update('form_via_form_if_blocks',array('question_id' => $new_fvf_main_field_id),array('left_form_id' => $array_arg['new_fvf_main_form_id'], 'question_id' => $value->fvf_main_field_id));
-
-                            //@kiran@22082023 - Clone process cate-terminate
-                            $arg_pcr = array('question_id'=>$value->fvf_main_field_id,"new_question_id"=>$new_fvf_main_field_id,"mainform_id"=>$array_arg['new_fvf_main_form_id'],"left_form_id"=>$array_arg['new_fvf_main_form_id'],"left_form_type"=>1);
-                            if($array_arg['is_secondary'] == 1):
-                                $arg_pcr['left_form_type'] = 3;
-                                $arg_pcr['mainform_id'] = $array_arg['mainform_id'];
-                            endif;
-                            $this->cloneProcessQuestions($arg_pcr);
-                            $this->cloneActionNode($arg_pcr);
-                            //End
-
-                            $where_option = array("fvf_main_field_id"=>$value->fvf_main_field_id,"deleted_at"=>"0000-00-00 00:00:00");
-                            $question_options = $this->Sitefunction->fetchData("form_via_form_main_field_options",$where_option);
-
-                            if($question_options){
-                                foreach ($question_options as $value_op) {
-
-                                    $insert_option = array();
-                                    foreach($value_op as $key_op=>$val_op) { 
-                                        if($key_op != "fvf_main_field_option_id") {
-                                            if($key_op == "created_at" || $key_op == "updated_at"){
-                                                $val_op = CURRENT_DATETIME;
-                                            }   
-                                            if($key_op == "fvf_main_field_id"){
-                                                $val_op = $new_fvf_main_field_id;
-                                            }
-                                            if($key_op == "fvfmain_optionworkflow_users"){
-                                                $val_op = NULL;
-                                            }
-                                            if($key_op == "fvf_main_field_option_color"){
-                                                $val_op = NULL;
-                                            }
-                                            $insert_option[$key_op] = $val_op;
-                                        }
+                    // Process questions in chunks
+                    $chunks = array_chunk($form_questions, 5); // Break into chunks of 100 //@kiran@16012025 - To resolve lock table issue
+                
+                    foreach ($chunks as $chunk) {
+                        foreach ($chunk as $value) {
+                            $insert_question = array();
+                            foreach($value as $key=>$val) { 
+                                if($key != "fvf_main_field_id") {
+                                    if($key == "created_at" || $key == "updated_at"){
+                                        $val = CURRENT_DATETIME;
+                                    }   
+                                    if($key == "fvf_main_form_id"){
+                                        $val = $array_arg['new_fvf_main_form_id'];
                                     }
+                                    if($key == "fvf_section_id"){
+                                        $val = $new_fvf_section_id;
+                                    }
+                                    if($key == "fvf_main_field_workflow_targetdate"){
+                                        $val = 0;
+                                    }
+                                    if($key == "fvf_main_field_workflow_targetdate" || $key == "fvf_main_field_workflow_is_volunteer"){
+                                        $val = 0;
+                                    }
+                                    if($key == "fvf_main_field_workflow_users"){
+                                        $val = "";
+                                    }
+                                    if($key == "drilldown_relational_qn_id"){ //@mitesh-21062024- while clone dont save any relational answer id for drill down
+                                        $val = 0;
+                                    }
+                                    $insert_question[$key] = $val;
+                                }
+                            }
+                            
+                            if($insert_question){
+                                
+                                $this->db->insert("form_via_form_main_fields",$insert_question);
+                                $new_fvf_main_field_id = $this->db->insert_id();
 
-                                    if($insert_option){
+                                $mappingFormQueId[$value->fvf_main_field_id] = $new_fvf_main_field_id;
 
-                                        $this->db->insert("form_via_form_main_field_options",$insert_option);
-                                        $new_fvf_main_field_option_id = $this->db->insert_id();
+                                //$this->db->update('form_via_form_if_blocks',array('question_id' => $new_fvf_main_field_id),array('left_form_id' => $array_arg['new_fvf_main_form_id'], 'question_id' => $value->fvf_main_field_id));
+                                //@kiran@16012025
+                                $checkIFData = $this->Sitefunction->fetchDataSingleRow("form_via_form_if_blocks",["question_id"=>$new_fvf_main_field_id,"left_form_id"=>$array_arg['new_fvf_main_form_id']],"id");
+                                if($checkIFData){
+                                    $this->db->update('form_via_form_if_blocks',array('question_id' => $new_fvf_main_field_id),array('left_form_id' => $array_arg['new_fvf_main_form_id'], 'question_id' => $value->fvf_main_field_id));
+                                }
+                                //end
 
-                                        $where_option_opq = array("option_id"=>$value_op->fvf_main_field_option_id,"question_id"=>$value->fvf_main_field_id,"deleted_at"=>"0000-00-00 00:00:00");
-                                        $option_questions = $this->Sitefunction->fetchData("form_via_form_main_fields_opt_questions",$where_option_opq);
+                                //@kiran@22082023 - Clone process cate-terminate
+                                $arg_pcr = array('question_id'=>$value->fvf_main_field_id,"new_question_id"=>$new_fvf_main_field_id,"mainform_id"=>$array_arg['new_fvf_main_form_id'],"left_form_id"=>$array_arg['new_fvf_main_form_id'],"left_form_type"=>1);
+                                if($array_arg['is_secondary'] == 1):
+                                    $arg_pcr['left_form_type'] = 3;
+                                    $arg_pcr['mainform_id'] = $array_arg['mainform_id'];
+                                endif;
+                                $this->cloneProcessQuestions($arg_pcr);
+                                $this->cloneActionNode($arg_pcr);
+                                //End
 
-                                        if($option_questions){
-                                            foreach ($option_questions as $value_op_qn) {
-                                                
-                                                $insert_option_question = array();
-                                                foreach($value_op_qn as $key_op_qn=>$val_op_qn) { 
-                                                    if($key_op_qn != "opt_question_id") {
-                                                        if($key_op_qn == "created_at" || $key_op_qn == "updated_at"){
-                                                            $val_op_qn = CURRENT_DATETIME;
-                                                        }   
-                                                        if($key_op_qn == "question_id"){
-                                                            $val_op_qn = $new_fvf_main_field_id;
-                                                        }
-                                                        if($key_op_qn == "option_id"){
-                                                            $val_op_qn = $new_fvf_main_field_option_id;
-                                                        }
-                                                        $insert_option_question[$key_op_qn] = $val_op_qn;
-                                                    }
+                                $where_option = array("fvf_main_field_id"=>$value->fvf_main_field_id,"deleted_at"=>"0000-00-00 00:00:00");
+                                $question_options = $this->Sitefunction->fetchData("form_via_form_main_field_options",$where_option);
+
+                                if($question_options){
+                                    foreach ($question_options as $value_op) {
+
+                                        $insert_option = array();
+                                        foreach($value_op as $key_op=>$val_op) { 
+                                            if($key_op != "fvf_main_field_option_id") {
+                                                if($key_op == "created_at" || $key_op == "updated_at"){
+                                                    $val_op = CURRENT_DATETIME;
+                                                }   
+                                                if($key_op == "fvf_main_field_id"){
+                                                    $val_op = $new_fvf_main_field_id;
                                                 }
+                                                if($key_op == "fvfmain_optionworkflow_users"){
+                                                    $val_op = NULL;
+                                                }
+                                                if($key_op == "fvf_main_field_option_color"){
+                                                    $val_op = NULL;
+                                                }
+                                                $insert_option[$key_op] = $val_op;
+                                            }
+                                        }
 
-                                                if($insert_option_question){
+                                        if($insert_option){
 
-                                                    $this->db->insert("form_via_form_main_fields_opt_questions",$insert_option_question);
-                                                    $new_opt_question_id = $this->db->insert_id();
-                                                    //remove deleted at beacause it is not used any other place #vipin@09june2023
-                                                    // $where_option_opq_opn = array("opt_question_id"=>$value_op_qn->opt_question_id,"deleted_at"=>"0000-00-00 00:00:00");
-                                                    $where_option_opq_opn = array("opt_question_id"=>$value_op_qn->opt_question_id);
-                                                    $option_question_options = $this->Sitefunction->fetchData("form_via_form_main_fields_opt_question_options",$where_option_opq_opn);
+                                            $this->db->insert("form_via_form_main_field_options",$insert_option);
+                                            $new_fvf_main_field_option_id = $this->db->insert_id();
 
-                                                    if($option_question_options){
-                                                        foreach ($option_question_options as  $value_opqn_opn) {
-                                                            
-                                                            $insert_option_question_opn = array();
-                                                            foreach($value_opqn_opn as $key_op_qn_op=>$val_op_qn_op) { 
-                                                                if($key_op_qn_op != "ans_opt_question_id") {
-                                                                    if($key_op_qn_op == "created_at" || $key_op_qn_op == "updated_at"){
-                                                                        $val_op_qn_op = CURRENT_DATETIME;
-                                                                    }
-                                                                    if($key_op_qn_op == "opt_question_id"){
-                                                                        $val_op_qn_op = $new_opt_question_id;
-                                                                    }
-                                                                    $insert_option_question_opn[$key_op_qn_op] = $val_op_qn_op;
-                                                                }
+                                            $where_option_opq = array("option_id"=>$value_op->fvf_main_field_option_id,"question_id"=>$value->fvf_main_field_id,"deleted_at"=>"0000-00-00 00:00:00");
+                                            $option_questions = $this->Sitefunction->fetchData("form_via_form_main_fields_opt_questions",$where_option_opq);
+
+                                            if($option_questions){
+                                                foreach ($option_questions as $value_op_qn) {
+                                                    
+                                                    $insert_option_question = array();
+                                                    foreach($value_op_qn as $key_op_qn=>$val_op_qn) { 
+                                                        if($key_op_qn != "opt_question_id") {
+                                                            if($key_op_qn == "created_at" || $key_op_qn == "updated_at"){
+                                                                $val_op_qn = CURRENT_DATETIME;
+                                                            }   
+                                                            if($key_op_qn == "question_id"){
+                                                                $val_op_qn = $new_fvf_main_field_id;
                                                             }
-                                                            if($insert_option_question_opn){
-                                                                $this->db->insert("form_via_form_main_fields_opt_question_options",$insert_option_question_opn);
-                                                                $new_opt_question_option_id = $this->db->insert_id();
+                                                            if($key_op_qn == "option_id"){
+                                                                $val_op_qn = $new_fvf_main_field_option_id;
+                                                            }
+                                                            $insert_option_question[$key_op_qn] = $val_op_qn;
+                                                        }
+                                                    }
+
+                                                    if($insert_option_question){
+
+                                                        $this->db->insert("form_via_form_main_fields_opt_questions",$insert_option_question);
+                                                        $new_opt_question_id = $this->db->insert_id();
+                                                        //remove deleted at beacause it is not used any other place #vipin@09june2023
+                                                        // $where_option_opq_opn = array("opt_question_id"=>$value_op_qn->opt_question_id,"deleted_at"=>"0000-00-00 00:00:00");
+                                                        $where_option_opq_opn = array("opt_question_id"=>$value_op_qn->opt_question_id);
+                                                        $option_question_options = $this->Sitefunction->fetchData("form_via_form_main_fields_opt_question_options",$where_option_opq_opn);
+
+                                                        if($option_question_options){
+                                                            foreach ($option_question_options as  $value_opqn_opn) {
+                                                                
+                                                                $insert_option_question_opn = array();
+                                                                foreach($value_opqn_opn as $key_op_qn_op=>$val_op_qn_op) { 
+                                                                    if($key_op_qn_op != "ans_opt_question_id") {
+                                                                        if($key_op_qn_op == "created_at" || $key_op_qn_op == "updated_at"){
+                                                                            $val_op_qn_op = CURRENT_DATETIME;
+                                                                        }
+                                                                        if($key_op_qn_op == "opt_question_id"){
+                                                                            $val_op_qn_op = $new_opt_question_id;
+                                                                        }
+                                                                        $insert_option_question_opn[$key_op_qn_op] = $val_op_qn_op;
+                                                                    }
+                                                                }
+                                                                if($insert_option_question_opn){
+                                                                    $this->db->insert("form_via_form_main_fields_opt_question_options",$insert_option_question_opn);
+                                                                    $new_opt_question_option_id = $this->db->insert_id();
+                                                                }
                                                             }
                                                         }
                                                     }

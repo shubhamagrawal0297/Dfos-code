@@ -139,12 +139,14 @@ class UserController extends REST_Controller {
                     $this->db->select('user_id');
                     $this->db->from('users');
                     $this->db->where('email', $email);
+                    $this->db->where('deleted_at', '0000-00-00 00:00:00');
                     $query = $this->db->get();
                     $userID = $query->row(); 
 
                     $this->db->select('password_updated_at, created_at,enable_password, user_id');
                     $this->db->from('users');
                     $this->db->where('user_id', $userID->user_id);
+                    $this->db->where('deleted_at', '0000-00-00 00:00:00');
                     $query = $this->db->get();
                     $result = $query->row();
                     

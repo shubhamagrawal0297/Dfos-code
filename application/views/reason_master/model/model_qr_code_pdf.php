@@ -54,6 +54,7 @@ ob_start();
 <?php
 	$html = ob_get_clean();
     $dompdf->loadHtml($html);
+	$dompdf->set_option('isRemoteEnabled', true);
     $dompdf->setPaper('A4', 'portrait'); /*landscape*/
     $dompdf->render();
     $pdf = $dompdf->output();

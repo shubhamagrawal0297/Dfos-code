@@ -668,7 +668,7 @@ $this->load->view("layout/header");
             // @maulik@13092024 - ##WorkflowListingCookie
             stateSave: true,
             stateDuration: -1,
-            stateSaveCallback: function (settings, data) {
+            /*stateSaveCallback: function (settings, data) {
                 // Save the state as a cookie
                 setCookie('workflow_listing_datatable_state', JSON.stringify(data)); // Cookie expires when browser close
             },
@@ -676,6 +676,33 @@ $this->load->view("layout/header");
                 // Load the state from the cookie
                 var data = getCookie('workflow_listing_datatable_state');
                 return data ? JSON.parse(data) : null;
+            },*/
+            stateSaveCallback: function(settings, data) {
+                // Retrieve the current module
+                var currentModule = <?=$currentModuleId?>; // Replace with your logic to get the module
+                // Add the module identifier to the state data
+                data.module = currentModule;
+                // Save the state as a cookie
+                setCookie('workflow_listing_datatable_state', JSON.stringify(data)); // Cookie expires when browser close
+            },
+            stateLoadCallback: function(settings) {
+                // Retrieve the current module
+                var currentModule = <?=$currentModuleId?>; // Replace this with your logic to get the module
+                // Retrieve the saved state from the cookie
+                var savedState = getCookie('workflow_listing_datatable_state');
+                if (savedState) {
+                    var stateData = JSON.parse(savedState);
+                    
+                    // Check if the module has changed
+                    if (stateData.module !== currentModule) {
+                        // Module has changed, clear the state
+                        deleteCookie('workflow_listing_datatable_state');
+                        return null; // Return null to reset the DataTable state
+                    }
+                    // If module matches, return the saved state
+                    return stateData;
+                }
+                return null; // No state saved
             },
             stateLoadParams: function (settings, data) {
                 // Clear the search value (but retain pagination, sorting, etc.)
@@ -1282,6 +1309,10 @@ $this->load->view("layout/header");
             }
         }
         return "";
+    }
+    //@maulik@06012025 Function to delete a cookie
+    function deleteCookie(name) {
+        document.cookie = name + '=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
     }
 
     // @pravesh@29052024 - Version Control in Workflow Listing

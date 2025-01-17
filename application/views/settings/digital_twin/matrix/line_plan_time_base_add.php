@@ -49,7 +49,7 @@ $this->load->view("layout/header");
                             </span>
                             <h3 class="m-portlet__head-text">
                             	<span><?=$line_data ? $line_data->line_name : '';?> / Time Based Production Planning Add</span>
-                            	<a style="float: right;" href="<?=site_url('admin/digital-twin-new/machines');?>" class="btn btn-blueButton "> Back</a>
+                            	<!-- <a style="float: right;" href="<?=site_url('admin/digital-twin-new/machines');?>" class="btn btn-blueButton "> Back</a> -->
                             </h3>
                         </div>
                     </div>

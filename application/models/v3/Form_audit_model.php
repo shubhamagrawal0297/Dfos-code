@@ -1338,7 +1338,7 @@ class Form_audit_model extends CI_Model
     }
 
     //@kiran@26042024#ifblockapicall - Call IF block api in background , This api is responsible for enable/disable secondary form based on ifblock conditions , Call immediatly after audit submit
-    public function fnIfblockApiCall($user_id, $audit_id)
+    public function fnIfblockApiCall($user_id, $audit_id, $isAjaxCall = false)
     {
         $post_data = array("user_id" => $user_id, "fvf_main_audit_id" => $audit_id);
         $this->session->set_userdata('last_auditid', NULL);
@@ -1354,7 +1354,9 @@ class Form_audit_model extends CI_Model
                 "data" => $data
             ]);
         } else {
-            http_response_code(400);
+            if (!$isAjaxCall) { //@mitesh@08012025 - Ajax based audit submission related changes
+                http_response_code(400);
+            }
             //@kiran@12062024#ncClosureworkflow - NC closure form workflow trigger
             return json_encode([
                 "status" => "error",

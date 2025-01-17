@@ -1,26 +1,29 @@
 <?php
+
 if ($is_open_url) {
     $this->load->view("layout/header_open_url");
 } else {
     $this->load->view("layout/header");
 }
-$is_secondary = $other_data->is_secondary; #For secondary form submission => is_secondary_audit = 1 and linked_mainaudit_id = Main Audit Id is must
+$is_secondary = !empty($other_data) ? $other_data->is_secondary : ''; #For secondary form submission => is_secondary_audit = 1 and linked_mainaudit_id = Main Audit Id is must
 $rererenceAnswerId = (isset($_GET['reference_answer_id']) && $_GET['reference_answer_id']) ? $_GET['reference_answer_id'] : '';
 #Load CSS File
 $this->load->view("form_via_form/webaudit/main/v3/question_form_css");
+
+
 ?>
 <div class="m-content">
     <!-- Row 1 -->
     <div class="row">
 
         <?php
-        if (true) //Make it false to hide below button
+        if (!$is_open_url && false) //Make it false to hide below button
         {
         ?>
             <div class="col-md-12">
                 <?php
                 $currentUrl = current_url();
-                $newUiUrl =  str_replace('formfields', 'audit', $currentUrl);
+                $newUiUrl = str_replace('formfields', 'audit', $currentUrl);
                 $finalUrl = $newUiUrl . "?" . http_build_query($_GET);
                 ?>
                 <a class="btn btn-primary float-right mb-3" href="<?= $finalUrl ?>" target="_blank">Switch to OLD UI</a>
@@ -64,29 +67,36 @@ $this->load->view("form_via_form/webaudit/main/v3/question_form_css");
                         $backUrl = site_url() . 'admin/web/formviaform/main/formlist';
                     }
                 ?>
-                    <button data-backurl="<?= $backUrl ?>" class="btn btn-secondary mb-2 ml-0 open_url_back_btn">BACK</button>
+                    <button data-backurl="<?= $backUrl ?>"
+                        class="btn btn-secondary mb-2 ml-0 open_url_back_btn">BACK</button>
                 <?php } ?>
                 <!-- end@maulik -->
-                <strong class="main_form_title"><?= $other_data ? $other_data->fvf_main_form_name : '&nbsp;'; ?></strong>
+                <strong
+                    class="main_form_title"><?= $other_data ? $other_data->fvf_main_form_name : '&nbsp;'; ?></strong>
                 <!-- @Maulik @27-05-2024 secondary dynamic report button -->
 
                 <!-- Audit Dynamic buttons -->
                 <!-- #Pending - KT_Req for Audit dynamic buttons  -->
-                <?php if (!empty($audit_form_dynamic_buttons)) : ?>
-                    <?php foreach ($audit_form_dynamic_buttons as $audit_dynamic_button) : ?>
+                <?php if (!empty($audit_form_dynamic_buttons)): ?>
+                    <?php foreach ($audit_form_dynamic_buttons as $audit_dynamic_button): ?>
                         <?php
                         //@kiran@05072024#botforbutton - BOT button 
-                        if ($audit_dynamic_button->button_url_type == 2) :
+                        if ($audit_dynamic_button->button_url_type == 2):
                         ?>
-                            <a href='javascript:void(0)' data-id="<?= $audit_dynamic_button->modules_url_id ?>" class="btn btn-dark float-right btn-dynamic ml-3 mr-3 botApibutton"> <?= $audit_dynamic_button->title ?></a>
+                            <a href='javascript:void(0)' data-id="<?= $audit_dynamic_button->modules_url_id ?>"
+                                class="btn btn-dark float-right btn-dynamic ml-3 mr-3 botApibutton">
+                                <?= $audit_dynamic_button->title ?></a>
                         <?php
-                        elseif ($audit_dynamic_button->disp_new_tab == 2) :
+                        elseif ($audit_dynamic_button->disp_new_tab == 2):
                         ?>
-                            <a href='javascript:void(0)' style="margin-top: -5px;" data-url="<?= $audit_dynamic_button->url ?>" class="btn btn-dark float-right btn-dynamic mb-2 mr-3 api-button"> <?= $audit_dynamic_button->title ?> </a>
+                            <a href='javascript:void(0)' style="margin-top: -5px;" data-url="<?= $audit_dynamic_button->url ?>"
+                                class="btn btn-dark float-right btn-dynamic mb-2 mr-3 api-button">
+                                <?= $audit_dynamic_button->title ?> </a>
                         <?php
-                        else :
+                        else:
                         ?>
-                            <a href='<?= $audit_dynamic_button->url ?>' style="margin-top: -5px;" class="btn btn-dark float-right mb-2 mr-3" <?= $audit_dynamic_button->disp_new_tab == 1 ? 'target="_blank"' : '' ?>> <?= $audit_dynamic_button->title ?> </a>
+                            <a href='<?= $audit_dynamic_button->url ?>' style="margin-top: -5px;"
+                                class="btn btn-dark float-right mb-2 mr-3" <?= $audit_dynamic_button->disp_new_tab == 1 ? 'target="_blank"' : '' ?>> <?= $audit_dynamic_button->title ?> </a>
                         <?php
                         endif;
                         ?>
@@ -97,17 +107,22 @@ $this->load->view("form_via_form/webaudit/main/v3/question_form_css");
             </div>
             <!--  /.AuditView -->
 
+
             <?php
-            #Pending - KT_Req for gunjan code below
-            //@gunjan@08072024-Add sens ro approval button in behalf of is_remak_checked column on basis of main ans id
-            $approvalData = $this->Sitefunction->fetchData("form_via_form_main_audit_answers", array("fvf_main_ans_id" => $ncDetails->nc_detail[0]->fvf_main_ans_id))[0] ?? "";
-            if ($ncDetails->nc_detail[0]->task_status == 2 && $approvalData->is_remark_checked == 0) {
+            $ncDetailsFirstObject = isset($ncDetails->nc_detail[0]) ? $ncDetails->nc_detail[0] : false;
+            if ($ncDetailsFirstObject) {
+                #Pending - KT_Req for gunjan code below
+                //@gunjan@08072024-Add sens ro approval button in behalf of is_remak_checked column on basis of main ans id
+                $approvalData = $this->Sitefunction->fetchData("form_via_form_main_audit_answers", array("fvf_main_ans_id" => $ncDetailsFirstObject->fvf_main_ans_id))[0] ?? "";
+                if ($ncDetailsFirstObject && $ncDetailsFirstObject->task_status == 2 && $approvalData->is_remark_checked == 0) {
             ?>
-                <form action="<?= site_url('admin/web/formviaform/auditApprove'); ?>" method="post">
-                    <input type="hidden" name="approveAudit[]" id="approveAudit" value="<?php echo $ncDetails->nc_detail[0]->fvf_main_ans_id; ?>">
-                    <input type="submit" value="Send for approval" id="approvalButton" class="btn btn-primary text-white">
-                </form>
+                    <form action="<?= site_url('admin/web/formviaform/auditApprove'); ?>" method="post">
+                        <input type="hidden" name="approveAudit[]" id="approveAudit"
+                            value="<?php echo $ncDetailsFirstObject->fvf_main_ans_id; ?>">
+                        <input type="submit" value="Send for approval" id="approvalButton" class="btn btn-primary text-white">
+                    </form>
             <?php
+                }
             }
             //@gunjan@08072024@end
             ?>
@@ -118,18 +133,24 @@ $this->load->view("form_via_form/webaudit/main/v3/question_form_css");
             <div class="m-portlet m-portlet--tab form_data">
 
                 <!-- Audit Form Start -->
-                <form class="m-form m-form--fit m-form--label-align-right" method="post" id="fvfAuditForm" action="<?= site_url(); ?>admin/web/formviaform/store-audit">
+                <form class="m-form m-form--fit m-form--label-align-right" method="post" id="fvfAuditForm"
+                    action="<?= site_url(); ?>admin/web/formviaform/store-audit">
                     <input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
-                    <input type="hidden" name="backbtn" value="<?= (isset($_GET['backbtn']) && $_GET['backbtn']) ? $_GET['backbtn'] : '' ?>">
+                    <input type="hidden" name="backbtn"
+                        value="<?= (isset($_GET['backbtn']) && $_GET['backbtn']) ? $_GET['backbtn'] : '' ?>">
                     <input type="hidden" name="reference_answer_id" value="<?= $rererenceAnswerId ?>">
-                    <input type="hidden" name="ref_module_id" value="<?= (isset($_GET['ref_module_id']) && $_GET['ref_module_id']) ? $_GET['ref_module_id'] : '' ?>">
-                    <input type="hidden" name="isLinkedMainFormIsClosureForm" value="<?= $isLinkedMainFormIsClosureForm ?>">
+                    <input type="hidden" name="ref_module_id"
+                        value="<?= (isset($_GET['ref_module_id']) && $_GET['ref_module_id']) ? $_GET['ref_module_id'] : '' ?>">
+                    <input type="hidden" name="isLinkedMainFormIsClosureForm"
+                        value="<?= $isLinkedMainFormIsClosureForm ?>">
                     <input type="hidden" name="is_draft">
                     <input type="hidden" name="redirect_url" value="<?= $redirect_url; ?>">
                     <input type="hidden" name="redirect" value="<?= $redirect; ?>">
-                    <input type="hidden" name="fvf_main_form_id" value="<?= $other_data ? $other_data->fvf_main_form_id : ''; ?>">
+                    <input type="hidden" name="fvf_main_form_id"
+                        value="<?= $other_data ? $other_data->fvf_main_form_id : ''; ?>">
                     <input type="hidden" name="fvf_section_id_audit" value="<?= $fvf_section_id_audit; ?>">
                     <input type="hidden" name="fvf_main_audit_id" value="<?= $fvf_main_audit_id; ?>">
+                    <input type="hidden" name="clone_reference_audit_id" value="<?= $clone_reference_audit_id; ?>">
                     <input type="hidden" name="fvf_schedule_id" value="<?= $fvf_schedule_id; ?>">
                     <input type="hidden" name="is_open_url" value="<?= $is_open_url; ?>">
                     <input type="hidden" name="encode_url" value="<?= $encode_url; ?>">
@@ -162,7 +183,8 @@ $this->load->view("form_via_form/webaudit/main/v3/question_form_css");
                             <div class="col-md-12">
                                 <div class="row">
                                     <div class="col-lg-12 mt-4">
-                                        <div class="m-accordion m-accordion--default m-accordion--solid" id="m_accordion_5" role="tablist">
+                                        <div class="m-accordion m-accordion--default m-accordion--solid" id="m_accordion_5"
+                                            role="tablist">
                                             <!-- @mitesh@21062024-ttm_secondary_form_view - bind common view for main form details -->
                                             <?php $this->load->view("form_via_form/webaudit/activity/audit_activity_main_form_details", [
                                                 'main_form' => $main_form->main_form,
@@ -176,12 +198,14 @@ $this->load->view("form_via_form/webaudit/main/v3/question_form_css");
                             </div>
                         <?php
                         }
+
                         if ($isTTMClosureForm) {
                         ?>
                             <div class="col-md-12">
                                 <div class="row">
                                     <div class="col-lg-12 mt-4">
-                                        <div class="m-accordion m-accordion--default m-accordion--solid" id="m_accordion_nc_list" role="tablist">
+                                        <div class="m-accordion m-accordion--default m-accordion--solid"
+                                            id="m_accordion_nc_list" role="tablist">
                                             <!-- @mitesh@21062024-task_to_me_common_nc_detail_view -->
                                             <?php
                                             $this->load->view("form_via_form/webaudit/tasktome/task_to_me_common_nc_detail_view", [
@@ -213,7 +237,7 @@ $this->load->view("form_via_form/webaudit/main/v3/question_form_css");
                             $uniqueSectionId = '';
                             $uniqueSectionCount = 0;
 
-                            $totalSections = count($sectionlist);
+                            $totalSections = !empty($sectionlist) ? count($sectionlist) : 0;
 
                             // echo "<pre>";
                             // print_r($sectionlist);
@@ -221,8 +245,12 @@ $this->load->view("form_via_form/webaudit/main/v3/question_form_css");
 
                             $questionCounting = 1;
 
+                            if (empty($sectionlist)) {
+                                $sectionlist = [];
+                            }
                             // Section for loop starts
                             $sectionLoop = 0;
+                            $validation_fields = []; #@mitesh@16012025 - #Answer_Formula
                             foreach ($sectionlist as $keyS => $value_sec) {
                                 if ($sectionLoop > 0) {
                                     $questionCounting += $sectionQuestionCount;
@@ -263,26 +291,46 @@ $this->load->view("form_via_form/webaudit/main/v3/question_form_css");
                                     </div>
                                     <!-- /.Section Name Div -->
 
-                                    <input type="hidden" name="fvf_section_name[<?= $value_sec->fvf_section_id; ?>]" value="<?= $value_sec->fvf_section_name; ?>">
-                                    <input type="hidden" name="fvf_section_id[<?= $value_sec->fvf_section_id; ?>]" class="fvf_section_id_class" value="<?= $value_sec->fvf_section_id; ?>">
+                                    <input type="hidden" name="fvf_section_name[<?= $value_sec->fvf_section_id; ?>]"
+                                        value="<?= $value_sec->fvf_section_name; ?>">
+                                    <input type="hidden" name="fvf_section_id[<?= $value_sec->fvf_section_id; ?>]"
+                                        class="fvf_section_id_class" value="<?= $value_sec->fvf_section_id; ?>">
 
                                     <?php
                                     $question_count_total += count($value_sec->question_data);
+
+                                    ##@mitesh@16012025 - #Answer_Formula - code moved from formviaform_mainform_questions - As its creating issue while section_wise_audit is off
+                                    if ($other_data->is_validation_form == 1) {
+                                        foreach ($value_sec->question_data as $key => $value) {
+                                            if ($value->fvf_main_field_type == "Number" && $value->is_validation == "1" && !empty($value->esg_answer_formula)) {
+                                                $validation_fields[] = $value->validation_fields;
+                                            }
+                                        }
+                                    }
+
                                     //Common view for Question listing and Repeat section questions
                                     $this->load->view("form_via_form/webaudit/main/v3/formviaform_mainform_questions", [
                                         'value_sec' => $value_sec,
                                         'uniqueSectionCount' => $uniqueSectionCount,
-                                        'question_count' => $questionCounting
-                                    ]); ?>
+                                        'question_count' => $questionCounting,
+                                        'validation_fields' => $validation_fields #@mitesh@16012025 - #Answer_Formula
+                                    ]);
 
-                                    <div id="cloneAppendDiv<?= $value_sec->fvf_section_id; ?>_<?= $keyS ?>" style="width: 100%;"></div>
+                                    ?>
+
+                                    <div id="cloneAppendDiv<?= $value_sec->fvf_section_id; ?>_<?= $keyS ?>"
+                                        style="width: 100%;"></div>
                                     <!-- Repeat Question -->
                                     <?php if ($value_sec->is_repeat_section && $showRepeatSectionButton) {
                                         $repeat_label = !empty($value_sec->is_repeat_label) ? $value_sec->is_repeat_label : 'Repeat Section';
                                     ?>
                                         <div class="row col-md-12 ml-0">
-                                            <button type="button" class="btn default" onclick="return repeatSection(this,<?= $value_sec->fvf_section_id; ?>,'<?= $other_data->fvf_main_form_id; ?>','<?= $keyS ?>')"><i class="fa fa-plus mr-2"></i><?= $repeat_label ?></button> <span class="mt-2">
-                                                <span class="repeatCountNumberBtn<?= $value_sec->fvf_section_id; ?> repeatCountBtn"><?= ($uniqueSectionCount + 1) ?></span></span>
+                                            <button type="button" class="btn default"
+                                                onclick="return repeatSection(this,<?= $value_sec->fvf_section_id; ?>,'<?= $other_data->fvf_main_form_id; ?>','<?= $keyS ?>')"><i
+                                                    class="fa fa-plus mr-2"></i><?= $repeat_label ?></button> <span
+                                                class="mt-2">
+                                                <span
+                                                    class="repeatCountNumberBtn<?= $value_sec->fvf_section_id; ?> repeatCountBtn"><?= ($uniqueSectionCount + 1) ?></span></span>
                                         </div>
                                     <?php
                                     }
@@ -298,10 +346,12 @@ $this->load->view("form_via_form/webaudit/main/v3/question_form_css");
                                     <label class="col-form-label">Signature</label>
                                     <div class="m-signature-pad col-md-12 p-0">
                                         <div class="m-signature-pad--body">
-                                            <canvas id="signature-pad" class="signature-pad" width="700" height="250"></canvas>
+                                            <canvas id="signature-pad" class="signature-pad" width="700"
+                                                height="250"></canvas>
                                             <input type="hidden" name="auditor_signature" id="auditor_signature" value="">
                                         </div>
-                                        <button type="button" class="btn" id="clear_signature" style="float: right;">Clear</button>
+                                        <button type="button" class="btn" id="clear_signature"
+                                            style="float: right;">Clear</button>
                                     </div>
                                 </div>
                             <?php } #Signature End 
@@ -315,11 +365,14 @@ $this->load->view("form_via_form/webaudit/main/v3/question_form_css");
                                 <div class="m-form__actions">
                                     <div class="row">
                                         <div class="col-md-12 col-sm-12">
-                                            <button type="Submit" class="btn m-btn--pill btn-primary btn-lg m-btn m-btn--custom" id="submitBtn" onclick="fnCheckRpnValue(event)">Submit</button>
+                                            <button type="Submit"
+                                                class="btn m-btn--pill btn-primary btn-lg m-btn m-btn--custom"
+                                                id="submitBtn" onclick="fnCheckRpnValue(event)">Submit</button>
                                             <?php
                                             if ($show_save_as_draft) { //@mitesh-saveasdraft
                                             ?>
-                                                <button type="button" class="btn m-btn--pill btn-lg m-btn m-btn--custom" id="draftBtn">Save as Draft</button>
+                                                <button type="button" class="btn m-btn--pill btn-lg m-btn m-btn--custom"
+                                                    id="draftBtn">Save as Draft</button>
                                             <?php
                                             }
                                             ?>
@@ -333,9 +386,11 @@ $this->load->view("form_via_form/webaudit/main/v3/question_form_css");
                                                     $back_url = site_url() . 'admin/web/formviaform/main/formlist';
                                                 }
                                             } ?>
-                                            <a href="<?= $back_url; ?>" class="btn m-btn--pill btn-secondary btn-lg m-btn m-btn--custom m-btn--label-accent">Cancel</a>
+                                            <a href="<?= $back_url; ?>"
+                                                class="btn m-btn--pill btn-secondary btn-lg m-btn m-btn--custom m-btn--label-accent">Cancel</a>
 
-                                            <a href="javascript:void(0)" onclick="clearForm()" class="btn float-right m-btn--pill btn-dark btn-lg m-btn m-btn--custom m-btn--label-accent">Clear</a>
+                                            <a href="javascript:void(0)" onclick="clearForm()"
+                                                class="btn float-right m-btn--pill btn-dark btn-lg m-btn m-btn--custom m-btn--label-accent">Clear</a>
                                         </div>
                                     </div>
                                 </div>
@@ -344,6 +399,7 @@ $this->load->view("form_via_form/webaudit/main/v3/question_form_css");
                         <!-- /.Section Footer Div -->
 
                     </div>
+
                     <!-- /.m-portlet__body -->
 
                 </form>
@@ -390,6 +446,10 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     var is_min_max_avg = <?= $other_data ? $other_data->is_min_max_avg : '""' ?>;
     var isOpenUrl = '<?= $is_open_url ? 1 : 0 ?>';
     var is_error = 0;
+    var validationFields; //@mitesh@16012025 - #Answer_Formula
+    //@mitesh@09012025 #isDefaultAnsAccept
+    var isDefaultAnsAccept = "<?= $other_data->is_defaultans_accept ?>";
+
     calculateTotalScore();
 
     function calculateTotalScore() { //@kiran@23102023
@@ -1236,9 +1296,18 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         },
                         success: function(res) {
                             if (res.status == 'success') {
-                                var options = createDrillDownOptions(res.data.records);
+
+                                //@mitesh@09012025 #isDefaultAnsAccept - Variable is declared and based on it some conditional code added
+                                let defaultSelectFirstOption = false;
+                                if (!selectedDrillDown.data("drilldownanswer") && isDefaultAnsAccept) {
+                                    defaultSelectFirstOption = true;
+                                }
+                                var options = createDrillDownOptions(res.data.records, defaultSelectFirstOption);
                                 selectedDrillDown.html(options);
-                                selectedDrillDown.val(selectedDrillDown.data("drilldownanswer")).trigger("change");
+
+                                if (!defaultSelectFirstOption) { //@mitesh@09012025 #isDefaultAnsAccept - If condition added
+                                    selectedDrillDown.val(selectedDrillDown.data("drilldownanswer")).trigger("change");
+                                }
                             } else {
                                 var options = createDrillDownOptions([]);
                                 selectedDrillDown.html(options);
@@ -1283,10 +1352,16 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         });
     }
 
-    function createDrillDownOptions(data) {
+    //@mitesh@09012025 #isDefaultAnsAccept - Second parameter i.e defaultSelectFirstOption added with default value 
+    function createDrillDownOptions(data, defaultSelectFirstOption = false) {
         let optionHtml = "<option data-optionid='' value='' selected>--- Select Answer ---</option>";
         data.forEach((value, key) => {
-            optionHtml += "<option data-optionid='" + value.fvf_main_field_option_id + "' value='" + value.fvf_main_field_option_name + "'>" + value.fvf_main_field_option_name + "</option>";
+            optionHtml += "<option data-optionid='" + value.fvf_main_field_option_id + "' value='" + value.fvf_main_field_option_name + "'";
+            //@mitesh@09012025 #isDefaultAnsAccept Add `selected` attribute for the first option
+            if (key === 0 && defaultSelectFirstOption) {
+                optionHtml += " selected";
+            }
+            optionHtml += ">" + value.fvf_main_field_option_name + "</option>";
         });
         return optionHtml;
     }
@@ -1582,11 +1657,11 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             var max = parseFloat(sliderInput.attr("data-slider-max"));
             var step = parseFloat(sliderInput.attr("data-slider-step"));
             var sliderValue = parseFloat(sliderInput.attr("data-slider-value")); //Check for draft answer first
-            if(!sliderValue) //If not draft answer then check for changed slider value
+            if (!sliderValue) //If not draft answer then check for changed slider value
             {
                 sliderValue = parseFloat(sliderInput.attr("data-value"));
             }
-            
+
             sliderInput.slider({
                 min: min,
                 max: max,
@@ -1705,7 +1780,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
     $(function() {
         // Check if validationFields is not empty
-        if (validationFields && validationFields.length > 0) {
+        if (typeof validationFields !== "undefined" && validationFields && validationFields.length > 0) {
             // Dynamically load math.js only if validationFields has a value
             var script = document.createElement('script');
             script.src = "https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.1.0/math.js";
@@ -1823,6 +1898,60 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
                         submitBtn.prop('disabled', true);
                         $("#draftBtn").prop('disabled', true);
+
+                        if (!isDraftClicked) { //@mitesh@16012025 - When Submit btn is clicked
+                            event.preventDefault();
+
+                            //Form Submission
+                            // Gather form data
+                            var formData = $("#fvfAuditForm").serialize();
+                            // Get the form action URL dynamically
+                            var actionUrl = $("#fvfAuditForm").attr('action');
+                            // Perform the AJAX request
+                            $.ajax({
+                                url: actionUrl, // Replace with your server endpoint URL
+                                type: 'POST', // HTTP method (POST or GET)
+                                data: formData, // Data to be sent to the server
+                                dataType: 'json', // Expected response type
+                                success: function(response) {
+                                    // response = JSON.parse(response);
+                                    if (response.csrf_token) {
+                                        $("#fvfAuditForminput[name=csrf_token]").val(response.csrf_token);
+                                    }
+
+                                    if (response.redirection_url) {
+                                        if (response.redirection_url == "backStep2") {
+                                            window.history.go(-2);
+                                        } else {
+                                            // Check if the redirection URL starts with "https://" or "http://"
+                                            if (response.redirection_url.startsWith("https://") || response.redirection_url.startsWith("http://")) {
+                                                window.location.href = response.redirection_url; // Use the URL as is
+                                            } else {
+                                                // Prepend the base URL if it's not an absolute URL
+                                                alert("<?= site_url() ?>" + response.redirection_url);
+                                                window.location.href = "<?= site_url() ?>" + response.redirection_url;
+                                            }
+                                        }
+                                    } else {
+                                        swal.fire(response.message);
+                                        // Re-enable the buttons
+                                        submitBtn.prop('disabled', false);
+                                        $("#draftBtn").prop('disabled', false);
+                                    }
+
+                                },
+                                error: function(xhr, status, error) {
+                                    // Handle AJAX errors
+                                    // console.log(xhr);
+                                    // console.log(status);
+                                    // console.log(error);
+                                    swal.fire("An error occurred: " + error);
+                                    // Re-enable the buttons
+                                    submitBtn.prop('disabled', false);
+                                    $("#draftBtn").prop('disabled', false);
+                                }
+                            });
+                        }
                     }
                 }
             }).catch(function(error) {
@@ -1973,7 +2102,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         audit_id: <?= json_encode(isset($linked_mainaudit_id) ? $linked_mainaudit_id : ''); ?>,
         nc_id: <?= json_encode(isset($nc_id) ? $nc_id : ''); ?>,
         // #M0407@maulik@04072024 - add section id dynamic
-        section_id: <?= json_encode(isset($sectionlist) ? $sectionlist[0]->fvf_section_id : ''); ?>
+        section_id: <?= json_encode(!empty($sectionlist) ? $sectionlist[0]->fvf_section_id : ''); ?>
     };
 
     replaceDynamicVariable(dynamicVariables);

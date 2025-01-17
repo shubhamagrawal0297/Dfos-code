@@ -1826,8 +1826,8 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         // $table_columns = array("section_id", "section_name", "question_id", "question_name", "question_image", "answer_type", "question_options", "option_image", "question_info1", "question_info2", "question_info3", "question_info4", "question_info5", "is_hide_question", "critical_point_mapping", "display_info_question", "image_attachment", "image_attachment_mandatory", "show_external_view", "is_remark", "is_number_value", "is_NC", "is_target_date", "is_enable_color_flag", "is_color_flag", "Is_na", "is_option_shuffle", "is_submit_onselect", "is_countermeasure_required", "is_answer_remark_required", "is_nc_hold", "is_improvement", "is_rnc", "is_task_completion_image_required", "is_dynamic_completion_date", "is_nc_label_first", "is_nc_label_second", "is_nc_label_third", "is_nc_label_fourth", "is_energy_difference_report", "radio_viewtype");
         $table_columns = array("section_id", "section_name", "question_id", "question_name", "question_image", 
-            "answer_type", "question_options", "option_image", "question_info1", "question_info2", "question_info3", 
-            "question_info4", "question_info5", "is_hide_question", "critical_point_mapping", "display_info_question", 
+            "answer_type", "question_options", "option_image", "question_info_display", "question_info1", "question_info2", "question_info3", 
+            "question_info4", "question_info5", "is_hide_question", "critical_point_mapping", 
             "image_attachment", "image_attachment_mandatory", "show_external_view", "is_remark", "is_number_value", 
             "is_NC", "is_target_date", "is_enable_color_flag", "is_color_flag", "Is_na", "is_option_shuffle", 
             "is_submit_onselect", "is_countermeasure_required", "is_answer_remark_required", "is_nc_hold", 
@@ -1866,14 +1866,14 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $object->getActiveSheet()->setCellValueByColumnAndRow(6, $excel_row, $question_options->options);
                 $object->getActiveSheet()->setCellValueByColumnAndRow(7, $excel_row, $question_options->option_images);
                 //end
-                $object->getActiveSheet()->setCellValueByColumnAndRow(8, $excel_row, $value->fvf_main_field_info);
-                $object->getActiveSheet()->setCellValueByColumnAndRow(9, $excel_row, $value->fvf_main_field_info2);
-                $object->getActiveSheet()->setCellValueByColumnAndRow(10, $excel_row, $value->fvf_main_field_info3);
-                $object->getActiveSheet()->setCellValueByColumnAndRow(11, $excel_row, $value->fvf_main_field_info4);
-                $object->getActiveSheet()->setCellValueByColumnAndRow(12, $excel_row, $value->fvf_main_field_info5);
-                $object->getActiveSheet()->setCellValueByColumnAndRow(13, $excel_row, $value->is_hide_question);
-                $object->getActiveSheet()->setCellValueByColumnAndRow(14, $excel_row, $value->is_critical_point_mapping);
-                $object->getActiveSheet()->setCellValueByColumnAndRow(15, $excel_row, $value->is_info_display_view);
+                $object->getActiveSheet()->setCellValueByColumnAndRow(8, $excel_row, $value->is_info_display_view);
+                $object->getActiveSheet()->setCellValueByColumnAndRow(9, $excel_row, $value->fvf_main_field_info);
+                $object->getActiveSheet()->setCellValueByColumnAndRow(10, $excel_row, $value->fvf_main_field_info2);
+                $object->getActiveSheet()->setCellValueByColumnAndRow(11, $excel_row, $value->fvf_main_field_info3);
+                $object->getActiveSheet()->setCellValueByColumnAndRow(12, $excel_row, $value->fvf_main_field_info4);
+                $object->getActiveSheet()->setCellValueByColumnAndRow(13, $excel_row, $value->fvf_main_field_info5);
+                $object->getActiveSheet()->setCellValueByColumnAndRow(14, $excel_row, $value->is_hide_question);
+                $object->getActiveSheet()->setCellValueByColumnAndRow(15, $excel_row, $value->is_critical_point_mapping);
                 $object->getActiveSheet()->setCellValueByColumnAndRow(16, $excel_row, $value->image_attachment);
                 $object->getActiveSheet()->setCellValueByColumnAndRow(17, $excel_row, $value->image_attachment_mandatory);
                 $object->getActiveSheet()->setCellValueByColumnAndRow(18, $excel_row, $value->show_external_view_flag);
@@ -1958,6 +1958,7 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         $object_writer->save('php://output');
     }
+    
     function getFieldOptionsExcelExport($fvf_main_field_id, $fvf_main_field_type)
     {
         $query = $this->db->query("SELECT 
@@ -3356,7 +3357,10 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $esg_answer_formula_index = array_search('esg_answer_formula', $columns_array) ?? '';
                 $esg_answer_formula = $esg_answer_formula_index !== false ? $worksheet->getCellByColumnAndRow($esg_answer_formula_index, $row)->getValue() : "";
 
-
+                // @maulik@07012025 ## - question_info_display
+                $question_info_display_index = array_search('question_info_display', $columns_array) ?? '';
+                $question_info_display = $question_info_display_index !== false ? $worksheet->getCellByColumnAndRow($question_info_display_index, $row)->getValue() : "";
+                // end
 
                 // @maulik@16092024 - ##uploadquestionexcel- Answer types to be replaced by 'Textbox'
                 $replace_answer_types = array("Resource", "Material", "sku", "QrBarCode", "Linked", "SpecialBarcode");
@@ -3427,7 +3431,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     "fvf_main_field_type" => $fvf_main_field_type ?? 'Textbox',
                     "is_hide_question" => $is_hide_question ?? 0,
                     "is_critical_point_mapping" => $is_critical_point_mapping ? 1 : NULL,
-                    "is_info_display_view" => $is_info_display_view ? 1 : NULL,
+                    // "is_info_display_view" => $is_info_display_view ? 1 : NULL,
                     "image_attachment" => $image_attachment ? 1 : NULL,
                     "image_attachment_mandatory" => $image_attachment_mandatory ? 1 : NULL,
                     "show_external_view_flag" => $show_external_view_flag ? 1 : 0,
@@ -3484,7 +3488,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     "local_directory_path" => $local_directory_path,
                     "number_value_label" => $number_value_label,
                     "esg_answer_formula" => $esg_answer_formula,
-
+                    "is_info_display_view" => $question_info_display, // @maulik@07012025 - ## add is_info_display_view
                     //end@maulik
                     // "is_hide_question" => 0, //@kiran@23032024
                     "created_at" => CURRENT_DATETIME

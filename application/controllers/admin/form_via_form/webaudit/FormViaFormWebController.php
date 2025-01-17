@@ -1265,6 +1265,7 @@ class FormViaFormWebController extends CI_Controller
         $mid = $this->input->get("mid");
         $is_approvedetail = $this->input->get("is_approvedetail");
         $fvf_section_id = $this->input->get("fvf_section_id");
+        $alarm_id = $this->input->get("alarm_id");
         $screentype = $this->input->get("screentype");
         $screentype = $screentype ? $screentype : 'activity';
 
@@ -1311,7 +1312,7 @@ class FormViaFormWebController extends CI_Controller
             $data['approvalhistory'] = $approvalhistory ? $approvalhistory : [];
         endif;
         //end
-
+        $data['alarm_id'] = $alarm_id;
         $data['audit_data'] = $audit_detail;
         $data['refrrer_url'] = $refrrer_url;
         $data['subformlist'] = $subformlist;

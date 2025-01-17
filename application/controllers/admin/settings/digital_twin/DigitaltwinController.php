@@ -1805,6 +1805,7 @@ class DigitaltwinController extends CI_Controller {
 
             $holiday_list = $this->SitefunctionIot->get_data_by_id("tbl_shift_holidays","company_id",$this->company_id,"GROUP_CONCAT(holiday_date) as holiday_date",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
             $holiday_date = !empty($holiday_list->holiday_date) ? explode(",", $holiday_list->holiday_date) : array();
+            $total_allnpa = 0;
 
             if(($from_time >= $shift_starttime || $from_time <= $enddatenew)  && ($to_time <= $enddatenew || $to_time >= $shift_starttime) && $totlahour <= 24){
                 // echo $totlahour;
@@ -1819,9 +1820,15 @@ class DigitaltwinController extends CI_Controller {
                     }else{
                         $sql .= " AND (hour_start_time BETWEEN '".$day_timestart."' AND '".$day_timeend."')";
                     }
+
+                    $currt_start_time = date('Y-m-d H:i:s',$from_time);
+                    $currt_end_time = date('Y-m-d H:i:s',$to_time);
+                    $total_npa = $this->SitefunctionIot->npaCount($this->company_id,$currt_start_time,$currt_end_time,$working_date);
+                    $total_allnpa = $total_allnpa + $total_npa;
+
                     // echo $sql.'<br>';
-                    $res = $this->db->query($sql);
-                    $total_npa = $res->num_rows() > 0 ? $res->row()->total_npa : 0;
+                    // $res = $this->db->query($sql);
+                    // $total_npa = $res->num_rows() > 0 ? $res->row()->total_npa : 0;
                     $minutesDiff = round(abs($to_time - $from_time) / 60);
                     $total_minutes_diff = $total_minutes_diff + ($minutesDiff - $total_npa);
                 }
@@ -1869,18 +1876,22 @@ class DigitaltwinController extends CI_Controller {
                         }else{
                             $sql .= " AND (hour_start_time BETWEEN '".$day_timestart."' AND '".$day_timeend."')";
                         }
+
+                        $total_npa = $this->SitefunctionIot->npaCount($this->company_id,$current_day_start,$current_day_end,$working_date);
+
                         // echo $sql.'<br>';
-                        $res = $this->db->query($sql);
-                        $total_npa = $res->num_rows() > 0 ? $res->row()->total_npa : 0;
+                        // $res = $this->db->query($sql);
+                        // $total_npa = $res->num_rows() > 0 ? $res->row()->total_npa : 0;
                         $minutesDiff = round(abs($current_day_end - $current_day_start) / 60);
                         $total_minutes_diff = $total_minutes_diff + ($minutesDiff - $total_npa);
+                        $total_allnpa = $total_allnpa + $total_npa;
                     }
                 }
             }
             $plan_production = round(($total_minutes_diff / $ideal_cycle_time) * $active_cavities); 
         }
         // return $total_minutes_diff;
-        echo json_encode($plan_production);
+        echo json_encode(array("plan_production"=>$plan_production,"npa_count"=>$total_allnpa));
     }
     public function calculateendDate(){
         $model_id = $this->input->get('model_id');
