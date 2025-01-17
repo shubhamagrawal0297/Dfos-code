@@ -866,16 +866,16 @@ class ReasonMasterController extends CI_Controller
         if(!empty($mould_name[0])){
             foreach ($mould_name as $key => $name) {
                 $model_id_new = 0;
-                $resources_arr = !empty($resource_id[$key]) ? $resource_id[$key] : array();
+                $resources_arr = (!empty($resource_id[$key]) && is_array($resource_id[$key])) ? $resource_id[$key] : [];
                 if(!empty($id[$key]) && $id[$key] > 0){
                     $model_id_new = !empty($id[$key]) ? $id[$key] : 0;
                     $resource_ids = !empty($resources_arr) ? implode(",", $resources_arr) : "";
                 }else{
                     $model_data = $this->SitefunctionIot->get_data_by_id("tbl_mould_planning","mould_name",$name,"*",array("company_id"=>$this->company_id,"deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
-                    $old_machine_ids = array();
+                    $old_machine_ids = [];
                     $model_id = 0;
                     if(!empty($model_data)){
-                        $old_machine_ids = !empty($model_data->resource_ids) ? explode(",",$model_data->resource_ids) : array();
+                        $old_machine_ids = !empty($model_data->resource_ids) ? explode(",",$model_data->resource_ids) : [];
                         $model_id_new = !empty($id[$key]) && $id[$key] == $model_data->mould_id ? $id[$key] : $model_data->mould_id;
                     }
                     $new_array_ids =  array_unique(array_merge($resources_arr , $old_machine_ids));

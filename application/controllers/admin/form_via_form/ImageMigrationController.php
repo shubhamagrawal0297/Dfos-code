@@ -29,7 +29,7 @@ class ImageMigrationController extends CI_Controller {
 		foreach($audits as $ans_data):
 			$createdDate = date('Y/m', strtotime($ans_data->created_at));
 			$images_name = $ans_data->answer_image ? $ans_data->answer_image : $ans_data->answer;
-			$images_ar = array_filter(explode(',',$images_name));
+			$images_ar = is_array($images_name) ? array_filter(explode(',',$images_name)) : [];
 			if(empty($images_ar))continue;
 			foreach($images_ar as $img):
 				$oldImagePath = ANSWER_IMAGE_PATH.$img;
@@ -76,7 +76,7 @@ class ImageMigrationController extends CI_Controller {
 		foreach($audits as $ans_data):
 			$createdDate = date('Y/m', strtotime($ans_data->created_at));
 			$images_name = $ans_data->answer_image ? $ans_data->answer_image : $ans_data->answer;
-			$images_ar = array_filter(explode(',',$images_name));
+			$images_ar = is_string($images_name) ? array_filter(explode(',',$images_name)) : [];
 			if(empty($images_ar))continue;
 			foreach($images_ar as $img):
 				$oldImagePath = ANSWER_IMAGE_PATH.$img;
@@ -124,7 +124,7 @@ class ImageMigrationController extends CI_Controller {
 		foreach($audits as $ans_data):
 			$createdDate = date('Y/m', strtotime($ans_data->created_at));
 			$images_name = $ans_data->answer_image ? $ans_data->answer_image : $ans_data->answer;
-			$images_ar = array_filter(explode(',',$images_name));
+			$images_ar = is_string($images_name) ? array_filter(explode(',',$images_name)) : [];
 			if(empty($images_ar))continue;
 			foreach($images_ar as $img):
 				$oldImagePath = ANSWER_IMAGE_PATH.$img;
@@ -170,7 +170,7 @@ class ImageMigrationController extends CI_Controller {
 		foreach($hide_audits as $ans_data):
 			$createdDate = date('Y/m', strtotime($ans_data->created_at));
 			$images_name = $ans_data->fvf_main_op_quest_answer;
-			$images_ar = array_filter(explode(',',$images_name));
+			$images_ar = is_string($images_name) ? array_filter(explode(',',$images_name)) : [];
 			if(empty($images_ar))continue;
 			foreach($images_ar as $img):
 				$oldImagePath = ANSWER_IMAGE_PATH.$img;

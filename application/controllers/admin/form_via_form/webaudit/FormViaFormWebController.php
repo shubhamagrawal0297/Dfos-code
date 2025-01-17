@@ -82,7 +82,7 @@ class FormViaFormWebController extends CI_Controller
         $data['form_unique_number'] = $form_unique_number;
         // #vipin@18Jan2024
         $data['dashboard_style'] = $dashboard_style;
-        
+
         if ($form_unique_number && count($form_list) == 1) {
             $formdata = $form_list[0];
             $urlredirect = site_url() . 'admin/web/formviaform/main/formfields/' . $formdata->fvf_main_form_id;
@@ -97,7 +97,7 @@ class FormViaFormWebController extends CI_Controller
                     $urlredirect = site_url() . 'admin/web/formviaform/main/formfields/' . $formdata->fvf_main_form_id . '?fvf_section_id=' . $formdata->fvf_section_id . '&form_unique_number=' . $form_unique_number;
                 }
             }
-            set_audit_previous_url_cookie(current_url().'?'.$_SERVER['QUERY_STRING']);
+            set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
             redirect($urlredirect);
         }
         /* end */
@@ -170,6 +170,8 @@ class FormViaFormWebController extends CI_Controller
     public function formViaFormMainListFilter()
     {
         $offset = $this->input->post('offset');
+        $form_unique_number  = $this->input->post('form_unique_number'); //@udit@10122024 this variable was not initalize  
+    
         $filter_search = urlencode($this->input->post('filter_search'));
         $url  = site_url() . "api/v2/formviaform/mainform/list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&form_unique_number=" . $form_unique_number . "&offset=" . $offset . "&filter_search=" . $filter_search;
         $form_list = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, 'return');
@@ -423,10 +425,9 @@ class FormViaFormWebController extends CI_Controller
 
         //$moduledata = $this->Sitefunction->fetchData("modules", array("module_id" => $this->module_id), "module_id,module_name,audit_form_style");
 
-        $data['show_save_as_draft'] = $is_open_url?false:true;//@mitesh@24042027 - To hide show save as draft button on question list
-        if($linked_mainaudit_id || $nc_id)
-        {
-            $data['show_save_as_draft'] = false;//@mitesh@30072024 - hide save as draft button in case of secondary form and closure form
+        $data['show_save_as_draft'] = $is_open_url ? false : true; //@mitesh@24042027 - To hide show save as draft button on question list
+        if ($linked_mainaudit_id || $nc_id) {
+            $data['show_save_as_draft'] = false; //@mitesh@30072024 - hide save as draft button in case of secondary form and closure form
         }
         $data['user_id'] = $this->user_id; //@mitesh@30072024 - To pass user_id in drilldown api
         $data['fvf_main_form_id'] = $fvf_main_form_id;
@@ -851,7 +852,7 @@ class FormViaFormWebController extends CI_Controller
         $opt_question_name = $this->input->post("opt_question_name");
         $answer_type = $this->input->post("answer_type");
         $option_question_answer = $this->input->post("option_question_answer");
-        $option_question_answer = array_filter($option_question_answer);
+        $option_question_answer = is_array($option_question_answer) ? array_filter($option_question_answer) : [];
 
         $fvf_section_id_audit = $this->input->post("fvf_section_id_audit");
         $fvf_main_audit_id = $this->input->post("fvf_main_audit_id");
@@ -985,7 +986,7 @@ class FormViaFormWebController extends CI_Controller
 
                     $field_array['answer_number_value'] = "";
                     if ($answer_number_value[$key][$keyA][$keyQ]) {
-                        $field_array['answer_number_value'] = implode(',', array_filter($answer_number_value[$key][$keyA][$keyQ]));
+                        $field_array['answer_number_value'] = isset($answer_number_value[$key][$keyA][$keyQ]) && is_array($answer_number_value[$key][$keyA][$keyQ]) ? implode(',', array_filter($answer_number_value[$key][$keyA][$keyQ])) : '';
                     }
 
                     // @maulik@21062024 - asnwer_attachment value
@@ -1039,7 +1040,7 @@ class FormViaFormWebController extends CI_Controller
                     if (isset($option_question_answer[$key][$keyA][$keyQ]) && $option_question_answer[$key][$keyA][$keyQ]) {
 
                         $option_question_answer_pass = array();
-                        $option_question_answer_new = array_filter($option_question_answer[$key][$keyA][$keyQ]);
+                        $option_question_answer_new = (isset($option_question_answer[$key][$keyA][$keyQ]) && is_array($option_question_answer[$key][$keyA][$keyQ])) ? array_filter($option_question_answer[$key][$keyA][$keyQ]) : [];
 
                         foreach ($option_question_answer_new as $keyoq => $value_opq) {
 
@@ -1137,7 +1138,7 @@ class FormViaFormWebController extends CI_Controller
         if (!$api_responsedata->is_final_audited) {
             // add redirect parameter for tasktome new #vipin@11Apr2024
             if ($api_responsedata->next_section_id) {
-                set_audit_previous_url_cookie(current_url().'?'.$_SERVER['QUERY_STRING']);
+                set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                 if ($isDraft || $api_responsedata->isDraftSave == 1) {
                     redirect("admin/web/formviaform/main/formfields/" . $fvf_main_form_id . "?fvf_main_audit_id=" . $api_responsedata->fvf_main_audit_id . "&fvf_section_id=" . $api_responsedata->next_section_id . "&linked_mainaudit_id=" . $api_responsedata->linked_mainaudit_id . "&redirect=" . $redirect . "&is_draft_audit=1");
                 } else {
@@ -1312,6 +1313,7 @@ class FormViaFormWebController extends CI_Controller
             $data['approvalhistory'] = $approvalhistory ? $approvalhistory : [];
         endif;
         //end
+
         $data['alarm_id'] = $alarm_id;
         $data['audit_data'] = $audit_detail;
         $data['refrrer_url'] = $refrrer_url;
@@ -1489,7 +1491,7 @@ class FormViaFormWebController extends CI_Controller
         $opt_question_name = $this->input->post("opt_question_name");
         $answer_type = $this->input->post("answer_type");
         $option_question_answer = $this->input->post("option_question_answer");
-        $option_question_answer = array_filter($option_question_answer);
+        $option_question_answer = is_array($option_question_answer) ? array_filter($option_question_answer) : [];
 
         $is_value = $this->input->post("is_value");
         $is_value_hideq = $this->input->post("is_value_hideq");
@@ -1503,7 +1505,7 @@ class FormViaFormWebController extends CI_Controller
 
         foreach ($fvf_sub_field_id as $keyA => $value_id) {
 
-            $value_id = array_values(array_filter($value_id));
+            $value_id = is_array($value_id) ? array_values(array_filter($value_id)) : [];
 
             foreach ($value_id as $keyB => $value) {
 
@@ -1511,13 +1513,13 @@ class FormViaFormWebController extends CI_Controller
                 // $field_array['csrf_token'] = $this->security->get_csrf_hash();
 
                 if ($answer[$value]) {
-                    $answer[$value] = array_values(array_filter($answer[$value]));
+                    $answer[$value] = (isset($answer[$value]) && is_array($answer[$value])) ? array_values(array_filter($answer[$value])) : [];
                 }
                 if ($fvf_sub_field_id[$value]) {
-                    $fvf_sub_field_id[$value] = array_values(array_filter($fvf_sub_field_id[$value]));
+                    $fvf_sub_field_id[$value] = (isset($fvf_sub_field_id[$value]) && is_array($fvf_sub_field_id[$value])) ? array_values(array_filter($fvf_sub_field_id[$value])) : [];
                 }
                 if ($audit_temp_image[$value]) {
-                    $audit_temp_image[$value] = array_values(array_filter($audit_temp_image[$value]));
+                    $audit_temp_image[$value] = (isset($audit_temp_image[$value]) && is_array($audit_temp_image[$value])) ? array_values(array_filter($audit_temp_image[$value])) : [];
                 }
 
                 $field_array['fvf_sub_field_id'] = $fvf_sub_field_id[$value][$keyB];
@@ -1534,13 +1536,13 @@ class FormViaFormWebController extends CI_Controller
                 $field_array['is_improvement'] = isset($is_improvement[$value][$keyB]) ? $is_improvement[$value][$keyB] : 0;
                 if ($field_array['is_nc_marked']) {
                     if ($task_responsibility_id[$value]) {
-                        $task_responsibility_id[$value] = array_values(array_filter($task_responsibility_id[$value]));
+                        $task_responsibility_id[$value] = (is_array($task_responsibility_id[$value])) ? array_values(array_filter($task_responsibility_id[$value])) : [];
                     }
                     if ($task_target_date[$value]) {
-                        $task_target_date[$value] = array_values(array_filter($task_target_date[$value]));
+                        $task_target_date[$value] = (is_array($task_target_date[$value])) ? array_values(array_filter($task_target_date[$value])) : [];
                     }
                     if ($nc_remark[$value]) {
-                        $nc_remark[$value] = array_values(array_filter($nc_remark[$value]));
+                        $nc_remark[$value] = (is_array($nc_remark[$value])) ? array_values(array_filter($nc_remark[$value])) : [];
                     }
                     $field_array['task_target_date'] = isset($task_target_date[$value][$keyB]) ? $task_target_date[$value][$keyB] : "";
                     $field_array['task_responsibility_id'] = isset($task_responsibility_id[$value][$keyB]) ? $task_responsibility_id[$value][$keyB] : "";
@@ -1551,7 +1553,7 @@ class FormViaFormWebController extends CI_Controller
                 //Hide question
                 if (isset($option_question_answer[$value][$keyB]) && $option_question_answer[$value][$keyB]) :
                     $option_question_answer_pass = array();
-                    $option_question_answer_new = array_filter($option_question_answer[$value][$keyB]);
+                    $option_question_answer_new = is_array($option_question_answer[$value][$keyB]) ? array_filter($option_question_answer[$value][$keyB]) : [];
                     foreach ($option_question_answer_new as $keyoq => $value_opq) {
                         if ($value_opq) {
                             $ar_add = array();
@@ -1649,7 +1651,10 @@ class FormViaFormWebController extends CI_Controller
             $url = site_url() . "api/v2/formviaform/tempimage/upload";
             $post_data = array("user_id" => $this->user_id, "audit_temp_image" => $answer_image, "date" => $date);
             $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization);
-            $api_response->csrf_token = $this->security->get_csrf_hash();
+
+            if ($api_response) {
+                $api_response->csrf_token = $this->security->get_csrf_hash();
+            }
             print_r(json_encode($api_response));
             die();
         }
@@ -2181,7 +2186,7 @@ class FormViaFormWebController extends CI_Controller
         $opt_question_id = $this->input->post('opt_question_id');
         $opt_question_name = $this->input->post('opt_question_name');
         $is_value_hideq = $this->input->post("is_value_hideq");
-        $option_question_answer = array_filter($option_question_answer);
+        $option_question_answer = ($option_question_answer && is_array($option_question_answer)) ? array_filter($option_question_answer) :[];
 
         $answer_number_value = $this->input->post("answer_number_value");
         $answer_number_value_data = "";
@@ -2189,7 +2194,7 @@ class FormViaFormWebController extends CI_Controller
         $hidden_fvf_main_field_id = $this->input->post('hidden_fvf_main_field_id');
 
         if ($hidden_fvf_main_field_id) {
-            $answer_number_value_data = implode(',', array_filter($answer_number_value[$fvf_section_id]['0-0'][$hidden_fvf_main_field_id]));
+            $answer_number_value_data = (isset($answer_number_value[$fvf_section_id]['0-0'][$hidden_fvf_main_field_id]) && is_array($answer_number_value[$fvf_section_id]['0-0'][$hidden_fvf_main_field_id])) ? implode(',', array_filter($answer_number_value[$fvf_section_id]['0-0'][$hidden_fvf_main_field_id])) : [];
         }
 
         $hidden_ans_array = [];
@@ -2197,7 +2202,7 @@ class FormViaFormWebController extends CI_Controller
         if (isset($option_question_answer[$fvf_section_id]['0-0']) && $option_question_answer[$fvf_section_id]['0-0']) :
 
             $option_question_answer_pass = array();
-            $option_question_answer_new = array_filter($option_question_answer[$fvf_section_id]['0-0']);
+            $option_question_answer_new = is_array($option_question_answer[$fvf_section_id]['0-0']) ? array_filter($option_question_answer[$fvf_section_id]['0-0']) : [];
 
             foreach ($option_question_answer_new as $keyoq => $value_opq) {
                 if ($value_opq) {
@@ -2351,8 +2356,8 @@ class FormViaFormWebController extends CI_Controller
         if ($api_response->is_section_wise_audit && $api_response->fvf_section_id) :
             $url .= "&fvf_section_id=" . $api_response->fvf_section_id;
         endif;
-        
-        set_audit_previous_url_cookie(current_url().'?'.$_SERVER['QUERY_STRING']);
+
+        set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
         redirect($url);
     }
 
@@ -2477,7 +2482,7 @@ class FormViaFormWebController extends CI_Controller
         $opt_question_name = $this->input->post("opt_question_name");
         $answer_type = $this->input->post("answer_type");
         $option_question_answer = $this->input->post("option_question_answer");
-        $option_question_answer = array_filter($option_question_answer);
+        $option_question_answer = is_array($option_question_answer) ? array_filter($option_question_answer) : [];
 
         $is_value = $this->input->post("is_value");
         $is_value_hideq = $this->input->post("is_value_hideq");
@@ -2490,7 +2495,7 @@ class FormViaFormWebController extends CI_Controller
 
         foreach ($fvf_sub_field_id as $keyA => $value_id) {
 
-            $value_id = array_values(array_filter($value_id));
+            $value_id = is_array($value_id) ?array_values(array_filter($value_id)) : [];
 
             foreach ($value_id as $keyB => $value) {
 
@@ -2498,13 +2503,13 @@ class FormViaFormWebController extends CI_Controller
                 // $field_array['csrf_token'] = $this->security->get_csrf_hash();
 
                 if ($answer[$value]) {
-                    $answer[$value] = array_values(array_filter($answer[$value]));
+                    $answer[$value] = is_array($answer[$value]) ? array_values(array_filter($answer[$value])) : [];
                 }
                 if ($fvf_sub_field_id[$value]) {
-                    $fvf_sub_field_id[$value] = array_values(array_filter($fvf_sub_field_id[$value]));
+                    $fvf_sub_field_id[$value] = is_array($fvf_sub_field_id[$value]) ? array_values(array_filter($fvf_sub_field_id[$value])) : [];
                 }
                 if ($audit_temp_image[$value]) {
-                    $audit_temp_image[$value] = array_values(array_filter($audit_temp_image[$value]));
+                    $audit_temp_image[$value] = is_array($audit_temp_image[$value]) ? array_values(array_filter($audit_temp_image[$value])) : [];
                 }
 
                 $field_array['fvf_sub_field_id'] = $fvf_sub_field_id[$value][$keyB];
@@ -2521,13 +2526,13 @@ class FormViaFormWebController extends CI_Controller
                 $field_array['is_improvement'] = isset($is_improvement[$value][$keyB]) ? $is_improvement[$value][$keyB] : 0;
                 if ($field_array['is_nc_marked']) {
                     if ($task_responsibility_id[$value]) {
-                        $task_responsibility_id[$value] = array_values(array_filter($task_responsibility_id[$value]));
+                        $task_responsibility_id[$value] = is_array($task_responsibility_id[$value]) ? array_values(array_filter($task_responsibility_id[$value])) : [];
                     }
                     if ($task_target_date[$value]) {
-                        $task_target_date[$value] = array_values(array_filter($task_target_date[$value]));
+                        $task_target_date[$value] = is_array($task_target_date[$value]) ? array_values(array_filter($task_target_date[$value])) : [];
                     }
                     if ($nc_remark[$value]) {
-                        $nc_remark[$value] = array_values(array_filter($nc_remark[$value]));
+                        $nc_remark[$value] = is_array($nc_remark[$value]) ? array_values(array_filter($nc_remark[$value])) : [];
                     }
                     $field_array['task_target_date'] = isset($task_target_date[$value][$keyB]) ? $task_target_date[$value][$keyB] : "";
                     $field_array['task_responsibility_id'] = isset($task_responsibility_id[$value][$keyB]) ? $task_responsibility_id[$value][$keyB] : "";
@@ -2538,7 +2543,7 @@ class FormViaFormWebController extends CI_Controller
                 //Hide question
                 if (isset($option_question_answer[$value][$keyB]) && $option_question_answer[$value][$keyB]) :
                     $option_question_answer_pass = array();
-                    $option_question_answer_new = array_filter($option_question_answer[$value][$keyB]);
+                    $option_question_answer_new = is_array($option_question_answer[$value][$keyB]) ? array_filter($option_question_answer[$value][$keyB]) : [];
                     foreach ($option_question_answer_new as $keyoq => $value_opq) {
                         if ($value_opq) {
                             $ar_add = array();
@@ -2815,7 +2820,7 @@ class FormViaFormWebController extends CI_Controller
         $urlapi = site_url() . "api/v3/formviaform/question/external-api-fetch";
         $post_data = array("user_id" => $this->user_id, "question_id" => $question_id, "answer" => $answer);
         $apidata = $this->Sitefunction->callAPI("POST", $urlapi, $post_data, $this->Authorization);
-        if (empty(array_filter($apidata))) {
+        if (empty(is_array($apidata) ? array_filter($apidata): [])) {
             http_response_code(204); // No Content
             exit;
         } else {

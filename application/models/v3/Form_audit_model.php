@@ -80,7 +80,7 @@ class Form_audit_model extends CI_Model
         //@kiran@17062024#userAdminModule -  Module admin can view all audits submitted for assigned modules
         //@kiran@02072024 - normal user able to see all the audits on search issue resolved - in array added
         if (in_array($arg->activity_type, [1, 3]) && $arg->user_role == 5):
-            $adminModules = $arg->user_admin_modules ? array_filter(explode(',', $arg->user_admin_modules)) : false;
+            $adminModules = $arg->user_admin_modules && is_string($arg->user_admin_modules) ? array_filter(explode(',', $arg->user_admin_modules)) : false;
             if ($adminModules):
                 $this->db->where("
                     CASE 
@@ -716,7 +716,7 @@ class Form_audit_model extends CI_Model
 
         //End@kiran@14032024
 
-        $data = array_filter($objectpass);
+        $data = $objectpass && is_array($objectpass) ? array_filter($objectpass) : [];
         return !empty($data) ? $data : "";
     }
 
@@ -736,7 +736,7 @@ class Form_audit_model extends CI_Model
     {
         //@kiran@12042024 - workflow_ncform_id added Action workflow answer level NC form
         // @gunjan@07102024 - added WHEN a.is_remark_checked = 3 THEN 'Rejected' condition to manage audit reject status
-        $this->db->select("a.fvf_main_form_id,a.fvf_section_id,a.user_id,a.user_id as auditor_id,a.fvf_main_ans_id,a.fvf_main_field_name,a.fvf_main_field_id,a.answer,a.answer_image,a.answer_remark,a.task_target_date,a.created_at,a.task_completion_date,a.nc_remark,a.workflow_userids,a.workflow_type,a.task_responsibility_id,a.is_nc_hold,a.is_rnc,a.is_rnc as is_repeated_nc,a.task_status,a.task_completion_image,f.nc_form_id,a.fvf_section_name,a.task_remark,CASE WHEN a.is_remark_checked = 3 THEN 'Rejected' WHEN a.task_status = 2 THEN 'Completed' ELSE 'Pending' END task_status_name,f.fvf_nc_approvers,a.workflow_ncform_id,a.linked_mainaudit_id,f.fvf_main_form_name,f.is_self_nc_approve,f.checksheet_masking_name,f.is_checksheet_display_type,f.is_checksheet_question,a.fvf_main_audit_id"); //@gunjan@30082024 - Added is_self_nc_approve to check self nc approve check  // @gunjan@30102024 -  added f.checksheet_masking_name,f.is_checksheet_display_type,f.is_checksheet_question column for checksheet masking
+        $this->db->select("a.fvf_main_form_id,a.fvf_section_id,a.user_id,a.user_id as auditor_id,a.fvf_main_ans_id,a.fvf_main_field_name,a.fvf_main_field_id,a.answer,a.answer_image,a.answer_remark,a.task_target_date,a.created_at,a.task_completion_date,a.nc_remark,a.workflow_userids,a.workflow_type,a.task_responsibility_id,a.is_nc_hold,a.is_rnc,a.is_rnc as is_repeated_nc,a.task_status,a.task_completion_image,f.nc_form_id,a.fvf_section_name,a.task_remark,CASE WHEN a.is_remark_checked = 3 THEN 'Rejected' WHEN a.task_status = 2 THEN 'Completed' ELSE 'Pending' END task_status_name,f.fvf_nc_approvers,a.workflow_ncform_id,a.linked_mainaudit_id,f.fvf_main_form_name,f.is_self_nc_approve,f.checksheet_masking_name,f.is_checksheet_display_type,f.is_checksheet_question,a.fvf_main_audit_id"); //@gunjan@30082024 - Added is_self_nc_approve to check self nc approve check  // @gunjan@30102024 -  added f.checksheet_masking_name,f.is_checksheet_display_type,f.is_checksheet_question column for checksheet masking //@kiran@07012025 - column added fvf_main_audit_id ncdetail erro resolved
         $this->db->from('form_via_form_main_audit_answers a');
         $this->db->join('form_via_form_main_forms f', 'f.fvf_main_form_id = a.fvf_main_form_id');
         if ($arg->fvf_main_ans_id) :

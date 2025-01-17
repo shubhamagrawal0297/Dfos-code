@@ -13,7 +13,8 @@ class UrlAccessModel extends CI_Model
     const ROLE_IT_ADMIN = 7;
     const ROLE_NORMAL_ADMIN = 5;
 
-    public function __construct() {
+    public function __construct()
+    {
         parent::__construct();
         $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
         $this->company_id = $this->session->userdata('company_data')['company_id'];
@@ -21,12 +22,14 @@ class UrlAccessModel extends CI_Model
         $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
     }
 
-    public function __destruct() {
+    public function __destruct()
+    {
         $this->db->close();
     }
-    
+
     //@kiran@26112024#brokenaccesscontrol
-    public function validateModuleSelected() {
+    public function validateModuleSelected()
+    {
         if (!$this->module_id) {
             $this->redirectToDashboard();
         }
@@ -35,8 +38,10 @@ class UrlAccessModel extends CI_Model
     //@kiran@26112024#brokenaccesscontrol
     public function validateModuleAccess($arg = null) {
         
-        // Check if the module is selected, except for the module edit screen
-        if ($arg['is_page'] !== 'module') {
+        // @kiran@26122024 - Check if the module is selected, except for the module edit screen
+        if (!empty($arg) && $arg['is_page'] == 'module') {
+            $this->User->setSessionModuleId($this->user_id, null);
+        }else{
             $this->validateModuleSelected();
         }
 
@@ -71,10 +76,11 @@ class UrlAccessModel extends CI_Model
     }
 
     //@kiran@26112024#brokenaccesscontrol
-    public function isModuleAssigned($arg = null) {
+    public function isModuleAssigned($arg = null)
+    {
         $loginData = $this->Sitefunction->fetchDataSingleRow("users", ["user_id" => $this->user_id], "user_admin_modules") ?? false;
         $adminModules = $loginData->user_admin_modules ? array_filter(explode(',', $loginData->user_admin_modules)) : [];
-        if(!$adminModules){
+        if (empty($adminModules)) {
             return true; // No need to check broken access in case of there are not any modules assigned to IT admin
         }
         $moduleIDCheck = $arg['module_id'] ? $arg['module_id'] : $this->module_id;
@@ -135,7 +141,7 @@ class UrlAccessModel extends CI_Model
         $this->checkRoleBasedAccess($allowed_roles);
     }
     //@mitesh@26112024#brokenaccesscontrol
-    public function canAcessDashboard($allowed_roles = array(2,3,5,7))
+    public function canAcessDashboard($allowed_roles = array(2, 3, 5, 7))
     {
         //2=Company Admin
         //7=IT Admin
@@ -145,38 +151,38 @@ class UrlAccessModel extends CI_Model
         $this->checkRoleBasedAccess($allowed_roles);
     }
 
-    public function canAccessDashboardPage($moduleData=null,$allowed_roles = array(2,3,5,7,8,4,6)){
-        
-        if(!$this->module_id){
+    public function canAccessDashboardPage($moduleData = null, $allowed_roles = array(2, 3, 5, 7, 8, 4, 6))
+    {
+
+        if (!$this->module_id) {
             $this->redirectToDashboard(); // Redirect to module list page
         }
-        if(!$moduleData){
-            $moduleData = $this->Sitefunction->fetchDataSingleRow("modules",array("module_id"=>$this->module_id),"module_id,company_id");
+        if (!$moduleData) {
+            $moduleData = $this->Sitefunction->fetchDataSingleRow("modules", array("module_id" => $this->module_id), "module_id,company_id");
         }
-        
-        if($this->user_role == self::ROLE_COMPANY_ADMIN){
-            if($moduleData->company_id != $this->company_id){
+
+        if ($this->user_role == self::ROLE_COMPANY_ADMIN) {
+            if ($moduleData->company_id != $this->company_id) {
                 $this->redirectToDashboard();
-            }else{
+            } else {
                 return true;
             }
         }
-        
+
         $loginData = $this->Sitefunction->fetchDataSingleRow("users", ["user_id" => $this->user_id], "user_admin_modules,user_modules") ?? false;
         $modulesAssigned = $this->user_role == self::ROLE_IT_ADMIN ? $loginData->user_admin_modules : $loginData->user_modules;
-        $modulesAssignedEx = array_filter(explode(',',$modulesAssigned));
-        if(!empty($modulesAssignedEx)){
-            if(!in_array($this->module_id, $modulesAssignedEx)){
+        $modulesAssignedEx = array_filter(explode(',', $modulesAssigned));
+        if (!empty($modulesAssignedEx)) {
+            if (!in_array($this->module_id, $modulesAssignedEx)) {
                 $this->redirectToDashboard();
             }
         }
-
     }
 
     //@mitesh@14112024#brokenaccesscontrol
     public function checkRoleBasedAccess($allowed_roles)
     {
-        if(!is_array($allowed_roles)){ //@kiran@05122024
+        if (!is_array($allowed_roles)) { //@kiran@05122024
             $allowed_roles = array($allowed_roles);
         }
         if (!in_array($this->user_role, $allowed_roles)) {
@@ -184,7 +190,8 @@ class UrlAccessModel extends CI_Model
         }
     }
 
-    function redirectToDashboard(){
+    function redirectToDashboard()
+    {
         //$this->session->set_flashdata('error', 'Access denied for the requested page.');
         $this->User->setSessionModuleId($this->user_id, null);
         redirect("admin/dashboard?clear=1");

@@ -344,7 +344,7 @@ class FormViaFormGuiController extends CI_Controller
                     $nodeOfMainForm = $nodeOfMainForm[0];
                     foreach ($postData['squential_approver'] as $seqKey => $seqVal) {
                         $connectorValue = $nodeOfMainForm . "_" . $seqKey;
-                        if (in_array($connectorValue, $postData['connector']) && $nodeOfMainForm == $nodeId) {
+                        if (is_array($postData['connector']) && in_array($connectorValue, $postData['connector']) && $nodeOfMainForm == $nodeId) {
                             #Sequential Approver is connected with main form, so save it
                             $seqVal = explode(",", $seqVal);
                             $this->insertOrUpdateSequentialApprover($seqVal, $formId);
@@ -358,7 +358,7 @@ class FormViaFormGuiController extends CI_Controller
                     if ($secondaryFormNode) {
                         foreach ($postData['squential_approver'] as $seqKey => $seqVal) {
                             $connectorValue = $secondaryFormNode . "_" . $seqKey;
-                            if (in_array($connectorValue, $postData['connector']) && $secondaryFormNode == $nodeId) {
+                            if (is_array($postData['connector']) && in_array($connectorValue, $postData['connector']) && $secondaryFormNode == $nodeId) {
                                 #Sequential Approver is connected with secondary form, so save it
                                 $seqVal = explode(",", $seqVal);
                                 $this->insertOrUpdateSequentialApprover($seqVal, $formId);
@@ -626,7 +626,7 @@ class FormViaFormGuiController extends CI_Controller
             // print_r($final_connector);
             // print_r($_POST);
             // die;
-            foreach (array_filter($final_connector) as $ckey => $cval) {
+            foreach (array_filter(is_array($final_connector)?$final_connector:[]) as $ckey => $cval) {
                 $list = explode('_', $cval);
                 $nodeID = $list[1];
                 $outputNodeID = $list[0];
@@ -1044,7 +1044,7 @@ class FormViaFormGuiController extends CI_Controller
             if (isset($_POST['selected_approver_id']) && $_POST['selected_approver_id']) {
                 foreach ($_POST['selected_approver_id'] as $akey => $avalue) {
                     $mainApp = $key . '_' . $akey;
-                    if (in_array($mainApp, $_POST['connector'])) {
+                    if (is_array($_POST['connector']) && in_array($mainApp, $_POST['connector'])) {
                         //echo 'Main form approver, main_form_id:'.$key .' Approver_id: '.$avalue;  echo '<br/><br/>';
                         $approver_inserted_id = $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $inserted_id, array('approver_users' => $avalue, 'approver_group' => isset($_POST['approver_group'][$akey]) ? $_POST['approver_group'][$akey] : null, 'approver_node' => $mainApp));
                     }
@@ -1054,7 +1054,7 @@ class FormViaFormGuiController extends CI_Controller
             if (isset($_POST['selected_monitor_id']) && $_POST['selected_monitor_id']) {
                 foreach ($_POST['selected_monitor_id'] as $akey => $avalue) {
                     $mainApp = $key . '_' . $akey;
-                    if (in_array($mainApp, $_POST['connector'])) {
+                    if (is_array($_POST['connector']) && in_array($mainApp, $_POST['connector'])) {
                         $approver_inserted_id = $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $inserted_id, array('fvf_monitor_users' => $avalue));
                         // @maulik@13082024#flowylog - main forms monitor users add or delete
                         $logData = [
@@ -1074,7 +1074,7 @@ class FormViaFormGuiController extends CI_Controller
             if (isset($_POST['selected_user_id'])) {
                 foreach ($_POST['selected_user_id'] as $ukey => $uvalue) {
                     $mainUser = $key . '_' . $ukey;
-                    if (in_array($mainUser, $_POST['connector'])) {
+                    if (is_array($_POST['connector']) && in_array($mainUser, $_POST['connector'])) {
                         //echo 'Main form approver, main_form_id:'.$key .' User_id: '.$uvalue;  echo '<br/><br/>';
                         $user_inserted_id = $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $inserted_id, array('assigned_users' => $uvalue, 'user_group' => isset($_POST['user_group'][$ukey]) ? $_POST['user_group'][$ukey] : null, 'user_node' => $mainUser));
                         // @maulik@13082024#flowylog - main forms users add or delete
@@ -1144,7 +1144,7 @@ class FormViaFormGuiController extends CI_Controller
                         foreach ($_POST['selected_approver_id'] as $subakey => $subavalue) {
                             //print_r($_POST['selected_approver_id']);
                             $subApp = $skey . '_' . $subakey;
-                            if (in_array($subApp, $_POST['connector'])) {
+                            if (is_array($_POST['connector']) && in_array($subApp, $_POST['connector'])) {
                                 //echo 'Sub form approver, sub_form_id:'.$skey .' Approver_id: '.$subavalue;  echo '<br/><br/>';
 
                                 $this->Sitefunction->updateData("form_via_form_sub_forms", "fvf_sub_form_id", $sub_inserted_id, array('approver_users' => $subavalue, 'approver_group' => isset($_POST['approver_group'][$subakey]) ? $_POST['approver_group'][$subakey] : null, 'approver_node' => $subApp));
@@ -1154,7 +1154,7 @@ class FormViaFormGuiController extends CI_Controller
 
                     foreach ($_POST['selected_user_id'] as $subukey => $subuvalue) {
                         $subUser = $skey . '_' . $subukey;
-                        if (in_array($subUser, $_POST['connector'])) {
+                        if (is_array($_POST['connector']) && in_array($subUser, $_POST['connector'])) {
                             //echo 'Sub form user, sub_form_id:'.$skey .' User_id: '.$subuvalue;  echo '<br/><br/>';
 
                             $this->Sitefunction->updateData("form_via_form_sub_forms", "fvf_sub_form_id", $sub_inserted_id, array('assigned_users' => $subuvalue, 'user_group' => isset($_POST['user_group'][$subukey]) ? $_POST['user_group'][$subukey] : null, 'user_node' => $subUser));
@@ -1208,7 +1208,7 @@ class FormViaFormGuiController extends CI_Controller
                         foreach ($_POST['selected_approver_id'] as $subakey => $subavalue) {
                             //print_r($_POST['selected_approver_id']);
                             $subApp = $skey . '_' . $subakey;
-                            if (in_array($subApp, $_POST['connector'])) {
+                            if (is_array($_POST['connector']) && in_array($subApp, $_POST['connector'])) {
                                 //echo 'Sub form approver, sub_form_id:'.$skey .' Approver_id: '.$subavalue;  echo '<br/><br/>';
 
                                 $this->Sitefunction->updateData("form_via_form_sub_forms", "fvf_sub_form_id", $sub_inserted_id, array('approver_users' => $subavalue, 'approver_group' => isset($_POST['approver_group'][$subakey]) ? $_POST['approver_group'][$subakey] : null, 'approver_node' => $subApp));
@@ -1219,7 +1219,7 @@ class FormViaFormGuiController extends CI_Controller
                     if (isset($_POST['selected_user_id']) && $_POST['selected_user_id']) {
                         foreach ($_POST['selected_user_id'] as $subukey => $subuvalue) {
                             $subUser = $skey . '_' . $subukey;
-                            if (in_array($subUser, $_POST['connector'])) {
+                            if (is_array($_POST['connector']) && in_array($subUser, $_POST['connector'])) {
                                 //echo 'Sub form user, sub_form_id:'.$skey .' User_id: '.$subuvalue;  echo '<br/><br/>';
 
                                 $this->Sitefunction->updateData("form_via_form_sub_forms", "fvf_sub_form_id", $sub_inserted_id, array('assigned_users' => $subuvalue, 'user_group' => isset($_POST['user_group'][$subukey]) ? $_POST['user_group'][$subukey] : null, 'user_node' => $subUser));
@@ -1244,7 +1244,7 @@ class FormViaFormGuiController extends CI_Controller
                     if (isset($_POST['selected_approver_id']) && $_POST['selected_approver_id']) {
                         foreach ($_POST['selected_approver_id'] as $secakey => $secavalue) {
                             $secApp = $seckey . '_' . $secakey;
-                            if (in_array($secApp, $_POST['connector'])) {
+                            if (is_array($_POST['connector']) && in_array($secApp, $_POST['connector'])) {
                                 $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $secondaryFormID, array('approver_users' => $secavalue, 'approver_group' => isset($_POST['approver_group'][$secakey]) ? $_POST['approver_group'][$secakey] : null, 'approver_node' => $secApp));
                             }
                         }
@@ -1255,7 +1255,7 @@ class FormViaFormGuiController extends CI_Controller
                     if (isset($_POST['selected_user_id']) && $_POST['selected_user_id']) {
                         foreach ($_POST['selected_user_id'] as $secukey => $secuvalue) {
                             $secUser = $seckey . '_' . $secukey;
-                            if (in_array($secUser, $_POST['connector'])) {
+                            if (is_array($_POST['connector']) && in_array($secUser, $_POST['connector'])) {
                                 $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $secondaryFormID, array('assigned_users' => $secuvalue, 'user_group' => isset($_POST['user_group'][$secukey]) ? $_POST['user_group'][$secukey] : null, 'user_node' => $secUser));
                                 // @maulik@13082024#flowylog - secondary forms users add or delete
                                 $logData = [
@@ -1924,7 +1924,7 @@ class FormViaFormGuiController extends CI_Controller
             /* QR End*/
         }
     }
-    
+
     //@pravesh@24052024 - Workflow Update status
     public function updateformStatus17062024(){ 
         $fvf_main_form_id = $this->input->get("fvf_main_form_id"); 
@@ -2009,6 +2009,39 @@ class FormViaFormGuiController extends CI_Controller
                 die();
             }
             /* QR End*/
+        }
+    }
+
+    // @maulik@27122024 Function to shorten URL using Bitly API
+    public function shortenUrlWithBitly($long_url, $bitly_token) 
+    {
+        $bitly_api_url = 'https://api-ssl.bitly.com/v4/shorten';
+        
+        $data = array(
+            "long_url" => $long_url,
+            "domain" => "bit.ly"
+        );
+        
+        $headers = array(
+            'Authorization: Bearer ' . $bitly_token,
+            'Content-Type: application/json'
+        );
+        
+        $ch = curl_init($bitly_api_url);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
+
+        $response = curl_exec($ch);
+        $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        if ($http_code == 200 || $http_code == 201) {
+            $result = json_decode($response, true);
+            return $result['link']; // Return the shortened URL
+        } else {
+            // Handle error (log it or use the original URL)
+            return $long_url;
         }
     }
 

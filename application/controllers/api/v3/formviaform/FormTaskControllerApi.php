@@ -133,7 +133,7 @@ class FormTaskControllerApi extends REST_Controller {
                 $question_ids = implode(',', array_filter($question_ids));
                 $questionAnswerAr = [];
                 if ($question_ids) :
-                    $questionAnswerAr = $this->db->query("SELECT fvf_main_field_id,answer, answer_image FROM form_via_form_main_audit_answers WHERE fvf_main_audit_id = {$audit->fvf_main_audit_id} AND fvf_main_field_id IN ({$question_ids})")->result();
+                    $questionAnswerAr = $this->db->query("SELECT fvf_main_field_id,answer, answer_image FROM form_via_form_main_audit_answers WHERE fvf_main_audit_id = {$audit->audit_id} AND fvf_main_field_id IN ({$question_ids})")->result();
                 endif;
                 //End
                 //Checksheet-Name dynamic
@@ -206,6 +206,19 @@ class FormTaskControllerApi extends REST_Controller {
                 endif;
                 //end@kiran@24062024 
 
+                //@kiran@03012025 - BUG - HERO/ After rejection of Action Plan Verification Form, the form is re-directed to NC Closure Form which is to be filled by NC user. But the user (user2) who rejected the Action Plan Verification Form is able to audit the NC Closure Form, even (Due to nc_secondaryform_users in answers table this issue arrise)
+                if($audit->task_responsibility_id && $audit->nc_form_id && $audit->task_status !=2 && $audit_id){
+                    $taskUsers = explode(',',$audit->task_responsibility_id);
+                    if($audit->workflow_userids){
+                        $exWorkflowUser = explode(',',$audit->workflow_userids);
+                        $taskUsers = array_merge($taskUsers,$exWorkflowUser);
+                    }
+                    if(is_array($taskUsers) && !in_array($user_id,$taskUsers)){
+                        $audit->task_status = 4; //Disabled means that if a user is not present in the task users list, the app shows the task as pending. However, when the user clicks on the task, they are directed to the detail screen. If the user is assigned in the task users list, they are redirected to the submit form.
+                    }
+                }
+                //End@03012025
+
                 //@kiran@30072024#ncsecondaryclosure
                 $audit->next_ncsecondary_name = '';
                 if ($audit->nc_secondary_users && $audit_id):
@@ -217,7 +230,7 @@ class FormTaskControllerApi extends REST_Controller {
             endforeach;
 
             $is_more_data = count($data) === $pagelimit;
-            $offset = $is_more_data ? count($data) + $offset : $offset;
+            $offset = $is_more_data ? count($data) + (int)$offset : $offset;
 
             $response = [
                 'status' => 'success',
@@ -361,7 +374,7 @@ class FormTaskControllerApi extends REST_Controller {
             endforeach;
 
             $is_more_data = count($data) === $pagelimit;
-            $offset = $is_more_data ? count($data) + $offset : $offset;
+            $offset = $is_more_data ? count($data) + (int) $offset : $offset;
 
             $response = [
                 'status' => 'success',
@@ -425,7 +438,7 @@ class FormTaskControllerApi extends REST_Controller {
             endforeach;
 
             $is_more_data = count($data) === $pagelimit;
-            $offset = $is_more_data ? count($data) + $offset : $offset;
+            $offset = $is_more_data ? count($data) + (int) $offset : $offset;
 
             $response = [
                 'status' => 'success',
@@ -650,7 +663,7 @@ class FormTaskControllerApi extends REST_Controller {
             endforeach;
 
             $is_more_data = count($data) === $pagelimit;
-            $offset = $is_more_data ? count($data) + $offset : $offset;
+            $offset = $is_more_data ? count($data) + (int) $offset : $offset;
 
             $response = [
                 'status' => 'success',
@@ -910,7 +923,7 @@ class FormTaskControllerApi extends REST_Controller {
             endforeach;
 
             $is_more_data = count($data) === $pagelimit;
-            $offset = $is_more_data ? count($data) + $offset : $offset;
+            $offset = $is_more_data ? count($data) + (int) $offset : $offset;
 
             $response = [
                 'status' => 'success',
@@ -987,13 +1000,13 @@ class FormTaskControllerApi extends REST_Controller {
                 //@kiran@02122024 - Bug :- A user who is not assigned to a secondary form is able to audit that form via multiple audit in Android and iOS
                 if($secondForm->is_allow_multiple_audit == 1 && !empty($secondForm->assigned_users)) {
                     $assigned_users = $statusData->ifblock_users ? $statusData->ifblock_users : $secondForm->assigned_users;
-                    $assigned_users_ex = array_filter(explode(',',$assigned_users));
+                    $assigned_users_ex = $assigned_users ? array_filter(explode(',',$assigned_users)) : [];
                     if($assigned_users_ex && !in_array($user_id,$assigned_users_ex)){
                         $secondForm->is_allow_multiple_audit = '0'; // Remove multiple audit icon
                     }
                 }
                 //End
-                
+
                 $secondForm->secondary_audit_status = "1";
                 if($secondForm->auditor_id):
                     $secondForm->secondary_audit_status = "2";
@@ -1043,7 +1056,7 @@ class FormTaskControllerApi extends REST_Controller {
                     $secondForm->secondary_audit_status = "3";//Terminated
                     continue;//Remove terminated forms
                 elseif($statusData->ifblock_users):
-                    $ifblock_users_ex = array_filter(explode(',',$statusData->ifblock_users));
+                    $ifblock_users_ex = $statusData->ifblock_users ? array_filter(explode(',',$statusData->ifblock_users)) : [];
                     $secondForm->secondary_audit_status = in_array($user_id,$ifblock_users_ex) ? "1" : "3";
                 elseif($statusData->ifblock_id == 0 && $statusData->is_auditable == 0):
                     $secondForm->secondary_audit_status = "3";//Disabled

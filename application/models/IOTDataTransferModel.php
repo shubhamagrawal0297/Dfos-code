@@ -110,7 +110,7 @@ class IOTDataTransferModel extends CI_Model
         if(empty($arg['machine_id'])){
             return false;
         }
-        $locationIds = implode(",",array_filter($arg['machine_id']));
+        $locationIds = is_array($arg['machine_id']) ? implode(",",array_filter($arg['machine_id'])) : "";
 
         // print_r($locationIds);exit;
 

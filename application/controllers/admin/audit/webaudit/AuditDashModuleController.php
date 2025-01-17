@@ -179,8 +179,8 @@ class AuditDashModuleController extends CI_Controller {
         $audit_temp_image = $this->input->post("audit_temp_image");
         $question_answer_json = array();
 
-        $answer_check = array_filter($answer);
-        $answer_deviation = @array_filter($answer_deviation);
+        $answer_check = array_filter(is_array($answer)?$answer:[]);
+        $answer_deviation = @array_filter(is_array($answer_deviation)?$answer_deviation:[]);
         $is_section_wise_audit = $this->input->post("is_section_wise_audit");
         $audit_start_time = $this->input->post("audit_start_time");
         $auditor_signature = $this->input->post("auditor_signature");
@@ -188,7 +188,7 @@ class AuditDashModuleController extends CI_Controller {
         $opt_question_name = $this->input->post("opt_question_name");
         $opt_answer_type = $this->input->post("opt_answer_type");
         $opt_quest_answer = $this->input->post("opt_quest_answer");
-        $opt_quest_answer = array_filter($opt_quest_answer);
+        $opt_quest_answer = array_filter(is_array($opt_quest_answer)?$opt_quest_answer:[]);
 
         if($checksheet_id =='' || $question_id =='' || empty($answer_check)){
             $this->session->set_flashdata('error', 'Please Complete all fied.');
@@ -244,7 +244,7 @@ class AuditDashModuleController extends CI_Controller {
 
             /* option question */
             $option_question_answer = array();
-            $opt_quest_answer_new = array_filter($opt_quest_answer[$value]);
+            $opt_quest_answer_new = array_filter(is_array($opt_quest_answer[$value])?$opt_quest_answer[$value]:[]);
             foreach ($opt_quest_answer_new as $keyoq => $value_opq) {
                 if($value_opq){
                     $ar_add = array();

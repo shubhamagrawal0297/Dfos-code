@@ -295,7 +295,7 @@ Class LocationModel extends CI_Model
 
      public function getLocationTaglist($ids){
 
-        if($ids){
+        if($ids && is_string($ids)){
             $ids = implode(',',array_filter(explode(',',$ids)));
         }
         
@@ -633,7 +633,8 @@ Class LocationModel extends CI_Model
                     }
                     $value->plan_status = '<span style="padding: 10px;color:#fff;background-color:#b6b606;">Future Plan</span>';
                 }else{
-                    $value->plan_status = '<span style="padding: 10px;color:#fff;background-color:green;">'.$value->plan_status.'</span>';
+                    // $value->plan_status = '<span style="padding: 10px;color:#fff;background-color:green;">'.$value->plan_status.'</span>';
+                    $value->plan_status = 'Active';
                 }
             }
 
@@ -653,7 +654,6 @@ Class LocationModel extends CI_Model
         // $data = $result;
         return $data;
     }
-
 
 }
 

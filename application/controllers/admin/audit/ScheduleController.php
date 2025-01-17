@@ -56,7 +56,7 @@ class ScheduleController extends CI_Controller {
                 }
             }
 
-            $unselected_user = isset($_POST['unselected_user']) && $_POST['unselected_user'] !='' ? array_values(array_filter(explode(',', $_POST['unselected_user']))) : '';
+            $unselected_user = (isset($_POST['unselected_user']) && $_POST['unselected_user'] !='' && is_string($_POST['unselected_user'])) ? array_values(array_filter(explode(',', $_POST['unselected_user']))) : [];
             if($unselected_user !=''){
                 $delete_user_entry = array_diff($unselected_user,$_POST['user_id']);
                 if($delete_user_entry !=''){
@@ -173,7 +173,7 @@ class ScheduleController extends CI_Controller {
         $is_filled = $this->input->post("is_filled");
         $unselected_user = $this->input->post("unselected_user");
         $id= $this->input->post("schedule_unique_id");
-        $user_id = array_filter($user_id);
+        $user_id = array_filter(is_array($user_id)?$user_id:[]);
         if(!$checksheet_id || !$schedule_date || !$user_id || !$schedule_type){
             $this->session->set_flashdata('error', 'please complete all fields.');
             redirect($_SERVER['HTTP_REFERER']);
@@ -187,7 +187,7 @@ class ScheduleController extends CI_Controller {
             redirect($_SERVER['HTTP_REFERER']);
         }
         
-        $unselected_user = $unselected_user ? array_values(array_filter(explode(',', $unselected_user))) : '';
+        $unselected_user = $unselected_user && is_string($unselected_user) ? array_values(array_filter(explode(',', $unselected_user))) : [];
         if($unselected_user){
             $delete_user_entry = array_diff($unselected_user,$user_id);
             if($delete_user_entry){

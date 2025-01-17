@@ -563,6 +563,7 @@ class IOTCronJobController extends CI_Controller {
             return false;
         }
         $subject = "Machine offline Alert";
+        // echo "<pre>";print_r($alert_list);exit;
         foreach ($alert_list as $kkey => $value) {
             $resources_ids = $value->resource_ids ?? "";
             $locationIds = "";
@@ -581,30 +582,23 @@ class IOTCronJobController extends CI_Controller {
             if(!$locationList){
                 continue;
             }
-            
+
             $users_list = $this->db->query("SELECT user_id,CONCAT(firstname,' ',lastname) AS username,email
             FROM users WHERE is_email_notification = 1 AND user_id IN(".$user_ids.") AND deleted_at = '0000-00-00 00:00:00' ")->result() ?? "";
+            // echo "<pre>";print_r($users_list);exit;
             if(empty($users_list)){
                 continue;
             }
-            
+
             $newLocationList = array();
             foreach ($locationList as $key => $lrow) {
                 $machine_tag = $this->SitefunctionIot->get_data_by_id("ank_tags","resource_id",$lrow->location_id,"CONCAT('tag',tag_id) AS tag_id",array("virtual_production_status"=>"1","deleted_at"=>"0000-00-00 00:00:00","parameter_name"=>"boolean"),"","","","row")->tag_id ?? "";
                 if($machine_tag == ""){
                     continue;
                 }
-                
+
                 $machine_status = $this->IOTModel->checkLastIntervaldata($lrow->location_id);
                 if(!$machine_status){
-                    continue;
-                }
-                
-                $check_plan_exists = $this->db->query("SELECT * FROM tbl_production_planning_data WHERE resource_id = ".$lrow->location_id." AND '".CURRENT_DATETIME."' BETWEEN starttime_working AND endtime_working")->row() ?? "";
-
-
-                if(empty($check_plan_exists) || $check_plan_exists == ""){
-                    // echo "<pre>";print_r($check_plan_exists);
                     continue;
                 }
 

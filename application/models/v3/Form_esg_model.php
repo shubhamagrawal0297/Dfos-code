@@ -62,7 +62,7 @@ Class Form_esg_model extends CI_Model {
      * @return array - Result set containing area_id and area_name
     */
     public function getAreas($arg){
-        $areas = explode(',',$arg['areas']);
+        $areas = $arg['areas'] && is_string($arg['areas']) ? explode(',',$arg['areas']) : [];
         $module_id = $arg['module_id'];
         $user_id = $arg['user_id'];
         $user_role = $arg['user_role'];

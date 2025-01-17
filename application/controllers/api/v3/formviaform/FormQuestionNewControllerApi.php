@@ -202,7 +202,7 @@ class FormQuestionNewControllerApi extends REST_Controller
                 $fvf_section_id = $section->fvf_section_id;
 
                 //@kiran@02082024#saveasdraftapikiran - Added array values function to show section-repated data in draft
-                $questions = array_values(array_filter($formQuestions, function ($item) use ($fvf_section_id) {
+                $questions = array_values(array_filter((is_array($formQuestions)?$formQuestions:[]), function ($item) use ($fvf_section_id) {
                     return $item->fvf_section_id == $fvf_section_id;
                 }));
 

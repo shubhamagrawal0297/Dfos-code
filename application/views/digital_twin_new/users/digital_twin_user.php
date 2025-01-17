@@ -105,7 +105,7 @@ $is90DaysPasswordAvailable = $this->UserPersona->getAccessLevelData(array(
                         <th>User type</th>
                         <th>Designation</th> <!-- @maulik@13122024 ## add designation field -->
                         <th>Role Type</th> <!-- @maulik@13122024 ## add role type field -->
-                        <th>Date of Joining</th> <!-- @maulik@13122024 ## add doj field -->
+                        <th>Date of Joining (DD/MM/YYYY)</th> <!-- @maulik@13122024 ## add doj field -->
                         <th>Employee ID</th>
                         <th <?= $isStatusAvailable ? '' : 'style="background-color: lightgrey;"'?>>Status</th>
                         <th <?= $isNotificationAvailable ? '' : 'style="background-color: lightgrey;"'?>>Email Notification</th>
@@ -211,7 +211,7 @@ function ajaxTableLoad(is_filter=null){
     var isStatusAvailable = `<?=$isStatusAvailable ? true : false;?>`;
     var isNotificationAvailable = `<?=$isNotificationAvailable ? true : false;?>`;
     //@gunjan@03122024 - emable mandatory change password
-    //let isMandatoryChangePassword = `<?=$isMandatoryChangePassword ? true : false;?>`;
+    // let isMandatoryChangePassword = `<?=$isMandatoryChangePassword ? true : false;?>`;
     // @maulik @05112024 ##userpersona
     let isMFAAvailable = `<?=$isMFAAvailable ? true : false;?>`;
     let is90DaysPasswordAvailable = `<?=$is90DaysPasswordAvailable ? true : false;?>`;

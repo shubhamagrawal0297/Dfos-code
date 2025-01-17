@@ -204,7 +204,7 @@ $this->load->view("layout/header");
                                         <select class="form-control m-select2" id="option_users" name="option_users[]" multiple style="width: 100%;">
                                             <?php if (!empty($users)) : ?>
                                                 <?php foreach ($users as $key => $value) : ?>
-                                                    <option value="<?= $value->user_id; ?>" <?= (isset($optionUsers) && in_array($value->user_id, $optionUsers) ? 'selected' : ''); ?>><?= $value->name; ?></option>
+                                                    <option value="<?= $value->user_id; ?>" <?= (isset($optionUsers) && is_array($optionUsers) && in_array($value->user_id, $optionUsers) ? 'selected' : ''); ?>><?= $value->name; ?></option>
                                                 <?php endforeach ?>
                                             <?php endif; ?>
                                         </select>

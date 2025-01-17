@@ -320,15 +320,25 @@
             #NewAPICall - @mitesh@19092024
             if ($nc_detail && isset($nc_detail[0])) {
                 $fvf_main_form_id = $nc_detail[0]->fvf_main_form_id;
+                $ncFormObject = $nc_detail[0]->ncform_obj;
                 $url = site_url() . "api/v4/formviaform/task-to-me/nc-closure-secondary-forms/$url_nc_audit_id?nc_id=$url_nc_audit_id&user_id=$user_id&screen_name=nc_closure";
                 $ncAuditsData = $this->Sitefunction->callAPI("GET", $url, "", $authorization);
-
+                $plusSignDisplayedMF = [];
+                $showPlusSignForMF = true;
                 foreach ($ncAuditsData as $ncAudit) {
+                    if (!in_array($ncAudit->main_form->fvf_main_form_id, $plusSignDisplayedMF)) { #in_array if starts
+                        $plusSignDisplayedMF[] = $ncAudit->main_form->fvf_main_form_id;
+                        $showPlusSignForMF = true;
+                    } else {
+                        $showPlusSignForMF = false;
+                    }
                     $this->load->view("form_via_form/webaudit/activity/audit_activity_main_form_details", [
                         'main_form' => $ncAudit->main_form,
                         'secondary_forms' => $ncAudit->secondary_forms,
                         'dynamic_labels' => $dynamic_labels,
-                        'page_screen' => 'ncclosure_secondary'
+                        'page_screen' => 'ncclosure_secondary',
+                        'ncFormObject' => $ncFormObject, //@mitesh@11122024 - To show plus icon in front of colsureform in case of multiple allow
+                        'showPlusSignForMF' => $showPlusSignForMF //@mitesh@11122024 - To show plus icon in front of colsureform in case of multiple allow
                     ]);
                 }
             }

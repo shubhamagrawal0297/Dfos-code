@@ -91,6 +91,16 @@ if (!empty($main_form)) {
             }
             ?>
             <span class="m-accordion__item-mode">
+                <?php
+                if (isset($ncFormObject) && $ncFormObject && $ncFormObject->is_allow_multiple_audit && $screen == "task_to_me" && isset($showPlusSignForMF) && $showPlusSignForMF) {
+                    //@mitesh@11122024 - To show plus icon innfront of colsureform in case of multiple allow
+                    $redirectUrl = site_url() . 'admin/web/formviaform/main/formfields/' . $ncFormObject->nc_form_id . '?nc_id=' . $ncFormObject->nc_id . '&redirect=tasktome_nc&reference_screen_name=ttmnclist&nc_audit_id=' . $ncAuditId . "&backbtn=" . base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']);
+                ?>
+                    <a title="Click here to open form" href="<?= $redirectUrl; ?>"><i class="fa fa-plus-circle no-expand" style="margin-top: 0px;margin-left: -87%;font-size: 30px;color: black;vertical-align: middle;padding-right:21px"></i></a>
+                <?php
+
+                }
+                ?>
                 <i class="la la-plus" style="color:#575962"></i>
             </span>
         </div>
@@ -327,7 +337,7 @@ if (!empty($secondary_forms)) {
                 data: {
                     fvf_section_id: <?= $fvf_section_id ?? 0; ?>,
                     page_screen: "<?= isset($page_screen) ? $page_screen : ''; ?>",
-                    current_url:"<?=base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING'])?>"
+                    current_url: "<?= base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']) ?>"
                 }, //@kiran@08052024
                 success: function(data) {
 

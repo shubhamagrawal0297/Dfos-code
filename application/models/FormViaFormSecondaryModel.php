@@ -35,14 +35,14 @@ class FormViaFormSecondaryModel extends CI_Model
         $terminationCateForms = $this->FormViaFormSecondaryModel->getTerminationCategorizationForms([$mainform_id]);
 
 		$is_termination_check = 0;
-        if($terminationCateForms['termination']):
+        if($terminationCateForms['termination'] && is_array($terminationCateForms['termination'])):
             $terminationcheck = array_filter($terminationCateForms['termination'],function ($item) use ($mainform_id){
                 return $item->fvf_main_form_id == $mainform_id;
             });
             $is_termination_check = empty($terminationcheck) ? 0 : 1;
         endif;
         if($is_termination_check):
-            $terminationfar = array_column($terminationCateForms['termination'], 'left_node_id');
+            $terminationfar = is_array($terminationCateForms['termination']) ? array_column($terminationCateForms['termination'], 'left_node_id') : [];
             $is_terminate_mainform = 0;
             $is_terminate_sndform = 0;
             if(in_array($mainform_id,$terminationfar)):
@@ -137,8 +137,8 @@ class FormViaFormSecondaryModel extends CI_Model
 			endif;
 
 			$form->secondary_audit_status = "1";
-			if($ifstatus_data->ifblock_users):
-				$ifblock_users_ex = array_filter(explode(',',$ifstatus_data->ifblock_users));
+			if($ifstatus_data->ifblock_users && is_string($ifstatus_data->ifblock_users)):
+				$ifblock_users_ex =  array_filter(explode(',',$ifstatus_data->ifblock_users));
 				$form->secondary_audit_status = in_array($arg->user_id,$ifblock_users_ex) ? "1" : "3";
 			endif;
 			if($form->is_hide_disabled_subform == 1 && $form->secondary_audit_status == 3)continue;
@@ -291,9 +291,9 @@ class FormViaFormSecondaryModel extends CI_Model
                 continue;
             endif;
             
-            if($ifstatus_data->ifblock_users):
+            if($ifstatus_data->ifblock_users && is_string($ifstatus_data->ifblock_users)):
                 $ifblock_users_ex = array_filter(explode(',',$ifstatus_data->ifblock_users));
-                if(in_array($user_id,$ifblock_users_ex)):
+                if(isset($user_id) && in_array($user_id,$ifblock_users_ex)):
                     return 1;
                 endif;
             else:
@@ -453,14 +453,14 @@ class FormViaFormSecondaryModel extends CI_Model
         $is_termination_check = 0;
         $mainform_id = $arg->fvf_main_form_id;
         $terminationCateForms = $this->FormViaFormSecondaryModel->getTerminationCategorizationForms([$mainform_id]);
-        if($terminationCateForms['termination']):
+        if($terminationCateForms['termination'] && is_array($terminationCateForms['termination'])):
             $terminationcheck = array_filter($terminationCateForms['termination'],function ($item) use ($mainform_id){
                 return $item->fvf_main_form_id == $mainform_id;
             });
             $is_termination_check = empty($terminationcheck) ? 0 : 1;
         endif;
         if($is_termination_check):
-            $terminationfar = array_column($terminationCateForms['termination'], 'left_node_id');
+            $terminationfar = is_array($terminationCateForms['termination']) ? array_column($terminationCateForms['termination'], 'left_node_id') : [];
             $is_terminate_mainform = 0;
             $is_terminate_sndform = 0;
             if(in_array($mainform_id,$terminationfar)):
@@ -515,7 +515,7 @@ class FormViaFormSecondaryModel extends CI_Model
 				endif;
 				/*end*/
 
-				$assigned_users = explode(',',$form->assigned_users);
+				$assigned_users = $form->assigned_users && is_string($form->assigned_users) ? explode(',',$form->assigned_users) : [];
 				if(!in_array($arg->user_id,$assigned_users))continue;
 
 				$total_audit = "1";
@@ -552,7 +552,7 @@ class FormViaFormSecondaryModel extends CI_Model
 			if ($is_termination_check) {
                 if ($is_terminate_mainform)continue;
                 if (!$is_terminate_sndform) {
-                    if (in_array($form->fvf_main_form_id, $terminationfar)) {
+                    if (is_array($terminationfar) && in_array($form->fvf_main_form_id, $terminationfar)) {
                         $argt = (object)array("form_id"=>$form->fvf_main_form_id,"type"=>2,"audit_id"=>$arg->fvf_main_audit_id,"mainform_id"=>$arg->fvf_main_form_id);
 						$is_terminate_sndform = $this->checkProcessTermination($argt);
                     }
@@ -563,7 +563,7 @@ class FormViaFormSecondaryModel extends CI_Model
             }
             
             //Check-form-assigned
-            $assigned_users = explode(',',$form->assigned_users);
+            $assigned_users = is_string($form->assigned_users) ?  explode(',',$form->assigned_users) : [];
 			if(!in_array($arg->user_id,$assigned_users))continue;
 
 			//If-status api not called then return no-data
@@ -617,13 +617,13 @@ class FormViaFormSecondaryModel extends CI_Model
 			endif;
 
 			//@kiran@03112023
-			if($ifstatus_formdata->is_auditable == 1 && $ifstatus_formdata->ifblock_id == 0):
+			if($ifstatus_formdata && $ifstatus_formdata->is_auditable == 1 && $ifstatus_formdata->ifblock_id == 0):
                 $form->secondary_audit_status = "1";
 				$pending_forms[] = $form;
 				continue;
             endif;
 			
-			if($ifstatus_formdata->ifblock_id == 0):
+			if($ifstatus_formdata && $ifstatus_formdata->ifblock_id == 0):
 				$form->secondary_audit_status = "3";
 				if(!$form->is_hide_disabled_subform == 1 && $form->secondary_audit_status == 3){
             		$disabled_forms[] = $form;
@@ -632,7 +632,7 @@ class FormViaFormSecondaryModel extends CI_Model
 			endif;
 
 			$form->secondary_audit_status = "1";
-			if($ifstatus_formdata->ifblock_users):
+			if($ifstatus_formdata && $ifstatus_formdata->ifblock_users):
 				$ifblock_users_ex = array_filter(explode(',',$ifstatus_formdata->ifblock_users));
 				$form->secondary_audit_status = in_array($arg->user_id,$ifblock_users_ex) ? "1" : "3";
 			endif;

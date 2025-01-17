@@ -6,7 +6,7 @@
 		//echo '<pre>'; print_r($raw_header);die();
 		foreach ($raw_header as $hkey => $hvalue) {
 			if($hkey > 1) {
-				if(in_array($hvalue->Field, $selTag)) {
+				if(is_array($selTag) && in_array($hvalue->Field, $selTag)) {
 					$tag_id = substr($hvalue->Field, 3);
 					$ank_tags = $this->Sitefunction->getIdWiseData("ank_tags","tag_id",$tag_id);
 					$tagName = ($ank_tags) ? $ank_tags->tag_type : $hvalue->Field;	
@@ -40,7 +40,7 @@
 			foreach ($raw_header as $hkey => $hvalue) {
 				$column = $hvalue->Field;
 				if($hkey > 1) {
-					if(in_array($hvalue->Field, $selTag)) {
+					if(is_array($selTag) && in_array($hvalue->Field, $selTag)) {
 						if($column != 'id' && $column != 'created_at'){
 							$next_val = !empty($raw_data[$i_count]->$column) ? (double) $raw_data[$i_count]->$column : 0; 
 							$curr_val = !empty($value->$column) ? (double) $value->$column : 0;

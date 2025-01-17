@@ -413,7 +413,7 @@ class IOTReportController extends CI_Controller
 							if($last_str == '_max' or $last_str == '_min' or $last_str == '_avg'){
 								$field_name = "";
 								$tag_id_str = substr($row, 0, -4);
-								if(in_array($tag_id_str,$selTag_id)) {
+								if(is_array($selTag_id) && in_array($tag_id_str,$selTag_id)) {
 									$tag_id = substr($tag_id_str,3);
 									$ank_tags = $this->IOTModel->getTags("ank_tags","tag_id",$tag_id,$report_type);
 									if(!empty($ank_tags)){
@@ -431,7 +431,7 @@ class IOTReportController extends CI_Controller
 								
 							}else {
 								if($first_str == 'tag'){
-									if(in_array($row,$selTag_id)) {
+									if(is_array($selTag_id) &&  in_array($row,$selTag_id)) {
 										$field_name = "";
 										$tag_id = substr($row,3);
 										$ank_tags = $this->IOTModel->getTags("ank_tags","tag_id",$tag_id,$report_type);
@@ -682,7 +682,7 @@ class IOTReportController extends CI_Controller
 							if($last_str == '_avg')
 							{
 								$tag_id_str = substr($row, 0, -4);
-								if(in_array($tag_id_str,$selTag_id)) 
+								if(is_array($selTag_id) && in_array($tag_id_str,$selTag_id)) 
 								{
 									$tag_id = substr($tag_id_str,3);
 									$ank_tags = $this->IOTModel->getTags("ank_tags","tag_id",$tag_id,$report_type);
@@ -841,7 +841,7 @@ class IOTReportController extends CI_Controller
 						foreach ($fieldsList as $key => $row) 
 						{
 							$tag_id = substr($row,3);
-							if(in_array($row,$selTag_id)) 
+							if(is_array($selTag_id) &&  in_array($row,$selTag_id)) 
 							{
 								$ank_tags = $this->IOTModel->getTags("ank_tags","tag_id",$tag_id,$report_type);
 								if(!empty($ank_tags)){
@@ -1053,7 +1053,7 @@ class IOTReportController extends CI_Controller
 							if($last_str == '_max' or $last_str == '_min' or $last_str == '_avg'){
 								$field_name = "";
 								$tag_id_str = substr($row, 0, -4);
-								if(in_array($tag_id_str,$selTag_id)) {
+								if(is_array($selTag_id) && in_array($tag_id_str,$selTag_id)) {
 									$tag_id = substr($tag_id_str,3);
 									$ank_tags = $this->IOTModel->getTags("ank_tags","tag_id",$tag_id,$report_type);
 									if(!empty($ank_tags)){
@@ -1071,7 +1071,7 @@ class IOTReportController extends CI_Controller
 								
 							}else {
 								if($first_str == 'tag'){
-									if(in_array($row,$selTag_id)) {
+									if(is_array($selTag_id) &&  in_array($row,$selTag_id)) {
 										$field_name = "";
 										$tag_id = substr($row,3);
 										if($tag_id == 856 || $tag_id == 857){
@@ -1235,7 +1235,7 @@ class IOTReportController extends CI_Controller
 						foreach ($fieldsList as $key => $row) 
 						{
 							$tag_id = substr($row,3);
-							if(in_array($row,$selTag_id)) 
+							if(is_array($selTag_id) && in_array($row,$selTag_id)) 
 							{
 								$ank_tags = $this->Sitefunction->getIdWiseData("ank_tags","tag_id",$tag_id);
 								if(!empty($ank_tags)){
@@ -1420,7 +1420,7 @@ class IOTReportController extends CI_Controller
 					foreach ($fieldsList as $key => $row) 
 					{
 						$tag_id = substr($row,3);
-						if(in_array($row,$selTag_id)) 
+						if(is_array($selTag_id) && in_array($row,$selTag_id)) 
 						{
 							$ank_tags = $this->Sitefunction->getIdWiseData("ank_tags","tag_id",$tag_id);
 							if(!empty($ank_tags)){

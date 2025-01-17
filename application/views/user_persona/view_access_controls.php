@@ -81,7 +81,7 @@
                                     <?php foreach ($access_level_data[$screen->id] as $data) : ?>
                                         <?php
                                         // Check if this access level is assigned to the group
-                                        $checked = isset($assigned_levels[$screen->id]) && in_array($data->id, $assigned_levels[$screen->id]) ? 'checked' : '';
+                                        $checked = isset($assigned_levels[$screen->id]) && is_array($assigned_levels[$screen->id]) && in_array($data->id, $assigned_levels[$screen->id]) ? 'checked' : '';
                                         ?>
                                         <div class="form-check inline-checkbox">
                                             <input class="controls checkbox-round" type="checkbox" name="data[<?= $screen->id ?>][<?= $group_id ?>][<?= $data->id ?>][is_checked]" id="access_level_<?= $data->id ?>" value="1" <?= $checked ?>>

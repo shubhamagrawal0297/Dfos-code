@@ -226,7 +226,8 @@ class FormViaFormGuiNewController extends CI_Controller {
                 "workflow_version" => $value->workflow_version, //@pravesh@29052024 - For workflow version
                 "clone_remark" => $value->clone_remark, //@pravesh@29052024 - For clone remark
                 "upload_excel" => true, //@pravesh@12062024 - Upload excel
-                "is_schedule_node_connected"=>$isScheduleNodeConnected ? true : false // // @Maulik@17062024 - check if schedule node is connected
+                "is_schedule_node_connected"=>$isScheduleNodeConnected ? true : false, // // @Maulik@17062024 - check if schedule node is connected
+                "is_sendtomaster" => $value->is_sendtomaster // @Maulik@18122024 -##issendtomaster
             );
 
             //@kiran@23052024#informationForm
@@ -421,4 +422,62 @@ class FormViaFormGuiNewController extends CI_Controller {
     //     $this->session->set_flashdata('success', 'User Added Successfully.');
     //     redirect($_SERVER['HTTP_REFERER']);
     // }
+
+    // @Maulik@18122024 -##issendtomaster
+    public function sendToMaster()
+    {
+        $form_id = $this->input->post('form_id');
+        $baseUrl = site_url();
+        $user_id = $this->user_id;
+
+        $arg['baseUrl'] = $baseUrl;
+
+        $data["form_id"] = $form_id;
+        $data["baseUrl"] = $baseUrl;
+        $data["user_id"] = $user_id;
+        $data["token"] = $this->generateJWTtoken($arg);
+        // echo '<pre>';print_r($data);exit;
+        if ($form_id) {
+            $url = "https://qa.dfos.co/dfos-master/api/v1/workflow/sendToMaster";
+            $api_response = $this->Sitefunction->callAPI("POST", $url, $data, $this->Authorization, "return_status");
+            
+            if (isset($api_response->status) && $api_response->status === "success") {
+                // Success scenario
+                $update_clm = array("is_sendtomaster" => 1);
+                $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $form_id, $update_clm);
+                echo json_encode([
+                    'success' => true,
+                    'message' => $api_response->message
+                ]);
+            } else {
+                // Error scenario
+                echo json_encode([
+                    'success' => false,
+                    'message' => isset($api_response->message) ? $api_response->message : 'An error occurred'
+                ]);
+            }
+            exit;
+        } else {
+            echo json_encode([
+                'success' => false,
+                'message' => "Form id not found"
+            ]);
+        }
+    }
+
+    // @maulik@20122024 ## function to generate token
+    public function generateJWTtoken($arg)
+    {
+        $payload = [
+            'iss' => rtrim($arg['baseUrl'], '/'), // Issuer
+            'aud' => rtrim($arg['baseUrl'], '/'), // Audience
+            'iat' => time(),           // Issued at (current time)
+            'exp' => time() + 3600,    // Expiration time (1 hour from now)
+            'user_id' => $this->user_id,          // Custom claim: User ID
+            'role' => 'admin'          // Custom claim: Role
+        ];
+        $secretkey = "fd4f3233001a4a9cb4d2c284ac2690ba040460543baa6580b30bbffba6092de9";
+        $jwt = JWT::encode($payload, $secretkey, 'HS256');
+        return $jwt;
+    }
 }

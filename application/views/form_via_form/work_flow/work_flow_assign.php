@@ -589,7 +589,7 @@ $this->load->view("layout/header");
                                                         <?php 
                                                             foreach ($userlist as $keyU => $value_u) {
                                                         ?>
-                                                        <option value="<?=$value_u->user_id;?>" <?=isset($mainformdata) && in_array($value_u->user_id,$mainformdata->fvfmain_workflow_users) ? "selected" : "";?>><?=$value_u->name;?></option>
+                                                        <option value="<?=$value_u->user_id;?>" <?=isset($mainformdata) && is_array($mainformdata->fvfmain_workflow_users) && in_array($value_u->user_id,$mainformdata->fvfmain_workflow_users) ? "selected" : "";?>><?=$value_u->name;?></option>
                                                         <?php }
                                                         ?>
                                                     </select>

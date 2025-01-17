@@ -44,7 +44,7 @@
 
 					$aggreate_ans = "";
 					$thisAnswerAr = $answerArray[$month][$question->fvf_main_field_id];
-					$answerSum = array_sum($thisAnswerAr);
+					$answerSum = is_array($thisAnswerAr) ? array_sum($thisAnswerAr) : [];
 					if($key == 0 && $skey == 0):
 						$aggreate_ans  = $answerSum > 0 ? $answerSum / count(array_filter($thisAnswerAr)) : "";
 					else:

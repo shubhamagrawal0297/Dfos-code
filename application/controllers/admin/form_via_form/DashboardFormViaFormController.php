@@ -119,7 +119,7 @@ class DashboardFormViaFormController extends CI_Controller
                         $risk_type = "Tolerable Risk";
                     } else if (in_array($rpn_value, [1, 2, 3, 4])) {
                         $risk_type = "Insignificant Risk";
-                    } else if ($rpn_value >= 12 || in_array("yes", $concern_array)) {
+                    } else if ($rpn_value >= 12 || (isset($concern_array) && is_array($concern_array) && in_array("yes", $concern_array))) {
                         $risk_type = "Significant Risk";
                     }
                     if ($risk_type == 'Insignificant Risk') {
@@ -194,7 +194,7 @@ class DashboardFormViaFormController extends CI_Controller
                                 $risk_type = "Tolerable Risk";
                             } else if (in_array($rpn_value, [1, 2, 3, 4])) {
                                 $risk_type = "Insignificant Risk";
-                            } else if ($rpn_value >= 12 || in_array("yes", $concern_array)) {
+                            } else if ($rpn_value >= 12 || (isset($concern_array) && is_array($concern_array) && in_array("yes", $concern_array))) {
                                 $risk_type = "Significant Risk";
                             }
                             if ($risk_type == 'Insignificant Risk') {

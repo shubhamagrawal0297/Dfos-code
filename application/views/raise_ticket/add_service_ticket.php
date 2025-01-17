@@ -26,7 +26,16 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
         </div>
     </div>
 </div> -->
-
+<style>
+    /* // @maulik@20122024 ## raise ticket ajax pagination */
+    .image-cell {
+        display: flex;
+        align-items: center;
+    }
+    .dt-buttons {
+        margin-left: 5px;
+    }
+</style>
 <!-- // @maulik@25-11-2024 - ## raise ticket ui changes -->
 <div class="modal fade" id="ticketClosureModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
     <div class="modal-dialog" role="document">
@@ -175,7 +184,7 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
                             <div class="row">
                                 <div class="col-4"></div>
                                 <div class="col-10">
-                                    <button type="Submit" class="btn btn-success">
+                                    <button type="Submit" id="btn-submit" class="btn btn-success">
                                         Submit
                                     </button>
                                     <a  href="javascript:void(0);" type="reset" class="btn btn-secondary" onclick="resetForm();">
@@ -319,7 +328,7 @@ function resetForm() {
 <!-- // @maulik@25-11-2024 - ## raise ticket ui changes -->
 <script type="text/javascript">
     $(document).ready(function() {
-        $('.showTicketClosurePopup').click(function() {
+        $(document).on('click','.showTicketClosurePopup',function() {
             var ticket_id = $(this).data('ticket-id');
             if (ticket_id) {
                 $.ajax({

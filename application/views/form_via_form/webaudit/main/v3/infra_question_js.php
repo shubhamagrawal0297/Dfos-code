@@ -1,15 +1,14 @@
-
 <script>
     /// ---- Setup Infra Start --- ///
     //Start -- Variable for Setup Infra
-    var is_fvf_main_plant = "<?= $other_data->is_fvf_main_plant; ?>";
-    var is_fvf_main_area = "<?= $other_data->is_fvf_main_area; ?>";
-    var is_fvf_main_line = "<?= $other_data->is_fvf_main_line; ?>";
-    var is_fvf_main_resource = "<?= $other_data->is_fvf_main_resource; ?>";
-    var is_fvf_main_subresource = "<?= $other_data->is_fvf_main_subresource; ?>";
+    var is_fvf_main_plant = "<?= !empty($other_data) ? $other_data->is_fvf_main_plant : ''; ?>";
+    var is_fvf_main_area = "<?= !empty($other_data) ?  $other_data->is_fvf_main_area : ''; ?>";
+    var is_fvf_main_line = "<?= !empty($other_data) ?  $other_data->is_fvf_main_line : ''; ?>";
+    var is_fvf_main_resource = "<?= !empty($other_data) ?  $other_data->is_fvf_main_resource : ''; ?>";
+    var is_fvf_main_subresource = "<?= !empty($other_data) ?  $other_data->is_fvf_main_subresource: ''; ?>";
     var fvf_schedule_id = "<?= $fvf_schedule_id; ?>";
-    var sitecount = "<?= $sitecount; ?>";
-    var plantlist = "<?= count($plantlist); ?>";
+    var sitecount = "<?= !empty($sitecount) ? $sitecount : ''; ?>";
+    var plantlist = "<?= !empty($plantlist) ? count($plantlist) : 0; ?>";
     //End -- Variable for Setup Infra
 
     // Plant Selection Start
@@ -21,7 +20,7 @@
             $("#infra_areaid").empty();
             plantlistInfra(site_id);
         }
-        $("#infra_siteid").on("change", function(e) {
+        $("#infra_siteid").on("change", function (e) {
             var site_id = $(this).val();
             $("#infra_plantid").empty();
             $("#infra_areaid").empty();
@@ -38,7 +37,7 @@
                     fvf_schedule_id: fvf_schedule_id
                 },
                 dataType: "json",
-                success: function(data) {
+                success: function (data) {
                     var plants_dp = $("#infra_plantid");
                     plants_dp.empty();
 
@@ -47,7 +46,7 @@
                         plants_dp.append("<option value=\"\"></option>");
                     }
 
-                    $.each(data, function(key, value) {
+                    $.each(data, function (key, value) {
                         plants_dp.append("<option value=\"" + value.plant_id + "\">" + value
                             .plant_name + "</option>");
                     });
@@ -69,7 +68,7 @@
             $("#infra_areaid").empty();
             arealistInfra(plant_id);
         }
-        $("#infra_plantid").on("change", function(e) {
+        $("#infra_plantid").on("change", function (e) {
             var plant_id = $(this).val();
             $("#infra_areaid").empty();
             arealistInfra(plant_id);
@@ -85,7 +84,7 @@
                     fvf_schedule_id: fvf_schedule_id
                 },
                 dataType: "json",
-                success: function(data) {
+                success: function (data) {
                     var area_dp = $("#infra_areaid");
                     area_dp.empty();
 
@@ -94,7 +93,7 @@
                         area_dp.append("<option value=\"\"></option>");
                     }
 
-                    $.each(data, function(key, value) {
+                    $.each(data, function (key, value) {
                         area_dp.append("<option value=\"" + value.department_id + "\">" + value
                             .department_name + "</option>");
                     });
@@ -117,7 +116,7 @@
         var area_id = $("#infra_areaid").val();
         areaNcUsers(area_id);
     }
-    $("#infra_areaid").on("change", function(e) {
+    $("#infra_areaid").on("change", function (e) {
         var area_id = $(this).val();
         areaNcUsers(area_id);
     }).trigger("change"); //@kiran@10072023 added trigger-change
@@ -131,14 +130,14 @@
                 form_id: form_id
             },
             dataType: "json",
-            success: function(data) {
+            success: function (data) {
                 var ncdrp = $(".ncusers_cls"); //#Pending
                 ncdrp.empty();
                 var areacount = data.length;
                 if (typeof areacount != 'undefined' && areacount != 1) {
                     ncdrp.append("<option value=\"\"></option>");
                 }
-                $.each(data, function(key, value) {
+                $.each(data, function (key, value) {
                     ncdrp.append("<option value=\"" + value.user_id + "\">" + value.name + "</option>");
                 });
             }
@@ -154,7 +153,7 @@
             $("#infra_resourceid").empty();
             linelistInfra(area_id);
         }
-        $("#infra_areaid").on("change", function(e) {
+        $("#infra_areaid").on("change", function (e) {
             var area_id = $(this).val();
             $("#infra_lineid").empty();
             $("#infra_resourceid").empty();
@@ -171,14 +170,14 @@
                     fvf_schedule_id: fvf_schedule_id
                 },
                 dataType: "json",
-                success: function(data) {
+                success: function (data) {
                     var line_dp = $("#infra_lineid");
                     line_dp.empty();
                     var linecount = data.length;
                     if (linecount != 1) {
                         line_dp.append("<option value=\"\"></option>");
                     }
-                    $.each(data, function(key, value) {
+                    $.each(data, function (key, value) {
                         line_dp.append("<option value=\"" + value.line_id + "\">" + value.line_name +
                             "</option>");
                     });
@@ -196,7 +195,7 @@
             $("#infra_resourceid").empty();
             resourcelistInfra(area_id);
         }
-        $("#infra_areaid").on("change", function(e) {
+        $("#infra_areaid").on("change", function (e) {
             var area_id = $(this).val();
             $("#infra_resourceid").empty();
             resourcelistInfra(area_id);
@@ -212,14 +211,14 @@
                     fvf_schedule_id: fvf_schedule_id
                 },
                 dataType: "json",
-                success: function(data) {
+                success: function (data) {
                     var resource_dp = $("#infra_resourceid");
                     resource_dp.empty();
                     var resourcecount = data.length;
                     if (resourcecount != 1) {
                         resource_dp.append("<option value=\"\"></option>");
                     }
-                    $.each(data, function(key, value) {
+                    $.each(data, function (key, value) {
                         resource_dp.append("<option value=\"" + value.resource_id + "\">" + value
                             .resource_name + "</option>");
                     });
@@ -241,7 +240,7 @@
             resourcelinelistInfra(line_id);
         }
 
-        $("#infra_lineid").on("change", function(e) {
+        $("#infra_lineid").on("change", function (e) {
             var line_id = $(this).val();
             $("#infra_resourceid").empty();
             resourcelinelistInfra(line_id);
@@ -257,14 +256,14 @@
                     fvf_schedule_id: fvf_schedule_id
                 },
                 dataType: "json",
-                success: function(data) {
+                success: function (data) {
                     var resource_dp = $("#infra_resourceid");
                     resource_dp.empty();
                     var resourcecount = data.length;
                     if (resourcecount != 1) {
                         resource_dp.append("<option value=\"\"></option>");
                     }
-                    $.each(data, function(key, value) {
+                    $.each(data, function (key, value) {
                         resource_dp.append("<option value=\"" + value.resource_id + "\">" + value
                             .resource_name + "</option>");
                     });
@@ -286,7 +285,7 @@
             subResourcelistInfra(resource_id);
         }
 
-        $("#infra_resourceid").on("change", function(e) {
+        $("#infra_resourceid").on("change", function (e) {
             var resource_id = $(this).val();
             $("#infra_subresourceid").empty();
             subResourcelistInfra(resource_id);
@@ -302,14 +301,14 @@
                     fvf_schedule_id: fvf_schedule_id
                 },
                 dataType: "json",
-                success: function(data) {
+                success: function (data) {
                     var subresource_dp = $("#infra_subresourceid");
                     subresource_dp.empty();
                     var subresourcecount = data.length;
                     if (subresourcecount != 1) {
                         subresource_dp.append("<option value=\"\"></option>");
                     }
-                    $.each(data, function(key, value) {
+                    $.each(data, function (key, value) {
                         subresource_dp.append("<option value=\"" + value.subresource_id + "\">" + value
                             .subresource_name + "</option>");
                     });

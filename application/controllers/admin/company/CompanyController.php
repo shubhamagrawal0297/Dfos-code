@@ -25,24 +25,6 @@ class CompanyController extends CI_Controller {
         $data['company_list'] = $this->CompanyModel->getCompanyList("companies","deleted");
         $this->load->view('company/company_list',$data);
     }
-
-    public function companyList05122024()
-    {
-        $company_id = $this->input->get("company_id");
-        if($company_id){
-            $edit_data = $this->Sitefunction->getIdWiseData("companies","company_id",$company_id);
-            $data['edit_data'] = $edit_data;
-            $data['company_id'] = $company_id;
-            $company_admindata = $this->CompanyModel->getCompanyAdminDetail($company_id);
-            $password_de = $this->Sitefunction->decrypt($company_admindata->password);
-            $company_admindata->password = $password_de;
-            $data['company_admindata'] = $company_admindata;
-             // echo "<pre>";print_r($data['edit_data']);exit();
-        }
-        $data['company_list'] = $this->CompanyModel->getCompanyList("companies","deleted");
-        // echo $this->db->last_query();exit();
-        $this->load->view('company/company_list',$data);
-    }
      public function companyAppUserList(){
         $data['active_twin'] = 'subusers';  
         $this->load->view("digital_twin_new/users/digital_twin_subuser",$data);

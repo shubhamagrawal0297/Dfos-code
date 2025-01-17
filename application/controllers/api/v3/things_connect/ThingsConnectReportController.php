@@ -270,7 +270,7 @@ class ThingsConnectReportController extends REST_Controller {
             }
 
             $is_more_data = count($data) === $pagelimit;
-            $offset = $is_more_data ? count($data) + $offset : $offset;
+            $offset = $is_more_data ? count($data) + (int) $offset : $offset;
 
             $response = [
                 'status' => 'success',

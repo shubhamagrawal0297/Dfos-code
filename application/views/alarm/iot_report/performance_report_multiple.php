@@ -89,7 +89,7 @@
 									$tagids = array();
 								}
 								foreach ($dataTagList as $tkey => $trow) { ?>
-									<option value="tag<?=$trow->tag_id;?>" <?=(!empty($tagids) && in_array('tag'.$trow->tag_id,$tagids) ? 'selected' : !empty($dataTagList) && $dataTagList[0]->tag_id == $trow->tag_id ? 'selected' : '' );?> ><?=$trow->tag_type;?></option>
+									<option value="tag<?=$trow->tag_id;?>" <?=((!empty($tagids) && in_array('tag'.$trow->tag_id,$tagids)) ? 'selected' : (!empty($dataTagList) && $dataTagList[0]->tag_id == $trow->tag_id ? 'selected' : '' ));?> ><?=$trow->tag_type;?></option>
 								<?php }
 							} ?>
 						</select>

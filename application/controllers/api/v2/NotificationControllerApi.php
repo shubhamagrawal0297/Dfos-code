@@ -57,7 +57,7 @@ class NotificationControllerApi extends REST_Controller {
         }
 
         $is_more_data = count($listdata) === $pagelimit;
-        $offset = $is_more_data ? count($listdata) + $offset : $offset;
+        $offset = $is_more_data ? count($listdata) + (int) $offset : $offset;
 
         $response = [
             'status' => 'success',

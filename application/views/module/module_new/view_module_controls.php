@@ -202,11 +202,12 @@ $this->load->view("layout/header");
                         </a>
                     </div>
                     <!-- Module Labels -->
-                    <div class="col-2 controls_btn">
+                    <!-- @maulik@24-12-2024 ## commented -->
+                    <!-- <div class="col-2 controls_btn">
                         <a class="btn" title="Module Labels" href="<?= $base_url ?>admin/setting/module/label/column/<?= $module_id ?>"><img src="<?= $base_url ?>assets/image_used/module_labels.svg" alt="no img" />
                             <h5>Module Labels</h5>
                         </a>
-                    </div>
+                    </div> -->
                     <!-- 'form_via_form' -->
                     <?php if ($module_data->module_type === 'form_via_form') : ?>
                         <div class="col-2 controls_btn">
@@ -335,11 +336,12 @@ $this->load->view("layout/header");
                         </div>
                     
                         <!-- Download Setting -->
-                        <div class="col-2 controls_btn">
+                        <!-- @maulik@24-12-2024 ## commented -->
+                        <!-- <div class="col-2 controls_btn">
                             <a class="btn" title="Download Setting" href="<?= $base_url ?>admin/module/moduleController/moduleSettingDownload/<?= $module_id ?>"><img src="<?= $base_url ?>assets/image_used/download_setting.svg" alt="no img" />
                                 <h5>Download Setting</h5>
                             </a>
-                        </div>
+                        </div> -->
                         <!-- Barcode condition -->
                    
                         <div class="col-2 controls_btn">

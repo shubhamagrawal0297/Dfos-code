@@ -59,7 +59,7 @@ Class FormViaFormTaskModel extends CI_Model
             $fvf_main_audit_id[] = $subIds->fvf_main_audit_id;
         }
 
-        $fvf_main_audit_id = array_filter(array_unique($fvf_main_audit_id));
+        $fvf_main_audit_id = is_array($fvf_main_audit_id) ? array_filter(array_unique($fvf_main_audit_id)) : false;
 
         if(!$fvf_main_audit_id){
             return array();

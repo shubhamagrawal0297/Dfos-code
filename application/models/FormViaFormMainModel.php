@@ -1029,7 +1029,7 @@ Class FormViaFormMainModel extends CI_Model
         }
         // echo "<pre>";print_r($arg);
         //else
-        $approver_users = $arg['approver_users'] ? array_filter(explode(',',$arg['approver_users'])) : '';
+        $approver_users = $arg['approver_users'] && is_string($arg['approver_users']) ? array_filter(explode(',',$arg['approver_users'])) : [];
         if($approver_users && in_array($arg['user_id'],$approver_users)) {
             return 1;
         }
@@ -1645,7 +1645,7 @@ Class FormViaFormMainModel extends CI_Model
         // }
         //@kiran@19032024#questionmultianswer - multiple question answer separted with \n
         // @maulik@01042024 add answer prefix to answers and join to form_via_form_main_forms table
-        $fields = array_filter(explode(',',$array_arg['fvf_main_field_id']));
+        $fields = $array_arg['fvf_main_field_id'] && is_string($array_arg['fvf_main_field_id']) ? array_filter(explode(',',$array_arg['fvf_main_field_id'])) : false;
         if(!$fields) return "";
         $this->db->select("GROUP_CONCAT(CONCAT(a.answer_prefix, ' ', answer) SEPARATOR '\n') AS answer");
         $this->db->where_in("fvf_main_field_id", $fields);

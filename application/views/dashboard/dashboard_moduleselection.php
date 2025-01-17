@@ -7,7 +7,22 @@ $this->load->view("dashboard/dashboardmodule.css");
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/js/TabStylesInspiration/css/demo.css" />
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/js/TabStylesInspiration/css/tabs.css" />
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/js/TabStylesInspiration/css/tabstyles.css" />
-
+<style>
+    #image-gallery img {
+        width: 100px;
+        height: 100px;
+        cursor: pointer;
+        border: 2px solid transparent;
+        transition: border-color 0.3s;
+        box-shadow: 2px 2px 5px 0px;
+    }
+    #image-gallery img:hover {
+        border-color: blue;
+    }
+    #image-gallery img.selected {
+        border-color: green;
+    }
+</style>
 <div class="m-content" style="padding: 15px 15px;">
     <?php $this->load->view("layout/flash_messages"); ?>
     <div class="row">
@@ -18,6 +33,32 @@ $this->load->view("dashboard/dashboardmodule.css");
         </div>
     </div>
 </div>
+
+<!-- @gunjan@17122024 - Image Preview popup -->
+<div id="exampleModal" class="modal">
+
+            <!-- Modal content -->
+            <div class="modal-content">
+                <div class="modal-header" style="padding-top:0;">
+                    <h5 class="modal-title" id="exampleModalLabel"><?= $mrow->display_module_name; ?></h5>
+                    <span class="close" style="margin-top: 0;" data-dismiss="modal" aria-label="Close">&times;</span>
+                </div>
+
+                <div class="relative mb1 mx-auto" style="width: 82px; height: 82px;margin-top: 15px;">
+                                                                                    
+                    <a class="flex text-decoration-none animate appIcon flat-shadow text-white pointer" href="javascript:void(0)" style="width: 82px;height: 82px;border-radius: 12px;font-size: 48px; box-shadow:0 6px 6px rgba(0, 0, 0, 0.7); position:relative;">
+                        
+                        <div class="flex-auto flex items-center justify-center darken2-hover animate" style="border-radius: 12px;background-color: <?= $edit_data->module_bgcolor?>;padding-left: 16px;width: 82px;height: 82px;border-radius: 12px;font-size: 48px;box-shadow:0 6px 6px rgba(0, 0, 0, 0.7);" id="previewBackground">
+                            <div>
+                                <img src="" id="imgPreview" style="width: 50px;margin-right: 18px;">
+                            </div>
+                        </div>
+                    </a>
+                        </div>
+            </div>
+</div>
+<!-- @end -->
+
 
 <!-- Modal HTML -->
 <!-- module expiry popup #maulik@29-03-2024  -->
@@ -109,3 +150,82 @@ $this->load->view("dashboard/dashboardmodule.css");
     });
 </script>
 <!-- end@maulik -->
+
+<script>
+
+//@gunjan@16122024@ code added to preview background color and module image while adding
+    // $("#imgInput").change(function(){ alert("dd");
+    //         $(".preview").show();
+    //         var bgColor = $("#module_bgcolor").val(); 
+            
+	// 		if (this.files && this.files[0]) {
+
+	// 			var reader = new FileReader();
+
+	// 			reader.onload = function (e) {
+	// 				$('#imgPreview').attr('src', e.target.result);
+	// 			}
+    //             reader.readAsDataURL(this.files[0]);
+    //             $("#previewBackground")
+    //                 .css("background", this.value); 
+	// 		}
+	// 	});
+
+    //     $("#module_bgcolor").change(function(){ 
+    //         $(".preview").show();
+    //         var previewImage = $("#imgInput").val(); 
+	// 		$("#previewBackground")
+    //                 .css("background", this.value); 
+    //         if(previewImage=='')
+    //         {
+    //             // var previewImage = $("#oldmodule_image").val(); 
+    //             // var path = '<?= site_url() . IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id ?>'+'/module-images/' +previewImage; 
+    //             var path = $("#imageValue").val(); 
+    //             $('#imgPreview').attr('src', path);
+    //         }
+    //     });
+
+    //     // When the modal is closed, hide the preview button
+    //     $('.modal').on('hidden.bs.modal', function () { 
+    //         $(".preview").hide(); // Hides the preview button
+    //     });
+
+    // Show preview when image is selected
+$(document).on("change", "#imgInput", function () {
+    $(".preview").show();
+    var bgColor = $("#module_bgcolor").val();
+
+    if (this.files && this.files[0]) {
+        var reader = new FileReader();
+
+        reader.onload = function (e) {
+            $('#imgPreview').attr('src', e.target.result);
+        };
+
+        reader.readAsDataURL(this.files[0]);
+        $("#previewBackground").css("background", bgColor); 
+    }
+});
+
+// Show preview when background color changes
+$("#module_bgcolor").change(function () {
+    $(".preview").show();
+    var bgColor = $(this).val();
+    var previewImage = $("#imgInput").val();
+
+    $("#previewBackground").css("background", this.value);
+    
+    if (previewImage == '' && previewImage == undefined) {
+        var path = $("#selected-image-preview").attr("src");
+        $('#imgPreview').attr('src', path);
+    }
+});
+
+// Hide preview and reset on modal close
+$('.modal').on('hidden.bs.modal', function () { 
+    $(".preview").hide();
+    $('#imgInput').val(''); // Reset file input
+    // $('#imgPreview').attr('src', ''); // Clear preview
+    $("#previewBackground").css("background", ''); // Reset background color
+});
+</script>

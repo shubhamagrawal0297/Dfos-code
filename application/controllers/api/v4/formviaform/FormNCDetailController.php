@@ -351,7 +351,7 @@ class FormNCDetailController extends REST_Controller {
             if($form_data->is_allow_multiple_audit == 1 && !empty($form_data->assigned_users)) {
                 $statusData = $this->Sitefunction->fetchData('form_via_form_ifblock_status',['audit_id'=>$arg->linked_mainaudit_id,'form_id'=>$form_data->fvf_main_form_id])[0] ?? "";
                 $assigned_users = $statusData->ifblock_users ? $statusData->ifblock_users : $form_data->assigned_users;
-                $assigned_users_ex = array_filter(explode(',',$assigned_users));
+                $assigned_users_ex = $assigned_users ? array_filter(explode(',',$assigned_users)) : [];
                 if($assigned_users_ex && !in_array($arg->user_id,$assigned_users_ex)){
                     $audit->is_allow_multiple_audit = '0'; // Remove multiple audit icon
                 }
@@ -422,13 +422,13 @@ class FormNCDetailController extends REST_Controller {
                 //@kiran@02122024 - Bug :- A user who is not assigned to a secondary form is able to audit that form via multiple audit in Android and iOS
                 if($secondForm->is_allow_multiple_audit == 1 && !empty($secondForm->assigned_users)) {
                     $assigned_users = $statusData->ifblock_users ? $statusData->ifblock_users : $secondForm->assigned_users;
-                    $assigned_users_ex = array_filter(explode(',',$assigned_users));
+                    $assigned_users_ex = $assigned_users ? array_filter(explode(',',$assigned_users)) : [];
                     if($assigned_users_ex && !in_array($user_id,$assigned_users_ex)){
                         $secondForm->is_allow_multiple_audit = '0'; // Remove multiple audit icon
                     }
                 }
                 //End
-                
+
                 $secondForm->secondary_audit_status = "1";
                 if($secondForm->auditor_id):
                     $secondForm->secondary_audit_status = "2";

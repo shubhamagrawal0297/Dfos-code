@@ -1058,9 +1058,9 @@ class FormViaFormReportController extends CI_Controller
                 $footer_data[] = '';
             }
             foreach ($formquestions as $key => $value) {
-                $footer_data[] = $main_ans_total[$value->fvf_main_field_id] ? array_sum($main_ans_total[$value->fvf_main_field_id]) : '';
+                $footer_data[] = $main_ans_total[$value->fvf_main_field_id] && is_array($main_ans_total[$value->fvf_main_field_id]) ? array_sum($main_ans_total[$value->fvf_main_field_id]) : '';
                 if ($value->fvf_main_field_type == 'Material' && $value->is_value && $qty->is_display) {
-                    $footer_data[] = $qty_sum[$value->fvf_main_field_id] ? array_sum($qty_sum[$value->fvf_main_field_id]) : '';
+                    $footer_data[] = $qty_sum[$value->fvf_main_field_id] && is_array($qty_sum[$value->fvf_main_field_id]) ? array_sum($qty_sum[$value->fvf_main_field_id]) : '';
                 }
                 if ($value->is_value_approval && $qty_approved_by->is_display) {
                     $footer_data[] = '';
@@ -1078,7 +1078,7 @@ class FormViaFormReportController extends CI_Controller
                 }
                 $tmp_subform_id = $value->fvf_sub_form_id;
 
-                $footer_data[] = $sub_ans_total[$value->fvf_main_field_id] ? array_sum($sub_ans_total[$value->fvf_main_field_id]) : '';
+                $footer_data[] = $sub_ans_total[$value->fvf_main_field_id] && is_array($sub_ans_total[$value->fvf_main_field_id]) ? array_sum($sub_ans_total[$value->fvf_main_field_id]) : '';
             }
             if ($breadkdown_raised->is_display) {
                 $footer_data[] = '';
@@ -3662,7 +3662,7 @@ class FormViaFormReportController extends CI_Controller
         if (!$filesQ->num_rows() > 0) redirect($_SERVER['HTTP_REFERER']);
         $filesToDownload = $filesQ->row()->images;
         if (!$filesToDownload) redirect($_SERVER['HTTP_REFERER']);
-        $filesToDownload = array_filter(explode(',', $filesToDownload));
+        $filesToDownload = is_string($filesToDownload) ? array_filter(explode(',', $filesToDownload)) :[];
 
         $uploadsFolder = ANSWER_IMAGE_PATH . date('Y/m/', strtotime($auditData->created_at));
 

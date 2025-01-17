@@ -121,7 +121,7 @@ class MediaController extends REST_Controller
                 $file_name = basename($image_name); //get image name from url
 
                 // Convert the comma-separated list into an array
-                $files = explode(',', $original_value);
+                $files = $original_value ? explode(',', $original_value) : [];
 
                 // Remove empty entries caused by extra commas
                 $files = array_filter($files);

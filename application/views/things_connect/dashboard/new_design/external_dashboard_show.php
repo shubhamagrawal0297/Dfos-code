@@ -1,5 +1,4 @@
 <?php 
-
     $machine_running=0;$machine_not_running=0;$machine_not_planned=0;
     $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
     $this->load->view("layout/header");
@@ -93,6 +92,19 @@
     .nonactive_class{
         background-color: #ff0000 !important;
     }
+    .full-screen {
+        height: 25px;
+        width: 27px;
+        position: fixed;
+        top: 8rem;
+        right: 30px;
+        cursor: pointer;
+        z-index: 1000;
+    }
+    .m-demo {
+        padding-left: 0px !important;
+        padding-top: 0px !important;
+    }
 </style>
 <div class="m-content" style="display: <?=!empty($module_url) ? 'block;' : 'none;';?>" >
     <?php $this->load->view('layout/audit_header',array("dashboard_list"=>$dashboard_list,"module_url"=>$module_url,"module_id"=>$module_id,"active_dashboard_id"=>$active_url_id ?? 0)); ?>
@@ -110,6 +122,9 @@
                     </div>
                     <div class="col-md-6 text-right pt-4">
                         <span id="datetimeView" class="mt-4" style="background-color:#04d77f; border: 1px solid #04d77f;"><i class="fa fa-calendar" aria-hidden="true"></i> <?=date('d-m-Y H:i:s',strtotime(CURRENT_DATETIME));?></span>
+                        <div>
+                            <img id="fullscreenIcon" class="full-screen" src="<?= site_url() ?>assets/image_used/full-screen.png" alt="no img" title="Full Screen">
+                        </div>
                     </div>
                 </div>
                 <div class="m-portlet__body  m-portlet__body--no-padding" style="margin:0;overflow: hidden;">
@@ -157,4 +172,79 @@
             }
         });
     });
+    
 </script>
+<script type="text/javascript">
+
+       
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const fullscreenIcon = document.getElementById('fullscreenIcon');
+            const header = document.getElementById('pageHeader');
+            const sidebar = document.getElementById('m_aside_left'); //m_aside_left
+            const fullscreenStyleId = 'fullscreenIconTopStyle'; 
+
+            // console.log("fullscreenIcon loadded");
+
+            // Function to toggle fullscreen mode
+            function toggleFullscreen() {
+                console.log("fullscreenIcon loadded");
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen().catch(err => {
+                        alert(`Error attempting to enable full-screen mode: ${err.message} (${err.name})`);
+                    });
+                } else {
+                    document.exitFullscreen();
+                }
+            }
+
+            // Function to handle fullscreen mode state changes
+            function handleFullscreenChange() {
+                if (fullscreenIcon) {
+                    const isFullscreen = !!document.fullscreenElement;
+
+                    // Update icon and tooltip based on fullscreen state
+                    fullscreenIcon.src = isFullscreen ?
+                        "<?= site_url() ?>assets/image_used/exit-full-screen.png" :
+                        "<?= site_url() ?>assets/image_used/full-screen.png";
+                    fullscreenIcon.title = isFullscreen ? "Exit Full Screen" : "Full Screen";
+
+                    // Toggle header and sidebar visibility, and add/remove padding style
+                    header.style.display = isFullscreen ? "none" : "";
+                    sidebar.style.display = isFullscreen ? "none" : "";
+
+                    // Manage injected style for top position
+                    let styleElement = document.getElementById(fullscreenStyleId);
+                    if (isFullscreen) {
+                        if (!styleElement) {
+                            styleElement = document.createElement('style');
+                            styleElement.id = fullscreenStyleId;
+                            styleElement.innerHTML = `
+                        #fullscreenIcon {
+                            top: 2rem !important;
+                        }
+                    `;
+                            document.head.appendChild(styleElement);
+                        }
+                        $('.m-aside-left--fixed .m-body').addClass('m-demo');
+                    } else {
+                        if (styleElement) styleElement.remove();
+                        $('.m-aside-left--fixed .m-body').removeClass('m-demo');
+                    }
+                }
+
+                // Attach event listeners
+                // console.log(fullscreenIcon);
+               
+               
+                
+            }
+
+            fullscreenIcon.addEventListener('click', toggleFullscreen);
+            document.addEventListener('fullscreenchange', handleFullscreenChange);
+
+            // $(document).on("click", "#fullscreenIcon" , function(){
+            //         alert("clicked.....");
+            //     });
+        });
+    </script>

@@ -310,7 +310,6 @@ $this->load->view("layout/header");
             </div>
         </div>
     </div>
-    <?= $edit_data ?>
     <?php if (!$edit_data): ?>
         <div class="m-portlet m-portlet--mobile">
             <div class="m-portlet__body">

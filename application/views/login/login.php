@@ -19,7 +19,7 @@ $login_logo = $logo_data['login_logo'];
 			color: red !important;
 			/* width: 91%;
 			margin: 0 0px 0px 21px; */
-			margin:2%;
+			margin: 2%;
 			background: white;
 		}
 	</style>
@@ -62,7 +62,7 @@ $login_logo = $logo_data['login_logo'];
 					</p>
 					<?php $this->load->view("layout/flash_messages"); ?>
 				</div>
-				
+
 				<form class="m-login__form m-form" action="<?= site_url(); ?>admin/loginAction" method="post" id="loginForm" novalidate>
 					<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
 					<div class="md:px-[20px] px-[10px] pt-[20px] md:pt-[30px]">
@@ -184,6 +184,11 @@ $login_logo = $logo_data['login_logo'];
 			const passwordField = $('#password');
 			const type = passwordField.attr('type') === 'password' ? 'text' : 'password';
 			passwordField.attr('type', type);
+			if (type == "text") {
+				$(this).attr('src', '<?= site_url(); ?>assets/login/media/hide_password.svg');
+			} else {
+				$(this).attr('src', '<?= site_url(); ?>assets/login/media/show_password.svg');
+			}
 			// Toggle the eye icon
 			//$(this).toggleClass('fa-eye fa-eye-slash');
 		});

@@ -522,7 +522,7 @@ class AlarmController extends CI_Controller {
         $params = array('alarm_trigger_id'=>$alarm_trigger_id, 'remark'=>$remark, 'date'=>$date, 'alarmClosureImage'=>$closure_file,"user_id"=>$this->user_id);
         $url = site_url()."api/v2/alarm/trigger/closure";
         $api_response = $this->Sitefunction->callAPI("POST",$url,$params,$this->Authorization);
-        $data['result'] = json_decode($api_response);
+     //   $data['result'] = json_decode($api_response);
 
         $url = $_SERVER['HTTP_REFERER'];
         redirect($url);

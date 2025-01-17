@@ -49,7 +49,7 @@ class CheckOptionQuestionController extends CI_Controller {
             redirect($_SERVER['HTTP_REFERER']);
         }
 
-        $answer_option = array_values(array_unique(array_filter($answer_option,'strlen')));
+        $answer_option = array_values(array_unique(array_filter(is_array($answer_option)?$answer_option:[],'strlen')));
         if(count($answer_option) == 0){
             $this->session->set_flashdata('error', 'Please provide all option name.');
             redirect($_SERVER['HTTP_REFERER']);
@@ -86,7 +86,7 @@ class CheckOptionQuestionController extends CI_Controller {
 
         if($answer_option){
             $deleteoption = $this->Sitefunction->deleteData("quest_opt_question_answer_options","opt_question_id",$data_insert_id);
-            $ans_option_value = array_values(array_unique(array_filter($ans_option_value,'strlen')));
+            $ans_option_value = array_values(array_unique(array_filter(is_array($ans_option_value)?$ans_option_value:[],'strlen')));
             foreach ($answer_option as $key => $value) {
                 $ans_option_value_name = isset($ans_option_value[$key]) ? $ans_option_value[$key] : "";
                 $insert_option = array(

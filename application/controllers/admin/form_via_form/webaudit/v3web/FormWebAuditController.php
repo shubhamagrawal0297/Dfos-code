@@ -279,7 +279,7 @@ class FormWebAuditController extends CI_Controller{
         $opt_question_name = $this->input->post("opt_question_name");
         $answer_type = $this->input->post("answer_type");
         $option_question_answer = $this->input->post("option_question_answer");
-        $option_question_answer = array_filter($option_question_answer);
+        $option_question_answer = ($option_question_answer && is_array($option_question_answer)) ?array_filter($option_question_answer):[];
 
         $fvf_section_id_audit = $this->input->post("fvf_section_id_audit");
         $fvf_main_audit_id = $this->input->post("fvf_main_audit_id");
@@ -380,7 +380,7 @@ class FormWebAuditController extends CI_Controller{
 
                     $field_array['answer_number_value'] = "";
                     if ($answer_number_value[$key][$keyA][$keyQ]) {
-                        $field_array['answer_number_value'] = implode(',', array_filter($answer_number_value[$key][$keyA][$keyQ]));
+                        $field_array['answer_number_value'] = is_array($answer_number_value[$key][$keyA][$keyQ]) ? implode(',', array_filter($answer_number_value[$key][$keyA][$keyQ])) : [];
                     }
 
                     $field_array['answer_remark'] = isset($answer_remark[$key][$keyA][$keyQ]) ? $answer_remark[$key][$keyA][$keyQ] : "";
@@ -431,7 +431,7 @@ class FormWebAuditController extends CI_Controller{
                     if (isset($option_question_answer[$key][$keyA][$keyQ]) && $option_question_answer[$key][$keyA][$keyQ]) {
 
                         $option_question_answer_pass = array();
-                        $option_question_answer_new = array_filter($option_question_answer[$key][$keyA][$keyQ]);
+                        $option_question_answer_new = is_array($option_question_answer[$key][$keyA][$keyQ]) ? array_filter($option_question_answer[$key][$keyA][$keyQ]) : [];
 
                         foreach ($option_question_answer_new as $keyoq => $value_opq) {
 

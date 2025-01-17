@@ -439,6 +439,15 @@ class SiteFunction extends CI_Model
 
     protected $table_failed_login_attempts = "failed_login_attempts";
 
+
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->load->model('DynamicLabelingModel');
+    }
+
+
     public function checkCompanyAndModuleSelect()
     {
         if ($this->session->userdata("is_user_logged_in")['USER_ID'] != '' && $this->session->userdata('company_data')['company_id'] != '' && $this->session->userdata('is_user_logged_in')['module_id'] != '') {
@@ -551,12 +560,12 @@ class SiteFunction extends CI_Model
         //remove html js tags
         $data = array();
         $exclude_fields = array("flowdata", "trigger_condition", "form_unique_number");
-        foreach ($data1 as $key => $value) :
+        foreach ($data1 as $key => $value):
             if ($key == "csrf_token") {
                 continue;
             }
-            if (!in_array($key, $exclude_fields)) :
-                if ($value !== NULL) : //@kiran@11082023
+            if (!in_array($key, $exclude_fields)):
+                if ($value !== NULL): //@kiran@11082023
                     $value = trim(strip_tags($value));
                 endif;
             endif;
@@ -574,12 +583,12 @@ class SiteFunction extends CI_Model
         //remove html js tags
         $data = array();
         $exclude_fields = array("flowdata", "trigger_condition", "form_unique_number");
-        foreach ($data1 as $key => $value) :
+        foreach ($data1 as $key => $value):
             if ($key == "csrf_token") {
                 continue;
             }
-            if (!in_array($key, $exclude_fields)) :
-                if ($value !== NULL) : //@kiran@11082023
+            if (!in_array($key, $exclude_fields)):
+                if ($value !== NULL): //@kiran@11082023
                     $value = trim(strip_tags($value));
                 endif;
             endif;
@@ -708,12 +717,10 @@ class SiteFunction extends CI_Model
         $this->db->where("deleted_at", '0000-00-00 00:00:00');
 
         $this->db->where("Authorization", $token);
-        //@gunjan@10122024 - Mandatory password validation
         if($screenName==null)
         {
-            $this->db->where("is_new_password", 0); 
+            $this->db->where("is_new_password", 0); //@gunjan@10122024 - Mandatory password validation
         }
-        //@end
         $this->db->where("user_id", $user_id);
         $this->db->select('*');
         $token_list = $this->db->get($this->table_users);
@@ -829,9 +836,10 @@ class SiteFunction extends CI_Model
     }
 
     //@kiran@03122024 - Check is GD library loaded for QR-generate
-    public function generateQRcode($data){
+    public function generateQRcode($data)
+    {
         try {
-            
+
             // Check if the GD library is installed and enabled
             if (!extension_loaded('gd')) {
                 //throw new Exception('GD library is not installed or enabled. Please install/enable it to generate QR codes.');
@@ -848,14 +856,14 @@ class SiteFunction extends CI_Model
             // Configure QR code settings
             $qr_code_config = array(
                 'cacheable' => $this->config->item('cacheable'),
-                'cachedir'  => $this->config->item('cachedir'),
-                'imagedir'  => $imagedir,
-                'errorlog'  => $this->config->item('errorlog'),
+                'cachedir' => $this->config->item('cachedir'),
+                'imagedir' => $imagedir,
+                'errorlog' => $this->config->item('errorlog'),
                 'ciqrcodelib' => $this->config->item('ciqrcodelib'),
-                'quality'   => $this->config->item('quality'),
-                'size'      => $this->config->item('size'),
-                'black'     => $this->config->item('black'),
-                'white'     => $this->config->item('white'),
+                'quality' => $this->config->item('quality'),
+                'size' => $this->config->item('size'),
+                'black' => $this->config->item('black'),
+                'white' => $this->config->item('white'),
             );
             $this->ci_qr_code->initialize($qr_code_config);
 
@@ -882,7 +890,7 @@ class SiteFunction extends CI_Model
     public function createDirectoryMultiple($array_arg)
     {
         $pathInfo = $array_arg['pathInfo'];
-        $splitPath = explode('/', $pathInfo);
+        $splitPath = $pathInfo && is_string($pathInfo) ? explode('/', $pathInfo) : [];
         $splitPath = array_filter($splitPath);
         if (!count($splitPath) > 0) {
             return false;
@@ -1045,7 +1053,7 @@ class SiteFunction extends CI_Model
             return $data = (object) array("dlabel_id" => "0", "area_label" => "Area", "resource_label" => "Resource");
         }
     }
-
+    
     function callAPI($method, $url, $data, $token, $return_status = null, $header = null)
     {
         $curl = curl_init();
@@ -1087,8 +1095,10 @@ class SiteFunction extends CI_Model
         // EXECUTE:
         $result = curl_exec($curl);
 
-        //print_r($result);die();
-
+        if ($url == 'https://apache.dfos.co/app2/api/v3/formviaform/audit-detail-nc/86464?user_id=8841&module_id=1793&fvf_main_ans_id=1342532&screen_name=nc_closure') {
+           // print_r($result);
+           // die();
+        }
         curl_close($curl);
 
         if ($result) {
@@ -1444,7 +1454,8 @@ class SiteFunction extends CI_Model
         $this->db->select('' . $colname . ' as tag_data, created_at'); //$colname." as tag_data", created_at
         $data = $this->db->order_by($id, $order);
         $data = $this->db->limit(1, 0);
-        $data = $this->db->get($tablename);;
+        $data = $this->db->get($tablename);
+        ;
         //echo $this->db->last_query();
         if ($data->num_rows() > 0) {
             return $data->result();
@@ -1462,7 +1473,8 @@ class SiteFunction extends CI_Model
         $data = $this->db->where($condition);
         $data = $this->db->order_by($id, $order);
         $data = $this->db->limit(1, 0);
-        $data = $this->db->get($tablename);;
+        $data = $this->db->get($tablename);
+        ;
         //echo $this->db->last_query();
         if ($data->num_rows() > 0) {
             return $data->result();
@@ -1700,8 +1712,8 @@ class SiteFunction extends CI_Model
 
     public function findDateDiffInMinutes($seconds)
     {
-        $interval  = abs($seconds);
-        $minutes   = round($interval / 60);
+        $interval = abs($seconds);
+        $minutes = round($interval / 60);
         return $minutes . " minutes";
     }
 
@@ -1711,18 +1723,18 @@ class SiteFunction extends CI_Model
         if ($array_arg['name_logo']) {
             $company_logo = site_url() . "assets/image_used/logo_name.png";
             $company_logo_session = $this->session->userdata("company_data")['company_logo'];
-            if ($company_logo_session) :
+            if ($company_logo_session):
                 $company_logo_url = IMAGES_UPLOAD_DISPLAY_PATH . "company_logos/" . $company_logo_session;
-                if (file_exists($company_logo_url)) :
+                if (file_exists($company_logo_url)):
                     $company_logo = site_url() . $company_logo_url;
                 endif;
             endif;
             $data['name_logo'] = $company_logo;
         }
-        if ($array_arg['login_logo']) {
+        if ($array_arg['login_logo'] && isset($array_arg['login_logo']) && $array_arg['login_logo']) {
             $login_logo = site_url() . "assets/image_used/logo_login.png";
             $serverhost = $_SERVER['HTTP_HOST'];
-            if (strpos($serverhost, 'stl') !== false) :
+            if (strpos($serverhost, 'stl') !== false):
                 $login_logo = site_url() . "assets/image_used/company_logos/stl_logo.png";
             endif;
             $data['login_logo'] = $login_logo;
@@ -1845,7 +1857,7 @@ class SiteFunction extends CI_Model
 
     public function infraLabels($arg)
     {
-        $this->load->model('DynamicLabelingModel');
+       
         $label_result = $this->DynamicLabelingModel->getDynamicLabelCompany(array("company_id" => $arg['company_id'], "label_type" => $arg['label_type']));
         $infra_object = array();
         foreach ($label_result as $value) {
@@ -1863,7 +1875,7 @@ class SiteFunction extends CI_Model
             return array();
         }
         $image_data = array();
-        foreach ($directory_images as $img) :
+        foreach ($directory_images as $img):
             $img_ex = explode('.', $img);
             $image = base64_encode(file_get_contents($img));
             $img_final = 'data:image/' . $img_ex[1] . ';base64,' . $image;
@@ -1886,11 +1898,11 @@ class SiteFunction extends CI_Model
     {
         $data = array();
         $exclude_fields = array("flowdata", "trigger_condition", "form_unique_number");
-        foreach ($data1 as $key => $value) :
+        foreach ($data1 as $key => $value):
             if ($key == "csrf_token") {
                 continue;
             }
-            if (!in_array($key, $exclude_fields)) :
+            if (!in_array($key, $exclude_fields)):
                 $value = trim($value);
             endif;
             $data[$key] = $value;
@@ -1909,11 +1921,11 @@ class SiteFunction extends CI_Model
         //remove html js tags
         $data = array();
         $exclude_fields = array("flowdata", "trigger_condition", "form_unique_number");
-        foreach ($data1 as $key => $value) :
+        foreach ($data1 as $key => $value):
             if ($key == "csrf_token") {
                 continue;
             }
-            if (!in_array($key, $exclude_fields)) :
+            if (!in_array($key, $exclude_fields) && $value):
                 $value = trim($value);
             endif;
             $data[$key] = $value;
@@ -1925,9 +1937,9 @@ class SiteFunction extends CI_Model
         return $this->db->insert_id();
     }
     /*  To check validity of upload file
-    *   created By: Vipin
-    *   created At: 19june2023
-    */
+     *   created By: Vipin
+     *   created At: 19june2023
+     */
     public function uploadFileExtensionValidity($fileName, $fileType)
     {
         //excel,csv,ppt,word,txt,
@@ -2057,10 +2069,10 @@ class SiteFunction extends CI_Model
         $company_id = $arg['company_id'];
         $this->db->select('IFNULL(dldm.web_name, dld.label_name) as label_name')->from('new_dynamic_label dld')->join('new_dynamic_label_modulwise dldm', 'dld.id = dldm.dynamic_label_id', 'LEFT');
         $this->db->where('dld.label_slug', $labelKey);
-        if ($module_id) :
+        if ($module_id):
             $this->db->where('dldm.module_id', $module_id);
         endif;
-        if ($company_id) :
+        if ($company_id):
             $this->db->where('dldm.company_id', $company_id);
         endif;
         $query = $this->db->get();
@@ -2069,19 +2081,19 @@ class SiteFunction extends CI_Model
     }
 
     /*
-    *#vipin@20Feb2024
-    *Returns dynamic label name and is_display based on slug key
-    */
+     *#vipin@20Feb2024
+     *Returns dynamic label name and is_display based on slug key
+     */
     public function dynamicLabelWithDisplay($arg)
     {
         $labelKey = $arg['labelKey'];
         $module_id = $arg['module_id'] ?? 0;
         $company_id = $arg['company_id'];
         $this->db->select('IFNULL(dldm.web_name, dld.label_name) as label_name,IFNULL(dldm.is_column_display, 1) as is_display')->from('new_dynamic_label dld');
-        if ($module_id) :
+        if ($module_id):
             $this->db->join('new_dynamic_label_modulwise dldm', '(dld.id = dldm.dynamic_label_id AND dldm.module_id = ' . $module_id . ')', 'LEFT');
             $this->db->where('dld.label_type', 2);
-        else :
+        else:
             $this->db->join('new_dynamic_label_modulwise dldm', '(dld.id = dldm.dynamic_label_id AND dldm.company_id = ' . $company_id . ')', 'LEFT');
             $this->db->where('dld.label_type', 1);
         endif;
@@ -2181,10 +2193,10 @@ class SiteFunction extends CI_Model
         }
 
         $this->db->select('IFNULL(dldm.web_name, dld.label_name) as label_name,IFNULL(dldm.is_column_display, 1) as is_display,dld.label_slug')->from('new_dynamic_label dld');
-        if ($module_id) :
+        if ($module_id):
             $this->db->join('new_dynamic_label_modulwise dldm', '(dld.id = dldm.dynamic_label_id AND dldm.module_id = ' . $module_id . ')', 'LEFT');
             $this->db->where('dld.label_type', 2);
-        else :
+        else:
             $this->db->join('new_dynamic_label_modulwise dldm', '(dld.id = dldm.dynamic_label_id AND dldm.company_id = ' . $company_id . ')', 'LEFT');
             $this->db->where('dld.label_type', 1);
         endif;

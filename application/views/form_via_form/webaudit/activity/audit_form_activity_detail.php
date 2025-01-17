@@ -173,11 +173,13 @@ $audit_detail = $activity_details->audit_detail;
                                 <p><strong><?= $labelData->app_answer ?></strong>
                                     <?php
                                     if (!$value->is_na) {
+                                        if ($value->answer) {
                                     ?>
-                                        <a href="<?= $value->answer; ?>" target="_blank">View Attachment</a>
-                                    <?php
+                                            <a href="<?= $value->answer; ?>" target="_blank">View Attachment</a>
+                                        <?php
+                                        }
                                     } else {
-                                    ?>
+                                        ?>
                                         <?= $value->answer; ?>
                                     <?php
                                     }
@@ -202,7 +204,14 @@ $audit_detail = $activity_details->audit_detail;
                             <!-- @Maulik@24-06-2024 - show attachment -->
                             <?php if ($value->answer_attachment && $value->answer_attachment_fileurl) : ?>
                                 <p><strong>Attachment : </strong>
-                                    <a href="<?= $value->answer_attachment_fileurl; ?>" target="_blank">View Attachment</a>
+                                <?php 
+                                if(!empty($value->answer_attachment_fileurl))
+                                {
+                                ?>
+                                 <a href="<?= $value->answer_attachment_fileurl; ?>" target="_blank">View Attachment</a>
+                                <?php 
+                                }
+                                ?>
                                 </p>
                             <?php endif; ?>
                             <!-- end -->
@@ -320,7 +329,7 @@ $audit_detail = $activity_details->audit_detail;
                                     }
                                 } else if ($referenceAuditData->reference_audit_status == 2) //Form is filled (Audit submitted)
                                 {
-                                    $referenceAuditRedirectionUrl = site_url() . "admin/web/formviaform/main/auditedform/list/detail/" . $referenceAuditData->fvf_main_audit_id."?audit_id=".$auditId; //Redirect it to submission list
+                                    $referenceAuditRedirectionUrl = site_url() . "admin/web/formviaform/main/auditedform/list/detail/" . $referenceAuditData->fvf_main_audit_id . "?audit_id=" . $auditId; //Redirect it to submission list
                                     if ($referenceModuleId) {
                                         $referenceAuditRedirectionUrl .= "&ref_module_id=$referenceModuleId";
                                     }

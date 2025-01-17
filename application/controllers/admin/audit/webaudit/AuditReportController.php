@@ -76,7 +76,7 @@ class AuditReportController extends CI_Controller {
     public function SendAuditReport()
     {   
         $email_id = $this->input->post("email");
-        $emails = array_filter($email_id);
+        $emails = array_filter(is_array($email_id)?$email_id:[]);
         $fromdate = date("Y-m-d", strtotime("-1 days"));
         $todate =  date("Y-m-d");
 
@@ -176,7 +176,7 @@ class AuditReportController extends CI_Controller {
     public function SendNCAuditReport()
     {
         $email_id = $this->input->post("email");
-        $emails = array_filter($email_id);
+        $emails = array_filter(is_array($email_id)?$email_id:[]);
         $fromdate = date("Y-m-d", strtotime("-1 months"));
         $todate =  date("Y-m-d");
 

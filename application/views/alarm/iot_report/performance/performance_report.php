@@ -64,7 +64,7 @@
 						<select class="form-control m-input m-select2" name="resource_id" id="resource_id" multiple >
 							<?php if(!empty($location_list)) : ?>
 								<?php foreach ($location_list as $key => $l_row)  : ?>
-									<option value="<?=($l_row->location_id);?>" <?=(!empty($selectedID) && in_array($l_row->location_id,$selectedID) ? 'selected' : '');?> ><?=($l_row->location_id);?> - <?=($l_row->location_name);?></option>
+									<option value="<?=($l_row->location_id);?>" <?=(!empty($selectedID) && is_array($selectedID) && in_array($l_row->location_id,$selectedID) ? 'selected' : '');?> ><?=($l_row->location_id);?> - <?=($l_row->location_name);?></option>
 								<?php endforeach;?>
 							<?php endif; ?>
 						</select>
@@ -76,7 +76,7 @@
 						<select class="form-control m-input m-select2" name="tag_id[]" id="tag_id" multiple>
 							<?php if(!empty($dataTagList) && $dataTagList != false){
 								foreach ($dataTagList as $tkey => $trow) { ?>
-									<option value="tag<?=$trow->tag_id;?>" data-type="<?=$trow->parameter_name;?>" <?=(!empty($selectedTagID) && in_array($trow->tag_id,$selectedTagID) ? 'selected' : '' );?> ><?=$trow->tag_type;?></option>
+									<option value="tag<?=$trow->tag_id;?>" data-type="<?=$trow->parameter_name;?>" <?=(!empty($selectedTagID) && is_array($selectedTagID) && in_array($trow->tag_id,$selectedTagID) ? 'selected' : '' );?> ><?=$trow->tag_type;?></option>
 								<?php }
 							} ?>
 						</select>

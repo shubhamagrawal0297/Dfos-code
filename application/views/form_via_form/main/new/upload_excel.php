@@ -21,7 +21,7 @@ if ($mainform_data->is_secondary == 1) {
     /* @gunjan@25062024-css added to fix sidebar menus */
     .m-aside-menu .m-menu__nav > .m-menu__item > .m-menu__link > .m-menu__link-text {
         display: block;
-        margin-top: -1.25rem;
+        /* margin-top: -1.25rem; @maulik@06012025 ## commented because of mismatching issue with workflow listing screen */ 
         text-align: center;
         font-weight: 400;
     }
@@ -30,7 +30,7 @@ if ($mainform_data->is_secondary == 1) {
         display: block;
         position: relative;
         text-align: center;
-        height: 82px;
+        /* height: 82px; @maulik@06012025 ## commented because of mismatching issue with workflow listing screen */
         padding: 1.25rem 1rem;
     }
 </style>

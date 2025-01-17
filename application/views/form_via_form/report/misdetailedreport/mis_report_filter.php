@@ -30,7 +30,7 @@
 				<th><?=$formdata->fvf_main_resource_question;?></th>
 			<?php endif;?>
 			<?php foreach ($formList[0]->formquestions as $key => $value) : ?>
-				<?php if(in_array($value->fvf_main_field_id,$mainfieldids)) : ?>
+				<?php if(is_array($mainfieldids) && in_array($value->fvf_main_field_id,$mainfieldids)) : ?>
 				<th><?=$value->fvf_main_field_mask_name ? $value->fvf_main_field_mask_name : $value->fvf_main_field_name;?></th>
 			<?php endif; ?>
 			<?php endforeach;?>
@@ -98,12 +98,12 @@
 				$rpn_array = array();
 				$concern_array = array();
 				foreach ($mainformdata->formquestions as $keyQ => $value_q) : 
-					if(in_array($value_q->fvf_main_field_id,$mainfieldids)) {
+					if(is_array($mainfieldids) && in_array($value_q->fvf_main_field_id,$mainfieldids)) {
 					$array_answer = array("fvf_main_audit_id"=>$value->fvf_main_audit_id,"question_id"=>$value_q->fvf_main_field_id);
 					$multiAnswers = $this->FormViaFormReportModel->detailedReportFormAuditAnswersNew($array_answer);
-					if(in_array($value_q->fvf_main_field_id,$planttime_ids)){
+					if(is_array($planttime_ids) && in_array($value_q->fvf_main_field_id,$planttime_ids)){
 						$plant_available_time = $multiAnswers[0]->answer;
-					}if(in_array($value_q->fvf_main_field_id,$movement_dt)){
+					}if(is_array($movement_dt) && in_array($value_q->fvf_main_field_id,$movement_dt)){
 						$movement_data = $multiAnswers[0]->answer;
 					}
 				?>
@@ -111,11 +111,11 @@
 						<?php 
 
 						foreach ($multiAnswers as $keyAns => $answer_data) :
-							if(in_array($value_q->fvf_main_field_id,$component_ids)){
+							if(is_array($component_ids) && in_array($value_q->fvf_main_field_id,$component_ids)){
 								$component_list[] = $answer_data->answer;
 							}
 							
-							if(in_array($value_q->fvf_main_field_id,$total_dt)){
+							if(is_array($total_dt) && in_array($value_q->fvf_main_field_id,$total_dt)){
 								$dttotal[] = $answer_data->answer;
 							}
 							if($value_q->is_rpn_question && $answer_data->answer){
@@ -173,7 +173,7 @@
 								if($hidequestionaudit) :
 									echo "<hr>"; 
 									foreach ($hidequestionaudit as $valuehide) :
-										if(in_array($value_q->fvf_main_field_id,$rejected_dt) && $valuehide->answer_type == 'Number'){
+										if(is_array($rejected_dt) && in_array($value_q->fvf_main_field_id,$rejected_dt) && $valuehide->answer_type == 'Number'){
 											$rejection_count = $rejection_count +  $valuehide->fvf_main_op_quest_answer;
 										}
 								?>

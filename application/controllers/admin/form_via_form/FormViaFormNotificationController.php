@@ -117,7 +117,7 @@ class FormViaFormNotificationController extends CI_Controller {
             }
             
             //Unique users
-            $form_users_ex = array_filter(array_unique(explode(',',$audit_data->form_users)));
+            $form_users_ex = is_string($audit_data->form_users) ? array_filter(array_unique(explode(',', $audit_data->form_users))) : [];
             if (empty($form_users_ex)):
                 continue;
             endif;
@@ -270,7 +270,7 @@ class FormViaFormNotificationController extends CI_Controller {
                 endif;
 
                 //Unique users
-                $form_users_ex = array_filter(array_unique(explode(',',$audit_data->form_users)));
+                $form_users_ex = is_string($audit_data->form_users) ? array_filter(array_unique(explode(',',$audit_data->form_users))) :[];
                 if (empty($form_users_ex)):
                     continue;
                 endif;
@@ -309,7 +309,7 @@ class FormViaFormNotificationController extends CI_Controller {
 
                 //@kiran@04012024
                 $emailArray = explode(',', $email_ids);
-                $emailArray = array_filter(array_unique($emailArray));
+                $emailArray = is_array($emailArray) ? array_filter(array_unique($emailArray)) : [];
                 $email_ids = implode(',', $emailArray);
 
                 // echo "To Email ids<br>";
@@ -735,7 +735,7 @@ class FormViaFormNotificationController extends CI_Controller {
 
             endforeach;
 
-            $task_user_ids = array_unique(array_filter($task_user_ids));
+            $task_user_ids = is_array($task_user_ids) ? array_unique(array_filter($task_user_ids)) : [];
             if (empty($task_user_ids)):
                 continue;
             endif;
@@ -823,7 +823,7 @@ class FormViaFormNotificationController extends CI_Controller {
                 $approver_users_ids = $check_area->num_rows() > 0 ? $check_area->row()->area_approvers : "";
             endif;
             
-            $approver_users_ids_ex = array_filter(array_unique(explode(',',$approver_users_ids)));
+            $approver_users_ids_ex = is_string($approver_users_ids) ? array_filter(array_unique(explode(',',$approver_users_ids))) : [];
             if (empty($approver_users_ids_ex)):
                 continue;
             endif;
@@ -896,7 +896,7 @@ class FormViaFormNotificationController extends CI_Controller {
             if (empty($email_ids)) {
                 continue;
             }
-            $email_ids_im = implode(',',array_filter($email_ids));
+            $email_ids_im = is_array($email_ids) ? implode(',', array_filter($email_ids)) : '';
             //Send mail
 
             #SaveEmailLog
@@ -1316,7 +1316,7 @@ class FormViaFormNotificationController extends CI_Controller {
             $nodeContData = $this->Sitefunction->fetchData("form_via_form_node_connector",array("fvf_node_connector_id"=>$conditionData->connector_id),"node1,node2,left_node_id")[0] ?? "";
             $nodeData = $this->Sitefunction->fetchData("form_via_form_node_connector",array("node1"=>$nodeContData->node2,"left_node_id"=>$nodeContData->left_node_id),"notification_user,notification_name,notification_question")[0] ?? "";
             $notification_users = $conditionData->if_block_users ? $conditionData->if_block_users : $nodeData->notification_user;
-            $conditionMatchUsers = array_filter(explode(',',$notification_users));
+            $conditionMatchUsers = is_string($notification_users) ? array_filter(explode(',',$notification_users)) : [];
 
             $this->db->select("GROUP_CONCAT(email) as email_ids");
             $this->db->where_in("user_id",$conditionMatchUsers);
@@ -1354,7 +1354,7 @@ class FormViaFormNotificationController extends CI_Controller {
             $cc_mailds = $templateData->cc_mailds;
             $subject = $templateData->subject;
 
-            $audit_data->selected_question_ids = $nodeData->notification_question ? array_filter(explode(',',$nodeData->notification_question)) : null;
+            $audit_data->selected_question_ids = is_string($nodeData->notification_question) ? array_filter(explode(',',$nodeData->notification_question)) : [];
            
             $argMail = (object) array(
                 "email"=>$email_ids,
@@ -1422,7 +1422,7 @@ class FormViaFormNotificationController extends CI_Controller {
             if (empty($audits)) continue;
 
             $notify_users = $nodeData->notification_user ? $nodeData->notification_user : $nodeData->assigned_users;
-            $user_ids = array_filter(explode(',', $notify_users));
+            $user_ids = is_string($notify_users) ? array_filter(explode(',', $notify_users)) : [];
             if (!$user_ids) continue;
 
             //Get selected users data of delay icon
@@ -1819,7 +1819,7 @@ class FormViaFormNotificationController extends CI_Controller {
             $approval_data = '';
             $this->db->select('fvf_main_field_name,answer,fvf_main_field_option_id,fvf_main_field_type,created_at');
             $main_audit_answer_data = $this->db->get_where('form_via_form_main_audit_answers fmaa',array('fmaa.fvf_main_audit_id' =>$secondary_data->linked_mainaudit_id))->result();
-            $user_answers = reset(array_filter($main_audit_answer_data, function($detail) {
+            $user_answers = reset(array_filter((is_array($main_audit_answer_data)?$main_audit_answer_data:[]), function($detail) {
                 return $detail->fvf_main_field_type === "User";
             }));
 
@@ -1834,7 +1834,7 @@ class FormViaFormNotificationController extends CI_Controller {
             $this->db->select('(SELECT plant_name FROM plants WHERE plant_id = fma.plant_id) as plant_name,(SELECT department_name FROM departments WHERE department_id = fma.area_id) as area_name,(SELECT material_type FROM material_types WHERE materialtype_id = fma.sku_id) as sku_name');
             $main_audit_data = $this->db->get_where('form_via_form_main_audits fma',array('fma.fvf_main_audit_id' =>$secondary_data->linked_mainaudit_id))->row();
             
-            $all_answers_array = explode(',',$secondary_data->all_answers);
+            $all_answers_array = $secondary_data->all_answers && is_string($secondary_data->all_answers) ? explode(',',$secondary_data->all_answers) : [];
             $avg_ans = array_sum($all_answers_array)/count($all_answers_array);
             $var = 0;
             foreach($all_answers_array as $answer)
@@ -1976,7 +1976,7 @@ class FormViaFormNotificationController extends CI_Controller {
             $template_id = $non_nc_template_id;
             $this->db->select('fvf_main_field_name,answer,created_at,fvf_main_field_type,fvf_main_field_option_id');
             $main_audit_answer_data = $this->db->get_where('form_via_form_main_audit_answers fmaa',array('fmaa.fvf_main_audit_id' =>$secondary_data->linked_mainaudit_id))->result();
-            $user_answers = reset(array_filter($main_audit_answer_data, function($detail) {
+            $user_answers = reset(array_filter((is_array($main_audit_answer_data)?$main_audit_answer_data:[]), function($detail) {
                 return $detail->fvf_main_field_type === "User";
             }));
             

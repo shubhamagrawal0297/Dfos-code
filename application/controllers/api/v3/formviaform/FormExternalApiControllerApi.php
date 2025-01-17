@@ -145,7 +145,7 @@ class FormExternalApiControllerApi extends REST_Controller {
             $data = $responseData['Root'] ?? $responseData['data'] ?? $responseData['root'] ?? $responseData['result'] ?? $responseData;
 
             //@kiran@110124-Return only selected parameters
-            if(!count(array_filter($data, 'is_array')) > 0){
+            if(!count(array_filter((is_array($data)?$data:[]), 'is_array')) > 0){
                 //This is not a multi dimensional array
                 $data = [$data];
             }

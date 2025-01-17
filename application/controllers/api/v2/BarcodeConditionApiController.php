@@ -60,7 +60,7 @@ class BarcodeConditionApiController extends REST_Controller {
         endif;
 
         $formdata = $this->Sitefunction->fetchData("form_via_form_main_forms",$arg_check,"fvf_main_form_id,fvf_main_form_name,module_id,assigned_users,is_section_wise_audit")[0] ?? "";
-        $assigned_users = $formdata->assigned_users ? array_filter(explode(',',$formdata->assigned_users)) : "";
+        $assigned_users = $formdata->assigned_users ? array_filter(explode(',',$formdata->assigned_users)) : [];
         if($assigned_users && !in_array($user_id,$assigned_users)):
             $formdata = "";
         endif;

@@ -305,8 +305,10 @@ class FacilityModel extends CI_Model
         $row->is_edit_btn = 0;
         // if user is coordinator or approver
         $c_a_user = explode(',', $row->cor_app_user);
-        if (in_array($arg['user_id'], $c_a_user)) {
-            $row->is_edit_btn = 1;
+        if (!empty($c_a_user) &&  is_array($c_a_user)) {
+            if (in_array($arg['user_id'], $c_a_user)) {
+                $row->is_edit_btn = 1;
+            }
         }
 
         $userdata = $this->Sitefunction->fetchData("users", array("user_id" => $row->user_id, "deleted_at" => "0000-00-00 00:00:00"), "user_id,GROUP_CONCAT(firstname,' ',lastname) as name")[0] ?? "";
@@ -354,8 +356,8 @@ class FacilityModel extends CI_Model
                 endif;
             endif;
             if ($row->coordinator_status != 0 && $row->approve_status == 0) :
-                $approved_by_ex = explode(',',$row->approved_by);
-                if ($row->approved_by && !in_array($arg['user_id'],$approved_by_ex)) :
+                $approved_by_ex = explode(',', $row->approved_by);
+                if ($row->approved_by && !in_array($arg['user_id'], $approved_by_ex)) :
                     $row->is_apr_rjc_btn = 0;
                 endif;
                 if (!$row->approved_by && $row->approvers && !in_array($arg['user_id'], explode(',', $row->approvers))) :
@@ -386,9 +388,7 @@ class FacilityModel extends CI_Model
         return $res->result();
     }
 
-    public function checkReservationAlreadyApi($arg)
-    {
-    }
+    public function checkReservationAlreadyApi($arg) {}
 
     public function getReservationsCalendarApi($arg)
     {
@@ -1039,7 +1039,7 @@ class FacilityModel extends CI_Model
     /*@Nilesh @10/11/2023*/
     public function mailToApproverOrCoordinator($reservation_data)
     {
-        $approve_by = !empty($reservation_data->approved_by) ? array_filter(explode(',',$reservation_data->approved_by)) : [];//@kiran@27032024-Question level multiple approval
+        $approve_by = !empty($reservation_data->approved_by) && is_string($reservation_data->approved_by) ? array_filter(explode(',', $reservation_data->approved_by)) : []; //@kiran@27032024-Question level multiple approval
         $coordinator_id = !empty($reservation_data->coordinator_id) ? (array)$reservation_data->coordinator_id : [];
         $requestor_id = $reservation_data->user_id ?? "";
 
@@ -1058,12 +1058,12 @@ class FacilityModel extends CI_Model
         $end = date('d/m/Y', strtotime($reservation_data->date_end)) . " - " . date('h:i A', strtotime($reservation_data->time_end));
         // approver data
         //@maulik@21032024#bookingmailissue - Mail issue on bm module
-        
+
         //@kiran@27032024-Question level multiple approval
         $approver_name_ar = [];
         $coordinator_name_ar = [];
         //End
-        
+
         if ($reservation_data->approve_status != 1) {
             $emails_ids = array();
             foreach ($approve_by as $approver_id) {
@@ -1115,7 +1115,7 @@ class FacilityModel extends CI_Model
             $message .= "<p style='margin-bottom:2px; margin-top:2px;'>End Date : " . $end . "</p>";
 
             //@kiran@27032024-add weekdays name
-            if($reservation_data->weekdays):
+            if ($reservation_data->weekdays):
                 $getWeekDaysName = $this->getWeekDaysName($reservation_data->weekdays);
                 $message .= "<p style='margin-bottom:2px; margin-top:2px;'>WeekDays : " . $getWeekDaysName . "</p>";
             endif;
@@ -1126,11 +1126,11 @@ class FacilityModel extends CI_Model
             }
             $message .= "<p style='margin-bottom:2px; margin-top:2px;'>Name of Requester : " . $requestor_data->name . "</p>";
             if (!empty($coordinator_name_ar)) {
-                $coordinator_name_im = implode(', ',$coordinator_name_ar);//@kiran@27032024-Question level multiple approval
+                $coordinator_name_im = implode(', ', $coordinator_name_ar); //@kiran@27032024-Question level multiple approval
                 $message .= "<p style='margin-bottom:2px; margin-top:2px;'>Name of Coordinator : " . $coordinator_name_im . "</p>";
             }
             if (!empty($approver_name_ar)) {
-                $approver_name_im = implode(', ',$approver_name_ar);//@kiran@27032024-Question level multiple approval
+                $approver_name_im = implode(', ', $approver_name_ar); //@kiran@27032024-Question level multiple approval
                 $message .= "<p style='margin-bottom:2px; margin-top:2px;'>Name of Approver : " . $approver_name_im . "</p>";
             }
             $message .= "<p style='margin-bottom:2px; margin-top:2px;'> Click here to approve</p>";
@@ -1182,7 +1182,7 @@ class FacilityModel extends CI_Model
         $data = array();
 
         foreach ($result as $row) :
-            $showWeekdayNumber = explode(',', $row->weekdays);
+            $showWeekdayNumber = $row->weekdays ? explode(',', $row->weekdays) : array();
             $period = $this->createDateRangeArray($row->date_start, $row->date_end);
             foreach ($period as $date) :
                 if ($row->facility_type == '3') {

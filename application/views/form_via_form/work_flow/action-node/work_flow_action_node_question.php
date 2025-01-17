@@ -49,7 +49,7 @@ $this->load->view("layout/header");
                                             <select class="form-control userlist-select" name="user_ids[<?=$question->fvf_main_field_id;?>][]" style="width: 100%;" multiple>
                                                 <option value="">Select User</option>
                                                 <?php foreach($user_list as $user):?>
-                                                    <option value="<?=$user->user_id;?>" <?=in_array($user->user_id,$question->fvf_main_field_workflow_users_ex) ? 'selected' : '';?>><?=$user->name;?></option>
+                                                    <option value="<?=$user->user_id;?>" <?=is_array($question->fvf_main_field_workflow_users_ex) && in_array($user->user_id,$question->fvf_main_field_workflow_users_ex) ? 'selected' : '';?>><?=$user->name;?></option>
                                                 <?php endforeach;?>
                                             </select>
                                         </td>

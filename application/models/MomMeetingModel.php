@@ -293,7 +293,7 @@ Class MomMeetingModel extends CI_Model
         $users[] = $group_data->group_leader;
         $users[] = $group_data->group_guide;
 
-        $users = array_filter(array_unique($users));
+        $users = is_array($users) ? array_filter(array_unique($users)) : false;
 
         if(!$users){ return; }
 

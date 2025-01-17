@@ -543,7 +543,7 @@ $this->load->view("layout/header");
                                             <th>Modules</th>
                                             <td>
                                               <?php
-                                                $user_modules = array_filter(explode(',', $modulesname->module_name));
+                                                $user_modules = $modulesname->module_name && is_string($modulesname->module_name) ? array_filter(explode(',', $modulesname->module_name)) : [];
                                                 foreach ($user_modules as $keyM => $value_md) :
                                               ?>
                                                 <div class="mb-3" style="display: flex;"><strong>(<?=$keyM+1;?>)&nbsp;<?=$value_md;?></strong>&nbsp;&nbsp;</div>

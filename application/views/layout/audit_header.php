@@ -38,7 +38,9 @@
                     <?php $exRurl = site_url('admin/things/connect/external/dashboard'); ?>
                     <?php foreach ($module_url as $key => $urlRow) : ?>
                         <option value="<?=$exRurl;?>/<?=$urlRow->modules_url_id?>" <?= ($active_dashboard_id == $urlRow->modules_url_id) ? "selected": '';?> >
-                            <a href="<?=$exRurl;?>/<?=$urlRow->modules_url_id?>" ><?=$urlRow->title ?? '';?></a>
+                            <!-- <a href="<?=$exRurl;?>/<?=$urlRow->modules_url_id?>" > -->
+                                <?=$urlRow->title ?? '';?>
+                            <!-- </a> -->
                         </option>
                     <?php endforeach; ?>
                 <?php endif; ?>
@@ -55,7 +57,9 @@
                 ?>
                 <!--  @shraddha- added select dropdown feature -->
                 <option value="<?=$url;?>" <?= ($active_dashboard_id == $ds_row->dashboard_id) ? "selected": '';?> >
-                    <a href="<?=$url;?>"><?=$ds_row->dashboard_name ?? $ds_row->static_name;?></a>
+                    <!-- <a href="<?=$url;?>"> -->
+                        <?=$ds_row->dashboard_name ?? $ds_row->static_name;?>
+                    <!-- </a> -->
                 </option>
                 <?php endforeach ?>
             </select>

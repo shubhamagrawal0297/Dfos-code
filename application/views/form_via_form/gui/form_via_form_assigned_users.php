@@ -94,7 +94,7 @@
                 <!-- <option value=""></option> -->
                 <?php
                 foreach ($userList as $key => $value) {  // Change $user_list to $userList
-                    $selected = in_array($value->user_id, $active_users) ? "selected" : "";
+                    $selected = (is_array($active_users) && in_array($value->user_id, $active_users)) ? "selected" : "";
                 ?>
                     <option value="<?= $value->user_id; ?>" <?= $selected; ?>><?= $value->name; ?></option>
                 <?php } ?>

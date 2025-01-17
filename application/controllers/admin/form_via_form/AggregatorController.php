@@ -91,8 +91,13 @@ class AggregatorController extends CI_Controller {
             $this->data['parameters'] = $this->Sitefunction->fetchData("form_via_form_main_fields",array("fvf_section_id"=>$this->data['fvf_section_id'],"fvf_main_form_id"=>$fvf_main_form_id,"deleted_at"=>"0000:00:00 00:00:00"),"fvf_main_field_id,fvf_main_field_name");
         }
         $this->data['parameter_tags'] = $this->FormViaFormAggregatorModel->getParametersNew($this->data['fvf_section_id']);
-        $parameter_ids = array_unique(array_map(function($elem){
-            return $elem->fvf_main_field_id;}, $this->data['parameters']));
+        
+        if(is_array($this->data['parameters'])){
+            $parameter_ids = array_unique(array_map(function($elem){
+                return $elem->fvf_main_field_id;}, $this->data['parameters'])
+            );
+        }
+
         $this->data['parameter_ids'] = [$parameter_ids[0]] ?? [];
         // $arg['area_id'] = $this->data['areas'][0]->area_id ?? "";
         $arg['parameter_ids'] = $this->data['parameter_ids'];

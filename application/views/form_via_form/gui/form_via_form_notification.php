@@ -39,7 +39,7 @@
                 <?php if(!empty($user_list)) : ?>
                     <?php foreach ($user_list as $key => $value) {
                         ?>
-                        <option value="<?=$value->user_id;?>" <?=(in_array($value->user_id,$active_users) ? 'selected' : '');?> ><?=$value->username;?></option>
+                        <option value="<?=$value->user_id;?>" <?=(is_array($active_users) && in_array($value->user_id,$active_users) ? 'selected' : '');?> ><?=$value->username;?></option>
                     <?php } ?>
                 <?php endif; ?>
             </select>

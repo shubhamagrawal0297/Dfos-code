@@ -80,7 +80,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
         //vipin@23Mar2024
         if($offset !==''):
             $is_more_data = count($data) === $pagelimit;
-            $offset = $is_more_data ? count($data) + $offset : $offset;
+            $offset = $is_more_data ? count($data) + (int) $offset : $offset;
             $returnData['is_more_data'] = $is_more_data;
             $returnData['offset'] = $offset;
         endif;
@@ -254,7 +254,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
         if($offset !==''):
             $datacount = count($data);
             $is_more_data = $datacount == $pagelimit ? true : $is_more_data;
-            $offset = $datacount + $offset;
+            $offset = $datacount + (int) $offset;
         endif;
 
         $status = "success";
@@ -1542,7 +1542,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
 
         $formdata = $this->Sitefunction->fetchData("form_via_form_main_forms",$arg_check,"fvf_main_form_id,fvf_main_form_name,module_id,assigned_users,is_section_wise_audit")[0] ?? "";
         
-        $assigned_users = $formdata->assigned_users ? array_filter(explode(',',$formdata->assigned_users)) : "";
+        $assigned_users = $formdata->assigned_users ? array_filter(explode(',',$formdata->assigned_users)) : [];
         if($assigned_users && !in_array($user_id,$assigned_users)):
             $formdata = "";
         endif;
@@ -1746,7 +1746,9 @@ class FormViaFormMainControllerApi extends REST_Controller {
         //@kiran@31082023 - check termination-categorization
         $terminationCateForms = $this->FormViaFormSecondaryModel->getTerminationCategorizationForms($formIds);
         //End
-
+        $terminationfar = []; //@mitesh@31122024
+        $auditedForms = []; //@mitesh@31122024
+        
         foreach($audits as $audit){
             
             $audit->is_pending_ext_form = 0;
@@ -1774,7 +1776,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
                 $is_termination_check = false;
                 $mainform_id = $audit->fvf_main_form_id;
                 if (!empty($terminationCateForms['termination'])) {
-                    $terminationcheck = array_filter($terminationCateForms['termination'], function ($item) use ($mainform_id) {
+                    $terminationcheck = array_filter((is_array($terminationCateForms['termination'])?$terminationCateForms['termination']:[]), function ($item) use ($mainform_id) {
                         return $item->fvf_main_form_id === $mainform_id;
                     });
                     $is_termination_check = !empty($terminationcheck);
@@ -1914,7 +1916,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
             endif;
 
             //@kiran@31082023 - check process-categorization
-            $categorizationcheck = array_filter($terminationCateForms['categorization'],function ($item) use ($mainform_id){
+            $categorizationcheck = array_filter(is_array($terminationCateForms['categorization'])?$terminationCateForms['categorization']:[],function ($item) use ($mainform_id){
                 return $item->fvf_main_form_id == $mainform_id;
             });
             if($categorizationcheck):
@@ -1945,7 +1947,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
         if($offset !==''):
             $datacount = count($data);
             $is_more_data = $datacount == $pagelimit ? true : $is_more_data;
-            $offset = $datacount + $offset;
+            $offset = $datacount + (int) $offset;
         endif;
 
         $status = "success";

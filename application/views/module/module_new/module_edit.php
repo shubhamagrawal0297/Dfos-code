@@ -152,6 +152,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
         text-decoration: none;
         cursor: pointer;
     }
+    
 
 </style>
 <div class="m-content">
@@ -231,14 +232,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                 </label>
                                 <input class="form-control m-input" type="text" value="<?= $edit_data ? $edit_data->module_name : ''; ?>" name="module_name" required="">
                             </div>
-
-                            <!-- <div class="form-group m-form__group row">
-                          <label for="example-email-input" class="form-label">
-                              Dashboard URL
-                          </label>
-                          <input class="form-control m-input" type="text" value="<?= $edit_data ? $edit_data->url : ''; ?>" name="url">
-                      </div> -->
-
+                            
                             <div class="form-group m-form__group row">
                                 <input class="form-control m-input" type="hidden" name="oldmodule_image" value="<?= $edit_data->module_image ?>" id="oldmodule_image">
                                 <label for="example-text-input" class="form-label">
@@ -292,6 +286,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                 ?> 
                                 <img src="<?= $module_image ?>" width="70" style="border: 1px solid black;background: grey;margin-top: 10px;">
                             </div>
+
                             <input type="hidden" id="imageValue"  value="<?php echo $module_image; ?>">
                             <!--@gunjan@11062024-Update color for module section with preview-->
                             <div class="form-group m-form__group row">
@@ -300,9 +295,8 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                 <button type="button" class="btn btn-info back-btn preview" style="margin: 0px 0px 0px 24px;display:none;" data-toggle="modal" data-target="#exampleModal" >
                                         Preview
                                     </button>
-                                   
+                                    
                             </div>
-                            <!--@end-->
 
                             <div id="exampleModal" class="modal">
 
@@ -323,7 +317,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                                 </div>
                                             </div>
                                         </a>
-                                            </div>
+                                    </div>
                                 </div>
                             </div>
 
@@ -505,4 +499,3 @@ $company_id = $this->session->userdata('company_data')['company_id'];
         });
         
 </script>
-

@@ -15,8 +15,6 @@ class LoginController extends CI_Controller
 
     public function login()
     {
-
-      
         $previousURL = $_SERVER['HTTP_REFERER'];
 
         //@mitesh@28102024

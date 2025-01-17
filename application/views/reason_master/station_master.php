@@ -70,7 +70,7 @@ $this->load->view("layout/header");
 										<select class="form-control m-select2 multiple_select" name="location_ids[1][]" multiple>
 											<option value="">Select Resources</option>
 											<?php foreach ($locations as $key => $rrow) { ?>
-												<option value="<?= $rrow->location_id; ?>" <?= (!empty($resourceIds) && in_array($rrow->location_id, $resourceIds) ? 'selected' : ''); ?>><?= $rrow->location_name ?? ''; ?></option>
+												<option value="<?= $rrow->location_id; ?>" <?= (!empty($resourceIds) && is_array($resourceIds) && in_array($rrow->location_id, $resourceIds) ? 'selected' : ''); ?>><?= $rrow->location_name ?? ''; ?></option>
 											<?php } ?>
 										</select>
 									</div>

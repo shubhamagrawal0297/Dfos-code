@@ -19,7 +19,7 @@
 				?>
 					<td><?=$ans_data->answer;?></td>
 				<?php endforeach;?>
-				<td><?=array_sum($total_value);?></td>
+				<td><?=is_array($total_value) ? array_sum($total_value) : 0;?></td>
 			</tr>
 		<?php endforeach;?>
 	</tbody>

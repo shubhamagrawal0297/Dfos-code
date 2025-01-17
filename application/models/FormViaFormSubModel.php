@@ -191,7 +191,7 @@ Class FormViaFormSubModel extends CI_Model
                 $value->is_auditable_form = 0;
 
                 if($value->assigned_users){
-                    $assigned_users = explode(',', $value->assigned_users);
+                    $assigned_users = $value->assigned_users ? explode(',', $value->assigned_users) : [];
                     if(in_array($array_arg['user_id'], $assigned_users)){
                         $value->is_auditable_form = 1;
                     }
@@ -372,7 +372,7 @@ Class FormViaFormSubModel extends CI_Model
                 if($value->assigned_users && !$value->is_auditable_form){
                     
                     // Check user_id in Assigned user
-                    $assigned_users = explode(',', $value->assigned_users);
+                    $assigned_users = $value->assigned_users ? explode(',', $value->assigned_users): [];
                     if(in_array($user_id, $assigned_users)){
 
                         $value->is_auditable_form = 1;
@@ -411,14 +411,14 @@ Class FormViaFormSubModel extends CI_Model
                             // Check main form level workflow
                             if($workflow_main && $workflow_main->subform_ids){
                                 $value->is_auditable_form = 0;
-                                if(in_array($value->fvf_sub_form_id, $workflow_main->subform_ids)){
+                                if( !empty($workflow_main->subform_ids) && in_array($value->fvf_sub_form_id, $workflow_main->subform_ids)){
                                     $value->is_auditable_form = 1;
                                 }
                             }
                             // Check sub form level workflow
                             if($workflow_sub && $workflow_sub->subform_ids){
                                 $value->is_auditable_form = 0;
-                                if(in_array($value->fvf_sub_form_id, $workflow_sub->subform_ids)){
+                                if( !empty($workflow_sub->subform_ids) && in_array($value->fvf_sub_form_id, $workflow_sub->subform_ids)){
                                     $value->is_auditable_form = 1;
                                 }
                             }

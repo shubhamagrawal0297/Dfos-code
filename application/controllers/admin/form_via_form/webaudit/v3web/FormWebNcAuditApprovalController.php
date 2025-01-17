@@ -23,7 +23,7 @@ class FormWebNcAuditApprovalController extends CI_Controller{
             unset($getParams['clearfilter']);
         }
 
-        $filteredParams = array_filter($getParams, function($value) {
+        $filteredParams = array_filter((is_array($getParams)?$getParams:[]), function($value) {
             return !empty($value);
         });
         

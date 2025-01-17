@@ -123,9 +123,10 @@ $is_aggregator = $user_data['is_aggregator'];
                 </li>
             <?php endif; ?>
             <?php if (in_array($user_role, array(5, 7))) : ?>
+                <!-- @Maulik@24122024 - ## change setup infra icon -->
                 <li class="m-menu__item dashboardMenu" aria-haspopup="true">
-                    <a href="<?= site_url(); ?>admin/infra/view/new" class="m-menu__link ">
-                        <i class="m-menu__link-icon flaticon-user-settings"></i>
+                    <a href="<?= site_url(); ?>admin/infra/view/new" class="m-menu__link">
+                        <img src="<?= site_url(); ?>assets/image_used/setup-infra.png" alt="Setup Infra Icon" class="m-menu__link-icon" style="width: 30px; height: 30px;">
                         <span class="m-menu__link-text">
                             <?= isset($dynamicLabelsData['setup_infra']) ? $dynamicLabelsData['setup_infra'] : 'Setup Infra' ?>
                         </span>
@@ -144,11 +145,12 @@ $is_aggregator = $user_data['is_aggregator'];
                 </li>
                 <?php if (in_array($user_role, array(2))) : ?>
                     <!-- @Maulik@21082024 - setup infra new ui changes -->
+                    <!-- @Maulik@24122024 - ## change setup infra icon -->
                     <li class="m-menu__item dashboardMenu" aria-haspopup="true">
-                        <a href="<?= site_url(); ?>admin/infra/view/new" class="m-menu__link ">
-                            <i class="m-menu__link-icon flaticon-user-settings"></i>
+                        <a href="<?= site_url(); ?>admin/infra/view/new" class="m-menu__link">
+                            <img src="<?= site_url(); ?>assets/image_used/setup-infra.png" alt="Setup Infra Icon" class="m-menu__link-icon" style="width: 30px; height: 30px;">
                             <span class="m-menu__link-text">
-                            <?= isset($dynamicLabelsData['setup_infra']) ? $dynamicLabelsData['setup_infra'] : 'Setup Infra' ?>
+                                <?= isset($dynamicLabelsData['setup_infra']) ? $dynamicLabelsData['setup_infra'] : 'Setup Infra' ?>
                             </span>
                         </a>
                     </li>
@@ -257,7 +259,6 @@ $is_aggregator = $user_data['is_aggregator'];
                                         </span>
                                     </a>
                                 </li>
-
                                 <!-- @maulik@11122024 ## removed support from list -->
                                 <!-- <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
                                     <a href="<?= site_url(); ?>admin/service/tickets" class="m-menu__link ">

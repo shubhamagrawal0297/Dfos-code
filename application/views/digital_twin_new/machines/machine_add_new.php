@@ -40,7 +40,7 @@
             <option value="">Select Module</option>
             <?php $selected_modules = $machine_data->assigned_modules;?>
             <?php foreach($module_list as $module):?>
-              <option value="<?=$module->module_id;?>" <?=$selected_modules && in_array($module->module_id,$selected_modules) ? 'selected' : '';?>><?=$module->module_name;?></option>
+              <option value="<?=$module->module_id;?>" <?=($selected_modules && is_array($selected_modules) && in_array($module->module_id,$selected_modules)) ? 'selected' : '';?>><?=$module->module_name;?></option>
             <?php endforeach;?>
           </select>
         </div>

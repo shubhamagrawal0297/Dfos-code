@@ -1010,7 +1010,7 @@ Class FormViaFormScheduleModel extends CI_Model
 
             $insert_array = array(
                 "fvf_schedule_id"=>$scheduledata->fvf_schedule_id,
-                "user_id"=>$scheduledata->user_id,
+                "user_id"=>isset($scheduledata->user_id) ? $scheduledata->user_id : NULL,
                 "startdate"=>$interval->interval_start_date,
                 "enddate"=>$interval->interval_end_date,
                 "is_allow_once"=>$scheduledata->is_allow_once,
@@ -1021,7 +1021,7 @@ Class FormViaFormScheduleModel extends CI_Model
                 $insert_array['user_id'] = $scheduledata->fvf_schedule_users;
                 $insert_bulk[] = $insert_array;
             else:
-                $users_ex = array_filter(explode(',',$scheduledata->fvf_schedule_users));
+                $users_ex = $scheduledata->fvf_schedule_users && is_string($scheduledata->fvf_schedule_users) ? array_filter(explode(',',$scheduledata->fvf_schedule_users)) : [];
                 foreach($users_ex as $userid):
                     $insert_array['user_id'] = $userid;
                     $insert_bulk[] = $insert_array;

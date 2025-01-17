@@ -139,7 +139,7 @@ class DigitalTwinNewMachineController extends CI_Controller {
             $machine_id = $this->Sitefunction->insertData("locations",$insert_data);
 
             /* Machine map code */
-            $machine_modules = array_filter($machine_modules);
+            $machine_modules = is_array($machine_modules) ? array_filter($machine_modules) : [];
             foreach ($machine_modules as $key => $value) {
                 $insert_data = array(
                     "user_id"=>$this->user_id,

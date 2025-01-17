@@ -123,7 +123,7 @@ class NotificationController extends CI_Controller {
             redirect("admin/custom/notification");die();
         }
             
-        $user_ids = array_filter($user_ids);
+        $user_ids = is_array($user_ids) ? array_filter($user_ids) : [];
         foreach ($user_ids as $key => $value) {
             $user_data = $this->CommonConnectionModel->getIdWiseData("users","user_id",$value);
             $array_arg = array("sender_id"=>$user_id,"receiver_id"=>$user_data->user_id,"subject"=>"Send by Admin","message"=>$description,"type"=>"sendby_admin");

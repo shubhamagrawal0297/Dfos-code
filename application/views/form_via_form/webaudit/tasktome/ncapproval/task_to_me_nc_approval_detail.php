@@ -22,7 +22,7 @@ $this->load->view("layout/header");
                     // Get the previous URL from the cookie
                     $backUrl = get_ttm_previous_url_cookie();
                     // Check if the cookie exists and set a default value if it doesn't
-                    if (!$backUrl) {
+                    if (!$backUrl && !empty($approval_data)) {
                         $backUrl = site_url() . "admin/web/formviaform/tasktome/nc-approval-list?activebtn={$approval_data->activebtn}";
                     }
                     ?>
@@ -48,29 +48,29 @@ $this->load->view("layout/header");
                                 <a href="<?= site_url() ?>admin/web/formviaform/main/auditedform/list/detail/<?= $linked_mainaudit_id; ?>?is_screen=audit_approval" class="btn btn-dark float-right">View-details</a>
                             </div>
                             <div class="detailblock">
-                                <p><strong>Section Name : </strong><?= $nc_detail->fvf_section_name; ?></p>
-                                <p><strong><?= $dynamicLabel->app_question ?> : </strong><?= $nc_detail->fvf_main_field_name; ?></p>
-                                <p><strong><?= $dynamicLabel->app_answer ?> : </strong><?= $nc_detail->answer; ?></p>
-                                <?php if ($nc_detail->answer_remark) : ?>
-                                    <p><strong>Remark : </strong><?= $nc_detail->answer_remark; ?></p>
+                                <p><strong>Section Name : </strong><?= $nc_detail ? $nc_detail->fvf_section_name : ''; ?></p>
+                                <p><strong><?= $dynamicLabel->app_question ?> : </strong><?= $nc_detail ? $nc_detail->fvf_main_field_name : ''; ?></p>
+                                <p><strong><?= $dynamicLabel->app_answer ?> : </strong><?= $nc_detail ? $nc_detail->answer : ''; ?></p>
+                                <?php if (!empty($nc_detail->answer_remark)) : ?>
+                                    <p><strong>Remark : </strong><?= $nc_detail ? $nc_detail->answer_remark : ''; ?></p>
                                 <?php endif; ?>
-                                <?php if ($nc_detail->task_remark) : ?>
-                                    <p><strong>Task Remark : </strong><?= $nc_detail->task_remark; ?></p>
+                                <?php if (!empty($nc_detail->task_remark)) : ?>
+                                    <p><strong>Task Remark : </strong><?=  $nc_detai ? $nc_detail->task_remark : ''; ?></p>
                                 <?php endif; ?>
-                                <?php if ($nc_detail->task_status_name) : ?>
-                                    <p><strong>Task Status : </strong><?= $nc_detail->task_status_name; ?></p>
-                                <?php endif; ?>
-
-                                <?php if ($nc_detail->task_responsibility_name) : ?>
-                                    <p><strong>Task Responsibility : </strong><?= $nc_detail->task_responsibility_name; ?></p>
+                                <?php if (!empty($nc_detail->task_status_name)) : ?>
+                                    <p><strong>Task Status : </strong><?=  $nc_detail ? $nc_detail->task_status_name : ''; ?></p>
                                 <?php endif; ?>
 
-                                <?php if ($nc_detail->task_assigned_by) : ?>
-                                    <p><strong>Task Assigned By : </strong><?= $nc_detail->task_assigned_by; ?></p>
+                                <?php if (!empty($nc_detail->task_responsibility_name)) : ?>
+                                    <p><strong>Task Responsibility : </strong><?= $nc_detail ?  $nc_detail->task_responsibility_name : ''; ?></p>
                                 <?php endif; ?>
 
-                                <?php if ($nc_detail->task_target_date) : ?>
-                                    <p><strong>Task Target Date : </strong><?= $nc_detail->task_target_date; ?></p>
+                                <?php if (!empty($nc_detail->task_assigned_by)) : ?>
+                                    <p><strong>Task Assigned By : </strong><?=  $nc_detail ? $nc_detail->task_assigned_by : ''; ?></p>
+                                <?php endif; ?>
+
+                                <?php if (!empty($nc_detail->task_target_date)) : ?>
+                                    <p><strong>Task Target Date : </strong><?= $nc_detail ?  $nc_detail->task_target_date : ''; ?></p>
                                 <?php endif; ?>
                                 <?php
                                 //@kiran@13062024 answer image show issue 

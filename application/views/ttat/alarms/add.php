@@ -74,7 +74,7 @@ $this->load->view("layout/header");
                                         <?php 
                                             foreach($notifyuserslist as $user):
                                                 $selected = "";
-                                                if($editdata && in_array($user->user_id,$editdata->notify_users)){
+                                                if($editdata && is_array($editdata->notify_users) && in_array($user->user_id,$editdata->notify_users)){
                                                     $selected = "selected";
                                                 }
                                         ?>

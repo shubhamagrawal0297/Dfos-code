@@ -191,7 +191,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                                 <?php
                                     foreach ($plantadmins as $key => $value) {
                                 ?>
-                                    <option value="<?=$value->user_id;?>" <?=isset($department_id) && in_array($value->user_id, $edit_data->area_owner) ? "selected" : "";?>><?=$value->name;?></option>
+                                    <option value="<?=$value->user_id;?>" <?=isset($department_id) && is_array($edit_data->area_owner) && in_array($value->user_id, $edit_data->area_owner) ? "selected" : "";?>><?=$value->name;?></option>
                                 <?php
                                     }
                                 ?>

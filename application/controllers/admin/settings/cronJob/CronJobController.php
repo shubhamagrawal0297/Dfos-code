@@ -3136,6 +3136,8 @@ class CronJobController extends CI_Controller {
             }else{
                 // get columns list 
                 $columnsList = $this->IOTModel->fieldList($table_name);
+                $columnsList = is_array($columnsList)?$columnsList:[];
+                
                 foreach ($tag_ids as $tk => $tv) {
                     $columns = "";
                     if($report_type == '1'){
@@ -5338,7 +5340,7 @@ class CronJobController extends CI_Controller {
             $compliance_arr[] = trim($mtng->compliance, "%");
             $message .= "</tr>";
         }
-        $compliance_arr = array_filter($compliance_arr);
+        $compliance_arr = is_array($compliance_arr) ? array_filter($compliance_arr) : [];
 
         $message .= "<tr>";
         

@@ -106,7 +106,7 @@ class FacilityQuestionController extends CI_Controller {
             $url = $_SERVER['HTTP_REFERER'];
         }
         
-        $options = array_filter($options);
+        $options = array_filter(is_array($options)?$options:[]);
         // echo '<pre>';print_r($options); echo '</pre>';exit;
         foreach($options as $key => $value):
             $approver_ids = [];
@@ -188,7 +188,7 @@ class FacilityQuestionController extends CI_Controller {
     //         $url = $_SERVER['HTTP_REFERER'];
     //     }
         
-    //     $options = array_filter($options);
+    //     $options = array_filter(is_array($options)?$options:[]);
     //     foreach($options as $key => $value):
     //         // #maulik-15Feb2024 multiple approvers id
     //         // Check if $approver_id[$key] is an array (multiple selections)

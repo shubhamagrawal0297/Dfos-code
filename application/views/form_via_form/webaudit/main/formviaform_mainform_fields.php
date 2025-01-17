@@ -1,4 +1,5 @@
 <?php
+
 $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
 $fvf_main_field_id_is_dir = "";
 $dropdown_id = array();
@@ -326,15 +327,22 @@ if ($is_open_url) {
            
             <?php 
             //@gunjan@08072024-Add sens ro approval button in behalf of is_remak_checked column on basis of main ans id
-            $approvalData = $this->Sitefunction->fetchData("form_via_form_main_audit_answers",array("fvf_main_ans_id"=>$ncDetails->nc_detail[0]->fvf_main_ans_id))[0] ?? "";
+
+
            
-                if($ncDetails->nc_detail[0]->task_status==2 && $approvalData->is_remark_checked == 0){ ?>
-                    <form action="<?= site_url(); ?>admin/web/formviaform/auditApprove" method="post">
-                        <input type="hidden" name="approveAudit[]" id="approveAudit" value="<?php echo $ncDetails->nc_detail[0]->fvf_main_ans_id; ?>">
-                        <input type="submit" value="Send for approval" id="approvalButton" class="btn btn-primary text-white" >
+            $ncDetailsFirstObject = isset($ncDetails->nc_detail[0]) ? $ncDetails->nc_detail[0] : false;
+            if ($ncDetailsFirstObject) {
+                $approvalData = $this->Sitefunction->fetchData("form_via_form_main_audit_answers", array("fvf_main_ans_id" => $ncDetailsFirstObject->fvf_main_ans_id))[0] ?? "";
+                if ($ncDetailsFirstObject && $ncDetailsFirstObject->task_status == 2 && $approvalData->is_remark_checked == 0) {
+                    ?>
+                    <form action="<?= site_url('admin/web/formviaform/auditApprove'); ?>" method="post">
+                        <input type="hidden" name="approveAudit[]" id="approveAudit"
+                            value="<?php echo $ncDetailsFirstObject->fvf_main_ans_id; ?>">
+                        <input type="submit" value="Send for approval" id="approvalButton" class="btn btn-primary text-white">
                     </form>
-                <?php } 
-                //@end
+                    <?php
+                }
+            }
                 ?>
                 
             

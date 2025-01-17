@@ -531,7 +531,7 @@ Class NotificationModel extends CI_Model
         $user_id = $array_arg['user_id'];
         $audit_unique_id = isset($array_arg['audit_unique_id']) ? $array_arg['audit_unique_id'] : "";
         $name = $array_arg['name'];
-        $send_notification = $array_arg['send_notification'];
+        $send_notification = !empty( $array_arg['send_notification']) ? $array_arg['send_notification'] :[];
 
         if(isset($array_arg['checksheet_id']) && $array_arg['checksheet_id']){
             $checksheet_id = $array_arg['checksheet_id'];

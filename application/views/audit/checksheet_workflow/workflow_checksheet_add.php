@@ -37,7 +37,7 @@
                                 <?php 
                                     foreach ($userlist as $keyU => $value_u) {
                                 ?>
-                                <option value="<?=$value_u->user_id;?>" <?=isset($edit_data) && in_array($value_u->user_id,$edit_data->checksheet_workflow_users) ? "selected" : "";?>><?=$value_u->name;?></option>
+                                <option value="<?=$value_u->user_id;?>" <?=isset($edit_data) && is_array($edit_data->checksheet_workflow_users) && in_array($value_u->user_id,$edit_data->checksheet_workflow_users) ? "selected" : "";?>><?=$value_u->name;?></option>
                                 <?php }
                                 ?>
                             </select>

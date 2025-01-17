@@ -64,7 +64,7 @@ $this->load->view("layout/header");
                                     <select class="form-control m-select2" id="checksheet_id" name="checksheet_id[]" style="width: 100%;" multiple>
                                         <option value="">No Checksheet</option>
                                         <?php foreach ($checksheets as $chk) : ?>
-                                            <option value="<?= $chk->fvf_main_form_id; ?>" <?= in_array($chk->fvf_main_form_id,$checksheetId) ? 'selected':'' ?>>#<?= $chk->fvf_main_form_id; ?> - <?= $chk->fvf_main_form_name; ?></option>
+                                            <option value="<?= $chk->fvf_main_form_id; ?>" <?=is_array($checksheetId) && in_array($chk->fvf_main_form_id,$checksheetId) ? 'selected':'' ?>>#<?= $chk->fvf_main_form_id; ?> - <?= $chk->fvf_main_form_name; ?></option>
                                         <?php endforeach; ?>
                                     </select>
                                 </div>
@@ -94,7 +94,7 @@ $this->load->view("layout/header");
                                     <label class="form-label">To Users</label>
                                     <select class="form-control m-select2" id="to_user_ids" name="to_user_ids[]" style="width: 100%;" multiple>
                                         <?php foreach ($users as $usr) : ?>
-                                            <option value="<?= $usr->user_id; ?>" <?= in_array($usr->user_id,$toUsers) ? 'selected':'' ?>><?= $usr->name; ?></option>
+                                            <option value="<?= $usr->user_id; ?>" <?= is_array($toUsers) && in_array($usr->user_id,$toUsers) ? 'selected':'' ?>><?= $usr->name; ?></option>
                                         <?php endforeach; ?>
                                     </select>
                                 </div>
@@ -102,7 +102,7 @@ $this->load->view("layout/header");
                                     <label class="form-label">CC Users</label>
                                     <select class="form-control m-select2" id="cc_user_ids" name="cc_user_ids[]" style="width: 100%;" multiple>
                                         <?php foreach ($users as $usr) : ?>
-                                            <option value="<?= $usr->user_id; ?>" <?= in_array($usr->user_id,$ccUsers) ? 'selected':'' ?>><?= $usr->name; ?></option>
+                                            <option value="<?= $usr->user_id; ?>" <?=is_array($ccUsers) && in_array($usr->user_id,$ccUsers) ? 'selected':'' ?>><?= $usr->name; ?></option>
                                         <?php endforeach; ?>
                                     </select>
                                 </div>

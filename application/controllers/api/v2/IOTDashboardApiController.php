@@ -54,7 +54,7 @@ class IOTDashboardApiController extends REST_Controller {
         $table_name = "plc_floattable_".$resource_id;
         $table_columns = $this->IOTModel->fieldList($table_name);
         $dataArrayList = array();
-        if(!empty($tag_id) && !empty($resource_id) && in_array($tag_id,$table_columns)){
+        if(!empty($tag_id) && !empty($resource_id) && is_array($table_columns) && in_array($tag_id,$table_columns)){
             // $sql_q = "SELECT distinct(".$tag_id.")  FROM ".$table_name." order by created_at desc limit 2;";
             $sql_start_query = "SELECT * FROM ".$table_name." WHERE id IN (SELECT max(id)+1 FROM ".$table_name." GROUP BY ".$tag_id.") ORDER BY created_at DESC LIMIT 1;";
             // echo $sql_start_query;exit;

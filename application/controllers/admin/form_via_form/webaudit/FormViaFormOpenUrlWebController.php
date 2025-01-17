@@ -396,7 +396,7 @@ class FormViaFormWebOpenUrlNewController extends CI_Controller {
         $opt_question_name = $this->input->post("opt_question_name");
         $answer_type = $this->input->post("answer_type");
         $option_question_answer = $this->input->post("option_question_answer");
-        $option_question_answer = array_filter($option_question_answer);
+        $option_question_answer = is_array($option_question_answer) ? array_filter($option_question_answer) : [];
 
         $fvf_section_id_audit = $this->input->post("fvf_section_id_audit");
         $fvf_main_audit_id = $this->input->post("fvf_main_audit_id");
@@ -453,7 +453,7 @@ class FormViaFormWebOpenUrlNewController extends CI_Controller {
             /* Hide question */
             if(isset($option_question_answer[$key]) && $option_question_answer[$key]){
                 $option_question_answer_pass = array();
-                $option_question_answer_new = array_filter($option_question_answer[$key]);
+                $option_question_answer_new = is_array($option_question_answer[$key]) ? array_filter($option_question_answer[$key]) : [];
                 foreach ($option_question_answer_new as $keyoq => $value_opq) {
                     if($value_opq){
                         $ar_add = array();
@@ -523,7 +523,7 @@ class FormViaFormWebOpenUrlNewController extends CI_Controller {
         $opt_question_name = $this->input->post("opt_question_name");
         $answer_type = $this->input->post("answer_type");
         $option_question_answer = $this->input->post("option_question_answer");
-        $option_question_answer = array_filter($option_question_answer);
+        $option_question_answer = is_array($option_question_answer)? array_filter($option_question_answer):[];
 
         $fvf_section_id_audit = $this->input->post("fvf_section_id_audit");
         $fvf_main_audit_id = $this->input->post("fvf_main_audit_id");
@@ -604,7 +604,7 @@ class FormViaFormWebOpenUrlNewController extends CI_Controller {
                     }
 
                     if($is_local_directory && $answer_image_local[$key][$keyA][$keyQ]){
-                        $img_locals = array_filter($answer_image_local[$key][$keyA][$keyQ]);
+                        $img_locals = is_array($answer_image_local[$key][$keyA][$keyQ]) ? array_filter($answer_image_local[$key][$keyA][$keyQ]) : [];
                         $audit_temp_image_local = array();
                         foreach($img_locals as $img){
                             $img_ex = explode('.',$img);
@@ -625,7 +625,7 @@ class FormViaFormWebOpenUrlNewController extends CI_Controller {
 
                     $field_array['answer_number_value'] = "";
                     if($answer_number_value[$key][$keyA][$keyQ]){
-                        $field_array['answer_number_value'] = implode(',',array_filter($answer_number_value[$key][$keyA][$keyQ]));
+                        $field_array['answer_number_value'] = implode(',',array_filter(is_array($answer_number_value[$key][$keyA][$keyQ])?$answer_number_value[$key][$keyA][$keyQ]:[]));
                     }
 
                     $field_array['answer_remark'] = isset($answer_remark[$key][$keyA][$keyQ]) ? $answer_remark[$key][$keyA][$keyQ] : "";
@@ -660,7 +660,7 @@ class FormViaFormWebOpenUrlNewController extends CI_Controller {
                     if(isset($option_question_answer[$key][$keyA][$keyQ]) && $option_question_answer[$key][$keyA][$keyQ]){
                         
                         $option_question_answer_pass = array();
-                        $option_question_answer_new = array_filter($option_question_answer[$key][$keyA][$keyQ]);
+                        $option_question_answer_new = is_array($option_question_answer[$key][$keyA][$keyQ]) ? array_filter($option_question_answer[$key][$keyA][$keyQ]) : [];
 
                         foreach ($option_question_answer_new as $keyoq => $value_opq) {
 
@@ -898,7 +898,7 @@ class FormViaFormWebOpenUrlNewController extends CI_Controller {
         $opt_question_name = $this->input->post("opt_question_name");
         $answer_type = $this->input->post("answer_type");
         $option_question_answer = $this->input->post("option_question_answer");
-        $option_question_answer = array_filter($option_question_answer);
+        $option_question_answer = is_array($option_question_answer) ? array_filter($option_question_answer) : [];
 
         $is_value = $this->input->post("is_value");
         $is_value_hideq = $this->input->post("is_value_hideq");
@@ -911,7 +911,7 @@ class FormViaFormWebOpenUrlNewController extends CI_Controller {
 
         foreach ($fvf_sub_field_id as $keyA => $value_id) {
             
-            $value_id = array_values(array_filter($value_id));
+            $value_id = is_array($value_id) ? array_values(array_filter($value_id)) : [];
             
             foreach ($value_id as $keyB => $value) {
                 
@@ -919,13 +919,13 @@ class FormViaFormWebOpenUrlNewController extends CI_Controller {
                 // $field_array['csrf_token'] = $this->security->get_csrf_hash();
 
                 if($answer[$value]){
-                    $answer[$value] = array_values(array_filter($answer[$value]));
+                    $answer[$value] = is_array($answer[$value]) ? array_values(array_filter($answer[$value])) : [];
                 }
                 if($fvf_sub_field_id[$value]){
-                    $fvf_sub_field_id[$value] = array_values(array_filter($fvf_sub_field_id[$value]));
+                    $fvf_sub_field_id[$value] = is_array($fvf_sub_field_id[$value]) ? array_values(array_filter($fvf_sub_field_id[$value])) : [];
                 }
                 if($audit_temp_image[$value]){
-                    $audit_temp_image[$value] = array_values(array_filter($audit_temp_image[$value]));
+                    $audit_temp_image[$value] = is_array($audit_temp_image[$value]) ? array_values(array_filter($audit_temp_image[$value])) : [];
                 }
 
                 $field_array['fvf_sub_field_id'] = $fvf_sub_field_id[$value][$keyB];
@@ -939,13 +939,13 @@ class FormViaFormWebOpenUrlNewController extends CI_Controller {
                 $field_array['is_improvement'] = isset($is_improvement[$value][$keyB]) ? $is_improvement[$value][$keyB] : 0;
                 if($field_array['is_nc_marked']){
                     if($task_responsibility_id[$value]){
-                        $task_responsibility_id[$value] = array_values(array_filter($task_responsibility_id[$value]));
+                        $task_responsibility_id[$value] = is_array($task_responsibility_id[$value]) ? array_values(array_filter($task_responsibility_id[$value])) : [];
                     }
                     if($task_target_date[$value]){
-                        $task_target_date[$value] = array_values(array_filter($task_target_date[$value]));
+                        $task_target_date[$value] = is_array($task_target_date[$value]) ? array_values(array_filter($task_target_date[$value])) : [];
                     }
                     if($nc_remark[$value]){
-                        $nc_remark[$value] = array_values(array_filter($nc_remark[$value]));
+                        $nc_remark[$value] = is_array($nc_remark[$value]) ? array_values(array_filter($nc_remark[$value])) : [];
                     }
                     $field_array['task_target_date'] = isset($task_target_date[$value][$keyB]) ? $task_target_date[$value][$keyB] : "";
                     $field_array['task_responsibility_id'] = isset($task_responsibility_id[$value][$keyB]) ? $task_responsibility_id[$value][$keyB] : "";
@@ -956,7 +956,7 @@ class FormViaFormWebOpenUrlNewController extends CI_Controller {
                 //Hide question
                 if(isset($option_question_answer[$value][$keyB]) && $option_question_answer[$value][$keyB]):
                     $option_question_answer_pass = array();
-                    $option_question_answer_new = array_filter($option_question_answer[$value][$keyB]);
+                    $option_question_answer_new = is_array($option_question_answer[$value][$keyB]) ? array_filter($option_question_answer[$value][$keyB]) : [];
                     foreach ($option_question_answer_new as $keyoq => $value_opq) {
                         if($value_opq){
                             $ar_add = array();

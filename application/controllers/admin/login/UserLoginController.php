@@ -22,7 +22,7 @@ class UserLoginController extends CI_Controller
         {
             $previousURL = $_SERVER['HTTP_REFERER'];
         }
-        
+
         $endpoint = end(explode("/", $previousURL));
         $excludedEndpoints = [
             'logout',
@@ -371,10 +371,13 @@ class UserLoginController extends CI_Controller
         $this->load->helper('cookie');
         delete_cookie('workflow_listing_datatable_state');
 
+        //Delete all cookies and session @mitesh@05122024
+        delete_cookie('get_ttm_previous_url_cookie');
+        $this->session->set_userdata('referrer_url', '');
+
         // Regenerate the session ID
         $this->session->sess_regenerate();
 
-        // Redirect to the login page
         redirect('login?clear=1');
     }
 

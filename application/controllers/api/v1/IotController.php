@@ -49,7 +49,7 @@ class IotController extends REST_Controller {
 				// $techfiles = $trigger_data;
 
 				$is_more_data = count($trigger_data) === $pagelimit;
-				$offset = $is_more_data ? count($trigger_data) + $offset : $offset;
+				$offset = $is_more_data ? count($trigger_data) + (int) $offset : $offset;
 
 				$response = [
 					'status' => 'success',
@@ -96,7 +96,7 @@ class IotController extends REST_Controller {
 				// $techfiles = $data;
 
 				$is_more_data = count($data) === $pagelimit;
-				$offset = $is_more_data ? count($data) + $offset : $offset;
+				$offset = $is_more_data ? count($data) + (int) $offset : $offset;
 
 				$response = [
 					'status' => 'success',
@@ -133,7 +133,7 @@ class IotController extends REST_Controller {
 
 
 				$is_more_data = count($data) === $pagelimit;
-				$offset = $is_more_data ? count($data) + $offset : $offset;
+				$offset = $is_more_data ? count($data) + (int) $offset : $offset;
 
 				$response = [
 					'status' => 'success',
@@ -317,7 +317,7 @@ class IotController extends REST_Controller {
         }
         /*Nilesh 14/07/2023*/
         if($offset != ''):
-            $offset = count($alarm_notifications) + $offset;
+            $offset = count($alarm_notifications) + (int) $offset;
         endif;
 
         $data = array();

@@ -1,21 +1,23 @@
 <?php
 if ($nc_list) {
-    foreach ($nc_list as $data) { ?>
+    foreach ($nc_list as $data) {
+        //@kiran@30072024#ncsecondaryclosure
+        $statusClass = "";
+        if ($data->task_status == 2) {
+            $statusClass = "completed";
+        } elseif ($data->task_status == 1 || $data->task_status == 0) {
+            $statusClass = "pending";
+        } elseif ($data->task_status == 3) {
+            $statusClass = "disable";
+        }
+        //end//@kiran@30072024#ncsecondaryclosure
+
+        $redirectionUrl = site_url() . 'admin/web/formviaform/tasktome/nc-audit-list-detail/' . $data->audit_id;
+
+?>
         <div class="col-md-6 mt-2 ">
-            <a href="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-audit-list-detail/<?= $data->audit_id ?>" class="card-link">
+            <a href="<?= $redirectionUrl; ?>" class="card-link">
                 <div class="card">
-                    <?php
-                    //@kiran@30072024#ncsecondaryclosure
-                    $statusClass = "";
-                    if ($data->task_status == 2) {
-                        $statusClass = "completed";
-                    } elseif ($data->task_status == 1 || $data->task_status == 0) {
-                        $statusClass = "pending";
-                    } elseif ($data->task_status == 3) {
-                        $statusClass = "disable";
-                    }
-                    //end//@kiran@30072024#ncsecondaryclosure
-                    ?>
                     <div class="card-body <?= $statusClass ?>" style='<?= ($data->process_cate_auditcolor != "" ? "background-color:$data->process_cate_auditcolor;" : "") ?>'>
                         <h4 class="card-title"><?= $data->form_name ?></h4>
                         <p class="card-text">
@@ -27,7 +29,8 @@ if ($nc_list) {
                                 <strong><?= $data->sku_label ?></strong> <?= $data->sku_name ?><br>
                             <?php } ?>
 
-                            <?php if (isset($dynamic_labels->proxy_date_list) && $data->proxyDate) { #@mitesh@04092024 ?>
+                            <?php if (isset($dynamic_labels->proxy_date_list) && $data->proxyDate) { #@mitesh@04092024 
+                            ?>
                                 <strong><?= $dynamic_labels->proxy_date_list ?></strong> <?= $data->proxyDate ?><br>
                             <?php } ?>
 

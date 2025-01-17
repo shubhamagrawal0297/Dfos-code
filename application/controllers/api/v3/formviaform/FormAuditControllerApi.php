@@ -1,6 +1,7 @@
 <?php
 
-if (!defined('BASEPATH')) exit('No direct script access allowed');
+if (!defined('BASEPATH'))
+    exit('No direct script access allowed');
 require APPPATH . '/libraries/REST_Controller.php';
 //error_reporting(E_ALL);
 //ini_set('display_errors',1);
@@ -29,12 +30,12 @@ class FormAuditControllerApi extends REST_Controller
 
             $param_req = ['module_id', 'user_id'];
             $param_error = $this->authorizationcheck->checkRequiredParameters($param_req);
-            if ($param_error) :
+            if ($param_error):
                 $this->response($param_error, 403);
             endif;
 
             $decodedToken = $this->authorizationcheck->checkAuthorization();
-            if (!$decodedToken) :
+            if (!$decodedToken):
                 $response = [
                     'status' => 'invalid',
                     'message' => SESSION_EXPIRE_MSG
@@ -45,7 +46,7 @@ class FormAuditControllerApi extends REST_Controller
             $pagelimit = 10;
             $arg = (object) array("user_id" => $user_id, "module_id" => $module_id, "company_id" => $decodedToken->company_id, "user_role" => $decodedToken->user_role, "filter_search" => $filter_search, "offset" => $offset, "pagelimit" => $pagelimit, "activity_type" => $activity_type);
             $audits = $this->Form_audit_model->auditsListApi($arg);
-            if (!$audits) :
+            if (!$audits):
                 $response = [
                     'status' => 'error',
                     'message' => 'No record found'
@@ -70,12 +71,12 @@ class FormAuditControllerApi extends REST_Controller
 
                 //@kiran@15-6-23 Scoring display issue
                 $audit->actual_max_score = "";
-                if ($audit->is_total_score == 1) : //Total score enabled
+                if ($audit->is_total_score == 1): //Total score enabled
                     $audit->actual_max_score = 'NA';
                     $argscore = array("form_id" => $audit->fvf_main_form_id, "audit_id" => $audit->fvf_main_audit_id);
                     $scoring_max_range = $this->FormViaFormMainModel->getFormMaxScore($argscore);
                     $actual_score = $this->FormViaFormMainModel->getAuditActualScore($argscore);
-                    if ($actual_score !== false && $scoring_max_range > 0) :
+                    if ($actual_score !== false && $scoring_max_range > 0):
                         $actual_score = $actual_score !== '' ? $actual_score : 0;
                         $audit->actual_max_score = $actual_score . '/' . $scoring_max_range;
                     endif;
@@ -88,13 +89,13 @@ class FormAuditControllerApi extends REST_Controller
                 array_push($question_ids, $audit->fvf_form_main_image_question);
                 $question_ids = implode(',', array_filter($question_ids));
                 $questionAnswerAr = [];
-                if ($question_ids) :
+                if ($question_ids):
                     $questionAnswerAr = $this->db->query("SELECT fvf_main_field_id,answer, answer_image FROM form_via_form_main_audit_answers WHERE fvf_main_audit_id = {$audit->fvf_main_audit_id} AND fvf_main_field_id IN ({$question_ids})")->result();
                 endif;
                 //End
 
                 //@kiran@03012024-Activity main-answer
-                $argans = (object)array("fvf_main_audit_id" => $audit->fvf_main_audit_id, "fvf_form_main_question" => $audit->fvf_form_main_question, "sku_id" => $audit->sku_id, "resource_id" => $audit->resource_id, "is_display_resource" => $audit->is_display_resource, "resource_label" => $infraLabel->resource, "sku_label" => $audit->sku_question, "answer_prefix" => $audit->answer_prefix);
+                $argans = (object) array("fvf_main_audit_id" => $audit->fvf_main_audit_id, "fvf_form_main_question" => $audit->fvf_form_main_question, "sku_id" => $audit->sku_id, "resource_id" => $audit->resource_id, "is_display_resource" => $audit->is_display_resource, "resource_label" => $infraLabel->resource, "sku_label" => $audit->sku_question, "answer_prefix" => $audit->answer_prefix);
                 //@kiran@28032024 - Resource from audit list function
                 $argans->resource_name = $audit->resource_name;
                 $auditansData = $this->Form_audit_model->getAuditResourceAnswerApi($argans);
@@ -106,10 +107,10 @@ class FormAuditControllerApi extends REST_Controller
                 //End@kiran@03012024
 
                 //Checksheet-Name dynamic
-                if ($audit->is_checksheet_display_type == 2 && $audit->checksheet_masking_name) :
+                if ($audit->is_checksheet_display_type == 2 && $audit->checksheet_masking_name):
                     $audit->fvf_main_form_name = $audit->checksheet_masking_name;
                 endif;
-                if ($audit->is_checksheet_display_type == 3 && $audit->is_checksheet_question) :
+                if ($audit->is_checksheet_display_type == 3 && $audit->is_checksheet_question):
                     $is_checksheet_question = $audit->is_checksheet_question;
                     $mainansData = array_reduce($questionAnswerAr, function ($carry, $item) use ($is_checksheet_question) {
                         if ($item->fvf_main_field_id == $is_checksheet_question) {
@@ -123,7 +124,7 @@ class FormAuditControllerApi extends REST_Controller
 
                 //Image question answer-image
                 $audit->fvf_form_main_image_question_image = '';
-                if ($audit->fvf_form_main_image_question) :
+                if ($audit->fvf_form_main_image_question):
                     $fvf_form_main_image_question = $audit->fvf_form_main_image_question;
                     $mainansData = array_reduce($questionAnswerAr, function ($carry, $item) use ($fvf_form_main_image_question) {
                         if ($item->fvf_main_field_id == $fvf_form_main_image_question) {
@@ -131,7 +132,7 @@ class FormAuditControllerApi extends REST_Controller
                         }
                         return $carry;
                     }, null);
-                    if ($mainansData && $mainansData->answer_image) :
+                    if ($mainansData && $mainansData->answer_image):
                         $audit->fvf_form_main_image_question_image = $this->ImageUpload->getAnswerImageUrl($mainansData->answer_image, $audit->created_at);
                     endif;
                 endif;
@@ -139,14 +140,14 @@ class FormAuditControllerApi extends REST_Controller
 
                 //Process-categorization
                 $audit->process_cate_auditcolor = "";
-                if ($activity_type == 1) :
+                if ($activity_type == 1):
                     $argpr = array("fvf_main_form_id" => $audit->fvf_main_form_id, "fvf_main_audit_id" => $audit->fvf_main_audit_id);
                     $audit->process_cate_auditcolor = $this->Form_audit_model->processCategorizationApi($argpr);
                 endif;
 
                 //@kiran@090124-Workflow-status includes task-secondaryform-approval, showing a border color in the activity screen based on the status.
                 $audit->audit_workflow_status = 0; // Hide status
-                if ($decodedToken->api_version >= 4) :
+                if ($decodedToken->api_version >= 4):
                     $argst = array("fvf_main_audit_id" => $audit->fvf_main_audit_id, "fvf_main_form_id" => $audit->fvf_main_form_id, "approve_status" => $audit->approve_status, "area_id" => $audit->area_id, "approver_users" => $audit->approver_users, "approval_type" => $audit->approval_type);
                     $audit->audit_workflow_status = $this->Form_audit_model->getAuditWorkflowStatusApi($argst);
                 endif;
@@ -169,7 +170,7 @@ class FormAuditControllerApi extends REST_Controller
             $data = $audits;
 
             $is_more_data = count($data) === $pagelimit;
-            $offset = $is_more_data ? count($data) + $offset : $offset;
+            $offset = $is_more_data ? count($data) + (int) $offset : $offset;
 
             $response = [
                 'status' => 'success',
@@ -203,12 +204,12 @@ class FormAuditControllerApi extends REST_Controller
 
             $param_req = ['module_id', 'user_id'];
             $param_error = $this->authorizationcheck->checkRequiredParameters($param_req, "POST");
-            if ($param_error) :
+            if ($param_error):
                 $this->response($param_error, 403);
             endif;
 
             $decodedToken = $this->authorizationcheck->checkAuthorization();
-            if (!$decodedToken) :
+            if (!$decodedToken):
                 $response = [
                     'status' => 'invalid',
                     'message' => SESSION_EXPIRE_MSG
@@ -217,15 +218,16 @@ class FormAuditControllerApi extends REST_Controller
             endif;
 
             $pagelimit = 10;
-            $arg = (object) array("user_id" => $user_id, "module_id" => $module_id, "company_id" => $decodedToken->company_id, "user_role" => $decodedToken->user_role, "filter_search" => $filter_search, "offset" => $offset, "pagelimit" => $pagelimit, "activity_type" => $activity_type, "filter_json" => $filter_json, "user_admin_modules" => $decodedToken->user_admin_modules,"api_version"=>$decodedToken->api_version);
+            $arg = (object) array("user_id" => $user_id, "module_id" => $module_id, "company_id" => $decodedToken->company_id, "user_role" => $decodedToken->user_role, "filter_search" => $filter_search, "offset" => $offset, "pagelimit" => $pagelimit, "activity_type" => $activity_type, "filter_json" => $filter_json, "user_admin_modules" => $decodedToken->user_admin_modules, "api_version" => $decodedToken->api_version);
             $audits = $this->Form_audit_model->auditsListApi($arg);
-            if (!$audits) :
+            if (!$audits):
                 $response = [
                     'status' => 'error',
                     'message' => 'No record found'
                 ];
                 $this->response($response, 404);
             endif;
+
 
             $data = array();
 
@@ -255,12 +257,12 @@ class FormAuditControllerApi extends REST_Controller
 
                 //@kiran@15-6-23 Scoring display issue
                 $audit->actual_max_score = "";
-                if ($audit->is_total_score == 1) : //Total score enabled
+                if ($audit->is_total_score == 1): //Total score enabled
                     $audit->actual_max_score = 'NA';
                     $argscore = array("form_id" => $audit->fvf_main_form_id, "audit_id" => $audit->fvf_main_audit_id);
                     $scoring_max_range = $this->FormViaFormMainModel->getFormMaxScore($argscore);
                     $actual_score = $this->FormViaFormMainModel->getAuditActualScore($argscore);
-                    if ($actual_score !== false && $scoring_max_range > 0) :
+                    if ($actual_score !== false && $scoring_max_range > 0):
                         $actual_score = $actual_score !== '' ? $actual_score : 0;
                         $audit->actual_max_score = $actual_score . '/' . $scoring_max_range;
                     endif;
@@ -273,13 +275,13 @@ class FormAuditControllerApi extends REST_Controller
                 array_push($question_ids, $audit->fvf_form_main_image_question);
                 $question_ids = implode(',', array_filter($question_ids));
                 $questionAnswerAr = [];
-                if ($question_ids) :
+                if ($question_ids):
                     $questionAnswerAr = $this->db->query("SELECT fvf_main_field_id,answer, answer_image FROM form_via_form_main_audit_answers WHERE fvf_main_audit_id = {$audit->fvf_main_audit_id} AND fvf_main_field_id IN ({$question_ids})")->result();
                 endif;
                 //End
 
                 //@kiran@03012024-Activity main-answer
-                $argans = (object)array("fvf_main_audit_id" => $audit->fvf_main_audit_id, "fvf_form_main_question" => $audit->fvf_form_main_question, "sku_id" => $audit->sku_id, "resource_id" => $audit->resource_id, "is_display_resource" => $audit->is_display_resource, "resource_label" => $infraLabel->resource, "sku_label" => $audit->sku_question);
+                $argans = (object) array("fvf_main_audit_id" => $audit->fvf_main_audit_id, "fvf_form_main_question" => $audit->fvf_form_main_question, "sku_id" => $audit->sku_id, "resource_id" => $audit->resource_id, "is_display_resource" => $audit->is_display_resource, "resource_label" => $infraLabel->resource, "sku_label" => $audit->sku_question);
                 //@kiran@28032024 - Resource from audit list function
                 $argans->resource_name = $audit->resource_name;
                 $argans->answer_prefix = $audit->answer_prefix;
@@ -292,10 +294,10 @@ class FormAuditControllerApi extends REST_Controller
                 //End@kiran@03012024
 
                 //Checksheet-Name dynamic
-                if ($audit->is_checksheet_display_type == 2 && $audit->checksheet_masking_name) :
+                if ($audit->is_checksheet_display_type == 2 && $audit->checksheet_masking_name):
                     $audit->fvf_main_form_name = $audit->checksheet_masking_name;
                 endif;
-                if ($audit->is_checksheet_display_type == 3 && $audit->is_checksheet_question) :
+                if ($audit->is_checksheet_display_type == 3 && $audit->is_checksheet_question):
                     $is_checksheet_question = $audit->is_checksheet_question;
                     $mainansData = array_reduce($questionAnswerAr, function ($carry, $item) use ($is_checksheet_question) {
                         if ($item->fvf_main_field_id == $is_checksheet_question) {
@@ -309,7 +311,7 @@ class FormAuditControllerApi extends REST_Controller
 
                 //Image question answer-image
                 $audit->fvf_form_main_image_question_image = '';
-                if ($audit->fvf_form_main_image_question) :
+                if ($audit->fvf_form_main_image_question):
                     $fvf_form_main_image_question = $audit->fvf_form_main_image_question;
                     $mainansData = array_reduce($questionAnswerAr, function ($carry, $item) use ($fvf_form_main_image_question) {
                         if ($item->fvf_main_field_id == $fvf_form_main_image_question) {
@@ -317,7 +319,7 @@ class FormAuditControllerApi extends REST_Controller
                         }
                         return $carry;
                     }, null);
-                    if ($mainansData && $mainansData->answer_image) :
+                    if ($mainansData && $mainansData->answer_image):
                         $audit->fvf_form_main_image_question_image = $this->ImageUpload->getAnswerImageUrl($mainansData->answer_image, $audit->created_at);
                     endif;
                 endif;
@@ -326,7 +328,7 @@ class FormAuditControllerApi extends REST_Controller
                 //Process-categorization
                 //@kiran@16082024#processcategoryaudit
                 //$audit->process_cate_auditcolor = "";//commented kiran
-                $audit->process_cate_auditcolor = $audit->process_cate_auditcolor ? $audit->process_cate_auditcolor : ""; 
+                $audit->process_cate_auditcolor = $audit->process_cate_auditcolor ? $audit->process_cate_auditcolor : "";
                 //end@kiran //@kiran@12122024 - !$audit->process_cate_auditcolor
                 if ($activity_type == 1 && !$audit->process_cate_auditcolor) :
                     $argpr = array("fvf_main_form_id" => $audit->fvf_main_form_id, "fvf_main_audit_id" => $audit->fvf_main_audit_id);
@@ -335,17 +337,17 @@ class FormAuditControllerApi extends REST_Controller
 
                 //@kiran@090124-Workflow-status includes task-secondaryform-approval, showing a border color in the activity screen based on the status.
                 $audit->audit_workflow_status = 0; // Hide status
-                if ($decodedToken->api_version >= 4 && $activity_type !=2) :
+                if ($decodedToken->api_version >= 4 && $activity_type != 2):
                     $argst = array("fvf_main_audit_id" => $audit->fvf_main_audit_id, "fvf_main_form_id" => $audit->fvf_main_form_id, "approve_status" => $audit->approve_status, "area_id" => $audit->area_id, "approver_users" => $audit->approver_users, "approval_type" => $audit->approval_type);
                     $audit->audit_workflow_status = $this->Form_audit_model->getAuditWorkflowStatusApi($argst);
                 endif;
 
                 //@mitesh@26072024 #saveasdraft - Show is any question level draft in audit for draft list
-                if ($decodedToken->api_version >= 7 && $activity_type == 2) :
+                if ($decodedToken->api_version >= 7 && $activity_type == 2):
                     $audit->audit_workflow_status = 1; // Pending
                     //Check any draft exits in audit answers table
-                    $isDraftQuestion = $this->Sitefunction->fetchData("form_via_form_main_audit_answers",["fvf_main_audit_id"=>$audit->fvf_main_audit_id,"is_draft_answer"=>1],"fvf_main_audit_id")[0] ?? false;
-                    if($isDraftQuestion):
+                    $isDraftQuestion = $this->Sitefunction->fetchData("form_via_form_main_audit_answers", ["fvf_main_audit_id" => $audit->fvf_main_audit_id, "is_draft_answer" => 1], "fvf_main_audit_id")[0] ?? false;
+                    if ($isDraftQuestion):
                         $audit->audit_workflow_status = 4;//Saved Draft In answers table - To show status of audit as draf in Blue color
                     endif;
                 endif;
@@ -368,7 +370,7 @@ class FormAuditControllerApi extends REST_Controller
             $data = $audits;
 
             $is_more_data = count($data) === $pagelimit;
-            $offset = $is_more_data ? count($data) + $offset : $offset;
+            $offset = $is_more_data ? count($data) + (int) $offset : $offset;
 
             $response = [
                 'status' => 'success',
@@ -400,12 +402,12 @@ class FormAuditControllerApi extends REST_Controller
 
             $param_req = ['user_id'];
             $param_error = $this->authorizationcheck->checkRequiredParameters($param_req);
-            if ($param_error) :
+            if ($param_error):
                 $this->response($param_error, 403);
             endif;
 
             $decodedToken = $this->authorizationcheck->checkAuthorization();
-            if (!$decodedToken) :
+            if (!$decodedToken):
                 $response = [
                     'status' => 'invalid',
                     'message' => SESSION_EXPIRE_MSG
@@ -413,9 +415,9 @@ class FormAuditControllerApi extends REST_Controller
                 $this->response($response, 403);
             endif;
 
-            $arg = (object) array("user_id" => $user_id, "fvf_main_audit_id" => $fvf_main_audit_id, "fvf_section_id" => $fvf_section_id, "is_supplier_report" => $is_supplier_report,"is_QRscan"=>$is_QRscan);
+            $arg = (object) array("user_id" => $user_id, "fvf_main_audit_id" => $fvf_main_audit_id, "fvf_section_id" => $fvf_section_id, "is_supplier_report" => $is_supplier_report, "is_QRscan" => $is_QRscan);
             $detailData = $this->Form_audit_model->getAuditDetailApi($arg);
-            if (!$detailData) :
+            if (!$detailData):
                 $response = [
                     'status' => 'error',
                     'message' => 'No record found'
@@ -442,248 +444,281 @@ class FormAuditControllerApi extends REST_Controller
 
     public function auditDetailNC_get($fvf_main_audit_id)
     {
-        try {
+        $user_id = $this->input->get("user_id");
+        $fvf_main_ans_id = $this->input->get("fvf_main_ans_id"); //answer_id for only specific NC detail
+        $screen_name = $this->input->get("screen_name"); //nc_approval,nc_closure , nc_audit (activity screen)
+        $param_req = ['user_id'];
+        $param_error = $this->authorizationcheck->checkRequiredParameters($param_req);
+        if ($param_error):
+            $this->response($param_error, 403);
+        endif;
 
-            $user_id = $this->input->get("user_id");
-            $fvf_main_ans_id = $this->input->get("fvf_main_ans_id"); //answer_id for only specific NC detail
-            $screen_name = $this->input->get("screen_name"); //nc_approval,nc_closure , nc_audit (activity screen)
-            $param_req = ['user_id'];
-            $param_error = $this->authorizationcheck->checkRequiredParameters($param_req);
-            if ($param_error) :
-                $this->response($param_error, 403);
-            endif;
+        $decodedToken = $this->authorizationcheck->checkAuthorization();
+        if (!$decodedToken):
+            $response = [
+                'status' => 'invalid',
+                'message' => SESSION_EXPIRE_MSG
+            ];
+            $this->response($response, 403);
+        endif;
 
-            $decodedToken = $this->authorizationcheck->checkAuthorization();
-            if (!$decodedToken) :
-                $response = [
-                    'status' => 'invalid',
-                    'message' => SESSION_EXPIRE_MSG
-                ];
-                $this->response($response, 403);
-            endif;
+        $arg = (object) array(
+            "user_id" => $user_id,
+            "fvf_main_audit_id" => $fvf_main_audit_id,
+            "fvf_main_ans_id" => $fvf_main_ans_id,
+            "screen_name" => $screen_name
+        );
 
-            $arg = (object) array(
-                "user_id" => $user_id, 
-                "fvf_main_audit_id" => $fvf_main_audit_id, 
-                "fvf_main_ans_id" => $fvf_main_ans_id, 
-                "screen_name" => $screen_name
-            );
 
-            $ncList = $this->Form_audit_model->getAuditNcDetailApi($arg);
-            if (!$ncList) :
-                $response = [
-                    'status' => 'error',
-                    'message' => 'No record found'
-                ];
-                $this->response($response, 404);
-            endif;
 
-            $data = array();
+        $ncList = $this->Form_audit_model->getAuditNcDetailApi($arg);
 
-            foreach ($ncList as $ncData) {
 
-                $task_user_ids = $ncData->task_responsibility_id ? $ncData->task_responsibility_id : $ncData->workflow_userids;
-                $ncData->task_responsibility_name = $this->User->getUsernamesFromIds($task_user_ids);
 
-                $auditorData = $this->User->getUserdataFromId($ncData->user_id);
-                $ncData->task_assigned_by = $auditorData->name ?? "";
-                $ncData->mobile_number = $auditorData->mobile_number ?? "";
-                $ncData->task_completion_date = $ncData->task_completion_date != '0000-00-00' ? $ncData->task_completion_date : '';
-                $ncData->task_target_date = $ncData->task_target_date != '0000-00-00' ? $ncData->task_target_date : '';
-                $ncData->task_completion_image = $ncData->task_completion_image ?? '';
-                if ($ncData->task_completion_image) {
-                    $image_url = IMAGES_UPLOAD_DISPLAY_PATH . "form_via_form/task_images/" . $ncData->task_completion_image;
-                    $ncData->task_completion_image = file_exists($image_url) ?  site_url() . $image_url : "";
-                }
 
-                //@gunjan@30102024 - Checksheet Masking
-                //Get questions Answers 
-                $question_ids = [];
-                array_push($question_ids, $ncData->is_checksheet_question);
-                array_push($question_ids, $ncData->fvf_form_main_image_question);
-                $question_ids = implode(',', array_filter($question_ids));
-                $questionAnswerAr = [];
-                if ($question_ids) :
-                    $questionAnswerAr = $this->db->query("SELECT fvf_main_field_id,answer, answer_image FROM form_via_form_main_audit_answers WHERE fvf_main_audit_id = {$ncData->fvf_main_audit_id} AND fvf_main_field_id IN ({$question_ids})")->result();
-                endif;
-                //End
-                //Checksheet-Name dynamic
-                if ($ncData->is_checksheet_display_type == 2 && $ncData->checksheet_masking_name) :
-                    $ncData->fvf_main_form_name = $ncData->checksheet_masking_name;
-                endif;
-                if ($ncData->is_checksheet_display_type == 3 && $ncData->is_checksheet_question) :
-                    $is_checksheet_question = $ncData->is_checksheet_question;
-                    $mainansData = array_reduce($questionAnswerAr, function ($carry, $item) use ($is_checksheet_question) {
-                        if ($item->fvf_main_field_id == $is_checksheet_question) {
-                            return $item;
-                        }
-                        return $carry;
-                    }, null);
-                    $ncData->fvf_main_form_name = $mainansData->answer ?? $ncData->fvf_main_form_name;
-                endif;
-                //End checksheet-name
-                //@end
+        if (!$ncList):
+            $response = [
+                'status' => 'error',
+                'message' => 'No record found'
+            ];
+            $this->response($response, 404);
+        endif;
 
-                /* NC approval flow */
-                $value->is_nc_apr_btn = 0; 
-                $ncData->nc_approve_data = $this->FormViaFormMainModel->ncApproveStatus(['fvf_main_ans_id' => $ncData->fvf_main_ans_id]) ?? (object)[];
-                if ($screen_name == 'nc_approval') :
-                    $nc_approvers_ex = $ncData->fvf_nc_approvers ? explode(',', $ncData->fvf_nc_approvers) : array();
-                    //@gunjan@30082024 - if else condition is added on basis of is_self_nc_approve check if is_self_nc_approve is 1 then auditor will be able to approve or reject the Nc
-                    if($ncData->is_self_nc_approve == 1 && $ncData->task_status == 2)
-                    {
-                        $ncData->is_nc_apr_btn = in_array($ncData->nc_approve_data->nc_approve_status, [1, 2]) ? 0 : 1;
-                        //$ncData->is_nc_apr_btn = 1;
-                       
-                    }
-                    else{
-                        if (in_array($user_id, $nc_approvers_ex)) :
-                            if ($ncData->nc_approve_data && $ncData->task_status == 2) :
-                                $ncData->is_nc_apr_btn = in_array($ncData->nc_approve_data->nc_approve_status, [1, 2]) ? 0 : 1;
-                            endif;
-                            if (!$ncData->nc_approve_data && $ncData->task_status == 2) :
-                                $ncData->is_nc_apr_btn = 1;
-                            endif;
-                        endif;
-                    }
-                    //@end
-                endif;
-                /* end NC */
+        $data = array();
 
-                $ncData->answer_image_url = '';
-                if ($ncData->answer_image) :
-                    $answer_image_ex = explode(',', $ncData->answer_image);
-                    $answer_multi = array();
-                    foreach ($answer_image_ex as $multi_img) :
-                        $image_url_multi = $this->ImageUpload->getAnswerImageUrl($multi_img, $ncData->created_at);
-                        if ($image_url_multi) :
-                            $answer_multi[] = $image_url_multi;
-                        endif;
-                    endforeach;
-                    $ncData->answer_image_url = implode(',', $answer_multi);
-                endif;
+        foreach ($ncList as $ncData) {
 
-                //@kiran@12042024 - Action workflow answer level NC form
-                $ncData->nc_form_id = $ncData->workflow_ncform_id ? $ncData->workflow_ncform_id : $ncData->nc_form_id;
-                
-                $ncData->ncform_obj = (object)[];
-                if ($ncData->nc_form_id) {
-                    //@kiran@09052024 - added deleted check - Bug :- Closure form is showing in nc, even after deleted the closure form
-                    $ncFormData = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $ncData->nc_form_id,"deleted_at"=>"0000-00-00 00:00:00"), "fvf_main_form_name,is_allow_multiple_audit")[0] ?? "";
-                    if($ncFormData){
-                        $ncAuditData = $this->Sitefunction->fetchData("form_via_form_main_audits", array("nc_id" => $ncData->fvf_main_ans_id), "user_id,fvf_main_audit_id,fvf_main_form_id,COUNT(fvf_main_audit_id) as total_audit,created_at")[0] ?? "";
-                        $ncData->ncform_obj->nc_id = $ncData->fvf_main_ans_id;
-                        $ncData->ncform_obj->nc_form_id = $ncData->nc_form_id;
-                        $ncData->ncform_obj->is_nc_detail_btn = $ncAuditData->fvf_main_audit_id ? 1 : 0;
-                        $ncData->ncform_obj->nc_form_name = $ncFormData->fvf_main_form_name ? $ncFormData->fvf_main_form_name : "";
-                        $ncData->ncform_obj->nc_audit_id = $ncAuditData->fvf_main_audit_id ? $ncAuditData->fvf_main_audit_id : "";
-                        
-                        //@gunjan@04092024 - if screen name is not equal to nc_closure then is_allow_multiple_audit will be pass 0
-                        if($screen_name == 'nc_closure')
-                        {
-                            //@kiran@30112023
-                            $ncData->ncform_obj->is_allow_multiple_audit = $ncFormData->is_allow_multiple_audit;
+            $task_user_ids = $ncData->task_responsibility_id ? $ncData->task_responsibility_id : $ncData->workflow_userids;
+            $ncData->task_responsibility_name = $this->User->getUsernamesFromIds($task_user_ids);
 
-                            //@kiran@12122024 - Bug :- A user who is not assigned to a secondary form is able to audit that form via multiple audit in Android and iOS
-                            if($ncData->ncform_obj->is_allow_multiple_audit == 1 && $user_id != $ncAuditData->user_id){
-                                $ncData->ncform_obj->is_allow_multiple_audit = '0';   
-                            }
-                        }
-                        else
-                        {
-                            $ncData->ncform_obj->is_allow_multiple_audit = 0;
-                        }
-                        //@end
-                        $ncData->ncform_obj->total_audit = $ncAuditData->fvf_main_audit_id ? (int)$ncAuditData->total_audit : 0;
-                        $ncData->ncform_obj->created_at = $ncAuditData->fvf_main_audit_id ? $ncAuditData->created_at : '';
-                        $ncData->ncform_obj->audited_by = "";
-                        if ($ncAuditData->user_id) :
-                            $ncAuditor = $this->User->getUserdataFromId($ncAuditData->user_id);
-                            $ncData->ncform_obj->audited_by = $ncAuditor ? $ncAuditor->name : "";
-                        endif;
-    
-                        $ncData->ncform_obj->is_nc_form_btn = 0; //Pass 0 for audit-detail screen
-                    }
-                }
-
-                //NC-closure screen
-                if ($fvf_main_ans_id) :
-                    $ncData->is_task_submit = 0;
-                    $ncData->is_task_accept_btn = 0;
-                    $field_data = $this->Sitefunction->fetchData("form_via_form_main_fields", array("fvf_main_field_id" => $ncData->fvf_main_field_id), "is_task_completion_image_required,is_dynamic_completion_date")[0] ?? "";
-                    $ncData->is_task_completion_image_required = $field_data->is_task_completion_image_required ?? "";
-                    $ncData->is_dynamic_completion_date = $field_data->is_dynamic_completion_date ?? "";
-
-                    if ($ncData->task_status != 2) :
-                        $ncData->is_task_submit = 1;
-                    endif;
-                    if (!$ncData->task_responsibility_id && $ncData->workflow_userids) :
-                        $ncData->is_task_accept_btn = 1;
-                        $ncData->is_task_submit = 0;
-                    endif;
-                    if (isset($ncData->ncform_obj->nc_form_id)) :
-                        $ncData->ncform_obj->is_nc_form_btn = !$ncAuditData->fvf_main_audit_id && !$ncData->is_task_accept_btn && $ncData->is_task_submit ? 1 : 0;
-                        $ncData->is_task_submit = 0;
-                    endif;
-                endif;
-                //End NC-closure
-
-                $ncData->is_task_release_btn = 0;
-                if ($ncData->is_nc_hold) :
-                    $ncData->is_task_release_btn = ($user_id == $ncData->auditor_id) ? 1 : 0;
-                    $ncData->is_task_submit = 0;
-                endif;
-
-                $data[] = $ncData;
+            $auditorData = $this->User->getUserdataFromId($ncData->user_id);
+            $ncData->task_assigned_by = $auditorData->name ?? "";
+            $ncData->mobile_number = $auditorData->mobile_number ?? "";
+            $ncData->task_completion_date = $ncData->task_completion_date != '0000-00-00' ? $ncData->task_completion_date : '';
+            $ncData->task_target_date = $ncData->task_target_date != '0000-00-00' ? $ncData->task_target_date : '';
+            $ncData->task_completion_image = $ncData->task_completion_image ?? '';
+            if ($ncData->task_completion_image) {
+                $image_url = IMAGES_UPLOAD_DISPLAY_PATH . "form_via_form/task_images/" . $ncData->task_completion_image;
+                $ncData->task_completion_image = file_exists($image_url) ? site_url() . $image_url : "";
             }
 
-            //@kiran@04062024 -  detail screen as activity - Add linked audit id in other data
-            $auditData = $this->Sitefunction->fetchData("form_via_form_main_audits", array("fvf_main_audit_id" => $fvf_main_audit_id), "sku_id,site_id,plant_id,area_id,line_id,resource_id,subresource_id,module_id,linked_mainaudit_id")[0] ?? "";
-            $other_data = (object)array("infra_object" => "", "is_detailbtn_task" => "0","linked_mainaudit_id"=>$auditData->linked_mainaudit_id ? $auditData->linked_mainaudit_id : $fvf_main_audit_id);
+            //@gunjan@30102024 - Checksheet Masking
+            //Get questions Answers 
+            $question_ids = [];
+            if (!empty($ncData->is_checksheet_question)) {
+                array_push($question_ids, $ncData->is_checksheet_question);
 
-            if ($screen_name == 'nc_closure') :
-                $infra_label = $this->Sitefunction->infraLabels(array("company_id" => $decodedToken->company_id ?? 0, "label_type" => "infra"));
-                $array_infra = array("sku_id" => $auditData->sku_id, "site_id" => $auditData->site_id, "plant_id" => $auditData->plant_id, "area_id" => $auditData->area_id, "line_id" => $auditData->line_id, "resource_id" => $auditData->resource_id, "subresource_id" => $auditData->subresource_id);
-                $infra_data = $this->Form_audit_model->getInfraDataNew($array_infra);
-                $infra_object = array(
-                    "Site" => $infra_data->site_name,
-                    "Plant" => $infra_data->plant_name,
-                    "Line" => $infra_data->line_name,
-                    "Area" => $infra_data->area_name,
-                    "Resource" => $infra_data->resource_name,
-                    "Subresource" => $infra_data->subresource_name,
-                    "Sku" => $infra_data->sku_name
-                );
-                if ($infra_label->site) :
-                    $infra_object[$infra_label->site] = $infra_object['Site'];
-                endif;
-                if ($infra_label->plant) :
-                    $infra_object[$infra_label->plant] = $infra_object['Plant'];
-                endif;
-                if ($infra_label->area) :
-                    $infra_object[$infra_label->area] = $infra_object['Area'];
-                endif;
-                if ($infra_label->resource) :
-                    $infra_object[$infra_label->resource] = $infra_object['Resource'];
-                endif;
-                if ($infra_label->subresource) :
-                    $infra_object[$infra_label->subresource] = $infra_object['Subresource'];
-                endif;
-                $infra_object = array_filter($infra_object);
-                $other_data->infra_object = !empty($infra_object) ? (object)$infra_object : "";
+            }
+            if (!empty($ncData->fvf_form_main_image_question)) {
+                array_push($question_ids, $ncData->fvf_form_main_image_question);
+            }
+            $question_ids = implode(',', array_filter($question_ids));
+            $questionAnswerAr = [];
+            if ($question_ids):
+                $questionAnswerAr = $this->db->query("SELECT fvf_main_field_id,answer, answer_image FROM form_via_form_main_audit_answers WHERE fvf_main_audit_id = {$ncData->fvf_main_audit_id} AND fvf_main_field_id IN ({$question_ids})")->result();
+            endif;
+            //End
+            //Checksheet-Name dynamic
+            if ($ncData->is_checksheet_display_type == 2 && $ncData->checksheet_masking_name):
+                $ncData->fvf_main_form_name = $ncData->checksheet_masking_name;
+            endif;
+            if ($ncData->is_checksheet_display_type == 3 && $ncData->is_checksheet_question):
+                $is_checksheet_question = $ncData->is_checksheet_question;
+                $mainansData = array_reduce($questionAnswerAr, function ($carry, $item) use ($is_checksheet_question) {
+                    if ($item->fvf_main_field_id == $is_checksheet_question) {
+                        return $item;
+                    }
+                    return $carry;
+                }, null);
+                $ncData->fvf_main_form_name = $mainansData->answer ?? $ncData->fvf_main_form_name;
+            endif;
+            //End checksheet-name
+            //@end
 
-                //View-detail btn NC-closure screen
-                $moduleData = $this->Sitefunction->fetchData("modules", array("module_id" => $auditData->module_id), "is_detailbtn_task")[0] ?? "";
-                $other_data->is_detailbtn_task = $moduleData->is_detailbtn_task ?? "0";
+            /* NC approval flow */
+            $ncData->is_nc_apr_btn = 0;
+            $ncData->nc_approve_data = $this->FormViaFormMainModel->ncApproveStatus(['fvf_main_ans_id' => $ncData->fvf_main_ans_id]) ?? (object) [];
+            if ($screen_name == 'nc_approval'):
+                $nc_approvers_ex = $ncData->fvf_nc_approvers ? explode(',', $ncData->fvf_nc_approvers) : array();
+                //@gunjan@30082024 - if else condition is added on basis of is_self_nc_approve check if is_self_nc_approve is 1 then auditor will be able to approve or reject the Nc
 
+                if (!empty($ncData->nc_approve_data) && $ncData->is_self_nc_approve == 1 && $ncData->task_status == 2) {
+                    if(!empty($ncData->nc_approve_data->nc_approve_status))
+                    {
+                        $ncData->is_nc_apr_btn = in_array($ncData->nc_approve_data->nc_approve_status, [1, 2]) ? 0 : 1;
+                    }
+                    else
+                    {
+                        $ncData->is_nc_apr_btn = 1;
+                    }
+
+                    //$ncData->is_nc_apr_btn = 1;
+
+                } else {
+                    if (in_array($user_id, $nc_approvers_ex)):
+                        if (!empty($ncData->nc_approve_data) && $ncData->nc_approve_data && $ncData->task_status == 2):
+                            $ncData->is_nc_apr_btn = in_array($ncData->nc_approve_data->nc_approve_status, [1, 2]) ? 0 : 1;
+                        endif;
+                        if (!$ncData->nc_approve_data && $ncData->task_status == 2):
+                            $ncData->is_nc_apr_btn = 1;
+                        endif;
+                    endif;
+                }
+                //@end
+            endif;
+            /* end NC */
+
+            $ncData->answer_image_url = '';
+            if ($ncData->answer_image):
+                $answer_image_ex = explode(',', $ncData->answer_image);
+                $answer_multi = array();
+                foreach ($answer_image_ex as $multi_img):
+                    $image_url_multi = $this->ImageUpload->getAnswerImageUrl($multi_img, $ncData->created_at);
+                    if ($image_url_multi):
+                        $answer_multi[] = $image_url_multi;
+                    endif;
+                endforeach;
+                $ncData->answer_image_url = implode(',', $answer_multi);
             endif;
 
-            $response = [
-                'status' => 'success',
-                'message' => 'NC Detail Listed successfully',
-                'Root' => ["nc_detail" => $data, "other_data" => $other_data]
-            ];
-            $this->response($response, 200);
+            //@kiran@12042024 - Action workflow answer level NC form
+            $ncData->nc_form_id = $ncData->workflow_ncform_id ? $ncData->workflow_ncform_id : $ncData->nc_form_id;
+
+            $ncData->ncform_obj = (object) [];
+            if ($ncData->nc_form_id) {
+                //@kiran@09052024 - added deleted check - Bug :- Closure form is showing in nc, even after deleted the closure form
+                $ncFormData = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $ncData->nc_form_id, "deleted_at" => "0000-00-00 00:00:00"), "fvf_main_form_name,is_allow_multiple_audit")[0] ?? "";
+                if ($ncFormData) {
+                    $ncAuditData = $this->Sitefunction->fetchData("form_via_form_main_audits", array("nc_id" => $ncData->fvf_main_ans_id), "user_id,fvf_main_audit_id,fvf_main_form_id,COUNT(fvf_main_audit_id) as total_audit,created_at")[0] ?? "";
+                    $ncData->ncform_obj->nc_id = $ncData->fvf_main_ans_id;
+                    $ncData->ncform_obj->nc_form_id = $ncData->nc_form_id;
+                    $ncData->ncform_obj->is_nc_detail_btn = $ncAuditData->fvf_main_audit_id ? 1 : 0;
+                    $ncData->ncform_obj->nc_form_name = $ncFormData->fvf_main_form_name ? $ncFormData->fvf_main_form_name : "";
+                    $ncData->ncform_obj->nc_audit_id = $ncAuditData->fvf_main_audit_id ? $ncAuditData->fvf_main_audit_id : "";
+
+                    //@gunjan@04092024 - if screen name is not equal to nc_closure then is_allow_multiple_audit will be pass 0
+                    if ($screen_name == 'nc_closure') {
+                        //@kiran@30112023
+                        $ncData->ncform_obj->is_allow_multiple_audit = $ncFormData->is_allow_multiple_audit;
+                        
+                        //@kiran@12122024 - Bug :- A user who is not assigned to a secondary form is able to audit that form via multiple audit in Android and iOS
+                        if($ncData->ncform_obj->is_allow_multiple_audit == 1 && $user_id != $ncAuditData->user_id){
+                            $ncData->ncform_obj->is_allow_multiple_audit = '0';   
+                        }
+
+                    } else {
+                        $ncData->ncform_obj->is_allow_multiple_audit = 0;
+                    }
+                    //@end
+                    $ncData->ncform_obj->total_audit = $ncAuditData->fvf_main_audit_id ? (int) $ncAuditData->total_audit : 0;
+                    $ncData->ncform_obj->created_at = $ncAuditData->fvf_main_audit_id ? $ncAuditData->created_at : '';
+                    $ncData->ncform_obj->audited_by = "";
+                    if ($ncAuditData->user_id):
+                        $ncAuditor = $this->User->getUserdataFromId($ncAuditData->user_id);
+                        $ncData->ncform_obj->audited_by = $ncAuditor ? $ncAuditor->name : "";
+                    endif;
+
+                    $ncData->ncform_obj->is_nc_form_btn = 0; //Pass 0 for audit-detail screen
+                }
+            }
+
+            //NC-closure screen
+            if ($fvf_main_ans_id):
+                $ncData->is_task_submit = 0;
+                $ncData->is_task_accept_btn = 0;
+                $field_data = $this->Sitefunction->fetchData("form_via_form_main_fields", array("fvf_main_field_id" => $ncData->fvf_main_field_id), "is_task_completion_image_required,is_dynamic_completion_date")[0] ?? "";
+                $ncData->is_task_completion_image_required = $field_data->is_task_completion_image_required ?? "";
+                $ncData->is_dynamic_completion_date = $field_data->is_dynamic_completion_date ?? "";
+
+                if ($ncData->task_status != 2):
+                    $ncData->is_task_submit = 1;
+                endif;
+                if (!$ncData->task_responsibility_id && $ncData->workflow_userids):
+                    $ncData->is_task_accept_btn = 1;
+                    $ncData->is_task_submit = 0;
+                endif;
+                if (isset($ncData->ncform_obj->nc_form_id)):
+                    $ncData->ncform_obj->is_nc_form_btn = !$ncAuditData->fvf_main_audit_id && !$ncData->is_task_accept_btn && $ncData->is_task_submit ? 1 : 0;
+                    $ncData->is_task_submit = 0;
+                endif;
+            endif;
+            //End NC-closure
+
+            $ncData->is_task_release_btn = 0;
+            if ($ncData->is_nc_hold):
+                $ncData->is_task_release_btn = ($user_id == $ncData->auditor_id) ? 1 : 0;
+                $ncData->is_task_submit = 0;
+            endif;
+
+            $data[] = $ncData;
+        }
+
+
+
+
+        //@kiran@04062024 -  detail screen as activity - Add linked audit id in other data
+        $auditData = $this->Sitefunction->fetchData("form_via_form_main_audits", array("fvf_main_audit_id" => $fvf_main_audit_id), "sku_id,site_id,plant_id,area_id,line_id,resource_id,subresource_id,module_id,linked_mainaudit_id")[0] ?? "";
+
+
+
+        $other_data = (object) array("infra_object" => "", "is_detailbtn_task" => "0", "linked_mainaudit_id" => $auditData->linked_mainaudit_id ? $auditData->linked_mainaudit_id : $fvf_main_audit_id);
+
+
+
+        if ($screen_name == 'nc_closure'):
+
+
+
+            $infra_label = $this->Sitefunction->infraLabels(array("company_id" => $decodedToken->company_id ?? 0, "label_type" => "infra"));
+
+            $array_infra = array("sku_id" => $auditData->sku_id, "site_id" => $auditData->site_id, "plant_id" => $auditData->plant_id, "area_id" => $auditData->area_id, "line_id" => $auditData->line_id, "resource_id" => $auditData->resource_id, "subresource_id" => $auditData->subresource_id);
+
+            $infra_data = $this->Form_audit_model->getInfraDataNew($array_infra);
+            $infra_object = array(
+                "Site" => $infra_data->site_name,
+                "Plant" => $infra_data->plant_name,
+                "Line" => $infra_data->line_name,
+                "Area" => $infra_data->area_name,
+                "Resource" => $infra_data->resource_name,
+                "Subresource" => $infra_data->subresource_name,
+                "Sku" => $infra_data->sku_name
+            );
+
+
+
+            if ($infra_label->site):
+                $infra_object[$infra_label->site] = $infra_object['Site'];
+            endif;
+            if ($infra_label->plant):
+                $infra_object[$infra_label->plant] = $infra_object['Plant'];
+            endif;
+            if ($infra_label->area):
+                $infra_object[$infra_label->area] = $infra_object['Area'];
+            endif;
+            if ($infra_label->resource):
+                $infra_object[$infra_label->resource] = $infra_object['Resource'];
+            endif;
+            if ($infra_label->subresource):
+                $infra_object[$infra_label->subresource] = $infra_object['Subresource'];
+            endif;
+            $infra_object = array_filter($infra_object);
+            $other_data->infra_object = !empty($infra_object) ? (object) $infra_object : "";
+
+            //View-detail btn NC-closure screen
+            $moduleData = $this->Sitefunction->fetchData("modules", array("module_id" => $auditData->module_id), "is_detailbtn_task")[0] ?? "";
+            $other_data->is_detailbtn_task = $moduleData->is_detailbtn_task ?? "0";
+
+        endif;
+
+
+        $response = [
+            'status' => 'success',
+            'message' => 'NC Detail Listed successfully',
+            'Root' => ["nc_detail" => $data, "other_data" => $other_data]
+        ];
+        $this->response($response, 200);
+        try {
+
         } catch (Exception $e) {
             $response = [
                 'status' => 'error',
@@ -703,12 +738,12 @@ class FormAuditControllerApi extends REST_Controller
 
             $param_req = ['user_id', 'fvf_main_form_id'];
             $param_error = $this->authorizationcheck->checkRequiredParameters($param_req);
-            if ($param_error) :
+            if ($param_error):
                 $this->response($param_error, 403);
             endif;
 
             $decodedToken = $this->authorizationcheck->checkAuthorization();
-            if (!$decodedToken) :
+            if (!$decodedToken):
                 $response = [
                     'status' => 'invalid',
                     'message' => SESSION_EXPIRE_MSG
@@ -718,7 +753,7 @@ class FormAuditControllerApi extends REST_Controller
 
             $arg = (object) array("user_id" => $user_id, "fvf_main_audit_id" => $fvf_main_audit_id, "fvf_main_form_id" => $fvf_main_form_id, 'user_role' => $decodedToken->user_role);
             $secondforms = $this->Form_audit_model->getAuditSecondaryForms($arg);
-            if (!$secondforms) :
+            if (!$secondforms):
                 $response = [
                     'status' => 'error',
                     'message' => 'No record found'
@@ -728,14 +763,14 @@ class FormAuditControllerApi extends REST_Controller
 
             $data = [];
             foreach ($secondforms as $secondForm) {
-                $secondForm->lastAuditData = (object)[];
-                if ($secondForm->auditor_id) :
+                $secondForm->lastAuditData = (object) [];
+                if ($secondForm->auditor_id):
                     $audited_by = $this->Sitefunction->fetchData("users", array("user_id" => $secondForm->auditor_id), "CONCAT(firstname,' ',lastname) as name")[0]->name ?? "";
                     $auditQRcode = $this->Form_audit_model->getAuditQRcode($secondForm->fvf_main_audit_id);
-                    $secondForm->lastAuditData = (object)array(
+                    $secondForm->lastAuditData = (object) array(
                         "audited_by" => $audited_by,
                         "auditQRcode" => $auditQRcode,
-                        "total_audit" => (int)$secondForm->total_audit,
+                        "total_audit" => (int) $secondForm->total_audit,
                         "created_at" => $secondForm->audit_date,
                         "fvf_main_audit_id" => $secondForm->fvf_main_audit_id,
                         "linked_mainaudit_id" => $secondForm->linked_mainaudit_id
@@ -775,12 +810,12 @@ class FormAuditControllerApi extends REST_Controller
 
             $param_req = ['user_id', 'fvf_main_form_id'];
             $param_error = $this->authorizationcheck->checkRequiredParameters($param_req);
-            if ($param_error) :
+            if ($param_error):
                 $this->response($param_error, 403);
             endif;
 
             $decodedToken = $this->authorizationcheck->checkAuthorization();
-            if (!$decodedToken) :
+            if (!$decodedToken):
                 $response = [
                     'status' => 'invalid',
                     'message' => SESSION_EXPIRE_MSG
@@ -790,7 +825,7 @@ class FormAuditControllerApi extends REST_Controller
 
             $arg = (object) array("user_id" => $user_id, "fvf_main_audit_id" => $fvf_main_audit_id, "fvf_main_form_id" => $fvf_main_form_id, 'user_role' => $decodedToken->user_role);
             $subforms = $this->Form_audit_model->getAuditSubForms($arg);
-            if (!$subforms) :
+            if (!$subforms):
                 $response = [
                     'status' => 'error',
                     'message' => 'No record found'
@@ -800,14 +835,14 @@ class FormAuditControllerApi extends REST_Controller
 
             $data = [];
             foreach ($subforms as $subForm) {
-                $subForm->lastAuditData = (object)[];
-                if ($subForm->auditor_id) :
+                $subForm->lastAuditData = (object) [];
+                if ($subForm->auditor_id):
                     $audited_by = $this->Sitefunction->fetchData("users", array("user_id" => $subForm->auditor_id), "CONCAT(firstname,' ',lastname) as name")[0]->name ?? "";
                     $auditQRcode = $this->Form_audit_model->getSubAuditQRcode($subForm->fvf_sub_audit_id);
-                    $subForm->lastAuditData = (object)array(
+                    $subForm->lastAuditData = (object) array(
                         "audited_by" => $audited_by,
                         "auditQRcode" => $auditQRcode,
-                        "total_audit" => (int)$subForm->total_audit,
+                        "total_audit" => (int) $subForm->total_audit,
                         "created_at" => $subForm->audit_date,
                         "fvf_sub_audit_id" => $subForm->fvf_sub_audit_id,
                         "linked_mainaudit_id" => $subForm->fvf_main_audit_id
@@ -849,12 +884,12 @@ class FormAuditControllerApi extends REST_Controller
 
             $param_req = ['user_id'];
             $param_error = $this->authorizationcheck->checkRequiredParameters($param_req);
-            if ($param_error) :
+            if ($param_error):
                 $this->response($param_error, 403);
             endif;
 
             $decodedToken = $this->authorizationcheck->checkAuthorization();
-            if (!$decodedToken) :
+            if (!$decodedToken):
                 $response = [
                     'status' => 'invalid',
                     'message' => SESSION_EXPIRE_MSG
@@ -863,7 +898,7 @@ class FormAuditControllerApi extends REST_Controller
             endif;
 
             $auditData = $this->Form_audit_model->getAuditData($fvf_main_audit_id);
-            if (!$auditData) :
+            if (!$auditData):
                 $response = [
                     'status' => 'error',
                     'message' => 'No record found'
@@ -873,14 +908,14 @@ class FormAuditControllerApi extends REST_Controller
 
             $fvf_main_form_id = $fvf_main_form_id ? $fvf_main_form_id : $auditData->fvf_main_form_id;
 
-            $mainAuditDetail = (object)array(
+            $mainAuditDetail = (object) array(
                 "audited_by" => $auditData->audited_by_name,
                 "total_audit" => 1,
                 "created_at" => $auditData->created_at,
                 "fvf_main_audit_id" => $fvf_main_audit_id,
                 "linked_mainaudit_id" => ""
             );
-            $main_form = (object)array(
+            $main_form = (object) array(
                 "fvf_main_form_id" => $fvf_main_form_id,
                 "fvf_main_audit_id" => $fvf_main_audit_id,
                 "fvf_main_form_name" => $auditData->fvf_main_form_name,
@@ -893,23 +928,23 @@ class FormAuditControllerApi extends REST_Controller
             $secondary_list = [];
 
             /*@kiran@090124-show pending forms*/
-            if ($decodedToken->api_version >= 4 && $screen_name!="question_list") :
+            if ($decodedToken->api_version >= 4 && $screen_name != "question_list"):
                 $pendingSecondforms = $this->Form_audit_model->getPendingSecondaryForms($arg);
-                if (!empty($pendingSecondforms)) : //@kiran@01032024-Suzuki issue
+                if (!empty($pendingSecondforms)): //@kiran@01032024-Suzuki issue
                     $secondforms = array_merge($secondforms, $pendingSecondforms);
                 endif;
             endif;
             /*End*/
 
             foreach ($secondforms as $secondForm) {
-                $secondForm->lastAuditData = (object)[];
-                if ($secondForm->auditor_id) :
+                $secondForm->lastAuditData = (object) [];
+                if ($secondForm->auditor_id):
                     $audited_by = $this->Sitefunction->fetchData("users", array("user_id" => $secondForm->auditor_id), "CONCAT(firstname,' ',lastname) as name")[0]->name ?? "";
                     $auditQRcode = $this->Form_audit_model->getAuditQRcode($secondForm->fvf_main_audit_id);
-                    $secondForm->lastAuditData = (object)array(
+                    $secondForm->lastAuditData = (object) array(
                         "audited_by" => $audited_by,
                         "auditQRcode" => $auditQRcode,
-                        "total_audit" => (int)$secondForm->total_audit,
+                        "total_audit" => (int) $secondForm->total_audit,
                         "created_at" => $secondForm->audit_date,
                         "fvf_main_audit_id" => $secondForm->fvf_main_audit_id,
                         "linked_mainaudit_id" => $secondForm->linked_mainaudit_id
@@ -922,8 +957,8 @@ class FormAuditControllerApi extends REST_Controller
                 endif;
 
                 //@kiran@18032024#ifblockapproval - Remove pending forms from list if main-audit is rejected
-                if ($secondForm->is_approval_required && !$secondForm->auditor_id) :
-                    if ($auditData->approve_status == 2) :
+                if ($secondForm->is_approval_required && !$secondForm->auditor_id):
+                    if ($auditData->approve_status == 2):
                         continue;
                     endif;
                 endif;
@@ -934,20 +969,19 @@ class FormAuditControllerApi extends REST_Controller
             }
 
             $subform_list = []; //@mitesh@24062024-To remove sub form list in case of question list screen
-            if($screen_name!="question_list")
-            {
+            if ($screen_name != "question_list") {
                 $arg = (object) array("user_id" => $user_id, "fvf_main_audit_id" => $fvf_main_audit_id, "fvf_main_form_id" => $fvf_main_form_id, 'user_role' => $decodedToken->user_role);
                 $subforms = $this->Form_audit_model->getAuditedSubForms($arg);
-                
+
                 foreach ($subforms as $subForm) {
-                    $subForm->lastAuditData = (object)[];
-                    if ($subForm->auditor_id) :
+                    $subForm->lastAuditData = (object) [];
+                    if ($subForm->auditor_id):
                         $audited_by = $this->Sitefunction->fetchData("users", array("user_id" => $subForm->auditor_id), "CONCAT(firstname,' ',lastname) as name")[0]->name ?? "";
                         $auditQRcode = $this->Form_audit_model->getSubAuditQRcode($subForm->fvf_sub_audit_id);
-                        $subForm->lastAuditData = (object)array(
+                        $subForm->lastAuditData = (object) array(
                             "audited_by" => $audited_by,
                             "auditQRcode" => $auditQRcode,
-                            "total_audit" => (int)$subForm->total_audit,
+                            "total_audit" => (int) $subForm->total_audit,
                             "created_at" => $subForm->audit_date,
                             "fvf_sub_audit_id" => $subForm->fvf_sub_audit_id,
                             "linked_mainaudit_id" => $subForm->fvf_main_audit_id
@@ -983,12 +1017,12 @@ class FormAuditControllerApi extends REST_Controller
             $user_id = $this->input->get("user_id");
             $param_req = ['user_id'];
             $param_error = $this->authorizationcheck->checkRequiredParameters($param_req);
-            if ($param_error) :
+            if ($param_error):
                 $this->response($param_error, 403);
             endif;
 
             $decodedToken = $this->authorizationcheck->checkAuthorization();
-            if (!$decodedToken) :
+            if (!$decodedToken):
                 $response = [
                     'status' => 'invalid',
                     'message' => SESSION_EXPIRE_MSG
@@ -998,7 +1032,7 @@ class FormAuditControllerApi extends REST_Controller
 
             $arg = (object) array("user_id" => $user_id, "fvf_sub_audit_id" => $fvf_sub_audit_id);
             $detailData = $this->Form_audit_model->getsubAuditDetailApi($arg);
-            if (!$detailData) :
+            if (!$detailData):
                 $response = [
                     'status' => 'error',
                     'message' => 'No record found'
@@ -1031,11 +1065,11 @@ class FormAuditControllerApi extends REST_Controller
             $fvf_main_audit_id = $this->input->post("fvf_main_audit_id");
             $tag_serial_id = $this->input->post("tag_serial_id");
 
-            if(!$user_id || !$fvf_main_audit_id){
+            if (!$user_id || !$fvf_main_audit_id) {
                 $status = 'incomplete';
                 $message = 'Please complete all fields.';
                 $techfiles = array();
-                $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+                $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
             }
 
             $headers = $this->input->request_headers();
@@ -1043,26 +1077,26 @@ class FormAuditControllerApi extends REST_Controller
             if (empty($headers['Authorization'])) {
                 $status = "header request failed";
                 $message = '';
-                $techfiles =  array();
-                $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+                $techfiles = array();
+                $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
             }
 
-            $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
-            
+            $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'], $user_id);
+
             if (!$decodedToken) {
                 $status = "invalid";
                 $message = SESSION_EXPIRE_MSG;
                 $techfiles = array();
-                $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+                $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
             }
 
             $update_data = array("tag_serial_id" => $tag_serial_id);
-            $this->Sitefunction->updateData("form_via_form_main_audits","fvf_main_audit_id",$fvf_main_audit_id,$update_data);
+            $this->Sitefunction->updateData("form_via_form_main_audits", "fvf_main_audit_id", $fvf_main_audit_id, $update_data);
 
 
             $status = "success";
             $message = "Tag serial id successfully updated.";
-            $this->response(array('status'=>$status,'message'=>$message), 200);
+            $this->response(array('status' => $status, 'message' => $message), 200);
         } catch (Exception $e) {
             $response = [
                 'status' => 'error',

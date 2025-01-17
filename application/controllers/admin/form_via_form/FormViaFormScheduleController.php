@@ -1,71 +1,85 @@
-<?php 
+<?php
 
-if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+if (!defined('BASEPATH'))
+    exit('No direct script access allowed');
 
-class FormViaFormScheduleController extends CI_Controller {
+
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+
+class FormViaFormScheduleController extends CI_Controller
+{
 
     public function __construct()
     {
         parent::__construct();
         $this->load->model('FormViaFormScheduleModel');
         $this->load->model('FormViaFormMainModel');
-        if (!isset($this->session->userdata("is_user_logged_in")['USER_ID'])){
-            redirect("login",'refresh');die();
+        if (!isset($this->session->userdata("is_user_logged_in")['USER_ID'])) {
+            redirect("login", 'refresh');
+            die();
         }
         $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
         $this->company_id = $this->session->userdata('company_data')['company_id'];
         $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
+
+        //   error_reporting(-1);
+        //  ini_set('display_errors', 1);
     }
-    
-    public function scheduleCreate($fvf_main_form_id){
-        
+
+    public function scheduleCreate($fvf_main_form_id)
+    {
+
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
-        
+
         $fvf_schedule_id = $this->input->get("id");
-        $formdata = $this->Sitefunction->getIdWiseData("form_via_form_main_forms","fvf_main_form_id",$fvf_main_form_id);
-        if(!$formdata){
-            redirect("admin/dashboard/form_via_form?module_id=".$this->module_id);
+        $formdata = $this->Sitefunction->getIdWiseData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id);
+        if (!$formdata) {
+            redirect("admin/dashboard/form_via_form?module_id=" . $this->module_id);
         }
 
-        if($fvf_schedule_id){
-            $editdata = $this->Sitefunction->getIdWiseData("form_via_form_schedules","fvf_schedule_id",$fvf_schedule_id);
+        if ($fvf_schedule_id) {
+            $editdata = $this->Sitefunction->getIdWiseData("form_via_form_schedules", "fvf_schedule_id", $fvf_schedule_id);
             $data['edit_data'] = $editdata;
             $data['id'] = $fvf_schedule_id;
         }
 
-        $data['shift_data'] = $this->SitefunctionIot->get_data_by_id("tbl_shift","module_id",$this->module_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"shift_id","ASC");
+        $data['shift_data'] = $this->SitefunctionIot->get_data_by_id("tbl_shift", "module_id", $this->module_id, "*", array("deleted_at" => "0000-00-00 00:00:00"), "shift_id", "ASC");
         // echo "<pre>";print_r($data['shift_data']);exit();
-        
-        $array_arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"fvf_main_form_id"=>$fvf_main_form_id);
+
+        $array_arg = array("company_id" => $this->company_id, "module_id" => $this->module_id, "fvf_main_form_id" => $fvf_main_form_id);
         $array_arg['assigned_users'] = $formdata ? $formdata->assigned_users : "";
         $userlist = $this->FormViaFormScheduleModel->getUserListForSCheduleFvF($array_arg);
 
-        if(!$fvf_schedule_id):
+        if (!$fvf_schedule_id):
             $sort_order = isset($_POST['sort_order']) ? $_POST['sort_order'] : 'asc';
             $listdata = $this->FormViaFormScheduleModel->getScheduleListFvF($array_arg, $sort_order);
             $fvf_main_areas = $formdata->fvf_main_areas ? explode(',', $formdata->fvf_main_areas) : array();
-            $array_check = array("field"=>"department_id","value"=>$fvf_main_areas);
-            $data['arealist'] = $this->Sitefunction->fetchDataWhereIn("departments",$array_check);
+            $array_check = array("field" => "department_id", "value" => $fvf_main_areas);
+            $data['arealist'] = $this->Sitefunction->fetchDataWhereIn("departments", $array_check);
             $data['listdata'] = $listdata;
         endif;
 
-        
+
         $data['userlist'] = $userlist;
         $data['formdata'] = $formdata;
         $data['fvf_main_form_id'] = $fvf_main_form_id;
-        $this->load->view("form_via_form/schedule/schedule_list",$data);
+        $this->load->view("form_via_form/schedule/schedule_list", $data);
     }
 
     public function scheduleStore()
-    {   
+    {
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
-        
+        $fvfOverdueReminderUsers = $this->input->post("fvf_overdue_reminder_users");
+
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         $fvf_schedule_type = $this->input->post("fvf_schedule_type");
         $fvf_schedule_users = $this->input->post("fvf_schedule_users");
-        $fvf_overdue_reminder_users = trim(implode(',',$this->input->post("fvf_overdue_reminder_users")),',') ;
+        $fvf_overdue_reminder_users = $fvfOverdueReminderUsers ? (trim(implode(',', $fvfOverdueReminderUsers), ',')) : '';
         $fvf_schedule_startdate = $this->input->post("fvf_schedule_startdate");
         $fvf_schedule_enddate = $this->input->post("fvf_schedule_enddate");
         $fvf_schedule_frequency = $this->input->post("fvf_schedule_frequency");
@@ -86,20 +100,21 @@ class FormViaFormScheduleController extends CI_Controller {
         $schedule_json_data = $this->input->post("schedule_json_data");
 
         //@kiran@03122024 - validated selected module before storing data schedule create
-        $formData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_forms",array("fvf_main_form_id"=>$fvf_main_form_id),"module_id");
-        if($formData && $this->module_id != $formData->module_id){
+        $formData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "module_id");
+        if ($formData && $this->module_id != $formData->module_id) {
             $this->session->set_flashdata('error', 'Something went wrong. Please select a valid workflow to update for the current module');
             redirect($_SERVER['HTTP_REFERER']);
         }
-        
+
         // Function to check if JSON is valid
-        function isValidJson($json) {
+        function isValidJson($json)
+        {
             json_decode($json);
             return (json_last_error() === JSON_ERROR_NONE);
         }
 
         // Validate JSON before proceeding
-        if(!empty($schedule_json_data)){ // @maulik@02122024 - add empty condition
+        if (!empty($schedule_json_data)) { // @maulik@02122024 - add empty condition
             if (!isValidJson($schedule_json_data)) {
                 // JSON is invalid, handle error
                 if ($is_ajax_edit) {
@@ -110,170 +125,171 @@ class FormViaFormScheduleController extends CI_Controller {
                     redirect($_SERVER['HTTP_REFERER']);
                 }
             }
-             // If JSON is valid, remove unnecessary whitespace and compact it
+            // If JSON is valid, remove unnecessary whitespace and compact it
             $decodedData = json_decode($schedule_json_data, true); // Decode to array
             $compactJsonData = json_encode($decodedData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); // Re-encode without whitespace
             // end
         }
-        
-       
-        $fvf_schedule_users = array_filter($fvf_schedule_users);
 
-        if($id):
 
-            if(!$fvf_schedule_users):
-                if($is_ajax_edit):
-                    echo json_encode(array("message"=>"Please complete all fields","status"=>0));die();
+        $fvf_schedule_users = is_array($fvf_schedule_users) ? array_filter($fvf_schedule_users) : [];
+
+        if ($id):
+
+            if (!$fvf_schedule_users):
+                if ($is_ajax_edit):
+                    echo json_encode(array("message" => "Please complete all fields", "status" => 0));
+                    die();
                 else:
                     $this->session->set_flashdata('error', 'Please complete all fields.');
                     redirect($_SERVER['HTTP_REFERER']);
                 endif;
             endif;
 
-            $scheduledata = $this->Sitefunction->fetchData("form_via_form_schedules",array("fvf_schedule_id"=>$id))[0] ?? "";
+            $scheduledata = $this->Sitefunction->fetchData("form_via_form_schedules", array("fvf_schedule_id" => $id))[0] ?? "";
 
             $fvf_schedule_users_final = array();
 
             foreach ($fvf_schedule_users as $key => $value):
-                $array_arg = array("fvf_main_form_id"=>$scheduledata->fvf_main_form_id,"schedule_user_id"=>$value,"id"=>$id,"startdate"=>$scheduledata->fvf_schedule_startdate,"enddate"=>$scheduledata->fvf_schedule_enddate,"area_id"=>$scheduledata->area_id,"resource_id"=>$scheduledata->resource_id,"subresource_id"=>$scheduledata->subresource_id,"shift_id"=>$scheduledata->shift_id);
+                $array_arg = array("fvf_main_form_id" => $scheduledata->fvf_main_form_id, "schedule_user_id" => $value, "id" => $id, "startdate" => $scheduledata->fvf_schedule_startdate, "enddate" => $scheduledata->fvf_schedule_enddate, "area_id" => $scheduledata->area_id, "resource_id" => $scheduledata->resource_id, "subresource_id" => $scheduledata->subresource_id, "shift_id" => $scheduledata->shift_id);
                 $alreadycheck = $this->FormViaFormScheduleModel->checkAlreadyScheduleFvF($array_arg);
-                if(!$alreadycheck):
+                if (!$alreadycheck):
                     $fvf_schedule_users_final[] = $value;
                 endif;
             endforeach;
-            if($is_overdue_reminder == 'on'){
+            if ($is_overdue_reminder == 'on') {
                 $is_overdue_reminder = 1;
-            }
-            else
-            {
+            } else {
                 $is_overdue_reminder = 0;
                 $fvf_overdue_reminder_users = null;
-
             }
-            $update_sc = array("fvf_schedule_users"=>implode(',',$fvf_schedule_users_final),"is_overdue_reminder" => $is_overdue_reminder,"fvf_overdue_reminder_users" => $fvf_overdue_reminder_users,"schedule_json_data"=>$compactJsonData ?? ""); // @maulik@22112024 - ##schedulejsondata for update
-            $this->Sitefunction->updateData("form_via_form_schedules","fvf_schedule_id",$id,$update_sc);
-            
-            if(!$scheduledata->is_allow_once):
-                $old_users = array_filter(explode(',',$scheduledata->fvf_schedule_users));
+            $update_sc = array("fvf_schedule_users" => implode(',', $fvf_schedule_users_final), "is_overdue_reminder" => $is_overdue_reminder, "fvf_overdue_reminder_users" => $fvf_overdue_reminder_users, "schedule_json_data" => $compactJsonData ?? ""); // @maulik@22112024 - ##schedulejsondata for update
+            $this->Sitefunction->updateData("form_via_form_schedules", "fvf_schedule_id", $id, $update_sc);
+
+            if (!$scheduledata->is_allow_once):
+                $old_users = is_string($scheduledata->fvf_schedule_users) ? array_filter(explode(',', $scheduledata->fvf_schedule_users)) : [];
                 $add_array = array_diff($fvf_schedule_users_final, $old_users);
                 $add_array = array_filter($add_array);
                 $remove_array = array_diff($old_users, $fvf_schedule_users_final);
                 $remove_array = array_filter($remove_array);
-                if($add_array):
+                if ($add_array):
                     /*$scheduledata->add_array = $add_array;
                     $date_intervals = $this->FormViaFormScheduleModel->findInsertFrequencyIntervals($scheduledata);*/
                     //@kiran@15092023 - schedule new
-                    $scheduledata->fvf_schedule_users = implode(',',$add_array);
+                    $scheduledata->fvf_schedule_users = implode(',', $add_array);
                     $date_intervals = $this->FormViaFormScheduleModel->createScheduleIntervals($scheduledata);
                 endif;
-                if($remove_array):
+                if ($remove_array):
                     foreach ($remove_array as $key => $value):
-                        $this->db->query("DELETE FROM form_via_form_schedule_intervals WHERE fvf_schedule_id = '".$id."' AND user_id = ".$value." ");
+                        $this->db->query("DELETE FROM form_via_form_schedule_intervals WHERE fvf_schedule_id = '" . $id . "' AND user_id = " . $value . " ");
                     endforeach;
                 endif;
             endif;
 
             //Add schedule for users on edit is allow once enable
-            if($scheduledata->is_allow_once == 1):
-                $fvf_schedule_users_final_im = implode(',',$fvf_schedule_users_final);
-                if($fvf_schedule_users_final_im):
-                    $this->db->query("UPDATE form_via_form_schedule_intervals SET user_id = '".$fvf_schedule_users_final_im."' WHERE fvf_schedule_id = ".$id."");
+            if ($scheduledata->is_allow_once == 1):
+                $fvf_schedule_users_final_im = implode(',', $fvf_schedule_users_final);
+                if ($fvf_schedule_users_final_im):
+                    $this->db->query("UPDATE form_via_form_schedule_intervals SET user_id = '" . $fvf_schedule_users_final_im . "' WHERE fvf_schedule_id = " . $id . "");
                 endif;
             endif;
 
-            if($is_ajax_edit):
-                echo json_encode(array("status"=>1));die();
+            if ($is_ajax_edit):
+                echo json_encode(array("status" => 1));
+                die();
             else:
                 $this->session->set_flashdata('success', 'Schedule Updated Successfully.');
-                redirect("admin/formviaform/schedule/list/".$fvf_main_form_id);
+                redirect("admin/formviaform/schedule/list/" . $fvf_main_form_id);
             endif;
 
         else:
 
             $is_schedule = $this->FormViaFormScheduleModel->checkScheduleEnabled($this->company_id);
-            if(!$is_schedule):
+            if (!$is_schedule):
                 $this->session->set_flashdata('error', 'Schedule feature is not enabled for your company.');
                 redirect($_SERVER['HTTP_REFERER']);
             endif;
-            
-            if(!$fvf_schedule_users || !$fvf_schedule_startdate || !$fvf_main_form_id || !$fvf_schedule_enddate){
-                if($is_ajax_edit){
-                    echo json_encode(array("message"=>"Please complete all fields","status"=>0));die();
-                }else{
+
+            if (!$fvf_schedule_users || !$fvf_schedule_startdate || !$fvf_main_form_id || !$fvf_schedule_enddate) {
+                if ($is_ajax_edit) {
+                    echo json_encode(array("message" => "Please complete all fields", "status" => 0));
+                    die();
+                } else {
                     $this->session->set_flashdata('error', 'Please complete all fields.');
                     redirect($_SERVER['HTTP_REFERER']);
                 }
             }
 
-            $fvf_schedule_startdate = $fvf_schedule_startdate ? date("Y-m-d",strtotime($fvf_schedule_startdate)) : date("Y-m-d");
-            $fvf_schedule_enddate = $fvf_schedule_enddate ? date("Y-m-d",strtotime($fvf_schedule_enddate)) : $fvf_schedule_startdate;
+            $fvf_schedule_startdate = $fvf_schedule_startdate ? date("Y-m-d", strtotime($fvf_schedule_startdate)) : date("Y-m-d");
+            $fvf_schedule_enddate = $fvf_schedule_enddate ? date("Y-m-d", strtotime($fvf_schedule_enddate)) : $fvf_schedule_startdate;
 
             $fvf_schedule_users_final = array();
 
             foreach ($fvf_schedule_users as $key => $value) {
-                $array_arg = array("fvf_main_form_id"=>$fvf_main_form_id,"schedule_user_id"=>$value,"id"=>$id,"startdate"=>$fvf_schedule_startdate,"enddate"=>$fvf_schedule_enddate,"area_id"=>$area_id,"resource_id"=>$resource_id,"subresource_id"=>$subresource_id,"shift_id"=>$shift_id);
+                $array_arg = array("fvf_main_form_id" => $fvf_main_form_id, "schedule_user_id" => $value, "id" => $id, "startdate" => $fvf_schedule_startdate, "enddate" => $fvf_schedule_enddate, "area_id" => $area_id, "resource_id" => $resource_id, "subresource_id" => $subresource_id, "shift_id" => $shift_id);
                 $alreadycheck = $this->FormViaFormScheduleModel->checkAlreadyScheduleFvF($array_arg);
-                if(!$alreadycheck){
+                if (!$alreadycheck) {
                     $fvf_schedule_users_final[] = $value;
                 }
             }
-            
-            if(!$fvf_schedule_users_final){
-                if($is_ajax_edit){
-                    echo json_encode(array("message"=>"Schedule already exits for this user between date range.","status"=>0));die();
-                }else{
+
+            if (!$fvf_schedule_users_final) {
+                if ($is_ajax_edit) {
+                    echo json_encode(array("message" => "Schedule already exits for this user between date range.", "status" => 0));
+                    die();
+                } else {
                     $this->session->set_flashdata('error', 'Schedule already exits for this user between date range.');
                     redirect($_SERVER['HTTP_REFERER']);
                 }
             }
-            
+
             $fvf_schedule_users = implode(',', $fvf_schedule_users_final);
 
-            if($area_id){
-                $area_data = $this->Sitefunction->fetchData("departments",array("department_id"=>$area_id ?? 0),"plant_id")[0] ?? "";
-                $plant_data = $this->Sitefunction->fetchData("plants",array("plant_id"=>$area_data->plant_id ?? 0),"plant_id,site_id")[0] ?? "";
+            if ($area_id) {
+                $area_data = $this->Sitefunction->fetchData("departments", array("department_id" => $area_id ?? 0), "plant_id")[0] ?? "";
+                $plant_data = $this->Sitefunction->fetchData("plants", array("plant_id" => $area_data->plant_id ?? 0), "plant_id,site_id")[0] ?? "";
                 $site_id = $plant_data->site_id;
                 $plant_id = $plant_data->plant_id;
             }
-            
+
             $array_insert = array(
-                "fvf_schedule_scheduled_by"=>$this->user_id,
-                "module_id"=>$this->module_id,
-                "company_id"=>$this->company_id,
-                "fvf_main_form_id"=>$fvf_main_form_id,
-                "fvf_schedule_type"=>$fvf_schedule_type,
-                "fvf_schedule_users"=>$fvf_schedule_users,
-                "fvf_overdue_reminder_users"=>$fvf_overdue_reminder_users,
-                "fvf_schedule_frequency"=>$fvf_schedule_frequency,
-                "fvf_schedule_startdate"=>$fvf_schedule_startdate,
-                "fvf_schedule_enddate"=>$fvf_schedule_enddate,
-                "fvf_schedule_frequency_days"=>$fvf_schedule_frequency_days,
-                "is_allow_once"=>$is_allow_once ? 1 : 0,
-                "is_not_planned"=>$is_not_planned ? 1 : 0,
-                "is_overdue_reminder"=>$is_overdue_reminder ? 1 : 0,
-                "site_id"=>$site_id ?? null,
-                "plant_id"=>$plant_id ?? null,
-                "area_id"=>$area_id ? $area_id : 0,
-                "shift_id"=>$shift_id ?? 0,
-                "resource_id"=>$resource_id ? $resource_id : 0,
-                "subresource_id"=>$subresource_id ? $subresource_id : 0,
-                "fvf_schedule_frequency_daily"=>$fvf_schedule_frequency_daily ?? 1,
+                "fvf_schedule_scheduled_by" => $this->user_id,
+                "module_id" => $this->module_id,
+                "company_id" => $this->company_id,
+                "fvf_main_form_id" => $fvf_main_form_id,
+                "fvf_schedule_type" => $fvf_schedule_type,
+                "fvf_schedule_users" => $fvf_schedule_users,
+                "fvf_overdue_reminder_users" => $fvf_overdue_reminder_users,
+                "fvf_schedule_frequency" => $fvf_schedule_frequency,
+                "fvf_schedule_startdate" => $fvf_schedule_startdate,
+                "fvf_schedule_enddate" => $fvf_schedule_enddate,
+                "fvf_schedule_frequency_days" => $fvf_schedule_frequency_days,
+                "is_allow_once" => $is_allow_once ? 1 : 0,
+                "is_not_planned" => $is_not_planned ? 1 : 0,
+                "is_overdue_reminder" => $is_overdue_reminder ? 1 : 0,
+                "site_id" => $site_id ?? null,
+                "plant_id" => $plant_id ?? null,
+                "area_id" => $area_id ? $area_id : 0,
+                "shift_id" => $shift_id ?? 0,
+                "resource_id" => $resource_id ? $resource_id : 0,
+                "subresource_id" => $subresource_id ? $subresource_id : 0,
+                "fvf_schedule_frequency_daily" => $fvf_schedule_frequency_daily ?? 1,
                 //@maulik@12072024 - schedule description
-                "schedule_description"=>$schedule_description ?? "",
-                "schedule_json_data"=>$compactJsonData ?? "" // @maulik@22112024 - ##schedulejsondata
+                "schedule_description" => $schedule_description ?? "",
+                "schedule_json_data" => $compactJsonData ?? "" // @maulik@22112024 - ##schedulejsondata
             );
-            
-            if($id){
+
+            if ($id) {
                 $array_insert['updated_at'] = CURRENT_DATETIME;
-                $inserted_id = $this->Sitefunction->updateData("form_via_form_schedules","fvf_schedule_id",$id,$array_insert);
+                $inserted_id = $this->Sitefunction->updateData("form_via_form_schedules", "fvf_schedule_id", $id, $array_insert);
                 $inserted_id = $id;
-            }else{
+            } else {
                 $array_insert['created_at'] = CURRENT_DATETIME;
-                $inserted_id = $this->Sitefunction->insertData("form_via_form_schedules",$array_insert);
+                $inserted_id = $this->Sitefunction->insertData("form_via_form_schedules", $array_insert);
             }
 
-            if($fvf_schedule_users_final):
-                $scheduledata = $this->Sitefunction->fetchData("form_via_form_schedules",array("fvf_schedule_id"=>$inserted_id))[0] ?? "";
+            if ($fvf_schedule_users_final):
+                $scheduledata = $this->Sitefunction->fetchData("form_via_form_schedules", array("fvf_schedule_id" => $inserted_id))[0] ?? "";
                 /*$scheduledata->add_array = $fvf_schedule_users_final;
                 if($scheduledata->is_allow_once):
                     $scheduledata->add_array = [$scheduledata->fvf_schedule_users];
@@ -283,25 +299,27 @@ class FormViaFormScheduleController extends CI_Controller {
                 $date_intervals = $this->FormViaFormScheduleModel->createScheduleIntervals($scheduledata);
             endif;
 
-            if(!$inserted_id){
-                if($is_ajax_edit){
-                    echo json_encode(array("message"=>"Assign error.","status"=>0));die();
-                }else{
+            if (!$inserted_id) {
+                if ($is_ajax_edit) {
+                    echo json_encode(array("message" => "Assign error.", "status" => 0));
+                    die();
+                } else {
                     $this->session->set_flashdata('error', 'Assign error.');
                     redirect($_SERVER['HTTP_REFERER']);
                 }
             }
-            
-            if($fvf_schedule_users && $fvf_main_form_id){
-                $array_noti = array("user_id"=>$this->user_id,"schedule_user"=>$fvf_schedule_users,"module_id"=>$this->module_id,"fvf_main_form_id"=>$fvf_main_form_id,"fvf_schedule_id"=>$inserted_id);
+
+            if ($fvf_schedule_users && $fvf_main_form_id) {
+                $array_noti = array("user_id" => $this->user_id, "schedule_user" => $fvf_schedule_users, "module_id" => $this->module_id, "fvf_main_form_id" => $fvf_main_form_id, "fvf_schedule_id" => $inserted_id);
                 $this->NotificationModel->sendProcessScheduleUserNotification($array_noti);
             }
-            
-            if($is_ajax_edit){
-                echo json_encode(array("status"=>1));die();
-            }else{
+
+            if ($is_ajax_edit) {
+                echo json_encode(array("status" => 1));
+                die();
+            } else {
                 $this->session->set_flashdata('success', 'Successfully assigned.');
-                redirect("admin/formviaform/schedule/list/".$fvf_main_form_id);
+                redirect("admin/formviaform/schedule/list/" . $fvf_main_form_id);
             }
 
         endif;
@@ -315,7 +333,7 @@ class FormViaFormScheduleController extends CI_Controller {
         // $updated = $this->Sitefunction->updateData("form_via_form_schedules","fvf_schedule_id",$id,$array_update);
         // $this->Sitefunction->deleteData("form_via_form_schedule_intervals","fvf_schedule_id",$id);
         // $this->Sitefunction->updateData("form_via_form_main_audits","fvf_schedule_id",$id,$array_update);
-        
+
         // // delete data from table as required #vipin@18May2023
         // if(!empty($all_audit_data->all_audit)){
         //     $this->db->query('update form_via_form_main_audits set deleted_at = "'.$date.'" where linked_mainaudit_id IN ('.$all_audit_data->all_audit.')');
@@ -330,43 +348,42 @@ class FormViaFormScheduleController extends CI_Controller {
         // $this->session->set_flashdata('success', 'Deleted Successfully');
         // redirect($_SERVER['HTTP_REFERER']);
 
-       //@kiran@26112024#brokenaccesscontrol
-       $this->UrlAccessModel->validateModuleAccess();
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
 
         //@kiran@24092024 - Remove functionality of audit deletion on schedule delete
-        $array_update = array("deleted_at"=>CURRENT_DATETIME);
-        $updated = $this->Sitefunction->updateData("form_via_form_schedules","fvf_schedule_id",$id,$array_update);
-        $this->Sitefunction->deleteData("form_via_form_schedule_reminders","fvf_schedule_id",$id);
-        
+        $array_update = array("deleted_at" => CURRENT_DATETIME);
+        $updated = $this->Sitefunction->updateData("form_via_form_schedules", "fvf_schedule_id", $id, $array_update);
+        $this->Sitefunction->deleteData("form_via_form_schedule_reminders", "fvf_schedule_id", $id);
+
         #ActivityLog-start
         $logData = [
-            "action"=>"delete",
-            "table_name"=>"form_via_form_schedules",
-            "table_id"=>$id,
-            "log_type"=>'schedule_delete',
-            "additional_data"=>"fvf_schedule_id = $id",
-            "existing_entry"=>null
+            "action" => "delete",
+            "table_name" => "form_via_form_schedules",
+            "table_id" => $id,
+            "log_type" => 'schedule_delete',
+            "additional_data" => "fvf_schedule_id = $id",
+            "existing_entry" => null
         ];
         $this->ActivityLogModel->log_activity($logData);
         #ActivityLog-end
-        
+
         $this->session->set_flashdata('success', 'Deleted Successfully');
         redirect($_SERVER['HTTP_REFERER']);
     }
 
-    public function resourceListArea(){
+    public function resourceListArea()
+    {
         $area_id = $this->input->get("area_id");
         $form_id = $this->input->get("form_id");
-        if($area_id){
+        if ($area_id) {
             //@gunjan@03082024 - fetch resource on behalf of line enable or non enable
-            $fetchLineStatus = $this->db->query("SELECT fvf_main_resources FROM form_via_form_main_forms WHERE fvf_main_form_id = '".$form_id."' and is_fvf_main_line=1");
-            if($fetchLineStatus->num_rows() > 0)
-            {
-                $resourcequery = $this->db->query("SELECT location_id as resource_id,location_name as resource_name FROM locations WHERE deleted_at = '0000-00-00 00:00:00' AND department_id = '".$area_id."' AND FIND_IN_SET(location_id,(SELECT fvf_main_resources FROM form_via_form_main_forms WHERE fvf_main_form_id = '".$form_id."'))");
+            $fetchLineStatus = $this->db->query("SELECT fvf_main_resources FROM form_via_form_main_forms WHERE fvf_main_form_id = '" . $form_id . "' and is_fvf_main_line=1");
+            if ($fetchLineStatus->num_rows() > 0) {
+                $resourcequery = $this->db->query("SELECT location_id as resource_id,location_name as resource_name FROM locations WHERE deleted_at = '0000-00-00 00:00:00' AND department_id = '" . $area_id . "' AND FIND_IN_SET(location_id,(SELECT fvf_main_resources FROM form_via_form_main_forms WHERE fvf_main_form_id = '" . $form_id . "'))");
                 $resourcelist = $resourcequery->num_rows() > 0 ? $resourcequery->result() : array();
-            }
-            else{
-                $resourcequery = $this->db->query("SELECT location_id as resource_id,location_name as resource_name FROM locations WHERE deleted_at = '0000-00-00 00:00:00' AND department_id = '".$area_id."'");
+            } else {
+                $resourcequery = $this->db->query("SELECT location_id as resource_id,location_name as resource_name FROM locations WHERE deleted_at = '0000-00-00 00:00:00' AND department_id = '" . $area_id . "'");
                 $resourcelist = $resourcequery->num_rows() > 0 ? $resourcequery->result() : array();
             }
             //@end
@@ -374,28 +391,30 @@ class FormViaFormScheduleController extends CI_Controller {
         }
     }
 
-    public function subresourceListResource(){
+    public function subresourceListResource()
+    {
         $resource_id = $this->input->get("resource_id");
         $form_id = $this->input->get("form_id");
-        if($resource_id){
-            $subresourcequery = $this->db->query("SELECT subresource_id,subresource_name FROM subresources WHERE deleted_at = '0000-00-00 00:00:00' AND resource_id = '".$resource_id."' AND FIND_IN_SET(subresource_id,(SELECT fvf_main_subresources FROM form_via_form_main_forms WHERE fvf_main_form_id = '".$form_id."'))");
+        if ($resource_id) {
+            $subresourcequery = $this->db->query("SELECT subresource_id,subresource_name FROM subresources WHERE deleted_at = '0000-00-00 00:00:00' AND resource_id = '" . $resource_id . "' AND FIND_IN_SET(subresource_id,(SELECT fvf_main_subresources FROM form_via_form_main_forms WHERE fvf_main_form_id = '" . $form_id . "'))");
             $subresourcelist = $subresourcequery->num_rows() > 0 ? $subresourcequery->result() : array();
             print_r(json_encode($subresourcelist));
         }
     }
 
     /* All Schedules */
-    public function scheduleAll(){
-        
+    public function scheduleAll()
+    {
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
 
-        $data['infra_label'] = $this->Sitefunction->infraLabels(array("company_id"=>$this->company_id,"label_type"=>"infra"));
+        $data['infra_label'] = $this->Sitefunction->infraLabels(array("company_id" => $this->company_id, "label_type" => "infra"));
         $data['user_role'] = $this->user_role;
-        $this->load->view('form_via_form/schedule/schedule_list_all',$data);
+        $this->load->view('form_via_form/schedule/schedule_list_all', $data);
     }
-    public function scheduleAllFilter(){
-        
+
+    public function scheduleAllFilter()
+    {
         $postData = $this->input->post();
 
         ## Read value
@@ -405,11 +424,11 @@ class FormViaFormScheduleController extends CI_Controller {
         $columnIndex = $postData['order'][0]['column']; // Column index
         $columnName = $postData['columns'][$columnIndex]['data']; // Column name
         $searchValue = $postData['search']['value']; // Search value
-        
-        $arg_total = array("module_id"=>$this->module_id,"fromdate"=>$fromdate,"todate"=>$todate,"user_id"=>$this->user_id,"is_total"=>1);
+
+        $arg_total = array("module_id" => $this->module_id, "fromdate" => $fromdate, "todate" => $todate, "user_id" => $this->user_id, "is_total" => 1);
         $totalRecords = $this->FormViaFormScheduleModel->getAllSchedules($arg_total);
-        
-        $arg = array("module_id"=>$this->module_id,"is_limit"=>1,"rowperpage"=>$rowperpage,"start"=>$start,"user_id"=>$this->user_id,"searchValue"=>$searchValue);
+
+        $arg = array("module_id" => $this->module_id, "is_limit" => 1, "rowperpage" => $rowperpage, "start" => $start, "user_id" => $this->user_id, "searchValue" => $searchValue);
         $records = $this->FormViaFormScheduleModel->getAllSchedules($arg);
 
         $arg['is_limit'] = 0;
@@ -424,63 +443,65 @@ class FormViaFormScheduleController extends CI_Controller {
         );
         echo json_encode($response);
     }
-    public function scheduleEditView(){
 
+    public function scheduleEditView()
+    {
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
 
         $fvf_schedule_id = $this->input->get("fvf_schedule_id");
-        if(!$fvf_schedule_id){
+        if (!$fvf_schedule_id) {
             return;
         }
 
-        $editdata = $this->Sitefunction->getIdWiseData("form_via_form_schedules","fvf_schedule_id",$fvf_schedule_id);
+        $editdata = $this->Sitefunction->getIdWiseData("form_via_form_schedules", "fvf_schedule_id", $fvf_schedule_id);
 
-        $formdata = $this->Sitefunction->getIdWiseData("form_via_form_main_forms","fvf_main_form_id",$editdata->fvf_main_form_id);
+        $formdata = $this->Sitefunction->getIdWiseData("form_via_form_main_forms", "fvf_main_form_id", $editdata->fvf_main_form_id);
 
-        $array_arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id,"fvf_main_form_id"=>$formdata->fvf_main_form_id);
+        $array_arg = array("company_id" => $this->company_id, "module_id" => $this->module_id, "fvf_main_form_id" => $formdata->fvf_main_form_id);
         $array_arg['assigned_users'] = $formdata ? $formdata->assigned_users : "";
         $userlist = $this->FormViaFormScheduleModel->getUserListForSCheduleFvF($array_arg);
         $fvf_main_areas = $formdata->fvf_main_areas ? explode(',', $formdata->fvf_main_areas) : array();
-        $array_check = array("field"=>"department_id","value"=>$fvf_main_areas);
-        $arealist = $this->Sitefunction->fetchDataWhereIn("departments",$array_check);
-        
+        $array_check = array("field" => "department_id", "value" => $fvf_main_areas);
+        $arealist = $this->Sitefunction->fetchDataWhereIn("departments", $array_check);
+
         $data['userlist'] = $userlist;
         $data['edit_data'] = $editdata;
         $data['id'] = $fvf_schedule_id;
         $data['formdata'] = $formdata;
         $data['arealist'] = $arealist;
         $data['fvf_main_form_id'] = $formdata->fvf_main_form_id;
-        
-        $this->load->view("form_via_form/schedule/schedule_edit_view",$data);
+
+        $this->load->view("form_via_form/schedule/schedule_edit_view", $data);
     }
     /* end */
 
-    public function addScheduleIntervals(){
-
+    public function addScheduleIntervals()
+    {
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
 
         //http://localhost/dfos/admin/form_via_form/FormViaFormScheduleController/addScheduleIntervals
         $company_id = $this->input->get('company_id');
         $module_id = $this->input->get('module_id');
-        if(!$company_id){
+        if (!$company_id) {
             echo "Company not found";
             return false;
         }
-        if(!$module_id){
+        if (!$module_id) {
             echo "module_id not found";
             return false;
         }
-        $schedulequery = $this->db->query("SELECT * FROM form_via_form_schedules WHERE company_id IN (".$company_id.") AND module_id = ".$module_id." AND deleted_at = '0000-00-00 00:00:00' AND fvf_schedule_type = 0 AND fvf_schedule_users !='' AND fvf_schedule_id NOT IN (SELECT fvf_schedule_id FROM form_via_form_schedule_intervals) AND module_id IN (SELECT module_id FROM modules WHERE deleted_at = '0000-00-00 00:00:00' AND module_status = 0) AND fvf_main_form_id IN (SELECT fvf_main_form_id FROM form_via_form_main_forms WHERE deleted_at = '0000-00-00 00:00:00')");
+        $schedulequery = $this->db->query("SELECT * FROM form_via_form_schedules WHERE company_id IN (" . $company_id . ") AND module_id = " . $module_id . " AND deleted_at = '0000-00-00 00:00:00' AND fvf_schedule_type = 0 AND fvf_schedule_users !='' AND fvf_schedule_id NOT IN (SELECT fvf_schedule_id FROM form_via_form_schedule_intervals) AND module_id IN (SELECT module_id FROM modules WHERE deleted_at = '0000-00-00 00:00:00' AND module_status = 0) AND fvf_main_form_id IN (SELECT fvf_main_form_id FROM form_via_form_main_forms WHERE deleted_at = '0000-00-00 00:00:00')");
         $schedules = $schedulequery->num_rows() > 0 ? $schedulequery->result() : array();
-        if(!$schedules){
-            echo "No record";return false;
+        if (!$schedules) {
+            echo "No record";
+            return false;
         }
-        foreach($schedules as $scheduledata):
-            $scheduledata->add_array = array_filter(explode(',',$scheduledata->fvf_schedule_users));
+        foreach ($schedules as $scheduledata):
+            $scheduledata->add_array = is_string($scheduledata->fvf_schedule_users) ? array_filter(explode(',', $scheduledata->fvf_schedule_users)) : [];
             $scheduledata->is_checkaudit = 1;
-            if($scheduledata->is_allow_once):
+            if ($scheduledata->is_allow_once):
                 $scheduledata->add_array = [$scheduledata->fvf_schedule_users];
             endif;
             $this->FormViaFormScheduleModel->findInsertFrequencyIntervals($scheduledata);
@@ -490,8 +511,8 @@ class FormViaFormScheduleController extends CI_Controller {
     }
 
     //@kiran for schedule skip
-    public function scheduleSkipStore(){
-
+    public function scheduleSkipStore()
+    {
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
 
@@ -502,36 +523,41 @@ class FormViaFormScheduleController extends CI_Controller {
         $skip_todate = $this->input->post('skip_todate');
         $fvf_schedule_id = $this->input->post('fvf_schedule_id');
 
-        if(!$fvf_schedule_id || !$skip_fromdate || !$skip_todate){
+        if (!$fvf_schedule_id || !$skip_fromdate || !$skip_todate) {
             redirect($_SERVER['HTTP_REFERER']);
         }
-        
-        $update_data = array(
-            "skip_fromdate"=>$skip_fromdate,
-            "skip_todate"=>$skip_todate
-        );
-        $this->Sitefunction->updateData("form_via_form_schedules","fvf_schedule_id",$fvf_schedule_id,$update_data);
 
-        $this->db->query("UPDATE form_via_form_schedule_intervals SET is_skip = 1 WHERE fvf_schedule_id = ".$fvf_schedule_id." AND ( ( startdate BETWEEN '".$skip_fromdate."' AND '".$skip_todate."') OR ( enddate BETWEEN '".$skip_fromdate."' AND '".$skip_todate."') )");
-        
+        $update_data = array(
+            "skip_fromdate" => $skip_fromdate,
+            "skip_todate" => $skip_todate
+        );
+        $this->Sitefunction->updateData("form_via_form_schedules", "fvf_schedule_id", $fvf_schedule_id, $update_data);
+
+        $this->db->query("UPDATE form_via_form_schedule_intervals SET is_skip = 1 WHERE fvf_schedule_id = " . $fvf_schedule_id . " AND ( ( startdate BETWEEN '" . $skip_fromdate . "' AND '" . $skip_todate . "') OR ( enddate BETWEEN '" . $skip_fromdate . "' AND '" . $skip_todate . "') )");
+
         redirect($_SERVER['HTTP_REFERER']);
     }
 
     /*@kiran@13092023 - Schedule Bulk-upload*/
-    public function scheduleBulkUploadView(){//@kiran@22112023
+    public function scheduleBulkUploadView()
+    { //@kiran@22112023
+
+
 
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
-        
+
         $fvf_main_form_id = $this->input->get('fvf_main_form_id');
         $data['fvf_main_form_id'] = $fvf_main_form_id;
-        if($fvf_main_form_id):
-            $data['formData'] = $this->Sitefunction->fetchData("form_via_form_main_forms",array("fvf_main_form_id"=>$fvf_main_form_id),"fvf_main_form_name")[0] ?? "";
+        if ($fvf_main_form_id):
+            $data['formData'] = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "fvf_main_form_name")[0] ?? "";
         endif;
-        $this->load->view('form_via_form/schedule/schedule_bulkupload',$data);
+        $this->load->view('form_via_form/schedule/schedule_bulkupload', $data);
     }
-    public function scheduleBulkUpload(){
-
+    public function scheduleBulkUpload()
+    {
+        error_reporting(E_ALL);
+        ini_set('display_errors', 1);
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
 
@@ -540,101 +566,136 @@ class FormViaFormScheduleController extends CI_Controller {
         $excel_file = $this->input->post('excel_file');
         $upload = $this->input->post('upload');
         $download = $this->input->post('download');
-        
-        if($download){
 
-            $this->load->library("excel");
-            $objPHPExcel = new PHPExcel();
-            $args = array("module_id"=>$this->module_id, "YEAR(fvf_schedule_enddate)" => $year, "deleted_at" => '0000-00-00 00:00:00');
-            if($fvf_main_form_id):
+
+        if ($download) {
+            $spreadsheet = new Spreadsheet();
+            $sheet = $spreadsheet->getActiveSheet();
+
+            $args = array(
+                "module_id" => $this->module_id,
+                "YEAR(fvf_schedule_enddate)" => $year,
+                "deleted_at" => '0000-00-00 00:00:00'
+            );
+            if ($fvf_main_form_id) {
                 $args['fvf_main_form_id'] = $fvf_main_form_id;
-            endif;
+            }
             $schedules = $this->Sitefunction->fetchData("form_via_form_schedules", $args);
-            $table_columns = array("Checksheet-Id","User-ids", "Area-ID", "Resource-ID", "Sub-Resource-ID", "Frequency","Start-Date", "End-Date","Frequency Days(Custom)","Frequency Daily (Shift)", "Shift-ID", "Allow-Once", "Allow-Not-Planned","Checksheet-Name","User names",'Area Name','Resource Name','Subresource Name',"Reference-ID","Description");
-            $column = 0;
+            $table_columns = array(
+                "Checksheet-Id",
+                "User-ids",
+                "Area-ID",
+                "Resource-ID",
+                "Sub-Resource-ID",
+                "Frequency",
+                "Start-Date",
+                "End-Date",
+                "Frequency Days(Custom)",
+                "Frequency Daily (Shift)",
+                "Shift-ID",
+                "Allow-Once",
+                "Allow-Not-Planned",
+                "Checksheet-Name",
+                "User names",
+                'Area Name',
+                'Resource Name',
+                'Subresource Name',
+                "Reference-ID",
+                "Description"
+            );
+
+            // Add table headers
+            $column = 'A';
             foreach ($table_columns as $field) {
-                $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow($column, 1, $field);
+                $sheet->setCellValue($column . '1', $field);
                 $column++;
             }
 
             $excel_row = 2;
             foreach ($schedules as $schedule) {
-
-                if(!$schedule->fvf_schedule_enddate || !$schedule->fvf_schedule_startdate || !$schedule->fvf_schedule_users || !$schedule->area_id){
+                if (!$schedule->fvf_schedule_enddate || !$schedule->fvf_schedule_startdate || !$schedule->fvf_schedule_users || !$schedule->area_id) {
                     continue;
                 }
 
-                $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0, $excel_row, $schedule->fvf_main_form_id);
-                $users_new = implode('##',array_filter(explode(',',$schedule->fvf_schedule_users)));
-                $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1, $excel_row, $users_new);
-                $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2, $excel_row, $schedule->area_id);
-                $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(3, $excel_row, $schedule->resource_id ? $schedule->resource_id : '');
-                $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4, $excel_row, $schedule->subresource_id ? $schedule->subresource_id : '');
-                $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(5, $excel_row, $schedule->fvf_schedule_frequency);
-                $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(6, $excel_row, date('m/d/Y',strtotime($schedule->fvf_schedule_startdate)));
-                $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(7, $excel_row, date('m/d/Y',strtotime($schedule->fvf_schedule_enddate)));
-                $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(8, $excel_row, $schedule->fvf_schedule_frequency_days ? $schedule->fvf_schedule_frequency_days : '');
-                $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(9, $excel_row, $schedule->fvf_schedule_frequency_daily ? $schedule->fvf_schedule_frequency_daily : '');
-                $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(10, $excel_row, $schedule->shift_id ? $schedule->shift_id : '');
-                $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(11, $excel_row, $schedule->is_allow_once ? 'Yes' : 'No');
-                $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(12, $excel_row, $schedule->is_not_planned ? 'Yes' : 'No');
+                $sheet->setCellValue("A{$excel_row}", $schedule->fvf_main_form_id);
+                $users_new = is_string($schedule->fvf_schedule_users) ? implode('##', array_filter(explode(',', $schedule->fvf_schedule_users))) : [];
+                $sheet->setCellValue("B{$excel_row}", $users_new);
+                $sheet->setCellValue("C{$excel_row}", $schedule->area_id);
+                $sheet->setCellValue("D{$excel_row}", $schedule->resource_id ?: '');
+                $sheet->setCellValue("E{$excel_row}", $schedule->subresource_id ?: '');
+                $sheet->setCellValue("F{$excel_row}", $schedule->fvf_schedule_frequency);
+                $sheet->setCellValue("G{$excel_row}", date('m/d/Y', strtotime($schedule->fvf_schedule_startdate)));
+                $sheet->setCellValue("H{$excel_row}", date('m/d/Y', strtotime($schedule->fvf_schedule_enddate)));
+                $sheet->setCellValue("I{$excel_row}", $schedule->fvf_schedule_frequency_days ?: '');
+                $sheet->setCellValue("J{$excel_row}", $schedule->fvf_schedule_frequency_daily ?: '');
+                $sheet->setCellValue("K{$excel_row}", $schedule->shift_id ?: '');
+                $sheet->setCellValue("L{$excel_row}", $schedule->is_allow_once ? 'Yes' : 'No');
+                $sheet->setCellValue("M{$excel_row}", $schedule->is_not_planned ? 'Yes' : 'No');
 
-                //Info-detail
-                if($schedule->fvf_main_form_id):
-                    $form_name = $this->Sitefunction->fetchData("form_via_form_main_forms",array("fvf_main_form_id"=>$schedule->fvf_main_form_id,"deleted_at"=>'0000-00-00 00:00:00'),'fvf_main_form_name as form_name')[0]->form_name ?? "";
-                endif;
-                if($schedule->area_id):
-                    $area_name = $this->Sitefunction->fetchData("departments",array("department_id"=>$schedule->area_id,"deleted_at"=>'0000-00-00 00:00:00'),'department_name as area_name')[0]->area_name ?? "";
-                endif;
-                if($schedule->resource_id):
-                    $resource_name = $this->Sitefunction->fetchData("locations",array("location_id"=>$schedule->resource_id,"deleted_at"=>'0000-00-00 00:00:00'),'location_name as resource_name')[0]->resource_name ?? "";
-                endif;
-                if($schedule->subresource_id):
-                    $subresource_name = $this->Sitefunction->fetchData("subresources",array("subresource_id"=>$schedule->subresource_id,"deleted_at"=>'0000-00-00 00:00:00'),'subresource_name')[0]->subresource_name ?? "";
-                endif;
-                if($schedule->fvf_schedule_users):
-                    $usernames = $this->User->getUsernamesFromIds($schedule->fvf_schedule_users);
-                endif;
+                // Info detail
+                $form_name = $schedule->fvf_main_form_id
+                    ? $this->Sitefunction->fetchData("form_via_form_main_forms", ["fvf_main_form_id" => $schedule->fvf_main_form_id, "deleted_at" => '0000-00-00 00:00:00'], 'fvf_main_form_name as form_name')[0]->form_name ?? ""
+                    : "";
 
-                $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(13, $excel_row, $form_name ?? "");
-                $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(14, $excel_row, $usernames ?? '');
-                $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(15, $excel_row, $area_name ?? '');
-                $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(16, $excel_row, $resource_name ?? '');
-                $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(17, $excel_row, $subresource_name ?? '');
-                $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(18, $excel_row, $schedule->fvf_schedule_id);
-                //@maulik@12072024 - schedule description
-                $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(19, $excel_row, $schedule->schedule_description);
+                $area_name = $schedule->area_id
+                    ? $this->Sitefunction->fetchData("departments", ["department_id" => $schedule->area_id, "deleted_at" => '0000-00-00 00:00:00'], 'department_name as area_name')[0]->area_name ?? ""
+                    : "";
+
+                $resource_name = $schedule->resource_id
+                    ? $this->Sitefunction->fetchData("locations", ["location_id" => $schedule->resource_id, "deleted_at" => '0000-00-00 00:00:00'], 'location_name as resource_name')[0]->resource_name ?? ""
+                    : "";
+
+                $subresource_name = $schedule->subresource_id
+                    ? $this->Sitefunction->fetchData("subresources", ["subresource_id" => $schedule->subresource_id, "deleted_at" => '0000-00-00 00:00:00'], 'subresource_name')[0]->subresource_name ?? ""
+                    : "";
+
+                $usernames = $schedule->fvf_schedule_users
+                    ? $this->User->getUsernamesFromIds($schedule->fvf_schedule_users)
+                    : '';
+
+                $sheet->setCellValue("N{$excel_row}", $form_name);
+                $sheet->setCellValue("O{$excel_row}", $usernames);
+                $sheet->setCellValue("P{$excel_row}", $area_name);
+                $sheet->setCellValue("Q{$excel_row}", $resource_name);
+                $sheet->setCellValue("R{$excel_row}", $subresource_name);
+                $sheet->setCellValue("S{$excel_row}", $schedule->fvf_schedule_id);
+                $sheet->setCellValue("T{$excel_row}", $schedule->schedule_description);
 
                 $excel_row++;
             }
-            
-            $object_writer = PHPExcel_IOFactory::createWriter($objPHPExcel, 'Excel5');
+
+            // Output the Excel file
+            $writer = new Xlsx($spreadsheet);
             ob_start();
             header('Content-Type: application/vnd.ms-excel');
-            header('Content-Disposition: attachment;filename=Schedules.xls');
-            $object_writer->save('php://output');
+            header('Content-Disposition: attachment; filename="Schedules.xls"');
+            $writer->save('php://output');
             $xlsData = ob_get_contents();
             ob_end_clean();
-            $response =  array(
+
+            $response = array(
                 'op' => 'ok',
                 'name' => 'Schedules.xls',
-                'file' => "data:application/vnd.ms-excel;base64,".base64_encode($xlsData)
+                'file' => "data:application/vnd.ms-excel;base64," . base64_encode($xlsData)
             );
             die(json_encode($response));
-            return true;
         }
-        
-        if(!$year){
+
+
+        if (!$year) {
             redirect($_SERVER['HTTP_REFERER']);
         }
-        
+
         $is_schedule = $this->FormViaFormScheduleModel->checkScheduleEnabled($this->company_id);
-        if(!$is_schedule):
+        if (!$is_schedule):
             $this->session->set_flashdata('error', 'Schedule feature is not enabled for your company.');
             redirect($_SERVER['HTTP_REFERER']);
         endif;
 
-        if($upload && $_FILES['excel_file']['tmp_name']){
+
+
+
+        if ($upload && $_FILES['excel_file']['tmp_name']) {
 
             //Verify Extension
             $allowed_extensions = array('xls');
@@ -645,133 +706,146 @@ class FormViaFormScheduleController extends CI_Controller {
                 redirect($_SERVER['HTTP_REFERER']);
             }
 
-            $this->load->library("excel");
-            
+
             $path = $_FILES['excel_file']['tmp_name'];
-            $objPHPExcel = PHPExcel_IOFactory::load($path);
+            $objPHPExcel = IOFactory::load($path);
             $worksheet = $objPHPExcel->getSheet(0);
 
             $highestRow = $worksheet->getHighestRow();
+
+
             $chunkSize = 2;
             for ($startRow = 2; $startRow <= $highestRow; $startRow += $chunkSize) {
-                $endRow = min($startRow + $chunkSize - 1, $highestRow);
-                for ($row = $startRow; $row <= $endRow; $row++) {
-                    //@kiran@22112023
-                    $form_id = $worksheet->getCellByColumnAndRow(0, $row)->getValue();
-                    if(!$form_id)continue;
-                    $formData = $this->Sitefunction->fetchData("form_via_form_main_forms",array("fvf_main_form_id"=>$form_id,"deleted_at"=>"0000-00-00 00:00:00"),"fvf_main_form_id,module_id")[0] ?? "";
-                    if(!$formData || $formData->module_id != $this->module_id)continue;
 
-                    $users = $worksheet->getCellByColumnAndRow(1, $row)->getValue();
-                    $area_id = $worksheet->getCellByColumnAndRow(2, $row)->getValue();
-                    $resource_id = $worksheet->getCellByColumnAndRow(3, $row)->getValue();
-                    $subresource_id = $worksheet->getCellByColumnAndRow(4, $row)->getValue();
-                    $frequency = $worksheet->getCellByColumnAndRow(5, $row)->getValue();
-                    $start_date = $worksheet->getCellByColumnAndRow(6, $row)->getValue();
-                    $end_date = $worksheet->getCellByColumnAndRow(7, $row)->getValue();
-                    $frequency_days = $worksheet->getCellByColumnAndRow(8, $row)->getValue();
-                    $frequency_daily = $worksheet->getCellByColumnAndRow(9, $row)->getValue();
-                    $shift_id = $worksheet->getCellByColumnAndRow(10, $row)->getValue();
-                    $is_allow_once = strtolower($worksheet->getCellByColumnAndRow(11, $row)->getValue());
-                    $is_not_planned = strtolower($worksheet->getCellByColumnAndRow(12, $row)->getValue());
+                $endRow = min($startRow + $chunkSize - 1, $highestRow);
+
+
+                for ($row = $startRow; $row <= $endRow; $row++) {
+
+
+                    //@kiran@22112023
+                    $form_id = $worksheet->getCell(Coordinate::stringFromColumnIndex(1) . $row)->getValue();
+                    if (!$form_id)
+                        continue;
+                    $formData = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $form_id, "deleted_at" => "0000-00-00 00:00:00"), "fvf_main_form_id,module_id")[0] ?? "";
+                    if (!$formData || $formData->module_id != $this->module_id)
+                        continue;
+
+                    $users = $worksheet->getCell(Coordinate::stringFromColumnIndex(2) . $row)->getValue();
+                    $area_id = $worksheet->getCell(Coordinate::stringFromColumnIndex(3) . $row)->getValue();
+                    $resource_id = $worksheet->getCell(Coordinate::stringFromColumnIndex(4) . $row)->getValue();
+                    $subresource_id = $worksheet->getCell(Coordinate::stringFromColumnIndex(5) . $row)->getValue();
+                    $frequency = $worksheet->getCell(Coordinate::stringFromColumnIndex(6) . $row)->getValue();
+                    $start_date = $worksheet->getCell(Coordinate::stringFromColumnIndex(7) . $row)->getValue();
+                    $end_date = $worksheet->getCell(Coordinate::stringFromColumnIndex(8) . $row)->getValue();
+                    $frequency_days = $worksheet->getCell(Coordinate::stringFromColumnIndex(9) . $row)->getValue();
+                    $frequency_daily = $worksheet->getCell(Coordinate::stringFromColumnIndex(10) . $row)->getValue();
+                    $shift_id = $worksheet->getCell(Coordinate::stringFromColumnIndex(11) . $row)->getValue();
+                    $is_allow_once = strtolower($worksheet->getCell(Coordinate::stringFromColumnIndex(12) . $row)->getValue());
+                    $is_not_planned = strtolower($worksheet->getCell(Coordinate::stringFromColumnIndex(13) . $row)->getValue());
                     //@maulik@12072024 - schedule description
-                    $schedule_description = strtolower($worksheet->getCellByColumnAndRow(19, $row)->getValue()); 
-                    
-                    if(!$area_id || !$users || !$start_date || !$end_date)continue;
+                    $schedule_description = strtolower($worksheet->getCell(Coordinate::stringFromColumnIndex(20) . $row)->getValue());
+
+                    if (!$area_id || !$users || !$start_date || !$end_date)
+                        continue;
 
                     //Excel converts date to number issue
-                    if(is_numeric($start_date)){
+                    if (is_numeric($start_date)) {
                         $start_date = ($start_date - 25569) * 86400;
                         $start_date = date("n/j/Y", $start_date);
                     }
-                    if(is_numeric($end_date)){
+                    if (is_numeric($end_date)) {
                         $end_date = ($end_date - 25569) * 86400;
                         $end_date = date("n/j/Y", $end_date);
                     }
 
-                    $start_date = date('Y-m-d',strtotime($start_date));
-                    $end_date = date('Y-m-d',strtotime($end_date));
-                    if(date('Y',strtotime($start_date)) != $year || date('Y',strtotime($end_date)) != $year){
+                    $start_date = date('Y-m-d', strtotime($start_date));
+                    $end_date = date('Y-m-d', strtotime($end_date));
+                    if (date('Y', strtotime($start_date)) != $year || date('Y', strtotime($end_date)) != $year) {
                         continue;
                     }
 
                     $frequency_days = $frequency == 'Custom' && !$frequency_days ? 1 : $frequency_days;
 
-                    $users_new = implode(',',explode('##',$users));
-                    
-                    $check_user = $this->db->query("SELECT GROUP_CONCAT(user_id) as user_ids FROM users WHERE user_id IN (".$users_new.") AND deleted_at = '0000-00-00 00:00:00' AND company_id = ".$this->company_id."")->row();
+                    $users_new = $users ? implode(',', explode('##', $users)) : '';
+
+                    $check_user = $this->db->query("SELECT GROUP_CONCAT(user_id) as user_ids FROM users WHERE user_id IN (" . $users_new . ") AND deleted_at = '0000-00-00 00:00:00' AND company_id = " . $this->company_id . "")->row();
                     $users = $check_user->user_ids ?? NULL;
-                    if(!$users)continue;
+                    if (!$users)
+                        continue;
 
-                    $area_data = $this->Sitefunction->fetchData("departments",array("department_id"=>$area_id ?? 0),"plant_id")[0] ?? "";
-                    if(!$area_data)continue;
+                    $area_data = $this->Sitefunction->fetchData("departments", array("department_id" => $area_id ?? 0), "plant_id")[0] ?? "";
+                    if (!$area_data)
+                        continue;
 
-                    $plant_data = $this->Sitefunction->fetchData("plants",array("plant_id"=>$area_data->plant_id ?? 0),"plant_id,site_id")[0] ?? "";
+                    $plant_data = $this->Sitefunction->fetchData("plants", array("plant_id" => $area_data->plant_id ?? 0), "plant_id,site_id")[0] ?? "";
                     $site_id = $plant_data->site_id;
                     $plant_id = $plant_data->plant_id;
 
                     $frequency_days = $frequency_days ? $frequency_days : 1;
 
                     $insertData = array(
-                        "fvf_schedule_scheduled_by"=>$this->user_id,
-                        "module_id"=>$this->module_id,
-                        "company_id"=>$this->company_id,
-                        "fvf_main_form_id"=>$form_id,
-                        "fvf_schedule_type"=>'Static',
-                        "fvf_schedule_users"=>$users,
-                        "fvf_schedule_frequency"=>$frequency,
-                        "fvf_schedule_startdate"=>$start_date,
-                        "fvf_schedule_enddate"=>$end_date,
-                        "fvf_schedule_frequency_days"=>$frequency_days,
-                        "is_allow_once"=>$is_allow_once && strtolower($is_allow_once) == 'yes' ? 1 : 0,
-                        "is_not_planned"=>$is_not_planned && strtolower($is_not_planned) == 'yes' ? 1 : 0,
-                        "site_id"=>$site_id ?? null,
-                        "plant_id"=>$plant_id ?? null,
-                        "area_id"=>$area_id ? $area_id : 0,
-                        "shift_id"=>$shift_id ? $shift_id : 0,
-                        "resource_id"=>$resource_id ? $resource_id : 0,
-                        "subresource_id"=>$subresource_id ? $subresource_id : 0,
-                        "fvf_schedule_frequency_daily"=>$frequency_daily ? $frequency_daily : '',
-                        "fvf_schedule_status"=>1,//0 active 2 disabled
-                        "created_at"=>CURRENT_DATETIME,
+                        "fvf_schedule_scheduled_by" => $this->user_id,
+                        "module_id" => $this->module_id,
+                        "company_id" => $this->company_id,
+                        "fvf_main_form_id" => $form_id,
+                        "fvf_schedule_type" => 'Static',
+                        "fvf_schedule_users" => $users,
+                        "fvf_schedule_frequency" => $frequency,
+                        "fvf_schedule_startdate" => $start_date,
+                        "fvf_schedule_enddate" => $end_date,
+                        "fvf_schedule_frequency_days" => $frequency_days,
+                        "is_allow_once" => $is_allow_once && strtolower($is_allow_once) == 'yes' ? 1 : 0,
+                        "is_not_planned" => $is_not_planned && strtolower($is_not_planned) == 'yes' ? 1 : 0,
+                        "site_id" => $site_id ?? null,
+                        "plant_id" => $plant_id ?? null,
+                        "area_id" => $area_id ? $area_id : 0,
+                        "shift_id" => $shift_id ? $shift_id : 0,
+                        "resource_id" => $resource_id ? $resource_id : 0,
+                        "subresource_id" => $subresource_id ? $subresource_id : 0,
+                        "fvf_schedule_frequency_daily" => $frequency_daily ? $frequency_daily : '',
+                        "fvf_schedule_status" => 1, //0 active 2 disabled
+                        "created_at" => CURRENT_DATETIME,
                         //@maulik@12072024 - schedule description
-                        "schedule_description"=>$schedule_description 
+                        "schedule_description" => $schedule_description
                     );
+
+                   
                     $users_final = array();
-                    $users_ex = explode(',',$users);
+                    $users_ex = explode(',', $users);
                     foreach ($users_ex as $key => $value) {
                         $array_arg = $insertData;
                         $array_arg['startdate'] = $start_date;
                         $array_arg['enddate'] = $end_date;
                         $array_arg['schedule_user_id'] = $value;
                         $alreadycheck = $this->FormViaFormScheduleModel->checkAlreadyScheduleFvF($array_arg);
-                        if(!$alreadycheck){
+                        if (!$alreadycheck) {
                             $users_final[] = $value;
                         }
                     }
-                    if(!$users_final)continue;
-                    
-                    $insertData['fvf_schedule_users'] = implode(',',$users_final);
-                    
-                    $inserted_id = $this->Sitefunction->insertData("form_via_form_schedules",$insertData);
+                    if (!$users_final)
+                        continue;
+
+                    $insertData['fvf_schedule_users'] = implode(',', $users_final);
+
+                    $inserted_id = $this->Sitefunction->insertData("form_via_form_schedules", $insertData);
 
                     //Add-intervals
-                    $scheduledata = (object)$insertData;
+                    $scheduledata = (object) $insertData;
                     $scheduledata->fvf_schedule_id = $inserted_id;
                     $is_interval_created = $this->FormViaFormScheduleModel->createScheduleIntervals($scheduledata);
-                    if(!$is_interval_created):
-                        $this->Sitefunction->deleteData("form_via_form_schedules","fvf_schedule_id",$inserted_id);
+                    if (!$is_interval_created):
+                        $this->Sitefunction->deleteData("form_via_form_schedules", "fvf_schedule_id", $inserted_id);
                         continue;
                     else:
-                        $this->Sitefunction->updateData("form_via_form_schedules","fvf_schedule_id",$inserted_id,["fvf_schedule_status"=>0]);
+                        $this->Sitefunction->updateData("form_via_form_schedules", "fvf_schedule_id", $inserted_id, ["fvf_schedule_status" => 0]);
                     endif;
                     //End
-                    
+
                     $inserted_count[] = $inserted_id;
-                    
                 }
             }
-            if(!$inserted_count){
+            if (!$inserted_count) {
                 $this->session->set_flashdata('error', 'Insert Fail! Please check your file.');
                 redirect($_SERVER['HTTP_REFERER']);
             }
@@ -780,10 +854,12 @@ class FormViaFormScheduleController extends CI_Controller {
 
         redirect($_SERVER['HTTP_REFERER']);
     }
+
     /*End-bulk-upload*/
 
     /*@kiran@18092023 - Schedule Reminder */
-    public function scheduleReminderNew($schedule_id){
+    public function scheduleReminderNew($schedule_id)
+    {
 
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
@@ -791,26 +867,28 @@ class FormViaFormScheduleController extends CI_Controller {
         $scheduledata = $this->Sitefunction->fetchData(
             "form_via_form_schedules",
             array(
-                "fvf_schedule_id"=>$schedule_id
+                "fvf_schedule_id" => $schedule_id
             ),
-            "fvf_main_form_id,fvf_schedule_users")[0] ?? "";
+            "fvf_main_form_id,fvf_schedule_users"
+        )[0] ?? "";
 
         if (!$scheduledata) {
             redirect($_SERVER['HTTP_REFERER']);
         }
-        
+
         $list = $this->Sitefunction->fetchData(
             "form_via_form_schedule_reminders",
-            array("fvf_schedule_id"=>$schedule_id)
+            array("fvf_schedule_id" => $schedule_id)
         );
 
         $data['fvf_schedule_id'] = $schedule_id;
         $data['scheduledata'] = $scheduledata;
         $data['users'] = $this->User->getUserdataFromIds($scheduledata->fvf_schedule_users);
         $data['list'] = $list;
-        $this->load->view('form_via_form/schedule/schedule_reminder',$data);
+        $this->load->view('form_via_form/schedule/schedule_reminder', $data);
     }
-    public function scheduleReminderStore() {
+    public function scheduleReminderStore()
+    {
 
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
@@ -823,34 +901,35 @@ class FormViaFormScheduleController extends CI_Controller {
         $reminderMailContent = $this->input->post('reminder_mail_content');
         $user_ids = $this->input->post('user_ids');
 
-        if(!$fvf_schedule_id || !$reminder_type || !$reminder_time){
+        if (!$fvf_schedule_id || !$reminder_type || !$reminder_time) {
             redirect($_SERVER['HTTP_REFERER']);
         }
 
         $insertData = array(
-            "fvf_schedule_id"=>$fvf_schedule_id,
-            "reminder_type"=>$reminder_type,
-            "reminder_time"=>$reminder_time,
-            "is_next_day"=>$is_next_day ? 1 : 0,
-            "reminder_message"=>$reminder_message,
-            "reminder_mail_content"=>$reminderMailContent,
-            "user_ids"=>$user_ids ? implode(',',array_filter($user_ids)) : null,
-            "created_at"=>CURRENT_DATETIME
+            "fvf_schedule_id" => $fvf_schedule_id,
+            "reminder_type" => $reminder_type,
+            "reminder_time" => $reminder_time,
+            "is_next_day" => $is_next_day ? 1 : 0,
+            "reminder_message" => $reminder_message,
+            "reminder_mail_content" => $reminderMailContent,
+            "user_ids" => is_array($user_ids) ? implode(',', array_filter($user_ids)) : null,
+            "created_at" => CURRENT_DATETIME
         );
 
         $this->db->insert("form_via_form_schedule_reminders", $insertData);
         $this->session->set_flashdata('success', 'Schedule reminder created successfully');
         redirect($_SERVER['HTTP_REFERER']);
     }
-    public function scheduleReminderDelete($id){
+
+    public function scheduleReminderDelete($id)
+    {
 
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
 
-        $this->Sitefunction->deleteData("form_via_form_schedule_reminders","id",$id);
+        $this->Sitefunction->deleteData("form_via_form_schedule_reminders", "id", $id);
         $this->session->set_flashdata('success', 'Schedule reminder deleted successfully');
         redirect($_SERVER['HTTP_REFERER']);
     }
     /*End*/
-
 }

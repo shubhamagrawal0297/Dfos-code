@@ -121,7 +121,7 @@ class MomController extends CI_Controller {
                          
         if($mom_person_name !='' && count($mom_person_name) > 0)
         {
-            $mom_person_name = array_filter($mom_person_name);
+            $mom_person_name = is_array($mom_person_name) ? array_filter($mom_person_name) : [];
                 
             $login_user = $this->CommonConnectionModel->getIdWiseData("users","user_id",$this->user_id);
 
@@ -158,7 +158,7 @@ class MomController extends CI_Controller {
                       /* mom task person start */      
                         if($mom_task_person_name !='' && count($mom_task_person_name) > 0)
                         {
-                            $mom_task_person_name = array_filter($mom_task_person_name);
+                            $mom_task_person_name = is_array($mom_task_person_name) ? array_filter($mom_task_person_name) : [];
                             $mom_task_responsibility = array();
                           
                             foreach ($mom_task_person_name as $key => $value)
@@ -374,7 +374,7 @@ class MomController extends CI_Controller {
             redirect($_SERVER['HTTP_REFERER']);die();
         }
 
-        $mom_responsibility_id = array_filter($mom_responsibility_id);
+        $mom_responsibility_id = is_array($mom_responsibility_id) ? array_filter($mom_responsibility_id) : [];
 
         $login_user = $this->CommonConnectionModel->getIdWiseData("users","user_id",$this->user_id);
         $mom_data = $this->Sitefunction->getIdWiseData("mom_data","mom_id",$mom_id);
@@ -579,7 +579,7 @@ class MomController extends CI_Controller {
         if (isset($this->session->userdata("is_user_logged_in")['USER_ID']))
         {   
             $email_id = $this->input->get("email");
-            $emails = array_filter($email_id);
+            $emails = is_array($email_id) ? array_filter($email_id) : [];
             $fromdate = date("Y-m-d", strtotime("-1 months"));
             $todate =  date("Y-m-d");
             
@@ -706,7 +706,7 @@ class MomController extends CI_Controller {
             redirect($_SERVER['HTTP_REFERER']);die();
         }
 
-        $mom_responsibility_id = array_filter($mom_responsibility_id);
+        $mom_responsibility_id = is_array($mom_responsibility_id) ? array_filter($mom_responsibility_id) : [];
         $login_user = $this->CommonConnectionModel->getIdWiseData("users","user_id",$this->user_id);
         $mom_data = $this->Sitefunction->getIdWiseData("mom_data","mom_id",$mom_id);
         foreach ($mom_responsibility_id as $key => $value) {

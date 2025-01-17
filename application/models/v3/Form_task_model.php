@@ -142,7 +142,8 @@ Class Form_task_model extends CI_Model {
                 ans.nc_secondary_users,
                 a.proxy_date,
                 f.is_fvf_main_proxydate,
-                ans.task_responsibility_id
+                ans.task_responsibility_id,
+                ans.workflow_userids
             FROM
                 form_via_form_main_audit_answers ans
            

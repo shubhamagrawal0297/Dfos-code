@@ -71,7 +71,7 @@
                                     foreach ($area_list as $area) :
                                         $all_area[] = $area->department_id;
                                     ?>
-                                        <option value="<?= $area->department_id; ?>" <?= in_array($area->department_id, $selected_area) ? 'selected' : ''; ?>><?= $area->department_name; ?></option>
+                                        <option value="<?= $area->department_id; ?>" <?=(is_array($selected_area) && in_array($area->department_id, $selected_area)) ? 'selected' : ''; ?>><?= $area->department_name; ?></option>
                                     <?php endforeach; ?>
                                 </select>
                             </td>
@@ -81,7 +81,7 @@
                                     $line_list = $this->User->lineList_department_wise($all_area);
                                     // echo $this->db->last_query();
                                     foreach ($line_list as $line) : ?>
-                                        <option value="<?= $line->line_id; ?>" <?= in_array($line->line_id, $selected_line) ? 'selected' : ''; ?>><?= $line->line_name; ?></option>
+                                        <option value="<?= $line->line_id; ?>" <?=(is_array($selected_line) && in_array($line->line_id, $selected_line)) ? 'selected' : ''; ?>><?= $line->line_name; ?></option>
                                     <?php endforeach; ?>
                                 </select>
                             </td>

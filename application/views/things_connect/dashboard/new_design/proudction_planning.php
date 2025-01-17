@@ -78,6 +78,10 @@ $this->load->view("layout/header");
         margin-bottom: 10px;
       }
     }
+    .m-checkbox > input ~ span{
+        margin-top: 10px;
+        margin-left: 2px;
+    }
 </style>
 <div class="m-content">
     <div class="row mb-3">
@@ -158,15 +162,44 @@ $this->load->view("layout/header");
     </div>
 </div>
 
+<!-- @Nilesh@27122024 plan status model  -->
+<div class="modal fade" id="planned-status-model" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+					Are you sure want to <span id="stText"></span> ?
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+				<form method="get" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/updatePlanStatus');?>">
+					<input type="hidden" id="plan_id_input" name="planned_id" value="" >
+					<input type="hidden" id="status_input" name="status" value="" >
+					<div class="form-group">
+						<label for="remark">Add a remark:</label>
+						<input class="form-control m-input" type="text" name="remark" id="remark" required />		
+					</div>
+					<div class="form-group text-right">
+                		<input type="submit" class="btn btn-primary" name="Update" value="Update" />
+                	</div>
+				</form>				
+            </div>
+        </div>
+    </div>
+</div>
+<!-- end -->
+
 
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 <script type="text/javascript">
 
     $('#datefilter').datepicker({
-        format: 'dd-mm-yyyy',
-        todayBtn: "linked",
-        clearBtn: true,
+    	format: 'dd-mm-yyyy',
+    	todayBtn: "linked",
+    	clearBtn: true,
         todayHighlight: true,
         orientation: "bottom left",
         templates: {
@@ -175,9 +208,9 @@ $this->load->view("layout/header");
         }
     });
     $('.applydatefilter').on('click',function(e){
-        e.preventDefault();
-            ajaxTableLoad();
-    });
+		e.preventDefault();
+		    ajaxTableLoad();
+	});
     var user_role = '<?= $user_role; ?>';
     $(document).ready(function() {
         ajaxTableLoad();
@@ -274,7 +307,21 @@ $this->load->view("layout/header");
                 //         return html_action;
                 //     },
                 // },
-                {data: 'plan_status'},
+                // {data: 'plan_status'},
+                {
+                    data: '',
+                    render: function(data, type, detail, meta) {
+                        var html_action = '';
+                        if(detail.plan_status == 'Active'){
+
+                            html_action += `<span class="m-checkbox" title="Stop" style="color: #FFFFFF !important;background-color : green;padding : 10px;padding-left: 20px;"  ><input type="checkbox" class="status_btn" checked rel="${detail.id}" />Active<span></span></span>`;
+                            
+                        }else{
+                            html_action += detail.plan_status;
+                        }
+                        return html_action;
+                    },
+                },
                 {data: 'plan_datetime'},
                 {
                     data: '',
@@ -299,9 +346,29 @@ $this->load->view("layout/header");
                 // {data: 'plan_status'},
                 {data: 'stopped_time'},
                 
-            ]
+            ],
+            rowCallback: function(row, data, index) {
+                // Check if the row's model_name is 'No Plan'
+                if (data.plan_status == 'Active') {
+                    // $(row).find('td:eq(7)').css({'background-color' : 'green','color': 'white','text-align' : 'center'});  // Apply to the first column
+                    $(row).find('td:eq(7)').attr('rel', data.id); 
+                    $(row).find('td:eq(7)').addClass('status_btn');
+
+                }
+            }
+
         });
     }
+    $("#sample_1").on("click", ".status_btn", function(e, state){
+    	var status = e.target.checked;
+    	var planned_id = $(this).attr('rel');
+    	status = status == true ? 'Active' : 'InActive';
+		$("#stText").text(status);
+		$("#plan_id_input").val(planned_id);
+		$("#status_input").val(status);
+		$('#planned-status-model').modal('toggle');
+		return false;
+    });
     $("#sample_1").on("click", ".plan_info", function() {
         var machine_id = $(this).attr('rel');
         var fromdate = $(this).data('id');

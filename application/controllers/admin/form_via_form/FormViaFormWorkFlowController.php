@@ -313,8 +313,8 @@ class FormViaFormWorkFlowController extends CI_Controller {
         $fvf_main_field_workflow_targetdate = $this->input->post("fvf_main_field_workflow_targetdate");
         $iconclick = $this->input->post("iconclick");
 
-        $fvf_main_field_workflow_users = array_filter($fvf_main_field_workflow_users);
-        $question_id = array_filter($question_id);
+        $fvf_main_field_workflow_users = is_array($fvf_main_field_workflow_users) ? array_filter($fvf_main_field_workflow_users) : [];
+        $question_id = is_array($question_id) ? array_filter($question_id) : [];
 
         if(!$question_id){
             $this->session->set_flashdata('error', 'please complete all fields.');
@@ -865,7 +865,7 @@ class FormViaFormWorkFlowController extends CI_Controller {
             $this->session->set_flashdata('error', 'Please complete all fields.');
             redirect($_SERVER['HTTP_REFERER']);
         }
-        $user_ids = array_filter($user_ids);
+        $user_ids = is_array($user_ids) ? array_filter($user_ids) : [];
         $update_check = array(
             "is_fvfmain_workflow"=>$user_ids ? 1 : 0,
             "fvfmain_workflow_users"=>$user_ids ? implode(',',$user_ids) : '',
@@ -1009,7 +1009,7 @@ class FormViaFormWorkFlowController extends CI_Controller {
             "answer_value"=>$answer_value,
             "target_date_days"=>$target_date_days !=='' ? $target_date_days : NULL,
             "nc_form_id"=>$nc_form_id !=='' ? $nc_form_id : NULL,
-            "user_ids"=>$user_ids ? implode(',',array_filter($user_ids)) : NULL,
+            "user_ids"=>is_array($user_ids) ? implode(',',array_filter($user_ids)) : NULL,
             "is_user_dropdown"=>$is_user_dropdown ? 1 : 0,
             "created_at"=>CURRENT_DATETIME,
             "updated_at"=>CURRENT_DATETIME

@@ -169,7 +169,7 @@
                         <option value="">Select Module</option>
                         <?php foreach ($module_list as $module) : ?>
                             <?php $selected_modules = $user_data->user_modules ?? array(); ?>
-                            <option value="<?= $module->module_id; ?>" <?= in_array($module->module_id, $selected_modules) ? 'selected' : ''; ?>><?= $module->module_name; ?></option>
+                            <option value="<?= $module->module_id; ?>" <?=(is_array($selected_modules) && in_array($module->module_id, $selected_modules)) ? 'selected' : ''; ?>><?= $module->module_name; ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div> 
@@ -220,10 +220,18 @@
                         let errorHtml = `<p class="error">* ${response.error}</p>`;
                         $('#validationMessageContainer').html(errorHtml);
                     }
+
+                    //@gunjan@13122024 - Scroll to top after successful submission
+                    // $('#modal-content').animate({ scrollTop: 0 }, 'slow');
+                    $('html, body').animate({ scrollTop: 0 }, 'slow');
                 }
             });
         }
     });
+
+//     $("button[type='Submit']").on('click', function() {
+//     $('html, body').animate({ scrollTop: 0 }, 'slow');
+// });
 
     function validateMobileNumber1() {
         var mobileNumberInput = document.getElementById('mobile_number');

@@ -67,7 +67,13 @@
                           <label for="max" class="form-label">
                             Date
                           </label>
-                          <input type="date" name="date" class="form-control" placeholder="Enter Date" value="<?= $chkClosure->date?>" />
+                          <!-- <input type="date" name="date" class="form-control" placeholder="Enter Date" value="<?= $chkClosure->date?>" /> -->
+                          <div class='input-group date' id='datefilternew'>
+                              <input type='text' class="form-control m-input" name="date" id="formdate" value="<?=(!empty($chkClosure->date) ? date('d-m-Y',strtotime($chkClosure->date)) : date('d-m-Y'));?>" readonly  placeholder="DD-MM-YYYY"/>
+                              <span class="input-group-addon">
+                                <i class="la la-calendar"></i>
+                              </span>
+                            </div>
                         </div>
                         <div class="form-group col-md-12">
                           <label for="control-limit-3" class="form-label">
@@ -146,7 +152,13 @@
                         <label for="max" class="form-label">
                           Date
                         </label>
-                        <input type="date" name="date" class="form-control" placeholder="Enter Date" value="" required="" />
+                        <!-- <input type="date" name="date" class="form-control" placeholder="Enter Date" value="" required="" /> -->
+                        <div class='input-group date' id='datefilternew1'>
+                          <input type='text' class="form-control m-input" name="date" id="formdate" value="<?=(date('d-m-Y'));?>" readonly  placeholder="DD-MM-YYYY"/>
+                          <span class="input-group-addon">
+                            <i class="la la-calendar"></i>
+                          </span>
+                        </div>
                       </div>
                       <div class="form-group col-md-12">
                         <label for="control-limit-3" class="form-label">
@@ -225,5 +237,29 @@
       });
     });
 	
+  $('#datefilternew1').datepicker({
+      format: 'dd-mm-yyyy',
+      todayBtn: "linked",
+      clearBtn: true,
+        todayHighlight: true,
+        orientation: "bottom left",
+        templates: {
+            leftArrow: '<i class="la la-angle-left"></i>',
+            rightArrow: '<i class="la la-angle-right"></i>'
+        }
+    });
+
+  $('#datefilternew').datepicker({
+      format: 'dd-mm-yyyy',
+      todayBtn: "linked",
+      clearBtn: true,
+        todayHighlight: true,
+        orientation: "bottom left",
+        templates: {
+            leftArrow: '<i class="la la-angle-left"></i>',
+            rightArrow: '<i class="la la-angle-right"></i>'
+        }
+    });
+
 	
 </script>

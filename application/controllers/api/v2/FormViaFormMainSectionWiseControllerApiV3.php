@@ -680,6 +680,10 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             //@mitesh@22072024 - saveasdraft
             $isDraftSave = $fvf_section_id ? ($isDraft?1:0) : 0;
 
+            //@kiran@01012025#auditimageclone - Improvement - Copy Answers images & Documents in Clonning of Audit
+            $clone_reference_audit_id = $this->input->post('clone_reference_audit_id');
+            $isCloneAudit = $clone_reference_audit_id ? 1 : 0;
+
             if(!$user_id || !$fvf_main_form_id || !$form_answer_json)
             {
                 $status = 'incomplete';
@@ -1053,7 +1057,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                     $this->db->trans_rollback();
                     throw new Exception($error['message'] ? $error['message'] : 'Something went wrong with submission of audit.',0);
                 }
-                 
+                
                 if($fvf_schedule_id):
                     $this->load->model('FormViaFormScheduleModel');
                     $arg_int = array("audit_id"=>$fvf_main_audit_id,"fvf_schedule_id"=>$fvf_schedule_id,"user_id"=>$user_id,"date"=>date('Y-m-d'));
@@ -1067,6 +1071,20 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 $techfiles = (object) array();
                 $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
             }
+            
+            //@kiran@01012025#auditimageclone - Get all images & documents of reference auditID
+            $cloneAuditAssets = [];
+            if($isCloneAudit == 1){
+                $resultAssets =$this->db->from('form_via_form_main_audit_answers')
+                    ->select('GROUP_CONCAT(answer, answer_image) AS audit_assets,created_at')
+                    ->where('fvf_main_audit_id', $clone_reference_audit_id)
+                    ->where("(answer_image != '' OR (fvf_main_field_type = 'MultipleImage' AND answer != '') OR (fvf_main_field_type = 'Attachment' AND answer != ''))", null, false)
+                    ->limit(1)
+                    ->get()
+                    ->row();
+                $cloneAuditAssets = $resultAssets && $resultAssets->audit_assets ? explode(',',$resultAssets->audit_assets) : [];
+            }
+            //End
 
             $send_report_ids = "";
             
@@ -1123,6 +1141,13 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                         $value->answer = str_replace("'", "", $value->answer);
                         $value->answer_remark = str_replace("'", "", $value->answer_remark);
                         $value->nc_remark = str_replace("'", "", $value->nc_remark);
+                        //End
+                        
+                        //@kiran@01012025#auditimageclone - Find common and copy
+                        if ($isCloneAudit == 1 && !empty($cloneAuditAssets)) {
+                            $argcopy = array("cloneAuditAssets"=>$cloneAuditAssets,"referenceaudit_date"=>$resultAssets->created_at);
+                            $this->copyClonnedAuditAssets($value,$argcopy);
+                        }
                         //End
 
                         $insert_ar = array(
@@ -1309,7 +1334,6 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                                 ];
                                 $this->response($error, 500);
                             endif;
-
                         }
                         //@mitesh-saveasdraft
 
@@ -1434,7 +1458,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 //@kiran@30072024#ncsecondaryclosure
                 $update_nc['nc_secondary_users'] = $user_id ? $user_id : null;
                 //End@kiran
-                
+
                 //@kiran@13122024#trycatchauditsubmit
                 $isSuccess = $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$nc_id,$update_nc);
                 if(!$isSuccess):
@@ -1621,6 +1645,112 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             'created_at'=>CURRENT_DATETIME
         );
         $this->Sitefunction->insertData("material_store",$data_insert);
+    }
+
+    //@kiran@01012025#auditimageclone
+    private function copyClonnedAuditAssets($value,$arg){
+        $cloneAuditAssets = $arg['cloneAuditAssets'];
+        $referenceaudit_date = $arg['referenceaudit_date']; 
+        // Find cloned image in reference audit
+        if ($value->fvf_main_field_type == 'MultipleImage' && $value->answer) {
+            $multilImageEx = array_filter(explode(',', $value->answer));
+            $commonImage = array_intersect($cloneAuditAssets, $multilImageEx);
+            if (!empty($commonImage)) {
+                foreach ($commonImage as $imgcm) {
+                    // Get old image path
+                    $oldImagePath = $this->ImageUpload->getAnswerImagePath($imgcm, $referenceaudit_date);
+                    
+                    // Validate file extension
+                    $imgcmEx = explode('.', $imgcm);
+                    if (count($imgcmEx) < 2) {
+                        continue; // Skip invalid files
+                    }
+    
+                    // Create upload directory if not exists
+                    $year = date('Y', strtotime(CURRENT_DATETIME));
+                    $month = date('m', strtotime(CURRENT_DATETIME));
+                    $upload_path = ANSWER_IMAGE_PATH . $year . '/' . $month . '/';
+                    
+                    if (!is_dir($upload_path)) :
+                        mkdir($upload_path, 0777, true);
+                        $this->ImageUpload->createIndexHtml($upload_path);
+                    endif;
+    
+                    // Generate new file name
+                    $newFileName = strtotime(CURRENT_DATETIME) . rand(10, 50) . '.' . $imgcmEx[1];
+                    $newImagePath = $upload_path . $newFileName;
+    
+                    // Attempt to copy the file
+                    if (!copy($oldImagePath, $newImagePath)) {
+                        $value->answer = str_replace($imgcm, '', $value->answer);
+                    }else{
+                        // Replace the old image in answer with the new one
+                        $value->answer = str_replace($imgcm, $newFileName, $value->answer);
+                    }
+                }
+            }
+        }
+        if ($value->audit_temp_image) {
+            $multilImageEx = array_filter(explode(',', $value->audit_temp_image));
+            $commonImage = array_intersect($cloneAuditAssets, $multilImageEx);
+            if (!empty($commonImage)) {
+                foreach ($commonImage as $imgcm) {
+                    // Get old image path
+                    $oldImagePath = $this->ImageUpload->getAnswerImagePath($imgcm, $referenceaudit_date);
+                    
+                    // Validate file extension
+                    $imgcmEx = explode('.', $imgcm);
+                    if (count($imgcmEx) < 2) {
+                        continue; // Skip invalid files
+                    }
+    
+                    // Create upload directory if not exists
+                    $year = date('Y', strtotime(CURRENT_DATETIME));
+                    $month = date('m', strtotime(CURRENT_DATETIME));
+                    $upload_path = ANSWER_IMAGE_PATH . $year . '/' . $month . '/';
+                    
+                    if (!is_dir($upload_path)) :
+                        mkdir($upload_path, 0777, true);
+                        $this->ImageUpload->createIndexHtml($upload_path);
+                    endif;
+    
+                    // Generate new file name
+                    $newFileName = strtotime(CURRENT_DATETIME) . rand(10, 50) . '.' . $imgcmEx[1];
+                    $newImagePath = $upload_path . $newFileName;
+    
+                    // Attempt to copy the file
+                    if (!copy($oldImagePath, $newImagePath)) {
+                        $value->audit_temp_image = str_replace($imgcm, '', $value->audit_temp_image);
+                    }else{
+                        // Replace the old image in answer with the new one
+                        $value->audit_temp_image = str_replace($imgcm, $newFileName, $value->audit_temp_image);
+                    }
+    
+                }
+            }
+        }
+        if ($value->fvf_main_field_type == 'Attachment' && $value->answer) {
+            if(in_array($value->answer,$cloneAuditAssets)){
+                $oldImagePath = IMAGES_UPLOAD_DISPLAY_PATH."form_via_form/answertype_attachment/".$value->answer;
+                // Validate file extension
+                $answerExattach = explode('.', $value->answer);
+                if (count($answerExattach) >= 2) {
+                    // Generate new file name
+                    $newFileName = strtotime(CURRENT_DATETIME) . rand(10, 50) . '.' . $answerExattach[1];
+                    $upload_path = IMAGES_UPLOAD_DISPLAY_PATH."form_via_form/answertype_attachment/";
+                    $newImagePath = $upload_path . $newFileName;
+                    // Attempt to copy the file
+                    if (!copy($oldImagePath, $newImagePath)) {
+                        $value->answer = '';
+                    }else{
+                        // Replace the old image in answer with the new one
+                        $value->answer = $newFileName;
+                    }
+                }else{
+                    $value->answer = $newFileName;
+                }
+            }
+        }
     }
     
     public function auditBarcodeDetail_get()

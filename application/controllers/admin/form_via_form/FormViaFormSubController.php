@@ -183,7 +183,7 @@ class FormViaFormSubController extends CI_Controller {
 
         if($fvf_sub_field_type == "Dropdown" || $fvf_sub_field_type == "Radio" || $fvf_sub_field_type == "Checkbox") {
             if($fvf_sub_field_options && count($fvf_sub_field_options) > 0){
-                $fvf_sub_field_options = array_values(array_filter($fvf_sub_field_options));
+                $fvf_sub_field_options = is_array($fvf_sub_field_options) ? array_values(array_filter($fvf_sub_field_options)) : [];
                 foreach ($fvf_sub_field_options as $key => $value) {
                     $insert_option = array(
                         "fvf_sub_field_option_name"=>$value,
@@ -218,7 +218,7 @@ class FormViaFormSubController extends CI_Controller {
     
     public function changeSubFieldOrderSequence()
     {
-        $position = array_filter($_POST['position']);
+        $position = is_array($_POST['position']) ? array_filter($_POST['position']) : [];
         $i=1;
         foreach($position as $k=>$v){
             $sql = $this->db->query("UPDATE form_via_form_sub_fields SET order_sequence=".$i." WHERE fvf_sub_field_id=".$v."");
@@ -238,7 +238,7 @@ class FormViaFormSubController extends CI_Controller {
     
     public function changeSubFormOrderSequence()
     {
-        $position = array_filter($_POST['position']);
+        $position = is_array($_POST['position']) ? array_filter($_POST['position']) : [];
         $i=1;
         foreach($position as $k=>$v){
             $sql = $this->db->query("UPDATE form_via_form_sub_forms SET order_sequence=".$i." WHERE fvf_sub_form_id=".$v."");

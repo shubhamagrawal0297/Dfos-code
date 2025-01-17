@@ -27,7 +27,7 @@ class FormViaFormExternalformController extends CI_Controller {
         $answer = $this->input->post('answer');
         $remove_ids = $this->input->post('remove_ids');
 
-        $name_ar = array_filter($name);
+        $name_ar = array_filter(is_array($name)?$name:[]);
 
         if(!$form_id || !$name_ar){
             redirect($_SERVER['HTTP_REFERER']);

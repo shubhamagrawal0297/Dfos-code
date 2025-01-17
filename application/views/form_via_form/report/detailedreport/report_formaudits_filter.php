@@ -350,7 +350,7 @@
 			            	$risk_type = "Tolerable Risk";
 			            }else if(in_array($rpn_value,[1,2,3,4])){
 			            	$risk_type = "Insignificant Risk";
-			            }else if($rpn_value >= 12 || in_array("yes",$concern_array)){
+			            }else if($rpn_value >= 12 || (is_array($concern_array) && in_array("yes",$concern_array))){
 			            	$risk_type = "Significant Risk";
 			            }
 			        ?>
@@ -791,10 +791,10 @@
 
 			<?php 
 			foreach ($formquestions as $key => $value) : ?>
-				<th><?=$main_ans_total[$value->fvf_main_field_id] ? array_sum($main_ans_total[$value->fvf_main_field_id]) : '';?></th>
+				<th><?=$main_ans_total[$value->fvf_main_field_id] && is_array($main_ans_total[$value->fvf_main_field_id]) ? array_sum($main_ans_total[$value->fvf_main_field_id]) : '';?></th>
 
 				<?php if($value->fvf_main_field_type == 'Material' && $value->is_value && $qty->is_display): ?>
-					<th><?=$qty_sum[$value->fvf_main_field_id] ? array_sum($qty_sum[$value->fvf_main_field_id]) : '';?></th>
+					<th><?=$qty_sum[$value->fvf_main_field_id] && is_array($qty_sum[$value->fvf_main_field_id]) ? array_sum($qty_sum[$value->fvf_main_field_id]) : '';?></th>
 				<?php endif;?>
 				<?php if($value->is_value_approval && $qty_approved_by->is_display):?><th></th><?php endif;?>
 
@@ -813,7 +813,7 @@
 					}
 					$tmp_subform_id = $value->fvf_sub_form_id;
 			?>
-				<th><?=$sub_ans_total[$value->fvf_main_field_id] ? array_sum($sub_ans_total[$value->fvf_main_field_id]) : '';?></th>
+				<th><?=$sub_ans_total[$value->fvf_main_field_id] && is_array($sub_ans_total[$value->fvf_main_field_id]) ? array_sum($sub_ans_total[$value->fvf_main_field_id]) : '';?></th>
 			<?php endforeach;?>
 			
 			<!-- <th>Breakdown Question</th> -->

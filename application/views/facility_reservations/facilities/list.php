@@ -85,7 +85,7 @@ $this->load->view("layout/header");
                                     <select class="form-control m-select2" id="users_id" name="users[]" multiple="" required>
                                         <?php foreach($users as $usr):?>
                                             <option value="<?=$usr->user_id;?>" 
-                                                <?=isset($id) && in_array($usr->user_id,$edit_data->users_ar) ? 'selected' : '';?>
+                                                <?=isset($id) && is_array($edit_data->users_ar) && in_array($usr->user_id,$edit_data->users_ar) ? 'selected' : '';?>
                                             ><?=$usr->name;?></option>
                                         <?php endforeach;?>
                                     </select>
@@ -97,7 +97,7 @@ $this->load->view("layout/header");
                                             if($apr->user_type !='Approver')continue;
                                         ?>
                                             <option value="<?=$apr->user_id;?>" 
-                                                <?=isset($id) && in_array($apr->user_id,$edit_data->approvers_ar) ? 'selected' : '';?>
+                                                <?=isset($id) && is_array($edit_data->approvers_ar) && in_array($apr->user_id,$edit_data->approvers_ar) ? 'selected' : '';?>
                                             ><?=$apr->name;?></option>
                                         <?php endforeach;?>
                                     </select>
@@ -109,7 +109,7 @@ $this->load->view("layout/header");
                                         <?php foreach($users as $crd):
                                             if($crd->user_type !='Approver')continue; ?>
                                             <option value="<?=$crd->user_id;?>" 
-                                                <?=isset($id) && in_array($crd->user_id,$edit_data->coordinators_ar) ? 'selected' : '';?>
+                                                <?=isset($id) && is_array($edit_data->coordinators_ar) && in_array($crd->user_id,$edit_data->coordinators_ar) ? 'selected' : '';?>
                                             ><?=$crd->name;?></option>
                                         <?php endforeach;?>
                                     </select>

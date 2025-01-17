@@ -43,7 +43,7 @@ $this->load->view("layout/header");
                                         <?php 
                                             foreach($users as $user): 
                                                 $selected = "";
-                                                if($editdata && in_array($user->user_id,$editdata->group_users)){
+                                                if($editdata && is_array($editdata->group_users) && in_array($user->user_id,$editdata->group_users)){
                                                     $selected = "selected";
                                                 }
                                         ?>

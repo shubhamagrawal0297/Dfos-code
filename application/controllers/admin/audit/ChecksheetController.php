@@ -261,7 +261,7 @@ class ChecksheetController extends CI_Controller {
         $this->Sitefunction->deleteData("checksheet_department_locations","checksheet_id",$data_insert_id);
         if($data_insert_id && $checksheet_resources){
             $checksheet_resources = explode(',',$checksheet_resources[0]);
-            $checksheet_resources = array_filter($checksheet_resources);
+            $checksheet_resources = is_array($checksheet_resources) ? array_filter($checksheet_resources) : [];
             foreach ($checksheet_resources as $key => $value) {
                 $insert_dl = array("location_id"=>$value,"department_id"=>0,"checksheet_id"=>$data_insert_id);
                 $la_inserted = $this->Sitefunction->insertData("checksheet_department_locations",$insert_dl);
@@ -463,6 +463,8 @@ class ChecksheetController extends CI_Controller {
         $moduleId = !empty($module_id) && is_array($module_id) ? $module_id[0] : $module_id;
 
         $forms = $this->AlarmModel->getClosureForms(array("module_id"=>$moduleId));
+        // echo $this->db->last_query();
+        // echo "<pre>";print_r($forms);exit;
         print_r(json_encode($forms));
     }
     public function mapClosureFormStore(){

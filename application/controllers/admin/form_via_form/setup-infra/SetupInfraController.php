@@ -71,7 +71,7 @@ class SetupInfraController extends CI_Controller {
             redirect($_SERVER['HTTP_REFERER']);die();
         }
 
-        $fvf_main_sites = array_filter($fvf_main_sites);
+        $fvf_main_sites = is_array($fvf_main_sites) ? array_filter($fvf_main_sites) : [];
 
         $currentList = $this->Sitefunction->fetchData("form_via_form_main_forms",array("fvf_main_form_id"=>$fvf_main_form_id),"fvf_main_sites")[0] ?? "";
         array_push($fvf_main_sites, $currentList->fvf_main_sites);
@@ -145,7 +145,7 @@ class SetupInfraController extends CI_Controller {
         $currentList = $this->Sitefunction->fetchData("form_via_form_main_forms",array("fvf_main_form_id"=>$fvf_main_form_id),"fvf_main_plants")[0] ?? "";
         array_push($fvf_main_plants, $currentList->fvf_main_plants);
         
-        $fvf_main_plants = array_filter($fvf_main_plants);
+        $fvf_main_plants = is_array($fvf_main_plants) ? array_filter($fvf_main_plants) : [];
         $update_check = array(
             "fvf_main_plants"=>$fvf_main_plants ? implode(',', $fvf_main_plants) : "",
         );
@@ -234,7 +234,7 @@ class SetupInfraController extends CI_Controller {
         $currentListArray = explode(',', $currentList->fvf_main_areas);
         array_push($fvf_main_areas, $currentList->fvf_main_areas);
 
-        $fvf_main_areas = array_filter($fvf_main_areas);
+        $fvf_main_areas = is_array($fvf_main_areas) ? array_filter($fvf_main_areas) : [];
         $update_check = array(
             "fvf_main_areas"=>$fvf_main_areas ? implode(',', $fvf_main_areas) : "",
         );
@@ -316,7 +316,7 @@ class SetupInfraController extends CI_Controller {
         $currentListArray = explode(',', $currentList->fvf_main_lines);
         array_push($fvf_main_lines, $currentList->fvf_main_lines);
         
-        $fvf_main_lines = array_filter($fvf_main_lines);
+        $fvf_main_lines = is_array($fvf_main_lines) ? array_filter($fvf_main_lines) : [];
         $update_check = array(
             "fvf_main_lines"=>$fvf_main_lines ? implode(',', $fvf_main_lines) : "",
         );
@@ -349,7 +349,7 @@ class SetupInfraController extends CI_Controller {
         $currentListArray = explode(',', $currentList->fvf_main_resources);
         array_push($fvf_main_resources, $currentList->fvf_main_resources);
         
-        $fvf_main_resources = array_filter($fvf_main_resources);
+        $fvf_main_resources = is_array($fvf_main_resources) ? array_filter($fvf_main_resources) : [];
         
         $post_data['fvf_main_resources'] = $fvf_main_resources ? implode(',', $fvf_main_resources) : "";
         if(!empty($fvf_main_areas)){
@@ -634,7 +634,7 @@ class SetupInfraController extends CI_Controller {
         $currentListArray = explode(',', $currentList->fvf_main_subresources);
         array_push($fvf_main_subresources, $currentList->fvf_main_subresources);
         
-        $fvf_main_subresources = array_filter($fvf_main_subresources);
+        $fvf_main_subresources = is_array($fvf_main_subresources) ? array_filter($fvf_main_subresources) : [];
         
         $post_data = [
             'fvf_main_subresources' => $fvf_main_subresources ? implode(',', $fvf_main_subresources) : "",

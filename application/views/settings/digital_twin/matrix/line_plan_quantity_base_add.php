@@ -153,7 +153,7 @@ $this->load->view("layout/header");
                                 <button type="Submit" class="btn btn-success">
                                     Submit
                                 </button>
-                                <a href="<?=site_url();?>admin/digital/twin?machine=2" class="btn btn-secondary"> Cancel</a>
+                                <a href="<?=$_SERVER['HTTP_REFERER'];?>" class="btn btn-secondary"> Cancel</a>
                             </div>
                         </div>
 					</div>
@@ -271,7 +271,7 @@ $this->load->view("layout/header");
 									<?php if($row->extend_status == 1  && !empty($plan_status)) : ?>
 										<span style="color: green;"><strong>Plan Extended</strong></span>
 									<?php endif; ?>
-									<?php if($user_role == 2 || $user_role == 8 || $user_role == 5) : ?>
+									<?php if($user_role == 2 || $user_role == 8 || $user_role == 5 || $user_role == 7) : ?>
 
 										<?php if($row->production_status == 1 && empty($plan_status)) : ?>
 											<!-- <span style="color: red;">Plan Expired</span> -->

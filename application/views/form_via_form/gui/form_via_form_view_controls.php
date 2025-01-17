@@ -412,6 +412,12 @@ $this->load->view("layout/header");
                                         Pending at Approver 1
                                     </label>
                                 </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="workflow_status" id="Cloned_from_library" value="12" <?= $workflow_approve_status == 12 ? 'checked' : '' ?>>
+                                    <label class="form-check-label" for="Cloned_from_library">
+                                    Cloned From Library
+                                    </label>
+                                </div>
                                 
                                 <!-- end -->
                             </div>
@@ -456,6 +462,7 @@ $this->load->view("layout/header");
                                         NPD QAV
                                     </label>
                                 </div>
+                                
                                 <!-- end -->
                             </div>
                         </div>

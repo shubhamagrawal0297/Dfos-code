@@ -66,7 +66,7 @@ class FacilityWebController extends CI_Controller {
         }
 
         $data_json = array();
-        $question_id = array_filter($question_id);
+        $question_id = array_filter(is_array($question_id)?$question_id:[]);
         foreach($question_id as $key => $value):
             $option_id = "";
             if($question_type[$value] == 'User'){

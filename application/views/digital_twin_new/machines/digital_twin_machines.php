@@ -26,55 +26,63 @@ $this->load->view("layout/header");
         font-size: 20px;
     }
 
-    table#sample_1 > thead th#actionCol{
+    table#sample_1>thead th#actionCol {
         max-width: 550px;
         min-width: 450px;
     }
-    table#sample_1 > thead th#mxwidcol{
+
+    table#sample_1>thead th#mxwidcol {
         max-width: 450px;
         min-width: 350px;
     }
+
     /* table#sample_1 > tbody td{ */
-        /* max-width: 350px; */
-        /* min-width: 50px; */
+    /* max-width: 350px; */
+    /* min-width: 50px; */
     /* } */
 
     /* CSS to make the header sticky and scrollable */
     .dataTables_wrapper {
         position: relative;
     }
+
     .dataTables_scroll {
         position: relative;
         overflow: auto;
     }
+
     .dataTables_scrollHead {
         /* position: sticky; */
-        position: static!important; 
+        position: static !important;
         top: 0;
         z-index: 9999;
         /* background-color: white;  */
     }
+
     .dataTables_scrollBody {
         overflow: auto;
-        height: 450px; /* Adjust as needed */
+        height: 450px;
+        /* Adjust as needed */
     }
 
-    .dataTable > thead{
+    .dataTable>thead {
         background: rgb(17, 28, 49) !important;
         color: white;
     }
-
 </style>
 <div class="m-content">
     <?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
     <div class="m-portlet m-portlet--mobile">
         <div class="m-portlet__body">
-            <?php if (!in_array($user_role, array(8))) : ?>
-                <button type="button" class="btn btn-primary" id="btnAddMachine" style="float:right;margin-bottom: 4px;">Add <?= $dylabels->resource_label; ?></button>
-                <a href="<?= site_url(); ?>admin/location/csv/add" class="btn" style="float: right;"><b><img src="<?= site_url(); ?>assets/image_used/excel_img.png" width="20px">Bulk Upload</b></a>
+            <?php if (!in_array($user_role, array(8))): ?>
+                <button type="button" class="btn btn-primary" id="btnAddMachine" style="float:right;margin-bottom: 4px;">Add
+                    <?= $dylabels->resource_label; ?></button>
+                <a href="<?= site_url(); ?>admin/location/csv/add" class="btn" style="float: right;"><b><img
+                            src="<?= site_url(); ?>assets/image_used/excel_img.png" width="20px">Bulk Upload</b></a>
                 <?php if ($company_id == 78) { ?>
                     <div style="text-align: left;margin-bottom: 10px;">
-                        <a href="<?= site_url(); ?>admin/formviaform/report/machinehistory/list" class="btn btn-primary" style="color: white;float: right;"><?= $dylabels->resource_label; ?> History Card</a>
+                        <a href="<?= site_url(); ?>admin/formviaform/report/machinehistory/list" class="btn btn-primary"
+                            style="color: white;float: right;"><?= $dylabels->resource_label; ?> History Card</a>
                     </div>
                 <?php } ?>
             <?php endif; ?>
@@ -109,7 +117,8 @@ $this->load->view("layout/header");
                 <h5 class="modal-title">
                     Map <?= $dylabels->resource_label; ?>
                 </h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
+                        aria-hidden="true">&times;</span>
                 </button>
             </div>
             <div class="modal-body">
@@ -216,7 +225,8 @@ $this->load->view("layout/header");
                 <h5 class="modal-title">
                     Map <?= $dylabels->resource_label; ?> Operator
                 </h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
+                        aria-hidden="true">&times;</span>
                 </button>
             </div>
             <div class="modal-body">
@@ -234,7 +244,8 @@ $this->load->view("layout/header");
                 <h5 class="modal-title">
                     Map Tag
                 </h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
+                        aria-hidden="true">&times;</span>
                 </button>
             </div>
             <div class="modal-body">
@@ -251,7 +262,7 @@ $this->load->view("layout/header");
 <!-- <script src="https://devn.dfos.co/app/assets/demo/demo3/custom/components/forms/widgets/select2.js" type="text/javascript"></script> -->
 <script type="text/javascript">
     var user_role = '<?= $user_role; ?>';
-    $(document).ready(function() {
+    $(document).ready(function () {
         ajaxTableLoad();
     });
 
@@ -268,7 +279,7 @@ $this->load->view("layout/header");
                 'excel'
             ],
             pageLength: 50,
-            "drawCallback": function(settings) {
+            "drawCallback": function (settings) {
                 /* $(".resource_status").bootstrapSwitch();
                  $(".batch_status").bootstrapSwitch();
                  $(".location_compatibility").bootstrapSwitch();*/
@@ -281,152 +292,152 @@ $this->load->view("layout/header");
             'serverMethod': 'post',
             'ajax': {
                 'url': site_url + 'admin/digital-twin-new/machines-filter',
-                'data': function(data) {}
+                'data': function (data) { }
             },
             'columns': [{
-                    data: 'machine_id'
-                },
+                data: 'machine_id'
+            },
 
-                {
-                    data: '',
-                    visible: user_role == 8 ? false : true,
-                    render: function(data, type, detail, meta) {
+            {
+                data: '',
+                visible: user_role == 8 ? false : true,
+                render: function (data, type, detail, meta) {
 
-                        var html_action = '';
-                        html_action += `<i rel="${detail.machine_id}" title="Edit" class="flaticon-edit-1 editMachineBtn control_icons"></i>`;
+                    var html_action = '';
+                    html_action += `<i rel="${detail.machine_id}" title="Edit" class="flaticon-edit-1 editMachineBtn control_icons"></i>`;
 
-                        if (user_role != 5) {
-                            var deletemsg = "'Are you sure want to delete?'";
-                            html_action += `<a href="${site_url}admin/location/delete/${detail.machine_id}" title="Delete" onclick="return confirm(${deletemsg})"><i class="fa fa-trash-o deleteIcon control_icons"></i></a>`;
-                        }
+                    if (user_role != 5) {
+                        var deletemsg = "'Are you sure want to delete?'";
+                        html_action += `<a href="${site_url}admin/location/delete/${detail.machine_id}" title="Delete" onclick="return confirm(${deletemsg})"><i class="fa fa-trash-o deleteIcon control_icons"></i></a>`;
+                    }
 
-                        html_action += `<i class="fa fa-sitemap mapMachine control_icons ml-2" title="Machine Map" rel="${detail.machine_id}" style="font-size: 20px;cursor: pointer;color: black;"></i>`;
-                        html_action += `<i class="fa fa-users resourceOperatorBtn control_icons ml-2" rel="${detail.machine_id}" title="Operator" ></i>`;
-                        // html_action += `<i class="fa fa-hashtag tagBtn control_icons ml-2" rel="${detail.machine_id}" title="Tag" ></i>`;
+                    html_action += `<i class="fa fa-sitemap mapMachine control_icons ml-2" title="Machine Map" rel="${detail.machine_id}" style="font-size: 20px;cursor: pointer;color: black;"></i>`;
+                    html_action += `<i class="fa fa-users resourceOperatorBtn control_icons ml-2" rel="${detail.machine_id}" title="Operator" ></i>`;
+                    // html_action += `<i class="fa fa-hashtag tagBtn control_icons ml-2" rel="${detail.machine_id}" title="Tag" ></i>`;
 
-                        // html_action += `<i class="fa fa-clock-o dashboardSetting control_icons ml-2" rel="${detail.machine_id}" title="Shift Dashboard Setting" data-rel="${detail.machine_name}" style="font-size: 20px;cursor: pointer;color: black;"></i>`;
+                    // html_action += `<i class="fa fa-clock-o dashboardSetting control_icons ml-2" rel="${detail.machine_id}" title="Shift Dashboard Setting" data-rel="${detail.machine_name}" style="font-size: 20px;cursor: pointer;color: black;"></i>`;
 
-                        html_action += `<i rel="${detail.machine_id}" title="Meta-Data" class="fa fa-eye machineMetadata deleteIcon control_icons ml-2"></i>`;
+                    html_action += `<i rel="${detail.machine_id}" title="Meta-Data" class="fa fa-eye machineMetadata deleteIcon control_icons ml-2"></i>`;
 
-                        // html_action += `<div class='mt-3'>`;
+                    // html_action += `<div class='mt-3'>`;
 
-                        if (detail.batch_compatible == 0) {
-                            var is_checkd = detail.on_change_status == 1 ? 'checked' : '';
-                            // html_action += `<div style="display:inline;margin-right:30px;"><input type='checkbox' title="On Change" class="form-check-input onChangeClick ml-3 mt-3 mr-0" data-id="${detail.machine_id}" value="1" id="flexCheckDefault_${detail.machine_id}" style="width:18px;height:18px;" ${is_checkd} /></div>`;
-                        }
-                        if (detail.compatibility_status != 0 || detail.batch_compatible != 0) {
-                            var prm_msg = "'Are you sure want to create parameter to resource ?'";
-                            html_action += `<a href="${site_url}admin/resource_allocation/lists/${detail.machine_id}" onclick="return confirm(${prm_msg})" title="Parameter"><i class="fa fa fa-tag deleteIcon control_icons"></i></a>`;
-                            html_action += `<i rel="${detail.machine_id}" title="Export Variable" class="fa fa-expand export_variable deleteIcon control_icons ml-2"></i>`;
-                        }
-                        if (detail.resource_qrcode_url && detail.resource_qrcode_url) {
-                            html_action += `<a href="${detail.resource_qrcode_url}" class=" ml-2" target="_blank" title="Qrcode" style="padding: 15px 10px 12px 10px;"><img src="${detail.resource_qrcode_url}" width="30"></a>`;
-                        }
-                        if (detail.compatibility_status == 1) {
-                            html_action += `<i rel="${detail.machine_id}" title="Resource Setting" class="fa fa-cog  resource_setting deleteIcon control_icons ml-2"></i>`;
-                        }
+                    if (detail.batch_compatible == 0) {
+                        var is_checkd = detail.on_change_status == 1 ? 'checked' : '';
+                        // html_action += `<div style="display:inline;margin-right:30px;"><input type='checkbox' title="On Change" class="form-check-input onChangeClick ml-3 mt-3 mr-0" data-id="${detail.machine_id}" value="1" id="flexCheckDefault_${detail.machine_id}" style="width:18px;height:18px;" ${is_checkd} /></div>`;
+                    }
+                    if (detail.compatibility_status != 0 || detail.batch_compatible != 0) {
+                        var prm_msg = "'Are you sure want to create parameter to resource ?'";
+                        html_action += `<a href="${site_url}admin/resource_allocation/lists/${detail.machine_id}" onclick="return confirm(${prm_msg})" title="Parameter"><i class="fa fa fa-tag deleteIcon control_icons"></i></a>`;
+                        html_action += `<i rel="${detail.machine_id}" title="Export Variable" class="fa fa-expand export_variable deleteIcon control_icons ml-2"></i>`;
+                    }
+                    if (detail.resource_qrcode_url && detail.resource_qrcode_url) {
+                        html_action += `<a href="${detail.resource_qrcode_url}" class=" ml-2" target="_blank" title="Qrcode" style="padding: 15px 10px 12px 10px;"><img src="${detail.resource_qrcode_url}" width="30"></a>`;
+                    }
+                    if (detail.compatibility_status == 1) {
+                        html_action += `<i rel="${detail.machine_id}" title="Resource Setting" class="fa fa-cog  resource_setting deleteIcon control_icons ml-2"></i>`;
+                    }
 
-                        if (detail.batch_compatible == 1) {
-                            html_action += `<i rel="${detail.machine_id}" title="Batch Compatible Machine Setting" class="fa fa-cog batch_setting deleteIcon control_icons ml-2"></i>`;
-                        }
+                    if (detail.batch_compatible == 1) {
+                        html_action += `<i rel="${detail.machine_id}" title="Batch Compatible Machine Setting" class="fa fa-cog batch_setting  deleteIcon control_icons ml-2"></i>`;
+                    }
 
-                        html_action += `<a href="${site_url}admin/location/additionalinfo/add?location_id=${detail.machine_id}" title="Add/Edit Info" class="btn btn-secondary">Add/Edit Info</a>`;
+                    html_action += `<a href="${site_url}admin/location/additionalinfo/add?location_id=${detail.machine_id}" title="Add/Edit Info" class="btn btn-secondary">Add/Edit Info</a>`;
 
-                        // html_action += `</div>`;
-                        if (user_role != 8) {
-                            return html_action;
-                        }else{
-                            return "";
-                        }
-                    },
-                },
-                { 
-                    data: '',
-                    visible: user_role == 8 ? true : false,
-                    render: function(data, type, detail, meta) {
-                        var html_action = '';
-                        if (detail.resource_qrcode_url && detail.resource_qrcode_url) {
-                            html_action += `<a href="${detail.resource_qrcode_url}" class=" ml-2" target="_blank" title="Qrcode" style="padding: 15px 10px 12px 10px;"><img src="${detail.resource_qrcode_url}" width="30"></a>`;
-                        }
+                    // html_action += `</div>`;
+                    if (user_role != 8) {
                         return html_action;
+                    } else {
+                        return "";
                     }
                 },
-                {
-                    data: 'location_name'
+            },
+            {
+                data: '',
+                visible: user_role == 8 ? true : false,
+                render: function (data, type, detail, meta) {
+                    var html_action = '';
+                    if (detail.resource_qrcode_url && detail.resource_qrcode_url) {
+                        html_action += `<a href="${detail.resource_qrcode_url}" class=" ml-2" target="_blank" title="Qrcode" style="padding: 15px 10px 12px 10px;"><img src="${detail.resource_qrcode_url}" width="30"></a>`;
+                    }
+                    return html_action;
+                }
+            },
+            {
+                data: 'location_name'
+            },
+            { //@Maulik @15042024 assigned modules
+                data: 'assigned_module_names',
+                render: function (data, type, row) {
+                    return renderContent(data, 'assigned_module_names');
+                }
+            },
+
+
+            // {
+            //     data: '',
+            //     render: function(data, type, detail, meta) {
+
+            //         if (detail.machine_address != null) {
+            //             return `<span style="text-align:center;">${detail.machine_address}</span>`;
+            //         } else {
+            //             return `<span style="text-align:center;"></span>`;
+            //         }
+            //     },
+            // },
+
+            {
+                data: '',
+                render: function (data, type, detail, meta) {
+                    var is_checkd = detail.location_status == 1 ? 'checked' : '';
+
+                    return `<input type="checkbox" value="${detail.location_status}" ${is_checkd} onclick="resource_status(this);" id="resource_status" style="width:18px;height:18px;" rel="${detail.machine_id}" name="resource_status">`;
+                    /*return `<input data-switch="true" class="resource_status make-switch" rel="${detail.machine_id}" type="checkbox" data-on-text="Enable" data-off-text="Disable" ${is_checkd} data-on-color="brand" >`;*/
                 },
-                { //@Maulik @15042024 assigned modules
-                    data: 'assigned_module_names',
-                    render: function(data, type, row) {
-                        return renderContent(data, 'assigned_module_names');
+            },
+            {
+                //#vipin@23mar2023
+                data: '',
+                render: function (data, type, detail, meta) {
+                    var is_checkd = detail.is_showdetail_qrcode == 1 ? 'checked' : '';
+
+                    return `<input type="checkbox" value="${detail.is_showdetail_qrcode}" ${is_checkd} onclick="is_showdetail_qrcode(this);" id="is_showdetail_qrcode" style="width:18px;height:18px;" rel="${detail.machine_id}" name="is_showdetail_qrcode">`;
+                },
+            },
+            {
+                data: '',
+                render: function (data, type, detail, meta) {
+                    if (detail.compatibility_status == 0) {
+                        var is_checkd = detail.batch_compatible == 1 ? 'checked' : '';
+
+                        return `<input type="checkbox" value="${detail.batch_compatible}" ${is_checkd} onclick="batch_status(this);" id="batch_status" style="width:18px;height:18px;" rel="${detail.machine_id}" name="batch_status">`;
+
+                        /*return `<input data-switch="true" class="batch_status make-switch" rel="${detail.machine_id}" type="checkbox" data-on-text="Enable" data-off-text="Disable" ${is_checkd} data-on-color="brand" >`;*/
+                    } else {
+                        return ``;
                     }
                 },
+            },
+            {
+                data: '',
+                render: function (data, type, detail, meta) {
+                    var is_checkd = detail.compatibility_status == 1 ? 'checked' : '';
 
+                    var matrix_btn = "";
+                    var table_activation_btn = "";
+                    //@Nilesh@22072024 enable planning add metrix button if status = 1  && detail.planning_status == 1 
+                    if (detail.compatibility_status == 1 && detail.planning_status == 1 && detail.planning_required_status == 1) {
+                        matrix_btn = `<a href="${site_url}admin/mould/add/${detail.machine_id}" class="btn btn-blueButton ml-2 mb-2">Add Matrix</a>`;
+                        table_activation_btn = `<a href="javascript:void(0)" class="btn btn-primary ml-2 mb-2 tbl_btn" rel="${detail.machine_id}" data-rel="${detail.machine_name}" >Table Action</a>`;
+                    }
+                    if (detail.batch_compatible == 1) {
+                        return `${matrix_btn}${table_activation_btn}`;
+                    } else {
+                        return `<input type="checkbox" value="${detail.compatibility_status}" ${is_checkd} onclick="location_compatibility(this);" id="location_compatibility" style="width:18px;height:18px;" rel="${detail.machine_id}" name="location_compatibility"> ${matrix_btn}${table_activation_btn}`;
 
-                // {
-                //     data: '',
-                //     render: function(data, type, detail, meta) {
-
-                //         if (detail.machine_address != null) {
-                //             return `<span style="text-align:center;">${detail.machine_address}</span>`;
-                //         } else {
-                //             return `<span style="text-align:center;"></span>`;
-                //         }
-                //     },
-                // },
-
-                {
-                    data: '',
-                    render: function(data, type, detail, meta) {
-                        var is_checkd = detail.location_status == 1 ? 'checked' : '';
-
-                        return `<input type="checkbox" value="${detail.location_status}" ${is_checkd} onclick="resource_status(this);" id="resource_status" style="width:18px;height:18px;" rel="${detail.machine_id}" name="resource_status">`;
-                        /*return `<input data-switch="true" class="resource_status make-switch" rel="${detail.machine_id}" type="checkbox" data-on-text="Enable" data-off-text="Disable" ${is_checkd} data-on-color="brand" >`;*/
-                    },
+                        /*return `<input data-switch="true" class="location_compatibility make-switch" rel="${detail.machine_id}" type="checkbox" data-on-text="Enable" data-off-text="Disable" ${is_checkd} data-on-color="brand"> ${matrix_btn}${table_activation_btn}`;*/
+                    }
                 },
-                {
-                    //#vipin@23mar2023
-                    data: '',
-                    render: function(data, type, detail, meta) {
-                        var is_checkd = detail.is_showdetail_qrcode == 1 ? 'checked' : '';
-
-                        return `<input type="checkbox" value="${detail.is_showdetail_qrcode}" ${is_checkd} onclick="is_showdetail_qrcode(this);" id="is_showdetail_qrcode" style="width:18px;height:18px;" rel="${detail.machine_id}" name="is_showdetail_qrcode">`;
-                    },
-                },
-                {
-                    data: '',
-                    render: function(data, type, detail, meta) {
-                        if (detail.compatibility_status == 0) {
-                            var is_checkd = detail.batch_compatible == 1 ? 'checked' : '';
-
-                            return `<input type="checkbox" value="${detail.batch_compatible}" ${is_checkd} onclick="batch_status(this);" id="batch_status" style="width:18px;height:18px;" rel="${detail.machine_id}" name="batch_status">`;
-
-                            /*return `<input data-switch="true" class="batch_status make-switch" rel="${detail.machine_id}" type="checkbox" data-on-text="Enable" data-off-text="Disable" ${is_checkd} data-on-color="brand" >`;*/
-                        } else {
-                            return ``;
-                        }
-                    },
-                },
-                {
-                    data: '',
-                    render: function(data, type, detail, meta) {
-                        var is_checkd = detail.compatibility_status == 1 ? 'checked' : '';
-
-                        var matrix_btn = "";
-                        var table_activation_btn = "";
-                        //@Nilesh@22072024 enable planning add metrix button if status = 1  && detail.planning_status == 1 
-                        if (detail.compatibility_status == 1 && detail.planning_status == 1 && detail.planning_required_status == 1) {
-                            matrix_btn = `<a href="${site_url}admin/mould/add/${detail.machine_id}" class="btn btn-blueButton ml-2 mb-2">Add Matrix</a>`;
-                            table_activation_btn = `<a href="javascript:void(0)" class="btn btn-primary ml-2 mb-2 tbl_btn" rel="${detail.machine_id}" data-rel="${detail.machine_name}" >Table Action</a>`;
-                        }
-                        if (detail.batch_compatible == 1) {
-                            return `${matrix_btn}${table_activation_btn}`;
-                        } else {
-                            return `<input type="checkbox" value="${detail.compatibility_status}" ${is_checkd} onclick="location_compatibility(this);" id="location_compatibility" style="width:18px;height:18px;" rel="${detail.machine_id}" name="location_compatibility"> ${matrix_btn}${table_activation_btn}`;
-
-                            /*return `<input data-switch="true" class="location_compatibility make-switch" rel="${detail.machine_id}" type="checkbox" data-on-text="Enable" data-off-text="Disable" ${is_checkd} data-on-color="brand"> ${matrix_btn}${table_activation_btn}`;*/
-                        }
-                    },
-                },
+            },
             ]
         });
     }
@@ -445,7 +456,7 @@ $this->load->view("layout/header");
                 id: location_id,
                 'csrf_token': csrf_token
             },
-            success: function(data) {}
+            success: function (data) { }
         });
 
     }
@@ -464,11 +475,11 @@ $this->load->view("layout/header");
                 id: location_id,
                 'csrf_token': csrf_token
             },
-            success: function(data) {}
+            success: function (data) { }
         });
 
     }
-    $("#sample_1").on("click", ".export_variable", function() {
+    $("#sample_1").on("click", ".export_variable", function () {
         var location_id = $(this).attr("rel");
         $.ajax({
             type: 'get',
@@ -476,18 +487,24 @@ $this->load->view("layout/header");
             data: {
                 location_id: location_id
             },
-            success: function(data) {
+            success: function (data) {
                 var respons = JSON.parse(data);
-                var filename = respons.name;
-                var fileurl = respons.file;
+                if (respons.op == 'error') {
+                    $("#loading_ajax").hide();
+                }
+                else {
 
-                var downloadLink = document.createElement("a");
-                downloadLink.href = fileurl;
-                downloadLink.download = filename;
+                    var filename = respons.name;
+                    var fileurl = respons.file;
 
-                document.body.appendChild(downloadLink);
-                downloadLink.click();
-                document.body.removeChild(downloadLink);
+                    var downloadLink = document.createElement("a");
+                    downloadLink.href = fileurl;
+                    downloadLink.download = filename;
+
+                    document.body.appendChild(downloadLink);
+                    downloadLink.click();
+                    document.body.removeChild(downloadLink);
+                }
             }
         });
     });
@@ -516,7 +533,7 @@ $this->load->view("layout/header");
                 location_id: location_id,
                 'csrf_token': csrf_token
             },
-            success: function(data) {
+            success: function (data) {
                 $('#sample_1').DataTable().ajax.reload(null, false);
             }
         });
@@ -545,12 +562,12 @@ $this->load->view("layout/header");
                 location_id: location_id,
                 'csrf_token': csrf_token
             },
-            success: function(data) {
+            success: function (data) {
                 $('#sample_1').DataTable().ajax.reload(null, false);
             }
         });
     }
-    $("#sample_1").on("click", ".onChangeClick", function() {
+    $("#sample_1").on("click", ".onChangeClick", function () {
         var onchange_statu = "";
         var location_id = $(this).data('id');
         if (this.checked) {
@@ -584,15 +601,15 @@ $this->load->view("layout/header");
             },
             cache: false,
             timeout: 20000,
-            success: function(response) {},
-            error: function(request, error) {
+            success: function (response) { },
+            error: function (request, error) {
                 $("#loading_ajax").hide();
                 return;
             }
         });
     }
 
-    $("#sample_1").on("click", ".mapMachine", function() {
+    $("#sample_1").on("click", ".mapMachine", function () {
         var machine_id = $(this).attr("rel");
         $.ajax({
             type: 'get',
@@ -600,13 +617,13 @@ $this->load->view("layout/header");
             data: {
                 machine_id: machine_id
             },
-            success: function(data) {
+            success: function (data) {
                 $(".machine-mapassigndiv").html(data);
                 $('#map-machinemodel').modal('toggle');
             }
         });
     });
-    $("#sample_1").on("click", ".resourceOperatorBtn", function() {
+    $("#sample_1").on("click", ".resourceOperatorBtn", function () {
         var machine_id = $(this).attr("rel");
         $.ajax({
             type: 'get',
@@ -614,14 +631,14 @@ $this->load->view("layout/header");
             data: {
                 machine_id: machine_id
             },
-            success: function(data) {
+            success: function (data) {
                 $(".machine-operatorDiv").html(data);
                 $('#map-operatormachinemodel').modal('toggle');
             }
         });
     });
 
-    $("#sample_1").on("click", ".tagBtn", function() {
+    $("#sample_1").on("click", ".tagBtn", function () {
         var machine_id = $(this).attr("rel");
         $.ajax({
             type: 'get',
@@ -629,13 +646,13 @@ $this->load->view("layout/header");
             data: {
                 machine_id: machine_id
             },
-            success: function(data) {
+            success: function (data) {
                 $(".machine-tagDiv").html(data);
                 $('#map-tagmodel').modal('toggle');
             }
         });
     });
-    $("#sample_1").on("click", ".machineMetadata", function() {
+    $("#sample_1").on("click", ".machineMetadata", function () {
         var machine_id = $(this).attr("rel");
         $.ajax({
             type: 'get',
@@ -643,13 +660,13 @@ $this->load->view("layout/header");
             data: {
                 machine_id: machine_id
             },
-            success: function(data) {
+            success: function (data) {
                 $(".machine-metadata").html(data);
                 $('#machineMetadata').modal('toggle');
             }
         });
     });
-    $("#sample_1").on("click", ".batch_setting", function() {
+    $("#sample_1").on("click", ".batch_setting", function () {
         var machine_id = $(this).attr("rel");
         $.ajax({
             type: 'get',
@@ -657,13 +674,13 @@ $this->load->view("layout/header");
             data: {
                 machine_id: machine_id
             },
-            success: function(data) {
+            success: function (data) {
                 $(".machine-batch-data").html(data);
                 $('#machineBatchSetting').modal('toggle');
             }
         });
     });
-    $("#sample_1").on("click", ".resource_setting", function() {
+    $("#sample_1").on("click", ".resource_setting", function () {
         var machine_id = $(this).attr("rel");
         $.ajax({
             type: 'get',
@@ -671,13 +688,13 @@ $this->load->view("layout/header");
             data: {
                 machine_id: machine_id
             },
-            success: function(data) {
+            success: function (data) {
                 $(".machine-settings-data").html(data);
                 $('#machineSettingRole').modal('toggle');
             }
         });
     });
-    $("#sample_1").on("click", ".dashboardSetting", function() {
+    $("#sample_1").on("click", ".dashboardSetting", function () {
         var machine_id = $(this).attr("rel");
         var machine_name = $(this).attr("data-rel");
         $(".machine_name_dash").html(machine_name);
@@ -687,14 +704,14 @@ $this->load->view("layout/header");
             data: {
                 machine_id: machine_id
             },
-            success: function(data) {
+            success: function (data) {
                 $(".machine-dashboard-setting-data").html(data);
                 $('#dashboardSettingModel').modal('toggle');
             }
         });
     });
 
-    $("#sample_1").on("click", ".tbl_btn", function() {
+    $("#sample_1").on("click", ".tbl_btn", function () {
         var machine_id = $(this).attr("rel");
         var machine_name_tbl = $(this).attr("data-rel");
         $(".machine_name_table").html(machine_name_tbl);
@@ -707,18 +724,18 @@ $this->load->view("layout/header");
             data: {
                 machine_id: machine_id
             },
-            success: function(data) {
+            success: function (data) {
                 $(".machine-table-activation-setting-data").html(data);
                 $("#table_activation_setting_model").modal('toggle');
             }
         });
     });
 
-    $("#btnAddMachine").on("click", function(e) {
+    $("#btnAddMachine").on("click", function (e) {
         e.preventDefault();
         addEditMachine();
     });
-    $("#sample_1").on("click", ".editMachineBtn", function(e) {
+    $("#sample_1").on("click", ".editMachineBtn", function (e) {
         e.preventDefault();
         var machine_id = $(this).attr("rel");
         addEditMachine(machine_id);
@@ -731,7 +748,7 @@ $this->load->view("layout/header");
             data: {
                 machine_id
             },
-            success: function(data) {
+            success: function (data) {
                 $(".add-machinediv").html(data);
                 $('#machineAddEditView').modal('toggle');
             }
@@ -754,7 +771,7 @@ $this->load->view("layout/header");
         return content;
     }
 
-    $(document).on('click', '.show-more, .show-less', function(e) {
+    $(document).on('click', '.show-more, .show-less', function (e) {
         e.preventDefault();
         var $container = $(this).closest('[data-column]');
         var $truncated = $container.find('.truncated');

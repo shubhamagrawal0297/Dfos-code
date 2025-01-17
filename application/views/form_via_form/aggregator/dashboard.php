@@ -260,8 +260,8 @@
                                                 <select class="form-control" id="year_drp_parameter" multiple>
                                                     <?php foreach($parameter_tags as $rowp):?>
                                                         <!-- <option value="">Parameter</option> -->
-                                                        <option value="<?=$rowp->global_tag_name;?>" <?=(in_array($rowp->global_tag_name,$parameter_selected) ? 'selected' : '');?> ><?=$rowp->fvf_main_field_name;?></option>
-                                                        <!-- <?=in_array($parameter->fvf_main_field_id,$parameter_ids) ? 'selected' : '';?> -->
+                                                        <option value="<?=$rowp->global_tag_name;?>" <?=(is_array($parameter_selected) && in_array($rowp->global_tag_name,$parameter_selected) ? 'selected' : '');?> ><?=$rowp->fvf_main_field_name;?></option>
+                                                        <!-- <?=is_array($parameter_ids) && in_array($parameter->fvf_main_field_id,$parameter_ids) ? 'selected' : '';?> -->
                                                     <?php endforeach;?>
                                                 </select>
                                             </div>
@@ -307,7 +307,7 @@
                                     <label>Parameter</label>
                                     <select class="form-control" id="parameter_ids" style="width:100%;" multiple>
                                         <?php foreach($parameters as $parameter):?>
-                                            <option value="<?=$parameter->fvf_main_field_id;?>" <?=in_array($parameter->fvf_main_field_id,$parameter_ids) ? 'selected' : '';?>><?=$parameter->fvf_main_field_name;?></option>
+                                            <option value="<?=$parameter->fvf_main_field_id;?>" <?=is_array($parameter_ids) && in_array($parameter->fvf_main_field_id,$parameter_ids) ? 'selected' : '';?>><?=$parameter->fvf_main_field_name;?></option>
                                         <?php endforeach;?>
                                     </select>
                                 </div>

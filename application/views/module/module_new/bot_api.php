@@ -71,7 +71,7 @@ $nameLabel = "BOT";
                                     <select class="form-control m-input" value="" id="tasktome_location" name="tasktome_location[]" required="">
                                         <option></option>
                                         <?php foreach($btnAddLocationArray as $keyL => $btnLocation):?>
-                                            <option <?= in_array($keyL, $edit_data->is_button_location_ar) ? 'selected' : '' ?> value="<?=$keyL;?>"><?=$btnLocation;?></option>
+                                            <option <?=is_array($edit_data->is_button_location_ar) && in_array($keyL, $edit_data->is_button_location_ar) ? 'selected' : '' ?> value="<?=$keyL;?>"><?=$btnLocation;?></option>
                                         <?php endforeach;?>
                                     </select>
                                 </div>
@@ -167,7 +167,9 @@ $nameLabel = "BOT";
                         <tbody>
                             <?php foreach($boat_api_data as $data) :
                                     $locationMapping = $btnAddLocationArray;
-                                    $locations = explode(',', $data->is_button_location);
+
+                                    $locations = $data->is_button_location && is_string($data->is_button_location) ? explode(',', $data->is_button_location) : [];
+
                                     $locationNames = array_map(function($loc) use ($locationMapping) {
                                         return $locationMapping[$loc] ?? $locationMapping[$loc];
                                     }, $locations);

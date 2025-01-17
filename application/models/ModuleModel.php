@@ -42,7 +42,7 @@ Class ModuleModel extends CI_Model
             $array_arg['user_modules'] = $array_arg['user_admin_modules'] ? $array_arg['user_admin_modules'] : '';
         }
         // end@maulik
-        if($array_arg['user_modules']){
+        if($array_arg['user_modules'] && is_string($array_arg['user_modules'])){
             $array_arg['user_modules'] = implode(',',array_filter(explode(',',$array_arg['user_modules'])));
         }
 
@@ -216,7 +216,7 @@ Class ModuleModel extends CI_Model
                         $observation_module = array("form_via_form");
                     }
                     
-                    if(in_array($value->module_type, $observation_module) ) {
+                    if(!empty($observation_module) && is_array($observation_module) &&  in_array($value->module_type, $observation_module) ) {
                         $data[] = $value;
                     }
 
@@ -347,7 +347,7 @@ Class ModuleModel extends CI_Model
             return array();//return blank if no modules assigned expect companyadmin
         }
 
-        if($array_arg['user_modules']){
+        if($array_arg['user_modules'] && is_string($array_arg['user_modules'])){
             $array_arg['user_modules'] = implode(',',array_filter(explode(',',$array_arg['user_modules'])));
         }
 
@@ -1616,7 +1616,7 @@ Class ModuleModel extends CI_Model
         return $this->db->query("SELECT GROUP_CONCAT(CONCAT(firstname,' ',lastname)) AS user_name FROM users WHERE user_id IN(".$ids.")")->row()->user_name ?? "";
     }
     public function get_alert_resources($ids){
-        if(!empty($ids)){
+        if(!empty($ids) && is_string($ids)){
             $resourceIds = array_filter(explode(",",$ids));
             return $this->db->query("SELECT GROUP_CONCAT(location_name) AS location_name FROM locations WHERE location_id IN(".implode(",",$resourceIds).")")->row()->location_name ?? "";
         }else{

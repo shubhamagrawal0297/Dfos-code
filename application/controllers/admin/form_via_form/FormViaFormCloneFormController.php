@@ -8,6 +8,7 @@ class FormViaFormCloneFormController extends CI_Controller {
             redirect("login",'refresh');
             die();
         }
+        
         $this->load->model("FormViaFormMainModel");
         $this->load->model("CommonConnectionModel");
         $this->load->model('ChecksheetModel');

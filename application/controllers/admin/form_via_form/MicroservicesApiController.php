@@ -90,7 +90,7 @@ class MicroservicesApiController extends CI_Controller {
         // $is_ajax_edit = $this->input->post("is_ajax_edit");
         // $shift_id = $this->input->post("shift_id");
 
-        $fvf_schedule_users = array_filter($fvf_schedule_users);
+        $fvf_schedule_users = is_array($fvf_schedule_users) ? array_filter($fvf_schedule_users) : [];
 die;
         $is_schedule = $this->FormViaFormScheduleModel->checkScheduleEnabled($this->company_id);
             if(!$is_schedule):

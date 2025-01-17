@@ -103,7 +103,7 @@ class MaterialSKUController extends REST_Controller {
                         if(count($material_plan_list) == $page_limit ){
                             $is_more_data = true;
                         }
-                        $offset = count($material_plan_list) + $offset;
+                        $offset = count($material_plan_list) + (int) $offset;
                     endif;
                     
                     if(isset($material_plan_list) && $material_plan_list !='false' && !empty($material_plan_list))

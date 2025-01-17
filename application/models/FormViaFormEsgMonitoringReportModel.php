@@ -965,7 +965,7 @@ Class FormViaFormEsgMonitoringReportModel extends CI_Model
     }
 
     public function fetchFormAreas($arg){
-        $areas = explode(',',$arg['areas']);
+        $areas = $arg['areas'] && is_string($arg['areas']) ? explode(',',$arg['areas']) : [];
         $module_id = $arg['module_id'];
         $user_id = $arg['user_id'];
         $user_role = $arg['user_role'];

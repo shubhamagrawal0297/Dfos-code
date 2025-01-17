@@ -205,7 +205,7 @@
 				<td>
 					<?php 
 						if(!empty($allAnser)){
-							$avgArray = array_filter($allAnser);
+							$avgArray = is_array($allAnser) ? array_filter($allAnser) : [];
 							$average = round(array_sum($avgArray) / count($avgArray),2);
 							$correctedAvg = round($average * 0.234,2);
 							echo $average;

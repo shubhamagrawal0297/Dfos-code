@@ -66,7 +66,7 @@ class DashboardController extends CI_Controller
                 $data['module_data'] = $module_data;
 
                 $user_data = $this->Sitefunction->getIdWiseData("users", "user_id", $this->user_id);
-                $user_resources = !empty($user_data) && $user_data->user_resources != '' ? explode(",", $user_data->user_resources) : '';
+                $user_resources = !empty($user_data) && $user_data->user_resources != '' ? explode(",", $user_data->user_resources) : [];
                 // get user wise resources 
                 $module_resources = $this->ModuleModel->getResourceListModuleWise($this->module_id);
                 $selectedIds = array();
@@ -393,7 +393,7 @@ class DashboardController extends CI_Controller
     }
 
     public function dashboardModule() //@mitesh@01082024 - New function for dashboard module listing for all user - This is called on load time 
-    {
+    { 
         $clear = $this->input->get("clear");
         $search_data = trim(urlencode($this->input->post('search_data')));
         $isFilterCall = $this->input->post('filter');
@@ -410,7 +410,7 @@ class DashboardController extends CI_Controller
         }
         else
         {
-            $this->UrlAccessModel->canAcessDashboard();//@mitesh@26112024#brokenaccesscontrol
+            //$this->UrlAccessModel->canAcessDashboard();//@mitesh@26112024#brokenaccesscontrol
         }
 
         // Check if module list is already came in post request or not @mitesh@23092024 #localsearch
@@ -423,7 +423,7 @@ class DashboardController extends CI_Controller
             // echo "<pre>";print_r($module_list);die;
         } else if ($isFilterCall && $search_data != '') { //When search ajax call execute @mitesh@23092024 #localsearch
             // Use array_filter to filter the array
-            $filteredModules = array_filter($module_list, function ($module) use ($search_data) {
+            $filteredModules = array_filter(is_array($module_list)?$module_list:[], function ($module) use ($search_data) {
                 return stripos($module->module_name, $search_data) !== false; // Case-insensitive match
             });
 
@@ -490,6 +490,7 @@ class DashboardController extends CI_Controller
 
         $data['module_list'] = $grouped;
         $data['search_option'] = true;
+        $data['company_id'] = $this->company_id; // @maulik@07012025 - pass company_id
 
         if ($isFilterCall) {
             $this->load->view("dashboard/dashboard_moduleselection_filter", $data);
@@ -579,6 +580,163 @@ class DashboardController extends CI_Controller
         $this->session->set_userdata('is_user_logged_in', $module_session);
         return $modulegroups_data;
     }
+
+    // public function dashboardModuleAddNew()
+    // {
+    //     $this->UrlAccessModel->canAcessDashboard(2,5,7);////@mitesh@26112024#brokenaccesscontrol
+    //     //@gunjan@10092024 - #vaptreport - Absence of Rate Limit on Module Creation
+    //     //$this->load->helper('ratelimit_helper');
+
+    //     // Get the user's IP address
+    //     $ip_address = getIpAddress(); // Use your existing function or $_SERVER['REMOTE_ADDR']
+
+    //     // Enforce rate limiting: max 3 requests every 5 minutes (300 seconds)
+    //     //limitRequests($ip_address, 3, 300);
+    //     //@end
+
+    //     $url = $_SERVER['HTTP_REFERER'];
+
+    //     $module_name = trim($this->input->post("module_name"));
+
+    //     if (empty($module_name)) {
+    //         $this->session->set_flashdata('error', 'Module name is invalid');
+    //         redirect($url);
+    //         die();
+    //     }
+
+    //     $insertData = $_POST;
+
+    //     $array_arg_check = array("table" => "modules", "fieldname" => "module_name", "id" => $module_name, "fieldname2" => "company_id", "id2" => $this->company_id, "fieldnotequal" => null, "fieldnotid" => null);
+    //     $already = $this->CommonConnectionModel->checkAlreadyExitsName($array_arg_check);
+
+    //     if ($already) {
+    //         $this->session->set_flashdata('error', 'Name already exits.');
+    //         redirect($url);
+    //         die();
+    //     }
+
+    //     $insertData['created_at'] = CURRENT_DATETIME;
+        
+    //     // @maulik@01012025 ## copy uploaded image to new directory
+    //     $uploaded_module_image = $insertData['module_image'];
+    //     $oldImageDir = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id .  '/module_logos/';
+    //     $newImageDir = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/module-images/';
+
+    //     // Ensure the destination directory exists, or create it
+    //     if (!is_dir($newImageDir)) {
+    //         if (!mkdir($newImageDir, 0777, true)) {
+    //             error_log("Failed to create directory: $newImageDir");
+    //             die("Error: Unable to create destination directory.");
+    //         }
+    //         $this->createIndexHtml($newImageDir);
+    //     }
+
+    //     // Construct the full paths for the source and destination
+    //     $oldImagePath = $oldImageDir . $uploaded_module_image;
+    //     $newImagePath = $newImageDir . $uploaded_module_image;
+
+    //   //  print_r();
+    //    // die;
+
+    //     if (!is_dir($newImageDir)) {
+    //         mkdir($newImageDir, 0777, true); // Creates the directory with proper permissions
+    //     }
+
+    //     print_r($newImagePath);
+    //     die;
+    //     // Check if the source file exists before copying
+    //     if (file_exists($oldImagePath)) {
+    //         if (!copy($oldImagePath, $newImagePath)) {
+    //             error_log("Failed to copy $oldImagePath to $newImagePath");
+    //             die("Error: Unable to copy the file.");
+    //         } else {
+    //             error_log("File successfully copied from $oldImagePath to $newImagePath");
+    //         }
+    //     } else {
+    //         error_log("Source file does not exist: $oldImagePath");
+    //         die("Error: Source file does not exist.");
+    //     }
+    //     // end @maulik@01012025
+
+    //     //@gunjan@11062024-Module image uploading code
+    //     // if (isset($_FILES['module_image']) && $_FILES['module_image'] != '' && $_FILES['module_image']['name'] != '') {
+    //     //     $date = date('Y-m-d', strtotime(CURRENT_DATETIME));
+    //     //     $year = date('Y', strtotime($date));
+    //     //     $month = date('m', strtotime($date));
+    //     //     $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/module-images/';
+    //     //     $argFile = (object)array("fileName" => 'module_image', "upload_path" => $upload_path, "is_date" => 0); //is_date=>1
+    //     //     $audit_temp_image = $this->ImageUpload->imageUploadNew($argFile);
+    //     //     if ($audit_temp_image) {
+    //     //         $insertData['module_image'] = $audit_temp_image;
+    //     //     }
+    //     // }
+    //     //@end
+
+    //     $data_insert_id = $this->CommonConnectionModel->insertData("modules", $insertData);
+    //     //@maulik@mixpanel-11/11/2024
+    //     $moduleData = $this->Sitefunction->fetchData("modules", array("module_id" => $data_insert_id), "module_name")[0] ?? "";
+
+    //     $this->MixPanelModal->trackActivity(
+    //         $this->user_id,
+    //         'Admin - Module Created',
+    //         array(
+    //             // "Module ID" => $this->module_id,
+    //             "Company ID" =>  $this->company_id,
+    //             'Module Id' => $data_insert_id,
+    //             'Module Name' => $moduleData->module_name
+    //         )
+    //     );
+
+    //     if (!empty($data_insert_id) && $data_insert_id > 0 && $insertData['module_type'] == 'audit') {
+    //         $iot_url = site_url('admin/iot/dashboard/view') . '?module_id=' . $data_insert_id;
+    //         $dataArray = array(
+    //             "module_id" => $data_insert_id,
+    //             "title" => "iOT",
+    //             "url" => $iot_url,
+    //             "height" => 1200,
+    //             "url_status" => "0",
+    //             "created_at" => CURRENT_DATETIME
+    //         );
+    //         $this->Sitefunction->insertData("modules_url", $dataArray);
+    //     }
+    //     // @Maulik@11-04-2024 inserting create date and expiry date to module_subscription table when module is created
+    //     else if (!empty($data_insert_id) && $data_insert_id > 0) {
+    //         $current_date = date('Y-m-d'); // Get the current date
+    //         $expiry_date = date('Y-m-d', strtotime($current_date . ' +1 year'));
+    //         // @Maulik@11-04-2024 updating expiry_date in modules table when new module is created
+    //         if ($data_insert_id) {
+    //             $update_module_data = array(
+    //                 "expiry_date" => date('Y-m-d', strtotime($expiry_date)),
+    //                 "updated_at" => CURRENT_DATETIME
+    //             );
+    //             $this->Sitefunction->updateData("modules", "module_id", $data_insert_id, $update_module_data);
+    //             //@maulik@mixpanel-11/11/2024
+
+    //             $this->MixPanelModal->trackActivity(
+    //                 $this->user_id,
+    //                 'Admin - Module Updated',
+    //                 array(
+    //                     // "Module ID" => $this->module_id,
+    //                     "Company ID" =>  $this->company_id,
+    //                     'Module Id' => $data_insert_id,
+    //                     'Module Name' => $moduleData->module_name
+    //                 )
+    //             );
+    //         }
+    //         $module_subs_Array = array(
+    //             "module_id" => $data_insert_id,
+    //             "subscription_date" => $current_date,
+    //             "expiry_date" => $expiry_date,
+    //             "created_at" => CURRENT_DATETIME,
+    //             "updated_at" => CURRENT_DATETIME
+
+    //         );
+    //         $this->Sitefunction->insertData("module_subscriptions", $module_subs_Array);
+    //     }
+
+    //     $this->session->set_flashdata('success', 'Inserted Successfully.');
+    //     redirect($url);
+    // }
 
     public function dashboardModuleAdd()
     {
@@ -696,8 +854,6 @@ class DashboardController extends CI_Controller
         redirect($url);
     }
 
-
-
     /* New code*/
     // Nilesh Work Start
     // iot machine performance dashboard 
@@ -730,7 +886,7 @@ class DashboardController extends CI_Controller
             $data['module_url'] = $module_data;
             $data['dashboard_list'] = $this->ModuleModel->audit_dashboard_list($this->module_id);
             $user_data = $this->Sitefunction->getIdWiseData("users", "user_id", $this->user_id);
-            $user_resources = !empty($user_data) && $user_data->user_resources != '' ? explode(",", $user_data->user_resources) : '';
+            $user_resources = !empty($user_data) && $user_data->user_resources != '' ? explode(",", $user_data->user_resources) : [];
             // get user wise resources 
             $module_resources = $this->ModuleModel->getResourceListModuleWise($this->module_id);
             $selectedIds = array();
@@ -778,7 +934,7 @@ class DashboardController extends CI_Controller
         $data['module_url'] = $module_data;
         $data['dashboard_list'] = $this->ModuleModel->audit_dashboard_list($this->module_id);
         $user_data = $this->Sitefunction->getIdWiseData("users", "user_id", $this->user_id);
-        $user_resources = !empty($user_data) && $user_data->user_resources != '' ? explode(",", $user_data->user_resources) : '';
+        $user_resources = !empty($user_data) && $user_data->user_resources != '' ? explode(",", $user_data->user_resources) : [];
         // get user wise resources 
         $module_resources = $this->ModuleModel->getResourceListModuleWise($this->module_id);
         $selectedIds = array();
@@ -6137,5 +6293,19 @@ class DashboardController extends CI_Controller
             }
         }
         echo $count;
+    }
+
+    function createIndexHtml($path)
+    {
+        $directories = explode('/', $path);
+        $fixpath = IMAGES_UPLOAD_DISPLAY_PATH; // Adjust the base path as per your requirement
+        foreach ($directories as $directory) {
+            $fixpath .= $directory . '/';
+            $indexPath = $fixpath . 'index.html';
+            if (!file_exists($indexPath)) {
+                $indexContent = '<!DOCTYPE html><html><head><title>403 Forbidden</title></head><body><p>Directory access is forbidden.</p></body></html>';
+                write_file($indexPath, $indexContent);
+            }
+        }
     }
 }

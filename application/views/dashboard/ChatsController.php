@@ -173,7 +173,7 @@ class ChatsController extends REST_Controller {
 
                     if(isset($chatt_data) && $chatt_data !='false' && !empty($chatt_data))
                     {
-                        $newOffset = count($chatt_data) + $offset;
+                        $newOffset = count($chatt_data) + (int) $offset;
                         foreach($chatt_data as $row)
                         {
                             $otherUserID = $row->from_id;

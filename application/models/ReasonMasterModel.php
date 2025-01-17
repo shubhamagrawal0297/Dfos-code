@@ -44,7 +44,7 @@ Class ReasonMasterModel extends CI_Model
 
                 $location_name = "";
 				if (!empty($value->resource_ids)) {
-					$location_name = $this->db->query("SELECT GROUP_CONCAT(location_name) AS location_name FROM locations WHERE location_id IN(" . $value->resource_ids . ")")->row()->location_name ?? "";
+					$location_name = $this->db->query("SELECT GROUP_CONCAT(location_name) AS location_name FROM locations WHERE location_id IN(" . $value->resource_ids . ") AND planning_required_status = 1 ")->row()->location_name ?? "";
 			    }
                 $value->location_name = $location_name;
                 $result[] = $value;

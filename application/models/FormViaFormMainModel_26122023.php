@@ -997,7 +997,7 @@ Class FormViaFormMainModel extends CI_Model
             }
         }
         //else
-        $approver_users = $arg['approver_users'] ? array_filter(explode(',',$arg['approver_users'])) : '';
+        $approver_users = $arg['approver_users'] ? array_filter(explode(',',$arg['approver_users'])) : array();
         if($approver_users && in_array($arg['user_id'],$approver_users)) {
             return 1;
         }

@@ -182,7 +182,7 @@ $remark = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,
 											$value_q->answer = file_exists($attach_url) ?  site_url() . $attach_url : "";
 										}
 										if ($value_q->fvf_main_field_type == 'MultipleImage') {
-											$images = array_filter(explode(',', $value_q->answer));
+											$images = $value_q->answer && is_string($value_q->answer) ? array_filter(explode(',', $value_q->answer)) : [];
 											foreach ($images as $value_v) {
 												$a_url = $this->ImageUpload->getAnswerImageUrl($value_v, $main_audit->created_at);
 												if (!empty($a_url)) {
@@ -194,7 +194,7 @@ $remark = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,
 
 										$answer_imgar = array();
 										if ($value_q->answer_image) :
-											$images_ans = explode(',', $value_q->answer_image);
+											$images_ans = $value_q->answer_image && is_string($value_q->answer_image) ? explode(',', $value_q->answer_image) : [];
 											foreach ($images_ans as $valueans_img) {
 												$a_url = $this->ImageUpload->getAnswerImageUrl($valueans_img, $main_audit->created_at);
 												if (!empty($a_url)) {
@@ -219,7 +219,7 @@ $remark = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,
 											<?php if ($answer->is_display == 1) : ?>
 												<td>	
 													<?php if (in_array($value_q->fvf_main_field_type, ['MultipleImage']) && $value_q->answer) :
-														$urls = explode(',', $value_q->answer);
+														$urls = $value_q->answer && is_string($value_q->answer) ? explode(',', $value_q->answer) : [];
 														// @Maulik @23-05-2024 show all uploaded images in single td
 														foreach ($urls as $imgurl) {
 															echo "<div><img src='$imgurl' class='audit-img'><br>
@@ -460,7 +460,7 @@ $remark = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,
 												$value_q->answer = file_exists($attach_url) ?  site_url() . $attach_url : "";
 											}
 											if ($value_q->fvf_main_field_type == 'MultipleImage') {
-												$images = explode(',', $value_q->answer);
+												$images = $value_q->answer && is_string($value_q->answer) ? explode(',', $value_q->answer) : [];
 												foreach ($images as $value_v) {
 													$a_url = $this->ImageUpload->getAnswerImageUrl($value_v, $main_audit->created_at);
 													if (!empty($a_url)) {
@@ -470,7 +470,7 @@ $remark = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,
 											}
 											$answer_imgar = array();
 											if ($value_q->answer_image) :
-												$images_ans = explode(',', $value_q->answer_image);
+												$images_ans = $value_q->answer_image && is_string($value_q->answer_image) ? explode(',', $value_q->answer_image) : [];
 												foreach ($images_ans as $valueans_img) {
 													$a_url = $this->ImageUpload->getAnswerImageUrl($valueans_img, $main_audit->created_at);
 													if (!empty($a_url)) {
@@ -495,9 +495,9 @@ $remark = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,
 												<?php if ($answer->is_display == 1) : ?>
 													<td>
 														<?php if (in_array($value_q->fvf_main_field_type, ['MultipleImage'])) :
-															$value_q->answer = implode(',', $attach_urls);
+															$value_q->answer = is_array($attach_urls) ? implode(',', $attach_urls) : '';
 															// $attach_urls = [];
-															$urls = explode(',', $value_q->answer);
+															$urls = $value_q->answer && is_string($value_q->answer) ? explode(',', $value_q->answer) : [];
 															// @Maulik @23-05-2024 show all uploaded images in single td
 															foreach ($urls as $imgurl) {
 																echo "<div><img src='$imgurl' class='audit-img'><br>

@@ -62,7 +62,12 @@ $this->load->view("layout/header");
 									<?php
 										// @maulik@11102024 - ## add condition for null check
 										if($edit_data->user_avatar !='' || $edit_data->user_avatar != null){
-											$user_avatar = site_url().IMAGES_UPLOAD_DISPLAY_PATH."profile_pic/".$edit_data->user_avatar;
+											$user_avatar = IMAGES_UPLOAD_DISPLAY_PATH."profile_pic/".$edit_data->user_avatar;
+											if(file_exists($user_avatar)){
+												$user_avatar = site_url().IMAGES_UPLOAD_DISPLAY_PATH."profile_pic/".$edit_data->user_avatar;
+											} else {
+												$user_avatar = site_url().'assets/app/media/img/no_image1.png';
+											}
 										}else{
 											$user_avatar = site_url().'assets/app/media/img/no_image1.png';
 										}
@@ -112,7 +117,11 @@ $this->load->view("layout/header");
 									<label class="form-label">
 										Employee Id
 									</label>
-									<input class="form-control m-input" type="text" value="<?=isset($user_id) ? $edit_data->employee_id : '';?>" name="employee_id">
+									<!-- @maulik@26122024 - ## Add employee prefix along with employee id -->
+									<div style="display:flex;width: 100%;">
+										<input class="form-control m-input" style="width: 30% !important;" type="text" name="employee_id_prefix" value="<?= isset($emp_id_prefix) ? $emp_id_prefix : ''; ?>" readonly> <!-- @maulik@06012025 - ## Add name attribute -->
+										<input class="form-control m-input" type="text" value="<?= isset($user_id) ? $edit_data->employee_id : ''; ?>" name="employee_id">
+									</div>
 								</div>
 							</div>
 						</div>

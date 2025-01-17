@@ -396,8 +396,8 @@ if (!$selected_module || $selected_module == "form_via_form") {
 										</a>
 									</li>
 
-								<!-- @maulik@15102024 - ## commented and move to header.php file -->
-								<!-- <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
+									<!-- @maulik@15102024 - ## commented and move to header.php file -->
+									<!-- <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
 									<a href="<?= site_url(); ?>admin/raise/ticket" class="m-menu__link ">
 										<i class="m-menu__link-bullet fa fa-folder-open-o">
 											<span></span>
@@ -407,18 +407,18 @@ if (!$selected_module || $selected_module == "form_via_form") {
 										</span>
 									</a>
 								</li> -->
-							<?php endif; ?>
-							<?php if (in_array($user_role, array(2, 7))) : ?>
-								<li class="m-menu__item fvfreport_subm" aria-haspopup="true">
-									<a href="<?= site_url(); ?>admin/iot_data_upload_list" class="m-menu__link ">
-										<i class="m-menu__link-bullet fa fa-folder-open-o">
-											<span></span>
-										</i>
-										<span class="m-menu__link-text">
-											IOT Sample Data
-										</span>
-									</a>
-								</li>
+								<?php endif; ?>
+								<?php if (in_array($user_role, array(2, 7))) : ?>
+									<li class="m-menu__item fvfreport_subm" aria-haspopup="true">
+										<a href="<?= site_url(); ?>admin/iot_data_upload_list" class="m-menu__link ">
+											<i class="m-menu__link-bullet fa fa-folder-open-o">
+												<span></span>
+											</i>
+											<span class="m-menu__link-text">
+												IOT Sample Data
+											</span>
+										</a>
+									</li>
 
 									<li class="m-menu__item fvfreport_subm" aria-haspopup="true">
 										<a href="<?= site_url(); ?>admin/global/question/tag/list" class="m-menu__link ">
@@ -2582,14 +2582,21 @@ if (!$selected_module || $selected_module == "form_via_form") {
 					$digital_url = $user_role == 8 ? site_url('admin/digital-twin-new/machines') : site_url('admin/digital-twin-new/users');
 					?>
 
-					<li class="m-menu__item dashboardMenu" aria-haspopup="true">
-						<a href="<?= site_url('admin/digital-twin-new/users'); ?>" class="m-menu__link ">
-							<i class="m-menu__link-icon flaticon-user-settings"></i>
-							<span class="m-menu__link-text">
-								<?= isset($digitalTwinDynamicName->label_name) ? $digitalTwinDynamicName->label_name : 'Digital Twin' ?>
-							</span>
-						</a>
-					</li>
+					<?php
+					if(!$selected_module) //@mitesh@24122024 - As per confirmation with Nilesh - Chandrama - it will not shown if module is selected
+					{
+					?>
+						<li class="m-menu__item dashboardMenu" aria-haspopup="true">
+							<a href="<?= site_url('admin/digital-twin-new/users'); ?>" class="m-menu__link ">
+								<i class="m-menu__link-icon flaticon-user-settings"></i>
+								<span class="m-menu__link-text">
+									<?= isset($digitalTwinDynamicName->label_name) ? $digitalTwinDynamicName->label_name : 'Digital Twin' ?>
+								</span>
+							</a>
+						</li>
+						<?php
+					}
+					?>
 				<?php endif; ?>
 				<!-- <li class="m-menu__item dashboardMenu" aria-haspopup="true" >
 				<a  href="<?= site_url(); ?>admin/things/connect/sku" class="m-menu__link ">

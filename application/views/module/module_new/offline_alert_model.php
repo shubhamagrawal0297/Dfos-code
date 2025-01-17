@@ -8,7 +8,7 @@
                 <select class="form-control m-input" id="resourceId" name="resource_ids[]" multiple required style="width: 100%;">
                     <option value="">Select Resource</option>
                     <?php foreach ($machine_list as $mkey => $mvalue) : ?>
-                        <option value="<?=$mvalue->location_id?>" <?=(!empty($resource_edit_id) && in_array($mvalue->location_id,$resource_edit_id) ? 'selected' : '');?> ><?=$mvalue->location_name?></option>
+                        <option value="<?=$mvalue->location_id?>" <?=(!empty($resource_edit_id) && is_array($resource_edit_id) && in_array($mvalue->location_id,$resource_edit_id) ? 'selected' : '');?> ><?=$mvalue->location_name?></option>
                     <?php endforeach; ?>
                 </select>
                 <label><input type="checkbox" id="checkAll" name="checkAll"> Select All</label>
@@ -22,7 +22,7 @@
                 <select class="form-control m-input" id="userId" name="user_ids[]" multiple required style="width: 100%;">
                     <option value="">Select Users</option>
                     <?php foreach ($users as $ukey => $uvalue) : ?>
-                        <option value="<?=$uvalue->user_id?>" <?=(!empty($resource_edit_id) && in_array($uvalue->user_id,$user_edit_id) ? 'selected' : '');?> ><?=$uvalue->username?></option>
+                        <option value="<?=$uvalue->user_id?>" <?=(!empty($resource_edit_id) && is_array($user_edit_id) && in_array($uvalue->user_id,$user_edit_id) ? 'selected' : '');?> ><?=$uvalue->username?></option>
                     <?php endforeach; ?>
                 </select>
                 <label><input type="checkbox" id="checkAllUsers" name="checkAllUsers"> Select All</label>

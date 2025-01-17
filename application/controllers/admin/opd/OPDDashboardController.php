@@ -471,7 +471,7 @@ class OPDDashboardController extends CI_Controller
         $area_modules = $this->input->post("area_modules");
         $area_resources = $this->input->post("area_resources");
         if($area_id){
-            $area_modules_imp = $area_modules ? implode(',', array_filter($area_modules)) : NULL;
+            $area_modules_imp = $area_modules && is_array($area_modules) ? implode(',', array_filter($area_modules)) : NULL;
             $area_update = array("area_modules"=>$area_modules_imp);
             $this->Sitefunction->updateData("departments","department_id",$area_id,$area_update);
 
@@ -479,7 +479,7 @@ class OPDDashboardController extends CI_Controller
             $area_resources = $area_resources ? $area_resources : array();
             $assigned_resources = $this->DigitalTwinModel->digitaltwinAssignedResources(array("department_id"=>$area_id));
             $add_array = array_diff($area_resources, $assigned_resources);
-            $add_array = array_filter($add_array);
+            $add_array = is_array($add_array) ? array_filter($add_array) : [];
             $remove_array = array_diff($assigned_resources, $area_resources);
             $remove_array = array_filter($remove_array);
             if($add_array){

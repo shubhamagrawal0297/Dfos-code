@@ -544,7 +544,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
 																<div id="AnswerNumberFieldDiv<?=$value->fvf_main_field_id;?>">
 
 																	<?php
-																	if($answer_object->answer_number_value){
+																	if($answer_object->answer_number_value && is_string($answer_object->answer_number_value)){
 																		$answer_number_value_ex = array_filter(explode(',',$answer_object->answer_number_value));
 																		foreach($answer_number_value_ex as $ans_num):
 																	?>

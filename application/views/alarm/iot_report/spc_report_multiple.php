@@ -71,7 +71,7 @@
 								}
 								?>
 								<?php foreach ($location_list as $key => $l_row)  : ?>
-									<option value="<?=($l_row->location_id);?>" <?=(!empty($searchids) && in_array($l_row->location_id,$searchids) ? 'selected' : !empty($location_list) && $location_list[0]->location_id == $l_row->location_id ? 'selected' : '');?> ><?=($l_row->location_id);?> - <?=($l_row->location_name);?></option>
+									<option value="<?=($l_row->location_id);?>" <?=((!empty($searchids) && in_array($l_row->location_id,$searchids)) ? 'selected' : (!empty($location_list) && $location_list[0]->location_id == $l_row->location_id ? 'selected' : ''));?> ><?=($l_row->location_id);?> - <?=($l_row->location_name);?></option>
 								<?php endforeach;?>
 							<?php endif; ?>
 						</select>
@@ -88,7 +88,7 @@
 									$tagids = array();
 								}
 								foreach ($dataTagList as $tkey => $trow) { ?>
-									<option value="tag<?=$trow->tag_id;?>" <?=(!empty($tagids) && in_array('tag'.$trow->tag_id,$tagids) ? 'selected' : !empty($dataTagList) && $dataTagList[0]->tag_id == $trow->tag_id ? 'selected' : '');?> ><?=$trow->tag_type;?></option>
+									<option value="tag<?=$trow->tag_id;?>" <?=((!empty($tagids) && in_array('tag'.$trow->tag_id,$tagids)) ? 'selected' : (!empty($dataTagList) && $dataTagList[0]->tag_id == $trow->tag_id ? 'selected' : ''));?> ><?=$trow->tag_type;?></option>
 								<?php }
 							} ?>
 						</select>

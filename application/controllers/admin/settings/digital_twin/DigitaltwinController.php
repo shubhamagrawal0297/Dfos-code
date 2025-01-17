@@ -742,7 +742,7 @@ class DigitaltwinController extends CI_Controller {
         if(!empty($line_id) && !empty($mould_name[0])){
             foreach ($mould_name as $key => $name) {
                 $model_id_new = 0;
-                $resources_arr = !empty($location_id) ? explode(",",$location_id) : array();
+                $resources_arr = (!empty($location_id) && is_array($location_id)) ? explode(",",$location_id) : array();
                 if(!empty($id[$key]) && $id[$key] > 0){
                     $model_id_new = !empty($id[$key]) ? $id[$key] : 0;
                     $resource_ids = !empty($location_id) ? $location_id : "";
@@ -753,8 +753,8 @@ class DigitaltwinController extends CI_Controller {
                     
                     $model_id = 0;
                     if(!empty($model_data)){
-                        $old_machine_ids = !empty($model_data->resource_ids) ? explode(",",$model_data->resource_ids) : array();
-                        $old_lines = !empty($model_data->line_id) ? explode(",",$model_data->line_id) : array();
+                        $old_machine_ids = (!empty($model_data->resource_ids) && is_array($model_data->resource_ids)) ? explode(",",$model_data->resource_ids) : array();
+                        $old_lines = (!empty($model_data->line_id) && is_array($model_data->line_id)) ? explode(",",$model_data->line_id) : array();
                         $model_id_new = !empty($id[$key]) && $id[$key] == $model_data->mould_id ? $id[$key] : $model_data->mould_id;
                     }
                     $new_array_ids =  array_unique(array_merge($resources_arr , $old_machine_ids));
@@ -894,7 +894,7 @@ class DigitaltwinController extends CI_Controller {
                     "plan_production_type" => !empty($plan_production_type) ? $plan_production_type : 'time',
                     "updated_at" => CURRENT_DATETIME,
                 );
-                if(!empty($plan_production_type) && $plan_production_type == 'quantity'){
+                if(!empty($plan_production_type) && ($plan_production_type == 'quantity' || $plan_production_type == 'shift')){
                     // $plan_npa = $this->DigitalTwinModel->get_npa_diff($mouldId,$dataArray['start_time'],$dataArray['start_date'],$dataArray['end_time'],$dataArray['end_date'],$this->company_id);
                     if(!empty($total_npa) && $total_npa > 0){
                         $dataArray['plan_npa'] = $total_npa; 
@@ -1366,7 +1366,7 @@ class DigitaltwinController extends CI_Controller {
                     "plan_production_type" => !empty($plan_production_type) ? $plan_production_type : 'time',
                     "updated_at" => CURRENT_DATETIME,
                 );
-                if(!empty($plan_production_type) && $plan_production_type == 'quantity'){
+                if(!empty($plan_production_type) && ($plan_production_type == 'quantity' || $plan_production_type == 'shift')){
                     if(!empty($total_npa) && $total_npa > 0){
                         $dataArray['plan_npa'] = $total_npa; 
                     }else{
@@ -2664,12 +2664,12 @@ class DigitaltwinController extends CI_Controller {
         $area_resources = $this->input->post("area_resources");
         if($area_id){
             
-            $area_modules_imp = $area_modules ? implode(',', array_filter($area_modules)) : NULL;
+            $area_modules_imp = ($area_modules && is_array($area_modules)) ? implode(',', array_filter($area_modules)) : NULL;
             $area_update = array("area_modules"=>$area_modules_imp);
             $this->Sitefunction->updateData("departments","department_id",$area_id,$area_update);
 
             /* Area resources*/
-            $area_resources = $area_resources ? $area_resources : array();
+            $area_resources = ($area_resources && is_array($area_resources)) ? $area_resources : array();
             $assigned_resources = $this->DigitalTwinModel->digitaltwinAssignedResources(array("department_id"=>$area_id));
             $add_array = array_diff($area_resources, $assigned_resources);
             $add_array = array_filter($add_array);
@@ -2720,7 +2720,7 @@ class DigitaltwinController extends CI_Controller {
             
 
             /* Line resources*/
-            $line_resources = $line_resources ? $line_resources : array();
+            $line_resources = ($line_resources && is_array($line_resources)) ? $line_resources : array();
             $assigned_resources = $this->DigitalTwinModel->digitaltwinAssignedResourcesLine(array("line_id"=>$line_id));
             $add_array = array_diff($line_resources, $assigned_resources);
             $add_array = array_filter($add_array);

@@ -509,7 +509,7 @@ class MaterialController extends CI_Controller {
         $user_modules = $this->input->post("user_modules");
         $material_id = $this->input->post("material_id");
 
-        $user_modules = array_filter($user_modules);
+        $user_modules = is_array($user_modules) ? array_filter($user_modules) : [];
         $user_modules = implode(',', $user_modules);
 
         $is_update = $this->db->update('material_types',array('module_id' => $user_modules),array('materialtype_id' =>$material_id ));
@@ -1223,7 +1223,7 @@ class MaterialController extends CI_Controller {
     public function SendMaterialStoreReport()
     {
         $email_id = $this->input->get("email");
-        $emails = array_filter($email_id);
+        $emails = is_array($email_id) ? array_filter($email_id) : [];
         $fromdate = date("Y-m-d", strtotime("-1 months"));
         $todate =  date("Y-m-d");
         $email = implode(',', $emails);
@@ -1535,7 +1535,7 @@ class MaterialController extends CI_Controller {
         $user_modules = $this->input->post("user_modules");
         $material_id = $this->input->post("material_id");
 
-        $user_modules = array_filter($user_modules);
+        $user_modules = is_array($user_modules) ? array_filter($user_modules) : [];
         //if material id exist
         if(!$material_id){
             $this->session->set_flashdata('error', 'Please complete all fields.');

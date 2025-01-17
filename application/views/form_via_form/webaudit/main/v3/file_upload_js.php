@@ -252,7 +252,7 @@
                     $(auditTempImageIdSelector + questionSelector).val('');
                 }
                 // Add custom validation attribute
-                $(input).attr('required', 'true').val('');//@mitesh@17012025 - When required images are not uploaded then clear the selected image files from input box
+                $(input).attr('required', 'true');
                 return false;
             }
         }

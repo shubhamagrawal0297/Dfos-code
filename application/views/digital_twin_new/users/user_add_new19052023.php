@@ -73,7 +73,7 @@
             <option value="">Select Module</option>
             <?php foreach($module_list as $module):?>
               <?php $selected_modules = $user_data->user_modules ?? array();?>
-              <option value="<?=$module->module_id;?>" <?=in_array($module->module_id,$selected_modules) ? 'selected' : '';?>><?=$module->module_name;?></option>
+              <option value="<?=$module->module_id;?>" <?=(is_array($selected_modules) && in_array($module->module_id,$selected_modules)) ? 'selected' : '';?>><?=$module->module_name;?></option>
             <?php endforeach;?>
           </select>
         </div>

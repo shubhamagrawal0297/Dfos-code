@@ -2701,7 +2701,7 @@ class ModuleController extends CI_Controller
         }
 
         // echo '<pre>';print_r($module_users); echo '</pre>';exit;
-        $this->user_ids = $this->user_ids ? array_filter($this->user_ids) : array();
+        $this->user_ids = $this->user_ids && is_array($this->user_ids) ? array_filter($this->user_ids) : [];
         $module_users_ex = array();
         if ($module_users) {
             $module_users_ex = explode(',', $module_users);
@@ -2714,7 +2714,7 @@ class ModuleController extends CI_Controller
                 $urquery = $this->db->query("SELECT user_modules FROM users WHERE user_id = '" . $value . "'");
                 if ($urquery->num_rows() > 0) {
                     $userdata = $urquery->row();
-                    $user_modules = $userdata->user_modules ? array_filter(explode(',', $userdata->user_modules)) : array();
+                    $user_modules = $userdata->user_modules ? array_filter(explode(',', $userdata->user_modules)) : [];
                     unset($user_modules[array_search($module_id, $user_modules)]);
                     $user_modules_imp = implode(',', $user_modules);
                     $update_user = array("user_modules" => $user_modules_imp);
@@ -2729,7 +2729,7 @@ class ModuleController extends CI_Controller
                 $urquery = $this->db->query("SELECT user_modules FROM users WHERE user_id = '" . $value . "'");
                 if ($urquery->num_rows() > 0) {
                     $userdata = $urquery->row();
-                    $user_modules = $userdata->user_modules ? array_filter(explode(',', $userdata->user_modules)) : array();
+                    $user_modules = $userdata->user_modules ? array_filter(explode(',', $userdata->user_modules)) : [];
                     array_push($user_modules, $module_id);
                     $user_modules_imp = implode(',', $user_modules);
                     $update_user = array("user_modules" => $user_modules_imp);
@@ -2833,7 +2833,7 @@ class ModuleController extends CI_Controller
         $module_id = $this->input->post("module_id");
         $material_ids = $this->input->post("materials_ids");
 
-        $material_ids = array_filter($material_ids);
+        $material_ids = is_array($material_ids) ? array_filter($material_ids) : [];
 
         if (!$module_id) {
             $this->session->set_flashdata('error', 'Please complete all fields.');
@@ -2850,7 +2850,7 @@ class ModuleController extends CI_Controller
         $material_assigned = $assigned_materialdata ? explode(',', $assigned_materialdata->material_assigned) : array();
 
         $add_array = array_diff($material_ids, $material_assigned);
-        $add_array = array_filter($add_array);
+        $add_array = is_array($add_array) ? array_filter($add_array) : [];
         $remove_array = array_diff($material_assigned, $material_ids);
         $remove_array = array_filter($remove_array);
 
@@ -3864,6 +3864,7 @@ class ModuleController extends CI_Controller
                         }
                     } else {
                         $columnsList = $this->IOTModel->fieldList($table_name);
+                        $columnsList = is_array($columnsList)?$columnsList:[];
                         foreach ($tag_ids as $tk => $tv) {
                             $columns = "";
                             if ($report_type == '1') {
@@ -4906,5 +4907,19 @@ class ModuleController extends CI_Controller
             $this->session->set_flashdata('error', 'At least one external form must be selected!');
         }
         redirect($_SERVER['HTTP_REFERER'], 'refresh');
+    }
+
+    function createIndexHtml($path)
+    {
+        $directories = explode('/', $path);
+        $fixpath = IMAGES_UPLOAD_DISPLAY_PATH; // Adjust the base path as per your requirement
+        foreach ($directories as $directory) {
+            $fixpath .= $directory . '/';
+            $indexPath = $fixpath . 'index.html';
+            if (!file_exists($indexPath)) {
+                $indexContent = '<!DOCTYPE html><html><head><title>403 Forbidden</title></head><body><p>Directory access is forbidden.</p></body></html>';
+                write_file($indexPath, $indexContent);
+            }
+        }
     }
 }

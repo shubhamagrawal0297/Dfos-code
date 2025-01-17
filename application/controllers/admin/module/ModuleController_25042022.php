@@ -2984,6 +2984,8 @@ class ModuleController extends CI_Controller {
 
                     }else{
                         $columnsList = $this->IOTModel->fieldList($table_name);
+                        $columnsList = is_array($columnsList)?$columnsList:[]; //@mitesh@31122024
+
                         foreach ($tag_ids as $tk => $tv) {
                             $columns = "";
                             if($report_type == '1'){

@@ -162,6 +162,11 @@ $login_logo = $logo_data['login_logo'];
 			const passwordField = $('#' + input_id);
 			const type = passwordField.attr('type') === 'password' ? 'text' : 'password';
 			passwordField.attr('type', type);
+			if (type == "text") {
+				$(this).attr('src', '<?= site_url(); ?>assets/login/media/hide_password.svg');
+			} else {
+				$(this).attr('src', '<?= site_url(); ?>assets/login/media/show_password.svg');
+			}
 			// Toggle the eye icon
 			//$(this).toggleClass('fa-eye fa-eye-slash');
 		});

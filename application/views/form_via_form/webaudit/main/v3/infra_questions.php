@@ -1,11 +1,13 @@
 <?php
-$infra_answers = $other_data->audit_data; //@mitesh@saveasdraft@09072024
+
+
+$infra_answers = $other_data ? $other_data->audit_data : ''; //@mitesh@saveasdraft@09072024
 ?>
 <!-- Infra question div -->
 <div class="col-md-12">
     <div class="infraselection row">
 
-        <?php if ($other_data->is_fvf_main_site) : ?>
+        <?php if (!empty($other_data) && $other_data->is_fvf_main_site) : ?>
             <!-- Setup Infra - Site selection -->
             <div class="form-group col-md-4 mt-3">
                 <?php
@@ -21,17 +23,27 @@ $infra_answers = $other_data->audit_data; //@mitesh@saveasdraft@09072024
                     <?php } ?>
                 </select>
             </div>
-        <?php endif; ?>
+        <?php endif;
+        
+        
+        ?>
 
-        <?php if ($other_data->is_fvf_main_plant) : ?>
+
+        
+        <?php if (!empty($other_data) && $other_data->is_fvf_main_plant) : ?>
             <div class="form-group col-md-4 mt-3">
                 <!-- Setup Infra - Plant selection -->
                 <?php
                 $plantValue = $infra_answers ? $infra_answers->plant_id : ''; //@mitesh@saveasdraft@09072024
+                 if(empty($plantlist))
+                 {
+                    $plantlist =[];
+                 }
+                
                 ?>
                 <label><?= $other_data->infra_label->plant; ?></label>
                 <select class="infra_question form-control DynamicSelect" name="plant_id" id="infra_plantid" required>
-                    <?php if (count($plantlist) != 1) : ?>
+                    <?php if  (  count($plantlist) != 1) : ?>
                         <option value=""></option>
                     <?php endif; ?>
 
@@ -40,13 +52,26 @@ $infra_answers = $other_data->audit_data; //@mitesh@saveasdraft@09072024
                     <?php } ?>
                 </select>
             </div>
-        <?php endif; ?>
+        <?php endif; 
+        
+        
+        
+        
+        ?>
 
-        <?php if ($other_data->is_fvf_main_area) : ?>
+        
+
+
+
+        <?php if (!empty($other_data) && $other_data->is_fvf_main_area) : ?>
             <div class="form-group col-md-4 mt-3">
                 <!-- Setup Infra - Area selection -->
                 <?php
                 $areaValue = $infra_answers ? $infra_answers->area_id : ''; //@mitesh@saveasdraft@09072024
+                if(empty($arealist))
+                {
+                    $arealist =[];
+                }
                 ?>
                 <label><?= $other_data->infra_label->area; ?></label>
                 <select class="infra_question form-control DynamicSelect" name="area_id" id="infra_areaid" required>
@@ -63,11 +88,16 @@ $infra_answers = $other_data->audit_data; //@mitesh@saveasdraft@09072024
             </div>
         <?php endif; ?>
 
-        <?php if ($other_data->is_fvf_main_line) : ?>
+        <?php if (!empty($other_data) && $other_data->is_fvf_main_line) : ?>
             <div class="form-group col-md-4 mt-3">
                 <!-- Setup Infra - Line selection -->
                 <?php
                 $lineValue = $infra_answers ? $infra_answers->line_id : ''; //@mitesh@saveasdraft@09072024
+                if(empty($linelist))
+                {
+                    $linelist =[];
+                }
+                
                 ?>
                 <label>Line</label>
                 <select class="infra_question form-control DynamicSelect" name="line_id" id="infra_lineid" required>
@@ -83,7 +113,7 @@ $infra_answers = $other_data->audit_data; //@mitesh@saveasdraft@09072024
             </div>
         <?php endif; ?>
 
-        <?php if ($other_data->is_fvf_main_resource) : ?>
+        <?php if (!empty($other_data) && $other_data->is_fvf_main_resource) : ?>
             <div class="form-group col-md-4 mt-3">
                 <!-- Setup Infra - Resource selection -->
                 <?php
@@ -107,7 +137,7 @@ $infra_answers = $other_data->audit_data; //@mitesh@saveasdraft@09072024
             </div>
         <?php endif; ?>
 
-        <?php if ($other_data->is_fvf_main_subresource) : ?>
+        <?php if (!empty($other_data) && $other_data->is_fvf_main_subresource) : ?>
             <div class="form-group col-md-4 mt-3">
                 <!-- Setup Infra - Sub Resource selection -->
                 <?php
@@ -131,7 +161,7 @@ $infra_answers = $other_data->audit_data; //@mitesh@saveasdraft@09072024
             </div>
         <?php endif; ?>
 
-        <?php if ($other_data->is_fvf_main_proxydate) : ?>
+        <?php if (!empty($other_data) && $other_data->is_fvf_main_proxydate) : ?>
             <div class="form-group col-md-4 mt-3">
                 <!-- Setup Infra - Proxy date selection -->
                 <input class="infra_question" type="hidden" name="proxydate_question" value="<?= $other_data->fvf_main_proxydate_question; ?>">
@@ -156,7 +186,7 @@ $infra_answers = $other_data->audit_data; //@mitesh@saveasdraft@09072024
             </div>
         <?php endif; ?>
 
-        <?php if ($other_data->is_fvf_main_sku) : ?>
+        <?php if (!empty($other_data) && $other_data->is_fvf_main_sku) : ?>
             <div class="form-group col-md-4 mt-3">
                 <!-- Setup Infra - SKU selection -->
                 <?php
@@ -180,12 +210,12 @@ $infra_answers = $other_data->audit_data; //@mitesh@saveasdraft@09072024
 
 <!-- Total Score Div -->
 <div class="totalscorediv col-md-12 mt-2" style="text-align:right;">
-    <strong style="font-size: 17px;<?= $other_data->is_total_score ? '' : 'display: none;' ?>">Total Score : <span id="totalscorevalue"></span></strong>
+    <strong style="font-size: 17px;<?=!empty($other_data) && $other_data->is_total_score ? '' : 'display: none;' ?>">Total Score : <span id="totalscorevalue"></span></strong>
 </div>
 <!-- /.Total Score Div -->
 
 <!-- Min max average div -->
-<div style="<?= $other_data->is_min_max_avg ? '' : 'display: none;' ?>" class="minmaxavgdiv col-md-12 mt-2">
+<div style="<?= !empty($other_data) && $other_data->is_min_max_avg ? '' : 'display: none;' ?>" class="minmaxavgdiv col-md-12 mt-2">
     <div class="row">
         <div class="col-md-4">
             <div class="card">

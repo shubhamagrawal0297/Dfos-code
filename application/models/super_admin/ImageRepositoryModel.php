@@ -15,7 +15,7 @@ class ImageRepositoryModel extends CI_Model
         $this->db->join('form_via_form_main_forms f', 'f.fvf_main_form_id = ans.fvf_main_form_id');
         $this->db->join('form_via_form_main_audits a', 'a.fvf_main_audit_id = ans.fvf_main_audit_id');
         $this->db->where('f.company_id', $companyId);
-        if($start_date && $end_date){ // @kiran@06012025
+        if($start_date && $end_date){ // @kiran@06012025 - Improvement -Add Date Filter in Company wise Image Download functionality
             $this->db->where("DATE(ans.created_at) >=",$start_date);
             $this->db->where("DATE(ans.created_at) <=",$end_date);
         }

@@ -88,7 +88,7 @@
 									<option value="">---Select Area---</option>
 									<?php if(!empty($area_list)) : ?>
 										<?php foreach ($area_list as $akey => $arow) : ?>
-											<option value="<?=$arow->department_id;?>" <?=in_array($arow->department_id,$selected_area) ? 'selected' : '';?> ><?=$arow->department_name;?></option>
+											<option value="<?=$arow->department_id;?>" <?=is_array($selected_area) && in_array($arow->department_id,$selected_area) ? 'selected' : '';?> ><?=$arow->department_name;?></option>
 										<?php endforeach; ?>
 									<?php endif; ?>
 								</select>

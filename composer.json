@@ -17,7 +17,8 @@
 		"adnanhussainturki/microsoft-api-php": "^0.04.0",
 		"google/apiclient": "^1.1",
 		"google/auth": "^1.17.1",
-		"mixpanel/mixpanel-php": "^2.11"
+		"mixpanel/mixpanel-php": "^2.11",
+		"phpoffice/phpspreadsheet": "1.19.0"
 	},
 	"suggest": {
 		"paragonie/random_compat": "Provides better randomness in PHP 5.x"

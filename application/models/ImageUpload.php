@@ -21,7 +21,55 @@ class ImageUpload extends CI_Model
         }
     }
 
-    public function file_upload($path, $filename, $imagename = null)
+    // @maulik@24122024 ## new function according to php 8 syntax
+    public function file_upload(string $path, string $filename, ?string $imagename = null): string
+    {
+        // Check if the file exists in the $_FILES array
+        if (!isset($_FILES[$filename]) || $_FILES[$filename]['error'] !== UPLOAD_ERR_OK) {
+            return ""; // Return an empty string if there's no valid file
+        }
+
+        $tmp = $_FILES[$filename]['tmp_name'];
+        $file = $_FILES[$filename]['name'];
+
+        // Ensure file type is lowercased for comparison
+        $fileType = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+
+        // Define the allowed file types
+        $allowedExtensions = [
+            'jpg', 'jpeg', 'png', 'gif', 'pdf', 'mp4', 'webm', 'ogg', 'mov', 'wmv',
+            'avi', 'flv', 'f4v', 'swf', 'csv', 'xls', 'xlsx', 'json', 'ppt',
+            'octet-stream', 'docx', 'pdf', 'pptx'
+        ];
+
+        // Check if the uploaded file has an allowed extension
+        if (!in_array($fileType, $allowedExtensions, true)) {
+            return ""; // Return an empty string if the file type is not allowed
+        }
+
+        // Generate a unique image name if not provided
+        if ($imagename === null) {
+            $curr_time = time(); // Use `time()` instead of `strtotime(CURRENT_DATETIME)` for simplicity
+            $imagename = $curr_time . rand(10, 50) . '.' . $fileType;
+        }
+
+        // Ensure the target directory exists
+        $array_cmd = ["pathInfo" => $path];
+        $this->Sitefunction->createDirectoryMultiple($array_cmd);
+
+        // Full path to move the uploaded file
+        $movefilename = rtrim($path, '/') . '/' . $imagename;
+
+        // Attempt to move the uploaded file
+        if (move_uploaded_file($tmp, $movefilename)) {
+            return $imagename; // Return the uploaded file's name on success
+        }
+
+        return ""; // Return an empty string on failure
+    }
+
+    // backup @maulik@24122024
+    public function file_upload_maulik24122024($path, $filename, $imagename = null)
     {
 
         $tmp = $_FILES[$filename]['tmp_name'];
@@ -295,7 +343,6 @@ class ImageUpload extends CI_Model
             // Check if the uploaded file is an image and remove EXIF data
             $image_types = ['jpeg', 'jpg', 'png', 'gif'];
             $extension = strtolower(pathinfo($uploaded_file, PATHINFO_EXTENSION));
-            
             if (in_array($extension, $image_types)) {
                 if (extension_loaded('imagick')) {
                     // Use Imagick to remove EXIF data
@@ -383,7 +430,6 @@ class ImageUpload extends CI_Model
             // Check if the uploaded file is an image and remove EXIF data
             $image_types = ['jpeg', 'jpg', 'png', 'gif'];
             $extension = strtolower(pathinfo($uploaded_file, PATHINFO_EXTENSION));
-            
             if (in_array($extension, $image_types)) {
                 if (extension_loaded('imagick')) {
                     // Use Imagick to remove EXIF data
@@ -406,7 +452,7 @@ class ImageUpload extends CI_Model
                         } elseif ($extension === 'png') {
                             $image = imagecreatefrompng($uploaded_file);
                             imagealphablending($image, false); // @maulik@13122024 ## Disable alpha blending 
-                            imagesavealpha($image, true); // @maulik@13122024 ## Save alpha channel (transparency)
+                            imagesavealpha($image, true); // @maulik@13122024 ## Save alpha channel (transparency)                            
                             imagepng($image, $uploaded_file); // Save the image
                             imagedestroy($image);
                         } elseif ($extension === 'gif') {

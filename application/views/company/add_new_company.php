@@ -120,9 +120,9 @@ $this->load->view("layout/header");
 								<div class="col-md-6">
 									<div class="form-group">
 										<label>Company Logo</label>
-										<input type="file" accept="image/*" name="company_logo" class="form-control" onchange="readImageUpload1(this);"><!-- @maulik@12122024  ## add onchange event -->
+										<input type="file" accept="image/*" name="company_logo" class="form-control" onchange="readImageUpload1(this);"> <!-- @maulik@12122024  ## add onchange event -->
 										<?php if(isset($edit_data) && $edit_data->company_logo): ?>
-											<img src="<?=site_url();?>uploads/company_logos/<?=$edit_data->company_logo;?>" width="100" height="100" style="margin-top:5px;">
+											<img src="<?=site_url();?>uploads/company_logos/<?=$edit_data->company_logo;?>" width="100" height="100">
 										<?php endif;?>
 										<img id="imagepreview" src="" alt="" style="margin-top:5px;margin-left:5px;"/> <!-- @maulik@12122024  ## add company logo preview -->
 									</div>
@@ -144,7 +144,7 @@ $this->load->view("layout/header");
 								<div class="col-md-6">
 									<div class="form-group">
 										<label>Theme color</label>
-										<input type="color" name="theme_color" id="theme_color" style="margin-left:5px;" value="<?=isset($company_id) ? $edit_data->theme_color : "";?>">
+										<input type="color" name="theme_color" id="theme_color"  value="<?=isset($company_id) ? $edit_data->theme_color : "";?>">
 									</div>
 								</div>
 								<!--@end-->
@@ -201,6 +201,7 @@ $this->load->view("layout/header");
 	$("#industry_id").select2({
 		placeholder:"Select Industry"
     });
+	
 </script>
 
 <!-- @maulik@12122024  ## add company logo preview -->

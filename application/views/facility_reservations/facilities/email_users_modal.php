@@ -16,8 +16,8 @@
                 <option value="">Select Userss</option>
                 <?php if(!empty($users)) : ?>
                     <?php foreach ($users as $rkey => $row) : ?>
-                        <?php if(!in_array($row->user_id,$approvers) && !in_array($row->user_id,$coordinators)) : ?>
-                        <option value="<?=$row->user_id;?>" <?=in_array($row->user_id,$active_users) ? 'selected' : '';?> ><?=$row->name;?></option>
+                        <?php if(is_array($approvers) && !in_array($row->user_id,$approvers) && is_array($coordinators) && !in_array($row->user_id,$coordinators)) : ?>
+                        <option value="<?=$row->user_id;?>" <?=(is_array($active_users) && in_array($row->user_id,$active_users)) ? 'selected' : '';?> ><?=$row->name;?></option>
                         <?php endif;?>
                     <?php endforeach; ?>
                 <?php endif;?>

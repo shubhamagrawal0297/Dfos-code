@@ -46,6 +46,17 @@ class Migration_AddAllQueryToMigrate extends CI_Migration {
 
         $this->db->query("ALTER TABLE `service_tickets` CHANGE COLUMN `service_image` `service_image` TEXT NULL COLLATE 'utf8mb4_0900_ai_ci' AFTER `service_remark`;");
 
+        if (!$this->db->field_exists('user_designation', 'users')) {
+            $this->db->query("ALTER TABLE `users` ADD COLUMN `user_designation` VARCHAR(255) NULL DEFAULT NULL AFTER `enable_password`;");
+        }
+
+        if (!$this->db->field_exists('role_type', 'users')) {
+            $this->db->query("ALTER TABLE `users` ADD COLUMN `role_type` VARCHAR(255) NULL DEFAULT NULL AFTER `user_designation`;");
+        }
+
+        if (!$this->db->field_exists('date_of_joining', 'users')) {
+            $this->db->query("ALTER TABLE `users` ADD COLUMN `date_of_joining` DATE NULL DEFAULT NULL AFTER `role_type`;");
+        }
     }
 
     public function down() {

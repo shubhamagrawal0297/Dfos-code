@@ -249,13 +249,21 @@
                                             <div class="form-group m-form__group p-0 mb-3">
                                                 <label class="form-label" style="margin-right:10px;vertical-align: top;">Select color</label>
                                                 <input class="" type="color" id="module_bgcolor" name="module_bgcolor" value="<?= $edit_data ? $edit_data->module_bgcolor : ''; ?>">
+                                                
                                             </div>
                                             <!--@end-->
+                                          
                                         </div>
                                     </div>
                                     <div class="modal-footer p-0">
                                         <div class="m-portlet__foot m-portlet__foot--fit">
                                             <div class="m-form__actions p-0">
+                                                  <!-- @gunjan@16122024 - Display preview button -->
+                                            <button type="button" class="btn btn-info back-btn preview float-left mt-3" style="margin: 0px 0px 0px 0px;padding: 8px 8px 8px 8px;display:none;flaot:left" data-toggle="modal" data-target="#exampleModal" >
+                                                Preview Image
+                                            </button>
+                                            &nbsp;&nbsp;
+                                            <!--@end-->
                                                 <button type="Submit" class="mt-3 btn btn-success float-right">
                                                     Submit
                                                 </button>

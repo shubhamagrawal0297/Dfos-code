@@ -447,7 +447,7 @@ class FormViaFormTaskControllerApi extends REST_Controller {
         if($offset !==''):
             $datacount = count($data);
             $is_more_data = $datacount == $pagelimit ? true : $is_more_data;
-            $offset = $datacount + $offset;
+            $offset = $datacount + (int) $offset;
         endif;
 
         $status = "success";

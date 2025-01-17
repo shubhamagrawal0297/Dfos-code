@@ -535,7 +535,7 @@ class MpmModel extends CI_Model {
             $location_id = $qry->row()->location_id;
             $shift_id = $qry->row()->shift;
 
-            $userArry = explode(',', $userIDList);
+            $userArry = $userIDList ? explode(',', $userIDList) : [];
 
             if(($arg['department_id'] == $department_id) && ($arg['location_id'] == $location_id) && ($arg['shift_id'] == $shift_id) && in_array($arg['user_id'], $userArry) )
             {

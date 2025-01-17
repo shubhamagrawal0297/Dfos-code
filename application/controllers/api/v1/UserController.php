@@ -1,26 +1,27 @@
-<?php 
+<?php
 
-if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+if (! defined('BASEPATH')) exit('No direct script access allowed');
 
 require APPPATH . '/libraries/REST_Controller.php';
 
-class UserController extends REST_Controller {
+class UserController extends REST_Controller
+{
 
-	protected $table_users = 'users';
+    protected $table_users = 'users';
 
-	public function __construct() 
-	{  
-		parent::__construct();
-		$this->load->model('User');
+    public function __construct()
+    {
+        parent::__construct();
+        $this->load->model('User');
         $this->load->model('Sitefunction');
         $this->load->model('EmailModel');
         $this->load->model('ImageUpload');
         $this->load->model('ModuleModel');
         $this->load->model('LoginAttemptModel');
         $techfiles = array();
-	}
+    }
 
-	public function login_post_Backup25102024()
+    public function login_post_Backup25102024()
     {
         header("Access-Control-Allow-Origin: *");
         $email = trim($this->input->post('email'));
@@ -29,95 +30,88 @@ class UserController extends REST_Controller {
         $device_type = trim($this->input->post('device_type'));
         $device_token = trim($this->input->post('device_token'));
 
-        if (isset($email) && $email != '' && $password !='')
-        {
+        if (isset($email) && $email != '' && $password != '') {
             $password_en = $this->Sitefunction->encrypt($password);
-            $res = $this->User->login_app($email, $password_en,$is_admin);
-            
-            if ($res)
-            {   
+            $res = $this->User->login_app($email, $password_en, $is_admin);
+
+            if ($res) {
                 $res->company_base_url = "";
 
-                if($res->company_id !=0){
-                    $company_data = $this->Sitefunction->getIdWiseData("companies","company_id",$res->company_id);
-                    if($company_data !='' && $company_data->company_status ==1){
+                if ($res->company_id != 0) {
+                    $company_data = $this->Sitefunction->getIdWiseData("companies", "company_id", $res->company_id);
+                    if ($company_data != '' && $company_data->company_status == 1) {
                         $message = "Your Company Disabled by our admin";
                         $status = "error";
                         $techfiles = array();
-                        $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+                        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
                     }
-                    if($company_data !='' && $company_data->valid_till != '0000-00-00'){
-                        if(strtotime(date('Y-m-d')) > strtotime($company_data->valid_till)){
+                    if ($company_data != '' && $company_data->valid_till != '0000-00-00') {
+                        if (strtotime(date('Y-m-d')) > strtotime($company_data->valid_till)) {
                             $message = "Validity Expired, Please Contact Admin for Renewal.";
                             $status = "error";
                             $techfiles = array();
-                            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+                            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
                         }
                     }
-                    $res->company_base_url = $company_data !='' ? $company_data->company_base_url : "";
+                    $res->company_base_url = $company_data != '' ? $company_data->company_base_url : "";
 
                     unset($res->device_android);
                     unset($res->device_iphone);
-                } 
+                }
 
                 //@kiran@25092023 - Company-logo-pass
                 $res->company_logo_url = "";
                 $res->company_name = $company_data->company_name ?? "";
-                if($company_data->company_logo && file_exists('uploads/company_logos/'.$company_data->company_logo)){
-                    $res->company_logo_url = site_url()."uploads/company_logos/".$company_data->company_logo;
+                if ($company_data->company_logo && file_exists('uploads/company_logos/' . $company_data->company_logo)) {
+                    $res->company_logo_url = site_url() . "uploads/company_logos/" . $company_data->company_logo;
                 }
 
                 // Save Token
                 //@kiran@21-6-2023 User must not log out from the app if they log in to the web
                 $is_updatetoken = ($is_admin == 1 && $res->Authorization) ? false : true;
-                if($is_updatetoken):
-                    $tokenArg = array("user_id"=>$res->user_id,"email"=>$res->email,"timestamp"=>now(),"company_id"=>$res->company_id);
+                if ($is_updatetoken):
+                    $tokenArg = array("user_id" => $res->user_id, "email" => $res->email, "timestamp" => now(), "company_id" => $res->company_id);
                     $token = $this->User->saveGenerateJwtToken($tokenArg);
                     $res->Authorization = $token;
                 endif;
-                
-                $this->save_device_token($res->user_id,$device_type,$device_token);
 
-                $res->user_avatar = $res->user_avatar !='' ? site_url().IMAGES_UPLOAD_DISPLAY_PATH."profile_pic/".$res->user_avatar : site_url().IMAGES_UPLOAD_DISPLAY_PATH."user_avatar_default.png";
-                
+                $this->save_device_token($res->user_id, $device_type, $device_token);
+
+                $res->user_avatar = $res->user_avatar != '' ? site_url() . IMAGES_UPLOAD_DISPLAY_PATH . "profile_pic/" . $res->user_avatar : site_url() . IMAGES_UPLOAD_DISPLAY_PATH . "user_avatar_default.png";
+
                 unset($res->password);
-                
+
                 $res->selected_module_detail = (object)array();
-                if($res->selected_module_id){
-                    $res->selected_module_detail = $this->Sitefunction->fetchData("modules",array("module_id"=>$res->selected_module_id,"deleted_at"=>"0000-00-00 00:00:00"),"module_id,module_name,module_type,selected_tab_id,selected_page_id")[0] ?? (object)array();
+                if ($res->selected_module_id) {
+                    $res->selected_module_detail = $this->Sitefunction->fetchData("modules", array("module_id" => $res->selected_module_id, "deleted_at" => "0000-00-00 00:00:00"), "module_id,module_name,module_type,selected_tab_id,selected_page_id")[0] ?? (object)array();
                     $res->selected_module_detail->app_labels = $this->ModuleModel->getModuleLabel($res->selected_module_id);
                 }
 
                 $status = "success";
                 $message = "Login Successfully.";
                 $techfiles = $res;
-            }
-            else
-            {
-                $res = $this->Sitefunction->getIdWiseData("users","email",$email);
-                
-                $res_temp = $this->Sitefunction->getIdWiseData("signup_temp","email",$email);
- 
+            } else {
+                $res = $this->Sitefunction->getIdWiseData("users", "email", $email);
+
+                $res_temp = $this->Sitefunction->getIdWiseData("signup_temp", "email", $email);
+
                 $message = "Username or password does not match.";
-                if($res->user_status == 1){
-                    $message = "You are not allowed to login into app as your account has been disabled by admin.";    
-                }
-                elseif($res_temp != null && !$res){
-                    $message = "Your account is inactive";  
+                if ($res->user_status == 1) {
+                    $message = "You are not allowed to login into app as your account has been disabled by admin.";
+                } elseif ($res_temp != null && !$res) {
+                    $message = "Your account is inactive";
                 }
 
                 $status = "invalid";
                 $techfiles = (object)$email;
             }
-        }
-        else
-        {
+        } else {
             $status = "incomplete";
             $message = "Please fill all the mandatory fields.";
             $techfiles = (object)$email;
         }
 
-        $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
     }
 
     public function login_post_Backup26112024_withoutSessionIdCode()
@@ -129,32 +123,30 @@ class UserController extends REST_Controller {
         $device_type = trim($this->input->post('device_type'));
         $device_token = trim($this->input->post('device_token'));
 
-        if (isset($email) && $email != '' && $password !='')
-        {
+        if (isset($email) && $email != '' && $password != '') {
             $password_en = $this->Sitefunction->encrypt($password);
-            $res = $this->User->login_app($email, $password_en,$is_admin);
-            
-            if ($res)
-            {    
+            $res = $this->User->login_app($email, $password_en, $is_admin);
+
+            if ($res) {
                 $res->company_base_url = "";
 
-                if($res->company_id !=0){
-                    $company_data = $this->Sitefunction->getIdWiseData("companies","company_id",$res->company_id);
-                    if($company_data !='' && $company_data->company_status ==1){
+                if ($res->company_id != 0) {
+                    $company_data = $this->Sitefunction->getIdWiseData("companies", "company_id", $res->company_id);
+                    if ($company_data != '' && $company_data->company_status == 1) {
                         $message = "Your Company Disabled by our admin";
                         $status = "error";
                         $techfiles = array();
-                        $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+                        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
                     }
-                    if($company_data !='' && $company_data->valid_till != '0000-00-00'){
-                        if(strtotime(date('Y-m-d')) > strtotime($company_data->valid_till)){
+                    if ($company_data != '' && $company_data->valid_till != '0000-00-00') {
+                        if (strtotime(date('Y-m-d')) > strtotime($company_data->valid_till)) {
                             $message = "Validity Expired, Please Contact Admin for Renewal.";
                             $status = "error";
                             $techfiles = array();
-                            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+                            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
                         }
                     }
-                    $res->company_base_url = $company_data !='' ? $company_data->company_base_url : "";
+                    $res->company_base_url = $company_data != '' ? $company_data->company_base_url : "";
 
                     unset($res->device_android);
                     unset($res->device_iphone);
@@ -170,44 +162,44 @@ class UserController extends REST_Controller {
                             $remaining_time = ($lockout_duration - ($current_time - $lockout_time)) / 60;
                             $message = 'Too many failed login attempts. Try again in ' . ceil($remaining_time) . ' minutes.';
                             $response_pass = (object)array();
-                            $this->response(array('status'=>'error','message'=>$message,'Root'=>$response_pass), 200);
+                            $this->response(array('status' => 'error', 'message' => $message, 'Root' => $response_pass), 200);
                             return;
-                        } else { 
+                        } else {
                             // Reset failed attempts after lockout time expires
                             $this->User->reset_failed_attempts($res->user_id);
                         }
                     }
                     //@end
 
-                    
-                    
-                } 
+
+
+                }
 
                 //@kiran@25092023 - Company-logo-pass
                 $res->company_logo_url = "";
                 $res->company_name = $company_data->company_name ?? "";
-                if($company_data->company_logo && file_exists('uploads/company_logos/'.$company_data->company_logo)){
-                    $res->company_logo_url = site_url()."uploads/company_logos/".$company_data->company_logo;
+                if ($company_data->company_logo && file_exists('uploads/company_logos/' . $company_data->company_logo)) {
+                    $res->company_logo_url = site_url() . "uploads/company_logos/" . $company_data->company_logo;
                 }
 
                 // Save Token
                 //@kiran@21-6-2023 User must not log out from the app if they log in to the web
                 $is_updatetoken = ($is_admin == 1 && $res->Authorization) ? false : true;
-                if($is_updatetoken):
-                    $tokenArg = array("user_id"=>$res->user_id,"email"=>$res->email,"timestamp"=>now(),"company_id"=>$res->company_id);
+                if ($is_updatetoken):
+                    $tokenArg = array("user_id" => $res->user_id, "email" => $res->email, "timestamp" => now(), "company_id" => $res->company_id);
                     $token = $this->User->saveGenerateJwtToken($tokenArg);
                     $res->Authorization = $token;
                 endif;
-                
-                $this->save_device_token($res->user_id,$device_type,$device_token);
 
-                $res->user_avatar = $res->user_avatar !='' ? site_url().IMAGES_UPLOAD_DISPLAY_PATH."profile_pic/".$res->user_avatar : site_url().IMAGES_UPLOAD_DISPLAY_PATH."user_avatar_default.png";
-                
+                $this->save_device_token($res->user_id, $device_type, $device_token);
+
+                $res->user_avatar = $res->user_avatar != '' ? site_url() . IMAGES_UPLOAD_DISPLAY_PATH . "profile_pic/" . $res->user_avatar : site_url() . IMAGES_UPLOAD_DISPLAY_PATH . "user_avatar_default.png";
+
                 unset($res->password);
-                
+
                 $res->selected_module_detail = (object)array();
-                if($res->selected_module_id){
-                    $res->selected_module_detail = $this->Sitefunction->fetchData("modules",array("module_id"=>$res->selected_module_id,"deleted_at"=>"0000-00-00 00:00:00"),"module_id,module_name,module_type,selected_tab_id,selected_page_id")[0] ?? (object)array();
+                if ($res->selected_module_id) {
+                    $res->selected_module_detail = $this->Sitefunction->fetchData("modules", array("module_id" => $res->selected_module_id, "deleted_at" => "0000-00-00 00:00:00"), "module_id,module_name,module_type,selected_tab_id,selected_page_id")[0] ?? (object)array();
                     $res->selected_module_detail->app_labels = $this->ModuleModel->getModuleLabel($res->selected_module_id);
                 }
 
@@ -222,22 +214,22 @@ class UserController extends REST_Controller {
                     //@gunjan@29102024 - check 90 Days Password Update
                     if ($res->enable_password == 1) {
                         //@gunjan@26092024 - 90 days password Validation
-                    $encrypt_user_id = $this->User->checkPasswordChange($res);//die;
+                        $encrypt_user_id = $this->User->checkPasswordChange($res); //die;
                         if ($encrypt_user_id) { //echo "hello";die;
                             $res->is_new_password = "1";
                             $res->is_new_password_Msg = 'Your password has expired as part of our 90-day security policy. Please update your password to continue accessing your account.';
                         }
                     }
                     //@end
-                    
+
                     //@14112024encrypt email :
                     $key = '07df08a974f8abf0ee3d9b0b067e719bfb9457feee73563f4197281676dcb42e';
-			        $iv = openssl_random_pseudo_bytes(openssl_cipher_iv_length('aes-256-cbc'));
+                    $iv = openssl_random_pseudo_bytes(openssl_cipher_iv_length('aes-256-cbc'));
                     $emailToEncrypt = $res->email;
                     $encryptedEmail = openssl_encrypt($emailToEncrypt, 'aes-256-cbc', $key, 0, $iv);
                     $encryptedEmailPayload = base64_encode($encryptedEmail . '::' . $iv);
-                    $res->email_encrypted=$encryptedEmailPayload;
-                    
+                    $res->email_encrypted = $encryptedEmailPayload;
+
                     // Convert $otp_userData to JSON format
                     $dataToEncrypt = json_encode($res);
                     //print_r($api_response->Root->email_encrypted);die;
@@ -246,21 +238,20 @@ class UserController extends REST_Controller {
 
                     // Encode both the encrypted data and the IV in base64 to send them in a URL-friendly way
                     $encryptedPayload = base64_encode($encryptedData . '::' . $iv);
-                    
+
                     $res->dataValue = $encryptedPayload;
 
                     // Send OTP to user's email and redirect to OTP verification page
-                    $params = array("user_id" => $res->user_id, 'email' => $encryptedEmailPayload); 
+                    $params = array("user_id" => $res->user_id, 'email' => $encryptedEmailPayload);
                     //$params = array("user_id" => $res->user_id, 'email' => $res->email, 'password' => $password, 'is_admin' => $is_admin, 'device_type' => $device_type, 'device_token' => $device_token);
                     $url  = site_url() . "api/v4/send_otp";
-                    $api_response = $this->Sitefunction->callAPI("POST", $url, $res, $this->Authorization, 'response');//print_r($res);die;
+                    $api_response = $this->Sitefunction->callAPI("POST", $url, $res, $this->Authorization, 'response'); //print_r($res);die;
                     $status = $api_response->status;
                     $message = $api_response->message;
-                    if($status=='success')
-                    {
+                    if ($status == 'success') {
                         $newstatus = 'otp_success';
                     }
-                    $this->response(array('status'=>$status,'newstatus'=>$newstatus,'message'=>$message,'Root'=>$res), 200);
+                    $this->response(array('status' => $status, 'newstatus' => $newstatus, 'message' => $message, 'Root' => $res), 200);
                     //$this->response(array('status'=>$status,'message'=>$message,'Root'=>$api_response->Root), 200);
                 }
                 //@end
@@ -268,23 +259,21 @@ class UserController extends REST_Controller {
                 //@gunjan@29102024 - check 90 Days Password Update
                 if ($res->enable_password == 1) {
                     //@gunjan@26092024 - 90 days password Validation
-                   $encrypt_user_id = $this->User->checkPasswordChange($res);//die;
+                    $encrypt_user_id = $this->User->checkPasswordChange($res); //die;
                     if ($encrypt_user_id) { //echo "hello";die;
                         $res->is_new_password = "1";
                         $res->is_new_password_Msg = 'Your password has expired as part of our 90-day security policy. Please update your password to continue accessing your account.';
                     }
                 }
                 //@end
-                
+
                 $status = "success";
                 $message = "Login Successfully.";
                 $techfiles = $res;
-            }
-            else
-            {
-                $res = $this->Sitefunction->getIdWiseData("users","email",$email);
-                
-                $res_temp = $this->Sitefunction->getIdWiseData("signup_temp","email",$email);
+            } else {
+                $res = $this->Sitefunction->getIdWiseData("users", "email", $email);
+
+                $res_temp = $this->Sitefunction->getIdWiseData("signup_temp", "email", $email);
 
                 // @gunjan@30092024 -  If the password is wrong, increment failed attempts
                 // Check how many failed attempts the user has made
@@ -292,11 +281,10 @@ class UserController extends REST_Controller {
                 if ($remaining_attempts >= 0) {
                     // If the password is wrong, increment failed attempts
                     $this->User->increment_failed_attempts($res->user_id);
-                    
-                    if($remaining_attempts>0){
-                    $message = "Username or password does not match. You have " . $remaining_attempts . " remaining attempt(s).";
-                    }
-                    else{
+
+                    if ($remaining_attempts > 0) {
+                        $message = "Username or password does not match. You have " . $remaining_attempts . " remaining attempt(s).";
+                    } else {
                         $message = "You have exceeded the maximum number of login attempts. Please try again after 10 minutes.";
                     }
                 } else {
@@ -304,13 +292,11 @@ class UserController extends REST_Controller {
                     $currentTime = date('Y-m-d H:i:s');
                     $lastFailedLoginWithBuffer = date('Y-m-d H:i:s', strtotime($res->last_failed_login . ' +10 minutes'));
 
-                    if($lastFailedLoginWithBuffer < $currentTime)
-                    {
+                    if ($lastFailedLoginWithBuffer < $currentTime) {
                         $this->User->reset_failed_attempts($res->user_id);
                         $this->User->increment_failed_attempts($res->user_id);
                         $message = "Username or password does not match. You have 3 remaining attempt(s).";
-                    }
-                    else{
+                    } else {
                         $lockout_time = strtotime($res->last_failed_login);
                         $current_time = time();
                         $lockout_duration = 10 * 60; // 10 minutes in seconds
@@ -318,39 +304,35 @@ class UserController extends REST_Controller {
                         if (($current_time - $lockout_time) < $lockout_duration) {
                             $remaining_time = ($lockout_duration - ($current_time - $lockout_time)) / 60;
                             $message = 'Too many failed login attempts. Try again in ' . ceil($remaining_time) . ' minutes.';
-                            
-                        } else { 
+                        } else {
                             // Reset failed attempts after lockout time expires
                             //$this->User->reset_failed_attempts($res->user_id);
                             $message = "You have exceeded the maximum number of login attempts. Please try again after 10 minutescc.";
                         }
-                    //$message = "You have exceeded the maximum number of login attempts. Please try again after 10 minutes.";
+                        //$message = "You have exceeded the maximum number of login attempts. Please try again after 10 minutes.";
                     }
                     //@end
                 }
                 //$message = "Username or password does not match. You have " . $remaining_attempts . " remaining attempt(s).";
                 //@end
-                
+
                 //$message = "Username or password does not match.";
-                if($res->user_status == 1){
-                    $message = "You are not allowed to login into app as your account has been disabled by admin.";    
-                }
-                elseif($res_temp != null && !$res){
-                    $message = "Your account is inactive";  
+                if ($res->user_status == 1) {
+                    $message = "You are not allowed to login into app as your account has been disabled by admin.";
+                } elseif ($res_temp != null && !$res) {
+                    $message = "Your account is inactive";
                 }
 
                 $status = "invalid";
                 $techfiles = (object)$email;
             }
-        }
-        else
-        {
+        } else {
             $status = "incomplete";
             $message = "Please fill all the mandatory fields.";
             $techfiles = (object)$email;
         }
 
-        $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
     }
 
     public function login_post()
@@ -362,8 +344,7 @@ class UserController extends REST_Controller {
         $device_type = trim($this->input->post('device_type'));
         $device_token = trim($this->input->post('device_token'));
         $ip_address = trim($this->input->post('ip_address'));
-        if($ip_address=='')
-        {
+        if ($ip_address == '') {
             $ip_address = getIpAddress();
         }
         //$ip_address = trim($this->input->ip_address());
@@ -372,32 +353,30 @@ class UserController extends REST_Controller {
         //$ip_address = getIpAddress();
         //$ip_address = $_SERVER['REMOTE_ADDR'];//die;
 
-        if (isset($email) && $email != '' && $password !='')
-        {
+        if (isset($email) && $email != '' && $password != '') {
             $password_en = $this->Sitefunction->encrypt($password);
-            $res = $this->User->login_app($email, $password_en,$is_admin);
-            
-            if ($res)
-            {    
+            $res = $this->User->login_app($email, $password_en, $is_admin);
+
+            if ($res) {
                 $res->company_base_url = "";
 
-                if($res->company_id !=0){
-                    $company_data = $this->Sitefunction->getIdWiseData("companies","company_id",$res->company_id);
-                    if($company_data !='' && $company_data->company_status ==1){
+                if ($res->company_id != 0) {
+                    $company_data = $this->Sitefunction->getIdWiseData("companies", "company_id", $res->company_id);
+                    if ($company_data != '' && $company_data->company_status == 1) {
                         $message = "Your Company Disabled by our admin";
                         $status = "error";
                         $techfiles = array();
-                        $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+                        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
                     }
-                    if($company_data !='' && $company_data->valid_till != '0000-00-00'){
-                        if(strtotime(date('Y-m-d')) > strtotime($company_data->valid_till)){
+                    if ($company_data != '' && $company_data->valid_till != '0000-00-00') {
+                        if (strtotime(date('Y-m-d')) > strtotime($company_data->valid_till)) {
                             $message = "Validity Expired, Please Contact Admin for Renewal.";
                             $status = "error";
                             $techfiles = array();
-                            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+                            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
                         }
                     }
-                    $res->company_base_url = $company_data !='' ? $company_data->company_base_url : "";
+                    $res->company_base_url = $company_data != '' ? $company_data->company_base_url : "";
 
                     unset($res->device_android);
                     unset($res->device_iphone);
@@ -406,18 +385,17 @@ class UserController extends REST_Controller {
                     // Check if the user has been locked out due to failed attempts
                     //$ip_address = $this->input->ip_address();//die;
                     $userSession = $this->Sitefunction->fetchData("failed_login_attempts", array("ip_address" => $ip_address, "email" => $email));
-                    $failed_attempts = $userSession[0]->failed_attempts;//die;
+                    $failed_attempts = $userSession[0]->failed_attempts; //die;
                     $failed_attemptsId = $userSession[0]->id;
                     $last_failed_login = $userSession[0]->last_failed_login;
-                    if(!$userSession)
-                    { 
+                    if (!$userSession) {
                         $insert_userData = array(
                             "email" => $res->email,
                             //"ip_address" => $this->input->ip_address(),
                             "ip_address" => $ip_address,
                             "last_failed_login" => CURRENT_DATETIME,
                             "failed_attempts" => 0,
-                        );//print_r($insert_userData);die;
+                        ); //print_r($insert_userData);die;
                         $this->Sitefunction->insertData("failed_login_attempts", $insert_userData);
                         $userSession = $this->Sitefunction->fetchData("failed_login_attempts", array("ip_address" => $ip_address, "email" => $email));
                         $failed_attempts = $userSession[0]->failed_attempts;
@@ -426,55 +404,55 @@ class UserController extends REST_Controller {
                     }
                     // echo $res->last_failed_login.'<br>';
                     // echo $last_failed_login;
-                        if ($failed_attempts >= 4) {
-                            $lockout_time = strtotime($last_failed_login);
-                            $current_time = time();
-                            $lockout_duration = 10 * 60; // 10 minutes in seconds
+                    if ($failed_attempts >= 4) {
+                        $lockout_time = strtotime($last_failed_login);
+                        $current_time = time();
+                        $lockout_duration = 10 * 60; // 10 minutes in seconds
 
-                            if (($current_time - $lockout_time) < $lockout_duration) {
-                                $remaining_time = ($lockout_duration - ($current_time - $lockout_time)) / 60;
-                                $message = 'Too many failed login attempts. Try again in ' . ceil($remaining_time) . ' minutes.';
-                                $response_pass = (object)array();
-                                $this->response(array('status'=>'error','message'=>$message,'Root'=>$response_pass), 200);
-                                return;
-                            } else {  
-                                // Reset failed attempts after lockout time expires
-                                //$this->User->reset_failed_attempts($res->user_id);
-                                $this->LoginAttemptModel->reset_failed_attempts($failed_attemptsId);
-                            }
+                        if (($current_time - $lockout_time) < $lockout_duration) {
+                            $remaining_time = ($lockout_duration - ($current_time - $lockout_time)) / 60;
+                            $message = 'Too many failed login attempts. Try again in ' . ceil($remaining_time) . ' minutes.';
+                            $response_pass = (object)array();
+                            $this->response(array('status' => 'error', 'message' => $message, 'Root' => $response_pass), 200);
+                            return;
+                        } else {
+                            // Reset failed attempts after lockout time expires
+                            //$this->User->reset_failed_attempts($res->user_id);
+                            $this->LoginAttemptModel->reset_failed_attempts($failed_attemptsId);
                         }
-                        //@end
-                    
+                    }
+                    //@end
 
-                    
-                    
-                } 
+
+
+
+                }
 
                 //@kiran@25092023 - Company-logo-pass
                 $res->company_logo_url = "";
                 $res->company_name = $company_data->company_name ?? "";
-                if($company_data->company_logo && file_exists('uploads/company_logos/'.$company_data->company_logo)){
-                    $res->company_logo_url = site_url()."uploads/company_logos/".$company_data->company_logo;
+                if ($company_data->company_logo && file_exists('uploads/company_logos/' . $company_data->company_logo)) {
+                    $res->company_logo_url = site_url() . "uploads/company_logos/" . $company_data->company_logo;
                 }
 
                 // Save Token
                 //@kiran@21-6-2023 User must not log out from the app if they log in to the web
                 $is_updatetoken = ($is_admin == 1 && $res->Authorization) ? false : true;
-                if($is_updatetoken):
-                    $tokenArg = array("user_id"=>$res->user_id,"email"=>$res->email,"timestamp"=>now(),"company_id"=>$res->company_id);
+                if ($is_updatetoken):
+                    $tokenArg = array("user_id" => $res->user_id, "email" => $res->email, "timestamp" => now(), "company_id" => $res->company_id);
                     $token = $this->User->saveGenerateJwtToken($tokenArg);
                     $res->Authorization = $token;
                 endif;
-                
-                $this->save_device_token($res->user_id,$device_type,$device_token);
 
-                $res->user_avatar = $res->user_avatar !='' ? site_url().IMAGES_UPLOAD_DISPLAY_PATH."profile_pic/".$res->user_avatar : site_url().IMAGES_UPLOAD_DISPLAY_PATH."user_avatar_default.png";
-                
+                $this->save_device_token($res->user_id, $device_type, $device_token);
+
+                $res->user_avatar = $res->user_avatar != '' ? site_url() . IMAGES_UPLOAD_DISPLAY_PATH . "profile_pic/" . $res->user_avatar : site_url() . IMAGES_UPLOAD_DISPLAY_PATH . "user_avatar_default.png";
+
                 unset($res->password);
-                
+
                 $res->selected_module_detail = (object)array();
-                if($res->selected_module_id){
-                    $res->selected_module_detail = $this->Sitefunction->fetchData("modules",array("module_id"=>$res->selected_module_id,"deleted_at"=>"0000-00-00 00:00:00"),"module_id,module_name,module_type,selected_tab_id,selected_page_id")[0] ?? (object)array();
+                if ($res->selected_module_id) {
+                    $res->selected_module_detail = $this->Sitefunction->fetchData("modules", array("module_id" => $res->selected_module_id, "deleted_at" => "0000-00-00 00:00:00"), "module_id,module_name,module_type,selected_tab_id,selected_page_id")[0] ?? (object)array();
                     $res->selected_module_detail->app_labels = $this->ModuleModel->getModuleLabel($res->selected_module_id);
                 }
 
@@ -484,9 +462,8 @@ class UserController extends REST_Controller {
                 //@end
 
                 // @gunjan@12122024 -  to show message for mandatory change password
-                if($res->is_new_password == 1)
-                {
-                    $res->is_new_password_Msg = "Your session has expired. Please change your password for your accounts security.";
+                if ($res->is_new_password == 1) {
+                    $res->is_new_password_Msg = 'testing message';
                 }
                 //@end
 
@@ -497,22 +474,22 @@ class UserController extends REST_Controller {
                     //@gunjan@29102024 - check 90 Days Password Update
                     if ($res->enable_password == 1) {
                         //@gunjan@26092024 - 90 days password Validation
-                    $encrypt_user_id = $this->User->checkPasswordChange($res);//die;
+                        $encrypt_user_id = $this->User->checkPasswordChange($res); //die;
                         if ($encrypt_user_id) { //echo "hello";die;
                             $res->is_new_password = "1";
                             $res->is_new_password_Msg = 'Your password has expired as part of our 90-day security policy. Please update your password to continue accessing your account.';
                         }
                     }
                     //@end
-                    
+
                     //@14112024encrypt email :
                     $key = '07df08a974f8abf0ee3d9b0b067e719bfb9457feee73563f4197281676dcb42e';
-			        $iv = openssl_random_pseudo_bytes(openssl_cipher_iv_length('aes-256-cbc'));
+                    $iv = openssl_random_pseudo_bytes(openssl_cipher_iv_length('aes-256-cbc'));
                     $emailToEncrypt = $res->email;
                     $encryptedEmail = openssl_encrypt($emailToEncrypt, 'aes-256-cbc', $key, 0, $iv);
                     $encryptedEmailPayload = base64_encode($encryptedEmail . '::' . $iv);
-                    $res->email_encrypted=$encryptedEmailPayload;
-                    
+                    $res->email_encrypted = $encryptedEmailPayload;
+
                     // Convert $otp_userData to JSON format
                     $dataToEncrypt = json_encode($res);
                     //print_r($api_response->Root->email_encrypted);die;
@@ -521,21 +498,31 @@ class UserController extends REST_Controller {
 
                     // Encode both the encrypted data and the IV in base64 to send them in a URL-friendly way
                     $encryptedPayload = base64_encode($encryptedData . '::' . $iv);
-                    
+
                     $res->dataValue = $encryptedPayload;
 
                     // Send OTP to user's email and redirect to OTP verification page
-                    $params = array("user_id" => $res->user_id, 'email' => $encryptedEmailPayload); 
+                    $params = array("user_id" => $res->user_id, 'email' => $encryptedEmailPayload);
                     //$params = array("user_id" => $res->user_id, 'email' => $res->email, 'password' => $password, 'is_admin' => $is_admin, 'device_type' => $device_type, 'device_token' => $device_token);
                     $url  = site_url() . "api/v4/send_otp";
-                    $api_response = $this->Sitefunction->callAPI("POST", $url, $res, $this->Authorization, 'response');//print_r($res);die;
+                    //@mitesh@23122024 Convert object into string as it creating issue in call api curl function 
+                    $postData = clone $res;
+                    $postData->selected_module_detail = '';
+                    $postData =(array)$postData;
+
+                    //@mitesh@23122024 Convert object into string as it creating issue in call api curl function 
+                    $postData = $res;
+                    unset($postData->selected_module_detail);
+                    $postData = (array)$postData;
+
+                    $api_response = $this->Sitefunction->callAPI("POST", $url, $postData, $this->Authorization, 'response'); //print_r($res);die;
+
                     $status = $api_response->status;
                     $message = $api_response->message;
-                    if($status=='success')
-                    {
+                    if ($status == 'success') {
                         $newstatus = 'otp_success';
                     }
-                    $this->response(array('status'=>$status,'newstatus'=>$newstatus,'message'=>$message,'Root'=>$res), 200);
+                    $this->response(array('status' => $status, 'newstatus' => $newstatus, 'message' => $message, 'Root' => $res), 200);
                     //$this->response(array('status'=>$status,'message'=>$message,'Root'=>$api_response->Root), 200);
                 }
                 //@end
@@ -543,37 +530,33 @@ class UserController extends REST_Controller {
                 //@gunjan@29102024 - check 90 Days Password Update
                 if ($res->enable_password == 1) {
                     //@gunjan@26092024 - 90 days password Validation
-                   $encrypt_user_id = $this->User->checkPasswordChange($res);//die;
+                    $encrypt_user_id = $this->User->checkPasswordChange($res); //die;
                     if ($encrypt_user_id) { //echo "hello";die;
                         $res->is_new_password = "1";
                         $res->is_new_password_Msg = 'Your password has expired as part of our 90-day security policy. Please update your password to continue accessing your account.';
                     }
                 }
                 //@end
-                
+
                 $status = "success";
                 $message = "Login Successfully.";
                 $techfiles = $res;
-            }
-            else
-            {
-                $res = $this->Sitefunction->getIdWiseData("users","email",$email);
-                
-                $res_temp = $this->Sitefunction->getIdWiseData("signup_temp","email",$email);
+            } else {
+                $res = $this->Sitefunction->getIdWiseData("users", "email", $email);
+
+                $res_temp = $this->Sitefunction->getIdWiseData("signup_temp", "email", $email);
 
                 // @gunjan@30092024 -  If the password is wrong, increment failed attempts
                 // Check how many failed attempts the user has made
                 //$sessionId =  $this->session->session_id;
                 //$ip_address = $this->input->ip_address();//die;
                 $userSession = $this->Sitefunction->fetchData("failed_login_attempts", array("ip_address" => $ip_address, "email" => $email));
-                $failed_attempts = $userSession[0]->failed_attempts;//die;
+                $failed_attempts = $userSession[0]->failed_attempts; //die;
                 $failed_attemptsId = $userSession[0]->id;
                 $last_failed_login = $userSession[0]->last_failed_login;
-                
-                if(!$userSession)
-                { 
-                    if($res->email)
-                    {
+
+                if (!$userSession) {
+                    if ($res->email) {
                         $insert_userData = array(
                             "email" => $res->email,
                             //"ip_address" => $this->input->ip_address(),
@@ -588,16 +571,15 @@ class UserController extends REST_Controller {
                         $last_failed_login = $userSession[0]->last_failed_login;
                     }
                 }
-                
+
                 $remaining_attempts = 4 - $failed_attempts - 1;
                 if ($remaining_attempts >= 0) {
                     // If the password is wrong, increment failed attempts
                     $this->LoginAttemptModel->increment_failed_attempts($failed_attemptsId);
-                    
-                    if($remaining_attempts>0){
-                    $message = "Username or password does not match. You have " . $remaining_attempts . " remaining attempt(s).";
-                    }
-                    else{
+
+                    if ($remaining_attempts > 0) {
+                        $message = "Username or password does not match. You have " . $remaining_attempts . " remaining attempt(s).";
+                    } else {
                         $message = "You have exceeded the maximum number of login attempts. Please try again after 10 minutes.";
                     }
                 } else {
@@ -605,13 +587,11 @@ class UserController extends REST_Controller {
                     $currentTime = date('Y-m-d H:i:s');
                     $lastFailedLoginWithBuffer = date('Y-m-d H:i:s', strtotime($last_failed_login . ' +10 minutes'));
 
-                    if($lastFailedLoginWithBuffer < $currentTime)
-                    {
+                    if ($lastFailedLoginWithBuffer < $currentTime) {
                         $this->LoginAttemptModel->reset_failed_attempts($failed_attemptsId);
                         $this->LoginAttemptModel->increment_failed_attempts($failed_attemptsId);
                         $message = "Username or password does not match. You have 3 remaining attempt(s).";
-                    }
-                    else{
+                    } else {
                         $lockout_time = strtotime($last_failed_login);
                         $current_time = time();
                         $lockout_duration = 10 * 60; // 10 minutes in seconds
@@ -619,43 +599,37 @@ class UserController extends REST_Controller {
                         if (($current_time - $lockout_time) < $lockout_duration) {
                             $remaining_time = ($lockout_duration - ($current_time - $lockout_time)) / 60;
                             $message = 'Too many failed login attempts. Try again in ' . ceil($remaining_time) . ' minutes.';
-                            
-                        } else { 
+                        } else {
                             // Reset failed attempts after lockout time expires
                             //$this->User->reset_failed_attempts($res->user_id);
                             $message = "You have exceeded the maximum number of login attempts. Please try again after 10 minutes.";
                         }
-                    //$message = "You have exceeded the maximum number of login attempts. Please try again after 10 minutes.";
+                        //$message = "You have exceeded the maximum number of login attempts. Please try again after 10 minutes.";
                     }
                     //@end
                 }
                 //$message = "Username or password does not match. You have " . $remaining_attempts . " remaining attempt(s).";
                 //@end
-                
+
                 //$message = "Username or password does not match.";
-                if($res->user_status == 1){
-                    $message = "You are not allowed to login into app as your account has been disabled by admin.";    
-                }
-                elseif($res_temp != null && !$res){
-                    $message = "Your account is inactive";  
-                }
-                elseif(!$res->email)
-                {
-                    $message = "Invalid details. Please try again.";  
+                if ($res->user_status == 1) {
+                    $message = "You are not allowed to login into app as your account has been disabled by admin.";
+                } elseif ($res_temp != null && !$res) {
+                    $message = "Your account is inactive";
+                } elseif (!$res->email) {
+                    $message = "Invalid details. Please try again.";
                 }
 
                 $status = "invalid";
                 $techfiles = (object)$email;
             }
-        }
-        else
-        {
+        } else {
             $status = "incomplete";
             $message = "Please fill all the mandatory fields.";
             $techfiles = (object)$email;
         }
 
-        $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
     }
 
     public function login_postBackup_11102024()
@@ -667,32 +641,30 @@ class UserController extends REST_Controller {
         $device_type = trim($this->input->post('device_type'));
         $device_token = trim($this->input->post('device_token'));
 
-        if (isset($email) && $email != '' && $password !='')
-        {
+        if (isset($email) && $email != '' && $password != '') {
             $password_en = $this->Sitefunction->encrypt($password);
-            $res = $this->User->login_app($email, $password_en,$is_admin);
-            
-            if ($res)
-            {    
+            $res = $this->User->login_app($email, $password_en, $is_admin);
+
+            if ($res) {
                 $res->company_base_url = "";
 
-                if($res->company_id !=0){
-                    $company_data = $this->Sitefunction->getIdWiseData("companies","company_id",$res->company_id);
-                    if($company_data !='' && $company_data->company_status ==1){
+                if ($res->company_id != 0) {
+                    $company_data = $this->Sitefunction->getIdWiseData("companies", "company_id", $res->company_id);
+                    if ($company_data != '' && $company_data->company_status == 1) {
                         $message = "Your Company Disabled by our admin";
                         $status = "error";
                         $techfiles = array();
-                        $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+                        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
                     }
-                    if($company_data !='' && $company_data->valid_till != '0000-00-00'){
-                        if(strtotime(date('Y-m-d')) > strtotime($company_data->valid_till)){
+                    if ($company_data != '' && $company_data->valid_till != '0000-00-00') {
+                        if (strtotime(date('Y-m-d')) > strtotime($company_data->valid_till)) {
                             $message = "Validity Expired, Please Contact Admin for Renewal.";
                             $status = "error";
                             $techfiles = array();
-                            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+                            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
                         }
                     }
-                    $res->company_base_url = $company_data !='' ? $company_data->company_base_url : "";
+                    $res->company_base_url = $company_data != '' ? $company_data->company_base_url : "";
 
                     unset($res->device_android);
                     unset($res->device_iphone);
@@ -707,44 +679,44 @@ class UserController extends REST_Controller {
                         if (($current_time - $lockout_time) < $lockout_duration) {
                             $remaining_time = ($lockout_duration - ($current_time - $lockout_time)) / 60;
                             $message = 'Too many failed login attempts. Try again in ' . ceil($remaining_time) . ' minutes.';
-                            $this->response(array('status'=>'error','message'=>$message,'Root'=>[]), 200);
+                            $this->response(array('status' => 'error', 'message' => $message, 'Root' => []), 200);
                             return;
-                        } else { 
+                        } else {
                             // Reset failed attempts after lockout time expires
                             $this->User->reset_failed_attempts($res->user_id);
                         }
                     }
                     //@end
 
-                    
-                    
-                } 
+
+
+                }
 
                 //@kiran@25092023 - Company-logo-pass
                 $res->company_logo_url = "";
                 $res->company_name = $company_data->company_name ?? "";
-                if($company_data->company_logo && file_exists('uploads/company_logos/'.$company_data->company_logo)){
-                    $res->company_logo_url = site_url()."uploads/company_logos/".$company_data->company_logo;
+                if ($company_data->company_logo && file_exists('uploads/company_logos/' . $company_data->company_logo)) {
+                    $res->company_logo_url = site_url() . "uploads/company_logos/" . $company_data->company_logo;
                 }
 
                 // Save Token
                 //@kiran@21-6-2023 User must not log out from the app if they log in to the web
                 $is_updatetoken = ($is_admin == 1 && $res->Authorization) ? false : true;
-                if($is_updatetoken):
-                    $tokenArg = array("user_id"=>$res->user_id,"email"=>$res->email,"timestamp"=>now(),"company_id"=>$res->company_id);
+                if ($is_updatetoken):
+                    $tokenArg = array("user_id" => $res->user_id, "email" => $res->email, "timestamp" => now(), "company_id" => $res->company_id);
                     $token = $this->User->saveGenerateJwtToken($tokenArg);
                     $res->Authorization = $token;
                 endif;
-                
-                $this->save_device_token($res->user_id,$device_type,$device_token);
 
-                $res->user_avatar = $res->user_avatar !='' ? site_url().IMAGES_UPLOAD_DISPLAY_PATH."profile_pic/".$res->user_avatar : site_url().IMAGES_UPLOAD_DISPLAY_PATH."user_avatar_default.png";
-                
+                $this->save_device_token($res->user_id, $device_type, $device_token);
+
+                $res->user_avatar = $res->user_avatar != '' ? site_url() . IMAGES_UPLOAD_DISPLAY_PATH . "profile_pic/" . $res->user_avatar : site_url() . IMAGES_UPLOAD_DISPLAY_PATH . "user_avatar_default.png";
+
                 unset($res->password);
-                
+
                 $res->selected_module_detail = (object)array();
-                if($res->selected_module_id){
-                    $res->selected_module_detail = $this->Sitefunction->fetchData("modules",array("module_id"=>$res->selected_module_id,"deleted_at"=>"0000-00-00 00:00:00"),"module_id,module_name,module_type,selected_tab_id,selected_page_id")[0] ?? (object)array();
+                if ($res->selected_module_id) {
+                    $res->selected_module_detail = $this->Sitefunction->fetchData("modules", array("module_id" => $res->selected_module_id, "deleted_at" => "0000-00-00 00:00:00"), "module_id,module_name,module_type,selected_tab_id,selected_page_id")[0] ?? (object)array();
                     $res->selected_module_detail->app_labels = $this->ModuleModel->getModuleLabel($res->selected_module_id);
                 }
 
@@ -753,7 +725,7 @@ class UserController extends REST_Controller {
                 //@end
 
                 //@gunjan@14102024 - MFA feature
-                if ($res->enable_mfa == 1) { 
+                if ($res->enable_mfa == 1) {
                     // Send OTP to user's email and redirect to OTP verification page
                     $params = array("user_id" => $res->user_id, 'email' => $res->email);
                     //$params = array("user_id" => $res->user_id, 'email' => $res->email, 'password' => $password, 'is_admin' => $is_admin, 'device_type' => $device_type, 'device_token' => $device_token);
@@ -761,20 +733,18 @@ class UserController extends REST_Controller {
                     $api_response = $this->Sitefunction->callAPI("POST", $url, $res, $this->Authorization, 'response');
                     $status = $api_response->status;
                     $message = $api_response->message;
-                    $this->response(array('status'=>$status,'message'=>$message,'Root'=>$res), 200);
+                    $this->response(array('status' => $status, 'message' => $message, 'Root' => $res), 200);
                     //$this->response(array('status'=>$status,'message'=>$message,'Root'=>$api_response->Root), 200);
                 }
                 //@end
-                
+
                 $status = "success";
                 $message = "Login Successfully.";
                 $techfiles = $res;
-            }
-            else
-            {
-                $res = $this->Sitefunction->getIdWiseData("users","email",$email);
-                
-                $res_temp = $this->Sitefunction->getIdWiseData("signup_temp","email",$email);
+            } else {
+                $res = $this->Sitefunction->getIdWiseData("users", "email", $email);
+
+                $res_temp = $this->Sitefunction->getIdWiseData("signup_temp", "email", $email);
 
                 // @gunjan@30092024 -  If the password is wrong, increment failed attempts
                 // Check how many failed attempts the user has made
@@ -782,11 +752,10 @@ class UserController extends REST_Controller {
                 if ($remaining_attempts >= 0) {
                     // If the password is wrong, increment failed attempts
                     $this->User->increment_failed_attempts($res->user_id);
-                    
-                    if($remaining_attempts>0){
-                    $message = "Username or password does not match. You have " . $remaining_attempts . " remaining attempt(s).";
-                    }
-                    else{
+
+                    if ($remaining_attempts > 0) {
+                        $message = "Username or password does not match. You have " . $remaining_attempts . " remaining attempt(s).";
+                    } else {
                         $message = "You have exceeded the maximum number of login attempts. Please try again after 10 minutes.";
                     }
                 } else {
@@ -794,50 +763,47 @@ class UserController extends REST_Controller {
                 }
                 //$message = "Username or password does not match. You have " . $remaining_attempts . " remaining attempt(s).";
                 //@end
-                
+
                 //$message = "Username or password does not match.";
-                if($res->user_status == 1){
-                    $message = "You are not allowed to login into app as your account has been disabled by admin.";    
-                }
-                elseif($res_temp != null && !$res){
-                    $message = "Your account is inactive";  
+                if ($res->user_status == 1) {
+                    $message = "You are not allowed to login into app as your account has been disabled by admin.";
+                } elseif ($res_temp != null && !$res) {
+                    $message = "Your account is inactive";
                 }
 
                 $status = "invalid";
                 $techfiles = (object)$email;
             }
-        }
-        else
-        {
+        } else {
             $status = "incomplete";
             $message = "Please fill all the mandatory fields.";
             $techfiles = (object)$email;
         }
 
-        $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
     }
 
     public function forgotpassword_post()
     {
-        
+
         $email = trim($this->input->post('email'));
 
         if (isset($email) && $email != '') {
             //$user_data = $this->Sitefunction->getIdWiseData("users", "email", $email); //@gunjan@19122024 - code commented by gunjan
             //@gunjan@19122024 - get user email with deleted_at check
             $this->db->select('*');
-                        $this->db->from('users');
-                        $this->db->where('email', $email);
-                        $this->db->where('deleted_at', '0000-00-00 00:00:00');
-                        $query = $this->db->get();
-                        $user_data = $query->row(); 
+            $this->db->from('users');
+            $this->db->where('email', $email);
+            $this->db->where('deleted_at', '0000-00-00 00:00:00');
+            $query = $this->db->get();
+            $user_data = $query->row();
             //@end
             if ($user_data) {
                 // $email_content = $this->EmailModel->getEmailContent('1');
                 $token = $this->Sitefunction->encrypt($user_data->user_id);
                 $subject = "DFOS : Forgot your password";
-               // $password_link = site_url() . "user/resetpassword?link=" . $token;
-               $password_link = site_url() . "user/resetpassword?link=" . strtotime(date('Y-m-d H:i:s')) . '-' . $token; // @gunjan@26112024 - #vaptreport - Reset Password link can be used multiple times
+                // $password_link = site_url() . "user/resetpassword?link=" . $token;
+                $password_link = site_url() . "user/resetpassword?link=" . strtotime(date('Y-m-d H:i:s')) . '-' . $token; // @gunjan@26112024 - #vaptreport - Reset Password link can be used multiple times
 
                 $email_content = array(
                     'firstname' => $user_data->firstname,
@@ -845,55 +811,51 @@ class UserController extends REST_Controller {
                     'password_link' => $password_link,
                 );
                 // $message = str_replace('%firstname%', $email_content['firstname'] . " " . $email_content['lastname'], str_replace('%link_reset%', $password_link, $email_content));
-    
+
                 //@kiran@12072024#phpmailerRemove
                 //$res = $this->EmailModel->sendEmailV($email,$subject, $email_content);//commented kiran
                 $email_message = $this->load->view('emailtemplate/forgot_password_template', $email_content, true);
                 $argmail = (object)array(
-                    "email"=>$email,
-                    "subject"=>$subject,
-                    "message"=>$email_message
+                    "email" => $email,
+                    "subject" => $subject,
+                    "message" => $email_message
                 );
                 $res = $this->EmailModel->sendMailNew($argmail);
                 //End
 
-                if($res){
+                if ($res) {
 
-                    $arg_lg = array("company_id"=>$user_data->company_id,"module_id"=>null,"email_id"=>$user_data->email,"type"=>"forgot_password","success_flag"=>1);
+                    $arg_lg = array("company_id" => $user_data->company_id, "module_id" => null, "email_id" => $user_data->email, "type" => "forgot_password", "success_flag" => 1);
                     $this->EmailModel->storeEmailLog($arg_lg);
 
                     // @gunjan@10092024 - #vaptreport - update is_reset_password to 0 when forgot link is sent - Reset Password link can be used multiple times
                     $updateResetPasswordStatus = array("is_reset_password" => 0);
-                    $this->Sitefunction->updateData("users","user_id",$user_data->user_id,$updateResetPasswordStatus);
+                    $this->Sitefunction->updateData("users", "user_id", $user_data->user_id, $updateResetPasswordStatus);
                     //@end
 
                     $status = "success";
                     //$message = "Please check your email to reset your passwordss.";
-                    $message = "If your email address is registered with us, you will receive the password request link.";// @gunjan@30102024 - #vaptreport - Username Enumeration on Forgot Password
+                    $message = "If your email address is registered with us, you will receive the password request link."; // @gunjan@30102024 - #vaptreport - Username Enumeration on Forgot Password
                     $techfiles = $user_data;
-                }else{
+                } else {
 
                     $status = "error";
                     $message = "Something went wrong.";
                     $techfiles = (object)$email;
                 }
-            }
-            else
-            {
+            } else {
                 $status = "error";
                 //$message = "This email not exits.";
-                $message = "If your email address is registered with us, you will receive the password request link.";// @gunjan@30102024 - #vaptreport - Username Enumeration on Forgot Password
+                $message = "If your email address is registered with us, you will receive the password request link."; // @gunjan@30102024 - #vaptreport - Username Enumeration on Forgot Password
                 $techfiles = (object)$email;
             }
-        }
-        else
-        {
+        } else {
             $status = "incomplete";
             $message = "Please fill all the mandatory fields.";
             $techfiles = (object)$email;
         }
 
-        $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
     }
     // public function forgotpassword_post()
     // {
@@ -911,7 +873,7 @@ class UserController extends REST_Controller {
 
     //             $message = str_replace('%firstname%', $user_data->firstname." ".$user_data->lastname, str_replace('%link_reset%', $password_link, $email_content->message));
     //             $res = $this->EmailModel->sendEmailV($email,$subject,$message);
-                
+
     //             if($res){
 
     //                 $arg_lg = array("company_id"=>$user_data->company_id,"module_id"=>null,"email_id"=>$user_data->email,"type"=>"forgot_password","success_flag"=>1);
@@ -950,72 +912,67 @@ class UserController extends REST_Controller {
         $gmail_id = trim($this->input->post('gmail_id'));
         $device_type = trim($this->input->post('device_type'));
         $device_token = trim($this->input->post('device_token'));
-        
-        if (isset($email) && $email != '' && $gmail_id !='')
-        {
+
+        if (isset($email) && $email != '' && $gmail_id != '') {
             $res = $this->User->checkEmailRegistered($email);
-            
-            if ($res)
-            {   
-                if($res->company_id !=0){
-                    $company_data = $this->Sitefunction->getIdWiseData("companies","company_id",$res->company_id);
-                    if($company_data !='' && $company_data->company_status ==1){
+
+            if ($res) {
+                if ($res->company_id != 0) {
+                    $company_data = $this->Sitefunction->getIdWiseData("companies", "company_id", $res->company_id);
+                    if ($company_data != '' && $company_data->company_status == 1) {
                         $message = "Your Company Disabled by our admin";
                         $status = "error";
                         $techfiles = array();
-                        $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+                        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
                     }
-                    $res->company_base_url = $company_data !='' ? $company_data->company_base_url : "";
-                } 
-                
+                    $res->company_base_url = $company_data != '' ? $company_data->company_base_url : "";
+                }
+
                 // Save Token
-                $tokenArg = array("user_id"=>$res->user_id,"email"=>$res->email,"timestamp"=>now(),"company_id"=>$res->company_id);
+                $tokenArg = array("user_id" => $res->user_id, "email" => $res->email, "timestamp" => now(), "company_id" => $res->company_id);
                 $token = $this->User->saveGenerateJwtToken($tokenArg);
                 $res->Authorization = $token;
-                
-                $this->save_device_token($res->user_id,$device_type,$device_token);
-                
-                $res->user_avatar = $res->user_avatar !='' ? site_url().IMAGES_UPLOAD_DISPLAY_PATH."profile_pic/".$res->user_avatar : site_url().IMAGES_UPLOAD_DISPLAY_PATH."user_avatar_default.png";
-                
+
+                $this->save_device_token($res->user_id, $device_type, $device_token);
+
+                $res->user_avatar = $res->user_avatar != '' ? site_url() . IMAGES_UPLOAD_DISPLAY_PATH . "profile_pic/" . $res->user_avatar : site_url() . IMAGES_UPLOAD_DISPLAY_PATH . "user_avatar_default.png";
+
                 unset($res->password);
-                
-                if($gmail_id !=''){
-                    $update_id = array("gmail_id"=>$gmail_id);
-                    $this->Sitefunction->updateData("users","user_id",$res->user_id,$update_id);
+
+                if ($gmail_id != '') {
+                    $update_id = array("gmail_id" => $gmail_id);
+                    $this->Sitefunction->updateData("users", "user_id", $res->user_id, $update_id);
                 }
 
                 $res->selected_module_detail = (object)array();
-                if($res->selected_module_id){
-                    $res->selected_module_detail = $this->Sitefunction->fetchData("modules",array("module_id"=>$res->selected_module_id,"deleted_at"=>"0000-00-00 00:00:00"),"module_id,module_name,module_type")[0] ?? (object)array();
+                if ($res->selected_module_id) {
+                    $res->selected_module_detail = $this->Sitefunction->fetchData("modules", array("module_id" => $res->selected_module_id, "deleted_at" => "0000-00-00 00:00:00"), "module_id,module_name,module_type")[0] ?? (object)array();
                 }
-                
+
                 $status = "success";
                 $message = "Login Successfully.";
                 $techfiles = $res;
-            }
-            else
-            {
-                $res = $this->Sitefunction->getIdWiseData("users","email",$email);
+            } else {
+                $res = $this->Sitefunction->getIdWiseData("users", "email", $email);
 
                 $message = "Email does not exits.";
-                if($res->user_status == 1){
-                    $message = "You are not allowed to login into app as your account has been disabled by admin.";    
+                if ($res->user_status == 1) {
+                    $message = "You are not allowed to login into app as your account has been disabled by admin.";
                 }
                 $status = "invalid";
                 $techfiles = (object)$email;
             }
-        }
-        else
-        {
+        } else {
             $status = "incomplete";
             $message = "Please fill all the mandatory fields.";
             $techfiles = (object)$email;
         }
 
-        $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
     }
 
-    function save_device_token($user_id,$device_type,$device_token){
+    function save_device_token($user_id, $device_type, $device_token)
+    {
 
         /*$update_token['last_logged_in'] = CURRENT_DATETIME;
         
@@ -1031,81 +988,71 @@ class UserController extends REST_Controller {
 
         //@kiran@8-5-23 Logout still push notification issue resolved
         $update_token = array(
-            "last_logged_in"=>CURRENT_DATETIME,
-            "device_android"=>$device_token && $device_type == 'Android' ? $device_token : "",
-            "device_iphone"=>$device_token && $device_type == 'Iphone' ? $device_token : ""
+            "last_logged_in" => CURRENT_DATETIME,
+            "device_android" => $device_token && $device_type == 'Android' ? $device_token : "",
+            "device_iphone" => $device_token && $device_type == 'Iphone' ? $device_token : ""
         );
-        $this->Sitefunction->updateData("users","user_id",$user_id,$update_token);
+        $this->Sitefunction->updateData("users", "user_id", $user_id, $update_token);
     }
-    
-    function save_access_token($user_id,$token){
-        $res = $this->db->query("UPDATE users SET Authorization = '".$token."' WHERE user_id = '".$user_id."'");
+
+    function save_access_token($user_id, $token)
+    {
+        $res = $this->db->query("UPDATE users SET Authorization = '" . $token . "' WHERE user_id = '" . $user_id . "'");
     }
 
     public function profileview_get()
     {
-        header("Access-Control-Allow-Origin: *"); 
+        header("Access-Control-Allow-Origin: *");
 
         $user_id = trim($this->input->get("user_id"));
 
-        if(isset($user_id) && $user_id !='')
-        {
+        if (isset($user_id) && $user_id != '') {
             $headers = $this->input->request_headers();
 
-            if ((array_key_exists('Authorization', $headers) && !empty($headers['Authorization']))  || (array_key_exists('authorization', $headers) && !empty($headers['authorization']))) 
-            {
-                $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
-                
-                $decodedTokenGenerateForReact = $this->Sitefunction->validateHeaderTokenGenerateForReact($headers['authorization'],$user_id);
-                if($decodedToken != false  || $decodedTokenGenerateForReact != false) 
-                {
-                    $user_data = $this->CommonConnectionModel->getIdWiseData("users","user_id",$user_id);
+            if ((array_key_exists('Authorization', $headers) && !empty($headers['Authorization']))  || (array_key_exists('authorization', $headers) && !empty($headers['authorization']))) {
+                $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'], $user_id);
+
+                $decodedTokenGenerateForReact = $this->Sitefunction->validateHeaderTokenGenerateForReact($headers['authorization'], $user_id);
+                if ($decodedToken != false  || $decodedTokenGenerateForReact != false) {
+                    $user_data = $this->CommonConnectionModel->getIdWiseData("users", "user_id", $user_id);
 
                     $user_data->is_present = false;
-                    $parameters = array("user_id"=>$user_id,"attendance_date"=>date('Y-m-d'));
-                    $attendanceData = $this->Sitefunction->fetchData('user_attendance',$parameters);
-                    if(count($attendanceData) > 0){
+                    $parameters = array("user_id" => $user_id, "attendance_date" => date('Y-m-d'));
+                    $attendanceData = $this->Sitefunction->fetchData('user_attendance', $parameters);
+                    if (count($attendanceData) > 0) {
                         $user_data->is_present = true;
                     }
 
-                    $plantdata = $this->Sitefunction->getIdWiseData("plants","plant_id",$user_data->plant_id);
+                    $plantdata = $this->Sitefunction->getIdWiseData("plants", "plant_id", $user_data->plant_id);
                     $user_data->is_tracking_allowed = $plantdata && $plantdata->is_tracking_allowed ? $plantdata->is_tracking_allowed : 0;
 
-                    if($user_data){
-                        $user_data->user_avatar = $user_data->user_avatar ? site_url().IMAGES_UPLOAD_DISPLAY_PATH."profile_pic/".$user_data->user_avatar : site_url().IMAGES_UPLOAD_DISPLAY_PATH."user_avatar_default.png";
+                    if ($user_data) {
+                        $user_data->user_avatar = $user_data->user_avatar ? site_url() . IMAGES_UPLOAD_DISPLAY_PATH . "profile_pic/" . $user_data->user_avatar : site_url() . IMAGES_UPLOAD_DISPLAY_PATH . "user_avatar_default.png";
                         $status = "success";
                         $message = "Record found Successfully.";
                         $techfiles = $user_data;
-                    }
-                    else
-                    {
+                    } else {
                         $status = EMPTY_STATUS;
                         $message = "Record not found.";
                         $techfiles = (object)$user_id;
                     }
-                }
-                else
-                {
+                } else {
                     $status = "invalid";
                     $message = SESSION_EXPIRE_MSG;
                     $techfiles = (object)$user_id;
                 }
-            }
-            else
-            {
+            } else {
                 $status = "header request failed";
                 $message = '';
                 $techfiles =  (object)$user_id;
             }
-        }
-        else
-        {
+        } else {
             $status = 'incomplete';
             $message = 'Please complete all fields.';
             $techfiles = (object)$user_id;
         }
-        
-        $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+
+        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
     }
 
     public function editprofile_post()
@@ -1116,74 +1063,63 @@ class UserController extends REST_Controller {
         $user_avatar = trim($this->input->post("user_avatar"));
         $selected_module_id = trim($this->input->post("selected_module_id"));
 
-        if(isset($user_id) && $user_id !='')
-        {
+        if (isset($user_id) && $user_id != '') {
             $headers = $this->input->request_headers();
             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
-            if (!empty($headers['Authorization'])) 
-            {
-                $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
+            if (!empty($headers['Authorization'])) {
+                $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'], $user_id);
 
-                if($decodedToken != false) 
-                {
-                    $update_data = array("updated_at"=>CURRENT_DATETIME);
+                if ($decodedToken != false) {
+                    $update_data = array("updated_at" => CURRENT_DATETIME);
 
-                    if(isset($_FILES['user_avatar']) && $_FILES['user_avatar'] !='')
-                    {
-                        $upload_path = IMAGES_UPLOAD_DISPLAY_PATH."profile_pic/";
-                        $update_data['user_avatar'] = $this->ImageUpload->file_upload($upload_path,'user_avatar');
-                    } 
+                    if (isset($_FILES['user_avatar']) && $_FILES['user_avatar'] != '') {
+                        $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . "profile_pic/";
+                        $update_data['user_avatar'] = $this->ImageUpload->file_upload($upload_path, 'user_avatar');
+                    }
 
-                    if($firstname !=''){
+                    if ($firstname != '') {
                         $update_data['firstname'] = $firstname;
                     }
-                    if($lastname !=''){
+                    if ($lastname != '') {
                         $update_data['lastname'] = $lastname;
                     }
-                    
+
                     $update_data['selected_module_id'] = $selected_module_id;
 
-                    $up_res = $this->CommonConnectionModel->updateData("users","user_id",$user_id,$update_data);
+                    $up_res = $this->CommonConnectionModel->updateData("users", "user_id", $user_id, $update_data);
 
-                    if($up_res){
+                    if ($up_res) {
 
-                        $res = $this->CommonConnectionModel->getIdWiseData("users","user_id",$user_id);
+                        $res = $this->CommonConnectionModel->getIdWiseData("users", "user_id", $user_id);
 
-                        $res->user_avatar = $res->user_avatar !='' ? site_url().IMAGES_UPLOAD_DISPLAY_PATH."profile_pic/".$res->user_avatar : site_url().IMAGES_UPLOAD_DISPLAY_PATH."user_avatar_default.png";
-                        
+                        $res->user_avatar = $res->user_avatar != '' ? site_url() . IMAGES_UPLOAD_DISPLAY_PATH . "profile_pic/" . $res->user_avatar : site_url() . IMAGES_UPLOAD_DISPLAY_PATH . "user_avatar_default.png";
+
                         $status = "success";
                         $message = "Profile updated successfully.";
                         $techfiles = $res;
+                    } else {
 
-                    }else{
-                        
                         $status = "error";
                         $message = "Something went wrong.";
                         $techfiles = (object)$res;
                     }
-                }
-                else
-                {
+                } else {
                     $status = "invalid";
                     $message = SESSION_EXPIRE_MSG;
                     $techfiles = (object)$user_id;
                 }
-            }
-            else
-            {
+            } else {
                 $status = "header request failed";
                 $message = '';
                 $techfiles =  (object)$user_id;
             }
-        }
-        else
-        {
+        } else {
             $status = 'incomplete';
             $message = 'Please complete all fields.';
             $techfiles = (object)$user_id;
         }
-        
-        $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);   
+
+        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
     }
 
     public function changePassword_post()
@@ -1193,84 +1129,71 @@ class UserController extends REST_Controller {
         $password = trim($this->input->post('password'));
         $password = $this->Sitefunction->encrypt($password);
 
-        if(isset($user_id) && $user_id !='' && $oldpassword !='' && $password !='')
-        {
+        if (isset($user_id) && $user_id != '' && $oldpassword != '' && $password != '') {
             $headers = $this->input->request_headers();
             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
-            if (!empty($headers['Authorization'])) 
-            {   
-                $isMandatoryPassword = 1; //@gunjan@10122024 - Mandatory password validation
-                $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id, $isMandatoryPassword);
+            if (!empty($headers['Authorization'])) {
+                $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'], $user_id, '1');
 
-                if($decodedToken != false) 
-                {
+                if ($decodedToken != false) {
                     $oldpassword = $this->Sitefunction->encrypt($oldpassword);
-                    
-                    $oldpasswordcheck = $this->CommonConnectionModel->oldpasswordcheck($user_id,$oldpassword);
-                    
-                    if(isset($oldpasswordcheck) && $oldpasswordcheck !='')
-                    {
-                        //$update_data = array("updated_at"=>CURRENT_DATETIME,"password"=>$password,'is_new_password'=>0); //add is_new_password for mandatory password change #vipin@24Apr2024
-                        $update_data = array("updated_at"=>CURRENT_DATETIME,"password"=>$password,'is_new_password'=>0,'failed_attempts'=>0); //add is_new_password for mandatory password change #vipin@24Apr2024
-                        $update_data['password_updated_at'] = CURRENT_DATETIME; //@kiran@23092024#usersessionlogout
-                        $up_res = $this->CommonConnectionModel->updateData("users","user_id",$user_id,$update_data);
 
-                        if($up_res){
+                    $oldpasswordcheck = $this->CommonConnectionModel->oldpasswordcheck($user_id, $oldpassword);
+
+                    if (isset($oldpasswordcheck) && $oldpasswordcheck != '') {
+                        //$update_data = array("updated_at"=>CURRENT_DATETIME,"password"=>$password,'is_new_password'=>0); //add is_new_password for mandatory password change #vipin@24Apr2024
+                        $update_data = array("updated_at" => CURRENT_DATETIME, "password" => $password, 'is_new_password' => 0, 'failed_attempts' => 0); //add is_new_password for mandatory password change #vipin@24Apr2024
+                        $update_data['password_updated_at'] = CURRENT_DATETIME; //@kiran@23092024#usersessionlogout
+                        $up_res = $this->CommonConnectionModel->updateData("users", "user_id", $user_id, $update_data);
+
+                        if ($up_res) {
 
                             $status = "success";
                             $message = "Your password has been changed successfully. Please log in with your new password."; //@gunjan@11122024 - updated password change message
                             $techfiles = array();
+                        } else {
 
-                        }else{
-                            
                             $status = "error";
                             $message = "Something went wrong.";
                             $techfiles = array();
                         }
-                    }
-                    else
-                    {
+                    } else {
                         $status = "error";
                         $message = "Password does not match with current password.";
-                        $techfiles = array(); 
+                        $techfiles = array();
                     }
-                }
-                else
-                {
+                } else {
                     $status = "invalid";
                     $message = SESSION_EXPIRE_MSG;
                     $techfiles = array();
                 }
-            }
-            else
-            {
+            } else {
                 $status = "header request failed";
                 $message = '';
                 $techfiles =  array();
             }
-        }
-        else
-        {
+        } else {
             $status = 'incomplete';
             $message = 'Please complete all fields.';
             $techfiles = array();
         }
-        
-        $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);   
+
+        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
     }
 
-    public function logout_post(){
+    public function logout_post()
+    {
 
         $user_id = $this->input->post('user_id');
         $device_type = $this->input->post('device_type');
         //add device token 
         $device_token = $this->input->post('device_token');
-        
-        if(!$user_id || !$device_type) {
+
+        if (!$user_id || !$device_type) {
             $status = 'incomplete';
             $message = 'Please complete all fields.';
             $techfiles = array();
-            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
         }
 
         $headers = $this->input->request_headers();
@@ -1278,16 +1201,16 @@ class UserController extends REST_Controller {
             $status = "header request failed";
             $message = '';
             $techfiles =  array();
-            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
         }
 
-        $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
-        
+        $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'], $user_id);
+
         if (!$decodedToken) {
             $status = "invalid";
             $message = SESSION_EXPIRE_MSG;
             $techfiles = array();
-            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
         }
 
         /*$device_type = strtolower($device_type);
@@ -1309,29 +1232,30 @@ class UserController extends REST_Controller {
 
         //@kiran@01022024
         $logoutclear = array(
-            "device_android"=>"",
-            "device_iphone"=>""
+            "device_android" => "",
+            "device_iphone" => ""
         );
-        $up_res = $this->Sitefunction->updateData("users","user_id",$user_id,$logoutclear);
-        
+        $up_res = $this->Sitefunction->updateData("users", "user_id", $user_id, $logoutclear);
+
         $status = "success";
         $message = "Logout successfully.";
         $techfiles = (object) array();
-        $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);       
+        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
     }
-    
+
     //@kiran@09092024 - Refresh Device token api re-added
-    public function refreshToken_post(){
+    public function refreshToken_post()
+    {
 
         $user_id = $this->input->post('user_id');
         $device_type = $this->input->post('device_type');
         $device_token = $this->input->post('device_token');
-        
-        if(!$user_id || !$device_type || !$device_token) {
+
+        if (!$user_id || !$device_type || !$device_token) {
             $status = 'incomplete';
             $message = 'Please complete all fields.';
             $techfiles = array();
-            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
         }
 
         $headers = $this->input->request_headers();
@@ -1339,37 +1263,37 @@ class UserController extends REST_Controller {
             $status = "header request failed";
             $message = '';
             $techfiles =  array();
-            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
         }
 
-        $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
-        
+        $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'], $user_id);
+
         if (!$decodedToken) {
             $status = "invalid";
             $message = SESSION_EXPIRE_MSG;
             $techfiles = array();
-            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
         }
 
         $device_type = strtolower($device_type);
-        
-        if($device_type == "android"){
+
+        if ($device_type == "android") {
             $token_up = array(
-                "device_android"=>$device_token,
+                "device_android" => $device_token,
             );
-            $up_res = $this->Sitefunction->updateData("users","user_id",$user_id,$token_up);
+            $up_res = $this->Sitefunction->updateData("users", "user_id", $user_id, $token_up);
         }
-        if($device_type == "iphone"){
+        if ($device_type == "iphone") {
             $token_up = array(
-                "device_iphone"=>$device_token
+                "device_iphone" => $device_token
             );
-            $up_res = $this->Sitefunction->updateData("users","user_id",$user_id,$token_up);
+            $up_res = $this->Sitefunction->updateData("users", "user_id", $user_id, $token_up);
         }
-        
+
         $status = "success";
         $message = "Token refreshed successfully.";
         $techfiles = (object) array();
-        $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);       
+        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
     }
 
     public function appleLogin_post()
@@ -1379,75 +1303,75 @@ class UserController extends REST_Controller {
         $device_type = trim($this->input->post('device_type'));
         $device_token = trim($this->input->post('device_token'));
 
-        if(!$apple_id) {
+        if (!$apple_id) {
             $status = 'incomplete';
             $message = 'Please complete all fields.';
             $techfiles = array();
-            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
         }
-        
-        if(!$email){
+
+        if (!$email) {
             $status = 'incomplete';
             $message = 'User does not exist.';
             $techfiles = array();
-            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
         }
 
         $res = $this->User->checkEmailRegistered($email);
 
-        if(!$res){
+        if (!$res) {
             $status = 'invalid';
             $techfiles = (object)$email;
             $message = "Your account is under approval of admin, we will update you via email for the same.";
-            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
         }
-        
-        if($res->company_id !=0){
-            $company_data = $this->Sitefunction->getIdWiseData("companies","company_id",$res->company_id);
-            if($company_data && $company_data->company_status ==1){
+
+        if ($res->company_id != 0) {
+            $company_data = $this->Sitefunction->getIdWiseData("companies", "company_id", $res->company_id);
+            if ($company_data && $company_data->company_status == 1) {
                 $message = "Your Company Disabled by our admin";
                 $status = "error";
                 $techfiles = array();
-                $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+                $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
             }
         }
-        
+
         // Save Token
-        $tokenArg = array("user_id"=>$res->user_id,"email"=>$res->email,"timestamp"=>now(),"company_id"=>$res->company_id);
+        $tokenArg = array("user_id" => $res->user_id, "email" => $res->email, "timestamp" => now(), "company_id" => $res->company_id);
         $token = $this->User->saveGenerateJwtToken($tokenArg);
         $res->Authorization = $token;
-        
-        $this->save_device_token($res->user_id,$device_type,$device_token);
-        
-        $res->user_avatar = $res->user_avatar !='' ? site_url().IMAGES_UPLOAD_DISPLAY_PATH."profile_pic/".$res->user_avatar : site_url().IMAGES_UPLOAD_DISPLAY_PATH."user_avatar_default.png";
+
+        $this->save_device_token($res->user_id, $device_type, $device_token);
+
+        $res->user_avatar = $res->user_avatar != '' ? site_url() . IMAGES_UPLOAD_DISPLAY_PATH . "profile_pic/" . $res->user_avatar : site_url() . IMAGES_UPLOAD_DISPLAY_PATH . "user_avatar_default.png";
 
         $res->selected_module_detail = (object)array();
-        if($res->selected_module_id){
-            $res->selected_module_detail = $this->Sitefunction->fetchData("modules",array("module_id"=>$res->selected_module_id,"deleted_at"=>"0000-00-00 00:00:00"),"module_id,module_name,module_type")[0] ?? (object)array();
+        if ($res->selected_module_id) {
+            $res->selected_module_detail = $this->Sitefunction->fetchData("modules", array("module_id" => $res->selected_module_id, "deleted_at" => "0000-00-00 00:00:00"), "module_id,module_name,module_type")[0] ?? (object)array();
         }
-        
+
         unset($res->password);
-        
-        $update_id = array("apple_id"=>$apple_id);
-        $this->Sitefunction->updateData("users","user_id",$res->user_id,$update_id);
-                
+
+        $update_id = array("apple_id" => $apple_id);
+        $this->Sitefunction->updateData("users", "user_id", $res->user_id, $update_id);
+
         $status = "success";
         $message = "Login Successfully.";
         $techfiles = $res;
-        $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
     }
 
     /* Delete account api */
-    
+
     public function deleteUserAccount_post()
     {
         $user_id = $this->input->post('user_id');
 
-        if(!$user_id) {
+        if (!$user_id) {
             $status = 'incomplete';
             $message = 'Please complete all fields.';
             $techfiles = array();
-            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
         }
 
         $headers = $this->input->request_headers();
@@ -1456,45 +1380,45 @@ class UserController extends REST_Controller {
             $status = "header request failed";
             $message = '';
             $techfiles =  array();
-            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
         }
 
-        $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
-        
+        $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'], $user_id);
+
         if (!$decodedToken) {
             $status = "invalid";
             $message = SESSION_EXPIRE_MSG;
             $techfiles = array();
-            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
         }
 
         // Delete code here
 
-        $this->Sitefunction->deleteData("form_via_form_sub_opt_quest_audits","user_id",$user_id);
-        $this->Sitefunction->deleteData("form_via_form_main_opt_quest_audits","user_id",$user_id);
-        $this->Sitefunction->deleteData("form_via_form_sub_audit_answers","user_id",$user_id);
-        $this->Sitefunction->deleteData("form_via_form_sub_audits","user_id",$user_id);
-        $this->Sitefunction->deleteData("form_via_form_main_audit_answers","user_id",$user_id);
-        $this->Sitefunction->deleteData("form_via_form_main_audits","user_id",$user_id);
-        $this->Sitefunction->deleteData("ttat_alarm_notifications","user_id",$user_id);
-        $this->Sitefunction->deleteData("user_areas","user_id",$user_id);
-        $this->Sitefunction->deleteData("users_latitude_longitude","user_id",$user_id);
-        $this->Sitefunction->deleteData("user_attendance","user_id",$user_id);
-        $this->Sitefunction->deleteData("users","user_id",$user_id);
+        $this->Sitefunction->deleteData("form_via_form_sub_opt_quest_audits", "user_id", $user_id);
+        $this->Sitefunction->deleteData("form_via_form_main_opt_quest_audits", "user_id", $user_id);
+        $this->Sitefunction->deleteData("form_via_form_sub_audit_answers", "user_id", $user_id);
+        $this->Sitefunction->deleteData("form_via_form_sub_audits", "user_id", $user_id);
+        $this->Sitefunction->deleteData("form_via_form_main_audit_answers", "user_id", $user_id);
+        $this->Sitefunction->deleteData("form_via_form_main_audits", "user_id", $user_id);
+        $this->Sitefunction->deleteData("ttat_alarm_notifications", "user_id", $user_id);
+        $this->Sitefunction->deleteData("user_areas", "user_id", $user_id);
+        $this->Sitefunction->deleteData("users_latitude_longitude", "user_id", $user_id);
+        $this->Sitefunction->deleteData("user_attendance", "user_id", $user_id);
+        $this->Sitefunction->deleteData("users", "user_id", $user_id);
 
         //$this->db->query("UPDATE form_via_form_main_forms SET assigned_users = TRIM(BOTH ',' FROM REGEXP_REPLACE(assigned_users, '(,(\s)?)?$user_id', ''))");
         //$this->db->query("UPDATE form_via_form_sub_forms SET assigned_users = TRIM(BOTH ',' FROM REGEXP_REPLACE(assigned_users, '(,(\s)?)?$user_id', ''))");
         //$this->db->query("UPDATE form_via_form_schedules SET fvf_schedule_users = TRIM(BOTH ',' FROM REGEXP_REPLACE(fvf_schedule_users, '(,(\s)?)?$user_id', ''))");
 
-        $this->db->query("UPDATE form_via_form_main_forms SET `assigned_users` = TRIM(BOTH ',' FROM REPLACE( REPLACE(CONCAT(',',REPLACE(`assigned_users`, ',', ',,'), ','),',$user_id,', ''), ',,', ',')) WHERE FIND_IN_SET('".$user_id."', `assigned_users`)");
-        $this->db->query("UPDATE form_via_form_sub_forms SET `assigned_users` = TRIM(BOTH ',' FROM REPLACE( REPLACE(CONCAT(',',REPLACE(`assigned_users`, ',', ',,'), ','),',$user_id,', ''), ',,', ',')) WHERE FIND_IN_SET('".$user_id."', `assigned_users`)");
-        $this->db->query("UPDATE form_via_form_schedules SET `fvf_schedule_users` = TRIM(BOTH ',' FROM REPLACE( REPLACE(CONCAT(',',REPLACE(`fvf_schedule_users`, ',', ',,'), ','),',$user_id,', ''), ',,', ',')) WHERE FIND_IN_SET('".$user_id."', `fvf_schedule_users`)");
-        
+        $this->db->query("UPDATE form_via_form_main_forms SET `assigned_users` = TRIM(BOTH ',' FROM REPLACE( REPLACE(CONCAT(',',REPLACE(`assigned_users`, ',', ',,'), ','),',$user_id,', ''), ',,', ',')) WHERE FIND_IN_SET('" . $user_id . "', `assigned_users`)");
+        $this->db->query("UPDATE form_via_form_sub_forms SET `assigned_users` = TRIM(BOTH ',' FROM REPLACE( REPLACE(CONCAT(',',REPLACE(`assigned_users`, ',', ',,'), ','),',$user_id,', ''), ',,', ',')) WHERE FIND_IN_SET('" . $user_id . "', `assigned_users`)");
+        $this->db->query("UPDATE form_via_form_schedules SET `fvf_schedule_users` = TRIM(BOTH ',' FROM REPLACE( REPLACE(CONCAT(',',REPLACE(`fvf_schedule_users`, ',', ',,'), ','),',$user_id,', ''), ',,', ',')) WHERE FIND_IN_SET('" . $user_id . "', `fvf_schedule_users`)");
+
         $status = "success";
         $message = "Account deleted permanently.";
-        $techfiles = (object)array("user_id"=>$user_id);
-        $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
-    } 
+        $techfiles = (object)array("user_id" => $user_id);
+        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+    }
 
 
     public function outlookLogin_post()
@@ -1504,93 +1428,88 @@ class UserController extends REST_Controller {
         $outlook_token = trim($this->input->post('outlook_token'));
         $device_type = trim($this->input->post('device_type'));
         $device_token = trim($this->input->post('device_token'));
-     
+
         /*if (isset($email) && $email != '' && $outlook_id !='')*/
 
-        if (isset($email) && $email != '' && $outlook_token !='')
-        {
+        if (isset($email) && $email != '' && $outlook_token != '') {
             $res = $this->User->checkEmailRegistered($email);
-            
-            if ($res)
-            {   
-                if($res->company_id !=0){
-                    $company_data = $this->Sitefunction->getIdWiseData("companies","company_id",$res->company_id);
-                    if($company_data !='' && $company_data->company_status ==1){
+
+            if ($res) {
+                if ($res->company_id != 0) {
+                    $company_data = $this->Sitefunction->getIdWiseData("companies", "company_id", $res->company_id);
+                    if ($company_data != '' && $company_data->company_status == 1) {
                         $message = "Your Company Disabled by our admin";
                         $status = "error";
                         $techfiles = array();
-                        $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+                        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
                     }
-                    $res->company_base_url = $company_data !='' ? $company_data->company_base_url : "";
-                } 
-                
+                    $res->company_base_url = $company_data != '' ? $company_data->company_base_url : "";
+                }
+
                 // Save Token
-                $tokenArg = array("user_id"=>$res->user_id,"email"=>$res->email,"timestamp"=>now(),"company_id"=>$res->company_id);
+                $tokenArg = array("user_id" => $res->user_id, "email" => $res->email, "timestamp" => now(), "company_id" => $res->company_id);
                 $token = $this->User->saveGenerateJwtToken($tokenArg);
                 $res->Authorization = $token;
-                
-                $this->save_device_token($res->user_id,$device_type,$device_token);
-                
-                $res->user_avatar = $res->user_avatar !='' ? site_url().IMAGES_UPLOAD_DISPLAY_PATH."profile_pic/".$res->user_avatar : site_url().IMAGES_UPLOAD_DISPLAY_PATH."user_avatar_default.png";
-                
+
+                $this->save_device_token($res->user_id, $device_type, $device_token);
+
+                $res->user_avatar = $res->user_avatar != '' ? site_url() . IMAGES_UPLOAD_DISPLAY_PATH . "profile_pic/" . $res->user_avatar : site_url() . IMAGES_UPLOAD_DISPLAY_PATH . "user_avatar_default.png";
+
                 unset($res->password);
-                
+
                 /*if($outlook_id !=''){
                     $update_id = array("outlook_id"=>$outlook_id);
                     $this->Sitefunction->updateData("users","user_id",$res->user_id,$update_id);
                 
                 }*/
-                
-                if($outlook_token !=''){
-                    $update_id = array("outlook_token"=>$outlook_token);
-                    $this->Sitefunction->updateData("users","user_id",$res->user_id,$update_id);
+
+                if ($outlook_token != '') {
+                    $update_id = array("outlook_token" => $outlook_token);
+                    $this->Sitefunction->updateData("users", "user_id", $res->user_id, $update_id);
                 }
-                
+
                 $res->selected_module_detail = (object)array();
-                if($res->selected_module_id){
-                    $res->selected_module_detail = $this->Sitefunction->fetchData("modules",array("module_id"=>$res->selected_module_id,"deleted_at"=>"0000-00-00 00:00:00"),"module_id,module_name,module_type")[0] ?? (object)array();
+                if ($res->selected_module_id) {
+                    $res->selected_module_detail = $this->Sitefunction->fetchData("modules", array("module_id" => $res->selected_module_id, "deleted_at" => "0000-00-00 00:00:00"), "module_id,module_name,module_type")[0] ?? (object)array();
                 }
-                
+
                 $status = "success";
                 $message = "Login Successfully.";
                 $techfiles = $res;
-            }
-            else
-            {
-                $res = $this->Sitefunction->getIdWiseData("users","email",$email);
+            } else {
+                $res = $this->Sitefunction->getIdWiseData("users", "email", $email);
 
                 $message = "Email does not exits.";
-                if($res->user_status == 1){
-                    $message = "You are not allowed to login into app as your account has been disabled by admin.";    
+                if ($res->user_status == 1) {
+                    $message = "You are not allowed to login into app as your account has been disabled by admin.";
                 }
                 $status = "invalid";
                 $techfiles = (object)$email;
             }
-        }
-        else
-        {
+        } else {
             $status = "incomplete";
             $message = "Please fill all the mandatory fields.";
             $techfiles = (object)$email;
         }
 
-        $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
     }
 
-    
+
     //Update notification of user #vipin@27mar2023
-    public function notificationUpdate_post(){
+    public function notificationUpdate_post()
+    {
 
         $user_id = $this->input->post('user_id');
         // $id = $this->input->post('id');
         $status = $this->input->post('status');
         $type = $this->input->post('type');
-        
-        if(!$user_id || !$type) {
+
+        if (!$user_id || !$type) {
             $status = 'incomplete';
             $message = 'Please complete all fields.';
             $techfiles = array();
-            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
         }
 
         $headers = $this->input->request_headers();
@@ -1598,54 +1517,53 @@ class UserController extends REST_Controller {
             $status = "header request failed";
             $message = '';
             $techfiles =  array();
-            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
         }
 
-        $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
-        
+        $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'], $user_id);
+
         if (!$decodedToken) {
             $status = "invalid";
             $message = SESSION_EXPIRE_MSG;
             $techfiles = array();
-            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
         }
 
-        if($user_id){
+        if ($user_id) {
             //for email notification
-            if($type == "email"){
-                $statusData = array("is_email_notification"=>$status);
-                $update = $this->Sitefunction->updateData("users","user_id",$user_id,$statusData);
+            if ($type == "email") {
+                $statusData = array("is_email_notification" => $status);
+                $update = $this->Sitefunction->updateData("users", "user_id", $user_id, $statusData);
             }
             //for push notification
-            if($type == "push"){
-                $statusData = array("is_push_notification"=>$status);
-                $update = $this->Sitefunction->updateData("users","user_id",$user_id,$statusData);
+            if ($type == "push") {
+                $statusData = array("is_push_notification" => $status);
+                $update = $this->Sitefunction->updateData("users", "user_id", $user_id, $statusData);
             }
         }
 
-        if($update){
+        if ($update) {
             $status = "success";
             $message = "Status Change Successfully.";
-        }
-        else
-        {
+        } else {
             $status = "error";
             $message = "Some Error Occur.";
         }
-        
+
         $techfiles = (object) array();
-        $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);       
+        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
     }
 
     //fetch notification of user #vipin@27mar2023
-    public function notificationStatus_get(){
+    public function notificationStatus_get()
+    {
 
         $user_id = $this->input->get('user_id');
-        if(!$user_id) {
+        if (!$user_id) {
             $status = 'incomplete';
             $message = 'Please complete all fields.';
             $techfiles = array();
-            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
         }
 
         $headers = $this->input->request_headers();
@@ -1654,35 +1572,29 @@ class UserController extends REST_Controller {
             $status = "header request failed";
             $message = '';
             $techfiles =  array();
-            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
         }
 
-        $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
-        
+        $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'], $user_id);
+
         if (!$decodedToken) {
             $status = "invalid";
             $message = SESSION_EXPIRE_MSG;
             $techfiles = array();
-            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
         }
         //get user data
-        $user_data = $this->db->select('is_email_notification,is_push_notification')->where('user_id',$user_id)->get('users')->result();
-        if(!empty($user_data)){
+        $user_data = $this->db->select('is_email_notification,is_push_notification')->where('user_id', $user_id)->get('users')->result();
+        if (!empty($user_data)) {
             $status = "success";
             $message = "Fetch Data Successfully.";
-        }
-        else
-        {
-            
+        } else {
+
             $message = "User not exists.";
             $status = "invalid";
-
         }
 
         $techfiles = $user_data;
-        $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);       
+        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
     }
-
 }
-
-?>

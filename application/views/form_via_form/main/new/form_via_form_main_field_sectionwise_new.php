@@ -10,8 +10,6 @@ $isQuestionCreationAvailable = $this->UserPersona->getAccessLevelData(array(
 //end @maulik
 $this->load->view("layout/header");
 ?>
-<link href="https://cdn.tailwindcss.com/2.2.19/tailwind.min.css" rel="stylesheet">
-
 
 <style>
     /* Optional: Add some styling to improve appearance */
@@ -434,7 +432,8 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                             $isQuestionListEmpty = false;
                             if (empty($question_data)) {
                                 $isQuestionListEmpty = true;
-
+                                $question_data[0] = new stdClass();
+                               
                                 $question_data[0]->fvf_main_field_id = 1;
                                 $question_data[0]->question_id = 1;
                                 $question_data[0]->section_id = $section_data->fvf_section_id;

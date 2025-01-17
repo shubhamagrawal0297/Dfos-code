@@ -782,7 +782,7 @@ class ManPowerManagementController extends CI_Controller {
             $zone = $zoneQry->row();
             if($zone->subresource_id){
                 $exp = explode(',', $zone->subresource_id);
-                $zones = array_unique(array_filter($exp));
+                $zones = is_array($exp) ? array_unique(array_filter($exp)) : [];
                 $txt = '';
                 foreach ($zones as $key => $zvalue) {
                     $subresource = $this->Sitefunction->getIdWiseData("subresources","subresource_id",$zvalue);

@@ -3647,6 +3647,8 @@ $route['api/v3/plan/production/transfer'] = "api/v3/things_connect/ThingConnectD
 // @Maulik@04122024##-seperate page for add company 
 $route['admin/company/add-company'] = 'admin/company/CompanyController/addCompany';
 
+$route['api/v4/sample-post-api'] = "api/v4/UserController/sampleApi"; // Api for resend otp
+
 // @maulik@15102024 - ## service ticket escalation api
 $route['admin/setting/ticket/escalation/(:num)'] = 'admin/TicketController/serviceTicketEscalation/$1';
 $route['api/v3/setting/ticket/escalation'] = 'api/v3/setting/RaiseTicketEscalationcontrollerApi/escalateTicket';
@@ -3656,6 +3658,7 @@ $route['api/v3/setting/ticket/escalation'] = 'api/v3/setting/RaiseTicketEscalati
 $route['admin/mandatoryPasswordAlert'] = "admin/user/UserController/mandatoryPasswordAlert";
 
 #@mitesh@19122024 - Image Repository - SuperAdmin
-$route['admin/image-repository'] = "super_admin/ImageRepositoryController/createZip"; 
-$route['admin/download-image-zip'] = "super_admin/ImageRepositoryController/downloadZip"; 
-$route['api/download-image-zip/(:num)'] = "super_admin/ImageRepositoryController/downloadZip/$1"; 
+$route['admin/image-repository'] = "super_admin/ImageRepositoryController/createZip";
+$route['admin/download-image-zip'] = "super_admin/ImageRepositoryController/downloadZip";
+$route['api/download-image-zip/(:num)'] = "super_admin/ImageRepositoryController/downloadZip/$1";
+

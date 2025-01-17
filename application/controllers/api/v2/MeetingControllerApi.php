@@ -386,7 +386,7 @@ class MeetingControllerApi extends REST_Controller {
         }
         
         $attendance_data_ar = json_decode($attendance_data_json);
-        $attendance_data_ar = array_filter($attendance_data_ar);
+        $attendance_data_ar = is_array($attendance_data_ar) ? array_filter($attendance_data_ar) : [];
         
         foreach($attendance_data_ar as $key => $attendace){
             $attendance_insert =  array(

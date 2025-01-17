@@ -43,7 +43,7 @@ class ResourceController extends CI_Controller {
         $clear = $this->input->get("clear");
         $decodedToken = $user_data;
         $modulegroups_data = $this->ModuleGroupModel->getModuleGroupPlantWiseApi($decodedToken);
-        if(in_array($decodedToken->user_role, array(2,4)) {
+        if(in_array($decodedToken->user_role, array(2,4))) {
             $modulegroups_data = $this->ModuleGroupModel->getModuleGroupCompanyWiseApi($decodedToken);
         }
 

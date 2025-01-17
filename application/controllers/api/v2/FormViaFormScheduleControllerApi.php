@@ -71,7 +71,7 @@ class FormViaFormScheduleControllerApi extends REST_Controller {
             // $offset_check = $offset == 1 ? 0 : $offset;
             // $data_return = array_slice($schedules,$offset_check,$limitvalue);
             // $offset = count($schedules) <= $limitvalue ? count($schedules) : $offset_check + count($data_return);
-            $offset = count($schedules) + $offset;
+            $offset = count($schedules) + (int) $offset;
         endif;
         
         $status = "success";
@@ -191,7 +191,7 @@ class FormViaFormScheduleControllerApi extends REST_Controller {
         }
 
         if($offset):
-            $offset = count($schedules) + $offset;
+            $offset = count($schedules) + (int) $offset;
         endif;
         
         $status = "success";

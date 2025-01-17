@@ -85,7 +85,7 @@
 						<select class="form-control m-input" name="resource_id[]" id="resource_id" multiple>
 							<?php if(!empty($machine_list)) : ?>
 								<?php foreach ($machine_list as $key => $l_row)  : ?>
-									<option value="<?=($l_row->location_id);?>" <?=(!empty($machine_array) && in_array($l_row->location_id,$machine_array) ? "selected" : ($machine_id == $l_row->location_id ? "selected" : ''));?> > <?=($l_row->location_id);?> - <?=($l_row->location_name);?> </option>
+									<option value="<?=($l_row->location_id);?>" <?=(!empty($machine_array) && is_array($machine_array) && in_array($l_row->location_id,$machine_array) ? "selected" : ($machine_id == $l_row->location_id ? "selected" : ''));?> > <?=($l_row->location_id);?> - <?=($l_row->location_name);?> </option>
 								<?php endforeach;?>
 							<?php endif; ?>
 						</select>

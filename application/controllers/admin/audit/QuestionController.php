@@ -627,7 +627,7 @@ class QuestionController extends CI_Controller {
 
         if($checksheet_id && $question_name && $section_id)
         {
-            $answer_option = array_unique(array_filter($answer_option,'strlen'));
+            $answer_option = array_unique(array_filter(is_array($answer_option)?$answer_option:[],'strlen'));
             $answer_option_check = array_values($answer_option);
 
             if($answer_option_check && $answer_type !="Radio"){
@@ -638,7 +638,7 @@ class QuestionController extends CI_Controller {
             }
 
             if($answer_option_radio && $answer_type == "Radio"){
-                $answer_option = array_unique(array_filter($answer_option_radio,'strlen'));
+                $answer_option = array_unique(array_filter(is_array($answer_option_radio)?$answer_option_radio:[],'strlen'));
                 $answer_option_check = array_values($answer_option);
                 if(count($answer_option_check) <= 2){
                     $this->session->set_flashdata('error', 'Please provide all option name.');
@@ -741,7 +741,7 @@ class QuestionController extends CI_Controller {
             }
 
             if($answer_option){
-                $ans_option_value = array_unique(array_filter($ans_option_value,'strlen'));
+                $ans_option_value = array_unique(array_filter(is_array($ans_option_value)?$ans_option_value:[],'strlen'));
                 foreach ($answer_option as $key => $value) {
                     $key_id_ex = explode('-',$key);
                     $key_id = $key_id_ex ? $key_id_ex[0] : $key;
@@ -812,11 +812,11 @@ class QuestionController extends CI_Controller {
             }
             
             if(isset($_POST['answer_option']) && $_POST['answer_option'] !=''){
-                $answer_option = array_values(array_unique(array_filter($_POST['answer_option'])));
+                $answer_option = array_values(array_unique(array_filter(is_array($_POST['answer_option'])?$_POST['answer_option']:[])));
             }
             
             if(($_POST['answer_type'] =='Radio') && isset($_POST['answer_option']) && $_POST['answer_option'] !=''){
-                $answer_option = array_filter($_POST['answer_option']);
+                $answer_option = array_filter(is_array($_POST['answer_option'])?$_POST['answer_option']:[]);
                 if(count($answer_option) <= 2){
                     $this->session->set_flashdata('error', 'Please provide all option name.');
                     redirect($_SERVER['HTTP_REFERER']);
@@ -925,16 +925,16 @@ class QuestionController extends CI_Controller {
             if(($answer_type == 'Radio' || $answer_type =='Radio4' || $answer_type == 'Radio5' || $answer_type == 'Checkbox' || $answer_type == 'Dropdown')){
                 
                 if(isset($_POST['answer_option']) && count($_POST['answer_option']) > 0){
-                    $answer_option = array_values(array_filter($_POST['answer_option'],'strlen')); // allow to insert 0
+                    $answer_option = array_values(array_filter(is_array($_POST['answer_option'])?$_POST['answer_option']:[],'strlen')); // allow to insert 0
 
                     if(isset($_POST['ans_option_id'])){
-                        $ans_option_id = array_values(array_filter($_POST['ans_option_id']));
+                        $ans_option_id = array_values(array_filter(is_array($_POST['ans_option_id'])?$_POST['ans_option_id']:[]));
                     }
 
                     $deleteoption = $this->Sitefunction->deleteData("question_answer_options","question_id",$data_insert_id);
                     $ans_option_value = array();
                     if(isset($_POST['ans_option_value'])){
-                        $ans_option_value = array_values(array_filter($_POST['ans_option_value'],'strlen')); // allow to insert 0
+                        $ans_option_value = array_values(array_filter(is_array($_POST['ans_option_value'])?$_POST['ans_option_value']:[],'strlen')); // allow to insert 0
                     }
                     
                     foreach ($answer_option as $key => $value) {
@@ -1210,7 +1210,7 @@ class QuestionController extends CI_Controller {
 
     public function changeQuestionOrderSequence()
     {
-        $position = array_filter($_POST['position']);
+        $position = array_filter(is_array($_POST['position'])?$_POST['position']:[]);
         $checksheet_id = $this->input->post("checksheet_id");
         $type = $this->input->post("type");
 

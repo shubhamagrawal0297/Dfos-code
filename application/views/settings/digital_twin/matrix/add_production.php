@@ -255,7 +255,7 @@ $this->load->view("layout/header");
 										<span style="color: green;"><strong>Plan Extended</strong></span>
 									<?php endif; ?>
 
-									<?php if($user_role == 2 || $user_role == 8  || $user_role == 5) : ?>
+									<?php if($user_role == 2 || $user_role == 8  || $user_role == 5 || $user_role == 7) : ?>
 
 										<?php if($row->production_status == 1 && empty($plan_status)) : ?>
 											<!-- <span style="color: red;">Plan Expired</span> -->

@@ -4,7 +4,7 @@ if(!function_exists('limitRequests')) {
 
     //limit for IP to 100 requests per 5 min
     function limitRequests($ip, $max_requests = 1, $sec = 10){
-        return true;//No need to validate rate-limit via this function @kiran
+        return true;//no need to validate rate-limit via thse function @kiran@04122024
         $CI =& get_instance();
 
         $CI->load->driver('cache', array('adapter'=>'file'));
