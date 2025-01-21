@@ -178,6 +178,7 @@ $this->load->view("layout/header");
 						<th>Sr.No</th>
 						<th title="Field #3">Resource</th>
 						<th title="Field #2">Model Name</th>
+						<th>Active Multiplier</th>
 						<th>Planned Production</th>
 						<th>Planned Production / Sec</th>
 						<th>Production Weight (In Gram)</th>
@@ -233,6 +234,7 @@ $this->load->view("layout/header");
 								<td><?=$i;?></td>
 								<td><?=(!empty($location) ? $location->location_name : '');?></td>
 								<td><?=(!empty($moulddata) ? $moulddata->mould_name : '');?></td>
+								<td><?=(!empty($moulddata) ? $moulddata->active_cavities : 0);?></td>
 								<td><?=$row->total_plan_production;?></td>
 								<td><?=$tt_prod;?></td>
 								<td><?=!empty($production_weight) ? $production_weight : 0;?></td>

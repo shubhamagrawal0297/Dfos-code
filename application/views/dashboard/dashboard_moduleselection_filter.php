@@ -4,9 +4,14 @@
     $user_name = $this->session->userdata("is_user_logged_in")['USER_NAME'];
     $company_id = $this->session->userdata('company_data')['company_id'];
     $color_array = array("#003466", "#325C84", "#4D7195", "#6685A2", "#809AB3", "#002951", "#002448", "#001F3C", "#001A33", "#1B426B", "#284A6F", "#33526F", "#405A73", "#003466", "#325C84", "#4D7195", "#6685A2", "#809AB3", "#002951", "#002448", "#001F3C", "#001A33", "#1B426B", "#284A6F", "#33526F", "#405A73", "#003466", "#325C84", "#4D7195", "#6685A2", "#809AB3", "#002951", "#002448", "#001F3C", "#001A33", "#1B426B", "#284A6F", "#33526F", "#405A73", "#003466", "#325C84", "#4D7195", "#6685A2", "#809AB3", "#002951", "#002448", "#001F3C", "#001A33", "#1B426B", "#284A6F", "#33526F", "#405A73", "#003466", "#325C84", "#4D7195", "#6685A2", "#809AB3", "#002951", "#002448", "#001F3C", "#001A33", "#1B426B", "#284A6F", "#33526F", "#405A73", "#003466", "#325C84", "#4D7195", "#6685A2", "#809AB3", "#002951", "#002448", "#001F3C", "#001A33", "#1B426B", "#284A6F", "#33526F", "#405A73");
-    // @maulik @30082024 ##userpersona
-    // $isAddModuleAvailable = $this->UserPersona->getAccessLevelData(array("group_id"=>$group_id,"screen_id"=> 2,"access_level_id"=> 3));
-    // end
+    // @maulik @09012025 ##userpersona
+    $group_id = $this->session->userdata("is_user_logged_in")['group_id'];
+    $isAddModuleAvailable = $this->UserPersona->getAccessLevelData(array(
+        "group_id" => $group_id,
+        "screen_slug" => 'admin_controls',
+        "access_level_slug" => 'admin_controls_add_module'
+    ));
+    //end
     ?>
     <?php foreach ($module_list as $mkey => $mrow) : ?>
         <?php
@@ -176,7 +181,8 @@
                     <?php
                     }
                     ?>
-                    <?php if ($user_role == 2) : ?>
+                    <!-- @maulik@09012025 ## if Add module checkbox is checked in user persona then Add module icon is only show to IT admin only -->
+                    <?php if ($user_role == 2 || ($group_id && $isAddModuleAvailable && $user_role == 7)) : ?>
                         <div class="col-md-2 col-sm-12" style="margin-bottom: 10px;">
                             <div class="relative mb1 mx-auto" style="width: 82px; height: 82px;">
                                 <a class="flex text-decoration-none animate appIcon flat-shadow text-white pointer" style="width: 82px;height: 82px; cursor: pointer; border-radius: 12px;font-size: 48px; box-shadow: 0px 0px 10px 2px rgba(50,50,50,0.1); background-color: <?= $color_array[2]; ?>">
@@ -243,7 +249,8 @@
                                                     Module Image <span style="color: red; font-weight:700;">*</span> <!-- @maulik@20092024 - add * to show required field -->
                                                 </label>
                                                 <!--@gunjan@11062024-Dynamic module images-->
-                                                <input class="form-control m-input" type="file" value="" name="module_image" required="" accept="image/png, image/jpeg, image/jpg, image/svg+xml">
+                                                <!-- <input class="form-control m-input" type="file" value="" name="module_image" required="" accept="image/png, image/jpeg, image/jpg, image/svg+xml"> -->
+                                                <input class="form-control m-input" type="file" value="" name="module_image" id="imgInput" required="" accept="image/png, image/jpeg, image/jpg, image/svg+xml">
                                             </div>
                                             <!--@gunjan@11062024-add background color for module section -->
                                             <div class="form-group m-form__group p-0 mb-3">

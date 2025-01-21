@@ -589,7 +589,8 @@ $is_aggregator = $user_data['is_aggregator'];
                 if ($isModuleAdmin && !$is_aggregator):
                 ?>
                     <li class="m-menu__item " aria-haspopup="true" data-redirect="true">
-                        <a href="<?= site_url('admin/formviaform/gui/flow'); ?>" class="m-menu__link ">
+                        <!-- <a href="<?= site_url('admin/formviaform/gui/flow'); ?>" class="m-menu__link "> --> <!-- //@gunjan@18052025 - code commented by gunjan-->
+                        <a href="<?php echo ($checkDasURLQ <= 0 || $checkDasURLQ != '') ? site_url('admin/formviaform/gui/flow') : '#'; ?>" class="m-menu__link"> <!-- //@gunjan@18052025 - Resolved bug for dashboard url redirection -->
                             <i class="m-menu__link-icon fa fa-file-text-o"></i>
                             <span class="m-menu__link-text">
                                 <?= isset($workflowDynamicName->label_name) ? $workflowDynamicName->label_name : 'Workflow' ?>

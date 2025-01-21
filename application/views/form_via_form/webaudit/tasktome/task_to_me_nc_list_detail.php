@@ -362,6 +362,13 @@
 		});
 		//FilterData
 
+		// Append query string @mitesh-04062024
+		var queryString = $.param(formDataObject);
+		var newUrl = window.location.origin + window.location.pathname + '?' + queryString;
+		// Update the Browser URL
+		window.history.pushState({ path: newUrl }, '', newUrl);
+		//End-@mitesh-04062024 - Bind filter data in URL
+
 		// $('.loadMore').hide();
 		xhr = $.ajax({
 			type: 'POST',
@@ -369,7 +376,8 @@
 			data: {
 				audit_id: <?= $data->audit_id ?>,
 				offset: offset,
-				filter: formDataObject
+				filter: formDataObject,
+				newUrl:newUrl
 			},
 			success: function(data) {
 				// console.log(filter_status);

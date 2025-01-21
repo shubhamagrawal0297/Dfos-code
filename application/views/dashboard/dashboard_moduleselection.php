@@ -154,77 +154,85 @@ $this->load->view("dashboard/dashboardmodule.css");
 <script>
 
 //@gunjan@16122024@ code added to preview background color and module image while adding
-    // $("#imgInput").change(function(){ alert("dd");
-    //         $(".preview").show();
-    //         var bgColor = $("#module_bgcolor").val(); 
-            
-	// 		if (this.files && this.files[0]) {
-
-	// 			var reader = new FileReader();
-
-	// 			reader.onload = function (e) {
-	// 				$('#imgPreview').attr('src', e.target.result);
-	// 			}
-    //             reader.readAsDataURL(this.files[0]);
-    //             $("#previewBackground")
-    //                 .css("background", this.value); 
-	// 		}
-	// 	});
-
-    //     $("#module_bgcolor").change(function(){ 
-    //         $(".preview").show();
-    //         var previewImage = $("#imgInput").val(); 
-	// 		$("#previewBackground")
-    //                 .css("background", this.value); 
-    //         if(previewImage=='')
-    //         {
-    //             // var previewImage = $("#oldmodule_image").val(); 
-    //             // var path = '<?= site_url() . IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id ?>'+'/module-images/' +previewImage; 
-    //             var path = $("#imageValue").val(); 
-    //             $('#imgPreview').attr('src', path);
-    //         }
-    //     });
-
-    //     // When the modal is closed, hide the preview button
-    //     $('.modal').on('hidden.bs.modal', function () { 
-    //         $(".preview").hide(); // Hides the preview button
-    //     });
-
-    // Show preview when image is selected
-$(document).on("change", "#imgInput", function () {
-    $(".preview").show();
-    var bgColor = $("#module_bgcolor").val();
-
+    $("#imgInput").change(function(){ 
+        $(".preview").show();
+        var bgColor = $("#module_bgcolor").val(); 
+    
     if (this.files && this.files[0]) {
         var reader = new FileReader();
 
         reader.onload = function (e) {
             $('#imgPreview').attr('src', e.target.result);
-        };
-
-        reader.readAsDataURL(this.files[0]);
-        $("#previewBackground").css("background", bgColor); 
+        }
+            reader.readAsDataURL(this.files[0]);
+            $("#previewBackground")
+                .css("background", bgColor); 
     }
 });
+
+$("#module_bgcolor").change(function () {
+        // alert(555)
+        $(".preview").show();
+        var bgColor = $(this).val();
+        var previewImage = $("#imgInput").val();
+
+        $("#previewBackground").css("background", this.value);
+        
+        if (previewImage == '') {
+            var path = $("#imageValue").val(); 
+            $('#imgPreview').attr('src', path);
+        }
+    });
+
+//     // When the modal is closed, hide the preview button
+//     $('.modal').on('hidden.bs.modal', function () { 
+//         $(".preview").hide(); // Hides the preview button
+//     });
+
+
+
+
+
+
+    // Show preview when image is selected
+// $(document).on("change", "#imgInput", function () {
+//     $(".preview").show();
+//     var bgColor = $("#module_bgcolor").val();
+
+//     if (this.files && this.files[0]) {
+//         var reader = new FileReader();
+
+//         reader.onload = function (e) {
+//             $('#imgPreview').attr('src', e.target.result);
+//         };
+
+//         reader.readAsDataURL(this.files[0]);
+//         $("#previewBackground").css("background", this.value); 
+//     }
+
+//     $("#module_bgcolor").change(function () {
+//         alert(555)
+//         $(".preview").show();
+//         var bgColor = $(this).val();
+//         var previewImage = $("#imgInput").val();
+
+//         $("#previewBackground").css("background", this.value);
+        
+//         if (previewImage == '') {
+//             var path = $("#imageValue").val(); 
+//             $('#imgPreview').attr('src', path);
+//         }
+//     });
+// });
 
 // Show preview when background color changes
-$("#module_bgcolor").change(function () {
-    $(".preview").show();
-    var bgColor = $(this).val();
-    var previewImage = $("#imgInput").val();
 
-    $("#previewBackground").css("background", this.value);
-    
-    if (previewImage == '' && previewImage == undefined) {
-        var path = $("#selected-image-preview").attr("src");
-        $('#imgPreview').attr('src', path);
-    }
-});
+
 
 // Hide preview and reset on modal close
 $('.modal').on('hidden.bs.modal', function () { 
     $(".preview").hide();
-    $('#imgInput').val(''); // Reset file input
+    // $('#imgInput').val(''); // Reset file input
     // $('#imgPreview').attr('src', ''); // Clear preview
     $("#previewBackground").css("background", ''); // Reset background color
 });

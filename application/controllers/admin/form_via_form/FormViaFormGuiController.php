@@ -2012,38 +2012,6 @@ class FormViaFormGuiController extends CI_Controller
         }
     }
 
-    // @maulik@27122024 Function to shorten URL using Bitly API
-    public function shortenUrlWithBitly($long_url, $bitly_token) 
-    {
-        $bitly_api_url = 'https://api-ssl.bitly.com/v4/shorten';
-        
-        $data = array(
-            "long_url" => $long_url,
-            "domain" => "bit.ly"
-        );
-        
-        $headers = array(
-            'Authorization: Bearer ' . $bitly_token,
-            'Content-Type: application/json'
-        );
-        
-        $ch = curl_init($bitly_api_url);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_POST, true);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
-
-        $response = curl_exec($ch);
-        $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
-        if ($http_code == 200 || $http_code == 201) {
-            $result = json_decode($response, true);
-            return $result['link']; // Return the shortened URL
-        } else {
-            // Handle error (log it or use the original URL)
-            return $long_url;
-        }
-    }
 
     public function updateRedirectionStatus()
     {

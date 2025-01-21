@@ -115,6 +115,11 @@ class FormWebTaskToMeController extends CI_Controller
 
     public function ncAuditTaskListDetailFilter()
     {
+        $newURL = $this->input->post('newUrl');
+        if ($newURL) {
+            set_ttm_previous_url_cookie($newURL); //@mitesh-17062024-To set previous url as filtered url for TTM filter
+        }
+
         $offset = $this->input->post('offset');
         $audit_id = $this->input->post('audit_id');
         $url = site_url() . "api/v3/formviaform/task-to-me/nc-list?audit_id={$audit_id}&user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&offset=" . $offset;
@@ -123,7 +128,8 @@ class FormWebTaskToMeController extends CI_Controller
         $dynamic_labels = $this->getDynamicLabel();
         $view = $this->load->view('form_via_form/webaudit/tasktome/task_to_me_nc_list_detail_data', [
             'nc_list' => $nc_list->Root,
-            'dynamic_labels' => $dynamic_labels
+            'dynamic_labels' => $dynamic_labels,
+            'backBtnUrl'=>$newURL
         ], TRUE);
 
         $nc_list->view = $view;

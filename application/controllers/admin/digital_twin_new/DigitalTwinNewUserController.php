@@ -208,6 +208,15 @@ class DigitalTwinNewUserController extends CI_Controller {
         //#vipin@24Apr2024 
         $data['user_role'] = $this->user_role;
         //end
+        // @maulik@20012025 ## show distinct role types dynamically from table
+        $roleTypes = $this->db->distinct()
+                    ->select("role_type")
+                    ->from("users")
+                    ->where("role_type IS NOT NULL") // Exclude NULL values
+                    ->where("role_type != ''")     // Exclude blank values
+                    ->get()
+                    ->result_array();
+        $data['role_types'] = $roleTypes;
         //@kiran for emp id prefix feature
         $data['emp_id_prefix'] = $this->Sitefunction->fetchData("companies",array("company_id"=>$this->company_id),"emp_id_prefix")[0]->emp_id_prefix ?? "";
         $this->load->view("digital_twin_new/users/user_add_new",$data);

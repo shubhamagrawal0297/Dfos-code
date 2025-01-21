@@ -126,7 +126,7 @@ $this->load->view("layout/header");
 												}
 											}
 											?>
-											<option data-attr="<?= $value->p_flag;?>" style='<?=$is_disable;?>'  value="<?= $value->p_datatype_id;?>" <?=(isset($tag_id) ? (($edit_data->parameter_datatype == $value->p_datatype_id) ? 'checked' : '' ):(empty($tag_id) && $value->p_datatype_id == 24 ?'checked' : ''));?> ><?=$value->p_name?></option> 
+											<option data-attr="<?= $value->p_flag;?>" style='<?=$is_disable;?>'  value="<?= $value->p_datatype_id;?>" <?=(isset($tag_id) ? (($edit_data->parameter_datatype == $value->p_datatype_id) ? 'selected' : '' ):(empty($tag_id) && $value->p_datatype_id == 24 ?'checked' : ''));?> ><?=$value->p_name?></option> 
 											<?php 
 										}?>
 										</select>					
@@ -736,6 +736,9 @@ $this->load->view("layout/header");
 		var parameter_name = $('[name="parameter_name[1]"]').val();
 		
 		if(parameter_name == 'counter') {
+
+			// alert(parameter_name);
+
 			$('.showOnCounter').show();
 			// $('#tag_classification').prop('required',false);
 			// $('#tag_classification').removeAttr('required');
@@ -744,7 +747,16 @@ $this->load->view("layout/header");
 
 
 			var selectedVal = '<?= $edit_data->tag_classification?>';
-			var flag = $('[name="parameter_data_type[1]"]:selected').attr('data-attr');
+
+			// alert(selectedVal);
+
+			var flag = $('[name="parameter_data_type[1]"]').find('option:selected').attr('data-attr');
+
+			// var flag = $("#parameter_data_type").find("option:selected").attr('data-attr');
+
+
+			// console.log("selected parameter data type : " + flag);
+
 			var array = flag.split(",");
 			var select = '';
 			$.each(array,function(i){

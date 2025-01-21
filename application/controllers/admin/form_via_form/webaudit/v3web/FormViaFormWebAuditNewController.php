@@ -362,6 +362,11 @@ class FormViaFormWebAuditNewController extends CI_Controller
             if ($referenceModuleId) {
                 redirect("admin/web/formviaform/main/auditformfields/$fvf_main_form_id?reference_answer_id=$referenceAnswerId&ref_module_id=$referenceModuleId&backbtn=$backbtn");
             }
+            else if($mainFormlist->is_schedule_audit_form == 1) #@mitesh@21012025 - if request came form schedule and is of style 4 then redirect it to style 4
+            {
+                redirect("admin/web/formviaform/main/auditformfields/$fvf_main_form_id?backbtn=$backbtn");
+            }
+            
             if (isset($_SERVER['HTTP_REFERER'])) {
                 return redirect($_SERVER['HTTP_REFERER']);
             } else {

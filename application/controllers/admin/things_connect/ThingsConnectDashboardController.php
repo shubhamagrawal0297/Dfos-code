@@ -26,6 +26,9 @@
 		/*@Nilesh 18/10/2023*/
 		/*performance dashboard */
 		public function performanceDashboard(){
+			if(!isset($this->module_id) || empty($this->module_id)){
+				redirect('admin/dashboard?clear=1','refrsh');
+			}
 			$crrent_date = date('Y-m-d');
 	        $shiftdays = $this->SitefunctionIot->get_id_wise_shift($this->company_id,"asc");
 	        $startTimett = !empty($shiftdays->start_time) ? $shiftdays->start_time : '00:00:00';
@@ -56,6 +59,9 @@
 		}
 		// @Nilesh@19062024 external dashboard show 
 		public function externalDashboard($dashboard_id = 0){
+			if(!isset($this->module_id) || empty($this->module_id)){
+				redirect('admin/dashboard?clear=1','refrsh');
+			}
 			$this->data['module_id'] = $this->module_id;
         	$this->data['machine_list'] = $this->ThingsConnectDashboardModel->get_machine_list($this->module_id);
 
@@ -70,6 +76,9 @@
 		}
 		// @Nilesh@08082024##- production-planning for plan mannger 
 		public function productionPlanning(){
+			if(!isset($this->module_id) || empty($this->module_id)){
+				redirect('admin/dashboard?clear=1','refrsh');
+			}
 			$this->data['production_type'] = $this->SitefunctionIot->get_data_by_id("companies","company_id",$this->company_id,"production_planning_type",array(),"","","","row")->production_planning_type ?? '';
 			$this->data['module_id'] = $this->module_id;
 			$this->data['active_twin'] = 'production_planning';

@@ -7,7 +7,11 @@ if ($nc_list) {
             if (isset($data->is_closureform_pending) && $data->is_closureform_pending == 1 && $data->task_status == 1) //@mitesh@24062024-redirect to closure form question listing page - only when the closure form is pending
             {
                 //set_audit_previous_url_cookie(current_url().'?'.$_SERVER['QUERY_STRING']);
-                $redirectUrl = site_url() . 'admin/web/formviaform/main/formfields/' . $data->nc_form_id . '?nc_id=' . $data->answer_id . '&redirect=tasktome_nc&reference_screen_name=ttmnclist&nc_audit_id=' . $data->audit_id."&backbtn=" . base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']);
+                //$redirectUrl = site_url() . 'admin/web/formviaform/main/formfields/' . $data->nc_form_id . '?nc_id=' . $data->answer_id . '&redirect=tasktome_nc&reference_screen_name=ttmnclist&nc_audit_id=' . $data->audit_id."&backbtn=" . base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']);
+                
+                //@mitesh@21012025 - To prevent backUrl of Ajax Filter or LoadMore Filter
+                $backBtnUrlEncoded = isset($backBtnUrl)?base64_encode($backBtnUrl):(base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']));
+                $redirectUrl = site_url() . 'admin/web/formviaform/main/formfields/' . $data->nc_form_id . '?nc_id=' . $data->answer_id . '&redirect=tasktome_nc&reference_screen_name=ttmnclist&nc_audit_id=' . $data->audit_id."&backbtn=" . $backBtnUrlEncoded;
             }
             ?>
 

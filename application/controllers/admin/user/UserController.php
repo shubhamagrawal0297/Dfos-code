@@ -2055,6 +2055,18 @@ class UserController extends CI_Controller
             $user_designation = isset($data[13]) ? addslashes($data[13]) : '';
             $role_type = isset($data[14]) ? addslashes($data[14]) : '';
             $doj = isset($data[15]) ? addslashes($data[15]) : '';
+            if (!empty($doj)) {
+                $doj = str_replace('/', '-', $doj);
+
+                // Check if the year is two digits and convert it to four digits
+                if (preg_match('/\b\d{2}-\d{2}-\d{2}\b/', $doj)) {
+                    $parts = explode('-', $doj);
+                    // Assume years less than 50 are in 21st century, others in 20th century
+                    $parts[2] = (int)$parts[2] < 50 ? '20' . $parts[2] : '19' . $parts[2];
+                    $doj = implode('-', $parts);
+                }
+            }
+           
 
             // @maulik@26-07-2024 - append emp_id prefix with emp id
             $prefix = $this->Sitefunction->fetchData("companies", array("company_id" => $company_id))[0] ?? "";
@@ -2187,7 +2199,6 @@ class UserController extends CI_Controller
         fclose($handle);
         redirect($_SERVER['HTTP_REFERER']);
     }
-
     public function userInsertCSV25072024()
     {
         $user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];

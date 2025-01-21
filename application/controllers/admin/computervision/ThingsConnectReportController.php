@@ -40,6 +40,9 @@ class ThingsConnectReportController extends CI_Controller {
         if(!empty($static_module_id)){
             $this->module_id = $static_module_id;
         }
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
 
         $location_id = $this->input->get("location_id");
         $fromdate = $this->input->get("fromdate");
@@ -179,6 +182,9 @@ class ThingsConnectReportController extends CI_Controller {
     // MIS TexTile HOURLY BASE Report  
     // Nilesh 
     public function textileMISReport(){
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
         $resource_id = $this->input->get("resource_id");
         $fromdate = $this->input->get("fromdate");
         $tag_id = $this->input->get("tag_id");
@@ -225,6 +231,9 @@ class ThingsConnectReportController extends CI_Controller {
     /*end MIS Hourl Base Report*/
 
     public function dailyMISReport(){
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
         $resource_id = $this->input->get("resource_id");
         $fromdate = $this->input->get("fromdate");
         $todate = $this->input->get("todate");
@@ -508,6 +517,9 @@ class ThingsConnectReportController extends CI_Controller {
         $this->load->view('things_connect/report/mis_daily_report_filter',$this->data);
     }
     public function multiMISReport(){
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
         $resource_id = $this->input->get("resource_id");
         $fromdate = $this->input->get("fromdate");
         $todate = $this->input->get("todate");
@@ -799,6 +811,9 @@ class ThingsConnectReportController extends CI_Controller {
     /*TexFastern Shift Wise MIS Report */
     /*Nilesh*/
     public function shiftMISReport(){
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
         $array_arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id);
         $data['machine_list'] = $this->IOTModel->machineList_New($this->module_id);
         $data['quarter_data'] = $this->IOTReportModel->get_quarter("countbool");
@@ -1056,6 +1071,9 @@ class ThingsConnectReportController extends CI_Controller {
     }
     /*End Work Nilesh*/
     public function plan_production(){
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
         $resource_id = $this->input->get("resource_id");
         $matrix = $this->input->get("matrix");
         $fromdate = $this->input->get("fromdate");
@@ -1107,6 +1125,9 @@ class ThingsConnectReportController extends CI_Controller {
         // $this->load->view('things_connect/report/plan_production_report_filter',$this->data);
     }
     public function skuPlanProductionReport(){
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
         $rid = $this->input->get("rid");
         if(!empty($rid)){
             $this->data['report_data'] = $this->Sitefunction->getIdWiseData("tbl_iot_report_label","id",$rid);
@@ -1162,6 +1183,9 @@ class ThingsConnectReportController extends CI_Controller {
     /*Textile SKU Report */
     /* Nilesh */
     public function texSKUReport(){
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
         $rid = $this->input->get("rid");
         if(!empty($rid)){
             $this->data['report_data'] = $this->Sitefunction->getIdWiseData("tbl_iot_report_label","id",$rid);
@@ -1221,6 +1245,9 @@ class ThingsConnectReportController extends CI_Controller {
         $this->load->view('things_connect/report/sku_report/tax_sku_report_filter',$this->data);
     }
     public function iotConsumptionReport(){
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
         $resource_id = $this->input->get("resource_id");
         $fromdate = $this->input->get("fromdate");
         $todate = $this->input->get("todate");
@@ -1259,6 +1286,9 @@ class ThingsConnectReportController extends CI_Controller {
     /*Daily Production Textile Report */
     /* Niles */
     public function textileDailyMISReport(){
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
         $resource_id = $this->input->get("resource_id");
         $fromdate = $this->input->get("fromdate");
         $todate = $this->input->get("todate");
@@ -1309,6 +1339,9 @@ class ThingsConnectReportController extends CI_Controller {
     /*End Work Nilesh*/
 
     public function iotConsumptionReportHourly(){
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
         $resource_id = $this->input->get("resource_id");
         $fromdate = $this->input->get("fromdate");
         $todate = $this->input->get("todate");
@@ -1345,6 +1378,9 @@ class ThingsConnectReportController extends CI_Controller {
     /*Texttile Multi Resource Production Report*/
     /*Nilesh*/
     public function texMultiMISReport(){
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
         $resource_id = $this->input->get("resource_id");
         $fromdate = $this->input->get("fromdate");
         $todate = $this->input->get("todate");
@@ -1634,6 +1670,9 @@ class ThingsConnectReportController extends CI_Controller {
         if(!empty($static_module_id)){
             $this->module_id = $static_module_id;
         }
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
         $resource_id = $this->input->get("resource_id") ?? $this->input->get("location_id");
         $fromdate = $this->input->get("fromdate");
         $todate = $this->input->get("todate");
@@ -1679,6 +1718,9 @@ class ThingsConnectReportController extends CI_Controller {
 
     //@Nilesh@09072024##date wise rejection report 
     public function rejectionReport(){
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
         $this->data['machine_list'] = $this->IOTModel->moduleWiseLoction($this->module_id);
         // echo $this->db->last_query();
         // echo "<pre>";print_r($data);exit;
@@ -1706,6 +1748,9 @@ class ThingsConnectReportController extends CI_Controller {
 
     //@Nilesh@09072024##date wise rejection report 
     public function dailyDowntimeReport(){
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
         $this->data['machine_list'] = $this->IOTModel->moduleWiseLoction($this->module_id);
         $this->load->view("things_connect/report/downtimeReport/downtime_report",$this->data);
 

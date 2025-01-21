@@ -118,10 +118,13 @@
                 <div class="form-group">
                     <label class="form-label">Role Type</label> 
                     <select class="modulelist" id="role_type" name="role_type" style="width: 100%;">
-                    <?php $user_data->role_type ?>
-                        <option></option>
-                        <option <?=($user_data->role_type === "On Role" || $user_data->role_type === "on role") ? 'selected' : '' ?>>On Role</option>
-                        <option <?=($user_data->role_type === "Contractual" || $user_data->role_type === "contractual") ? 'selected' : '' ?>>Contractual</option>
+                        <!-- @maulik@20012025 ## show distinct role types dynamically from table -->
+                        <option value="">Select Role Type</option>
+                        <?php foreach ($role_types as $type): ?>
+                            <option value="<?= htmlspecialchars($type['role_type']) ?>" <?= strtolower($type['role_type']) === strtolower($user_data->role_type) ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($type['role_type']) ?>
+                            </option>
+                        <?php endforeach; ?>
                     </select>
                 </div>
             </div>

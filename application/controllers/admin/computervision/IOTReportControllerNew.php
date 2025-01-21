@@ -21,6 +21,9 @@ class IOTReportControllerNew extends CI_Controller
     // row data report start
 	public function rowReport()
 	{
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
 		$array_arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id);
         $this->data['machine_list'] = $this->ModuleModel->getModuleResourceListNew($this->module_id);
 
@@ -155,6 +158,9 @@ class IOTReportControllerNew extends CI_Controller
 
     // temp production report 
     public function production_report($fvf_main_form_id = 1021){
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
         $shift_id = $this->input->get("shift");
         $today = date('Y-m-d');
         $array_arg = array("fvf_main_form_id"=>$fvf_main_form_id);
@@ -374,6 +380,9 @@ class IOTReportControllerNew extends CI_Controller
 
     /*process report start */
     public function processReport(){
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
         $array_arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id);
         $data['machine_list'] = $this->ModuleModel->getModuleResourceListNew($this->module_id);
         $data['tags_list'] = $this->SitefunctionIot->get_data_by_id("ank_tags","resource_id",$data['machine_list'][0]->location_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"));

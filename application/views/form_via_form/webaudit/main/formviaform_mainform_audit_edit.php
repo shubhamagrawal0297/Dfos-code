@@ -597,11 +597,18 @@
                                 $audit_image_data[] = $value;
 
                         ?>
-                <div class="col-md-4">
-                    <i class="fa fa-close closeiconimage"
-                        onclick='deleteCaptureImage(this,<?= $audit_data->fvf_main_ans_id; ?>)' rel="<?= $value ?>"></i>
-                    <img src="<?= $image_url_multi ?>" width="100">
-                </div>
+                        <div class="col-md-4 p-0 mb-3 mt-3">
+                        <?php
+                        if(false)
+                        { #@mitesh@17012025 - Code commented with if-false as if user wants to change or remove image then they can upload new image - Confirmed with @deep
+                        ?>
+                            <i class="fa fa-close closeiconimage"
+                                onclick='deleteCaptureImage(this,<?= $audit_data->fvf_main_ans_id; ?>)' rel="<?= $value ?>"></i>
+                                <?php
+                        }
+                        ?>
+                            <img src="<?= $image_url_multi ?>" width="100">
+                        </div>
                 <?php }
                         } ?>
 
@@ -866,16 +873,16 @@ function fnCapureImage(thisa, question_id) {
     uploadFileCamera(image_asfile).done(function(value) {
         var data_return = JSON.parse(value);
         var old_names = image_name_div.val();
-        var new_names = old_names != '' ? old_names + "," + data_return.audit_temp_image : data_return
-            .audit_temp_image;
+        // var new_names = old_names != '' ? old_names + "," + data_return.audit_temp_image : data_return.audit_temp_image; //@mitesh@17012024 - We have to replace the old image with new image
+        var new_names = data_return.audit_temp_image;
         image_name_div.val(new_names);
         var image_html = `<div>
-    		<i class="fa fa-close closeiconimage" 
-	    	onclick='deleteCaptureImage(this,${question_id})' 
-	    	rel="${data_return.audit_temp_image}"></i>
-	    	<img src="${data_base64}" rel="${data_return.audit_temp_image}"
-	    	style="margin-right:2px;border:1px solid grey;padding:3px;width:150px;">
-    		</div>`;
+            <i class="fa fa-close closeiconimage" 
+            onclick='deleteCaptureImage(this,${question_id})' 
+            rel="${data_return.audit_temp_image}"></i>
+            <img src="${data_base64}" rel="${data_return.audit_temp_image}"
+            style="margin-right:2px;border:1px solid grey;padding:3px;width:150px;">
+            </div>`;
         this_preview.append(image_html);
         $("#answer_file" + question_id).removeAttr('required');
     });
@@ -1047,8 +1054,8 @@ function uploadImageAjax(thisa, data, id) {
             // list.splice(list.indexOf(image_file_name_div), 1);
             old_names = list.join(',');
 
-            var new_names = old_names != '' ? old_names + "," + data.audit_temp_image : data
-                .audit_temp_image;
+            //var new_names = old_names != '' ? old_names + "," + data.audit_temp_image : data.audit_temp_image; //@mitesh@17012024 - We have to replace the old image with new image
+            var new_names = data.audit_temp_image;
             image_name_div.val(new_names);
 
 

@@ -45,6 +45,11 @@ class DashboardController extends CI_Controller
     public function dashboardOption()
     {
         $module_id = $this->input->get("module_id") ?? $this->module_id;
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
+        if(!isset($module_id) || empty($module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
+        // end
         $type = $this->input->get("type");
         $data['module_id'] = $module_id;
         $data['module_url'] = $this->SitefunctionIot->get_data_by_id("modules_url", "module_id", $module_id, "modules_url_id,url,height,title,url_status", array("url_status" => '1'));
@@ -740,7 +745,7 @@ class DashboardController extends CI_Controller
 
     public function dashboardModuleAdd()
     {
-        $this->UrlAccessModel->canAcessDashboard(2,5,7);////@mitesh@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessDashboard([2,5,7]);////@mitesh@26112024#brokenaccesscontrol //@maulik21012025 pass user role as array
         //@gunjan@10092024 - #vaptreport - Absence of Rate Limit on Module Creation
         //$this->load->helper('ratelimit_helper');
 
@@ -789,6 +794,40 @@ class DashboardController extends CI_Controller
         //@end
 
         $data_insert_id = $this->CommonConnectionModel->insertData("modules", $insertData);
+
+        // @maulik@21012025 ## map module_id in admin purpose when it admin creates  
+        if ($this->user_role == 7) {
+            // Fetch the existing user_admin_modules value
+            $userAdminModules = $this->Sitefunction->fetchData(
+                "users",
+                array('user_id' => $this->user_id),
+                "user_admin_modules"
+            )[0] ?? null; // Fetch the first result or default to null
+
+            // Check and append the new module ID
+            if (!empty($userAdminModules->user_admin_modules)) {
+                // Convert to array and ensure no duplicates
+                $modulesArray = explode(',', $userAdminModules->user_admin_modules);
+
+                if (!in_array($data_insert_id, $modulesArray)) {
+                    $modulesArray[] = $data_insert_id;
+                }
+                $updatedModules = implode(',', $modulesArray);
+            } else {
+                // If empty, set the new module ID as the only value
+                $updatedModules = (string)$data_insert_id;
+            }
+
+            // Update the database
+            $this->Sitefunction->updateData(
+                "users",
+                "user_id",
+                $this->user_id,
+                array("user_admin_modules" => $updatedModules)
+            );
+        }
+        // end@maulik
+
         //@maulik@mixpanel-11/11/2024
         $moduleData = $this->Sitefunction->fetchData("modules", array("module_id" => $data_insert_id), "module_name")[0] ?? "";
 
@@ -859,6 +898,11 @@ class DashboardController extends CI_Controller
     // iot machine performance dashboard 
     public function dashboard_new_design()
     {
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
+        // end
         // @maulik@05092024 ##iotusedashboard
         $selected_module =  $this->SitefunctionIot->get_data_by_id("modules", "module_id", $this->module_id, "module_id,module_dashboard_status,spc_dashboard_status,dashboard_name,dashboard_style,resource_list,row_table_reporting,dashboard_color", array(), "", "", "", "row");
         if ($selected_module->module_dashboard_status == 1) {
@@ -980,6 +1024,11 @@ class DashboardController extends CI_Controller
 
     public function dashboard_iot_new_design()
     {
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
+        // end
         $data['auto_mode'] = $this->input->get("auto_mode");
         $module_data = $this->Sitefunction->fetchData("modules_url", array("module_id" => $this->module_id));
         $data['module_data'] = $module_data;
@@ -1007,6 +1056,7 @@ class DashboardController extends CI_Controller
     // Devloper : Nilesh Pandit 
     public function iotDashboardKpi()
     {
+
         $resource_id = $this->input->get('resource_id');
         $type_view = $this->input->get('type');
         $module_id = $this->input->get('module_id');
@@ -1014,6 +1064,11 @@ class DashboardController extends CI_Controller
         if (isset($module_id) && $module_id != '') {
             $this->module_id = $module_id;
         }
+         // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
+        // end
         $headerList = array();
         $dataList = array();
         $chartList = array();
@@ -2145,6 +2200,11 @@ class DashboardController extends CI_Controller
     }
     public function zoom_combined_graph()
     {
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
+        // end
         $id = $this->input->get('id');
         $compbined_graph = $this->SitefunctionIot->get_data_by_id("tbl_weld_insight_graph_list", "module_id", $this->module_id, "*", array("graph_status" => "1", "id" => $id), "graph_order", "ASC", "", "row");
 
@@ -2335,6 +2395,11 @@ class DashboardController extends CI_Controller
     // Developer : Nilesh Pandit
     public function filterDashboarGraph()
     {
+         // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
+        // end
         // get filter all parameter 
         $resource_id = $this->input->get('resource_id');
         $label_id = $this->input->get('label_id');
@@ -2832,6 +2897,11 @@ class DashboardController extends CI_Controller
     }
     public function functionBooleanKPI($resource_id = 0, $group_id = 0)
     {
+         // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
+        // end
         $kpiLabelArray = array();
         if ($resource_id > 0) {
             $table_name = "plc_floattable_" . $resource_id . "_dashboard";
@@ -2868,6 +2938,11 @@ class DashboardController extends CI_Controller
 
     public function kpiLabelList($resource_id = 0, $group_id = 0, $todate = '')
     {
+         // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
+        // end
         if ($todate == '') {
             $todate = date('Y-m-d');
         }
@@ -3104,6 +3179,11 @@ class DashboardController extends CI_Controller
     }
     public function booleankpiLabelList($resource_id = 0, $group_id = 0, $todate = "")
     {
+         // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
+        // end
         $dataArray = array();
         if ($todate == "") {
             $todate = date('Y-m-d');
@@ -3174,6 +3254,11 @@ class DashboardController extends CI_Controller
     }
     public function booleanKPILabelNew($resource_id = 0, $group_id = 0, $todate = '')
     {
+         // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
+        // end
         $dataArray = array();
         if ($todate == '') {
             $todate = date('Y-m-d');
@@ -3235,6 +3320,11 @@ class DashboardController extends CI_Controller
     }
     public function spcKpiList($resource_id = 0, $group_id = 0, $todate = "")
     {
+         // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
+        // end
         $dataArray = array();
         if ($todate == "") {
             $todate = date('Y-m-d');
@@ -3286,6 +3376,11 @@ class DashboardController extends CI_Controller
     }
     public function gaugeLabelList($resource_id = 0, $group_id = 0, $todate = "")
     {
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
+        // end
         if ($todate == "") {
             $todate = date('Y-m-d');
         }
@@ -3539,6 +3634,11 @@ class DashboardController extends CI_Controller
     }
     public function chartLabelList($resource_id = 0, $group_id = 0, $todate)
     {
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
+        // end
         $graphLabelArray = array();
         if ($todate == "") {
             $todate = date('Y-m-d');
@@ -3882,6 +3982,11 @@ class DashboardController extends CI_Controller
     }
     public function functionGetUnitGraph($resource_id = 0, $group_id = 0, $todate = "")
     {
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
+        // end
         if ($todate == '') {
             $todate = date('Y-m-d');
         }
@@ -3915,6 +4020,7 @@ class DashboardController extends CI_Controller
     }
     public function functionGetUnitKPI($resource_id = 0, $group_id = 0, $todate = "")
     {
+
         if ($todate == '') {
             $todate = date('Y-m-d');
         }
@@ -3940,6 +4046,11 @@ class DashboardController extends CI_Controller
     }
     public function unitGraphZoom()
     {
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
+        // end
         $dataArray = array();
         $id = $this->input->get('id');
         $resource_id = $this->input->get('resource_id');
@@ -3973,6 +4084,11 @@ class DashboardController extends CI_Controller
     }
     public function filterUnitGraph()
     {
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
+        // end
         $dataArray = array();
         $graph_id = $this->input->get('graph_id');
         $resource_id = $this->input->get('resource_id');
@@ -4019,6 +4135,11 @@ class DashboardController extends CI_Controller
     }
     public function groupCharList($resource_id = 0, $group_id = 0, $todate = "")
     {
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
+        // end
         $graphLabelArray = array();
         if ($todate == "") {
             $todate = date('Y-m-d');
@@ -4116,6 +4237,11 @@ class DashboardController extends CI_Controller
     }
     public function complexKpiList($resource_id = 0, $group_id = 0, $todate = "")
     {
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
+        // end
         if ($todate == "") {
             $todate = date('Y-m-d');
         }
@@ -4246,6 +4372,11 @@ class DashboardController extends CI_Controller
     }
     public function filterCombinedGraph()
     {
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
+        // end
         $graphLabelArray = array();
         $resource_id = $this->input->get('resource_id');
         $chart_id = $this->input->get('chart_id');
@@ -4368,6 +4499,11 @@ class DashboardController extends CI_Controller
     // devloper : Nilesh Pandit
     public function allTypeGraphFilter()
     {
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
+        // end
         $graphArray = array();
         $graphLabelArray = array();
         $resource_id = $this->input->get("resource_id");
@@ -5005,6 +5141,11 @@ class DashboardController extends CI_Controller
     }
     public function DashboardIotFilter()
     {
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
+        // end
         $resource_id = $this->input->get('resource_id');
         $headerList = array();
         $dataList = array();
@@ -5991,6 +6132,11 @@ class DashboardController extends CI_Controller
     }
     public function resourceListDashboardFilter()
     {
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
+        // end
         $module_data = $this->Sitefunction->fetchData("modules_url", array("module_id" => $this->module_id));
         $data['module_data'] = $module_data;
         $data['module_id'] = $this->module_id;
@@ -6002,6 +6148,11 @@ class DashboardController extends CI_Controller
     }
     public function spcDashboard()
     {
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
+        // end
         $resource_id = $this->input->get('resource_id');
         $tag_id = $this->input->get('tag_id');
         $data['location_list'] = $this->IOTModel->getLocationList($this->company_id);

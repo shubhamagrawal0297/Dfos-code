@@ -24,6 +24,9 @@
 		}
         // hourly report from combined oee table 
         public function hourlyReport(){
+            if(!isset($this->module_id) || empty($this->module_id)){
+                redirect('admin/dashboard?clear=1','refrsh');
+            }
             $this->data['machine_list'] = $this->IOTModel->moduleWiseLoction($this->module_id);
             $fromdate = date("Y-m-d");
             $year = date('Y',strtotime($fromdate));
@@ -85,6 +88,9 @@
         }
         // @Nilesh@31072024 ##- daily production report 
         public function dailyReport(){
+            if(!isset($this->module_id) || empty($this->module_id)){
+                redirect('admin/dashboard?clear=1','refrsh');
+            }
             $this->data['machine_list'] = $this->IOTModel->moduleWiseLoction($this->module_id);
             $fromdate = date("Y-m-d");
             $tablename = "tbl_combined_oee_".$this->module_id."_".date('m',strtotime($fromdate))."_".date('Y',strtotime($fromdate));
@@ -154,6 +160,9 @@
 
         // @Nilesh@31072024 ##- multi machine plan production report 
         public function multiMachineReport(){
+            if(!isset($this->module_id) || empty($this->module_id)){
+                redirect('admin/dashboard?clear=1','refrsh');
+            }
             $this->data['machine_list'] = $this->IOTModel->moduleWiseLoction($this->module_id);
             // echo "<pre>";print_r($this->data);exit;
             $fromdate = date("Y-m-d");
@@ -214,6 +223,9 @@
 
         // @Nilesh@09082024##- things connect downtime report .
         public function downtimeReport(){
+            if(!isset($this->module_id) || empty($this->module_id)){
+                redirect('admin/dashboard?clear=1','refrsh');
+            }
             $resource_id = $this->input->get("resource_id");
             $fromdate = $this->input->get("fromdate");
             $this->data['fromdate'] = !empty($fromdate) ? date('d-m-Y',strtotime($fromdate)) : date('d-m-Y');
@@ -398,6 +410,9 @@
 
         // @Nilesh@14082024##- rejection report 
         public function rejectionReport(){
+            if(!isset($this->module_id) || empty($this->module_id)){
+                redirect('admin/dashboard?clear=1','refrsh');
+            }
             $resource_id = $this->input->get("resource_id");
             $fromdate = $this->input->get("fromdate");
             $this->data['fromdate'] = !empty($fromdate) ? date('d-m-Y',strtotime($fromdate)) : date('d-m-Y');
