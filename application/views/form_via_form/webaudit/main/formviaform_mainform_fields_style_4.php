@@ -2382,11 +2382,14 @@ if(false)
 			video: true,
 			audio: false,
 		}).then((stream) => {
-			video.srcObject = stream;
-			video.addEventListener("loadedmetadata", () => {
-				video.play();
-			});
-			video_data = video;
+			if(video)
+			{
+				video.srcObject = stream;
+				video.addEventListener("loadedmetadata", () => {
+					video.play();
+				});
+				video_data = video;
+			}
 		}).catch(alert);
 		webcamthis = thisa;
 	}
