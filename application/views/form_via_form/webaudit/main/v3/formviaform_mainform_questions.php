@@ -378,7 +378,7 @@
                                 id="dropdownAnswerType_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                 data-section-id="<?= $value_sec->fvf_section_id; ?>"
                                 name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
-                                onchange="return drpdownOptionSelected(this,'<?= $value->fvf_main_field_id; ?>','<?= $question_count + 1 ?>',<?= $value->is_answer_remark_required ?>,'','',<?= $uniqueSectionCount ?>)"
+                                onchange="return drpdownOptionSelected(this,'<?= $value->fvf_main_field_id; ?>','<?= $question_count + 1 ?>','<?= $value->is_answer_remark_required ?>','','',<?= $uniqueSectionCount ?>)"
                                 maxqnum="<?= $value->fvf_max_question_number; ?>"
                                 required>
 
@@ -412,7 +412,7 @@
                                         <script>
                                             document.addEventListener('DOMContentLoaded', function() {
                                                 var dropdown = document.querySelector('#dropdownAnswerType_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>');
-                                                drpdownOptionSelected(dropdown, '<?= $value->fvf_main_field_id; ?>', '<?= $question_count + 1 ?>', <?= $value->is_answer_remark_required ?>, '<?= $answerRemark ?>', 'onload', '<?= $uniqueSectionCount ?>');
+                                                drpdownOptionSelected(dropdown, '<?= $value->fvf_main_field_id; ?>', '<?= $question_count + 1 ?>', '<?= $value->is_answer_remark_required ?>', '<?= $answerRemark ?>', 'onload', '<?= $uniqueSectionCount ?>');
                                             });
                                         </script>
                                 <?php

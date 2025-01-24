@@ -589,6 +589,9 @@ Class LocationModel extends CI_Model
         }
         $this->db->where("l.location_id IN(SELECT l.location_id FROM locations AS l JOIN users AS u ON FIND_IN_SET(l.location_id, u.user_resources) WHERE u.user_id = ".$arg['user_id'].")");
 
+        if(empty($arg['status']) || $arg['status'] == ''){
+            $this->db->group_by("l.location_id");
+        }
         // $this->db->group_by("l.location_id");
         $this->db->order_by('l.location_id', 'DESC');
         $res = $this->db->get();
