@@ -6,7 +6,7 @@ class Migration_AddActive_multiplerTotbl_production_planning extends CI_Migratio
     public function up() {
         // Add your migration logic here
         // Check if the column does not exist before adding
-        if (!$this->db->field_exists('module_id', 'tbl_production_planning')) {
+        if (!$this->db->field_exists('active_multipler', 'tbl_production_planning')) {
             // Define the column to add
             $fields = array(
                 'active_multipler' => array(
