@@ -70,43 +70,13 @@ $this->load->view("layout/header");
         </div>
         <div class="m-portlet__body">
             <div class="datefilter row mb-3">
-				<div class="col-md-2">
-                    <div class="form-group">
-						<select class="form-control m-input" name="monthyear" id="monthyear">
-							<?php 
-                                $currentYear = date("Y");
-                                $currentMonth = date("m");
-                                $currentMonthYear = date('Y-m');
-                                for ($year = $currentYear; $year >= $currentYear - 1; $year--) {
-                                    $startMonth = ($year == $currentYear) ? $currentMonth : 12;
-                                    $endMonth = ($year == $currentYear - 1) ? 1 : 1;
-                                    for ($month = $startMonth; $month >= $endMonth; $month--) {
-                                        $monthFormatted = str_pad($month, 2, "0", STR_PAD_LEFT);
-                                        $value = "$year-$monthFormatted";
-                                        $displayText = date("F Y", strtotime("$year-$monthFormatted-01"));
-                                        ?>
-                                        <option value="<?=$value;?>" <?=$currentMonthYear == $value ? 'selected' : '';?> ><?=$displayText;?></option>
-                                        <?php 
-                                    }
-                                }
-                            ?>
-						</select>
-					</div>
-                </div>
-				<div class="col-md-2">
-					<div class='input-group date' id='datefilter'>
-						<input type='text' class="form-control m-input" name="formdate" id="formdate" value="<?=date('d-m-Y',strtotime('-7 days'));?>" readonly  placeholder="DD-MM-YYYY"/>
-						<span class="input-group-addon">
-							<i class="la la-calendar"></i>
-						</span>
-					</div>
-				</div>
-                <div class="col-md-2">
-					<div class='input-group date' id='todate'>
-						<input type='text' class="form-control m-input" name="todate" id="todate" value="<?=date('d-m-Y');?>" readonly  placeholder="DD-MM-YYYY"/>
-						<span class="input-group-addon">
-							<i class="la la-calendar"></i>
-						</span>
+				<div class="col-md-3"></div>
+				<div class="col-md-3">
+                    <input class="form-control form-control-inline" size="16" type="hidden" name="fromdate" id="fromdate" value="" />
+					<input class="form-control form-control-inline" size="16" type="hidden" name="todate" id="todate" value=""  />
+					<div id="datepicker_todate" style="background: #fff; cursor: pointer; padding: 5px 10px; border: 1px solid #ccc; width: 100%">
+					    <i class="fa fa-calendar"></i>&nbsp;
+					    <span></span> <i class="fa fa-caret-down"></i>
 					</div>
 				</div>
 				<div class="col-md-3">
@@ -185,94 +155,41 @@ $this->load->view("layout/header");
 </div>
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
+<!-- @Nilesh@24012025 date-range-filter apply -->
+<script>
+    // Set default start and end dates to the last 7 days
+    var start = moment().set('hour', 0).set('minute', 0); // 7 days ago at midnight
+    var end = moment().set('hour', 23).set('minute', 59); // Today at 11:59 PM
+
+    function cb(start, end) {
+        $('#datepicker_todate span').html(start.format('DD-MM-YYYY') + ' - ' + end.format('DD-MM-YYYY'));
+        $('#fromdate').attr('value', start.format('MM/DD/YYYY'));
+        $('#todate').attr('value', end.format('MM/DD/YYYY'));
+    }
+
+    $('#datepicker_todate').daterangepicker({
+        format: 'dd-mm-yyyy',
+        changeMonth: true,
+        changeYear: true,
+        alwaysShowCalendars: true,
+        startDate: start, // Set default start date
+        endDate: end, // Set default end date
+        maxDate: moment(), // Ensure future dates are not selectable
+        minDate: moment().subtract(1, 'year'), // Example: limit date range to the past year
+        autoUpdateInput: false,
+        locale: {
+            cancelLabel: 'Clear'
+        },
+    }, cb);
+
+    // Call the callback to set the initial display
+    cb(start, end);
+
+</script>
+<!-- end -->
 <script type="text/javascript">
     var table_alert = "<?=(isset($table_alert) && $table_alert != '' ? $table_alert : '');?>";
-    // $('#datefilter').datepicker({
-    // 	format: 'dd-mm-yyyy',
-    // 	todayBtn: "linked",
-    // 	clearBtn: true,
-    //     todayHighlight: true,
-    //     orientation: "bottom left",
-    //     templates: {
-    //         leftArrow: '<i class="la la-angle-left"></i>',
-    //         rightArrow: '<i class="la la-angle-right"></i>'
-    //     }
-    // });
-    // $('#todate').datepicker({
-    // 	format: 'dd-mm-yyyy',
-    // 	todayBtn: "linked",
-    // 	clearBtn: true,
-    //     todayHighlight: true,
-    //     orientation: "bottom left",
-    //     templates: {
-    //         leftArrow: '<i class="la la-angle-left"></i>',
-    //         rightArrow: '<i class="la la-angle-right"></i>'
-    //     }
-    // });
-
-    // datepicker initialize Date picker 
-    function initializeDatepicker(startDate, endDate,defaultDate, dateids = "#datefilter") {
-        if(dateids == "#datefilter"){
-            $('#formdate').val(defaultDate);
-        }else{
-            $('#todate').val(defaultDate);
-        }
-        $(dateids).datepicker('destroy').datepicker({
-            format: 'dd-mm-yyyy',
-            todayBtn: "linked",
-            clearBtn: true,
-            todayHighlight: true,
-            orientation: "bottom left",
-            templates: {
-                leftArrow: '<i class="la la-angle-left"></i>',
-                rightArrow: '<i class="la la-angle-right"></i>'
-            },
-            startDate: startDate,
-            endDate: endDate,
-            defaultViewDate: {
-                year: startDate.getFullYear(),
-                month: startDate.getMonth(),
-                day: startDate.getDate()
-            }
-        }).datepicker('setDate', startDate);
-    }
-
-    function updateDatepicker() {
-        var dateString = $("#monthyear").find("option:selected").val();
-        if (dateString) {
-            var year = parseInt(dateString.split('-')[0]);
-            var month = parseInt(dateString.split('-')[1]) - 1; // JavaScript months are 0-11
-
-            // Get the start date of the month
-            var startDate = new Date(year, month, 1);
-
-            // Get the end date of the month
-            var endDate = new Date(year, month + 1, 0); // Setting day to 0 gives the last day of the previous month
-
-            var defaultDate = ("0" + startDate.getDate()).slice(-2) + "-" + ("0" + (startDate.getMonth() + 1)).slice(-2) + "-" + startDate.getFullYear();
-
-            // Initialize the datepicker with the new start and end dates
-            initializeDatepicker(startDate, endDate, defaultDate,"#datefilter");
-            initializeDatepicker(startDate, endDate, defaultDate,"#todate");
-        }
-    }
-
-    var dateString = $("#monthyear").find("option:selected").val();
-    var year = parseInt(dateString.split('-')[0]);
-    var month = parseInt(dateString.split('-')[1]) - 1;
-
-    var startDate = new Date(year, month, 1);
-    var endDate = new Date(year, month + 1, 0); 
-
-    var defaultDate = ("0" + startDate.getDate()).slice(-2) + "-" + ("0" + (startDate.getMonth() + 1)).slice(-2) + "-" + startDate.getFullYear();
-
-    initializeDatepicker(startDate, endDate, defaultDate,"#datefilter");
-    initializeDatepicker(startDate, endDate, defaultDate,"#todate");
-
-    $('#monthyear').on('change', function() {
-        updateDatepicker();
-    });
-    // end
+    
 
     $('.applydatefilter').on('click',function(e){
 		e.preventDefault();
@@ -292,7 +209,7 @@ $this->load->view("layout/header");
     });
     function ajaxTableLoad(is_filter = null) {
         var machine_id = $("#resource_id").find("option:selected").val();
-		var fromdate = $('input[name=formdate').val();
+		var fromdate = $('input[name=fromdate').val();
         var todate = $('input[name=todate').val();
         var shift = $("#shift").find("option:selected").val();
 

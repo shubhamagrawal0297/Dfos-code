@@ -69,25 +69,16 @@
         </div>
 		<div class="m-portlet__body">
 			<div class="datefilter row mb-3">
-                <div class="col-md-3"></div>
-				<div class="col-md-2">
+                <div class="col-md-2"></div>
+				<div class="col-md-3">
 					<label>Date</label>
-					<div class='input-group date' id='datefilter'>
-						<input type='text' class="form-control m-input" name="formdate" id="formdate" value="<?=(!empty($fromdate) ? date('d-m-Y',strtotime($fromdate)) : date('d-m-Y') );?>" readonly  placeholder="DD-MM-YYYY"/>
-						<span class="input-group-addon">
-							<i class="la la-calendar"></i>
-						</span>
-					</div>
-				</div>
-				<!-- <div class="col-md-3">
-					<label>Date</label>
-					<input class="form-control form-control-inline" size="16" type="hidden" name="fromdate" id="fromdate" value="<?=(!empty($search_data->formdate) && $search_data->formdate != '' ? date('d-m-Y',strtotime($search_data->formdate)) : '');?>" />
-					<input class="form-control form-control-inline" size="16" type="hidden" name="todate" id="todate" value="<?=(!empty($search_data) && $search_data->todate != '' ? date('d-m-Y',strtotime($search_data->todate)) : '');?>"  />
+					<input class="form-control form-control-inline" size="16" type="hidden" name="fromdate" id="fromdate" value="" />
+					<input class="form-control form-control-inline" size="16" type="hidden" name="todate" id="todate" value=""  />
 					<div id="datepicker_todate" style="background: #fff; cursor: pointer; padding: 5px 10px; border: 1px solid #ccc; width: 100%">
 					    <i class="fa fa-calendar"></i>&nbsp;
 					    <span></span> <i class="fa fa-caret-down"></i>
 					</div>
-				</div> -->
+				</div>
 				<div class="col-md-4">
 					<div class="form-group">
 						<label>Resource</label>
@@ -154,6 +145,7 @@
 								<th></th>
 								<th></th>
 								<th></th>
+								<th></th>
 							</tr>
 						</tfoot>
 					</table>
@@ -192,6 +184,38 @@
 <!-- end -->
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
+<!-- @Nilesh@24012025 date-range-filter apply -->
+<script>
+    // Set default start and end dates to the last 7 days
+    var start = moment().set('hour', 0).set('minute', 0); // 7 days ago at midnight
+    var end = moment().set('hour', 23).set('minute', 59); // Today at 11:59 PM
+
+    function cb(start, end) {
+        $('#datepicker_todate span').html(start.format('DD-MM-YYYY') + ' - ' + end.format('DD-MM-YYYY'));
+        $('#fromdate').attr('value', start.format('MM/DD/YYYY'));
+        $('#todate').attr('value', end.format('MM/DD/YYYY'));
+    }
+
+    $('#datepicker_todate').daterangepicker({
+        format: 'dd-mm-yyyy',
+        changeMonth: true,
+        changeYear: true,
+        alwaysShowCalendars: true,
+        startDate: start, // Set default start date
+        endDate: end, // Set default end date
+        maxDate: moment(), // Ensure future dates are not selectable
+        minDate: moment().subtract(1, 'year'), // Example: limit date range to the past year
+        autoUpdateInput: false,
+        locale: {
+            cancelLabel: 'Clear'
+        },
+    }, cb);
+
+    // Call the callback to set the initial display
+    cb(start, end);
+
+</script>
+<!-- end -->
 <script type="text/javascript">
 	$("#resource_id").select2({placeholder:"Select Resources"});
 	$("#shift").select2();
@@ -206,94 +230,6 @@
 </script>
 <script type="text/javascript">
 
-	// Nilesh@13012025##-date-range filter new future added
-	// var start = moment().set('hour', 0).set('minute',0);	//moment().subtract(29, 'days');	//To pass default one month
-	// var end = moment().set('hour', 23);
-
-	// var start = moment().startOf('month'); // First day of the current month
-	// var end = moment().endOf('month');     // Last day of the current month
-
-	// function cb(start, end) {
-	// 	$('#datepicker_todate span').html(start.format('DD-MM-YYYY') + ' - ' + end.format('DD-MM-YYYY'));
-    // 	$('#fromdate').attr('value', start.format('MM/DD/YYYY'));
-    // 	$('#todate').attr('value', end.format('MM/DD/YYYY'));
-
-    // }
-	// var today = new Date();
-	// var startNew = moment(today, "DD-MM-YYYY");
-	// var endNew = moment(today, "DD-MM-YYYY");
-
-	// $('#datepicker_todate').daterangepicker({
-	// 	alwaysShowCalendars: true,
-	// 	startDate: start,
-	// 	endDate: end,
-	// 	autoUpdateInput: false,
-	// 	locale: {
-	// 		format: 'DD-MM-YYYY',
-	// 		cancelLabel: 'Clear'
-	// 	}
-	// }, cb);
-    // cb(start, end);
-
-	var start = moment().startOf('month');  // First day of the current month
-	var end = moment().endOf('month');      // Last day of the current month
-
-	function cb(start, end) {
-		$('#datepicker_todate span').html(start.format('DD-MM-YYYY') + ' - ' + end.format('DD-MM-YYYY'));
-		$('#fromdate').val(start.format('MM/DD/YYYY'));
-		$('#todate').val(end.format('MM/DD/YYYY'));
-	}
-
-	$('#datepicker_todate').daterangepicker({
-		alwaysShowCalendars: true,
-		showDropdowns: true,              // Enables month and year selection
-		startDate: start,
-		endDate: end,
-		autoUpdateInput: false,
-		locale: {
-			format: 'DD-MM-YYYY',
-			cancelLabel: 'Clear'
-		},
-		isInvalidDate: function(date) {
-			// Restrict date selection to the current selected month
-			return date.month() !== start.month() || date.year() !== start.year();
-		}
-	}, function(start, end) {
-		// Update the selected range within the same month
-		var newStart = moment(start).startOf('month');
-		var newEnd = moment(start).endOf('month');
-		cb(start, end);
-	});
-
-	// Initialize with the current month pre-selected
-	cb(start, end);
-
-	// end
-
-    $('#datefilter').datepicker({
-    	format: 'dd-mm-yyyy',
-    	todayBtn: "linked",
-    	clearBtn: true,
-        todayHighlight: true,
-        orientation: "bottom left",
-        templates: {
-            leftArrow: '<i class="la la-angle-left"></i>',
-            rightArrow: '<i class="la la-angle-right"></i>'
-        }
-    });
-
-	// $('#todate').datepicker({
-    // 	format: 'dd-mm-yyyy',
-    // 	todayBtn: "linked",
-    // 	clearBtn: true,
-    //     todayHighlight: true,
-    //     orientation: "bottom left",
-    //     templates: {
-    //         leftArrow: '<i class="la la-angle-left"></i>',
-    //         rightArrow: '<i class="la la-angle-right"></i>'
-    //     }
-    // });
-
 	$('.applydatefilter').on('click',function(e){
 		e.preventDefault();
 		    ajaxTableLoad();
@@ -304,8 +240,8 @@
     });
 	
 	function ajaxTableLoad(is_filter = null) {
-        var fromdate = $('input[name=formdate').val();
-		// var todate = $('input[name=todate').val();
+        var fromdate = $('input[name=fromdate').val();
+		var todate = $('input[name=todate').val();
 		var resource_id = $("#resource_id").val();
 		var shift = $("#shift").find("option:selected").val();
         $('#sample_1').DataTable().destroy();
@@ -337,7 +273,7 @@
                 'url': site_url + 'admin/things-connect/rejection-report-filter',
                 'data': function(data) {
                     data.fromdate = fromdate,
-					// data.todate = todate,
+					data.todate = todate,
 					data.resource_id = resource_id,
 					data.shift = shift
                 }

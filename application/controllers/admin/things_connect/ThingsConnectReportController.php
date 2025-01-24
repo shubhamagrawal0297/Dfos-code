@@ -25,15 +25,19 @@
         // hourly report from combined oee table 
         public function hourlyReport(){
             if(!isset($this->module_id) || empty($this->module_id)){
-                redirect('admin/dashboard?clear=1','refrsh');
-            }
+				redirect('admin/dashboard?clear=1','refrsh');
+			}
             $this->data['machine_list'] = $this->IOTModel->moduleWiseLoction($this->module_id);
             $fromdate = date("Y-m-d");
             $year = date('Y',strtotime($fromdate));
             $month = date('m',strtotime($fromdate));
             // $tablename = "tbl_combined_oee_hourly_".$this->module_id."_".$year;
             // $tablename = "tbl_combined_oee_hourly_1422_2024";
-            $tablename = "tbl_combined_oee_".$this->module_id."_".$month."_".$year;
+            // $tablename = "tbl_combined_oee_".$this->module_id."_".$month."_".$year;
+
+            // @Nilesh@23012025##-update combined table to partitioned datatable
+            $tablename = "tbl_oee_partitioned_".$this->module_id; 
+
             if($this->db->table_exists($tablename)){
                 $this->data['tablename'] = $tablename;
             }else{
@@ -50,28 +54,46 @@
             $draw = $postData['draw'];
             $start = $postData['start'];
             $machine_id = $postData['machine_id'];
-            $filterfromdate = $postData['fromdate'];
+            $fromdate = $postData['fromdate'];
+            $todate = $postData['todate'];
             $shift = $postData['shift'];
             $rowperpage = $postData['length']; // Rows display per page
             $columnIndex = $postData['order'][0]['column']; // Column index
             $columnName = $postData['columns'][$columnIndex]['data']; // Column name
             $searchValue = $postData['search']['value']; // Search value
 
-            if(!empty($filterfromdate)){
-                $fromdate = date('Y-m-d',strtotime($filterfromdate));
+            if(!empty($fromdate) && !empty($todate)){
+                $fromdate = date('Y-m-d',strtotime($fromdate));
+                $todate = date('Y-m-d',strtotime($todate));
             }else{
-                $fromdate = date('Y-m-d');
+                $fromdate = date('Y-m-d',strtotime('-6 days'));
+                $todate = date('Y-m-d');
             }
 
-            $year = date('Y',strtotime($fromdate));
-            $month = date('m',strtotime($fromdate));
-            $tablename = "tbl_combined_oee_".$this->module_id."_".$month."_".$year;
+            // $year = date('Y',strtotime($fromdate));
+            // $month = date('m',strtotime($fromdate));
+            // $tablename = "tbl_combined_oee_".$this->module_id."_".$month."_".$year;
             // $tablename = "tbl_combined_oee_hourly_".$this->module_id."_".$year;
+
+            // @Nilesh@23012025##-update combined table to partitioned datatable
+            $tablename = "tbl_oee_partitioned_".$this->module_id; 
+
+            if(!$this->db->table_exists($tablename)){
+                $response = array(
+                    "draw" => 0,
+                    "iTotalRecords" => 0,
+                    "iTotalDisplayRecords" => 0,
+                    "aaData" => false
+                );
+                echo json_encode($response);
+                exit;
+            }
+            // end
     
-            $arg_total = array("machine_id"=>$machine_id,"fromdate"=>$fromdate,"tablename"=>$tablename,"is_total"=>1);
+            $arg_total = array("machine_id"=>$machine_id,"fromdate"=>$fromdate,"todate"=>$todate,"tablename"=>$tablename,"is_total"=>1);
             $totalRecords = $this->IOTDataTransferModel->hourlyReportData($arg_total);
            
-            $arg = array("machine_id"=>$machine_id,"fromdate"=>$fromdate,"shift"=>$shift,"tablename"=>$tablename,"searchValue"=>$searchValue,"is_limit"=>1,"rowperpage"=>$rowperpage,"start"=>$start);  
+            $arg = array("machine_id"=>$machine_id,"fromdate"=>$fromdate,"todate"=>$todate,"shift"=>$shift,"tablename"=>$tablename,"searchValue"=>$searchValue,"is_limit"=>1,"rowperpage"=>$rowperpage,"start"=>$start);  
             $records = $this->IOTDataTransferModel->hourlyReportData($arg);
             // echo $this->db->last_query();exit;
             $arg['is_limit'] = 0;
@@ -89,11 +111,13 @@
         // @Nilesh@31072024 ##- daily production report 
         public function dailyReport(){
             if(!isset($this->module_id) || empty($this->module_id)){
-                redirect('admin/dashboard?clear=1','refrsh');
-            }
+				redirect('admin/dashboard?clear=1','refrsh');
+			}
             $this->data['machine_list'] = $this->IOTModel->moduleWiseLoction($this->module_id);
             $fromdate = date("Y-m-d");
-            $tablename = "tbl_combined_oee_".$this->module_id."_".date('m',strtotime($fromdate))."_".date('Y',strtotime($fromdate));
+            // $tablename = "tbl_combined_oee_".$this->module_id."_".date('m',strtotime($fromdate))."_".date('Y',strtotime($fromdate));
+            // @Nilesh@23012025##-update combined table to partitioned datatable
+            $tablename = "tbl_oee_partitioned_".$this->module_id; 
             if($this->db->table_exists($tablename)){
                 $this->data['tablename'] = $tablename;
             }else{
@@ -133,7 +157,22 @@
             // echo "fromdate : ".$fromdate." todate : ".$todate;
             // exit;
 
-            $tablename = "tbl_combined_oee_".$this->module_id."_".$month."_".$year;
+            // $tablename = "tbl_combined_oee_".$this->module_id."_".$month."_".$year;
+
+            // @Nilesh@23012025##-update combined table to partitioned datatable
+            $tablename = "tbl_oee_partitioned_".$this->module_id; 
+
+            if(!$this->db->table_exists($tablename)){
+                $response = array(
+                    "draw" => 0,
+                    "iTotalRecords" => 0,
+                    "iTotalDisplayRecords" => 0,
+                    "aaData" => false
+                );
+                echo json_encode($response);
+                exit;
+            }
+            // end
 
             // echo $tablename;exit;
 
@@ -161,12 +200,15 @@
         // @Nilesh@31072024 ##- multi machine plan production report 
         public function multiMachineReport(){
             if(!isset($this->module_id) || empty($this->module_id)){
-                redirect('admin/dashboard?clear=1','refrsh');
-            }
+				redirect('admin/dashboard?clear=1','refrsh');
+			}
             $this->data['machine_list'] = $this->IOTModel->moduleWiseLoction($this->module_id);
             // echo "<pre>";print_r($this->data);exit;
             $fromdate = date("Y-m-d");
-            $tablename = "tbl_combined_oee_".$this->module_id."_".date('m',strtotime($fromdate))."_".date('Y',strtotime($fromdate));
+            // $tablename = "tbl_combined_oee_".$this->module_id."_".date('m',strtotime($fromdate))."_".date('Y',strtotime($fromdate));
+
+            // @Nilesh@23012025##-update combined table to partitioned datatable
+            $tablename = "tbl_oee_partitioned_".$this->module_id; 
             if($this->db->table_exists($tablename)){
                 $this->data['tablename'] = $tablename;
             }else{
@@ -198,7 +240,22 @@
                 $todate = date('Y-m-d');
             }
 
-            $tablename = "tbl_combined_oee_".$this->module_id."_".date('m',strtotime($fromdate))."_".date('Y',strtotime($fromdate));
+            // $tablename = "tbl_combined_oee_".$this->module_id."_".date('m',strtotime($fromdate))."_".date('Y',strtotime($fromdate));
+
+            // @Nilesh@23012025##-update combined table to partitioned datatable
+            $tablename = "tbl_oee_partitioned_".$this->module_id; 
+
+            if(!$this->db->table_exists($tablename)){
+                $response = array(
+                    "draw" => 0,
+                    "iTotalRecords" => 0,
+                    "iTotalDisplayRecords" => 0,
+                    "aaData" => false
+                );
+                echo json_encode($response);
+                exit;
+            }
+             // end
     
             $arg_total = array("machine_id"=>$machine_id,"fromdate"=>$fromdate,"todate"=>$todate,"tablename"=>$tablename,"is_total"=>1);
             $totalRecords = $this->IOTDataTransferModel->multiMachineReportData($arg_total);
@@ -224,8 +281,8 @@
         // @Nilesh@09082024##- things connect downtime report .
         public function downtimeReport(){
             if(!isset($this->module_id) || empty($this->module_id)){
-                redirect('admin/dashboard?clear=1','refrsh');
-            }
+				redirect('admin/dashboard?clear=1','refrsh');
+			}
             $resource_id = $this->input->get("resource_id");
             $fromdate = $this->input->get("fromdate");
             $this->data['fromdate'] = !empty($fromdate) ? date('d-m-Y',strtotime($fromdate)) : date('d-m-Y');
@@ -234,6 +291,9 @@
             $this->data['machine_id'] = !empty($this->data['machine_list']) && empty($this->data['machine_array']) ? $this->data['machine_list'][0]->location_id : 0;
             $this->data['shift_list'] = $this->Sitefunction->getIdWiseDataAllData("tbl_shift","company_id",$this->company_id); //shift list 
             // echo "<pre>";print_r($this->data);exit;
+            $this->data['rejection_list'] = $this->SitefunctionIot->get_data_by_id("tbl_reason_master","reason_type","downtime","*",array("company_id"=>$this->company_id));
+
+            // echo $this->db->last_query();exit;
             $this->load->view('things_connect/report/HPI_reports/downtime_report',$this->data);
         }
         // end
@@ -241,6 +301,7 @@
         public function downtimeReportFilter(){
 			$postData = $this->input->post();
 			$fromdate = $postData['fromdate'];
+            $todate = $postData['todate'];
             $resource_id = $postData['resource_id'];
             $shift = $postData['shift'];
 			## Read value
@@ -251,16 +312,22 @@
 			$columnName = $postData['columns'][$columnIndex]['data']; // Column name
 			$searchValue = $postData['search']['value']; // Search value
 
-			if(!empty($fromdate)){
+			if(!empty($fromdate) && !empty($todate)){
 				$fromdate = date('Y-m-d',strtotime($fromdate));
+                $todate = date('Y-m-d',strtotime($todate));
 			}else{
 				$fromdate = date('Y-m-d');
+                $todate = date('Y-m-d');
 			}
 
-            $monthtemp = date('m',strtotime($fromdate));
-            $year = date('Y',strtotime($fromdate));
+            // $monthtemp = date('m',strtotime($fromdate));
+            // $year = date('Y',strtotime($fromdate));
             // $tablename = "tbl_combined_oee_hourly_".$this->module_id."_".$year;
-            $tablename = "tbl_combined_oee_".$this->module_id."_".$monthtemp."_".$year;
+            // $tablename = "tbl_combined_oee_".$this->module_id."_".$monthtemp."_".$year;
+
+            // @Nilesh@23012025##-update combined table to partitioned datatable
+            $tablename = "tbl_oee_partitioned_".$this->module_id; 
+
             if(!$this->db->table_exists($tablename)){
                 // return false;
                 $response = array(
@@ -273,10 +340,10 @@
                 exit;
             }
 
-			$arg_total = array("company_id"=>$this->company_id,"site_id"=>$this->site_id,"user_role"=>$this->user_role,"user_id"=>$this->user_id,"is_total"=>1,"fromdate"=>$fromdate,"resource_id"=>$resource_id,"shift"=>$shift,"tablename"=>$tablename);
+			$arg_total = array("company_id"=>$this->company_id,"site_id"=>$this->site_id,"user_role"=>$this->user_role,"user_id"=>$this->user_id,"is_total"=>1,"fromdate"=>$fromdate,"todate"=>$todate,"resource_id"=>$resource_id,"shift"=>$shift,"tablename"=>$tablename);
 			$totalRecords = $this->ThingsConnectReportModel->downtimeReportData($arg_total);
 		
-			$arg = array("company_id"=>$this->company_id, "user_id"=>$this->user_id,"fromdate"=>$fromdate,"searchValue"=>$searchValue,"is_limit"=>1,"rowperpage"=>$rowperpage,"start"=>$start,"user_role"=>$this->user_role,"resource_id"=>$resource_id,"shift"=>$shift,"tablename"=>$tablename);  //@preamshankar@13062024 - To add user_id in arg
+			$arg = array("company_id"=>$this->company_id, "user_id"=>$this->user_id,"fromdate"=>$fromdate,"todate"=>$todate,"searchValue"=>$searchValue,"is_limit"=>1,"rowperpage"=>$rowperpage,"start"=>$start,"user_role"=>$this->user_role,"resource_id"=>$resource_id,"shift"=>$shift,"tablename"=>$tablename);  //@preamshankar@13062024 - To add user_id in arg
 			$records = $this->ThingsConnectReportModel->downtimeReportData($arg);
 			// echo $this->db->last_query();exit;
 			$arg['is_limit'] = 0;
@@ -295,6 +362,7 @@
 
         // @Nilesh@12082024 downtime add model show 
         public function downtimeAdd(){
+            $this->load->model('ReportColumnDynamicModel');
             $resource_id = $this->input->get("resource_id");
             $active_date = $this->input->get("fromdate");
             $total_downtime = $this->input->get("total_downtime");
@@ -316,7 +384,8 @@
                 $this->data['total_downtime'] = $total_downtime;
                 $this->data['machine_ids'] = !empty($machine_ids) ? implode(",",$machine_ids) : "";
                 $this->data['station_master_list'] = $this->ThingsConnectModel->table_master_list($resource_id,$this->company_id);
-                // echo "<pre>";print_r($this->data);exit;
+                $this->data['report_columns'] = $this->ReportColumnDynamicModel->reportColumnsDisplay(array("module_id"=>$this->module_id,"report_type"=>"downtime_add_popup"));    
+                // echo "<pre>";print_r($this->data['report_columns']);exit;
                 $this->load->view("things_connect/report/HPI_reports/downtime_add",$this->data);
                 // $this->load->view("reason_master/hourly_rejected_reason",$this->data);
             }else{
@@ -350,7 +419,7 @@
             $endhour = !empty($hours_end) ? $hours_end : '00:00:00';
             $where_arr = array("DATE(report_date)"=>$fromdate,"shift_hour_start"=>$starthour,"shift_hour_end"=>$endhour);
             $rejectiontotal = 0;
-            if(!empty($resource_id) && !empty($downtime_minutes[0])){
+            if(!empty($resource_id) && !empty($downtime_minutes[0]) && !empty($rejection_id)){
                 foreach ($downtime_minutes as $key => $downtime_min) {
                     $dataArray = array(
                         "company_id" => $this->company_id,
@@ -401,18 +470,70 @@
                 }
     
             }else{
-                $this->session->set_flashdata('error', 'please complete all fields.');
+                $missing_message = empty($rejection_id) ? 'Downtime Reason' : 'Downtime minutes';
+                $error = "Please complete all fields. ".$missing_message." missing.";
+                $this->session->set_flashdata('error', $error);
             }
     
             $url = site_url('admin/things-connect/downtime-report').'?resource_id='.$machine_ids.'&fromdate='.$fromdate;
             redirect($url,'refresh');
         }
 
+        // @Nilesh@20012025##downtime store multipel 
+        public function multidowntimeStore(){
+
+            // echo "<pre>";print_r(json_decode($this->input->post('downtime_array')));exit;
+
+            // echo "<pre>";print_r($this->input->post());exit;
+
+            $rejection_id = $this->input->post("rejection_id");
+            $remark = $this->input->post("remark");
+
+            $downtime_data = json_decode($this->input->post('downtime_array'));
+
+            if(!empty($downtime_data) && count($downtime_data) > 0){
+
+                // echo "<pre>";
+                foreach ($downtime_data as $key => $value) {
+
+                    $hours_arr = explode("-",$value->hours);
+
+                    $starthour = $hours_arr[0] ?? "00:00:00";
+                    $endhour = $hours_arr[1] ?? "00:00:00";
+
+                    $dataArray = array(
+                        "company_id" => $this->company_id,
+                        "user_id" => $this->user_id,
+                        "resource_id" => $value->machine_id,
+                        "hour_id" => 0,
+                        "rejection_id" => !empty($rejection_id) ? $rejection_id : 0,
+                        // "station_master_id" => !empty($station_master_id[$key]) ? $station_master_id[$key] : 0,
+                        "rejection_date" => date('Y-m-d',strtotime($value->shift_date)),
+                        "shift_hours_start" => $starthour,
+                        "shift_hours_end" => $endhour,
+                        "downtime_minutes" => $value->downtime,
+                        "remark" => !empty($remark) ? $remark : "",
+                        "updated_at" => CURRENT_DATETIME,
+                        "created_at" => CURRENT_DATETIME
+                    );
+
+                    // print_r($dataArray);
+
+                    $this->SitefunctionIot->insertData("tbl_hourly_downtime_reason",$dataArray);
+                    $this->session->set_flashdata('success', 'Inserted succesfully.');
+                }
+            }else{
+                $this->session->set_flashdata('error', 'please complete all fields.');
+            }
+            // exit;
+            redirect($_SERVER['HTTP_REFERER'],'refresh');
+        }
+
         // @Nilesh@14082024##- rejection report 
         public function rejectionReport(){
             if(!isset($this->module_id) || empty($this->module_id)){
-                redirect('admin/dashboard?clear=1','refrsh');
-            }
+				redirect('admin/dashboard?clear=1','refrsh');
+			}
             $resource_id = $this->input->get("resource_id");
             $fromdate = $this->input->get("fromdate");
             $this->data['fromdate'] = !empty($fromdate) ? date('d-m-Y',strtotime($fromdate)) : date('d-m-Y');
@@ -421,12 +542,16 @@
             $this->data['machine_id'] = !empty($this->data['machine_list']) && empty($this->data['machine_array']) ? $this->data['machine_list'][0]->location_id : 0; 
             $this->data['shift_list'] = $this->Sitefunction->getIdWiseDataAllData("tbl_shift","company_id",$this->company_id); //shift list 
             // echo "<pre>";print_r($this->data);exit;
+            
+
+            $this->data['rejection_list'] = $this->ThingsConnectModel->get_reason_data($resource_id,"downtime");
             $this->load->view('things_connect/report/HPI_reports/rejection_report',$this->data);
         }
         // @Nilesh@14082024##- rejection report filter 
         public function rejectionReportFilter(){
 			$postData = $this->input->post();
 			$fromdate = $postData['fromdate'];
+            $todate = $postData['todate'];
             $resource_id = $postData['resource_id'];
             $shift = $postData['shift'];
 			## Read value
@@ -437,19 +562,24 @@
 			$columnName = $postData['columns'][$columnIndex]['data']; // Column name
 			$searchValue = $postData['search']['value']; // Search value
 
-			if(!empty($fromdate)){
+			if(!empty($fromdate) && !empty($todate)){
 				$fromdate = date('Y-m-d',strtotime($fromdate));
+                $todate = date('Y-m-d',strtotime($todate));
 			}else{
 				$fromdate = date('Y-m-d');
+                $todate = date('Y-m-d');
 			}
 
             // $year = date('Y',strtotime($fromdate));
             // $tablename = "tbl_combined_oee_hourly_".$this->module_id."_".$year;
 
-            $monthtemp = date('m',strtotime($fromdate));
-            $year = date('Y',strtotime($fromdate));
+            // $monthtemp = date('m',strtotime($fromdate));
+            // $year = date('Y',strtotime($fromdate));
             // $tablename = "tbl_combined_oee_hourly_".$this->module_id."_".$year;
-            $tablename = "tbl_combined_oee_".$this->module_id."_".$monthtemp."_".$year;
+            // $tablename = "tbl_combined_oee_".$this->module_id."_".$monthtemp."_".$year;
+
+            // @Nilesh@23012025##-update combined table to partitioned datatable
+            $tablename = "tbl_oee_partitioned_".$this->module_id; 
             if(!$this->db->table_exists($tablename)){
                 // return false;
                 $response = array(
@@ -463,10 +593,10 @@
             }
 
 
-			$arg_total = array("company_id"=>$this->company_id,"site_id"=>$this->site_id,"user_role"=>$this->user_role,"user_id"=>$this->user_id,"is_total"=>1,"fromdate"=>$fromdate,"resource_id"=>$resource_id,"shift"=>$shift,"tablename"=>$tablename);
+			$arg_total = array("company_id"=>$this->company_id,"site_id"=>$this->site_id,"user_role"=>$this->user_role,"user_id"=>$this->user_id,"is_total"=>1,"fromdate"=>$fromdate,"todate"=>$todate,"resource_id"=>$resource_id,"shift"=>$shift,"tablename"=>$tablename);
 			$totalRecords = $this->ThingsConnectReportModel->rejectionReportData($arg_total);
 		
-			$arg = array("company_id"=>$this->company_id, "user_id"=>$this->user_id,"fromdate"=>$fromdate,"searchValue"=>$searchValue,"is_limit"=>1,"rowperpage"=>$rowperpage,"start"=>$start,"user_role"=>$this->user_role,"resource_id"=>$resource_id,"shift"=>$shift,"tablename"=>$tablename);  //@preamshankar@13062024 - To add user_id in arg
+			$arg = array("company_id"=>$this->company_id, "user_id"=>$this->user_id,"fromdate"=>$fromdate,"todate"=>$todate,"searchValue"=>$searchValue,"is_limit"=>1,"rowperpage"=>$rowperpage,"start"=>$start,"user_role"=>$this->user_role,"resource_id"=>$resource_id,"shift"=>$shift,"tablename"=>$tablename);  //@preamshankar@13062024 - To add user_id in arg
 
 			$records = $this->ThingsConnectReportModel->rejectionReportData($arg);
 			// echo $this->db->last_query();exit;
@@ -485,6 +615,7 @@
 
         // @Nilesh@16082024 ##- rejection add form 
         public function rejectionAdd(){
+            $this->load->model('ReportColumnDynamicModel');
             $resource_id = $this->input->get("resource_id");
             $hours = $this->input->get("hours");
             $fromdate = $this->input->get("fromdate");
@@ -519,7 +650,9 @@
                 $this->data['resource_id'] = $resource_id;
                 $this->data['reason_date'] = $fromdate;
                 $this->data['machine_ids'] = !empty($machine_ids) ? implode(",",$machine_ids) : "";
-                // echo "<pre>";print_r($this->data);exit();
+
+                $this->data['report_columns'] = $this->ReportColumnDynamicModel->reportColumnsDisplay(array("module_id"=>$this->module_id,"report_type"=>"rejection_add_popup"));  
+                // echo "<pre>";print_r($this->data['report_columns']);exit();
                 $this->load->view("things_connect/report/HPI_reports/rejection_add",$this->data);
             }else{
                 return false;
@@ -545,7 +678,7 @@
             $sku_quantity = $this->input->post("sku_quantity");
             $id = $this->input->post("id");
             
-            if(!empty($model_id) && !empty($model_id[0])){
+            if(!empty($model_id) && !empty($model_id[0]) && !empty($rejection_quantity) && !empty($rejection_id)){
                 foreach ($model_id as $key => $modelId) {
                     $dataArray = array(
                         "company_id" => $this->company_id,
@@ -575,7 +708,8 @@
                     }
                 }
             }else{
-                $this->session->set_flashdata('error', 'please complete all fields.');
+                $error = empty($rejection_quantity) ? "Rejection Quantity missing!" : "Rejection Reason missing!";
+                $this->session->set_flashdata('error', 'please complete all fields. '.$error);
             }
             $url = site_url('admin/things-connect/rejection-report').'?fromdate='.$fromdate.'&resource_id='.$machine_ids;
             redirect($url,'refresh');

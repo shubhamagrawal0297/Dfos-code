@@ -69,14 +69,14 @@
         </div>
 		<div class="m-portlet__body">
 			<div class="datefilter row mb-3">
-                <div class="col-md-3"></div>
-				<div class="col-md-2">
+                <div class="col-md-2"></div>
+				<div class="col-md-3">
 					<label>Date</label>
-					<div class='input-group date' id='datefilter'>
-						<input type='text' class="form-control m-input" name="formdate" id="formdate" value="<?=(!empty($fromdate) ? date('d-m-Y',strtotime($fromdate)) : date('d-m-Y') );?>" readonly  placeholder="DD-MM-YYYY"/>
-						<span class="input-group-addon">
-							<i class="la la-calendar"></i>
-						</span>
+					<input class="form-control form-control-inline" size="16" type="hidden" name="fromdate" id="fromdate" value="" />
+					<input class="form-control form-control-inline" size="16" type="hidden" name="todate" id="todate" value=""  />
+					<div id="datepicker_todate" style="background: #fff; cursor: pointer; padding: 5px 10px; border: 1px solid #ccc; width: 100%">
+					    <i class="fa fa-calendar"></i>&nbsp;
+					    <span></span> <i class="fa fa-caret-down"></i>
 					</div>
 				</div>
 				<div class="col-md-4">
@@ -182,8 +182,95 @@
     </div>
 </div>
 <!-- end -->
+
+<!-- @Nilesh@20012025 -multiple downtime reason model -->
+<div class="modal fade" id="multidowntimeModel" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">
+                    Downtime Reason
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">
+                        &times;
+                    </span>
+                </button>
+            </div>
+			<form action="<?=site_url('admin/things_connect/ThingsConnectReportController/multidowntimeStore');?>" method="post">
+            	<div class="modal-body">
+					<label><strong>Total Downtime : <span id="downtimeCount"></span></strong></label>
+					<input type="hidden" name="machine_id[]" id="machine_id_new" value="">
+					<input type="hidden" name="shift_date[]" id="shift_date_new" value="">
+					<input type="hidden" name="downtime[]" id="downtime_new" value="">
+					<input type="hidden" name="hours[]" id="hours_new" value="">
+					<input type="hidden" name="downtime_array" id="downtime_array" value="">
+					<div class="form-group">
+						<label for="rejection_id">Downtime Reason</label>
+						<select class="form-control m-input" name="rejection_id" required >
+							<option value="">Select Reason</option>
+							<?php if(!empty($rejection_list)) : ?>
+								<?php foreach ($rejection_list as $rkey => $rvalue) : ?>
+									<option value="<?=$rvalue->id;?>" ><?=$rvalue->reason;?></option>
+								<?php endforeach; ?>
+							<?php endif; ?>
+							<option value="123456">Planned Downtime</option>
+							<option value="123457">Preventive Maintenance</option>
+							<option value="123458">Tool Preventive Maintenance</option>
+							<option value="123459">Other Downtime No Plan</option>
+						</select>
+					</div>
+					<div class="form-group">
+						<label for="remark">Remark</label>
+						<input type="text" class="form-control m-input" autocomplete="off" value="" name="remark" >
+					</div>
+				</div>
+				<div class="modal-footer">
+					<button type="Submit" class="btn btn-success">Submit</button>
+					<button type="button" class="btn btn-secondary" data-dismiss="modal">
+						Close
+					</button>
+				</div>
+			</form>
+        </div>
+    </div>
+</div>
+<!-- end -->
+
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
+<!-- @Nilesh@24012025 date-range-filter apply -->
+<script>
+    // Set default start and end dates to the last 7 days
+    var start = moment().set('hour', 0).set('minute', 0); // 7 days ago at midnight
+    var end = moment().set('hour', 23).set('minute', 59); // Today at 11:59 PM
+
+    function cb(start, end) {
+        $('#datepicker_todate span').html(start.format('DD-MM-YYYY') + ' - ' + end.format('DD-MM-YYYY'));
+        $('#fromdate').attr('value', start.format('MM/DD/YYYY'));
+        $('#todate').attr('value', end.format('MM/DD/YYYY'));
+    }
+
+    $('#datepicker_todate').daterangepicker({
+        format: 'dd-mm-yyyy',
+        changeMonth: true,
+        changeYear: true,
+        alwaysShowCalendars: true,
+        startDate: start, // Set default start date
+        endDate: end, // Set default end date
+        maxDate: moment(), // Ensure future dates are not selectable
+        minDate: moment().subtract(1, 'year'), // Example: limit date range to the past year
+        autoUpdateInput: false,
+        locale: {
+            cancelLabel: 'Clear'
+        },
+    }, cb);
+
+    // Call the callback to set the initial display
+    cb(start, end);
+
+</script>
+<!-- end -->
 <script type="text/javascript">
 	$("#resource_id").select2({placeholder:"Select Resources"});
 	$("#shift").select2();
@@ -197,18 +284,6 @@
 	});
 </script>
 <script type="text/javascript">
-     $('#datefilter').datepicker({
-    	format: 'dd-mm-yyyy',
-    	todayBtn: "linked",
-    	clearBtn: true,
-        todayHighlight: true,
-        orientation: "bottom left",
-        templates: {
-            leftArrow: '<i class="la la-angle-left"></i>',
-            rightArrow: '<i class="la la-angle-right"></i>'
-        }
-    });
-
 	$('.applydatefilter').on('click',function(e){
 		e.preventDefault();
 		    ajaxTableLoad();
@@ -219,7 +294,8 @@
     });
 	
 	function ajaxTableLoad(is_filter = null) {
-        var fromdate = $('input[name=formdate').val();
+        var fromdate = $('input[name=fromdate').val();
+		var todate = $('input[name=todate').val();
 		var resource_id = $("#resource_id").val();
 		var shift = $("#shift").find("option:selected").val();
         $('#sample_1').DataTable().destroy();
@@ -231,16 +307,63 @@
             dom: 'lBfrtip',
             scrollX: true,
             buttons: [
-                'excel'
+                'excel',
+				{
+					text: 'Bulk Downtime Update', // Text for the custom button
+					className: 'btn-custom', // Add a custom class for styling
+					id: 'updateButton',
+					action: function (e, dt, node, config) {
+						// Define what happens when the button is clicked
+
+						// Select all checked checkboxes
+						const checkedCheckboxes = Array.from(document.querySelectorAll('.rowCheckbox:checked'));
+
+						// Map the checked checkboxes into an array of objects
+						const selectedData = checkedCheckboxes.map(cb => ({
+							downtime: cb.dataset.id,       // `data-id` attribute
+							hours: cb.dataset.id2,         // `data-id2` attribute
+							shift_date: cb.dataset.id3,    // `data-id3` attribute
+							machine_id: cb.getAttribute('rel') // `rel` attribute
+						}));
+
+						// Output the resulting array
+						// console.log(selectedData);
+
+						$("#downtime_array").val(JSON.stringify(selectedData));
+
+
+						var downtime = String(Array.from(document.querySelectorAll('.rowCheckbox:checked')).map(cb => cb.dataset.id));
+						var hours = String(Array.from(document.querySelectorAll('.rowCheckbox:checked')).map(cb => cb.dataset.id2));
+						var shift_date = String(Array.from(document.querySelectorAll('.rowCheckbox:checked')).map(cb => cb.dataset.id3));
+						var machine_id = String(Array.from(document.querySelectorAll('.rowCheckbox:checked')).map(cb => cb.getAttribute('rel')));
+						if (downtime.length > 0) {
+							$("#machine_id_new").val(machine_id);
+							$("#downtime_new").val(downtime);
+							$("#hours_new").val(hours);
+							$("#shift_date_new").val(shift_date);
+
+							// Ensure downtime is a string
+							if (typeof downtime !== 'string') {
+								downtime = String(downtime);
+							}
+
+							let numbers = downtime.split(',').map(Number);
+
+							// Calculate the sum
+							let sum = numbers.reduce((a, b) => a + b, 0);
+							$("#downtimeCount").text(sum);
+							$('#multidowntimeModel').modal('toggle');
+
+						} else {
+							alert("Please select at least one checkbox.");
+						}
+
+					}
+				}
             ],
             // pageLength: 50,
             pageLength: -1,
             paging: false,
-            "drawCallback": function(settings) {
-                /* $(".resource_status").bootstrapSwitch();
-                 $(".batch_status").bootstrapSwitch();
-                 $(".location_compatibility").bootstrapSwitch();*/
-            },
             "lengthMenu": [10, 50, 100, 200, 500],
             "bSort": false,
             'processing': true,
@@ -251,6 +374,7 @@
                 'url': site_url + 'admin/things-connect/downtime-report-filter',
                 'data': function(data) {
                     data.fromdate = fromdate,
+					data.todate = todate,
 					data.resource_id = resource_id,
 					data.shift = shift
                 }
@@ -261,6 +385,10 @@
                     render: function(data, type, detail, meta) {
                         var html_action = '';
                         if (detail.machine_id && detail.machine_id) {
+
+							if(detail.downtime > 0){
+								html_action += `<input type="checkbox" class="rowCheckbox" data-id="${detail.downtime}" data-id2="${detail.hours}" data-id3="${detail.shift_date}" rel="${detail.machine_id}" />`;
+							}
                             // html_action += `<a href="${detail.machine_id}" class=" ml-2" target="_blank" title="Qrcode" style="padding: 15px 10px 12px 10px;"><img src="${detail.machine_id}" width="30"></a>`;
 							html_action += `<a class="btn action_btn editModal" data-id="${detail.downtime}" data-id2="${detail.hours}" data-id3="${detail.shift_date}" rel="${detail.machine_id}" href="javascript:void(0)" title="Edit" ><i class="flaticon-edit-1"></i></a>`;
                         }
@@ -348,4 +476,6 @@
 			}
 		});
   	});
+
+
 </script>
