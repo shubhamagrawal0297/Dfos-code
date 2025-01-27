@@ -1228,7 +1228,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
             $this->session->set_flashdata('error', $api_response->message);
             if ($isAjaxCall) {
                 $ajaxResponse['message'] = $api_response->message;
-                $ajaxResponse['redirection_url'] = $_SERVER['HTTP_REFERER'];
+                $ajaxResponse['redirection_url'] = "";
                 $this->sendSaveAuditAjaxResponse($ajaxResponse);
             } else {
                 redirect($_SERVER['HTTP_REFERER']);

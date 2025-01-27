@@ -1619,11 +1619,12 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     }
 
     function rangeslidervalue(thiselement) {
+        let selectedId = $(thiselement).attr('id');
         $(thiselement).addClass('slide_changed');
         $(thiselement).trigger('keyup');
         // let qid = $(thiselement).parents().find('.fvf_main_field_id_class').eq(1).val();
         let qid = $(thiselement).attr('question-id'); // @Maulik@14062024
-        var scoresar = $(".slide_changed").map(function () {
+        var scoresar = $("#"+selectedId+".slide_changed").map(function() {
             return parseInt($(this).val());
         }).get();
         totalScoreGivenAr[qid] = scoresar.reduce((partialSum, a) => partialSum + a, 0);
