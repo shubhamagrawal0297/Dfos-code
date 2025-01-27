@@ -214,6 +214,7 @@ class DigitalTwinNewUserController extends CI_Controller {
                     ->from("users")
                     ->where("role_type IS NOT NULL") // Exclude NULL values
                     ->where("role_type != ''")     // Exclude blank values
+                    ->where("company_id",$this->company_id) // @maulik@27012025 - Add company id condition to get role types of current company
                     ->get()
                     ->result_array();
         $data['role_types'] = $roleTypes;

@@ -480,7 +480,7 @@ class IOTCronJobController extends CI_Controller {
                                         }
                                     } else {
                                         // check interval minutes if active 
-                                        $interval_minutes = $value->interval_time_min ?? 15;
+                                        $interval_minutes = $value->interval_time_min ?? 0;
                                         if($interval_minutes > 0) {
                                             $checkTime = $this->db->query("SELECT alarm_id, TIMESTAMPDIFF(MINUTE,T.created_at,'".$currentDateTime."') AS minuts from ank_trigger_push_notification T WHERE alarm_id = ".$value->alarm_id." ORDER BY id DESC LIMIT 1")->row();
                                             $diff_time = ($checkTime->minuts > 0 ? $checkTime->minuts : 0);
