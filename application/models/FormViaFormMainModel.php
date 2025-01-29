@@ -2787,5 +2787,25 @@ Class FormViaFormMainModel extends CI_Model
         return "";
     }
 
+    //@kiran@29012025#checkmodulestatusapi - Bug :- If the module is disabled, the user should not be able to perform submissions
+    public function checkModuleStatusApi($module_id=null){
+        if(!$module_id){
+            return false;
+        }
+        $moduleData = $this->db->select('module_id,module_name')
+            ->from('modules')
+            ->where('module_id', $module_id)
+            ->where('module_status',0)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->limit(1)
+            ->get()
+            ->row();
+        if(!$moduleData){
+            return false;
+        }
+        return $moduleData;
+    }
+    //End@kiran
+
 }
 ?> 

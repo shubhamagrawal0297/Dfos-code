@@ -357,12 +357,14 @@ class FormViaFormWebAuditNewController extends CI_Controller
             $mainFormlist->fvf_main_form_style = 1;
         }
 
+        $fvf_schedule_id = $this->input->get("fvf_schedule_id");
+
         if ($mainFormlist && $mainFormlist->fvf_main_form_style == 4) //Desktop view check
         {
             if ($referenceModuleId) {
                 redirect("admin/web/formviaform/main/auditformfields/$fvf_main_form_id?reference_answer_id=$referenceAnswerId&ref_module_id=$referenceModuleId&backbtn=$backbtn");
             }
-            else if($mainFormlist->is_schedule_audit_form == 1) #@mitesh@21012025 - if request came form schedule and is of style 4 then redirect it to style 4
+            else if($mainFormlist->is_schedule_audit_form == 1 || $fvf_schedule_id) #@mitesh@21012025 - if request came form schedule and is of style 4 then redirect it to style 4
             {
                 redirect("admin/web/formviaform/main/auditformfields/$fvf_main_form_id?backbtn=$backbtn");
             }
@@ -377,7 +379,6 @@ class FormViaFormWebAuditNewController extends CI_Controller
 
         $fvf_section_id = $this->input->get("fvf_section_id");
         $fvf_main_audit_id = $this->input->get("fvf_main_audit_id");
-        $fvf_schedule_id = $this->input->get("fvf_schedule_id");
         $location_id = $this->input->get("location_id");
         $form_unique_number = $this->input->get("form_unique_number");
         $nc_id = $this->input->get("nc_id");
@@ -3355,6 +3356,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
 
                 $value_sec = $apiData->section_data[0];
                 $view = $this->load->view("form_via_form/webaudit/main/v3/formviaform_mainform_questions", [
+                    'main_form_data' => $mainFormlist,#@mitesh@29012025 - For disable serial number
                     'value_sec' => $value_sec,
                     'uniqueSectionCount' => $repeatSectionCount,
                     'question_count' => 0,

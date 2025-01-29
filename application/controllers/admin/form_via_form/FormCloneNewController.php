@@ -1,0 +1,604 @@
+<?php if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+/*
+Created by : kiran-designx
+Date : 21-01-2025
+Des : Used for clonning workflow
+Hash : #checksheetclonenewkiran
+*/
+//error_reporting(E_ALL);
+//ini_set('display_errors',1);
+class FormCloneNewController extends CI_Controller {
+    
+    protected $user_id;
+    protected $module_id;
+    protected $company_id;
+    protected $user_role;
+
+    public function __construct(){
+        parent::__construct();
+        if (!isset($this->session->userdata("is_user_logged_in")['USER_ID'])){
+            redirect("login",'refresh');
+            die();
+        }
+        $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
+        $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
+        $this->company_id = $this->session->userdata('company_data')['company_id'];
+        $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
+    }
+
+    public function cloneFormNew(){
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
+        $fvf_main_form_id = $this->input->post('form_id');
+        $selectType = $this->input->post('select_option');
+        
+        //Clone workflow to diffrent module
+        $clone_destination = $this->input->post('clone_destination');
+        $moduleID = ( ($this->user_role == 2 || $this->user_role == 7) && $clone_destination ? $clone_destination : $this->module_id);
+
+        $cloneType = $this->input->post('clone_type');
+        $remark = $this->input->post('remark');
+        $selectType = $selectType ? $selectType : 'without_question';
+
+        $clone_assigned_users = $this->input->post('clone_assigned_users');
+
+        if(!$fvf_main_form_id || !$moduleID || !$cloneType){
+            $this->session->set_flashdata('error', 'Invalid request');
+            redirect($_SERVER['HTTP_REFERER'],'refresh');  
+        }
+
+        //Check workflow limit
+        $totalForms = $this->db->select('COUNT(f.fvf_main_form_id) as total_workflow,m.workflow_limit_flag')
+            ->from('form_via_form_main_forms f')
+            ->join('modules m','m.module_id = f.module_id')
+            ->where('f.company_id', $this->company_id)
+            ->where('f.module_id', $moduleID)
+            ->where('(linked_main_form IS NULL OR linked_main_form = 0)')
+            ->where('f.deleted_at', '0000-00-00 00:00:00')
+            ->get()
+            ->row();
+        if(($totalForms->total_workflow >= $totalForms->workflow_limit_flag)) {
+            $this->session->set_flashdata('error', 'Maximum workflow creation limit exceeded.');
+            redirect($_SERVER['HTTP_REFERER'],'refresh');  
+        }
+        //End check limit
+
+        $formData = $this->db->select('f.fvf_main_form_id,f.fvf_main_form_name,f.module_id,f.linked_main_form,is_secondary,is_informationform,workflow_approve_status')
+            ->from('form_via_form_main_forms f')
+            ->where('f.fvf_main_form_id', $fvf_main_form_id)
+            ->where('f.deleted_at', '0000-00-00 00:00:00')
+            ->get()
+            ->row();
+        if(!$formData){
+            $this->session->set_flashdata('error', 'Record not found.');
+            redirect($_SERVER['HTTP_REFERER'],'refresh');     
+        }
+
+        //Start Clone transcation
+        $this->db->trans_start();
+
+        $formData->moduleID = $moduleID;
+        $formData->clone_remark = $remark;
+        $formData->cloneType = $cloneType;
+        $formData->selectType = $selectType;
+        $formData->clone_assigned_users = $clone_assigned_users;
+        //Clone main-form-data
+        $mainFormID = $this->CloneFormData($formData,null); 
+        //Clone node connectors flowy
+        $this->cloneConnectorData($formData,$mainFormID);
+        //Clone secondary form data
+        $this->cloneSecondaryForms($formData,$mainFormID);
+        //Clone information form data
+        $this->cloneInformationForm($formData,$mainFormID);
+
+        //Complete clone transaction
+        $this->db->trans_commit();
+        
+        $this->session->set_flashdata('success', 'Clonned successfully.');
+        redirect($_SERVER['HTTP_REFERER'],'refresh');
+    }
+
+    public function getUsersList() {
+        $module_id = $this->input->get('module_id');
+        
+        // Validate module_id
+        if (!$module_id) {
+            echo json_encode(["success" => false, "message" => "Module ID is required."]);
+            http_response_code(400); // Bad Request
+            return;
+        }
+        
+        // Query the database
+        $users = $this->db->from('users')
+            ->select('user_id, CONCAT(firstname, " ", lastname) as name')
+            ->where('user_status', 0)
+            ->where('user_role !=', 2)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->where("FIND_IN_SET('".$module_id."', user_modules) !=", 0)
+            ->get()
+            ->result();
+    
+        // Check if users exist
+        if (empty($users)) {
+            echo json_encode(["success" => false, "message" => "No users found."]);
+            http_response_code(404); // Not Found
+            return;
+        }
+        
+        // Return users as JSON
+        echo json_encode(["success" => true, "data" => $users]);
+        http_response_code(200);
+    }    
+    
+    //Clone Form data
+    private function CloneFormData($formData,$linkedMainForm=null){
+        try{
+            
+            $query = $this->db->get_where("form_via_form_main_forms", [
+                "fvf_main_form_id" => $formData->fvf_main_form_id
+            ]);
+            $formInsert = $query->row_array(); // Get the form data as an associative array
+            unset($formInsert['fvf_main_form_id']);
+            
+            if($formData->linked_main_form){
+                $formInsert['linked_main_form'] = $linkedMainForm ? $linkedMainForm : 0;
+            }else{
+                $formInsert['workflow_approve_status'] = 3;//Cloned From library
+            }
+
+            $formInsert['fvf_main_form_name'] =  $formData->linked_main_form ? $formInsert['fvf_main_form_name'] : $formInsert['fvf_main_form_name'] .'-Copy';
+            $formInsert['module_id'] = $formData->moduleID;
+            $formInsert['created_at'] =  CURRENT_DATETIME;
+            $formInsert['updated_at'] =  CURRENT_DATETIME;
+            $formInsert['openurl_qr_code'] =  "";
+            $formInsert['nc_form_open_url'] =  "";
+            $formInsert['global_tag_id'] =  "";
+            $formInsert['clone_remark'] =  $formData->clone_remark ? $formData->clone_remark : '';
+            $formInsert['workflow_version'] =  0;
+            $formInsert['clone_reference_id'] =  0;
+            $formInsert['fvf_form_main_question'] =  "";
+            $formInsert['is_sendtomaster'] = 0;
+
+            //Remove setup infra data on clonning form to diffrent module
+            if($formData->moduleID != $formData->module_id){
+                $formInsert['is_fvf_main_site'] =  0;
+                $formInsert['is_fvf_main_plant'] =  0;
+                $formInsert['is_fvf_main_area'] =  0;
+                $formInsert['is_fvf_main_line'] =  0;
+                $formInsert['is_fvf_main_sku'] =  0;
+                $formInsert['is_fvf_main_resource'] =  0;
+                $formInsert['is_fvf_main_subresource'] =  0;
+                $formInsert['fvf_main_sites'] =  null;
+                $formInsert['fvf_main_plants'] =  null;
+                $formInsert['fvf_main_areas'] =  null;
+                $formInsert['fvf_main_lines'] =  null;
+                $formInsert['fvf_main_skus'] =  null;
+                $formInsert['fvf_main_resources'] =  null;
+                $formInsert['fvf_main_subresources'] =  null;
+                $formInsert['fvf_main_resource_question'] =  null;
+                $formInsert['fvf_main_subresource_question'] =  null;
+                $formInsert['fvf_main_sku_question'] =  null;
+            }
+
+            //@kiran@24012025
+            $formInsert['cronjob_ncremainder_time'] =  $formInsert['cronjob_ncremainder_time'] ? $formInsert['cronjob_ncremainder_time'] : 0;
+            
+            //Remove users in case of clone to other module
+            if(!$formData->linked_main_form && $formData->moduleID != $formData->module_id){
+                $formInsert['assigned_users'] = '';
+                if(is_array($formData->clone_assigned_users) && !empty($formData->clone_assigned_users)){
+                    $formInsert['assigned_users'] = implode(',',$formData->clone_assigned_users);
+                }
+                $formInsert['fvfmain_workflow_users'] = '';
+                $formInsert['approver_users'] = '';
+                $formInsert['fvf_nc_users'] = '';
+                $formInsert['fvf_nc_approvers'] = '';
+                $formInsert['email_notification_users'] = '';
+            }
+
+            //Clone version
+            $versionData = null;
+            if(!$formData->linked_main_form && $formData->cloneType == 'create_new_type_version'){
+                //Last clonned version
+                $versionData = $this->db->select('workflow_version')
+                    ->from('form_via_form_main_forms')
+                    ->where('clone_reference_id', $formData->fvf_main_form_id)
+                    ->where('deleted_at', '0000-00-00 00:00:00')
+                    ->order_by('fvf_main_form_id', 'DESC')
+                    ->limit(1)
+                    ->get()
+                    ->row();
+                $formInsert['workflow_version'] = $versionData && $versionData->workflow_version != 0 ? $versionData->workflow_version+0.2 : 1.1;
+                $formInsert['clone_reference_id'] = 0;
+            }
+
+            //@maulik@23012025 - on clonning NPD master (9) status workflow set new form workflow status as NPD draft hero
+            // if(!$formData->linked_main_form && $_SERVER['HTTP_HOST'] == 'dfos.azurewebsites.net' && $formData->workflow_approve_status == 9){
+                if(!$formData->linked_main_form && $formData->workflow_approve_status == 9){
+                $currentModuleData = $this->db->select('module_id,module_department')
+                    ->from('modules')
+                    ->where('module_id', $this->module_id)
+                    ->where('deleted_at', '0000-00-00 00:00:00')
+                    ->limit(1)
+                    ->get()
+                    ->row();
+                // if($currentModuleData && $currentModuleData->module_department == 13){
+                if($currentModuleData){
+                    $formInsert['workflow_approve_status'] = 10; // NPD Draft
+                }
+            }
+            //end@maulik
+
+            $this->db->set($formInsert);
+            $this->db->insert("form_via_form_main_forms");
+            $new_form_id = $this->db->insert_id();
+            
+            if(!$new_form_id){
+                $this->db->trans_rollback();
+                $this->session->set_flashdata('error', 'Something went wrong with clonning of forms.');
+                redirect($_SERVER['HTTP_REFERER'],'refresh');
+            }
+
+            //@kiran@23012025 - copy ifblock conditions
+            if(!$linkedMainForm){
+                if($formData->selectType == 'with_question'){
+                    //Clone ifblock conditions
+                    $this->cloneIFblockconditions($formData,$new_form_id);
+                    //Clone process category , termination , edit-disable conditions
+                    $this->cloneProcessConditions($formData,$new_form_id);
+                }
+            }
+            //End
+
+            //@kiran@24012025 - Clone sequence approvers
+            $this->cloneSequenceApprovers($formData,$new_form_id);
+
+            //Update clone version to all clone reference forms
+            if(!$formData->linked_main_form && $formData->cloneType == 'create_new_type_version'){
+                //Update lastest version in main form formData form
+                $versionNew = $versionData && $versionData->workflow_version != 0 ? $versionData->workflow_version+0.1 : 1.0;
+                $this->Sitefunction->updateData("form_via_form_main_forms","fvf_main_form_id",$formData->fvf_main_form_id,array('workflow_version'=>$versionNew,'clone_reference_id'=>$formData->fvf_main_form_id));
+                //Update clone reference ID
+                $this->db->where('clone_reference_id',$formData->fvf_main_form_id);
+                $this->db->where('fvf_main_form_id !=',$new_form_id);
+                $this->db->update('form_via_form_main_forms',array('clone_reference_id'=>$new_form_id));
+            }
+            
+            //Update connector Data for secondary form
+            if($linkedMainForm && $formData->is_secondary == 1){
+                $this->updateIFblockProcessConditions($formData,$linkedMainForm,$new_form_id);
+            }
+            
+            //Clone bot data
+            if(!$formData->is_informationform){
+                $this->cloneBotData($formData,$new_form_id);
+            }
+
+            //Clone form-questions for with_question and information form
+            if($formData->selectType == 'with_question' || $formData->is_informationform !=0){
+                $this->cloneSectionQuestions($formData,$new_form_id);
+            }
+
+            return $new_form_id;
+
+        }catch (Exception $e) {
+            $this->db->trans_rollback();
+            $this->session->set_flashdata('error', 'Something went wrong with clonning of forms.');
+            redirect($_SERVER['HTTP_REFERER'],'refresh');
+        }
+    }
+
+    //Find secondary forms
+    private function cloneSecondaryForms($formData,$new_form_id,$sendcompanyData=null){
+        $sndforms = $this->db->from('form_via_form_main_forms')
+            ->select('fvf_main_form_id,linked_main_form,is_secondary,is_informationform,company_id')
+            ->where('linked_main_form', $formData->fvf_main_form_id)
+            ->where('is_secondary', 1)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->get()
+            ->result();
+        if (!$sndforms) {
+            return [];
+        }
+        foreach($sndforms as $form){
+            $form->moduleID = $formData->moduleID;
+            $form->clone_remark = '';
+            $form->cloneType = $formData->cloneType;
+            $form->selectType = $formData->selectType;
+            $form->clone_assigned_users = $formData->clone_assigned_users;
+            $new_secondary_form_id =$this->CloneFormData($form,$new_form_id);
+        }
+    }
+
+    //Find information forms
+    private function cloneInformationForm($formData,$new_form_id){
+        $infoforms = $this->db->from('form_via_form_main_forms')
+            ->select('fvf_main_form_id,linked_main_form,is_secondary,is_informationform,company_id')
+            ->where('linked_main_form', $formData->fvf_main_form_id)
+            ->where('is_informationform', 1)
+            ->get()
+            ->result();
+        if (!$infoforms) {
+            return [];
+        }
+        foreach($infoforms as $form){
+            $form->moduleID = $formData->moduleID;
+            $form->clone_remark = '';
+            $form->cloneType = $formData->cloneType;
+            $form->selectType = $formData->selectType;
+            $form->clone_assigned_users = $formData->clone_assigned_users;
+            $new_secondary_form_id =$this->CloneFormData($form,$new_form_id);
+        }
+    }
+
+    //Clone Sections
+    private function cloneSectionQuestions($formData,$new_form_id){
+        $sections = $this->db->get_where('form_via_form_main_sections', [
+            'fvf_main_form_id' => $formData->fvf_main_form_id,
+            'deleted_at' => '0000-00-00 00:00:00'
+        ])->result();
+        if (empty($sections)) return false;
+        
+        foreach ($sections as $section) {
+            $dataSection = $this->prepareInsertData((array)$section, [
+                'fvf_section_id' => null,
+                'fvf_main_form_id' => $new_form_id,
+                'created_at' => CURRENT_DATETIME,
+                'updated_at' => CURRENT_DATETIME
+            ]);
+            $this->db->insert('form_via_form_main_sections', $dataSection);
+            $new_section_id = $this->db->insert_id();
+            if ($new_section_id) {
+                $questions = $this->db->get_where('form_via_form_main_fields', [
+                    'fvf_main_form_id' => $formData->fvf_main_form_id,
+                    'fvf_section_id' => $section->fvf_section_id,
+                    'deleted_at' => '0000-00-00 00:00:00'
+                ])->result();
+                $this->cloneQuestions($questions, $new_form_id, $new_section_id);
+            }
+        }
+    }
+
+    //Clone Section-questions
+    private function cloneQuestions($questions, $new_form_id, $new_section_id) {
+        $chunks = array_chunk($questions, 10);
+        foreach ($chunks as $chunk) {
+            foreach ($chunk as $question) {
+                $data = $this->prepareInsertData((array)$question, [
+                    'fvf_main_field_id' => null,
+                    'fvf_main_form_id' => $new_form_id,
+                    'fvf_section_id' => $new_section_id,
+                    'global_tag_id' => 0,
+                    'question_resources' => null,
+                    'question_material' => null,
+                    'question_sku' => null,  
+                    'question_user' => null,
+                    'created_at' => CURRENT_DATETIME,
+                    'updated_at' => CURRENT_DATETIME,
+                    'fvf_main_field_workflow_targetdate' => 0,
+                    'fvf_main_field_workflow_is_volunteer' => 0,
+                    'fvf_main_field_workflow_users' => '',
+                    'fvfmain_optionworkflow_ncusers' => '',
+                    'drilldown_relational_qn_id' => 0,
+                    'fvf_main_field_image'=>'',
+                    'fvf_main_field_video'=>'',
+                    'fvf_main_field_pdf'=>''
+                ]);
+                unset($data['parent_question_id']); // Column not exists
+                unset($data['parent_question_opn_id']); // Column not exists
+                unset($data['column_width']); // Column not exists
+                $this->db->insert('form_via_form_main_fields', $data);
+                $new_question_id = $this->db->insert_id();
+                
+                if ($new_question_id) {
+                    
+                    //Update ifblock conditions question ID #updateblockupdate
+                    $this->db->query("UPDATE form_via_form_if_blocks SET question_id = {$new_question_id} WHERE left_form_id = {$new_form_id} AND question_id = {$question->fvf_main_field_id}");
+
+                    //Update process conditions question ID
+                    $this->db->query("UPDATE form_via_form_processcate_conditions SET question_id = {$new_question_id} WHERE left_form_id = {$new_form_id} AND question_id = {$question->fvf_main_field_id}");
+
+                    $options = $this->db->get_where('form_via_form_main_field_options', [
+                        'fvf_main_field_id' => $question->fvf_main_field_id,
+                        'deleted_at' => '0000-00-00 00:00:00'
+                    ])->result();
+                    $this->cloneOptions($options, $new_question_id);
+                }
+            }
+        }
+    }
+
+    //Clone Question-options
+    private function cloneOptions($options, $new_question_id) {
+        foreach ($options as $option) {
+            $data = $this->prepareInsertData((array)$option, [
+                'fvf_main_field_option_id' => null,
+                'fvf_main_field_id' => $new_question_id,
+                'created_at' => CURRENT_DATETIME,
+                'updated_at' => CURRENT_DATETIME,
+                'fvfmain_optionworkflow_users' => null
+            ]);
+            $this->db->insert('form_via_form_main_field_options', $data);
+            $new_option_id = $this->db->insert_id();
+            if ($new_option_id) {
+                $opt_questions = $this->db->get_where('form_via_form_main_fields_opt_questions', [
+                    'option_id' => $option->fvf_main_field_option_id,
+                    'question_id' => $option->fvf_main_field_id,
+                    'deleted_at' => '0000-00-00 00:00:00'
+                ])->result();
+                $this->cloneOptionQuestions($opt_questions, $new_question_id, $new_option_id);
+            }
+        }
+    }
+
+    //Clone Option-questions (Relation questions)
+    private function cloneOptionQuestions($opt_questions, $new_question_id, $new_option_id) {
+        foreach ($opt_questions as $opt_question) {
+            $data = $this->prepareInsertData((array)$opt_question, [
+                'opt_question_id' => null,
+                'question_id' => $new_question_id,
+                'option_id' => $new_option_id,
+                'created_at' => CURRENT_DATETIME,
+                'updated_at' => CURRENT_DATETIME
+            ]);
+            $this->db->insert('form_via_form_main_fields_opt_questions', $data);
+            $new_opt_question_id = $this->db->insert_id();
+            
+            if ($new_opt_question_id) {
+                $opt_question_options = $this->db->get_where('form_via_form_main_fields_opt_question_options', [
+                    'opt_question_id' => $opt_question->opt_question_id,
+                ])->result();
+                $this->cloneOptionQuestionOptions($opt_question_options, $new_opt_question_id);
+            }
+        }
+    }
+
+    //Clone option-questions options
+    private function cloneOptionQuestionOptions($opt_question_options, $new_opt_question_id) {
+        foreach ($opt_question_options as $opt_question_option) {
+            $data = $this->prepareInsertData((array)$opt_question_option, [
+                'ans_opt_question_id' => null,
+                'opt_question_id' => $new_opt_question_id,
+                'created_at' => CURRENT_DATETIME,
+                'updated_at' => CURRENT_DATETIME
+            ]);
+            $this->db->insert('form_via_form_main_fields_opt_question_options', $data);
+        }
+    }
+    
+    private function prepareInsertData($data, $overrides) {
+        foreach ($overrides as $key => $value) {
+            $data[$key] = $value;
+        }
+        return $data;
+    }
+    
+    private function cloneConnectorData($formData,$new_form_id){
+        $connectors = $this->db->get_where('form_via_form_node_connector', [
+            'deleted_at' => '0000-00-00 00:00:00',
+            'fvf_main_form_id' => $formData->fvf_main_form_id,
+        ])->result();
+        if(!$connectors){
+            $this->db->trans_rollback();
+            $this->session->set_flashdata('error', 'Connector data not found');
+            redirect($_SERVER['HTTP_REFERER'],'refresh');
+        }
+        foreach ($connectors as $connectorData) {
+            $oldConnectorID = $connectorData->fvf_node_connector_id;
+            unset($connectorData->fvf_node_connector_id);
+            $data = $this->prepareInsertData((array)$connectorData, [
+                'fvf_main_form_id' => $new_form_id,
+                'left_node_id' => $connectorData->left_node_id == $formData->fvf_main_form_id ? $new_form_id : $connectorData->left_node_id, 
+                'created_at' => CURRENT_DATETIME,
+                'updated_at' => CURRENT_DATETIME
+            ]);
+            $this->db->insert('form_via_form_node_connector', $data);
+            $insertedId = $this->db->insert_id();
+            //Update IFblock conditions connectorID #updateblockupdate
+            $this->db->where('connector_id', $oldConnectorID);
+            $this->db->where('form_id',$new_form_id);
+            $this->db->update('form_via_form_if_blocks', ['connector_id' => $insertedId]);
+        }
+    }
+    private function cloneIFblockconditions($formData,$new_form_id){
+        $ifconditions = $this->db->get_where('form_via_form_if_blocks', [
+            'form_id' => $formData->fvf_main_form_id,
+        ])->result();
+        if(!$ifconditions){
+            return false;
+        }
+        foreach ($ifconditions as $ifblockdata) {
+            unset($ifblockdata->id);
+            $data = $this->prepareInsertData((array)$ifblockdata, [
+                'form_id' => $new_form_id,
+                'left_form_id' => $ifblockdata->left_form_id == $formData->fvf_main_form_id ? $new_form_id : $ifblockdata->left_form_id, 
+                'created_at' => CURRENT_DATETIME,
+                'if_block_users' => $formData->module_id != $formData->moduleID ? '' : $ifblockdata->if_block_users,
+                'updated_at' => CURRENT_DATETIME
+            ]);
+            $this->db->insert('form_via_form_if_blocks', $data);
+            $insertedId = $this->db->insert_id();
+            //Update uniqueID to new entries #updateblockupdate
+            $this->db->where('unique_id', $ifblockdata->unique_id);
+            $this->db->where('form_id',$new_form_id);
+            $this->db->update('form_via_form_if_blocks', ['unique_id' => $insertedId]);
+        }
+    }
+    private function cloneProcessConditions($formData,$new_form_id){
+        $processconditions = $this->db->get_where('form_via_form_processcate_conditions', [
+            'form_id' => $formData->fvf_main_form_id,
+        ])->result();
+        if(!$processconditions){
+            return false;
+        }
+        foreach ($processconditions as $processdata) {
+            unset($processdata->id);
+            $data = $this->prepareInsertData((array)$processdata, [
+                'form_id' => $new_form_id,
+                'left_form_id' => $processdata->left_form_id == $formData->fvf_main_form_id ? $new_form_id : $processdata->left_form_id,
+                'edit_disable_form_id' => $processdata->edit_disable_form_id == $formData->fvf_main_form_id ? $new_form_id : $processdata->edit_disable_form_id, 
+                'created_at' => CURRENT_DATETIME,
+                'updated_at' => CURRENT_DATETIME
+            ]);
+            unset($data['retrigger_form_id']); // Column not exists
+            $this->db->insert('form_via_form_processcate_conditions', $data);
+        }
+    }
+    private function cloneBotData($formData,$new_form_id){
+        $botlist = $this->db->get_where('bot_configurations', [
+            'form_id' => $formData->fvf_main_form_id,
+            'modules_url_id' => null,
+            'deleted_at' => null
+        ])->result();
+        if(!$botlist){
+            return false;
+        }
+        foreach ($botlist as $botdata) {
+            unset($botdata->id);
+            $data = $this->prepareInsertData((array)$botdata, [
+                'form_id' => $new_form_id,
+                'created_at' => CURRENT_DATETIME,
+                'updated_at' => CURRENT_DATETIME
+            ]);
+            $this->db->insert('bot_configurations', $data);
+        }
+    }
+    private function updateIFblockProcessConditions($formData,$linkedMainForm,$new_form_id){
+        //Update Node-connectors
+        $this->db->query("UPDATE form_via_form_node_connector SET left_node_id = {$new_form_id} WHERE fvf_main_form_id = {$linkedMainForm} AND left_node_id = {$formData->fvf_main_form_id} ");
+        $this->db->query("UPDATE form_via_form_node_connector SET typeID = {$new_form_id} WHERE fvf_main_form_id = {$linkedMainForm} AND typeID = {$formData->fvf_main_form_id}");
+        
+        //Update ifblock conditions #updateblockupdate
+        $this->db->query("UPDATE form_via_form_if_blocks SET left_form_id = {$new_form_id} WHERE form_id = {$linkedMainForm} AND left_form_id = {$formData->fvf_main_form_id} ");
+        $this->db->query("UPDATE form_via_form_if_blocks SET right_form_id = {$new_form_id} WHERE form_id = {$linkedMainForm} AND right_form_id = {$formData->fvf_main_form_id}");
+
+        //Update process conditions
+        $this->db->query("UPDATE form_via_form_processcate_conditions SET left_form_id = {$new_form_id} WHERE form_id = {$linkedMainForm} AND left_form_id = {$formData->fvf_main_form_id} ");
+        $this->db->query("UPDATE form_via_form_processcate_conditions SET edit_disable_form_id = {$new_form_id} WHERE form_id = {$linkedMainForm} AND edit_disable_form_id = {$formData->fvf_main_form_id}");
+    }
+
+    //@kiran@24102025 - Clone sequencial approvers
+    private function cloneSequenceApprovers($formData,$new_form_id){
+        $seqaprs = $this->db->get_where('form_via_form_main_approvers', [
+            'form_id' => $formData->fvf_main_form_id,
+            'deleted_at' => '0000-00-00 00:00:00'
+        ])->result();
+        if(!$seqaprs){
+            return false;
+        }
+        foreach ($seqaprs as $seqapr) {
+            unset($seqapr->id);
+            $data = $this->prepareInsertData((array)$seqapr, [
+                'form_id' => $new_form_id,
+                'approver_id' => $formData->module_id != $formData->moduleID ? 0 : $seqapr->approver_id,
+                'created_at' => CURRENT_DATETIME,
+                'updated_at' => CURRENT_DATETIME,
+                'deleted_at' => '0000-00-00 00:00:00'
+            ]);
+            $this->db->insert('form_via_form_main_approvers', $data);
+        }
+    }
+}
+?>

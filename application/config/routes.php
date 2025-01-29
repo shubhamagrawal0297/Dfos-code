@@ -2049,8 +2049,12 @@ $route['admin/formviaform/report/closuretime-taskreport/filter'] = 'admin/form_v
 
 /* Clone form */
 $route['admin/formviaform/form/clone/(:num)'] = 'admin/form_via_form/FormViaFormCloneFormController/cloneForm/$1';
-$route['admin/formviaform/form/clone-checksheet'] = 'admin/form_via_form/FormViaFormCloneFormController/cloneChecksheet';
+//$route['admin/formviaform/form/clone-checksheet'] = 'admin/form_via_form/FormViaFormCloneFormController/cloneChecksheet';
 /* End */
+
+//@kiran@21012025
+$route['admin/formviaform/form/clone-checksheet'] = 'admin/form_via_form/FormCloneNewController/cloneFormNew';
+//end
 
 /* Form via form Advanced MTBF report */
 $route['admin/formviaform/report/mtbfadvanced'] = 'admin/form_via_form/FormViaFormReportController/mtbfAdvanced';

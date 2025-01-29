@@ -50,6 +50,17 @@ $this->load->view("layout/header");
 
 <link href="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.css" rel="stylesheet">
 <style type="text/css">
+
+    /* @kiran@22012025#checksheetclonenewkiran */
+    .select2-container {
+        z-index: 2000 !important; /* Ensure it's above modal */
+    }
+    .select2-dropdown {
+        display: block !important;
+        visibility: visible !important;
+    }
+    /* End */
+
     .action_btn {
         display: initial !important;
         background: rgba(239, 239, 239) !important;
@@ -528,6 +539,19 @@ $this->load->view("layout/header");
                             </div>
                         <?php endif; ?>
 
+                        <!-- @kiran@22012025#checksheetclonenewkiran - Assigned users in case of clone to diffrent module -->
+                        <div class="clone_assigneduserdiv" style="display:none;">
+                            <div class="form-group mt-4">
+                                <label for="clone_assigned_users" class="clone_assigned_users">
+                                    Assign Users<span style="color:red;">*</span>
+                                </label>
+                                <select class="form-control" name="clone_assigned_users[]" id="clone_assigned_users" style="width:100%" multiple>
+                                </select>
+                                <div class="assignuser_error"></div>
+                            </div>
+                        </div>
+                        <!-- End -->
+
 
                         <div class="remarkFD">
                             <label class="form-group remark" for="remark"> Remark <span style="color:red;">*</span></label>
@@ -658,6 +682,15 @@ $this->load->view("layout/header");
                     $(".remark_error").html('Fill the remark');
                     return false;
                 }
+
+                //@kiran@22012025#checksheetclonenewkiran - set users required
+                let current_module_id = `<?=$currentModuleId;?>`;
+                if($("#clone_destination").val() != current_module_id && $("#clone_assigned_users").val() == ''){
+                    $(".assignuser_error").html('Please select users');
+                    return false;
+                }
+                //End@kiran
+
             }
             //@pravesh@06062024 - Add Indicator in Check sheet clone
             $("#loading_ajax").css("display", "block");
@@ -1704,4 +1737,55 @@ $(document).on("click", '.users_mainform_model', function(){
         });
 
     });
+
+    //@kiran@22012025#checksheetclonenewkiran
+    $("#clone_assigned_users").select2({
+        placeholder:"Please select a user"
+    })
+    $("#clone_destination").on('change', function(e) {
+        let module_id = $(this).val();
+        let current_module_id = `<?=$currentModuleId;?>`;
+        $(".clone_assigneduserdiv").hide();
+        
+        if (module_id !== current_module_id) {
+            $(".clone_assigneduserdiv").show();
+            $.ajax({
+                type: 'GET',
+                url: '<?= site_url('admin/form_via_form/FormCloneNewController/getUsersList'); ?>',
+                data: { module_id: module_id },
+                dataType: 'json',
+                success: function(response) {
+                    console.log("Parsed JSON response:", response);
+                    if (response.success) {
+                        var usrdrp = $("#clone_assigned_users");
+                        usrdrp.empty();
+                        usrdrp.select2('destroy').empty();
+                        if (response.data.length) {
+                            usrdrp.append("<option value=\"\">Please select a user</option>");
+                            response.data.forEach(function(user) {
+                                usrdrp.append(`<option value="${user.user_id}">${user.name}</option>`);
+                            });
+                        } else {
+                            usrdrp.append("<option value=\"\">No users found</option>");
+                        }
+                        usrdrp.select2({
+                            placeholder: "Please select a user",
+                            allowClear: true,
+                            width: '100%'
+                        });
+                    } else {
+                        var usrdrp = $("#clone_assigned_users");
+                        usrdrp.empty();
+                        alert(response.message || "An error occurred.");
+                    }
+                },
+                error: function(xhr, status, error) {
+                    var usrdrp = $("#clone_assigned_users");
+                    usrdrp.empty();
+                    console.error("AJAX Error:", error);
+                }
+            });
+        }
+    });
+    //@end@kiran
 </script>
