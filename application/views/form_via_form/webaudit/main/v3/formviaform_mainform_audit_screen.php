@@ -448,7 +448,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     var is_error = 0;
     var validationFields; //@mitesh@16012025 - #Answer_Formula
     //@mitesh@09012025 #isDefaultAnsAccept
-    var isDefaultAnsAccept = "<?= $other_data->is_defaultans_accept ?>";
+    var isDefaultAnsAccept = "<?= $other_data->is_defaultans_accept == 1 ? true : false ?>";
 
     calculateTotalScore();
 
@@ -570,7 +570,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     });
                     repeatSectionCount[section_id] = repeatSectionCount[section_id] + 1; //increase repeat section count for related section id
                     repeatSectionNumberBinding(section_id);
-
+                    calculateTotalScore();
                     if ($(".ex5").length) { //Bind slider js only when it exist in UI
                         bindSliderJs();
                     }
@@ -601,6 +601,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             if (result.isConfirmed) {
                 $(thiselement).closest(id).remove();
                 repeatSectionNumberBinding(section_id);
+                calculateTotalScore();
             }
         });
     }
@@ -1159,8 +1160,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         let scoreradio_value = parseFloat(selectedDropdown.find('option:selected').attr("dropdownvalue"));
         scoreradio_value = !isNaN(scoreradio_value) ? scoreradio_value : 0;
         if (!isNaN(max_number) && !isNaN(scoreradio_value) && max_number > 0) {
-            totalScoreGivenAr[question_id] = scoreradio_value;
-            totalScoreAr[question_id] = max_number;
+            totalScoreGivenAr[question_id + "_" + cloneId] = scoreradio_value; //@mitesh@29012025 #TotalScroreRepeatSection
+            totalScoreAr[question_id + "_" + cloneId] = max_number; //@mitesh@29012025 #TotalScroreRepeatSection
             calculateTotalScoreValue();
         }
     }
@@ -1246,6 +1247,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         if (drillDownSelector.length) {
             drillDownSelector.each(function() {
                 var selectedDrillDown = $(this);
+                var selectedDrillDownQuestionId = selectedDrillDown.attr('data-question-id'); //@mitesh@29012025
+                var selectedDrillDownQuestionSelector = selectedDrillDownQuestionId + "_" + cloneId; //@mitesh@29012025
                 var selectedValue = "";
                 var selectedOptionId = "";
                 var selectedQuestionType = "";
@@ -1302,7 +1305,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                                 if (!selectedDrillDown.data("drilldownanswer") && isDefaultAnsAccept) {
                                     defaultSelectFirstOption = true;
                                 }
-                                var options = createDrillDownOptions(res.data.records, defaultSelectFirstOption);
+                                var options = createDrillDownOptions(res.data.records, defaultSelectFirstOption, selectedDrillDownQuestionSelector); //@mitesh@29012025 - selectedDrillDownQuestionSelector added
                                 selectedDrillDown.html(options);
 
                                 if (!defaultSelectFirstOption) { //@mitesh@09012025 #isDefaultAnsAccept - If condition added
@@ -1353,13 +1356,18 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     }
 
     //@mitesh@09012025 #isDefaultAnsAccept - Second parameter i.e defaultSelectFirstOption added with default value 
-    function createDrillDownOptions(data, defaultSelectFirstOption = false) {
+    function createDrillDownOptions(data, defaultSelectFirstOption = false,questionSelector=false) {
         let optionHtml = "<option data-optionid='' value='' selected>--- Select Answer ---</option>";
         data.forEach((value, key) => {
             optionHtml += "<option data-optionid='" + value.fvf_main_field_option_id + "' value='" + value.fvf_main_field_option_name + "'";
             //@mitesh@09012025 #isDefaultAnsAccept Add `selected` attribute for the first option
             if (key === 0 && defaultSelectFirstOption) {
                 optionHtml += " selected";
+                if (questionSelector) //@mitesh@29012025
+                {
+                    selected_option_id = value.fvf_main_field_option_id;
+                    $('#fvf_main_field_option_id_' + questionSelector).val(selected_option_id);
+                }
             }
             optionHtml += ">" + value.fvf_main_field_option_name + "</option>";
         });
@@ -1367,7 +1375,17 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     }
 
     function calculateTotalScoreValue() {
-        let totalScoreGivenSum = totalScoreGivenAr.reduce((sum, current) => sum + current, 0);
+        // Loop through the object keys
+        for (let key in totalScoreGivenAr) { //@mitesh@29012025 #TotalScroreRepeatSection
+            // Check if an element with the current question-unique-id exists in the DOM
+            let elementExists = document.querySelector(`[question-unique-id="${key}"]`);
+
+            if (!elementExists) {
+                // If the element does not exist, remove the corresponding key-value pair from the object
+                delete totalScoreGivenAr[key];
+            }
+        }
+        let totalScoreGivenSum = Object.values(totalScoreGivenAr).reduce((sum, current) => sum + current, 0);
         let totalPerc = totalScoreSum != 0 ? ((totalScoreGivenSum / totalScoreSum) * 100).toFixed(2) : '0';
         let totalScore = totalScoreGivenSum + '/' + totalScoreSum + '(' + totalPerc + '%)';
         $("#totalscorevalue").text(totalScore);
@@ -1600,8 +1618,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         let scoreradio_value = parseFloat($(thiselement).attr("radiovalue"));
         scoreradio_value = !isNaN(scoreradio_value) ? scoreradio_value : 0;
         if (!isNaN(max_number) && !isNaN(scoreradio_value) && max_number > 0) {
-            totalScoreGivenAr[question_id] = scoreradio_value;
-            totalScoreAr[question_id] = max_number;
+            totalScoreGivenAr[question_id + "_" + cloneId] = scoreradio_value; //@mitesh@29012025 #TotalScroreRepeatSection
+            totalScoreAr[question_id + "_" + cloneId] = max_number; //@mitesh@29012025 #TotalScroreRepeatSection
             calculateTotalScoreValue();
         }
         /*end*/
@@ -1632,21 +1650,43 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         $('#nc_marked_div_' + questionSelector).hide();
     }
 
-    function rangeslidervalue(thiselement) {
+    function rangeslidervalue(thiselement, setMinValue = false) {
+        let selectedId = $(thiselement).attr('id');
         $(thiselement).addClass('slide_changed');
         $(thiselement).trigger('keyup');
-        // let qid = $(thiselement).parents().find('.fvf_main_field_id_class').eq(1).val();
-        let qid = $(thiselement).attr('question-id'); // @Maulik@14062024
-        var scoresar = $(".slide_changed").map(function() {
-            return parseInt($(this).val());
+        // let qid = $(thiselement).attr('question-id'); // @Maulik@14062024
+        let qid = $(thiselement).attr('question-unique-id'); //@mitesh@29012025 #TotalScroreRepeatSection
+        var scoresar = $("#" + selectedId + ".slide_changed").map(function() {
+            return parseInt(setMinValue ? $(this).attr('data-slider-value') : $(this).val()); //#@mitesh@30012025 - #TotalScroreRepeatSection
         }).get();
-        totalScoreGivenAr[qid] = scoresar.reduce((partialSum, a) => partialSum + a, 0);
+
+        if (!isNaN(scoresar)) {
+            totalScoreGivenAr[qid] = scoresar.reduce((partialSum, a) => partialSum + a, 0);
+        }
 
         var totalar = $(".slide_changed").map(function() {
             return parseInt($(this).attr('data-slider-max'));
         }).get();
         totalScoreAr[qid] = totalar.reduce((partialSum, a) => partialSum + a, 0);
         calculateTotalScoreValue();
+    }
+
+    function callRangeslidervalue(selector) {
+        //This function is called on load #@mitesh@30012025 - #TotalScroreRepeatSection
+        var rangeSlider = document.querySelector(selector);
+        rangeslidervalue(rangeSlider, true);
+    }
+
+    function callDrpdownOptionSelected(selector, fvf_main_field_id, question_count, is_answer_remark_required, answerRemark, calledOn, uniqueSectionCount) {
+        //This function is called on load #@mitesh@30012025 - #TotalScroreRepeatSection
+        var dropdown = document.querySelector(selector);
+        drpdownOptionSelected(dropdown, fvf_main_field_id, question_count, is_answer_remark_required, answerRemark, calledOn, uniqueSectionCount);
+    }
+
+    function callRadioOptionSelect(selector, fvf_main_field_id, enable_color_code_flag, is_color_flag, a, is_option_remark_required, taskResponsibleId, calledOn, uniqueSectionCount, fvf_main_field_option_id) {
+        //This function is called on load #@mitesh@30012025 - #TotalScroreRepeatSection
+        var radio = document.querySelector(selector);
+        radioOptionSelected(radio, fvf_main_field_id, enable_color_code_flag, is_color_flag, a, is_option_remark_required, taskResponsibleId, calledOn, uniqueSectionCount, fvf_main_field_option_id);
     }
 
     function bindSliderJs() {
@@ -1928,7 +1968,6 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                                                 window.location.href = response.redirection_url; // Use the URL as is
                                             } else {
                                                 // Prepend the base URL if it's not an absolute URL
-                                                alert("<?= site_url() ?>" + response.redirection_url);
                                                 window.location.href = "<?= site_url() ?>" + response.redirection_url;
                                             }
                                         }

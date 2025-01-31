@@ -2046,18 +2046,13 @@ class ModuleController extends CI_Controller
         }
 
         foreach ($title as $key => $value) {
-            //@maulik@16012025 ## add width between 10 to 100
-            //@maulik@16012025 Ensure $width[$key] has a minimum value of 10 and 100
-            if (isset($width[$key])) {
-                if ($width[$key] < 10 || $width[$key] > 100) {
-                    // Set a flash message for invalid width
-                    $this->session->set_flashdata('error', 'Width must be between 10 and 100.');
-                    // Redirect or handle as needed
-                    redirect($_SERVER['HTTP_REFERER']); // Redirect back to the form or previous page
-                    exit;
-                }
-            } else {
-                $width[$key] = 10; // Default to the minimum value if not set
+            //@maulik@16012025 Ensure $width[$key] has a minimum value 800px
+            if (isset($width[$key]) && $width[$key] < 800) {
+                // Set a flash message for invalid width
+                $this->session->set_flashdata('error', 'Width must be greater then 800.');
+                // Redirect or handle as needed
+                redirect($_SERVER['HTTP_REFERER']); // Redirect back to the form or previous page
+                exit;
             }
             $data = array(
                 "module_id" => $module_id,

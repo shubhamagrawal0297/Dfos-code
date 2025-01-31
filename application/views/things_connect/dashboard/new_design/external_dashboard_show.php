@@ -128,7 +128,8 @@
                     </div>
                 </div>
                 <div class="m-portlet__body  m-portlet__body--no-padding" style="margin:0;overflow: hidden;">
-                    <iframe id="iframe" src="<?=$active_dashboard->url ?? '';?>" style="    margin: -2px; width: 100%;" width="100%" height="<?=$active_dashboard->height ?? '100%';?>" ></iframe>
+                    <!-- <iframe id="iframe" src="<?=$active_dashboard->url ?? '';?>" style="    margin: -2px; width: 100%;" width="100%" height="<?=$active_dashboard->height ?? '100%';?>" ></iframe> -->
+                    <iframe id="iframe" src="<?=$active_dashboard->url ?? '';?>" style="margin: -2px; width: <?= ($active_dashboard->width ?? 0) > 0 ? $active_dashboard->width : 1000 ?>px;" height="<?=$active_dashboard->height ?? '100%';?>" ></iframe>
                 </div>
             </div>
         </div>

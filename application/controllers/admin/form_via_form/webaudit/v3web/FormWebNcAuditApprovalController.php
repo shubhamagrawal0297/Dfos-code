@@ -49,7 +49,7 @@ class FormWebNcAuditApprovalController extends CI_Controller{
         $dynamic_labels = $this->getDynamicLabel();
         //echo "hello";die;
         $no_header_enable = 0;
-        if(!isset($dynamic_labels->tab_nc_audit)){
+        if(!isset($dynamic_labels->tab_nc_audit_approval)){
             redirect(site_url().'admin/web/formviaform/tasktome/nc-list');
             exit;
         }
@@ -126,7 +126,7 @@ class FormWebNcAuditApprovalController extends CI_Controller{
     {
         $dynamic_labels = $this->getDynamicLabel();
         $no_header_enable = 0;
-        if (!isset($dynamic_labels->tab_nc_audit)) {
+        if (!isset($dynamic_labels->tab_nc_audit_approval)) {
             redirect(site_url().'admin/web/formviaform/tasktome/nc-list');
             exit;
         }

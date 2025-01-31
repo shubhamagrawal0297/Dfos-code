@@ -564,14 +564,16 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                 // Update the hidden input value and preview
                 const selectedImage = this.getAttribute('alt');
                 document.getElementById('module_image').value = selectedImage;
-                document.getElementById('selected-image-preview').src = this.src;
-                document.getElementById('selected-image-preview').style.display = 'block';
+                // document.getElementById('selected-image-preview').src = this.src;
+                document.getElementById('edit-module-image').src = this.src;
+                // document.getElementById('selected-image-preview').style.display = 'block';
 
                 // Close the modal
                 document.getElementById('image-gallery-modal').style.display = 'none';
                 document.getElementById('overlay').style.display = 'none';
-                var imagePath = $('#selected-image-preview').attr('src');
-                $('#selected-image-preview').show();
+                // var imagePath = $('#selected-image-preview').attr('src');
+                var imagePath = $('#edit-module-image').attr('src');
+                // $('#selected-image-preview').show();
                 $('#imgPreview').attr('src', imagePath);
                 $(".preview").show();
             });

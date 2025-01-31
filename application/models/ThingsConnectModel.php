@@ -2138,7 +2138,7 @@ Class ThingsConnectModel extends CI_Model
 
 			$active_cavities = !empty($value->active_cavities) && $value->active_cavities > 0 ? $value->active_cavities : 1;
 
-			$result[$key]->actual_production = round($actual_production * $active_cavities);
+			$result[$key]->actual_production = (string) round($actual_production * $active_cavities);
 
     		$result[$key]->actual_balance = $value->total_plan_production - round($actual_production * $active_cavities);
 

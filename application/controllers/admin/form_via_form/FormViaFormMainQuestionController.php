@@ -3932,10 +3932,22 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $columnLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($section_index + 1);
                 $section_name = $section_index !== false ? $worksheet->getCell($columnLetter . $row)->getValue() : '';
 
+               
+              
+
+
 
                 $question_name_index = array_search('question_name', $columns_array) ?? '';
                 $columnLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($question_name_index + 1);
                 $question_name = $question_name_index !== false ? $worksheet->getCell($columnLetter . $row)->getValue() : '';
+
+                $question_id_index = array_search('question_id', $columns_array) ?? '';
+                $columnLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($question_id_index + 1);
+                $question_id = $section_index !== false ? $worksheet->getCell($columnLetter . $row)->getValue() : '';
+
+
+               // print_r($question_id);
+                //die;
 
 
                 $question_image_index = array_search('question_image', $columns_array) ?? '';
@@ -4399,15 +4411,15 @@ class FormViaFormMainQuestionController extends CI_Controller
                     $insert_question['scoring_step_range'] = $question_options_number[1];
                 }
 
-                $array_arg = array("fvf_section_id" => $sectionID, "fvf_main_field_name" => $question_name, "deleted_at" => "0000-00-00 00:00:00");
+                $array_arg = array("fvf_main_field_id" => $question_id, "deleted_at" => "0000-00-00 00:00:00");
                 // @Maulik 02-05-2024 Removed duplicate question insert check while bulk uploading
-                // $questionAlready = $this->Sitefunction->fetchData("form_via_form_main_fields", $array_arg)[0] ?? "";
-                // if ($questionAlready) {
-                //     $questionID = $questionAlready->fvf_main_field_id;
-                //     $questionID = $this->Sitefunction->updateData("form_via_form_main_fields", "fvf_main_field_id", $questionID, $insert_question);
-                // } else {
+                $questionAlready = $this->Sitefunction->fetchData("form_via_form_main_fields", $array_arg)[0] ?? "";
+                 if ($questionAlready) {
+                    $questionID = $questionAlready->fvf_main_field_id;
+                     $questionID = $this->Sitefunction->updateData("form_via_form_main_fields", "fvf_main_field_id", $questionID, $insert_question);
+                 } else {
                 $questionID = $this->Sitefunction->insertForMainFieldsData("form_via_form_main_fields", $insert_question);
-                // }
+                 }
 
                 $orderSequence = array(
                     "order_sequence" => $questionID
@@ -10968,21 +10980,17 @@ class FormViaFormMainQuestionController extends CI_Controller
                     }
                 }
 
-                //gunjan@12102024 - QAV Level L30/L45 
                 elseif ($i == 26) {
-                    $answer = '';
-                    //$answer = trim($worksheet->getCell('B'.$ndpColumn)->getValue());
-                }
-                //@end
-                else if ($i == 27) {
+                    //$answer = '';
                     $answer = trim($worksheet->getCell('G4')->getValue()); // TYPE OF PQCS audit answer
                 }
-                // partno audit answer
-                else if ($i == 28) {
+                //@end
+                
+                else if ($i == 27) {
                     $answer = trim($worksheet->getCell('P3')->getValue()); // DOC NO.: audit answer
                 }
-                // part name audit answer
-                else if ($i == 29) {
+                
+                else if ($i == 28) {
                     $excelDate = trim($worksheet->getCell('P4')->getValue()); // DATE: audit answer
                     if (strpos($excelDate, '.') !== false) {
                         $answer = $excelDate;
@@ -10995,13 +11003,18 @@ class FormViaFormMainQuestionController extends CI_Controller
                         }
                     }
                 }
-                // source audit answer
-                else if ($i == 30) {
+                
+                else if ($i == 29) {
                     $answer = trim($worksheet->getCell('R3')->getValue()); // REV NO.: audit answer
                 }
-                // location audit answer
-                else if ($i == 31) {
+                
+                else if ($i == 30) {
                     $answer = trim($worksheet->getCell('O2')->getValue()); // FORMAT NO.: audit answer
+                }
+                //gunjan@12102024 - QAV Level L30/L45 
+                else if ($i == 31) {
+                    $answer = ''; //QAV Level L30/L45 
+                    //$answer = trim($worksheet->getCell('B'.$ndpColumn)->getValue());
                 } else {
                 }
                 //echo $answer.'<br>';

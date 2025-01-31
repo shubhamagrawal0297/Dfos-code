@@ -128,7 +128,7 @@ $is_plant_asset = $this->session->userdata("is_user_logged_in")['is_plant_asset'
                     <table id="sample_1" class="table-responsive table-bordered display nowrap" style="width:100%">
                         <thead>
                             <tr>
-                                <th>#</th>
+                                <th>S.No</th>
                                 <th>Images</th>
                                 <th>File Name</th>
                                 <th>Company</th>

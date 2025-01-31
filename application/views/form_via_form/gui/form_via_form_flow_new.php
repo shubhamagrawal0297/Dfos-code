@@ -1015,7 +1015,7 @@ $this->load->view("layout/header");
                         } else if (data == 9) { // maulik@21112024 - add 'NPD Master' status type showing for company admin only
                             return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: #1e5c8f;color: white;">NPD Master</a>';
                         } else if (data == 10) { // maulik@21112024 - add 'NPD Draft' status type showing for company admin only
-                            return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: #569a06;color: white;">NPD Draft</a>';
+                            return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: #595d53;color: white;">NPD Draft</a>';
                         } else if (data == 11) { // maulik@21112024 - add 'NPD Qav' status type showing for company admin only
                             return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: #633aad;color: white;">NPD QAV</a>';
                         } else if (data == 12) { // maulik@27122024 - add 'Cloned From Library' status type showing for company admin only

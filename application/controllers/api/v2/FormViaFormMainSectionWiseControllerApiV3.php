@@ -735,7 +735,18 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
 
             /*@kiran@01122023 - Check secondary-form already audited*/
             //@kiran@16082024#processcategoryaudit - added linked_main_form
-            $formdata = $this->Sitefunction->fetchData("form_via_form_main_forms",array("fvf_main_form_id"=>$fvf_main_form_id),"is_section_show,is_section_shift_audit,is_section_wise_audit,is_sku_planning,is_secondary,is_allow_multiple_audit,is_soft_interlock,is_api_validation,approver_users,linked_main_form")[0] ?? "";
+            $formdata = $this->Sitefunction->fetchData("form_via_form_main_forms",array("fvf_main_form_id"=>$fvf_main_form_id),"is_section_show,is_section_shift_audit,is_section_wise_audit,is_sku_planning,is_secondary,is_allow_multiple_audit,is_soft_interlock,is_api_validation,approver_users,linked_main_form,module_id")[0] ?? "";
+
+            //@kiran@29012025#checkmodulestatusapi - Bug :- If the module is disabled, the user should not be able to perform submissions
+            $moduleData = $this->FormViaFormMainModel->checkModuleStatusApi($formdata->module_id);
+            if(!$moduleData){
+                $status = "error";
+                $message = "This module has been disabled by admin.";
+                $techfiles = (object) array();
+                $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            }
+            //end
+
             if($linked_mainaudit_id && !$formdata->is_allow_multiple_audit):
                 $checkAudited = $this->db->query("SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE fvf_main_form_id = {$fvf_main_form_id} AND linked_mainaudit_id = {$linked_mainaudit_id} AND deleted_at ='0000-00-00 00:00:00' AND is_draft_save !=1 LIMIT 1")->row();
                 if($checkAudited):

@@ -329,12 +329,11 @@
             $tablename = "tbl_oee_partitioned_".$this->module_id; 
 
             if(!$this->db->table_exists($tablename)){
-                // return false;
                 $response = array(
                     "draw" => 0,
                     "iTotalRecords" => 0,
                     "iTotalDisplayRecords" => 0,
-                    "aaData" => ""
+                    "aaData" => false
                 );
                 echo json_encode($response);
                 exit;
@@ -581,12 +580,11 @@
             // @Nilesh@23012025##-update combined table to partitioned datatable
             $tablename = "tbl_oee_partitioned_".$this->module_id; 
             if(!$this->db->table_exists($tablename)){
-                // return false;
                 $response = array(
                     "draw" => 0,
                     "iTotalRecords" => 0,
                     "iTotalDisplayRecords" => 0,
-                    "aaData" => ""
+                    "aaData" => false
                 );
                 echo json_encode($response);
                 exit;
@@ -626,7 +624,8 @@
             $monthtemp = date('m',strtotime($fromdate));
             $year = date('Y',strtotime($fromdate));
             // $tablename = "tbl_combined_oee_hourly_".$this->module_id."_".$year;
-            $tablename = "tbl_combined_oee_".$this->module_id."_".$monthtemp."_".$year;
+            // $tablename = "tbl_combined_oee_".$this->module_id."_".$monthtemp."_".$year;
+            $tablename = "tbl_oee_partitioned_".$this->module_id; 
 
             if(!empty($resource_id) && !empty($fromdate) && $hours != ''){
 

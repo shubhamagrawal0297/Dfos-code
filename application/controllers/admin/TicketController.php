@@ -32,9 +32,9 @@ class TicketController extends CI_Controller
         $url  = site_url() . "api/v1/module/list?user_id=" . $this->user_id;
         $data['module_list'] = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
 
-        // module list #vipin@18Jan2023 // @maulik@20/12/2024 - ## commented
-        // $url  = site_url() . "api/v2/service/tickets?user_id=" . $this->user_id;
-        // $data['ticket_list'] = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
+        // module list #vipin@18Jan2023
+        $url  = site_url() . "api/v2/service/tickets?user_id=" . $this->user_id;
+        $data['ticket_list'] = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
 
         // @maulik@30102024 - ## raise ticket new changes
         $data['username'] = $this->user_name;
@@ -259,44 +259,5 @@ class TicketController extends CI_Controller
         $this->session->set_flashdata('success', "Ticket Closed Successfully");
         redirect('admin/raise/ticket');
         
-    }
-
-    // @maulik@20122024 ## raise ticket ajax pagination
-    public function listFilter()
-    {
-        $postData = $this->input->post();
-
-        ## Read value
-        $draw = $postData['draw'];
-        $start = $postData['start'];
-        $rowperpage = $postData['length']; // Rows display per page
-        $searchValue = $postData['search']['value']; // Search value
-
-        // Call API for paginated data
-        $url = site_url() . "api/v2/service/tickets?user_id=" . $this->user_id. "&start=$start&length=$rowperpage&search=" . urlencode($searchValue);
-        $apiResponse = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
-        if($apiResponse){
-            $response = array(
-                "draw" => intval($draw),
-                "recordsTotal" => $apiResponse->recordsTotal,
-                "recordsFiltered" => $apiResponse->recordsFiltered,
-                "data" => $apiResponse->ticket_data
-            );
-        } else {
-            $response = array(
-                "draw" => intval($draw),
-                "recordsTotal" => 0,
-                "recordsFiltered" => 0,
-                "data" => array(),
-            );    
-        }
-        
-        // echo '<pre>';print_r($apiResponse);exit;
-        // $apiData = json_decode($apiResponse, true);
-		// error_reporting(-1);
-		// ini_set('display_errors', 1);
-        
-
-        echo json_encode($response);
     }
 }

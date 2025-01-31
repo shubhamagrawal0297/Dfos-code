@@ -12,8 +12,8 @@ class Migration_AddWidthModulesUrl extends CI_Migration {
                 'width' => array(
                     'type' => 'SMALLINT',       // Column type
                     'constraint' => 5,       // Column length
-                    'null' => FALSE,            // Allow NULL
-                    'default' => 10,         // Optional: Default value
+                    'null' => TRUE,            // Allow NULL
+                    'default' => null,         // Optional: Default value
                     'comment' => 'This field contain width of module dashboards', // Column comment
                 ),
             );

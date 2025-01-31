@@ -796,7 +796,7 @@ class ReasonMasterController extends CI_Controller
 
                     $resources_arr = explode("##", $resource_id);
                     $model_data = $this->SitefunctionIot->get_data_by_id("tbl_mould_planning","mould_name",$mould_name,"*",array("company_id"=>$this->company_id,"deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
-
+                    
                     $old_machine_ids = array();
                     $model_id = 0;
                     if(!empty($model_data)){
@@ -806,10 +806,15 @@ class ReasonMasterController extends CI_Controller
                     $new_array_ids =  array_unique(array_merge($resources_arr , $old_machine_ids));
                     $resource_res = array_filter($new_array_ids, array($this,'isNumeric'));
                     $resource_ids = !empty($resource_res) ? implode(",", $resource_res) : "";
-
+                   
+                    // echo "<pre>";print_r($resource_ids);exit;
                     $machine_ids = $this->SitefunctionIot->check_machine_planning_status($resource_ids);
-
-                    // echo "<pre>";print_r($machine_ids);exit;
+                    if(!$machine_ids || $machine_ids == ''){
+                        // echo $machine_ids;
+                        // echo $this->db->last_query();exit;
+                        $error .= " Invalid Resource id data <br />";
+                        continue;
+                    }
 
                   /*  $checkModelExists = $this->SitefunctionIot->get_data_by_id("tbl_mould_planning","mould_name",$mould_name,"*",array("resource_ids"=>$resource_ids,"deleted_at"=>"0000-00-00 00:00:00"));
 
@@ -819,7 +824,7 @@ class ReasonMasterController extends CI_Controller
                     }*/
 
                     $ict_frequency = $ideal_cycle_time > 0 ? round($ideal_cycle_time / 60000 ,2) : 1;
-
+                    
                     $dataArray = array(
                         "company_id" => $this->company_id,
                         "resource_ids" => $machine_ids,
@@ -833,6 +838,7 @@ class ReasonMasterController extends CI_Controller
                         "ict_frequency" => $ict_frequency >= 1 ? $ict_frequency : 1,
                         "updated_at" => CURRENT_DATETIME,
                     );
+                    
                     if(!empty($model_id) && $model_id > 0){
                         $this->Sitefunction->updateData("tbl_mould_planning","mould_id",$model_id,$dataArray);
                     }else{

@@ -140,10 +140,10 @@ if (!empty($mainFormList) && count($mainFormList) == 1) {
                                                 if ($tkey == 0) {
                                                     $selectedOptionUrl = $section_url;
                                                     $selectedOptionHeight = $tvalue->height;
-                                                    $selectedOptionWidth = $tvalue->width; // @maulik@16012025 ## module dashboard width add
+                                                    $selectedOptionWidth = isset($tvalue->width) ? $tvalue->width : 1000; // @maulik@16012025 ## module dashboard width add
                                                 }
                                             ?>
-                                                <option value="<?= $tvalue->url; ?>" rel="<?= $tkey + 1 ?>" data-new-tab="<?= $tvalue->disp_new_tab; ?>" height="<?= $tvalue->height ?>px" width="<?= $tvalue->width ?>%">
+                                                <option value="<?= $tvalue->url; ?>" rel="<?= $tkey + 1 ?>" data-new-tab="<?= $tvalue->disp_new_tab; ?>" height="<?= $tvalue->height ?>px" width="<?= $tvalue->width ?>px">
                                                     <a href="javascript:void(0)" onclick="functionchangeURL('<?= $tvalue->url; ?>','<?= $tvalue->height ?>','<?= $tvalue->width ?>')" target="_blank" class="icon icon-box">
                                                         <span><?= $tvalue->title; ?></span>
                                                     </a>
@@ -171,7 +171,7 @@ if (!empty($mainFormList) && count($mainFormList) == 1) {
                                 <div id="section-bar-1" class="content-current">
                                     <div class="row">
                                         <div class="col-md-12">
-                                            <div class="m-portlet m-portlet--mobile"> <!-- @maulik@16012025 ## module dashboard width add -->
+                                            <div class="m-portlet m-portlet--mobile" style="margin:0;overflow-x: scroll;width:100%;"> <!-- @maulik@16012025 ## module dashboard width add -->
                                                 <iframe frameborder=0 src="<?= $selectedOptionUrl ?>" id="myIframe" style="height: <?= $selectedOptionHeight; ?>px;width: <?= $selectedOptionWidth ?>px;overflow-x: scroll;"></iframe>
                                             </div>
                                         </div>

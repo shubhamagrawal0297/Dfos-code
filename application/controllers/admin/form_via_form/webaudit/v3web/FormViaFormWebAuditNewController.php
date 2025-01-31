@@ -357,12 +357,14 @@ class FormViaFormWebAuditNewController extends CI_Controller
             $mainFormlist->fvf_main_form_style = 1;
         }
 
+        $fvf_schedule_id = $this->input->get("fvf_schedule_id");
+
         if ($mainFormlist && $mainFormlist->fvf_main_form_style == 4) //Desktop view check
         {
             if ($referenceModuleId) {
                 redirect("admin/web/formviaform/main/auditformfields/$fvf_main_form_id?reference_answer_id=$referenceAnswerId&ref_module_id=$referenceModuleId&backbtn=$backbtn");
             }
-            else if($mainFormlist->is_schedule_audit_form == 1) #@mitesh@21012025 - if request came form schedule and is of style 4 then redirect it to style 4
+            else if($mainFormlist->is_schedule_audit_form == 1 || $fvf_schedule_id) #@mitesh@21012025 - if request came form schedule and is of style 4 then redirect it to style 4
             {
                 redirect("admin/web/formviaform/main/auditformfields/$fvf_main_form_id?backbtn=$backbtn");
             }
@@ -377,7 +379,6 @@ class FormViaFormWebAuditNewController extends CI_Controller
 
         $fvf_section_id = $this->input->get("fvf_section_id");
         $fvf_main_audit_id = $this->input->get("fvf_main_audit_id");
-        $fvf_schedule_id = $this->input->get("fvf_schedule_id");
         $location_id = $this->input->get("location_id");
         $form_unique_number = $this->input->get("form_unique_number");
         $nc_id = $this->input->get("nc_id");
@@ -843,7 +844,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
             'status' => false,
             'message' => 'Something went wrong! Please try again',
             'redirection_url' => site_url() . "admin/web/formviaform/main/formlist",
-            'csrf_token'=>''
+            'csrf_token' => ''
         ];
 
         //Validate CSRF token
@@ -902,13 +903,13 @@ class FormViaFormWebAuditNewController extends CI_Controller
 
         if (!$isValidSubmission && !$nc_id) {
             $errorMessage = "Invalid submission! Please re-select the module and try again";
-            $this->session->set_flashdata('error', $errorMessage);
 
             if ($isAjaxCall) {
                 $ajaxResponse['message'] = $errorMessage;
                 $ajaxResponse['redirection_url'] = site_url() . "admin/web/formviaform/main/formlist";
                 $this->sendSaveAuditAjaxResponse($ajaxResponse);
             } else {
+                $this->session->set_flashdata('error', $errorMessage);
                 redirect(site_url() . "admin/web/formviaform/main/formlist");
             }
         }
@@ -1021,12 +1022,13 @@ class FormViaFormWebAuditNewController extends CI_Controller
         }
 
         if (!$fvf_main_form_id || !$fvf_main_field_id) {
+            $errorMessage = "Requested form is not found. Please check and try again";
             if ($isAjaxCall) {
-                $errorMessage = "Request form is not found. Please check and try again";
                 $ajaxResponse['message'] = $errorMessage;
                 $ajaxResponse['redirection_url'] = $_SERVER['HTTP_REFERER'];
                 $this->sendSaveAuditAjaxResponse($ajaxResponse);
             } else {
+                $this->session->set_flashdata('error', $errorMessage);
                 redirect($_SERVER['HTTP_REFERER']);
             }
         }
@@ -1225,12 +1227,12 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization, "return_status");
 
         if ($api_response && $api_response->status == "error") {
-            $this->session->set_flashdata('error', $api_response->message);
             if ($isAjaxCall) {
                 $ajaxResponse['message'] = $api_response->message;
-                $ajaxResponse['redirection_url'] = $_SERVER['HTTP_REFERER'];
+                $ajaxResponse['redirection_url'] = "";
                 $this->sendSaveAuditAjaxResponse($ajaxResponse);
             } else {
+                $this->session->set_flashdata('error', $api_response->message);
                 redirect($_SERVER['HTTP_REFERER']);
             }
         }
@@ -1389,13 +1391,13 @@ class FormViaFormWebAuditNewController extends CI_Controller
         // Alarm Closure
         if ($alarm_notification_id) {
             $successMessage = "Alarm Closed Successfully";
-            $this->session->set_flashdata('success', $successMessage);
             if ($isAjaxCall) {
                 $ajaxResponse['status'] = true;
                 $ajaxResponse['message'] = $successMessage;
                 $ajaxResponse['redirection_url'] = "backStep2";
                 $this->sendSaveAuditAjaxResponse($ajaxResponse);
             } else {
+                $this->session->set_flashdata('success', $successMessage);
                 echo "<script>window.history.go(-2);</script>";
                 die();
             }
@@ -1404,7 +1406,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         //@kiran@26042024#ifblockapicall
         if ($api_responsedata->is_final_audited) :
             $this->load->model("v3/Form_audit_model");
-            $this->Form_audit_model->fnIfblockApiCall($this->user_id, $api_responsedata->fvf_main_audit_id,$isAjaxCall);
+            $this->Form_audit_model->fnIfblockApiCall($this->user_id, $api_responsedata->fvf_main_audit_id, $isAjaxCall);
         endif;
         //End
 
@@ -1426,7 +1428,6 @@ class FormViaFormWebAuditNewController extends CI_Controller
 
         if ($nc_id) :
             $successMessage = 'NC Closed Successfully';
-            $this->session->set_flashdata('success', $successMessage);
             if ($ncRedirectionUrl) {
                 if ($isAjaxCall) {
                     $ajaxResponse['status'] = true;
@@ -1434,6 +1435,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                     $ajaxResponse['redirection_url'] = site_url($ncRedirectionUrl);
                     $this->sendSaveAuditAjaxResponse($ajaxResponse);
                 } else {
+                    $this->session->set_flashdata('success', $successMessage);
                     redirect($ncRedirectionUrl);
                 }
             } else if ($backUrl) {
@@ -1443,6 +1445,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                     $ajaxResponse['redirection_url'] = $backUrl;
                     $this->sendSaveAuditAjaxResponse($ajaxResponse);
                 } else {
+                    $this->session->set_flashdata('success', $api_response->message);
                     redirect($backUrl);
                 }
             } else {
@@ -1452,6 +1455,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                     $ajaxResponse['redirection_url'] = "backStep2";
                     $this->sendSaveAuditAjaxResponse($ajaxResponse);
                 } else {
+                    $this->session->set_flashdata('success',  $api_response->message);
                     echo "<script>window.history.go(-2);</script>";
                     die();
                 }
@@ -1460,7 +1464,6 @@ class FormViaFormWebAuditNewController extends CI_Controller
 
         // $successMessage = 'Audit Submitted Successfully';
         $successMessage = $api_response->message;
-        $this->session->set_flashdata('success', $successMessage);
 
         //@kiran@16082023 - IF-block status api in background
         $this->session->set_userdata('last_auditid', $api_responsedata->fvf_main_audit_id);
@@ -1491,6 +1494,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 $ajaxResponse['redirection_url'] = $previous_url;
                 $this->sendSaveAuditAjaxResponse($ajaxResponse);
             } else {
+                $this->session->set_flashdata('success', $successMessage);
                 redirect($previous_url);
             }
         endif;
@@ -1503,6 +1507,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 $ajaxResponse['redirection_url'] = site_url($responseRedirection);
                 $this->sendSaveAuditAjaxResponse($ajaxResponse);
             } else {
+                $this->session->set_flashdata('success', $successMessage);
                 redirect($responseRedirection);
             }
         // elseif($is_secondary_audit):
@@ -1516,6 +1521,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                     $ajaxResponse['redirection_url'] = site_url($ncRedirectionUrl);
                     $this->sendSaveAuditAjaxResponse($ajaxResponse);
                 } else {
+                    $this->session->set_flashdata('success', $successMessage);
                     redirect($ncRedirectionUrl);
                 }
             } else if (!empty($redirect_url)) {
@@ -1525,6 +1531,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                     $ajaxResponse['redirection_url'] = $redirect_url;
                     $this->sendSaveAuditAjaxResponse($ajaxResponse);
                 } else {
+                    $this->session->set_flashdata('success', $successMessage);
                     redirect($redirect_url);
                 }
             } else {
@@ -1536,6 +1543,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                         $ajaxResponse['redirection_url'] = site_url($responseRedirection);
                         $this->sendSaveAuditAjaxResponse($ajaxResponse);
                     } else {
+                        $this->session->set_flashdata('success', $successMessage);
                         redirect($responseRedirection);
                     }
                 } else {
@@ -1550,6 +1558,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                             $ajaxResponse['redirection_url'] = site_url($responseRedirection);
                             $this->sendSaveAuditAjaxResponse($ajaxResponse);
                         } else {
+                            $this->session->set_flashdata('success', $successMessage);
                             redirect($responseRedirection);
                         }
                     } else {
@@ -1560,6 +1569,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                             $ajaxResponse['redirection_url'] = site_url($responseRedirection);
                             $this->sendSaveAuditAjaxResponse($ajaxResponse);
                         } else {
+                            $this->session->set_flashdata('success', $successMessage);
                             redirect($responseRedirection);
                         }
                     }
@@ -3355,12 +3365,14 @@ class FormViaFormWebAuditNewController extends CI_Controller
 
                 $value_sec = $apiData->section_data[0];
                 $view = $this->load->view("form_via_form/webaudit/main/v3/formviaform_mainform_questions", [
+                    'main_form_data' => $mainFormlist,#@mitesh@29012025 - For disable serial number
                     'value_sec' => $value_sec,
                     'uniqueSectionCount' => $repeatSectionCount,
                     'question_count' => 0,
                     'columnstyle' => $columnstyle,
                     'responsibility_list' => $apidata_responsbility,
-                    'other_data'=>$other_data #@mitesh@16012025 - #Answer_Formula
+                    'other_data' => $other_data, #@mitesh@16012025 - #Answer_Formula
+                    'repeat_section_call' => 1 #@mitesh@30012025 - #TotalScroreRepeatSection
                 ], true);
 
                 $response = [

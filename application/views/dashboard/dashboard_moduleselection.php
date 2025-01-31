@@ -52,7 +52,7 @@ $this->load->view("dashboard/dashboardmodule.css");
                                                                                     
                     <a class="flex text-decoration-none animate appIcon flat-shadow text-white pointer" href="javascript:void(0)" style="width: 82px;height: 82px;border-radius: 12px;font-size: 48px; box-shadow:0 6px 6px rgba(0, 0, 0, 0.7); position:relative;">
                         
-                        <div class="flex-auto flex items-center justify-center darken2-hover animate" style="border-radius: 12px;background-color: <?= $edit_data->module_bgcolor?>;padding-left: 16px;width: 82px;height: 82px;border-radius: 12px;font-size: 48px;box-shadow:0 6px 6px rgba(0, 0, 0, 0.7);" id="previewBackground">
+                        <div class="flex-auto flex items-center justify-center darken2-hover animate" style="border-radius: 12px;background-color: <?= isset($edit_data->module_bgcolor) ? $edit_data->module_bgcolor : '#000000' ?>;padding-left: 16px;width: 82px;height: 82px;border-radius: 12px;font-size: 48px;box-shadow:0 6px 6px rgba(0, 0, 0, 0.7);" id="previewBackground">
                             <div>
                                 <img src="" id="imgPreview" style="width: 50px;margin-right: 18px;">
                             </div>
@@ -271,58 +271,16 @@ $(".module_bgcolor").change(function () {
 
 // Hide preview and reset on modal close
 $('.modal').on('hidden.bs.modal', function () { 
-    $(".preview").hide();
+    // $(".preview").hide();
     $('#imgInput').val(''); // Reset file input
     // $('#imgPreview').attr('src', ''); // Clear preview
-    $("#previewBackground").css("background", ''); // Reset background color
+    // $("#previewBackground").css("background", ''); // Reset background color
 });
     </script>
 
 
 <!-- @maulik@01012025 - ## select and upload images from image gallary -->
 <script type="text/javascript">
-    // document.getElementById('select-image-btn').addEventListener('click', function () {
-    //     // Open the modal
-    //     document.getElementById('image-gallery-modal').style.display = 'block';
-    //     document.getElementById('overlay').style.display = 'block';
-
-    //     // set height=auto if not image is available
-    //     if (document.querySelectorAll('.gallery-image').length === 0) {
-    //         // Set the modal body height to 'auto' if no images are found
-    //         document.getElementById('modal-body').style.height = 'auto';
-    //     }
-
-    //     // Attach click events to gallery images
-    //     const imageElements = document.querySelectorAll('.gallery-image');
-    //     imageElements.forEach(img => {
-    //         img.addEventListener('click', function () {
-    //             console.log(123)
-    //             // Highlight the selected image
-    //             document.querySelectorAll('.gallery-image').forEach(i => i.classList.remove('selected'));
-    //             this.classList.add('selected');
-
-    //             // Update the hidden input value and preview
-    //             const selectedImage = this.getAttribute('alt');
-    //             document.getElementById('module_image').value = selectedImage;
-    //             document.getElementById('selected-image-preview').src = this.src;
-    //             document.getElementById('selected-image-preview').style.display = 'block';
-
-    //             // Close the modal
-    //             document.getElementById('image-gallery-modal').style.display = 'none';
-    //             document.getElementById('overlay').style.display = 'none';
-    //             var imagePath = $('#selected-image-preview').attr('src');
-
-    //             $('#selected-image-preview').show();
-    //             $('#imgPreview').attr('src', imagePath);
-
-    //             var bgColor = $("#module_bgcolor").val();
-    //             $("#previewBackground").css("background", bgColor);
-    //             $(".preview").show();
-    //         });
-    //     });
-    // });
-
-
     document.addEventListener('click', function (event) {
         // Check if a select-image-btn was clicked
         if (event.target.classList.contains('select-image-btn')) {
@@ -344,7 +302,6 @@ $('.modal').on('hidden.bs.modal', function () {
             const imageElements = document.querySelectorAll('.gallery-image');
             imageElements.forEach(img => {
                 img.addEventListener('click', function () {
-                    // console.log('Image selected!',img);
 
                     // Highlight the selected image
                     document.querySelectorAll('.gallery-image').forEach(i => i.classList.remove('selected'));
@@ -363,12 +320,10 @@ $('.modal').on('hidden.bs.modal', function () {
                     // Optional additional logic
                     $('.selected-image-preview').show();
                     var imagePath = img.src;
-                    // console.log('imagePath',imagePath)
                     $('#imgPreview').attr('src', imagePath);
 
-                    var bgColor = $(".module_bgcolor").val();
-                    // console.log('bgColor',bgColor)
-                    $("#previewBackground").css("background", bgColor);
+                    // var bgColor = $(".module_bgcolor").val();
+                    // $("#previewBackground").css("background", bgColor);
                     $(".preview").show();
                 });
             });
@@ -388,15 +343,17 @@ $('.modal').on('hidden.bs.modal', function () {
     // On form submit
     $(document).ready(function(){
         $('.module-add-form').on('submit', function(e) {
+            // Find the image with a non-empty src attribute
+            var imageSrc = $('#imgPreview').attr('src');
             // Check if an image is selected
-            if ($('.module_image').val() == '') {
-                e.preventDefault(); // Prevent form submission
-                // Show Swal alert
+            if (!imageSrc) {
+                // Prevent form submission
                 Swal.fire({
                     title: 'Error!',
                     text: 'Module image is required.',
                     icon: 'error',
                 });
+                e.preventDefault(); // Stop the form from submitting
             }
         });
     });

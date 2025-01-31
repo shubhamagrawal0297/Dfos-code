@@ -409,6 +409,7 @@
                                 data-section-id="<?= $value_sec->fvf_section_id; ?>"
                                 name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
                                 onchange="return drpdownOptionSelected(this,'<?= $value->fvf_main_field_id; ?>','<?= $question_count + 1 ?>',<?= $value->is_answer_remark_required ?>,'','',<?= $uniqueSectionCount ?>)"
+                                question-unique-id="<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                 maxqnum="<?= $value->fvf_max_question_number; ?>"
                                 required>
 
@@ -446,10 +447,22 @@
                                     if ($selected) { // If the option is selected, add a script to call the JavaScript function
                                     ?>
                                         <script>
+                                            var drpDownSelector = "#dropdownAnswerType_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>";
+
                                             document.addEventListener('DOMContentLoaded', function() {
-                                                var dropdown = document.querySelector('#dropdownAnswerType_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>');
-                                                drpdownOptionSelected(dropdown, '<?= $value->fvf_main_field_id; ?>', '<?= $question_count + 1 ?>', <?= $value->is_answer_remark_required ?>, '<?= $answerRemark ?>', 'onload', '<?= $uniqueSectionCount ?>');
+                                                callDrpdownOptionSelected(drpDownSelector, '<?= $value->fvf_main_field_id; ?>', '<?= $question_count + 1 ?>', '<?= $value->is_answer_remark_required ?>', '<?= $answerRemark ?>', 'onload', '<?= $uniqueSectionCount ?>');
                                             });
+
+                                            <?php
+                                            #@mitesh@30012025 - #TotalScroreRepeatSection
+                                            #When there is ajax call for repeat section and during load this view. The DOMContentLoaded event will not trigger
+                                            #So we can direcly call the releated function. 
+                                            if (isset($repeat_section_call) && $repeat_section_call) {
+                                            ?>
+                                                callDrpdownOptionSelected(drpDownSelector, '<?= $value->fvf_main_field_id; ?>', '<?= $question_count + 1 ?>', '<?= $value->is_answer_remark_required ?>', '<?= $answerRemark ?>', 'onload', '<?= $uniqueSectionCount ?>');
+                                            <?php
+                                            }
+                                            ?>
                                         </script>
                                 <?php
                                     }
@@ -834,6 +847,7 @@
                                                     id="radio_answer_type_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $value_op->fvf_main_field_option_id ?>"
                                                     data-optionid='<?= $value_op->fvf_main_field_option_id ?>'
                                                     onchange="return radioOptionSelected(this,'<?= $value->fvf_main_field_id; ?>','<?= $value_op->enable_color_code_flag; ?>','<?= $value_op->is_color_flag; ?>','<?= $a ?>','<?= $value_op->is_option_remark_required; ?>','','','<?= $uniqueSectionCount ?>','<?= $value_op->fvf_main_field_option_id ?>')"
+                                                    question-unique-id="<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                                     idname="<?= $value_op->fvf_main_field_option_id; ?>"
                                                     remarkcheck="<?= $value_op->is_option_remark_required; ?>"
                                                     style="width: 15px;height: 15px;"
@@ -848,9 +862,19 @@
                                                 ?>
                                                     <script>
                                                         document.addEventListener('DOMContentLoaded', function() {
-                                                            var radio = document.querySelector('#radio_answer_type_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $value_op->fvf_main_field_option_id ?>');
-                                                            radioOptionSelected(radio, '<?= $value->fvf_main_field_id; ?>', '<?= $value_op->enable_color_code_flag; ?>', '<?= $value_op->is_color_flag; ?>', '<?= $a ?>', '<?= $value_op->is_option_remark_required; ?>', '<?= $taskResponsibleId ?>', 'onload', '<?= $uniqueSectionCount ?>', '<?= $value_op->fvf_main_field_option_id ?>');
+                                                            callRadioOptionSelect('#radio_answer_type_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $value_op->fvf_main_field_option_id ?>','<?= $value->fvf_main_field_id; ?>', '<?= $value_op->enable_color_code_flag; ?>', '<?= $value_op->is_color_flag; ?>', '<?= $a ?>', '<?= $value_op->is_option_remark_required; ?>', '<?= $taskResponsibleId ?>', 'onload', '<?= $uniqueSectionCount ?>', '<?= $value_op->fvf_main_field_option_id ?>');
                                                         });
+
+                                                        <?php
+                                                        #@mitesh@30012025 - #TotalScroreRepeatSection
+                                                        #When there is ajax call for repeat section and during load this view. The DOMContentLoaded event will not trigger
+                                                        #So we can direcly call the releated function. 
+                                                        if (isset($repeat_section_call) && $repeat_section_call) {
+                                                        ?>
+                                                            callRadioOptionSelect('#radio_answer_type_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $value_op->fvf_main_field_option_id ?>','<?= $value->fvf_main_field_id; ?>', '<?= $value_op->enable_color_code_flag; ?>', '<?= $value_op->is_color_flag; ?>', '<?= $a ?>', '<?= $value_op->is_option_remark_required; ?>', '<?= $taskResponsibleId ?>', 'onload', '<?= $uniqueSectionCount ?>', '<?= $value_op->fvf_main_field_option_id ?>');
+                                                        <?php
+                                                        }
+                                                        ?>
                                                     </script>
                                                 <?php } ?>
                                             </label>
@@ -925,6 +949,9 @@
                             //check if question of range exist in form #vipin@09May2023
                             $is_range = 1;
                             $range_que[] = $value->fvf_main_field_id . "_" . $uniqueSectionCount;
+                            if ($isDefaultAnsAccept && !$queAnswer) {
+                                $queAnswer = $value->scoring_min_range;
+                            }
                         ?>
                             <div class="mt-3">
                                 <div class="border-top-0">
@@ -940,7 +967,30 @@
                                             data-slider-value="<?= $queAnswer ? $queAnswer : 0 ?>"
                                             maxqnum="<?= $value->fvf_max_question_number; ?>"
                                             question-id="<?= $value->fvf_main_field_id; ?>"
+                                            question-unique-id="<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                             onchange="return rangeslidervalue(this)" />
+                                            
+                                        <?php
+                                        if ($queAnswer) {
+                                        ?>
+                                            <script>
+                                                document.addEventListener('DOMContentLoaded', function() {
+                                                    callRangeslidervalue("#vrange_slider_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>");
+                                                });
+                                                <?php
+                                                #@mitesh@30012025 - #TotalScroreRepeatSection
+                                                #When there is ajax call for repeat section and during load this view. The DOMContentLoaded event will not trigger
+                                                #So we can direcly call the releated function. 
+                                                if (isset($repeat_section_call) && $repeat_section_call) {
+                                                ?>
+                                                    callRangeslidervalue("#vrange_slider_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>");
+                                                <?php
+                                                }
+                                                ?>
+                                            </script>
+                                        <?php
+                                        }
+                                        ?>
                                         <div
                                             class="clone_div"
                                             clone_id="<?= $uniqueSectionCount ?>"

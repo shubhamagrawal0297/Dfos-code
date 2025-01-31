@@ -54,6 +54,16 @@ class FormViaFormMainControllerApi extends REST_Controller {
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
 
+        //@kiran@29012025#checkmodulestatusapi - Bug :- If the module is disabled, the user should not be able to perform submissions
+        $moduleData = $this->FormViaFormMainModel->checkModuleStatusApi($module_id);
+        if(!$moduleData){
+            $status = "error";
+            $message = "This module has been disabled by Admin.";
+            $techfiles = (object) array();
+            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        }
+        //end
+
         //#vipin@23Mar2024
         $pagelimit = 20;
         
