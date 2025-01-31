@@ -2390,7 +2390,9 @@ if(false)
 				});
 				video_data = video;
 			}
-		}).catch(alert);
+		}).catch((error) => {
+            swal.fire('Error accessing camera, ' + error);
+        });
 		webcamthis = thisa;
 	}
 

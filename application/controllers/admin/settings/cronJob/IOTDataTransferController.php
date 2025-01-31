@@ -2903,7 +2903,7 @@ class IOTDataTransferController extends CI_Controller {
         $module_id = $this->input->get("module_id");
         $location_id = $this->input->get("location_id");
         $fromdate_filter = $this->input->get("fromdate");
-        if(!$module_id || $module_id == 1422){
+        if(!$module_id || $module_id == 1422 || $module_id == 1404){
             echo "Module Id requried!";
             return false;
         }

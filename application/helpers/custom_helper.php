@@ -122,7 +122,7 @@ if (!function_exists('generate_csrf_token')) {
         $token = bin2hex(random_bytes(32));
         $CI = &get_instance();
         $CI->load->helper('cookie');
-        
+
         $cookie = array(
             'name'   => $name,
             'value'  => $token,
@@ -146,7 +146,7 @@ if (!function_exists('clean_string')) {
 }
 if (!function_exists('validateCsrf')) {
 
-    function validateCsrf($name="custom_csrf_token")
+    function validateCsrf($name = "custom_csrf_token", $isAjaxCall = false)
     {
         //Validate CSRF token
         $CI = &get_instance();
@@ -154,7 +154,9 @@ if (!function_exists('validateCsrf')) {
 
         $csrfToken = trim($_POST['csrf_token']);
         $cookieCsrfToken = $_COOKIE[$name];
-        generate_csrf_token($name);
+        if (!$isAjaxCall) {
+            generate_csrf_token($name);
+        }
         if ($csrfToken != $cookieCsrfToken) {
             show_error('The action you have requested is not allowed.', 403);
             die;

@@ -454,6 +454,21 @@ class ModuleController extends CI_Controller
                 $url = $this->ModuleModel->checkSelectedTabPage($module_data);
             } else {
                 $url = site_url() . "admin/dashboard/form_via_form?module_id=" . $module_data->module_id;
+                //@kiran@05092024 && @kiran@22012025 - Feature : Default Dashboard Icon to be hidden if the dashboard URL is not Entered in config//@kiran@17092024 - Hero condition added
+                $isHero = parse_url(base_url(), PHP_URL_HOST);
+                if ($isHero == 'dfos.azurewebsites.net'):
+                    $checkDasURLQ = $this->db->query("SELECT modules_url_id FROM modules_url WHERE (button_url_type = '0') AND url_status = '1' AND module_id = {$module_data->module_id}");
+                else:
+                    $checkDasURLQ = $this->db->query("SELECT modules_url_id FROM modules_url WHERE (button_url_type = '0' || button_url_type = '1') AND url_status = '1' AND module_id = {$module_data->module_id}");
+                endif;
+                if ($checkDasURLQ->num_rows() == 0) {
+                    if($this->user_role == 3 || $this->user_role == 5){//User,Normal Admin
+                        $url = site_url(). "admin/web/formviaform/main/formlist";
+                    }else if($this->user_role == 2 || $this->user_role == 7){//Companyadmin,ITadmin
+                        $url = site_url(). "admin/formviaform/gui/flow";   
+                    }
+                }
+                //End@kiran@22012025
             }
         }
 
@@ -553,11 +568,12 @@ class ModuleController extends CI_Controller
             } else if ($module_data->module_type == "form_via_form") {
                 // new change
                 if ($module_data->dashboard_style == 3) {
-                    $api_url  = site_url() . "api/v2/formviaform/mainform/list?user_id=" . $this->user_id . "&module_id=" . $module_data->module_id;
-                    // echo $api_url;exit();
-                    $form_list = $this->Sitefunction->callAPI("GET", $api_url, "", $this->Authorization);
+                    $url = site_url()."admin/web/formviaform/main/formlist";
+                    // $api_url  = site_url() . "api/v2/formviaform/mainform/list?user_id=" . $this->user_id . "&module_id=" . $module_data->module_id;
+                    // // echo $api_url;exit();
+                    // $form_list = $this->Sitefunction->callAPI("GET", $api_url, "", $this->Authorization);
 
-                    $fvf_main_form_id = !empty($form_list) ? $form_list[0]->fvf_main_form_id : 0;
+                    // $fvf_main_form_id = !empty($form_list) ? $form_list[0]->fvf_main_form_id : 0;
                     // $url = site_url()."admin/web/formviaform/main/formfields/".$fvf_main_form_id;
                 } else {
                     // $url = site_url()."admin/web/formviaform/main/formlist";
@@ -1000,15 +1016,17 @@ class ModuleController extends CI_Controller
             foreach ($machine_map_id as $map_key => $map_id) {
                 $machine_array = array();
                 $dataArray['machine_order'] = !empty($resource_order[$map_key]) ? $resource_order[$map_key] : 0;
-                $dataArray['form_status'] = !empty($form_status[$map_key]) ? $form_status[$map_key] : 0;
-                $dataArray['form_id'] = !empty($form_id[$map_key]) ? $form_id[$map_key] : 0;
+                // $dataArray['form_status'] = !empty($form_status[$map_key]) ? $form_status[$map_key] : 0;
+                // $dataArray['form_id'] = !empty($form_id[$map_key]) ? $form_id[$map_key] : 0;
                 $this->Sitefunction->updateData("machine_maps", "machine_map_id", $map_id, $dataArray);
                 if (!empty($location_id[$map_key]) && $location_id[$map_key] > 0) {
-                    $machine_array['planning_status'] = !empty($planning_status[$map_key]) && $planning_status[$map_key] == 1 ? 1 : 0;
-                    $this->SitefunctionIot->updateData("locations", "location_id", $location_id[$map_key], $machine_array);
+                    // $machine_array['planning_status'] = !empty($planning_status[$map_key]) && $planning_status[$map_key] == 1 ? 1 : 0;
+                    //    echo"<pre>"; print_r($dataArray);
+                    // $this->SitefunctionIot->updateData("locations", "location_id", $location_id[$map_key], $machine_array);
                 }
                 $this->session->set_flashdata('success', 'Updated Successfully.');
             }
+            
         } else {
             $this->session->set_flashdata('error', 'please complete all fields.');
         }
@@ -1837,7 +1855,7 @@ class ModuleController extends CI_Controller
     }
     public function moduleNew_update()
     {
-        // echo '<pre>';print_r($_FILES); echo '</pre>';exit;
+        // echo '<pre>';print_r($_REQUEST); echo '</pre>';exit;
 
         $module_name = $this->input->post("module_name");
         $module_type = $this->input->post("module_type");
@@ -1854,6 +1872,7 @@ class ModuleController extends CI_Controller
         $is_aggregator = $this->input->post("is_aggregator");
         $is_hierarchical_approval = $this->input->post("is_hierarchical_approval");
         $mail_subject = $this->input->post("mail_subject");
+        $uploaded_module_image = $this->input->post("module_image"); // @maulik@01012025 - get uploaded image
 
         if (!$module_name || !$module_type) {
             $this->session->set_flashdata('error', 'please complete all fields.');
@@ -1877,13 +1896,35 @@ class ModuleController extends CI_Controller
             "selected_tabweb_id" => $selected_tabweb_id ?? 1,
             "selected_page_id" => $selected_page_id ?? null,
             "module_department" => $module_department ?? null,
-            "module_bgcolor" => $module_bgcolor,
+            "module_bgcolor" => $module_bgcolor ?? null,
+            "module_image" => $uploaded_module_image ?? '' // @maulik@01012025 - store module image in table
         );
 
-        // if($module_image){
-        //     $update_data['module_image'] = $module_image;
-        // }
+        // echo '<pre>';print_r($uploaded_module_image);exit;
+        // @maulik@01012025 ## copy uploaded image to new directory
+        $oldImageDir = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/module_logos/'; // @maulik@07012025 - ## move folder in company_id folder
+        $newImageDir = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/module-images/';
 
+        // Construct the full paths for the source and destination
+        $oldImagePath = $oldImageDir . $uploaded_module_image;
+        $newImagePath = $newImageDir . $uploaded_module_image;
+
+        if (file_exists($oldImagePath)) 
+        {
+            if($uploaded_module_image)
+            {
+                // Ensure the destination directory exists, or create it
+                if (!is_dir($newImageDir)) {
+                    if (!mkdir($newImageDir, 0777, true)) {
+                        error_log("Failed to create directory: $newImageDir");
+                        die("Error: Unable to create destination directory.");
+                    }
+                    $this->createIndexHtml($newImageDir);
+                }
+                copy($oldImagePath, $newImagePath);
+            }
+        }
+        
         if ($module_type == 'form_via_form') {
             $update_data['is_aggregator'] = $is_aggregator ?? 0;
         }
@@ -1891,20 +1932,22 @@ class ModuleController extends CI_Controller
         if ($module_type == 'form_via_form') {
             $update_data['is_hierarchical_approval'] = $is_hierarchical_approval ?? 0;
         }
+
+        // commented by maulik@01012025 ## module image upload from already uploaded in super admin 
         //@gunjan@11062024-Module image update code
-        if (isset($_FILES['module_image']) && $_FILES['module_image']) {
-            $date = date('Y-m-d', strtotime(CURRENT_DATETIME));
-            $year = date('Y', strtotime($date));
-            $month = date('m', strtotime($date));
-            $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/module-images/';
-            $argFile = (object)array("fileName" => 'module_image', "upload_path" => $upload_path, "is_date" => 0); //is_date=>1
-            $audit_temp_image = $this->ImageUpload->imageUploadNew($argFile);
-            if ($audit_temp_image) {
-                $update_data['module_image'] = $audit_temp_image;
-            }
-        } else {
-            $update_data['module_image'] = $module_image;
-        }
+        // if (isset($_FILES['module_image']) && $_FILES['module_image']) {
+        //     $date = date('Y-m-d', strtotime(CURRENT_DATETIME));
+        //     $year = date('Y', strtotime($date));
+        //     $month = date('m', strtotime($date));
+        //     $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/module-images/';
+        //     $argFile = (object)array("fileName" => 'module_image', "upload_path" => $upload_path, "is_date" => 0); //is_date=>1
+        //     $audit_temp_image = $this->ImageUpload->imageUploadNew($argFile);
+        //     if ($audit_temp_image) {
+        //         $update_data['module_image'] = $audit_temp_image;
+        //     }
+        // } else {
+        //     $update_data['module_image'] = $module_image;
+        // }
         //@end
 
         // @maulik module document upload task
@@ -1988,6 +2031,7 @@ class ModuleController extends CI_Controller
         $title = $this->input->post("title");
         $url = $this->input->post("url");
         $height = $this->input->post("height");
+        $width = $this->input->post("width"); // @maulik@16012025 ## module dashboard width add
         $disp_status = $this->input->post("disp_status");
         $disp_new_tab = $this->input->post("disp_new_tab");
         $module_id = $this->input->post("module_id");
@@ -2002,11 +2046,25 @@ class ModuleController extends CI_Controller
         }
 
         foreach ($title as $key => $value) {
+            //@maulik@16012025 ## add width between 10 to 100
+            //@maulik@16012025 Ensure $width[$key] has a minimum value of 10 and 100
+            if (isset($width[$key])) {
+                if ($width[$key] < 10 || $width[$key] > 100) {
+                    // Set a flash message for invalid width
+                    $this->session->set_flashdata('error', 'Width must be between 10 and 100.');
+                    // Redirect or handle as needed
+                    redirect($_SERVER['HTTP_REFERER']); // Redirect back to the form or previous page
+                    exit;
+                }
+            } else {
+                $width[$key] = 10; // Default to the minimum value if not set
+            }
             $data = array(
                 "module_id" => $module_id,
                 "title" => $value,
                 "url" => $url[$key],
                 "height" => $height[$key],
+                "width" => $width[$key], // @maulik@16012025 ## module dashboard width add
                 "url_status" => !empty($disp_status[$key]) ? $disp_status[$key] : '0',
                 "disp_new_tab" => !empty($disp_new_tab[$key]) ? $disp_new_tab[$key] : '0',
                 "button_url_type" => '0',
@@ -4619,6 +4677,7 @@ class ModuleController extends CI_Controller
         $this->data['module_id'] = $module_id;
         if ($module_id) {
             $this->data['module_data'] = $this->Sitefunction->fetchData('module_details', array("module_id" => $module_id))[0] ?? '';
+            $this->data['module_details'] = $this->Sitefunction->fetchData('modules', array("module_id" => $module_id),"created_at")[0] ?? '';
         }
 
         // echo '<pre>';print_r($this->data); echo '</pre>';exit;
@@ -4648,7 +4707,7 @@ class ModuleController extends CI_Controller
         $amc_month = $this->input->post('amc_month');
         $amc_amount = $this->input->post('amc_amount');
         $company_spoc_1 = $this->input->post('company_spoc_1');
-        $company_spoc_2 = $this->input->post('company_spoc_2');
+        // $company_spoc_2 = $this->input->post('company_spoc_2');
 
         // @kiran@03092024
         $amc_module_type = $this->input->post('amc_module_type');
@@ -4681,7 +4740,7 @@ class ModuleController extends CI_Controller
                 "amc_month" => $amc_month ?? null,
                 "amc_amount" => $amc_amount ?? null,
                 "company_spoc1" => $company_spoc_1 ?? null,
-                "company_spoc2" => $company_spoc_2 ?? null,
+                // "company_spoc2" => $company_spoc_2 ?? null,
                 "amc_module_type" => $amc_module_type ?? null,
                 "last_amc_date" => $last_amc_date ?? null,
                 "updated_at" => CURRENT_DATETIME,
@@ -4708,7 +4767,7 @@ class ModuleController extends CI_Controller
                 "amc_month" => $amc_month ?? null,
                 "amc_amount" => $amc_amount ?? null,
                 "company_spoc1" => $company_spoc_1 ?? null,
-                "company_spoc2" => $company_spoc_2 ?? null,
+                // "company_spoc2" => $company_spoc_2 ?? null,
                 "amc_module_type" => $amc_module_type ?? null,
                 "last_amc_date" => $last_amc_date ?? null,
                 "created_at" => CURRENT_DATETIME,

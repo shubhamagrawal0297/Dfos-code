@@ -162,15 +162,20 @@ class ReasonMasterController extends CI_Controller
         $reason_id = $this->input->get("reason_id");
         if(!empty($reason_id) && $reason_id > 0){
             $this->data['edit_data'] = $this->Sitefunction->getIdWiseData("tbl_reason_master","id",$reason_id);
+            if(!empty($this->data['edit_data']->module_id)){
+                $this->data['location_list'] = $this->ModuleModel->getModuleResourceList($this->data['edit_data']->module_id);
+            }else{
+                $this->data['location_list'] = $this->SitefunctionIot->get_data_by_id("locations","company_id",$this->company_id,"location_id,location_name",array("location_status"=>"1","compatibility_status"=>"1","deleted_at"=>"0000-00-00 00:00:00","planning_required_status"=>1));
+            }
+        }else{
+            $this->data['location_list'] = $this->SitefunctionIot->get_data_by_id("locations","company_id",$this->company_id,"location_id,location_name",array("location_status"=>"1","compatibility_status"=>"1","deleted_at"=>"0000-00-00 00:00:00","planning_required_status"=>1));
         }
         $this->data['user_id'] = $this->user_id;
-        $this->data['location_list'] = $this->SitefunctionIot->get_data_by_id("locations","company_id",$this->company_id,"location_id,location_name",array("location_status"=>"1","compatibility_status"=>"1","deleted_at"=>"0000-00-00 00:00:00","planning_required_status"=>1));
-   
         $this->data['module_list'] = $this->SitefunctionIot->get_data_by_id("modules","company_id",$this->company_id,"module_id,module_name,module_status",array("module_type"=>"things_connect_performance","deleted_at"=>"0000-00-00 00:00:00","module_status"=>0));
 
         
         $this->data['result'] = $this->SitefunctionIot->get_data_by_id("tbl_reason_master","company_id",$this->company_id,"*",array("reason_type"=>"rejection"),"id","DESC","");
-        // echo "<pre>";print_r($this->data['result']);exit();
+        // echo "<pre>";print_r($this->data);exit();
         $this->load->view("reason_master/rejection_reason",$this->data);
     }
     public function rejectionStore(){
@@ -180,6 +185,7 @@ class ReasonMasterController extends CI_Controller
         $rejection_reason = $this->input->post("rejection_reason");
         $reason_type = $this->input->post("reason_type");
         $resource_id = $this->input->post("resource_id");
+        $module_id = $this->input->post("module_id");
         if(!empty($reason_type) && $reason_type == 'rejection'){
             $url = "admin/reason/master";
         }else{
@@ -189,6 +195,7 @@ class ReasonMasterController extends CI_Controller
             foreach ($rejection_reason as $key => $reason) {
                 $dataArray = array(
                     "company_id" => $this->company_id,
+                    "module_id" => $module_id[$key] ?? 0,
                     "user_id" => $this->user_id,
                     "reason" => !empty($reason) ? $reason : '',
                     "resource_ids" => !empty($resource_id[$key]) ? implode(",",$resource_id[$key]) : "",
@@ -231,10 +238,16 @@ class ReasonMasterController extends CI_Controller
         $reason_id = $this->input->get("reason_id");
         if(!empty($reason_id) && $reason_id > 0){
             $this->data['edit_data'] = $this->Sitefunction->getIdWiseData("tbl_reason_master","id",$reason_id);
+            if(!empty($this->data['edit_data']->module_id)){
+                $this->data['location_list'] = $this->ModuleModel->getModuleResourceList($this->data['edit_data']->module_id);
+            }else{
+                $this->data['location_list'] = $this->SitefunctionIot->get_data_by_id("locations","company_id",$this->company_id,"location_id,location_name",array("location_status"=>"1","compatibility_status"=>"1","deleted_at"=>"0000-00-00 00:00:00","planning_required_status"=>1));
+            }
+        }else{
+            $this->data['location_list'] = $this->SitefunctionIot->get_data_by_id("locations","company_id",$this->company_id,"location_id,location_name",array("location_status"=>"1","compatibility_status"=>"1","deleted_at"=>"0000-00-00 00:00:00","planning_required_status"=>1));
         }
         $this->data['user_id'] = $this->user_id;
         $this->data['result'] = $this->SitefunctionIot->get_data_by_id("tbl_reason_master","company_id",$this->company_id,"*",array("reason_type"=>"downtime"));
-        $this->data['location_list'] = $this->SitefunctionIot->get_data_by_id("locations","company_id",$this->company_id,"location_id,location_name",array("location_status"=>"1","compatibility_status"=>"1","deleted_at"=>"0000-00-00 00:00:00","planning_required_status"=>1));
         $this->data['module_list'] = $this->SitefunctionIot->get_data_by_id("modules","company_id",$this->company_id,"module_id,module_name,module_status",array("module_type"=>"things_connect_performance","deleted_at"=>"0000-00-00 00:00:00","module_status"=>0));
         $this->load->view("reason_master/downtime_reason",$this->data);
     }
@@ -1110,4 +1123,156 @@ class ReasonMasterController extends CI_Controller
             //End
         }
     }
+
+    // @Nilesh@22012025##-downtime reason bulk upload function
+    public function reasonMasterCSV(){
+        // check user logged in
+        if (isset($this->session->userdata("is_user_logged_in")['USER_ID'])) {
+            $this->load->view("reason_master/rejection_reason_csv",$this->data);
+        } else {
+            redirect("login", 'refresh');
+        }
+    }
+    // end
+
+    // @Nilesh@22012025##-rejection reason csv store
+    public function rejectionReasonInsertCSV()
+    {
+        // validate files required
+        if (!$_FILES['user_csv']['size'] > 0) {
+            $this->session->set_flashdata('error', 'Please upload file.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+
+        // check file extension validation
+        $ext = pathinfo($_FILES['user_csv']['name'], PATHINFO_EXTENSION);
+
+        if ($ext != 'csv') {
+            $this->session->set_flashdata('error', 'Please upload csv file.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+
+        $file = $_FILES['user_csv']['tmp_name'];
+        $handle = fopen($file, "r");
+
+        // Validate CSV header
+        // $headers = fgetcsv($handle, 10000, ",");
+        // if ($headers !== ['Rejection Reason', 'Module Id', 'Resource Id']) {
+        //     $this->session->set_flashdata('error', 'Invalid CSV format. Please try correct format.');
+        //     redirect($_SERVER['HTTP_REFERER']);
+        // }
+
+        $url = $_SERVER['HTTP_REFERER'];
+
+        $header = fgetcsv($handle, 1000, ",");
+
+        while (($data = fgetcsv($handle, 1000, ",")) !== FALSE) {
+            // echo '<pre>';print_r($data);exit;
+
+            $rejection_reason = addslashes($data[0]) ?? '';
+            $module_id = addslashes($data[1]) ?? '';
+            $resource_id = addslashes($data[2]) ?? '';
+
+            if (!$rejection_reason || !$module_id || !$resource_id) {
+                continue;
+            }
+
+            // echo "<pre>";print_r($resource_id);exit;
+            $resource_ids = explode('##', $resource_id);
+
+
+            $dataArray = array(
+                "company_id" => $this->company_id,
+                "user_id" => $this->user_id,
+                "reason" => !empty($rejection_reason) ? $rejection_reason : '',
+                "resource_ids" => !empty($resource_ids) ? implode(",",$resource_ids) : "",
+                "reason_type" => "rejection",
+                "updated_at" => CURRENT_DATETIME,
+                "created_at" => CURRENT_DATETIME
+            );
+            
+            $this->Sitefunction->insertData("tbl_reason_master",$dataArray);
+            $this->session->set_flashdata('success', 'Rejection Reasons added successfully');
+            $url = "admin/reason/master";
+        }
+        fclose($handle);
+        redirect($url,'refresh');
+    }
+    // end
+
+    // @Nilesh@23012025##- downtime reason csv upload
+    public function addDowntimeCSV(){
+        // check user logged in
+        if (isset($this->session->userdata("is_user_logged_in")['USER_ID'])) {
+            $this->load->view("reason_master/downtime_reason_csv",$this->data);
+        } else {
+            redirect("login", 'refresh');
+        }
+    }
+    // end
+    // @Nilesh@22012025##-rejection reason csv store
+    public function downtimeReasonInsertCSV()
+    {
+        // validate files required
+        if (!$_FILES['user_csv']['size'] > 0) {
+            $this->session->set_flashdata('error', 'Please upload file.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+
+        // check file extension validation
+        $ext = pathinfo($_FILES['user_csv']['name'], PATHINFO_EXTENSION);
+
+        if ($ext != 'csv') {
+            $this->session->set_flashdata('error', 'Please upload csv file.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+
+        $file = $_FILES['user_csv']['tmp_name'];
+        $handle = fopen($file, "r");
+
+        // Validate CSV header
+        // $headers = fgetcsv($handle, 10000, ",");
+        // if ($headers !== ['Rejection Reason', 'Module Id', 'Resource Id']) {
+        //     $this->session->set_flashdata('error', 'Invalid CSV format. Please try correct format.');
+        //     redirect($_SERVER['HTTP_REFERER']);
+        // }
+
+        $url = $_SERVER['HTTP_REFERER'];
+
+        $header = fgetcsv($handle, 1000, ",");
+
+        while (($data = fgetcsv($handle, 1000, ",")) !== FALSE) {
+            // echo '<pre>';print_r($data);exit;
+
+            $rejection_reason = addslashes($data[0]) ?? '';
+            $module_id = addslashes($data[1]) ?? '';
+            $resource_id = addslashes($data[2]) ?? '';
+
+            if (!$rejection_reason || !$module_id || !$resource_id) {
+                continue;
+            }
+
+            // echo "<pre>";print_r($resource_id);exit;
+            $resource_ids = explode('##', $resource_id);
+
+
+            $dataArray = array(
+                "company_id" => $this->company_id,
+                "user_id" => $this->user_id,
+                "module_id" => $module_id,
+                "reason" => !empty($rejection_reason) ? $rejection_reason : '',
+                "resource_ids" => !empty($resource_ids) ? implode(",",$resource_ids) : "",
+                "reason_type" => "downtime",
+                "updated_at" => CURRENT_DATETIME,
+                "created_at" => CURRENT_DATETIME
+            );
+            
+            $this->Sitefunction->insertData("tbl_reason_master",$dataArray);
+            $this->session->set_flashdata('success', 'Downtime Reasons added successfully');
+            $url = "admin/reason/master/downtime/reason/add";
+        }
+        fclose($handle);
+        redirect($url,'refresh');
+    }
+    // end
 }

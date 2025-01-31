@@ -41,7 +41,6 @@ class FormWebTaskToMeController extends CI_Controller
     //Created for audit activity detail new screen #vipin@15Mar2024
     public function ncTaskList()
     {
-
         $requestHeader = $this->getQueryStringFilter();
         $dynamic_labels = $this->getDynamicLabel();
         $no_header_enable = 0;
@@ -57,6 +56,8 @@ class FormWebTaskToMeController extends CI_Controller
             redirect(site_url() . 'admin/web/formviaform/tasktome/nc-audit-list');
             exit;
         }
+        
+        ##@mitesh@16012024 - Audit approver tab check added in below if condition
         if (!isset($dynamic_labels->tab_nc) && !isset($dynamic_labels->tab_secondaryform) && !isset($dynamic_labels->tab_subform) && !isset($dynamic_labels->tab_audit_approval)) {
             $no_header_enable = 1;
         }
@@ -119,7 +120,7 @@ class FormWebTaskToMeController extends CI_Controller
         if ($newURL) {
             set_ttm_previous_url_cookie($newURL); //@mitesh-17062024-To set previous url as filtered url for TTM filter
         }
-
+        
         $offset = $this->input->post('offset');
         $audit_id = $this->input->post('audit_id');
         $url = site_url() . "api/v3/formviaform/task-to-me/nc-list?audit_id={$audit_id}&user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&offset=" . $offset;

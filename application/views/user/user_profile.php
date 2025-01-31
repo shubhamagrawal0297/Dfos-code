@@ -109,7 +109,7 @@ $this->load->view("layout/header");
 									<label class="form-label">
 										Email<span id="alert">*</span>
 									</label>
-									<input class="form-control m-input" type="email" value="<?=isset($user_id) ? $edit_data->email : '';?>"  name="email" required="">
+									<input class="form-control m-input" type="email" value="<?=isset($user_id) ? $edit_data->email : '';?>"  name="email" required="" readonly> <!-- @maulik@24012025 ## disabled email edit -->
 								</div>
 							</div>
 							<div class="col-md-6">

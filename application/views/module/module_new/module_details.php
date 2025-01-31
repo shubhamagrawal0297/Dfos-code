@@ -41,9 +41,19 @@ $this->load->view("layout/header");
     <a href="<?= site_url() ?>admin/module/edit/<?= $module_id ?>" class="btn btn-secondary mb-2">Back</a>
     <div class="m-portlet m-portlet--mobile">
         <?php $this->load->view("layout/flash_messages"); ?>
-        <div class="order-history-div mt-3">
-            <h5 class="m-portlet__head-text">Module Edit</h5>
+        <div class="m-portlet__head">
+            <div class="m-portlet__head-caption">
+                <div class="m-portlet__head-title">
+                    <span class="m-portlet__head-icon m--hide">
+                        <i class="la la-gear"></i>
+                    </span>
+                    <h3 class="m-portlet__head-text">
+                        Module Details
+                    </h3>
+                </div>
+            </div>
         </div>
+        <!-- @maulik@22012025 ## module details changes  -->
         <div class="m-portlet__body">
             <form id="module_details_form" action="<?= site_url('admin/module/details/storeDetails'); ?>" method="post">
                 <input type="hidden" name="module_id" value="<?= $module_id ?>">
@@ -58,8 +68,8 @@ $this->load->view("layout/header");
                         <input class="form-control form-control-inline" type="text" id="po_number" name="po_number" value="<?= $module_data->po_number ?? '' ?>" placeholder="Enter Amount" autocomplete="off" required>
                     </div>
                     <div class="col-md-3 form-group">
-                        <label for="start_date">Start Date</label>
-                        <input class="form-control form-control-inline" type="text" id="start_date" name="start_date" value="<?= date('m/d/Y', strtotime($module_data->start_date ?? 'now')) ?>" placeholder="MM/DD/YYYY" autocomplete="off" required>
+                        <label for="start_date">Project Live Date</label> 
+                        <input class="form-control form-control-inline" type="text" id="start_date" name="start_date" value="<?= date('m/d/Y', strtotime($module_data->start_date ?? 'now')) ?>" autocomplete="off" required>
                     </div>
                     <div class="col-md-3 form-group">
                         <label for="client_name">Client Name</label>
@@ -71,42 +81,42 @@ $this->load->view("layout/header");
                     </div>
                     <div class="col-md-3 mt-3 form-group">
                         <label for="tag1">Tag 1</label>
-                        <input class="form-control form-control-inline" type="text" id="tag1" name="tag1" value="<?= $module_data->tag1 ?? '' ?>" placeholder="Enter Tag" autocomplete="off" required>
+                        <input class="form-control form-control-inline" type="text" id="tag1" name="tag1" value="<?= $module_data->tag1 ?? '' ?>" placeholder="Enter Tag" autocomplete="off">
                     </div>
                     <div class="col-md-3 mt-3 form-group">
                         <label for="tag2">Tag 2</label>
-                        <input class="form-control form-control-inline" type="text" id="tag2" name="tag2" value="<?= $module_data->tag2 ?? '' ?>" placeholder="Enter Tag" autocomplete="off" required>
+                        <input class="form-control form-control-inline" type="text" id="tag2" name="tag2" value="<?= $module_data->tag2 ?? '' ?>" placeholder="Enter Tag" autocomplete="off">
                     </div>
                     <div class="col-md-3 mt-3 form-group">
                         <label for="project_type">Project Type</label>
-                        <select id="project_type" name="project_type" class="form-control form-control-inline">
-                            <option>Select Project</option>
+                        <select id="project_type" name="project_type" class="form-control form-control-inline" required>
+                            <option></option>
                             <option <?= ($module_data->project_type == 'IOT Hybrid') ? 'selected' : '' ?>>IOT Hybrid</option>
                             <option <?= ($module_data->project_type == 'Process') ? 'selected' : '' ?>>Process</option>
                         </select>
                     </div>
                     <div class="col-md-3 mt-3 form-group">
                         <label for="project_status">Project Status</label>
-                        <select id="project_status" name="project_status" class="form-control form-control-inline">
-                            <option>Select Status</option>
+                        <select id="project_status" name="project_status" class="form-control form-control-inline" required>
+                            <option></option>
                             <option <?= ($module_data->project_status == 'BAU') ? 'selected' : '' ?>>BAU</option>
-                            <option <?= ($module_data->project_status == 'Hyper Case') ? 'selected' : '' ?>>Hyper Case</option>
+                            <option <?= ($module_data->project_status == 'Live') ? 'selected' : '' ?>>Live</option>
                             <option <?= ($module_data->project_status == 'WIP') ? 'selected' : '' ?>>WIP</option>
                             <option <?= ($module_data->project_status == 'Hold') ? 'selected' : '' ?>>Hold</option>
                         </select>
                     </div>
                     <div class="col-md-3 mt-3 form-group">
                         <label for="link_design_document">Link To Design Document</label>
-                        <input class="form-control form-control-inline" type="text" id="link_design_document" name="link_design_document" value="<?= $module_data->link_design_document ?? '' ?>" placeholder="Enter URL" autocomplete="off" required onclick="hello();">
+                        <input class="form-control form-control-inline" type="text" id="link_design_document" name="link_design_document" value="<?= $module_data->link_design_document ?? '' ?>" placeholder="Enter URL" autocomplete="off" onclick="hello();">
                     </div>
                     <div class="col-md-3 mt-3 form-group">
                         <label for="display_text">Display Text</label>
-                        <input class="form-control form-control-inline" type="text" id="display_text" name="display_text" value="<?= $module_data->display_text ?? '' ?>" placeholder="Alternative Text" autocomplete="off" required>
+                        <input class="form-control form-control-inline" type="text" id="display_text" name="display_text" value="<?= $module_data->display_text ?? '' ?>" placeholder="Alternative Text" autocomplete="off">
                     </div>
                     <div class="col-md-3 mt-3 form-group">
                         <label for="link_availability">Link Availability</label>
                         <select id="link_availability" name="link_availability" class="form-control form-control-inline">
-                            <option>Select Availability</option>
+                            <option></option>
                             <option <?= ($module_data->link_availability == 'Ok') ? 'selected' : '' ?>>Ok</option>
                             <option <?= ($module_data->link_availability == 'Not Ok') ? 'selected' : '' ?>>Not Ok</option>
                         </select>
@@ -114,7 +124,7 @@ $this->load->view("layout/header");
                     <div class="col-md-3 mt-3 form-group">
                         <label for="design_document_status">Design Document Status</label>
                         <select id="design_document_status" name="design_document_status" class="form-control form-control-inline">
-                            <option>Select Document</option>
+                            <option></option>
                             <option <?= ($module_data->design_document_status == 'Ok') ? 'selected' : '' ?>>Ok</option>
                             <option <?= ($module_data->design_document_status == 'Not Ok') ? 'selected' : '' ?>>Not Ok</option>
                         </select>
@@ -122,7 +132,7 @@ $this->load->view("layout/header");
                     <div class="col-md-3 mt-3 form-group">
                         <label for="communication_log_status">Communication Log Status</label>
                         <select id="communication_log_status" name="communication_log_status" class="form-control form-control-inline">
-                            <option>Select Project Status</option>
+                            <option></option>
                             <option <?= ($module_data->communication_log_status == 'Ok') ? 'selected' : '' ?>>Ok</option>
                             <option <?= ($module_data->communication_log_status == 'Not Ok') ? 'selected' : '' ?>>Not Ok</option>
                         </select>
@@ -130,7 +140,7 @@ $this->load->view("layout/header");
                     <div class="col-md-3 mt-3 form-group">
                         <label for="amc_month">AMC Month</label>
                         <select id="amc_month" name="amc_month" class="form-control form-control-inline">
-                            <option>Select Month</option>
+                            <option></option>
                             <option <?= ($module_data->amc_month == 'January') ? 'selected' : '' ?>>January</option>
                             <option <?= ($module_data->amc_month == 'February') ? 'selected' : '' ?>>February</option>
                             <option <?= ($module_data->amc_month == 'March') ? 'selected' : '' ?>>March</option>
@@ -147,22 +157,22 @@ $this->load->view("layout/header");
                     </div>
                     <div class="col-md-3 mt-3 form-group">
                         <label for="amc_amount">AMC Amount</label>
-                        <input class="form-control form-control-inline" type="number" id="amc_amount" name="amc_amount" value="<?= $module_data->amc_amount ?? '' ?>" placeholder="Enter Number" autocomplete="off" required>
+                        <input class="form-control form-control-inline" type="number" id="amc_amount" name="amc_amount" value="<?= $module_data->amc_amount ?? '' ?>" placeholder="Enter Number" autocomplete="off">
                     </div>
                     <div class="col-md-3 mt-3 form-group">
                         <label for="company_spoc_1">Company SPOC 1</label>
-                        <input class="form-control form-control-inline" type="email" id="company_spoc_1" name="company_spoc_1" value="<?= $module_data->company_spoc1 ?? '' ?>" placeholder="Enter Email" autocomplete="off" required>
+                        <input class="form-control form-control-inline" type="email" id="company_spoc_1" name="company_spoc_1" value="<?= $module_data->company_spoc1 ?? '' ?>" placeholder="Enter Email" autocomplete="off">
                     </div>
                     <div class="col-md-3 mt-3 form-group">
-                        <label for="company_spoc_2">Company SPOC 2</label>
-                        <input class="form-control form-control-inline" type="email" id="company_spoc_2" name="company_spoc_2" value="<?= $module_data->company_spoc2 ?? '' ?>" placeholder="Enter Email" autocomplete="off" required>
+                        <label for="company_spoc_2">Created On</label>
+                        <input class="form-control form-control-inline" type="text" id="created_on" name="created_on" value="<?= date('d-m-Y', strtotime($module_details->created_at)) ?? '' ?>" autocomplete="off">
                     </div>
 
                     <!-- @kiran@03092024 -->
                     <div class="col-md-3 mt-3 form-group">
                         <label>Module Type</label>
-                        <select name="amc_module_type" class="form-control form-control-inline">
-                            <option value="">Select Module Type</option>
+                        <select id="amc_module_type" name="amc_module_type" class="form-control form-control-inline">
+                            <option value=""></option>
                             <option value="Live" <?= ($module_data->amc_module_type == 'Live') ? 'selected' : '' ?>>Live</option>
                             <option value="Extra" <?= ($module_data->amc_module_type == 'Extra') ? 'selected' : '' ?>>Extra</option>
                             <option value="Internal" <?= ($module_data->amc_module_type == 'Internal') ? 'selected' : '' ?>>Internal</option>
@@ -201,26 +211,37 @@ $this->load->view("layout/header");
     });
 
     $('#project_type').select2({
+        placeholder: "Select Project",
         width: '100%'
     });
 
     $('#project_status').select2({
+        placeholder: "Select Status",
         width: '100%'
     });
 
     $('#link_availability').select2({
+        placeholder: "Select Availability",
         width: '100%'
     });
 
     $('#design_document_status').select2({
+        placeholder: "Select Document",
         width: '100%'
     });
 
     $('#communication_log_status').select2({
+        placeholder: "Select Project Status",
         width: '100%'
     });
 
     $('#amc_month').select2({
+        placeholder: "Select Month",
+        width: '100%'
+    });
+
+    $('#amc_module_type').select2({
+        placeholder: "Select Module Type",
         width: '100%'
     });
 </script>

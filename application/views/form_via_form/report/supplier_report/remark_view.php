@@ -131,7 +131,8 @@
 				Save And Send Observations To SAP 
 			</button> -->
 			<!-- @maulik@11-10-2024 - ## new change in supplier audit report - remove test sap and save button -->
-			<?php if($isAnyPendingSap == 1):?>
+			<!-- @maulik@23-01-2025 - ## Send observation button show only completed audits not in draft audits -->
+			<?php if($isAnyPendingSap == 1 && $main_audit->is_draft_save == 0):?>
 			<button type="button" id="send_observations" class="btn btn-warning">
 				Save And Send Observations To SAP 
 			</button>

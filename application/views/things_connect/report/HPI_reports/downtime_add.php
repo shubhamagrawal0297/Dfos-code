@@ -1,5 +1,10 @@
 <?php 
     $default_date = !empty($active_date) ? date("Y-m-d",strtotime($active_date)) : date('Y-m-d'); 
+    $cl_downtime_min = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"downtime_min");
+    $cl_downtime_reason = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"downtime_reason");
+    $cl_station_master = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"station_master");
+    $cl_remark = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"remark");
+    $cl_action = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"action");
 ?>
 <style type="text/css">
     #sample_2 tbody td{
@@ -31,91 +36,126 @@
             <table class="table table-bordered display nowrap" style="width:100%" id="sample_2">
                 <thead>
                     <tr>
-                        <th>Downtime Min</th>
+                    <?php if($cl_downtime_min->is_display): ?>
+                        <th><?=$cl_downtime_min->columnName;?></th>
+                    <?php endif;?>
+                    <?php if($cl_downtime_reason->is_display): ?>
+                        <th><?=$cl_downtime_reason->columnName;?></th>
+                    <?php endif;?>
+                    <?php if($cl_station_master->is_display): ?>
+                        <th><?=$cl_station_master->columnName;?></th>
+                    <?php endif;?>
+                    <?php if($cl_remark->is_display): ?>
+                        <th><?=$cl_remark->columnName;?></th>
+                    <?php endif;?>
+                    <?php if($cl_action->is_display): ?>
+                        <th><?=$cl_action->columnName;?></th>
+                    <?php endif;?>
+                        <!-- <th>Downtime Min</th>
                         <th>Downtime Reason</th>
                         <th>Station Master</th>
                         <th>Remark</th>
-                        <th>Action</th>
+                        <th>Action</th> -->
                     </tr>
                 </thead>
                 <tbody>
                     <?php if(!empty($dataList)) { ?>
                     <?php foreach ($dataList as $key => $row) { ?>
                     <tr>
-                        <td>
-                            <input type="hidden" name="id[]" value="<?=$row->id;?>">
-                            <input type="hidden" class="form-control m-input" value="<?=(!empty($row->total_downtime) ? $row->total_downtime : 0);?>" name="total_downtime[]" readonly >
-                            <input type="number" class="form-control m-input" value="<?=(!empty($row->downtime_minutes) ? $row->downtime_minutes : 0);?>" min="0" name="downtime_minutes[]" required >
-                        </td>
-                        <td>
-                            <select class="form-control m-input" name="rejection_id[]" required >
-                                <option value="">Select Reason</option>
-                                <?php if(!empty($rejection_list)) : ?>
-                                    <?php foreach ($rejection_list as $rkey => $rvalue) : ?>
-                                        <option value="<?=$rvalue->id;?>" <?=(!empty($row->rejection_id) && $row->rejection_id == $rvalue->id ? 'selected' : '');?> ><?=$rvalue->reason;?></option>
-                                    <?php endforeach; ?>
-                                <?php endif; ?>
-                                <option value="123456" <?=(!empty($row->rejection_id) && $row->rejection_id == 123456 ? 'selected' : '');?> >Planned Downtime</option>
-                                <option value="123457"  <?=(!empty($row->rejection_id) && $row->rejection_id == 123457 ? 'selected' : '');?> >Preventive Maintenance</option>
-                                <option value="123458"  <?=(!empty($row->rejection_id) && $row->rejection_id == 123458 ? 'selected' : '');?> >Tool Preventive Maintenance</option>
-                                <option value="123459"  <?=(!empty($row->rejection_id) && $row->rejection_id == 123459 ? 'selected' : '');?> >Other Downtime No Plan</option>
-                            </select>
-                        </td>
-                        <td>
-                            <select class="form-control m-input" name="station_master_id[]" >
-                                <option value="">Select Station Master</option>
-                                <?php if(!empty($station_master_list)) : ?>
-                                    <?php foreach ($station_master_list as $mkey => $mvalue) : ?>
-                                        <option value="<?=$mvalue->id;?>" <?=(!empty($row->station_master_id) && $row->station_master_id == $mvalue->id ? 'selected' : '');?> ><?=$mvalue->master_name;?></option>
-                                    <?php endforeach; ?>
-                                <?php endif; ?>
-                            </select>
-                        </td>
-                        <td>
-                            <input type="text" class="form-control m-input" value="<?=(!empty($row->remark) ? $rw->remaork : "");?>" name="remark[]" >
-                        </td>
-                        <td>
-                            <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="<?=$row->id;?>" data-rel="checkboxOptionTable"></i>
-                        </td>
+                        <?php if($cl_downtime_min->is_display): ?>
+                            <td>
+                                <input type="hidden" name="id[]" value="<?=$row->id;?>">
+                                <input type="hidden" class="form-control m-input" value="<?=(!empty($row->total_downtime) ? $row->total_downtime : 0);?>" name="total_downtime[]" readonly >
+                                <input type="number" class="form-control m-input" value="<?=(!empty($row->downtime_minutes) ? $row->downtime_minutes : 0);?>" min="0" name="downtime_minutes[]" required >
+                            </td>
+                        <?php endif;?>
+                        <?php if($cl_downtime_reason->is_display): ?>
+                            <td>
+                                <select class="form-control m-input" name="rejection_id[]" required >
+                                    <option value="">Select Reason</option>
+                                    <?php if(!empty($rejection_list)) : ?>
+                                        <?php foreach ($rejection_list as $rkey => $rvalue) : ?>
+                                            <option value="<?=$rvalue->id;?>" <?=(!empty($row->rejection_id) && $row->rejection_id == $rvalue->id ? 'selected' : '');?> ><?=$rvalue->reason;?></option>
+                                        <?php endforeach; ?>
+                                    <?php endif; ?>
+                                    <option value="123456" <?=(!empty($row->rejection_id) && $row->rejection_id == 123456 ? 'selected' : '');?> >Planned Downtime</option>
+                                    <option value="123457"  <?=(!empty($row->rejection_id) && $row->rejection_id == 123457 ? 'selected' : '');?> >Preventive Maintenance</option>
+                                    <option value="123458"  <?=(!empty($row->rejection_id) && $row->rejection_id == 123458 ? 'selected' : '');?> >Tool Preventive Maintenance</option>
+                                    <option value="123459"  <?=(!empty($row->rejection_id) && $row->rejection_id == 123459 ? 'selected' : '');?> >Other Downtime No Plan</option>
+                                </select>
+                            </td>
+                        <?php endif;?>
+                        <?php if($cl_station_master->is_display): ?>
+                            <td>
+                                <select class="form-control m-input" name="station_master_id[]" >
+                                    <option value="">Select Station Master</option>
+                                    <?php if(!empty($station_master_list)) : ?>
+                                        <?php foreach ($station_master_list as $mkey => $mvalue) : ?>
+                                            <option value="<?=$mvalue->id;?>" <?=(!empty($row->station_master_id) && $row->station_master_id == $mvalue->id ? 'selected' : '');?> ><?=$mvalue->master_name;?></option>
+                                        <?php endforeach; ?>
+                                    <?php endif; ?>
+                                </select>
+                            </td>
+                        <?php endif;?>
+                        <?php if($cl_remark->is_display): ?>
+                            <td>
+                                <input type="text" class="form-control m-input" value="<?=(!empty($row->remark) ? $rw->remaork : "");?>" name="remark[]" >
+                            </td>
+                        <?php endif;?>
+                        <?php if($cl_action->is_display): ?>
+                            <td>
+                                <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="<?=$row->id;?>" data-rel="checkboxOptionTable"></i>
+                            </td>
+                        <?php endif;?>
                     </tr>
                     <?php } ?>
                     <?php }else { ?>
                     <tr>
-                        <td>
-                            <input type="hidden" name="id[]" value="">
-                            <input type="hidden" class="form-control m-input" value="<?=!empty($total_downtime) ? $total_downtime : 0;?>" name="total_downtime[]" readonly >
-                            <input type="number" class="form-control m-input" value="0" min="0" name="downtime_minutes[]" required >
-                        </td>
-                        <td>
-                            <select class="form-control m-input" name="rejection_id[]" required >
-                                <option value="">Select Reason</option>
-                                <?php if(!empty($rejection_list)) : ?>
-                                    <?php foreach ($rejection_list as $rkey => $rvalue) : ?>
-                                        <option value="<?=$rvalue->id;?>"><?=$rvalue->reason;?></option>
-                                    <?php endforeach; ?>
-                                <?php endif; ?>
-                                <option value="123456">Planned Downtime</option>
-                                <option value="123457">Preventive Maintenance</option>
-                                <option value="123458">Tool Preventive Maintenance</option>
-                                <option value="123459">Other Downtime No Plan</option>
-                            </select>
-                        </td>
-                        <td>
-                            <select class="form-control m-input" name="station_master_id[]" >
-                                <option value="">Select Station Master</option>
-                                <?php if(!empty($station_master_list)) : ?>
-                                    <?php foreach ($station_master_list as $mkey => $mvalue) : ?>
-                                        <option value="<?=$mvalue->id;?>" ><?=$mvalue->master_name;?></option>
-                                    <?php endforeach; ?>
-                                <?php endif; ?>
-                            </select>
-                        </td>
-                        <td>
-                            <input type="text" class="form-control m-input" value="<?=(!empty($row->remark) ? $row->remark : "");?>" name="remark[]" >
-                        </td>
-                        <td>
-                            <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="" data-rel="checkboxOptionTable"></i>
-                        </td>
+                        <?php if($cl_downtime_min->is_display): ?>
+                            <td>
+                                <input type="hidden" name="id[]" value="">
+                                <input type="hidden" class="form-control m-input" value="<?=!empty($total_downtime) ? $total_downtime : 0;?>" name="total_downtime[]" readonly >
+                                <input type="number" class="form-control m-input" value="0" min="0" name="downtime_minutes[]" required >
+                            </td>
+                        <?php endif;?>
+                        <?php if($cl_downtime_reason->is_display): ?>
+                            <td>
+                                <select class="form-control m-input" name="rejection_id[]" required >
+                                    <option value="">Select Reason</option>
+                                    <?php if(!empty($rejection_list)) : ?>
+                                        <?php foreach ($rejection_list as $rkey => $rvalue) : ?>
+                                            <option value="<?=$rvalue->id;?>"><?=$rvalue->reason;?></option>
+                                        <?php endforeach; ?>
+                                    <?php endif; ?>
+                                    <option value="123456">Planned Downtime</option>
+                                    <option value="123457">Preventive Maintenance</option>
+                                    <option value="123458">Tool Preventive Maintenance</option>
+                                    <option value="123459">Other Downtime No Plan</option>
+                                </select>
+                            </td>
+                        <?php endif;?>
+                        <?php if($cl_station_master->is_display): ?>
+                            <td>
+                                <select class="form-control m-input" name="station_master_id[]" >
+                                    <option value="">Select Station Master</option>
+                                    <?php if(!empty($station_master_list)) : ?>
+                                        <?php foreach ($station_master_list as $mkey => $mvalue) : ?>
+                                            <option value="<?=$mvalue->id;?>" ><?=$mvalue->master_name;?></option>
+                                        <?php endforeach; ?>
+                                    <?php endif; ?>
+                                </select>
+                            </td>
+                        <?php endif;?>
+                        <?php if($cl_remark->is_display): ?>
+                            <td>
+                                <input type="text" class="form-control m-input" value="<?=(!empty($row->remark) ? $row->remark : "");?>" name="remark[]" >
+                            </td>
+                        <?php endif;?>
+                        <?php if($cl_action->is_display): ?>
+                            <td>
+                                <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="" data-rel="checkboxOptionTable"></i>
+                            </td>
+                        <?php endif;?>
                     </tr>
                     <?php } ?>
                 </tbody>
@@ -143,8 +183,34 @@
     var time_start = 'time_start';
     var time_end = 'time_end';
     $(".addNewRow").click(function(){
+
         q_countar++;
-        var row_html = '<tr><td><input type="hidden" name="id[]" value=""><input type="hidden" class="form-control m-input" value="<?=!empty($total_downtime) ? $total_downtime : 0;?>" name="total_downtime[]" readonly ><input type="number" class="form-control m-input" value="0" name="downtime_minutes[]" min="0" required ></td><td><select class="form-control m-input" name="rejection_id[]" required ><option value="">Select Reason</option><?php if(!empty($rejection_list)) : ?><?php foreach ($rejection_list as $rkey => $rvalue) : ?><option value="<?=$rvalue->id;?>"><?=$rvalue->reason;?></option><?php endforeach; ?><?php endif; ?><option value="123456">Planned Downtime</option><option value="123457">Preventive Maintenance</option><option value="123458">Tool Preventive Maintenance</option><option value="123459">Other Downtime No Plan</option></select></td><td><select class="form-control m-input" name="station_master_id[]" ><option value="">Select Station Master</option><?php if(!empty($station_master_list)) : ?><?php foreach ($station_master_list as $mkey => $mvalue) : ?><option value="<?=$mvalue->id;?>" ><?=$mvalue->master_name;?></option><?php endforeach; ?><?php endif; ?></select></td><td><input type="text" class="form-control m-input" value="<?=(!empty($row->remark) ? $row->remark : "");?>" name="remark[]" ></td><td id="status"><i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="" data-rel="checkboxOptionTable"></i></td></tr>';
+
+        // alert(q_countar);
+
+        var row_html = '<tr>';
+        <?php if($cl_downtime_min->is_display): ?>
+            row_html += '<td><input type="hidden" name="id[]" value=""><input type="hidden" class="form-control m-input" value="<?=!empty($total_downtime) ? $total_downtime : 0;?>" name="total_downtime[]" readonly ><input type="number" class="form-control m-input" value="0" name="downtime_minutes[]" min="0" required ></td>';
+        <?php endif;?>
+
+        <?php if($cl_downtime_reason->is_display): ?>
+            row_html += '<td><select class="form-control m-input" name="rejection_id[]" required ><option value="">Select Reason</option><?php if(!empty($rejection_list)) : ?><?php foreach ($rejection_list as $rkey => $rvalue) : ?><option value="<?=$rvalue->id;?>"><?=$rvalue->reason;?></option><?php endforeach; ?><?php endif; ?><option value="123456">Planned Downtime</option><option value="123457">Preventive Maintenance</option><option value="123458">Tool Preventive Maintenance</option><option value="123459">Other Downtime No Plan</option></select></td>';
+        <?php endif;?>
+
+        <?php if($cl_station_master->is_display): ?>
+            row_html += '<td><select class="form-control m-input" name="station_master_id[]" ><option value="">Select Station Master</option><?php if(!empty($station_master_list)) : ?><?php foreach ($station_master_list as $mkey => $mvalue) : ?><option value="<?=$mvalue->id;?>" ><?=$mvalue->master_name;?></option><?php endforeach; ?><?php endif; ?></select></td>';
+        <?php endif;?>
+
+        <?php if($cl_remark->is_display): ?>
+            row_html += '<td><input type="text" class="form-control m-input" value="<?=(!empty($row->remark) ? $row->remark : "");?>" name="remark[]" ></td>';
+        <?php endif;?>
+        <?php if($cl_action->is_display): ?>
+            row_html += '<td id="status"><i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="" data-rel="checkboxOptionTable"></i></td>';
+        <?php endif;?>
+
+        row_html += '</tr>';
+
+        // console.log(row_html);
         // 
         $("#sample_2").append(row_html);
         $("input[type='number']").bind("input", function() {

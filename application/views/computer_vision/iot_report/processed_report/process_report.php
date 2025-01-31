@@ -278,13 +278,7 @@
         // }
 
     }); 
-    // $('#sample_1').dataTable({
-    //     dom: 'Bfrtip',
-    //     order: [],
-    //     buttons: [
-    //         {extend: 'excel', text: 'Export to Excel'}   //'excel'
-    //     ],
-    // });
+ 
 
     $('#tag_id').select2({
         placeholder:"Select Tags"

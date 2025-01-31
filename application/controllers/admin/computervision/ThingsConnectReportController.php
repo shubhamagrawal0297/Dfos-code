@@ -40,9 +40,12 @@ class ThingsConnectReportController extends CI_Controller {
         if(!empty($static_module_id)){
             $this->module_id = $static_module_id;
         }
+
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
         if(!isset($this->module_id) || empty($this->module_id)){
             redirect('admin/dashboard?clear=1','refrsh');
         }
+        // end
 
         $location_id = $this->input->get("location_id");
         $fromdate = $this->input->get("fromdate");
@@ -67,7 +70,11 @@ class ThingsConnectReportController extends CI_Controller {
     // end
     // @NIlesh@23102024##-Hourly-porduction-report-filter
     public function productionMISReportFilter(){
-        
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
+        // end
         $postData = $this->input->post();
       
         ## Read value
@@ -182,9 +189,11 @@ class ThingsConnectReportController extends CI_Controller {
     // MIS TexTile HOURLY BASE Report  
     // Nilesh 
     public function textileMISReport(){
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
         if(!isset($this->module_id) || empty($this->module_id)){
             redirect('admin/dashboard?clear=1','refrsh');
         }
+        // end
         $resource_id = $this->input->get("resource_id");
         $fromdate = $this->input->get("fromdate");
         $tag_id = $this->input->get("tag_id");
@@ -231,9 +240,11 @@ class ThingsConnectReportController extends CI_Controller {
     /*end MIS Hourl Base Report*/
 
     public function dailyMISReport(){
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
         if(!isset($this->module_id) || empty($this->module_id)){
             redirect('admin/dashboard?clear=1','refrsh');
         }
+        // end
         $resource_id = $this->input->get("resource_id");
         $fromdate = $this->input->get("fromdate");
         $todate = $this->input->get("todate");
@@ -517,9 +528,11 @@ class ThingsConnectReportController extends CI_Controller {
         $this->load->view('things_connect/report/mis_daily_report_filter',$this->data);
     }
     public function multiMISReport(){
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
         if(!isset($this->module_id) || empty($this->module_id)){
             redirect('admin/dashboard?clear=1','refrsh');
         }
+        // end
         $resource_id = $this->input->get("resource_id");
         $fromdate = $this->input->get("fromdate");
         $todate = $this->input->get("todate");
@@ -811,9 +824,11 @@ class ThingsConnectReportController extends CI_Controller {
     /*TexFastern Shift Wise MIS Report */
     /*Nilesh*/
     public function shiftMISReport(){
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
         if(!isset($this->module_id) || empty($this->module_id)){
             redirect('admin/dashboard?clear=1','refrsh');
         }
+        // end
         $array_arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id);
         $data['machine_list'] = $this->IOTModel->machineList_New($this->module_id);
         $data['quarter_data'] = $this->IOTReportModel->get_quarter("countbool");
@@ -1071,9 +1086,11 @@ class ThingsConnectReportController extends CI_Controller {
     }
     /*End Work Nilesh*/
     public function plan_production(){
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
         if(!isset($this->module_id) || empty($this->module_id)){
             redirect('admin/dashboard?clear=1','refrsh');
         }
+        // end
         $resource_id = $this->input->get("resource_id");
         $matrix = $this->input->get("matrix");
         $fromdate = $this->input->get("fromdate");
@@ -1125,9 +1142,11 @@ class ThingsConnectReportController extends CI_Controller {
         // $this->load->view('things_connect/report/plan_production_report_filter',$this->data);
     }
     public function skuPlanProductionReport(){
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
         if(!isset($this->module_id) || empty($this->module_id)){
             redirect('admin/dashboard?clear=1','refrsh');
         }
+        // end
         $rid = $this->input->get("rid");
         if(!empty($rid)){
             $this->data['report_data'] = $this->Sitefunction->getIdWiseData("tbl_iot_report_label","id",$rid);
@@ -1183,9 +1202,11 @@ class ThingsConnectReportController extends CI_Controller {
     /*Textile SKU Report */
     /* Nilesh */
     public function texSKUReport(){
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
         if(!isset($this->module_id) || empty($this->module_id)){
             redirect('admin/dashboard?clear=1','refrsh');
         }
+        // end
         $rid = $this->input->get("rid");
         if(!empty($rid)){
             $this->data['report_data'] = $this->Sitefunction->getIdWiseData("tbl_iot_report_label","id",$rid);
@@ -1245,9 +1266,11 @@ class ThingsConnectReportController extends CI_Controller {
         $this->load->view('things_connect/report/sku_report/tax_sku_report_filter',$this->data);
     }
     public function iotConsumptionReport(){
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
         if(!isset($this->module_id) || empty($this->module_id)){
             redirect('admin/dashboard?clear=1','refrsh');
         }
+        // end
         $resource_id = $this->input->get("resource_id");
         $fromdate = $this->input->get("fromdate");
         $todate = $this->input->get("todate");
@@ -1266,6 +1289,11 @@ class ThingsConnectReportController extends CI_Controller {
         $this->load->view('things_connect/report/consumption/consumption_report',$data);
     }
     public function iotConsumptionReportFilter(){
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
+        // end
         $fromdate = $this->input->get("fromdate");
         $todate = $this->input->get("todate");
         $location_id = $this->input->get("location_id");
@@ -1286,9 +1314,11 @@ class ThingsConnectReportController extends CI_Controller {
     /*Daily Production Textile Report */
     /* Niles */
     public function textileDailyMISReport(){
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
         if(!isset($this->module_id) || empty($this->module_id)){
             redirect('admin/dashboard?clear=1','refrsh');
         }
+        // end
         $resource_id = $this->input->get("resource_id");
         $fromdate = $this->input->get("fromdate");
         $todate = $this->input->get("todate");
@@ -1339,9 +1369,11 @@ class ThingsConnectReportController extends CI_Controller {
     /*End Work Nilesh*/
 
     public function iotConsumptionReportHourly(){
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
         if(!isset($this->module_id) || empty($this->module_id)){
             redirect('admin/dashboard?clear=1','refrsh');
         }
+        // end
         $resource_id = $this->input->get("resource_id");
         $fromdate = $this->input->get("fromdate");
         $todate = $this->input->get("todate");
@@ -1378,9 +1410,11 @@ class ThingsConnectReportController extends CI_Controller {
     /*Texttile Multi Resource Production Report*/
     /*Nilesh*/
     public function texMultiMISReport(){
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
         if(!isset($this->module_id) || empty($this->module_id)){
             redirect('admin/dashboard?clear=1','refrsh');
         }
+        // end
         $resource_id = $this->input->get("resource_id");
         $fromdate = $this->input->get("fromdate");
         $todate = $this->input->get("todate");
@@ -1670,9 +1704,11 @@ class ThingsConnectReportController extends CI_Controller {
         if(!empty($static_module_id)){
             $this->module_id = $static_module_id;
         }
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
         if(!isset($this->module_id) || empty($this->module_id)){
             redirect('admin/dashboard?clear=1','refrsh');
         }
+        // end
         $resource_id = $this->input->get("resource_id") ?? $this->input->get("location_id");
         $fromdate = $this->input->get("fromdate");
         $todate = $this->input->get("todate");
@@ -1718,9 +1754,11 @@ class ThingsConnectReportController extends CI_Controller {
 
     //@Nilesh@09072024##date wise rejection report 
     public function rejectionReport(){
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
         if(!isset($this->module_id) || empty($this->module_id)){
             redirect('admin/dashboard?clear=1','refrsh');
         }
+        // end
         $this->data['machine_list'] = $this->IOTModel->moduleWiseLoction($this->module_id);
         // echo $this->db->last_query();
         // echo "<pre>";print_r($data);exit;
@@ -1729,6 +1767,11 @@ class ThingsConnectReportController extends CI_Controller {
     }
     // @NIlesh@09072024##Rejection report filter 
     public function rejectionReportFilter(){
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
+        // end
         $resource_id = $this->input->get("resource_id");
         $fromdate = $this->input->get("fromdate");
         $today = date('Y-m-d');
@@ -1748,9 +1791,11 @@ class ThingsConnectReportController extends CI_Controller {
 
     //@Nilesh@09072024##date wise rejection report 
     public function dailyDowntimeReport(){
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
         if(!isset($this->module_id) || empty($this->module_id)){
             redirect('admin/dashboard?clear=1','refrsh');
         }
+        // end
         $this->data['machine_list'] = $this->IOTModel->moduleWiseLoction($this->module_id);
         $this->load->view("things_connect/report/downtimeReport/downtime_report",$this->data);
 

@@ -17,45 +17,46 @@ class ExternalReportController extends CI_Controller
         $this->plant_id = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
         $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
     }
-    public function addExternalReports17012025()
-    {
-        $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
-        // add module_id filter #vipin@21Dec2023
-        $report_id = $this->input->get("report_id");
-        $module_id = $this->input->get("module_id") ?? 0;
-        if ($report_id) {
-            $edit_data = $this->Sitefunction->fetchData("tbl_external_reports", array("report_id" => $report_id));
-            $data['edit_data'] = $edit_data[0];
-            $module_id = $edit_data[0]->module_id;
-        }
-        $data['report_data'] = $this->Sitefunction->fetchData("tbl_external_reports", array("company_id" => $this->company_id, "module_id" => $module_id));
-        // $data['report_data'] = $this->Sitefunction->getIdWiseDataAllData("tbl_external_reports","company_id",$this->company_id);
-        /*
-         *
-         Fetch company modules (subhanshu)
-        */
+    // public function addExternalReports()
+    // {
+    //     $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
+    //     // add module_id filter #vipin@21Dec2023
+    //     $report_id = $this->input->get("report_id");
+    //     $module_id = $this->input->get("module_id") ?? 0;
+    //     // echo '<pre>';print_r($module_id);exit;
+    //     if ($report_id) {
+    //         $edit_data = $this->Sitefunction->fetchData("tbl_external_reports", array("report_id" => $report_id));
+    //         $data['edit_data'] = $edit_data[0];
+    //         $module_id = $edit_data[0]->module_id;
+    //     }
+    //     $data['report_data'] = $this->Sitefunction->fetchData("tbl_external_reports", array("company_id" => $this->company_id, "module_id" => $module_id));
+    //     // $data['report_data'] = $this->Sitefunction->getIdWiseDataAllData("tbl_external_reports","company_id",$this->company_id);
+    //     /*
+    //      *
+    //      Fetch company modules (subhanshu)
+    //     */
 
-        // $data['modules_data'] = $this->Sitefunction->getIdWiseDataAllData("modules", "company_id", $this->company_id);
-        // @maulik@02092024 - show module list that are assigned admin purpose only if user role is 7: IT Admin
-        $user_role = $this->user_role;
-        if($user_role == 7){
-            $user_data = $this->CommonConnectionModel->getIdWiseData("users","user_id",$this->user_id);
-            $user_admin_modules = $user_data->user_admin_modules ? $user_data->user_admin_modules : '';
-            $arg = array("company_id"=>$this->company_id,'user_modules'=>$user_admin_modules);
+    //     // $data['modules_data'] = $this->Sitefunction->getIdWiseDataAllData("modules", "company_id", $this->company_id);
+    //     // @maulik@02092024 - show module list that are assigned admin purpose only if user role is 7: IT Admin
+    //     $user_role = $this->user_role;
+    //     if($user_role == 7){
+    //         $user_data = $this->CommonConnectionModel->getIdWiseData("users","user_id",$this->user_id);
+    //         $user_admin_modules = $user_data->user_admin_modules ? $user_data->user_admin_modules : '';
+    //         $arg = array("company_id"=>$this->company_id,'user_modules'=>$user_admin_modules);
 
-            $modules_data = $this->ModuleModel->module_list($arg);
-            $data['modules_data'] = $modules_data;    
-        } else {
-            // @Maulik@04-06-2024 - fetch only enabled modules
-            $data['modules_data'] = $this->Sitefunction->fetchData("modules",array("company_id"=>$this->company_id, "deleted_at"=>"0000-00-00 00:00:00", "module_status"=>0));
-        }
-        // end@maulik
-        // $data['modules_data'] = $this->Sitefunction->getIdWiseDataAllData("modules","company_id",$this->company_id); 
-        $data['report_id'] = $report_id;
-        $data['module_id'] = $module_id;
+    //         $modules_data = $this->ModuleModel->module_list($arg);
+    //         $data['modules_data'] = $modules_data;    
+    //     } else {
+    //         // @Maulik@04-06-2024 - fetch only enabled modules
+    //         $data['modules_data'] = $this->Sitefunction->fetchData("modules",array("company_id"=>$this->company_id, "deleted_at"=>"0000-00-00 00:00:00", "module_status"=>0));
+    //     }
+    //     // end@maulik
+    //     // $data['modules_data'] = $this->Sitefunction->getIdWiseDataAllData("modules","company_id",$this->company_id); 
+    //     $data['report_id'] = $report_id;
+    //     $data['module_id'] = $module_id;
 
-        $this->load->view("company/externla_reports/report_list", $data);
-    }
+    //     $this->load->view("company/externla_reports/report_list", $data);
+    // }
 
     public function addExternalReports()
     {

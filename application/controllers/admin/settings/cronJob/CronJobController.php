@@ -5557,9 +5557,14 @@ class CronJobController extends CI_Controller {
                             }
                             $model_id = !empty($prow->mould_id) ? $prow->mould_id : 0;
                             $model_data = $this->SitefunctionIot->get_data_by_id("tbl_mould_planning","mould_id",$model_id,"*",array(),"","","","row");
-                            // echo "<pre>";print_r($model_data);exit();
                             $mould_name = !empty($model_data) ? $model_data->mould_name : '';
-                            $active_cavities = !empty($model_data) && $model_data->active_cavities > 0 ? $model_data->active_cavities : 1;
+
+                            if($prow->plan_production_type == 'quantity' && $prow->active_multipler > 0){
+                                $active_cavities = $prow->active_multipler;
+                            }else{
+                                $active_cavities = !empty($model_data) && $model_data->active_cavities > 0 ? $model_data->active_cavities : 1;
+                            }
+
                             $ideal_cycle_time = !empty($model_data) && $model_data->ideal_cycle_time > 0 ? $model_data->ideal_cycle_time / 60000 : 1;
                             $planproduction = !empty($prow->total_plan_production) ? $prow->total_plan_production : 0;
                             // $total_minutes_active = $this->DigitalTwinModel->get_minutes_diff($model_id,$prow->start_time,$prow->start_date,$prow->end_time,$prow->end_date,$company_id);
@@ -5610,7 +5615,7 @@ class CronJobController extends CI_Controller {
                                         "sap_code" => $model_data->sap_code ?? '',
                                         "ideal_cycle_time" => $model_data->ideal_cycle_time ?? 0,
                                         "no_of_cavities" => $model_data->no_of_cavities ?? 0,
-                                        "active_cavities" => $model_data->active_cavities ?? 0,
+                                        "active_cavities" => $active_cavities ?? 0,
                                         "cavity_weight" => $model_data->cavity_weight ?? 0,
                                         "energy_multipler" => $model_data->energy_multipler ?? 0,
                                         "ict_frequency" => $model_data->ict_frequency ?? 0,
@@ -5676,7 +5681,7 @@ class CronJobController extends CI_Controller {
                                         "sap_code" => $model_data->sap_code ?? '',
                                         "ideal_cycle_time" => $model_data->ideal_cycle_time ?? 0,
                                         "no_of_cavities" => $model_data->no_of_cavities ?? 0,
-                                        "active_cavities" => $model_data->active_cavities ?? 0,
+                                        "active_cavities" => $active_cavities ?? 0,
                                         "cavity_weight" => $model_data->cavity_weight ?? 0,
                                         "energy_multipler" => $model_data->energy_multipler ?? 0,
                                         "ict_frequency" => $model_data->ict_frequency ?? 0,
@@ -5696,8 +5701,6 @@ class CronJobController extends CI_Controller {
                                     $this->Sitefunction->insertData("tbl_production_planning_data",$data_insert);
                                 }
                             }
-
-                            
                         }
                     }
                   /*  if(count($dataList) > 0){

@@ -1313,7 +1313,6 @@ class FormViaFormWebController extends CI_Controller
             $data['approvalhistory'] = $approvalhistory ? $approvalhistory : [];
         endif;
         //end
-
         $data['alarm_id'] = $alarm_id;
         $data['audit_data'] = $audit_detail;
         $data['refrrer_url'] = $refrrer_url;

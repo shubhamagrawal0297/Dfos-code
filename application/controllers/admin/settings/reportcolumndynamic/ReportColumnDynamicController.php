@@ -43,6 +43,8 @@ class ReportColumnDynamicController extends CI_Controller {
             (object) array("report_type"=>"iot_daily_multi_resource_production","report_name"=>"IOT Daily Multi Resource Production MIS Report"),
             (object) array("report_type"=>"downtime_report","report_name"=>"IOT Downtime Report"),
             (object) array("report_type"=>"rejection_report","report_name"=>"IOT Rejection Report"),
+            (object) array("report_type"=>"downtime_add_popup","report_name"=>"IOT Downtime (Add Pop-up) Report"),
+            (object) array("report_type"=>"rejection_add_popup","report_name"=>"IOT Rejection (Add Pop-up) Report"),
             (object) array("report_type"=>"stock_upload","report_name"=>"Stock Upload"),
             (object) array("report_type"=>"production_planning","report_name"=>"Production Planning"),
             (object) array("report_type"=>"production_upload","report_name"=>"Production Upload"),

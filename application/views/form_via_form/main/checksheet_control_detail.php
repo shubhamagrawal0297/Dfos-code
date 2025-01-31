@@ -187,6 +187,11 @@ if ($mainform_data->is_secondary == '1') {
                                 <input type="checkbox" class="checkbox" <?= $mainform_data->is_audit_clone_feature == '1' ? 'checked' : ''; ?> name="is_audit_clone_feature">&nbsp;<span title="This flag is used to show audit clone icon in mobile based on 0 and 1.">Is Audit Clone</span> &emsp;
                             </div>
 
+                            <!-- @maulik@20012025 ## disable sno -->
+                            <div class="form-group m-form__group col-md-3" style="padding-top: 15px;">
+                                <input type="checkbox" class="checkbox" <?= $mainform_data->is_disable_sno == '1' ? 'checked' : ''; ?> name="is_disable_sno">&nbsp;<span title="This flag is used to disable serial no of questions in audit screen.">Disable S.No</span> &emsp;
+                            </div>
+
                         </div>
                         <div class="col-12 row mt-3" style="<?= $display; ?>">
                             <div class="form-group m-form__group col-md-12">

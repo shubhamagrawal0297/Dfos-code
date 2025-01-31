@@ -238,7 +238,7 @@ $this->load->view("layout/header");
     }
 
     .select_error,
-    .remark_error {
+    .remark_error,.assignuser_error {
         color: red;
         margin-top: 3px;
     }
@@ -468,7 +468,7 @@ $this->load->view("layout/header");
 
 <!-- Clone checksheet modal -->
 <!-- @pravesh@29052024 - Version Control in Workflow Listing -->
-<div class="modal hide fade" role="dialog" aria-labelledby="clone_chesheet_modal" aria-hidden="true" id="clone_chesheet_modal">
+<div class="modal hide fade" role="dialog" aria-labelledby="clone_chesheet_modal" aria-hidden="true" id="clone_chesheet_modal" data-backdrop="static" data-keyboard="false" aria-modal="true">
     <div class="modal-dialog modal-md">
         <form action="<?= site_url('admin/formviaform/form/clone-checksheet'); ?>" method="post" id="versionCopy">
             <div class="modal-content modal-content-560width">
@@ -538,7 +538,7 @@ $this->load->view("layout/header");
                                 </select>
                             </div>
                         <?php endif; ?>
-
+                        
                         <!-- @kiran@22012025#checksheetclonenewkiran - Assigned users in case of clone to diffrent module -->
                         <div class="clone_assigneduserdiv" style="display:none;">
                             <div class="form-group mt-4">
@@ -551,7 +551,6 @@ $this->load->view("layout/header");
                             </div>
                         </div>
                         <!-- End -->
-
 
                         <div class="remarkFD">
                             <label class="form-group remark" for="remark"> Remark <span style="color:red;">*</span></label>
@@ -1377,7 +1376,7 @@ $this->load->view("layout/header");
         }
         return "";
     }
-    // Function to get a cookie
+    //@maulik@06012025 Function to delete a cookie
     function deleteCookie(name) {
         document.cookie = name + '=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
     }
@@ -1428,7 +1427,7 @@ $this->load->view("layout/header");
         $('.destination_dd').hide(); // Hide destination dropdown by default
         $("#clone_chesheet_modal .create_new_version").show(); // Show "create new version" by default
 
-        if (workflowApproveStatus == '7') {
+        if (workflowApproveStatus == '7' ) { //@gunjan@20012025 - added NDP Master status(9) condition 
             // Hide the first radio button
             $("#clone_chesheet_modal input[name=form_id]").val(formId);
             $('input[type=radio][name=clone_type][value="without_question"]').parent().hide();
@@ -1439,7 +1438,24 @@ $this->load->view("layout/header");
             // Hide the "create new version" option
             $("#clone_chesheet_modal .create_new_version").hide();
 
-        } else {
+        }
+        //@gunjan@20012025 - added NDP Master status(9) condition to hide with question dropdown and create_new_version radio button
+        else if(workflowApproveStatus == '9'){
+             // Hide the first radio button
+             $("#clone_chesheet_modal input[name=form_id]").val(formId);
+            $('input[type=radio][name=clone_type][value="without_question"]').parent().hide();
+
+            // Check and trigger click event for the second radio button
+            $('input[type=radio][name=clone_type][value="create_a_copy"]').prop("checked", true).trigger('click');
+
+            // Hide the "create new version" option
+            $("#clone_chesheet_modal .create_new_version").hide();
+            
+            // Hide the "Without Questions" option in the select dropdown
+            $('#select_option option[value="with_question"]').hide();
+        }
+        //@end
+        else {
             // Reset form for other workflowApproveStatus values
             $('#versionCopy').trigger("reset"); // Reset the form
 

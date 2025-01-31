@@ -377,7 +377,7 @@ class UserLoginController extends CI_Controller
 
         // Regenerate the session ID
         $this->session->sess_regenerate();
-
+        
         redirect('login?clear=1');
     }
 

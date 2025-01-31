@@ -338,7 +338,7 @@ $this->load->view("layout/header");
                     }
 
                     if (detail.batch_compatible == 1) {
-                        html_action += `<i rel="${detail.machine_id}" title="Batch Compatible Machine Setting" class="fa fa-cog batch_setting  deleteIcon control_icons ml-2"></i>`;
+                        html_action += `<i rel="${detail.machine_id}" title="Batch Compatible Machine Setting" class="fa fa-cog batch_setting deleteIcon control_icons ml-2"></i>`;
                     }
 
                     html_action += `<a href="${site_url}admin/location/additionalinfo/add?location_id=${detail.machine_id}" title="Add/Edit Info" class="btn btn-secondary">Add/Edit Info</a>`;

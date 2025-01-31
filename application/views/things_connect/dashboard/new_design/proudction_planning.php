@@ -96,7 +96,7 @@ $this->load->view("layout/header");
     </div>
     <div class="m-portlet m-portlet--mobile">
         <div class="datefilter row pt-4 mr-0 ml-0">
-            <div class="col-md-9"></div>
+            <div class="col-md-10"></div>
             <!-- <div class="col-md-2">
                 <div class='input-group date' id='datefilter'>
                     <input type='text' class="form-control m-input" name="formdate" id="formdate" value="<?=date('d-m-Y');?>" readonly  placeholder="DD-MM-YYYY"/>
@@ -117,11 +117,12 @@ $this->load->view("layout/header");
                     </select>
                 </div>
             </div>
-            <div class="col-md-1">
+            <!-- @maulik@24012025 ## commented apply button -->
+            <!-- <div class="col-md-1">
                 <div class="form-group">
                     <button class="btn default applydatefilter ml-4">Apply</button>
                 </div>
-            </div>
+            </div> -->
         </div>
         <div class="m-portlet__body pt-0">
             <div class="table-responsive">
@@ -207,10 +208,18 @@ $this->load->view("layout/header");
             rightArrow: '<i class="la la-angle-right"></i>'
         }
     });
-    $('.applydatefilter').on('click',function(e){
-		e.preventDefault();
-		    ajaxTableLoad();
-	});
+    // @maulik@24022025 ## commented
+    // $('.applydatefilter').on('click',function(e){
+	// 	e.preventDefault();
+	// 	    ajaxTableLoad();
+	// });
+
+    // @maulik@21012025 ## filter data on change event
+    $('#status').on('change',function(e){
+        e.preventDefault();
+		ajaxTableLoad();
+    });
+    // end@maulik
     var user_role = '<?= $user_role; ?>';
     $(document).ready(function() {
         ajaxTableLoad();

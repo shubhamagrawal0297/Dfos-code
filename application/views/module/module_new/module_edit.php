@@ -152,6 +152,27 @@ $company_id = $this->session->userdata('company_data')['company_id'];
         text-decoration: none;
         cursor: pointer;
     }
+/* @maulik@01012025 */
+    #image-gallery img {
+        width: 100px;
+        height: 100px;
+        cursor: pointer;
+        border: 2px solid transparent;
+        transition: border-color 0.3s;
+        box-shadow: 2px 2px 5px 0px;
+    }
+    #image-gallery img:hover {
+        border-color: blue;
+    }
+    #image-gallery img.selected {
+        border-color: green;
+    }
+/* @maulik@07012024 */
+    .error_text{
+        font-weight: 600;
+        font-size: 18px;
+    }
+/* end */
     
 
 </style>
@@ -232,60 +253,78 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                 </label>
                                 <input class="form-control m-input" type="text" value="<?= $edit_data ? $edit_data->module_name : ''; ?>" name="module_name" required="">
                             </div>
-                            
+                            <!-- @maulik@01012025 ## new ui for select module images -->
                             <div class="form-group m-form__group row">
-                                <input class="form-control m-input" type="hidden" name="oldmodule_image" value="<?= $edit_data->module_image ?>" id="oldmodule_image">
-                                <label for="example-text-input" class="form-label">
-                                    Module Image
-                                </label>
-                                <input class="form-control m-input" type="file" value="" name="module_image" id="imgInput" accept="image/png, image/jpeg, image/jpg, image/svg+xml">
-                                <!-- <div class="dropdown">
-                                    <div class="dropbtn">
-                                        Module Image
-                                        <i class="fa fa-angle-down" style="font-weight: bold; right: 10px; position: absolute;"></i>
-                                    </div>
-
-                                    <div class="dropdown-content">
-                                        <?php 
-                                        $map = directory_map('./assets/image_used/module_icons/');
-                                        foreach ($map as $key => $value) :
-                                        ?>
-                                            <a class="moduleImage" data-rel="<?= $value; ?>"><img src="<?= site_url(); ?>assets/image_used/module_icons/<?= $value; ?>" width="20" height="15"> </a>
-                                        <?php
-                                        endforeach;
-                                        ?>
-                                    </div>
-
-                                    <img src="" class="module_image_preview" onerror="this.style.display = 'none';" alt="" />
+                                <label for="example-text-input" class="form-label">Module Image</label><br>
+                                <input type="hidden" name="module_image" id="module_image" value="<?= $edit_data->module_image ?>">
+                                <div style="margin-top: 2rem; margin-left: -7rem;">
+                                    <button type="button" id="select-image-btn" class="btn btn-primary">Select Image</button>
                                 </div>
-
-                                <?php if ($edit_data && $edit_data->module_image) {
-                                    $image_url = $edit_data->module_image;
-                                    if ($image_url) {
-                                        $image_url = site_url() . "uploads/module_image/" . $image_url;
-                                    }
-                                    $exp_img = explode('uploads/module_image/', $image_url);
-                                    if ($exp_img) {
-                                        $path = "uploads/module_image/" . $exp_img[1];
-                                        if (!file_exists($path)) {
-                                            $image_url = site_url() . "assets/image_used/module_icons/" . $exp_img[1];
-                                        }
-                                    }
-
-                                ?>
-                                    <img src="<?= $image_url; ?>" width="70" style="border: 1px solid black;background: grey;margin-top: 10px;">
-                                <?php } ?> -->
-                                <!--@gunjan@11062024-view Module image-->
-                                <?php $path = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id  . '/module-images/'.$edit_data->module_image;//die;
-                                if (!file_exists($path)) {
-                                    $module_image = site_url()."assets/image_used/module_icons/".$edit_data->module_image;
-                                }
-                                else{
-                                    $module_image = site_url().IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/module-images/'.$edit_data->module_image;
-                                }
-                                ?> 
-                                <img src="<?= $module_image ?>" width="70" style="border: 1px solid black;background: grey;margin-top: 10px;">
+                                <div id="image-preview-container" style="margin-top: 70px; margin-left:-119px;">
+                                    <img src="" 
+                                        id="selected-image-preview" 
+                                        style="max-width: 85px; display:none;" 
+                                        />
+                                </div>
                             </div>
+                            <!-- @maulik@01012025 - ## select and upload images from image gallary -->
+                            <!-- Modal for Image Gallery -->
+                            <div id="image-gallery-modal" style="display: none; position: fixed; top: 10%; left: 50%; transform: translate(-50%, 0); background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0, 0, 0, 0.2); z-index: 1000;">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Select Image</h5>
+                                    <button id="close-btn" type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                                <div class="modal-body" id="modal-body" style="height: 450px; overflow-y:auto;width: 650px;">
+                                    <div style="display: flex; flex-wrap: wrap; gap: 10px;" id="image-gallery">
+                                        <?php
+                                        $current_company_id = $company_id;
+                                        // $directory = './uploads/module_logos/';
+                                        $directory = './uploads/' . $current_company_id . '/module_logos/';
+                                        $allowedExtensions = ['jpg', 'jpeg', 'png', 'svg'];
+                                        if (is_dir($directory)) {
+                                            $images = array_filter(scandir($directory), function ($file) use ($directory, $allowedExtensions) {
+                                                $extension = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+                                                return in_array($extension, $allowedExtensions) && is_file($directory . $file);
+                                            });
+                                            if($images){
+                                                foreach ($images as $image) {
+                                                    // echo '<img src="' . site_url() . 'uploads/module_logos/' . $image . '" alt="' . $image . '" class="gallery-image" />';
+                                                    echo '<img src="' . site_url() . 'uploads/' . $current_company_id . '/module_logos/' . $image . '" alt="' . $image . '" class="gallery-image" />';
+                                                }
+                                            } else {
+                                                echo '<div>
+                                                        <h5 class="error_text">No image found. Kindly connect with account / company administrator to get the images in list.</h5>
+                                                    </div>';
+                                            }
+                                            // foreach ($images as $image) {
+                                            //     // echo '<img src="' . site_url() . 'uploads/module_logos/' . $image . '" alt="' . $image . '" class="gallery-image" />';
+                                            //     echo '<img src="' . site_url() . 'uploads/' . $current_company_id . '/module_logos/' . $image . '" alt="' . $image . '" class="gallery-image" />';
+                                            // }
+                                        }
+                                        ?>
+                                    </div>
+                                </div>
+                                <!-- <div class="modal-footer">
+                                    <button type="button" id="close-modal-btn" style="margin-top: 10px;" class="btn btn-secondary">Close</button>
+                                </div> -->
+                            </div>
+                            <div id="overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); z-index: 999;"></div>
+                            <!-- end@maulik -->
+
+
+                            <?php $path = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id  . '/module-images/'.$edit_data->module_image;//die;
+                            if (!file_exists($path)) {
+                                $module_image = site_url()."assets/image_used/module_icons/".$edit_data->module_image;
+                            }
+                            else{
+                                $module_image = site_url().IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/module-images/'.$edit_data->module_image;
+                            }
+                            ?>
+
+
+                            <img id="edit-module-image" src="<?= $module_image ?>" width="90" style="border: 1px solid black;background: grey;margin-top: 10px; margin-left:17px;">
 
                             <input type="hidden" id="imageValue"  value="<?php echo $module_image; ?>">
                             <!--@gunjan@11062024-Update color for module section with preview-->
@@ -468,34 +507,80 @@ $company_id = $this->session->userdata('company_data')['company_id'];
 
     //@gunjan@11062024@ code added to preview background color and module image while updating
     $("#imgInput").change(function(){
-            $(".preview").show();
-            var bgColor = $("#module_bgcolor").val(); 
-            
-			if (this.files && this.files[0]) {
+        $(".preview").show();
+        var bgColor = $("#module_bgcolor").val(); 
+        
+        if (this.files && this.files[0]) {
 
-				var reader = new FileReader();
+            var reader = new FileReader();
 
-				reader.onload = function (e) {
-					$('#imgPreview').attr('src', e.target.result);
-				}
-                reader.readAsDataURL(this.files[0]);
-                $("#previewBackground")
-                    .css("background", this.value); 
-			}
-		});
-
-        $("#module_bgcolor").change(function(){ 
-            $(".preview").show();
-            var previewImage = $("#imgInput").val(); 
-			$("#previewBackground")
-                    .css("background", this.value); 
-            if(previewImage=='')
-            {
-                // var previewImage = $("#oldmodule_image").val(); 
-                // var path = '<?= site_url() . IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id ?>'+'/module-images/' +previewImage; 
-                var path = $("#imageValue").val(); 
-                $('#imgPreview').attr('src', path);
+            reader.onload = function (e) {
+                $('#imgPreview').attr('src', e.target.result);
             }
-        });
+            reader.readAsDataURL(this.files[0]);
+            $("#previewBackground")
+                .css("background", this.value); 
+        }
+    });
+
+    $("#module_bgcolor").change(function(){ 
+        $(".preview").show();
+        var previewImage = $("#imgInput").val();
+        $("#previewBackground").css("background", this.value);
+        if (previewImage == '' || previewImage == undefined) {
+            // var path = $("#edit-module-image").attr("src");
+            var path = $("#selected-image-preview").attr("src");
+            if(path == ''){
+                path = $("#edit-module-image").attr("src");
+            }
+            $('#imgPreview').attr('src', path);
+        }
+    });
         
 </script>
+
+<!-- @maulik@01012025 - ## select and upload images from image gallary -->
+<script type="text/javascript">
+    document.getElementById('select-image-btn').addEventListener('click', function () {
+        // Open the modal
+        document.getElementById('image-gallery-modal').style.display = 'block';
+        document.getElementById('overlay').style.display = 'block';
+
+        // set height=auto if not image is available
+        if (document.querySelectorAll('.gallery-image').length === 0) {
+            // Set the modal body height to 'auto' if no images are found
+            document.getElementById('modal-body').style.height = 'auto';
+        }
+
+        // Attach click events to gallery images
+        const imageElements = document.querySelectorAll('.gallery-image');
+        imageElements.forEach(img => {
+            img.addEventListener('click', function () {
+                console.log(123)
+                // Highlight the selected image
+                document.querySelectorAll('.gallery-image').forEach(i => i.classList.remove('selected'));
+                this.classList.add('selected');
+
+                // Update the hidden input value and preview
+                const selectedImage = this.getAttribute('alt');
+                document.getElementById('module_image').value = selectedImage;
+                document.getElementById('selected-image-preview').src = this.src;
+                document.getElementById('selected-image-preview').style.display = 'block';
+
+                // Close the modal
+                document.getElementById('image-gallery-modal').style.display = 'none';
+                document.getElementById('overlay').style.display = 'none';
+                var imagePath = $('#selected-image-preview').attr('src');
+                $('#selected-image-preview').show();
+                $('#imgPreview').attr('src', imagePath);
+                $(".preview").show();
+            });
+        });
+    });
+
+    document.getElementById('close-btn').addEventListener('click', function() {
+        document.getElementById('image-gallery-modal').style.display = 'none';
+        document.getElementById('overlay').style.display = 'none';
+    });
+</script>
+<!-- end@maulik -->

@@ -1316,6 +1316,8 @@ class DigitaltwinController extends CI_Controller {
         $plan_production_type = $this->input->post("plan_production_type");
         $shift_id = $this->input->post("shift_id");
         $total_npa = $this->input->post("total_npa");
+        $active_multipler = $this->input->post("active_multipler");
+
         //add confidence in qty based production planning #vipin@22082023
         $confidence = '0';//$this->input->post("confidence");
         $id = $this->input->post('id');
@@ -1366,6 +1368,13 @@ class DigitaltwinController extends CI_Controller {
                     "plan_production_type" => !empty($plan_production_type) ? $plan_production_type : 'time',
                     "updated_at" => CURRENT_DATETIME,
                 );
+
+                if(isset($active_multipler[$key]) && $active_multipler[$key] > 0){
+                    $dataArray["active_multipler"] = $active_multipler[$key];
+                    $insert_array = array("active_cavities" => $active_multipler[$key]);
+                    $this->Sitefunction->updateData("tbl_mould_planning","mould_id",$mouldId,$insert_array);
+                    // $this->sitefunctionIot->updateData("tbl_mould_planning","mould_id",$mouldId,$insert_array);
+                }
                 if(!empty($plan_production_type) && ($plan_production_type == 'quantity' || $plan_production_type == 'shift')){
                     if(!empty($total_npa) && $total_npa > 0){
                         $dataArray['plan_npa'] = $total_npa; 
@@ -1430,19 +1439,10 @@ class DigitaltwinController extends CI_Controller {
         }
         $this->data['total_npa'] = $this->SitefunctionIot->getShiftNPA($this->company_id);
         $this->data['location_id'] = $location_id;
-        // $this->data['mould_list'] = $this->Sitefunction->getIdWiseDataAllData("tbl_mould_planning","location_id",$location_id);
 
-        // 25/04/2023 get Mapped Model list 
-        // $this->data['mould_list'] = $this->SitefunctionIot->get_model_mapped_list($location_id);
-        // $this->data['mould_list'] = $this->Sitefunction->getIdWiseDataAllData("tbl_mould_planning","company_id",$this->company_id);
         $this->data['mould_list'] = $this->SitefunctionIot->get_resource_wise_model($location_id,1);
-        // $this->data['plan_list'] = $this->Sitefunction->getIdWiseDataAllData("tbl_production_planning","location_id",$location_id);
-        // $this->data['plan_list'] = $this->SitefunctionIot->get_data_by_id("tbl_production_planning","location_id",$location_id,"*",array("plan_production_type"=>"quantity"));
         $this->data['plan_list'] = $this->ThingsConnectModel->get_location_planning($location_id);
 
-        // echo $this->db->last_query();
-
-        // echo "<pre>";print_r($this->data['plan_list']);exit();
         $this->data['production_type'] = $this->SitefunctionIot->get_data_by_id("companies","company_id",$this->company_id,"production_planning_type",array(),"","","","row");
         $this->data['locations'] = $this->Sitefunction->getIdWiseData("locations","location_id",$location_id);
 
@@ -1900,12 +1900,17 @@ class DigitaltwinController extends CI_Controller {
         $plan_production = $this->input->get('planProductionVal');
         $resource_id = $this->input->get('resource_id');
         $line_id = $this->input->get("line_id");
+        $active_multipler_val = $this->input->get("active_multipler_val");
         $data = array();
         $newtime = "";
         if(!empty($model_id) && $model_id > 0){
             $moulddata = $this->Sitefunction->getIdWiseData("tbl_mould_planning","mould_id",$model_id);
             $ideal_cycle_time = !empty($moulddata->ideal_cycle_time) ? $moulddata->ideal_cycle_time / 60000 : 1;
-            $active_cavities = !empty($moulddata->active_cavities) && $moulddata->active_cavities > 0 ? $moulddata->active_cavities : 1; 
+            if(isset($active_multipler_val) && $active_multipler_val > 0){
+                $active_cavities = $active_multipler_val;
+            }else{
+                $active_cavities = !empty($moulddata->active_cavities) && $moulddata->active_cavities > 0 ? $moulddata->active_cavities : 1; 
+            }
 
             $getTtoalSecond = round(($plan_production * $ideal_cycle_time) / $active_cavities);
             // echo "<br> total second ".$getTtoalSecond;exit();

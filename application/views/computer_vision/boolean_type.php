@@ -26,7 +26,11 @@ $this->load->view("layout/header");
 	.select2-container--default .select2-selection--multiple{
 		border-radius: 20px !important;
 	}
-
+	/* <!-- @maulik@24012025 - back button --> */
+	.back-btn {
+        float: right;
+        margin-top: -48px;
+    }
 </style>
 <div class="m-content">
 
@@ -39,7 +43,7 @@ $this->load->view("layout/header");
                             <span class="m-portlet__head-icon m--hide">
                                 <i class="la la-gear"></i>
                             </span>
-                            <h3 class="m-portlet__head-text">
+                            <h3 class="m-portlet__head-text" style="width: 90rem;">
 							<?php 
 							if(!empty($_GET))
 								{
@@ -68,6 +72,16 @@ $this->load->view("layout/header");
                                 
                             </h3>
                         </div>
+						<!-- @maulik@24012025 - back button -->
+						<div>
+							<?php 
+								$list_id = $_GET['list_id'];
+								$alarm_id = $_GET['alarm_id'];
+								$backUrl = !empty($list_id && $alarm_id) ? site_url('admin/booleanList/' . $list_id . '?alarm_id=' . $alarm_id) : site_url('admin/process/flow/view');
+							?>
+							<a href="<?= $backUrl ?>" class="btn btn-dark back-btn">Back</a>
+						</div>
+						<!-- end -->
                     </div>
                 </div>
                 <?php $this->load->view("layout/flash_messages"); ?>

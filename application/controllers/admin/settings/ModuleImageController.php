@@ -16,9 +16,12 @@ class ModuleImageController extends CI_Controller {
 
     public function addModuleImage()
     {
+        // @maulik@08012024 - ## pass company id
+        $company_id = $this->input->get("company_id");
+        $data['company_id'] = $company_id;
         // $module_list = $this->Sitefunction->fetchData("modules",array('company_id' => $this->company_id, 'deleted_at' => '0000-00-00 00:00:00'),"module_id,module_name,module_status,module_type");
         // echo '<pre>';print_r($module_list);exit;
-        $this->load->view('settings/module_images/module_image');
+        $this->load->view('settings/module_images/module_image', $data);
     }
 
     // @maulik@01012025 - ## new changes add images into selected company's folder
@@ -91,9 +94,11 @@ class ModuleImageController extends CI_Controller {
     public function deleteModuleLogo()
     {
         $filename = $this->input->post('filename');
-        $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . "module_logos/";
-        $file_path = $upload_path . $filename;
+        $company_id = $this->input->post('company_id');
 
+        $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . $company_id . "/module_logos/";
+        $file_path = $upload_path . $filename;
+        // echo '<pre>';print_r($file_path);exit;
         // Set JSON header
         header('Content-Type: application/json');
 
@@ -105,6 +110,51 @@ class ModuleImageController extends CI_Controller {
             }
         } else {
             echo json_encode(['success' => false, 'message' => 'File does not exist.']);
+        }
+    }
+
+    public function fetchImages()
+    {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $company_id = isset($_POST['company_id']) ? $_POST['company_id'] : $this->input->get("company_id");
+            $company_data = $this->Sitefunction->fetchData("companies", array('company_id' => $company_id, 'deleted_at' => '0000-00-00 00:00:00'), "company_id,company_name")[0] ?? '';
+            $base_upload_path = IMAGES_UPLOAD_DISPLAY_PATH . '/' . $company_id . '/module_logos/';
+
+            if (is_dir($base_upload_path)) {
+                $image_files = glob($base_upload_path . "*.{jpg,jpeg,png,gif}", GLOB_BRACE);
+
+                if (!empty($image_files)) {
+                    usort($image_files, function ($a, $b) {
+                        return filemtime($b) - filemtime($a);
+                    });
+
+                    $id = 1;
+                    foreach ($image_files as $image) {
+                        $filename = basename($image);
+                        $file_url = base_url() . "/" . $image;
+
+                        echo "<tr>
+                                <td>{$id}</td>
+                                <td><img src='{$file_url}' alt='{$filename}' style='width:100px; height:auto;'></td>
+                                <td>{$filename}</td>
+                                <td>{$company_data->company_name}</td>
+                                <td>
+                                    <a class='btn btn-primary' href='{$file_url}' target='_blank'>View</a>
+                                    <button class='btn btn-danger delete-image' data-filename='{$filename}' data-company-id='{$company_id}'>Delete</button>
+                                </td>
+                            </tr>";
+                        $id++;
+                    }
+                } else {
+                    // Return a valid empty row with a message
+                    echo `<tr><td colspan='5' style='text-align:center'>No images found for the selected company.</td></tr>`;
+                }
+            } else {
+                // Return a valid empty row with a message
+                echo `<tr><td colspan='5' style='text-align:center'>No images available.</td></tr>`;
+            }
+        } else {
+            echo `<tr><td colspan='5' style='text-align:center'>Invalid request method.</td></tr>`;
         }
     }
 }

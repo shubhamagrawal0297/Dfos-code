@@ -89,6 +89,8 @@ Class Form_task_model extends CI_Model {
         // Added nc_form_id & workflow_ncform_id
         //End
 
+        //@kiran@09012025#questionncapprovers - new column added in selct answer_nc_approvers
+
         //@kiran@30072024#ncsecondaryclosure
         //OR FIND_IN_SET({$arg->user_id}, ans.nc_secondary_users)
         //end@kiran@30072024#ncsecondaryclosure
@@ -143,7 +145,8 @@ Class Form_task_model extends CI_Model {
                 a.proxy_date,
                 f.is_fvf_main_proxydate,
                 ans.task_responsibility_id,
-                ans.workflow_userids
+                ans.workflow_userids,
+                ans.answer_nc_approvers
             FROM
                 form_via_form_main_audit_answers ans
            

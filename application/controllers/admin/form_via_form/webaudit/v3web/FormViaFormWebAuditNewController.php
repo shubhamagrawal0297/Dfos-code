@@ -368,7 +368,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
             {
                 redirect("admin/web/formviaform/main/auditformfields/$fvf_main_form_id?backbtn=$backbtn");
             }
-            
+
             if (isset($_SERVER['HTTP_REFERER'])) {
                 return redirect($_SERVER['HTTP_REFERER']);
             } else {
@@ -3347,7 +3347,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
             $apiData = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
             if ($apiData && isset($apiData->section_data) && isset($apiData->section_data[0])) {
                 $other_data = $apiData->other_data;#@mitesh@16012025 - #Answer_Formula
-
+                
                 $mainFormlist = $this->Sitefunction->getIdWiseData("form_via_form_main_forms", "fvf_main_form_id", $formId);
                 $columnstyle = $mainFormlist->fvf_main_form_style == 1 ? 'col-md-12' : ($mainFormlist->fvf_main_form_style == 2 ? 'col-md-6' : 'col-md-4');
 

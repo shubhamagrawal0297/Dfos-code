@@ -227,11 +227,14 @@
     }
 
 	function update_header(tag_id){
+		var quarter_table = $("#quarter_table").val();
+		var resource_id = $("#resource_id").find("option:selected").val();
+		// alert(quarter_table);
 		var columns = [];
     	$.ajax({
 			type: 'get',
 			url: site_url+"admin/computervision/IOTReportControllerNew/get_table_header",
-			data : {tag_id:tag_id},
+			data : {tag_id:tag_id,resource_id:resource_id,quarter_table:quarter_table},
 			success: function (rep){
 				var header_html = JSON.parse(rep);
 				columns.push({data: "id",title: "Id"});
@@ -293,16 +296,6 @@
     });
 </script>
 <script type="text/javascript">
-	
-	
-    // $('#sample_1').dataTable({
-    //     dom: 'Bfrtip',
-    //     order: [],
-    //     buttons: [
-    //         {extend: 'excel', text: 'Export to Excel'}	//'excel'
-    //     ],
-    // });
-
     $('#tag_id').select2({
 		placeholder:"Select Tags"
     });
@@ -409,6 +402,9 @@
 </script>
 <script type="text/javascript">
 	$("#quarter_table").on("change", function(){
+		var tagList = $("#tag_id").val();
+		// update_header(tagList);
+		// console.log(tagList);
 		var quarter_hour = $(this).find(":selected").data('id');
         var quarter_year = $(this).find(":selected").data('id2');
         var start_data = moment();   //moment().subtract(29, 'days');    //To pass default one month

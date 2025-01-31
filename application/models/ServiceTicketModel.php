@@ -125,6 +125,26 @@ Class ServiceTicketModel extends CI_Model
 		$this->db->where("st.deleted_at",NULL);
 		//$this->db->where("DATE(st.created_at) BETWEEN DATE_SUB(NOW(), INTERVAL 60 DAY) AND NOW()");
 
+		//Apply search filter
+		if (!empty($arg['search'])) {
+			$this->db->group_start();
+			$this->db->like("st.service_ticket_no", $arg['search']);
+			$this->db->or_like("st.service_subject", $arg['search']);
+			$this->db->or_like("st.user_name", $arg['search']);
+			$this->db->group_end();
+		}
+
+		// @maulik@20122024 ## raise ticket ajax pagination
+		// Clone the query for counting total filtered records
+		$countQuery = clone $this->db; 
+
+		// Count total filtered records
+		$totalFilteredRecords = $countQuery->get()->num_rows();
+		// Apply pagination
+		if (isset($arg['start']) && isset($arg['length'])) {
+			$this->db->limit($arg['length'], $arg['start']);
+		}
+		// end
 		$this->db->order_by("st.id","desc");
 		// echo '<pre>';print_r($this->db->last_query());exit;
 		$res = $this->db->get();
@@ -194,7 +214,14 @@ Class ServiceTicketModel extends CI_Model
 
 		endforeach;
 
-		return $data;
+		// return $data;
+		// @maulik@20122024 ## raise ticket ajax pagination
+		return [
+			"recordsTotal" => $totalFilteredRecords,
+			"recordsFiltered" => $totalFilteredRecords,
+			"ticket_data" => $data,
+		];
+		// end
 	}
 
 	public function getServiceTicketsApi20122024($arg){

@@ -7,7 +7,7 @@ class Form_audit_model extends CI_Model
     {
         $this->db->close();
     }
-    
+
     // #M0207@maulik@02072024 - add f.is_audit_clone_feature parameter in audit list api
     public function auditsListApi($arg)
     {
@@ -356,27 +356,27 @@ class Form_audit_model extends CI_Model
 
                 //@kiran@17102024#answerreferenceaudit - Feature - Hero Answer Audit Refrence for drill down answer type - API
                 $value->reference_auditdata = null;
-                if($value->is_answer_reference_audit == 1 && $value->fvf_main_field_option_id) {
-                    $checksheetData = $this->Sitefunction->fetchDataSingleRow('form_via_form_main_forms',['fvf_main_form_id' => $value->fvf_main_field_option_id,'deleted_at' => '0000-00-00 00:00:00'],'fvf_main_form_id,fvf_main_form_name,module_id,assigned_users,is_section_wise_audit,is_section_show');
-                    if($checksheetData) {
+                if ($value->is_answer_reference_audit == 1 && $value->fvf_main_field_option_id) {
+                    $checksheetData = $this->Sitefunction->fetchDataSingleRow('form_via_form_main_forms', ['fvf_main_form_id' => $value->fvf_main_field_option_id, 'deleted_at' => '0000-00-00 00:00:00'], 'fvf_main_form_id,fvf_main_form_name,module_id,assigned_users,is_section_wise_audit,is_section_show');
+                    if ($checksheetData) {
                         $assignedUsersEx = $checksheetData->assigned_users ? explode(',', $checksheetData->assigned_users) : [];
                         //Check form is assigned to login user
-                        if($assignedUsersEx && in_array($arg->user_id, $assignedUsersEx)) {
+                        if ($assignedUsersEx && in_array($arg->user_id, $assignedUsersEx)) {
                             //Return section id in case of section wise audit enabled and is section show is disabled
                             $nextSectionId = null;
-                            if($checksheetData->is_section_wise_audit == 1 && !$checksheetData->is_section_show){
+                            if ($checksheetData->is_section_wise_audit == 1 && !$checksheetData->is_section_show) {
                                 $argSec = ['fvf_main_form_id' => $checksheetData->fvf_main_form_id, 'user_id' => $arg->user_id, 'fvf_main_audit_id' => $value->reference_audit_id];
                                 $this->load->model('FormViaFormMainModel');
                                 $nextSectionId = $this->FormViaFormMainModel->nextSectionIdApi($argSec)->fvf_section_id ?? '';
                             }
                             //End
                             $reference_audit_status = 0; //Pending
-                            if($value->reference_audit_id){
+                            if ($value->reference_audit_id) {
                                 //Check is audit completed
-                                $refAuditData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_audits",['fvf_main_audit_id' => $value->reference_audit_id],'is_draft_save');
-                                $reference_audit_status= $refAuditData && $refAuditData->is_draft_save == 0 ? 2 : 1;
+                                $refAuditData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_audits", ['fvf_main_audit_id' => $value->reference_audit_id], 'is_draft_save');
+                                $reference_audit_status = $refAuditData && $refAuditData->is_draft_save == 0 ? 2 : 1;
                                 //In case of audit is saved in draft then consider audit as section-wise audit
-                                if($reference_audit_status == 1){
+                                if ($reference_audit_status == 1) {
                                     $checksheetData->is_section_wise_audit = '1';
                                     $checksheetData->is_section_show = '1';
                                 }
@@ -393,7 +393,7 @@ class Form_audit_model extends CI_Model
                                 'answer_button_name' => 'Click here'
                             ];
                             $value->reference_auditdata = $reference_auditdata;
-                        }else{
+                        } else {
                             $value->is_answer_reference_audit = '0'; // Not allowed to perform submission
                         }
                     }
@@ -437,13 +437,13 @@ class Form_audit_model extends CI_Model
             $approval_data->is_approval_history = $checkHistory ? 1 : 0;
         endif;
         //End
-        
+
         //@kiran@10102024 - Change infra_object response for IOS only from object to array-object
         $headers = $this->input->request_headers();
         if (isset($headers['platform_type']) && $headers['platform_type'] == 3 && $headers['api_version'] >= 8) {
             $infraobjectNew = [];
-            foreach($infra_object as $keyob => $infraob){
-                $infraobjectNew[] = (object)array("{$keyob}"=> $infraob);
+            foreach ($infra_object as $keyob => $infraob) {
+                $infraobjectNew[] = (object)array("{$keyob}" => $infraob);
             }
             $infra_object = $infraobjectNew;
         }
@@ -1156,7 +1156,7 @@ class Form_audit_model extends CI_Model
         if ($audit->fvf_form_main_question) :
             //@kiran@19032024#questionmultianswer-Multiple answers separated with \n for new line
             //@Maulik@01042024#Answer prefix add to answers
-        
+
             // Fetch question prefixes and answers, grouped by audit ID
             $mainansData = $this->db->query("
                 SELECT GROUP_CONCAT(CONCAT(q.question_prefix, ' ', aa.answer) SEPARATOR '\n') AS prefixed_answer, 
@@ -1166,7 +1166,7 @@ class Form_audit_model extends CI_Model
                 WHERE aa.fvf_main_audit_id = {$audit->fvf_main_audit_id}
                   AND aa.fvf_main_field_id IN ({$audit->fvf_form_main_question})
             ")->row();
-        
+
             // Set the combined answer text
             $question_answer = $mainansData->prefixed_answer ?? $audit->answer;
         endif;
@@ -1367,15 +1367,16 @@ class Form_audit_model extends CI_Model
     }
 
     //@gunjan@09102024 - function to get question color as per answer for FEATURE - Activity tab to be color based on Checksheet Control Condition
-    public function getQuestionColor($fvf_main_audit_id) {
+    public function getQuestionColor($fvf_main_audit_id)
+    {
         $this->db->select('p.color_code');
         $this->db->from('form_via_form_main_audit_answers a');
         $this->db->join('form_via_form_processcate_conditions p', 'a.fvf_main_field_id = p.question_id', 'left');
         $this->db->where('a.fvf_main_audit_id', $fvf_main_audit_id);
         $this->db->where('p.process_type', 5);
-        $this->db->where('a.answer = p.answer_value'); 
-        $this->db->order_by('p.id', 'DESC'); 
-        $this->db->limit(1); 
+        $this->db->where('a.answer = p.answer_value');
+        $this->db->order_by('p.id', 'DESC');
+        $this->db->limit(1);
         $query = $this->db->get();
         if (!$query->num_rows() > 0) {
             return false;

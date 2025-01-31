@@ -102,6 +102,13 @@ class FormTaskControllerApi extends REST_Controller {
                     {
                         $approverId = $audit->task_responsibility_id; 
                     }
+
+                    //@kiran@09012025#questionncapprovers
+                    elseif($audit_id && $audit->answer_nc_approvers != ''){
+                        $approverId = $audit->task_responsibility_id; 
+                    }
+                    //End@kiran
+
                     else{
                         $approverId = '';
                     }

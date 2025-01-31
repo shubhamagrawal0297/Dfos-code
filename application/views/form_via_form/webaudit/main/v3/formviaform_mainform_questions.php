@@ -1,7 +1,4 @@
 <!-- Section Question Div -->
-<?php 
-?>
-
 <div class="sectionQuestions row <?= $value_sec->is_repeat_section ? 'repeatSecBorder' : ''; ?>" id="sectionQuestions_<?= $value_sec->fvf_section_id; ?>_<?= $uniqueSectionCount ?>">
     <!-- KT_req for below hidden input - is_repeat_section (Remove it if its not required-->
     <input type="hidden" name="is_repeat_section[<?= $value_sec->fvf_section_id; ?>]" value="<?= $value_sec->is_repeat_section ?>">
@@ -24,7 +21,8 @@
         }
         ?>
     </div>
-    <?php    
+    <?php
+    $isDefaultAnsAccept = $other_data->is_defaultans_accept; //@mitesh@09012025 #isDefaultAnsAccept
     foreach ($value_sec->question_data as $key => $value) { //Question data loop start
         $numberid = $key + 1;
         if ($value->is_rpn_question) {
@@ -64,8 +62,6 @@
             $queAnswerId = trim($value->answer_object->fvf_main_ans_id);
             $queMultipleAnswer =   explode(",", $queAnswer);
 
-           
-
             $isValue = $value->answer_object->is_value;
             $answerRemark = $value->answer_object->answer_remark;
             $taskResponsibleId = $value->answer_object->task_responsibility_id;
@@ -87,6 +83,29 @@
             $workFlowData = $value->answer_object->workflow_data;
             if ($workFlowData) {
                 $workFlowData->task_target_date = $taskTargetDate;
+            }
+        }
+
+        //@mitesh@09012025 #isDefaultAnsAccept
+        if ($isDefaultAnsAccept && !$queAnswer) {
+            if (
+                $value->fvf_main_field_type == "Textbox" ||
+                $value->fvf_main_field_type == "QrBarCode" ||
+                $value->fvf_main_field_type == "QrCode" ||
+                $value->fvf_main_field_type == "Bluetooth" ||
+                $value->fvf_main_field_type == "Email"
+            ) {
+                $queAnswer = "NA";
+            } else if ($value->fvf_main_field_type == "DateTime") {
+                $queAnswer = date("Y-m-d H:i:s");
+            } else if ($value->fvf_main_field_type == "Date") {
+                $queAnswer = date("Y-m-d");
+            } else if ($value->fvf_main_field_type == "Time") {
+                $queAnswer = date("H:i:s");
+            } else if ($value->fvf_main_field_type == "Number") {
+                $queAnswer = 0;
+            } else if ($value->fvf_main_field_type == "Scoring") {
+                $queAnswer = $value->scoring_min_range;
             }
         }
     ?>
@@ -111,13 +130,19 @@
                 <div class="question-div question_div_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>">
                     <div class="question-name">
                         <label class="form-label question_title">
-                            <strong><?= $numberid; ?>: <?= $value->fvf_main_field_name; ?></strong>
+                            <!-- <strong><?= $numberid; ?>: <?= $value->fvf_main_field_name; ?></strong> -->
+                            <strong>
+                                <?php if (isset($main_form_data->is_disable_sno) && (int)$main_form_data->is_disable_sno === 1): ?>
+                                    <?= htmlspecialchars($value->fvf_main_field_name); ?>
+                                <?php else: ?>
+                                    <?= htmlspecialchars($numberid); ?>: <?= htmlspecialchars($value->fvf_main_field_name); ?>
+                                <?php endif; ?>
+                            </strong>
                             <?php if ($value->is_info_icon) : ?>
                                 <i title="Question Info" class="fa fa-info-circle infoIcon" data-rel="<?= $value->is_critical_point_mapping; ?>" rel="<?= $value->fvf_main_field_id; ?>"></i>
                             <?php endif; ?>
                         </label>
 
-                        <!-- @maulik@15012025 ## commented -->
                         <!--<?php if ($value->is_info_display_view) : ?>
                             <div class="info-div ml-3">
                                 <ul class="question-info question_info_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>">
@@ -163,7 +188,7 @@
                                     @gunjan@15072024-Display Question Specification
                                 </ul>
                             </div>
-                        <?php endif; ?>-->
+                        <?php endif; ?> -->
 
                         <!-- @maulik@15012025 ## removed condition of flags if is_info_display_view is enable and question info is available then it will show in audit screen no need for checkbox enable to show particular question info-->
                         <?php if ($value->is_info_display_view) : ?>
@@ -335,6 +360,11 @@
                                 if ($value->is_answer_remark_required == 1) {
                                     $value_op->is_option_remark_required = 1;
                                 }
+
+                                //@mitesh@09012025 #isDefaultAnsAccept
+                                if ($isDefaultAnsAccept && !$queMultipleAnswer && $key_op == 0) {
+                                    $queMultipleAnswer = [$value_op->fvf_main_field_option_name];
+                                }
                             ?>
                                 <?php //add name tempCheckBoxAns just to work for required functionality 
                                 ?>
@@ -378,7 +408,7 @@
                                 id="dropdownAnswerType_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                 data-section-id="<?= $value_sec->fvf_section_id; ?>"
                                 name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
-                                onchange="return drpdownOptionSelected(this,'<?= $value->fvf_main_field_id; ?>','<?= $question_count + 1 ?>','<?= $value->is_answer_remark_required ?>','','',<?= $uniqueSectionCount ?>)"
+                                onchange="return drpdownOptionSelected(this,'<?= $value->fvf_main_field_id; ?>','<?= $question_count + 1 ?>',<?= $value->is_answer_remark_required ?>,'','',<?= $uniqueSectionCount ?>)"
                                 maxqnum="<?= $value->fvf_max_question_number; ?>"
                                 required>
 
@@ -389,6 +419,12 @@
                                     if ($value->is_answer_remark_required == 1) {
                                         $value_op->is_option_remark_required = 1;
                                     }
+
+                                    //@mitesh@09012025 #isDefaultAnsAccept
+                                    if ($isDefaultAnsAccept && !$queAnswer && $key_op == 0) {
+                                        $queAnswer = $value_op->fvf_main_field_option_name;
+                                    }
+
                                     $selected = $value_op->fvf_main_field_option_name == $queAnswer ? 'selected' : '';
                                     $json_value_op = json_encode($value_op, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
                                 ?>
@@ -412,7 +448,7 @@
                                         <script>
                                             document.addEventListener('DOMContentLoaded', function() {
                                                 var dropdown = document.querySelector('#dropdownAnswerType_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>');
-                                                drpdownOptionSelected(dropdown, '<?= $value->fvf_main_field_id; ?>', '<?= $question_count + 1 ?>', '<?= $value->is_answer_remark_required ?>', '<?= $answerRemark ?>', 'onload', '<?= $uniqueSectionCount ?>');
+                                                drpdownOptionSelected(dropdown, '<?= $value->fvf_main_field_id; ?>', '<?= $question_count + 1 ?>', <?= $value->is_answer_remark_required ?>, '<?= $answerRemark ?>', 'onload', '<?= $uniqueSectionCount ?>');
                                             });
                                         </script>
                                 <?php
@@ -431,6 +467,10 @@
                                 <option value="">--- Select Resource ---</option>
                                 <?php
                                 foreach ($value->field_options as $key_op => $value_op) {
+                                    //@mitesh@09012025 #isDefaultAnsAccept
+                                    if ($isDefaultAnsAccept && !$queAnswer && $key_op == 0) {
+                                        $queAnswer = $value_op->fvf_main_field_option_name;
+                                    }
                                 ?>
                                     <option
                                         value="<?= $value_op->fvf_main_field_option_name; ?>"
@@ -453,6 +493,10 @@
                                 <option value="">--- Select Material ---</option>
                                 <?php
                                 foreach ($value->field_options as $key_op => $value_op) {
+                                    //@mitesh@09012025 #isDefaultAnsAccept
+                                    if ($isDefaultAnsAccept && !$queAnswer && $key_op == 0) {
+                                        $queAnswer = $value_op->fvf_main_field_option_name;
+                                    }
                                     $selected = $value_op->fvf_main_field_option_name == $queAnswer ? 'selected' : '';
                                 ?>
                                     <option value="<?= $value_op->fvf_main_field_option_name; ?>" data-id="<?= $value_op->fvf_main_field_option_id; ?>" <?= $selected ?>>
@@ -503,6 +547,10 @@
                                 <option value="">--- Select SKU ---</option>
                                 <?php
                                 foreach ($value->field_options as $key_op => $value_op) {
+                                    //@mitesh@09012025 #isDefaultAnsAccept
+                                    if ($isDefaultAnsAccept && !$queAnswer && $key_op == 0) {
+                                        $queAnswer = $value_op->fvf_main_field_option_name;
+                                    }
                                     $selected =  $value_op->fvf_main_field_option_name == $queAnswer ? 'selected' : '';
                                 ?>
                                     <option value="<?= $value_op->fvf_main_field_option_name; ?>"
@@ -540,6 +588,10 @@
                                 <option value="">--- Select User ---</option>
                                 <?php
                                 foreach ($value->field_options as $key_op => $value_op) {
+                                    if ($isDefaultAnsAccept && !$queAnswer && $key_op == 0) {
+                                        //@mitesh@09012025 #isDefaultAnsAccept
+                                        $queAnswer = $value_op->fvf_main_field_option_name;
+                                    }
                                     $selected =  $value_op->fvf_main_field_option_name == $queAnswer ? 'selected' : '';
                                 ?>
                                     <option
@@ -563,6 +615,10 @@
                                 <option value="">--- Select Value ---</option>
                                 <?php
                                 foreach ($value->field_options as $key_op => $value_op) {
+                                    //@mitesh@09012025 #isDefaultAnsAccept
+                                    if ($isDefaultAnsAccept && !$queAnswer && $key_op == 0) {
+                                        $queAnswer = $value_op->fvf_main_field_option_name;
+                                    }
                                     $selected = $value_op->fvf_main_field_option_name == $queAnswer ? 'selected' : '';
                                 ?>
                                     <option
@@ -587,6 +643,10 @@
                                 <option value="">--- Select Shift ---</option>
                                 <?php
                                 foreach ($value->field_options as $key_op => $value_op) {
+                                    //@mitesh@09012025 #isDefaultAnsAccept
+                                    if ($isDefaultAnsAccept && !$queAnswer && $key_op == 0) {
+                                        $queAnswer = $value_op->fvf_main_field_option_name;
+                                    }
                                     $selected = $value_op->fvf_main_field_option_name == $queAnswer ? 'selected' : '';
                                 ?>
                                     <option
@@ -650,6 +710,10 @@
                                 <option value="">--- Select Value ---</option>
                                 <?php
                                 foreach ($value->field_options as $key_op => $value_op) {
+                                    //@mitesh@09012025 #isDefaultAnsAccept
+                                    if ($isDefaultAnsAccept && !$queAnswer && $key_op == 0) {
+                                        $queAnswer = $value_op->fvf_main_field_option_name;
+                                    }
                                     $selected = ($queAnswer && $value_op->fvf_main_field_option_name == $queAnswer) ? 'selected' : '';
                                 ?>
                                     <option
@@ -703,6 +767,11 @@
                                     if ($value->is_answer_remark_required == 1) {
                                         $value_op->is_option_remark_required = 1;
                                     }
+
+                                    //@mitesh@09012025 #isDefaultAnsAccept
+                                    if ($isDefaultAnsAccept && !$queAnswer && $key_op == 0) {
+                                        $queAnswer = $value_op->fvf_main_field_option_name;
+                                    }
                                 ?>
                                     <div class="col-md-2 col-sm-12 radio-img-div p-0 <?= $value->radio_viewtype == 1 ? 'col-md-12' : ''; ?>">
                                         <?php if ($value_op->fvf_main_field_option_image) { ?>
@@ -715,7 +784,7 @@
                                                     value="<?= $value_op->fvf_main_field_option_name; ?>"
                                                     idname="<?= $value_op->fvf_main_field_option_id; ?>"
                                                     rel="<?= $value_op->is_notok_flag; ?>"
-                                                    data-rel="<?= isset($value->workflow_type)?$value->workflow_type:''; ?>"
+                                                    data-rel="<?= isset($value->workflow_type) ? $value->workflow_type : ''; ?>"
                                                     data-radioid="<?= $value->fvf_main_field_id . "_" . $uniqueSectionCount ?>"
                                                     <?= $value_op->fvf_main_field_option_name == $queAnswer ? 'checked' : '' ?>>
                                                 <?php
@@ -758,7 +827,7 @@
                                                     name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
                                                     value="<?= $value_op->fvf_main_field_option_name; ?>"
                                                     rel="<?= $value_op->is_notok_flag; ?>"
-                                                    data-rel="<?= isset($value->workflow_type)?$value->workflow_type:''; ?>"
+                                                    data-rel="<?= isset($value->workflow_type) ? $value->workflow_type : ''; ?>"
                                                     maxqnum="<?= $value->fvf_max_question_number; ?>"
                                                     data-radioid="<?= $value->fvf_main_field_id . "_" . $uniqueSectionCount ?>"
                                                     radiovalue="<?= $value_op->fvf_main_field_option_value; ?>"
@@ -780,7 +849,7 @@
                                                     <script>
                                                         document.addEventListener('DOMContentLoaded', function() {
                                                             var radio = document.querySelector('#radio_answer_type_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $value_op->fvf_main_field_option_id ?>');
-                                                            radioOptionSelected(radio, '<?= $value->fvf_main_field_id; ?>', '<?= $value_op->enable_color_code_flag; ?>', '<?= $value_op->is_color_flag; ?>', '<?= $a ?>', '<?= $value_op->is_option_remark_required; ?>', <?= $taskResponsibleId ?>, 'onload', '<?= $uniqueSectionCount ?>', '<?= $value_op->fvf_main_field_option_id ?>');
+                                                            radioOptionSelected(radio, '<?= $value->fvf_main_field_id; ?>', '<?= $value_op->enable_color_code_flag; ?>', '<?= $value_op->is_color_flag; ?>', '<?= $a ?>', '<?= $value_op->is_option_remark_required; ?>', '<?= $taskResponsibleId ?>', 'onload', '<?= $uniqueSectionCount ?>', '<?= $value_op->fvf_main_field_option_id ?>');
                                                         });
                                                     </script>
                                                 <?php } ?>
@@ -811,7 +880,7 @@
                                     name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
                                     value="<?= $queAnswer ?>"
                                     class="required_input form-control"
-                                    oninput="return checkFormValidation(this,{is_number_range:<?= $value->is_number_range; ?>,number_min_range:<?= $value->number_min_range; ?>,number_max_range:<?= $value->number_max_range; ?>,question_id:<?= $value->fvf_main_field_id; ?>,is_nc_flag:<?= $value->is_nc_flag; ?>})"
+                                    oninput="return checkFormValidation(this,{is_number_range:<?= $value->is_number_range; ?>,number_min_range:<?= $value->number_min_range; ?>,number_max_range:<?= $value->number_max_range; ?>,question_id:<?= $value->fvf_main_field_id; ?>,is_nc_flag:<?= $value->is_nc_flag; ?>},null, '<?=$uniqueSectionCount?>')"
                                     esg_answer_formula="<?= $value->esg_answer_formula ?>"
                                     number_max_range="<?= $value->number_max_range ?>"
                                     number_min_range="<?= $value->number_min_range ?>"
@@ -826,7 +895,7 @@
                                     name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
                                     value="<?= $queAnswer ?>"
                                     class="required_input form-control question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
-                                    oninput="return checkNumberRange(this,{is_number_range:<?= $value->is_number_range?$value->is_number_range:0; ?>,number_min_range:<?= $value->number_min_range; ?>,number_max_range:<?= $value->number_max_range; ?>,question_id:<?= $value->fvf_main_field_id; ?>,is_nc_flag:<?= $value->is_nc_flag; ?>,is_remark_outrange:<?= $value->is_remark_outrange; ?>,is_answer_remark:<?= $value->is_answer_remark; ?>,is_answer_remark_required:<?= $value->is_answer_remark_required; ?>},'<?= $uniqueSectionCount ?>')"
+                                    oninput="return checkNumberRange(this,{is_number_range:<?= $value->is_number_range ? $value->is_number_range : 0; ?>,number_min_range:<?= $value->number_min_range; ?>,number_max_range:<?= $value->number_max_range; ?>,question_id:<?= $value->fvf_main_field_id; ?>,is_nc_flag:<?= $value->is_nc_flag; ?>,is_remark_outrange:<?= $value->is_remark_outrange; ?>,is_answer_remark:<?= $value->is_answer_remark; ?>,is_answer_remark_required:<?= $value->is_answer_remark_required; ?>},'<?= $uniqueSectionCount ?>')"
                                     required>
                                 <?php
 
@@ -837,7 +906,7 @@
                                             //alert("Check Number Range called");
                                             var numberRange = document.querySelector('#numberidv_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>');
                                             checkNumberRange(numberRange, {
-                                                is_number_range: <?= $value->is_number_range?$value->is_number_range:0; ?>,
+                                                is_number_range: <?= $value->is_number_range ? $value->is_number_range : 0; ?>,
                                                 number_min_range: <?= $value->number_min_range; ?>,
                                                 number_max_range: <?= $value->number_max_range; ?>,
                                                 question_id: <?= $value->fvf_main_field_id; ?>,
@@ -1048,7 +1117,7 @@
                                     title="Mark as NC"
                                     class="icon-flag ncmarked_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> icon_flag_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                     style="display: <?= ($value->is_nc_flag) ? 'block' : 'none' ?>;"
-                                    rel="<?= isset($value->workflow_type)?$value->workflow_type:''; ?>"
+                                    rel="<?= isset($value->workflow_type) ? $value->workflow_type : ''; ?>"
                                     checktarget="<?= $value->is_targetdate_required; ?>"
                                     onclick="return markAsNCchecked(this,'<?= $value->fvf_main_field_id; ?>','<?= $uniqueSectionCount ?>')">
                                     <?= $value->fvf_main_field_nc_name; ?>
@@ -1261,7 +1330,7 @@
                                                     question_id: <?= $value->fvf_main_field_id; ?>,
                                                     is_nc_flag: <?= $value->is_nc_flag; ?>
                                                 },
-                                                '<?= !empty($validation_fields) ? json_encode($validation_fields) : ""?> ',
+                                                '<?= !empty($validation_fields) ? json_encode($validation_fields) : "" ?> ',
                                                 '<?= $uniqueSectionCount ?>',
                                                 'onload'
                                             );
@@ -1307,25 +1376,25 @@
                                         <div class="question-flags-icons">
                                             <input type="hidden" name="marked_nc_type[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]" id="marked_nc_type<?= $value->fvf_main_field_id; ?>" value="0">
                                             <?php if ($value->is_nc_label_first == 1) : ?>
-                                                <span class="icon-flag-new markAsNcTypeFirst<?= $value->fvf_main_field_id; ?>" id="markAsNcTypeFirst<?= $value->fvf_main_field_id; ?>" rel="<?= isset($value->workflow_type)?$value->workflow_type:''; ?>" checktarget="<?= $value->is_targetdate_required; ?>" onclick="return markAsNcType(this,'<?= $value->fvf_main_field_id; ?>', 1)">
+                                                <span class="icon-flag-new markAsNcTypeFirst<?= $value->fvf_main_field_id; ?>" id="markAsNcTypeFirst<?= $value->fvf_main_field_id; ?>" rel="<?= isset($value->workflow_type) ? $value->workflow_type : ''; ?>" checktarget="<?= $value->is_targetdate_required; ?>" onclick="return markAsNcType(this,'<?= $value->fvf_main_field_id; ?>', 1)">
                                                     <span style="color: #575962;">
                                                         <?= $value->is_nc_label_first == 1 && $value->is_nc_label_name_type1 != '' ? $value->is_nc_label_name_type1 : 'Nc Label Type 1'; ?>
                                                     </span></span>
                                             <?php endif; ?>
                                             <?php if ($value->is_nc_label_second == 1) : ?>
-                                                <span class="icon-flag-new markAsNcTypeSecond<?= $value->fvf_main_field_id; ?>" id="markAsNcTypeSecond<?= $value->fvf_main_field_id; ?>" rel="<?= isset($value->workflow_type)?$value->workflow_type:''; ?>" checktarget="<?= $value->is_targetdate_required; ?>" onclick="return markAsNcType(this,'<?= $value->fvf_main_field_id; ?>', 2)">
+                                                <span class="icon-flag-new markAsNcTypeSecond<?= $value->fvf_main_field_id; ?>" id="markAsNcTypeSecond<?= $value->fvf_main_field_id; ?>" rel="<?= isset($value->workflow_type) ? $value->workflow_type : ''; ?>" checktarget="<?= $value->is_targetdate_required; ?>" onclick="return markAsNcType(this,'<?= $value->fvf_main_field_id; ?>', 2)">
                                                     <span style="color: #575962;">
                                                         <?= $value->is_nc_label_second == 1 && $value->is_nc_label_name_type2 != '' ? $value->is_nc_label_name_type2 : 'Nc Label Type 2'; ?>
                                                     </span> </span>
                                             <?php endif; ?>
                                             <?php if ($value->is_nc_label_third == 1) : ?>
-                                                <span class="icon-flag-new markAsNcTypeThird<?= $value->fvf_main_field_id; ?>" id="markAsNcTypeThird<?= $value->fvf_main_field_id; ?>" rel="<?= isset($value->workflow_type)?$value->workflow_type:''; ?>" checktarget="<?= $value->is_targetdate_required; ?>" onclick="return markAsNcType(this,'<?= $value->fvf_main_field_id; ?>', 3)">
+                                                <span class="icon-flag-new markAsNcTypeThird<?= $value->fvf_main_field_id; ?>" id="markAsNcTypeThird<?= $value->fvf_main_field_id; ?>" rel="<?= isset($value->workflow_type) ? $value->workflow_type : ''; ?>" checktarget="<?= $value->is_targetdate_required; ?>" onclick="return markAsNcType(this,'<?= $value->fvf_main_field_id; ?>', 3)">
                                                     <span style="color: #575962;">
                                                         <?= $value->is_nc_label_third == 1 && $value->is_nc_label_name_type3 != '' ? $value->is_nc_label_name_type3 : 'Nc Label Type 3'; ?></span>
                                                 </span>
                                             <?php endif; ?>
                                             <?php if ($value->is_nc_label_fourth == 1) : ?>
-                                                <span class="icon-flag-new markAsNcTypeFourth<?= $value->fvf_main_field_id; ?>" id="markAsNcTypeFourth<?= $value->fvf_main_field_id; ?>" rel="<?= isset($value->workflow_type)?$value->workflow_type:''; ?>" checktarget="<?= $value->is_targetdate_required; ?>" onclick="return markAsNcType(this,'<?= $value->fvf_main_field_id; ?>', 4)">
+                                                <span class="icon-flag-new markAsNcTypeFourth<?= $value->fvf_main_field_id; ?>" id="markAsNcTypeFourth<?= $value->fvf_main_field_id; ?>" rel="<?= isset($value->workflow_type) ? $value->workflow_type : ''; ?>" checktarget="<?= $value->is_targetdate_required; ?>" onclick="return markAsNcType(this,'<?= $value->fvf_main_field_id; ?>', 4)">
                                                     <span style="color: #575962;">
                                                         <?= $value->is_nc_label_fourth == 1 && $value->is_nc_label_name_type4 != '' ? $value->is_nc_label_name_type4 : 'Nc Label Type 4'; ?></span>
                                                 </span>
@@ -1438,7 +1507,7 @@
                                             id="answer_file_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                             class="required_input form-control answser_image_input question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                             data-type="image_attachment"
-                                            data-is-attachment-required="<?=$value->image_attachment_mandatory?>"
+                                            data-is-attachment-required="<?= $value->image_attachment_mandatory ?>"
                                             onchange="readImageUploadQues(this,'<?= $value->fvf_main_field_id; ?>','<?= $uniqueSectionCount ?>','image_attachment');"
                                             <?= ($value->image_attachment_mandatory && !$answerImage) ? "required" : ""; ?>>
                                         <i title="Open Camera" class="fa fa-camera ml-3 mt-2 cursor-pointer fs-30"

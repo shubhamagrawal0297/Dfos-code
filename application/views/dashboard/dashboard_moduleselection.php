@@ -22,6 +22,10 @@ $this->load->view("dashboard/dashboardmodule.css");
     #image-gallery img.selected {
         border-color: green;
     }
+    .error_text{
+        font-weight: 600;
+        font-size: 18px;
+    }
 </style>
 <div class="m-content" style="padding: 15px 15px;">
     <?php $this->load->view("layout/flash_messages"); ?>
@@ -59,6 +63,49 @@ $this->load->view("dashboard/dashboardmodule.css");
 </div>
 <!-- @end -->
 
+
+<!-- @maulik@07012025 - new change regarding company selection -->
+<!-- Modal for Image Gallery -->
+<div id="image-gallery-modal" style="display: none; position: fixed; top: 10%; left: 50%; transform: translate(-50%, 0); background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0, 0, 0, 0.2); z-index: 1000001;">
+    <div class="modal-header">
+        <h5 class="modal-title">Select Image</h5>
+        <button id="close-btn" type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    <div class="modal-body" id="modal-body" style="height: 450px; overflow-y:auto;width: 650px;">
+        <div style="display: flex; flex-wrap: wrap; gap: 10px;" id="image-gallery">
+            <?php
+            $current_company_id = $company_id;
+            // echo '<pre>';print_r($current_company_id);
+            // $directory = './uploads/module_logos/';
+            $directory = './uploads/' . $current_company_id . '/module_logos/';
+            $allowedExtensions = ['jpg', 'jpeg', 'png', 'svg'];
+            if (is_dir($directory)) {
+                $images = array_filter(scandir($directory), function ($file) use ($directory, $allowedExtensions) {
+                    $extension = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+                    return in_array($extension, $allowedExtensions) && is_file($directory . $file);
+                });
+                if($images){
+                    foreach ($images as $image) {
+                        // echo '<img src="' . site_url() . 'uploads/module_logos/' . $image . '" alt="' . $image . '" class="gallery-image" />';
+                        echo '<img src="' . site_url() . 'uploads/' . $current_company_id . '/module_logos/' . $image . '" alt="' . $image . '" class="gallery-image" />';
+                    }
+                } else {
+                    echo '<div>
+                            <h5 class="error_text">No image found. Kindly connect with account / company administrator to get the images in list.</h5>
+                        </div>';
+                }
+            }
+            ?>
+        </div>
+    </div>
+    <!-- <div class="modal-footer">
+        <button type="button" id="close-modal-btn" style="margin-top: 10px;" class="btn btn-secondary">Close</button>
+    </div> -->
+</div>
+<div id="overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); z-index: 999;"></div>
+<!-- end@maulik -->
 
 <!-- Modal HTML -->
 <!-- module expiry popup #maulik@29-03-2024  -->
@@ -154,86 +201,203 @@ $this->load->view("dashboard/dashboardmodule.css");
 <script>
 
 //@gunjan@16122024@ code added to preview background color and module image while adding
-    $("#imgInput").change(function(){ 
-        $(".preview").show();
-        var bgColor = $("#module_bgcolor").val(); 
-    
+    // $("#imgInput").change(function(){ alert("dd");
+    //         $(".preview").show();
+    //         var bgColor = $("#module_bgcolor").val(); 
+            
+	// 		if (this.files && this.files[0]) {
+
+	// 			var reader = new FileReader();
+
+	// 			reader.onload = function (e) {
+	// 				$('#imgPreview').attr('src', e.target.result);
+	// 			}
+    //             reader.readAsDataURL(this.files[0]);
+    //             $("#previewBackground")
+    //                 .css("background", this.value); 
+	// 		}
+	// 	});
+
+    //     $("#module_bgcolor").change(function(){ 
+    //         $(".preview").show();
+    //         var previewImage = $("#imgInput").val(); 
+	// 		$("#previewBackground")
+    //                 .css("background", this.value); 
+    //         if(previewImage=='')
+    //         {
+    //             // var previewImage = $("#oldmodule_image").val(); 
+    //             // var path = '<?= site_url() . IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id ?>'+'/module-images/' +previewImage; 
+    //             var path = $("#imageValue").val(); 
+    //             $('#imgPreview').attr('src', path);
+    //         }
+    //     });
+
+    //     // When the modal is closed, hide the preview button
+    //     $('.modal').on('hidden.bs.modal', function () { 
+    //         $(".preview").hide(); // Hides the preview button
+    //     });
+
+    // Show preview when image is selected
+$(document).on("change", "#imgInput", function () {
+    $(".preview").show();
+    var bgColor = $("#module_bgcolor").val();
+
     if (this.files && this.files[0]) {
         var reader = new FileReader();
 
         reader.onload = function (e) {
             $('#imgPreview').attr('src', e.target.result);
-        }
-            reader.readAsDataURL(this.files[0]);
-            $("#previewBackground")
-                .css("background", bgColor); 
+        };
+
+        reader.readAsDataURL(this.files[0]);
+        $("#previewBackground").css("background", bgColor); 
     }
 });
 
-$("#module_bgcolor").change(function () {
-        // alert(555)
-        $(".preview").show();
-        var bgColor = $(this).val();
-        var previewImage = $("#imgInput").val();
-
-        $("#previewBackground").css("background", this.value);
-        
-        if (previewImage == '') {
-            var path = $("#imageValue").val(); 
-            $('#imgPreview').attr('src', path);
-        }
-    });
-
-//     // When the modal is closed, hide the preview button
-//     $('.modal').on('hidden.bs.modal', function () { 
-//         $(".preview").hide(); // Hides the preview button
-//     });
-
-
-
-
-
-
-    // Show preview when image is selected
-// $(document).on("change", "#imgInput", function () {
-//     $(".preview").show();
-//     var bgColor = $("#module_bgcolor").val();
-
-//     if (this.files && this.files[0]) {
-//         var reader = new FileReader();
-
-//         reader.onload = function (e) {
-//             $('#imgPreview').attr('src', e.target.result);
-//         };
-
-//         reader.readAsDataURL(this.files[0]);
-//         $("#previewBackground").css("background", this.value); 
-//     }
-
-//     $("#module_bgcolor").change(function () {
-//         alert(555)
-//         $(".preview").show();
-//         var bgColor = $(this).val();
-//         var previewImage = $("#imgInput").val();
-
-//         $("#previewBackground").css("background", this.value);
-        
-//         if (previewImage == '') {
-//             var path = $("#imageValue").val(); 
-//             $('#imgPreview').attr('src', path);
-//         }
-//     });
-// });
-
 // Show preview when background color changes
+$(".module_bgcolor").change(function () {
+    // $(".preview").show();
+    $(".preview").show();
+    var bgColor = $(this).val();
+    var previewImage = $("#imgInput").val();
 
-
+    $("#previewBackground").css("background", this.value);
+    
+    if (previewImage == '' && previewImage == undefined) {
+        var path = $(".selected-image-preview").attr("src");
+        $('#imgPreview').attr('src', path);
+    }
+});
 
 // Hide preview and reset on modal close
 $('.modal').on('hidden.bs.modal', function () { 
     $(".preview").hide();
-    // $('#imgInput').val(''); // Reset file input
+    $('#imgInput').val(''); // Reset file input
     // $('#imgPreview').attr('src', ''); // Clear preview
     $("#previewBackground").css("background", ''); // Reset background color
 });
+    </script>
+
+
+<!-- @maulik@01012025 - ## select and upload images from image gallary -->
+<script type="text/javascript">
+    // document.getElementById('select-image-btn').addEventListener('click', function () {
+    //     // Open the modal
+    //     document.getElementById('image-gallery-modal').style.display = 'block';
+    //     document.getElementById('overlay').style.display = 'block';
+
+    //     // set height=auto if not image is available
+    //     if (document.querySelectorAll('.gallery-image').length === 0) {
+    //         // Set the modal body height to 'auto' if no images are found
+    //         document.getElementById('modal-body').style.height = 'auto';
+    //     }
+
+    //     // Attach click events to gallery images
+    //     const imageElements = document.querySelectorAll('.gallery-image');
+    //     imageElements.forEach(img => {
+    //         img.addEventListener('click', function () {
+    //             console.log(123)
+    //             // Highlight the selected image
+    //             document.querySelectorAll('.gallery-image').forEach(i => i.classList.remove('selected'));
+    //             this.classList.add('selected');
+
+    //             // Update the hidden input value and preview
+    //             const selectedImage = this.getAttribute('alt');
+    //             document.getElementById('module_image').value = selectedImage;
+    //             document.getElementById('selected-image-preview').src = this.src;
+    //             document.getElementById('selected-image-preview').style.display = 'block';
+
+    //             // Close the modal
+    //             document.getElementById('image-gallery-modal').style.display = 'none';
+    //             document.getElementById('overlay').style.display = 'none';
+    //             var imagePath = $('#selected-image-preview').attr('src');
+
+    //             $('#selected-image-preview').show();
+    //             $('#imgPreview').attr('src', imagePath);
+
+    //             var bgColor = $("#module_bgcolor").val();
+    //             $("#previewBackground").css("background", bgColor);
+    //             $(".preview").show();
+    //         });
+    //     });
+    // });
+
+
+    document.addEventListener('click', function (event) {
+        // Check if a select-image-btn was clicked
+        if (event.target.classList.contains('select-image-btn')) {
+            // Get the parent form group to scope the operation
+            const parentGroup = event.target.closest('.form-group');
+            const hiddenInput = parentGroup.querySelector('.module_image');
+            const previewImage = parentGroup.querySelector('.selected-image-preview');
+
+            // Open the modal
+            document.getElementById('image-gallery-modal').style.display = 'block';
+            document.getElementById('overlay').style.display = 'block';
+
+            // Set height=auto if no image is available
+            if (document.querySelectorAll('.gallery-image').length === 0) {
+                document.getElementById('modal-body').style.height = 'auto';
+            }
+
+            // Attach click events to gallery images
+            const imageElements = document.querySelectorAll('.gallery-image');
+            imageElements.forEach(img => {
+                img.addEventListener('click', function () {
+                    // console.log('Image selected!',img);
+
+                    // Highlight the selected image
+                    document.querySelectorAll('.gallery-image').forEach(i => i.classList.remove('selected'));
+                    this.classList.add('selected');
+
+                    // Update the hidden input value and preview for the current module group
+                    const selectedImage = this.getAttribute('alt');
+                    hiddenInput.value = selectedImage;
+                    previewImage.src = this.src;
+                    previewImage.style.display = 'block';
+
+                    // Close the modal
+                    document.getElementById('image-gallery-modal').style.display = 'none';
+                    document.getElementById('overlay').style.display = 'none';
+
+                    // Optional additional logic
+                    $('.selected-image-preview').show();
+                    var imagePath = img.src;
+                    // console.log('imagePath',imagePath)
+                    $('#imgPreview').attr('src', imagePath);
+
+                    var bgColor = $(".module_bgcolor").val();
+                    // console.log('bgColor',bgColor)
+                    $("#previewBackground").css("background", bgColor);
+                    $(".preview").show();
+                });
+            });
+        }
+    });
+
+    document.getElementById('close-btn').addEventListener('click', function () {
+        document.getElementById('image-gallery-modal').style.display = 'none';
+        document.getElementById('overlay').style.display = 'none';
+    });
+
+</script>
+<!-- end@maulik -->
+
+
+<script type="text/javascript">
+    // On form submit
+    $(document).ready(function(){
+        $('.module-add-form').on('submit', function(e) {
+            // Check if an image is selected
+            if ($('.module_image').val() == '') {
+                e.preventDefault(); // Prevent form submission
+                // Show Swal alert
+                Swal.fire({
+                    title: 'Error!',
+                    text: 'Module image is required.',
+                    icon: 'error',
+                });
+            }
+        });
+    });
 </script>

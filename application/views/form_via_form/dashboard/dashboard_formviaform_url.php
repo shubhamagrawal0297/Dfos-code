@@ -126,6 +126,7 @@ if (!empty($mainFormList) && count($mainFormList) == 1) {
                                     if ($module_data && count($module_data) > 0) {
                                         $selectedOptionUrl = "";
                                         $selectedOptionHeight = "";
+                                        $selectedOptionWidth = ""; // @maulik@16012025 ## module dashboard width add
                                     ?>
                                         <select class="form-control m-input" style="width: 250px;margin-top: 10px;" id="selecDropdown" onchange="changeURLSelect(this.value,false,this)">
                                             <?php foreach ($module_data as $tkey => $tvalue) {
@@ -139,10 +140,11 @@ if (!empty($mainFormList) && count($mainFormList) == 1) {
                                                 if ($tkey == 0) {
                                                     $selectedOptionUrl = $section_url;
                                                     $selectedOptionHeight = $tvalue->height;
+                                                    $selectedOptionWidth = $tvalue->width; // @maulik@16012025 ## module dashboard width add
                                                 }
                                             ?>
-                                                <option value="<?= $tvalue->url; ?>" rel="<?= $tkey + 1 ?>" data-new-tab="<?= $tvalue->disp_new_tab; ?>">
-                                                    <a href="javascript:void(0)" onclick="functionchangeURL('<?= $tvalue->url; ?>')" target="_blank" class="icon icon-box">
+                                                <option value="<?= $tvalue->url; ?>" rel="<?= $tkey + 1 ?>" data-new-tab="<?= $tvalue->disp_new_tab; ?>" height="<?= $tvalue->height ?>px" width="<?= $tvalue->width ?>%">
+                                                    <a href="javascript:void(0)" onclick="functionchangeURL('<?= $tvalue->url; ?>','<?= $tvalue->height ?>','<?= $tvalue->width ?>')" target="_blank" class="icon icon-box">
                                                         <span><?= $tvalue->title; ?></span>
                                                     </a>
                                                 </option>
@@ -169,8 +171,8 @@ if (!empty($mainFormList) && count($mainFormList) == 1) {
                                 <div id="section-bar-1" class="content-current">
                                     <div class="row">
                                         <div class="col-md-12">
-                                            <div class="m-portlet m-portlet--mobile">
-                                                <iframe frameborder=0 src="<?= $selectedOptionUrl ?>" id="myIframe" style="width: 100%;height: <?= $selectedOptionHeight; ?>px;overflow-x: scroll;"></iframe>
+                                            <div class="m-portlet m-portlet--mobile"> <!-- @maulik@16012025 ## module dashboard width add -->
+                                                <iframe frameborder=0 src="<?= $selectedOptionUrl ?>" id="myIframe" style="height: <?= $selectedOptionHeight; ?>px;width: <?= $selectedOptionWidth ?>px;overflow-x: scroll;"></iframe>
                                             </div>
                                         </div>
                                     </div>
@@ -201,33 +203,63 @@ if (!$comingSoon) {
             var selectedOption = value.options[value.selectedIndex];
             var url = selectedOption.value;
             var newTab = selectedOption.getAttribute('data-new-tab');
+            var dashboardHeight = selectedOption.getAttribute('height'); // @maulik@16012025 ## dynamic height
+            var dashboardWidth = selectedOption.getAttribute('width'); // @maulik@16012025 ## dynamic width
 
             if (newTab === "1") {
                 // Open in a new tab
                 window.open(url, '_blank', 'noopener,noreferrer');
             } // end@maulik@27082024 
-            dashboardUrl(elm, hasRun);
+            dashboardUrl(elm, hasRun, dashboardHeight, dashboardWidth); // // @maulik@16012025 ## pass height adn width to function
         }
         //end
 
         //@gunjan@08082024 - call a function on load with first select dropdown value for iframe
-        var iframeURL = $('#iframeURL').val(); // get first url value in hidden textfeild
+        //@maulik@16012025 - update the function to set dynamic height and width on which the current option is selected
         window.onload = function() {
+            // alert(123)
             if (!localStorage.getItem('firstLoadDone')) { //first value of select dropdown will be call only of first time page load
                 localStorage.removeItem('currentUrl');
                 // Function runs only on the first page load
-                dashboardUrl(iframeURL, false);
+                var iframeURL = $('#iframeURL').val(); // get first url value in hidden textfeild
+                var selectedOption = $('#selecDropdown option:selected');
+                var height = selectedOption.attr('height'); // Default height if not present
+                var width = selectedOption.attr('width');  // Default width if not present
+                dashboardUrl(iframeURL, false, height, width);
+                // dashboardUrl(iframeURL, false);
                 // Set the flag in localStorage to indicate the function has run
                 localStorage.setItem('firstLoadDone', 'true');
             } else { // after first load session currentUrl value will be load while refreshing the page.
                 var currentUrl = localStorage.getItem('currentUrl');
-
+                // If currentUrl exists, set the iframe and dropdown accordingly
                 if (currentUrl) {
-                    var iframeURL1 = currentUrl;
+                    $('#myIframe').attr('src', currentUrl);
+
+                    // Update the dropdown to match the current URL
+                    $('#selecDropdown option').each(function () {
+                        if ($(this).val() === currentUrl) {
+                            $(this).prop('selected', true);
+                            // Extract height and width from the selected option
+                            var height = $(this).attr('height'); // Default height if not present
+                            var width = $(this).attr('width');  // Default width if not present
+                            dashboardUrl(currentUrl, false, height, width);
+                        }
+                    });
                 } else {
-                    iframeURL1 = $('#iframeURL').val();
+                    // Fallback to the first value if no currentUrl is set
+                    var iframeURL1 = $('#iframeURL').val();
+                    var selectedOption = $('#selecDropdown option:selected');
+                    var height = selectedOption.attr('height');
+                    var width = selectedOption.attr('width');
+                    dashboardUrl(iframeURL1, false, height, width);
+                    // dashboardUrl(iframeURL1, false);
                 }
-                dashboardUrl(iframeURL1, false);
+                // if (currentUrl) {
+                //     var iframeURL1 = currentUrl;
+                // } else {
+                //     iframeURL1 = $('#iframeURL').val();
+                // }
+                // dashboardUrl(iframeURL1, false);
             }
         };
 
@@ -238,11 +270,20 @@ if (!$comingSoon) {
             });
         });
 
-        function dashboardUrl(iframeURL, hasRun) // function to call dashboard url as per first load and as per select dropdown
+        function dashboardUrl(iframeURL, hasRun, dashboardHeight, dashboardWidth) // function to call dashboard url as per first load and as per select dropdown
         {
+            console.log('11111',$('#selecDropdown').val());
+            console.log('iframeURL',iframeURL);
+
             if (!hasRun) {
                 hasRun = true;
                 $('#myIframe').attr('src', iframeURL);
+                // @maulik@16012025 ## set dynamic height and width to iframe when selecting dashboard
+                $('#myIframe').css({
+                    'height': dashboardHeight, // Set the desired height
+                    'width': dashboardWidth   // Set the desired width
+                });
+                // end@maulik
                 localStorage.currentUrl = iframeURL;
             }
         }

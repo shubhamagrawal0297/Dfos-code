@@ -194,7 +194,7 @@
                         <div id="exampleModal_<?= $value->module_id; ?>" class="modal">
                             <!-- Modal content -->
                             <div class="modal-content">
-                                <form class="m-form m-form--fit m-form--label-align-right" id="datanew" method="post" action="<?= site_url(); ?>admin/dashboard/module_add" enctype="multipart/form-data">
+                                <form class="m-form m-form--fit m-form--label-align-right module-add-form" id="datanew" method="post" action="<?= site_url(); ?>admin/dashboard/module_add" enctype="multipart/form-data">
                                     <div class="modal-header p-0" style="padding-top:0;">
                                         <h5 class="modal-title" style="padding-bottom: 15px;" id="exampleModalLabel"><?= $moduleCategoryName; ?></h5>
                                         <span class="close" style="margin-top: 0px;padding-right: 25px;padding-top: 9px;" data-dismiss="modal" aria-label="Close">&times;</span>
@@ -243,19 +243,31 @@
                                                     <label for="example-email-input" class="form-label">Is Aggregator Module</label>
                                                 </div>
                                             <?php endif; ?>
-
+                                            <!-- @maulik@01012025 ## new ui for module image selection -->
                                             <div class="form-group m-form__group p-0">
                                                 <label for="example-text-input" class="form-label">
-                                                    Module Image <span style="color: red; font-weight:700;">*</span> <!-- @maulik@20092024 - add * to show required field -->
+                                                    Module Image <span style="color: red; font-weight:700;">*</span> 
                                                 </label>
-                                                <!--@gunjan@11062024-Dynamic module images-->
-                                                <!-- <input class="form-control m-input" type="file" value="" name="module_image" required="" accept="image/png, image/jpeg, image/jpg, image/svg+xml"> -->
-                                                <input class="form-control m-input" type="file" value="" name="module_image" id="imgInput" required="" accept="image/png, image/jpeg, image/jpg, image/svg+xml">
+                                                <input type="hidden" name="module_image" class="module_image" value="">
+                                                <div>
+                                                    <button type="button" class="btn btn-primary select-image-btn">Select Image</button>
+                                                </div>
+                                                <div class="image-preview-container" style="margin-top: 10px;">
+                                                    <img src="" class="selected-image-preview" style="max-width: 85px; display:none;" />
+                                                </div>
                                             </div>
+                                            <!-- end@maulik -->
+                                            <!-- <div class="form-group m-form__group p-0">
+                                                <label for="example-text-input" class="form-label">
+                                                    Module Image <span style="color: red; font-weight:700;">*</span> 
+                                                </label>
+                                                @gunjan@11062024-Dynamic module images
+                                                <input class="form-control m-input" type="file" value="" name="module_image" id="imgInput" required="" accept="image/png, image/jpeg, image/jpg, image/svg+xml">
+                                            </div> -->
                                             <!--@gunjan@11062024-add background color for module section -->
                                             <div class="form-group m-form__group p-0 mb-3">
                                                 <label class="form-label" style="margin-right:10px;vertical-align: top;">Select color</label>
-                                                <input class="" type="color" id="module_bgcolor" name="module_bgcolor" value="<?= $edit_data ? $edit_data->module_bgcolor : ''; ?>">
+                                                <input class="module_bgcolor" type="color" id="module_bgcolor" name="module_bgcolor" value="<?= $edit_data ? $edit_data->module_bgcolor : ''; ?>">
                                                 
                                             </div>
                                             <!--@end-->
@@ -290,3 +302,71 @@
         <p class="dashboard-no-result">Search result not found</p>
     </div>
 <?php endif; ?>
+
+<!-- @maulik@01012025 - ## select and upload images from image gallary -->
+<script type="text/javascript">
+    document.getElementById('select-image-btn').addEventListener('click', function () {
+        
+        // Open the modal
+        document.getElementById('image-gallery-modal').style.display = 'block';
+        document.getElementById('overlay').style.display = 'block';
+
+        // set height=auto if not image is available
+        if (document.querySelectorAll('.gallery-image').length === 0) {
+            // Set the modal body height to 'auto' if no images are found
+            document.getElementById('modal-body').style.height = 'auto';
+        }
+
+        // Attach click events to gallery images
+        const imageElements = document.querySelectorAll('.gallery-image');
+        imageElements.forEach(img => {
+            img.addEventListener('click', function () {
+                console.log(123)
+                // Highlight the selected image
+                document.querySelectorAll('.gallery-image').forEach(i => i.classList.remove('selected'));
+                this.classList.add('selected');
+
+                // Update the hidden input value and preview
+                const selectedImage = this.getAttribute('alt');
+                document.getElementById('module_image').value = selectedImage;
+                document.getElementById('selected-image-preview').src = this.src;
+                document.getElementById('selected-image-preview').style.display = 'block';
+
+                // Close the modal
+                document.getElementById('image-gallery-modal').style.display = 'none';
+                document.getElementById('overlay').style.display = 'none';
+                var imagePath = $('#selected-image-preview').attr('src');
+                $('#selected-image-preview').show();
+                $('#imgPreview').attr('src', imagePath);
+                var bgColor = $("#module_bgcolor").val();
+                $("#previewBackground").css("background", bgColor);
+                $(".preview").show();
+            });
+        });
+    });
+
+    document.getElementById('close-btn').addEventListener('click', function () {
+        document.getElementById('image-gallery-modal').style.display = 'none';
+        document.getElementById('overlay').style.display = 'none';
+    });
+</script>
+
+<script type="text/javascript">
+    // On form submit
+    $(document).ready(function(){
+        $('.module-add-form').on('submit', function(e) {
+            // Check if an image is selected
+            if ($('.module_image').val() == '') {
+                e.preventDefault(); // Prevent form submission
+                
+                // Show Swal alert
+                Swal.fire({
+                    title: 'Error!',
+                    text: 'Module image is required.',
+                    icon: 'error',
+                });
+            }
+        });
+    });
+    
+</script>

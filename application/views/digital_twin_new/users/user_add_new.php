@@ -53,7 +53,7 @@
             <div class="col-md-6">
                 <div class="form-group">
                     <label class="form-label">Email <span id="alert">*</span></label>
-                    <input class="form-control m-input" type="email" id="Email" value="<?= $user_data->email ?? ''; ?>" name="email" required="" placeholder="Email *" title="Email">
+                    <input class="form-control m-input" type="email" id="Email" value="<?= $user_data->email ?? ''; ?>" name="email" required="" placeholder="Email *" title="Email" readonly> <!-- @maulik@24012025 ## disabled email edit -->
                 </div>
             </div>
             <!-- <div class="col-md-6">
@@ -286,7 +286,8 @@
 <!-- @maulik@13122024 ##add designation,role type and date of joining -->
 <script type="text/javascript">
     $("#role_type").select2({
-        placeholder: "Select Role"
+        placeholder: "Select Role",
+        dropdownParent: $('#userAddEditView'),
     });
     $(".date_of_joining").datepicker({
         dateFormat: "dd/mm/yy" // Sets the date format to day/month/year

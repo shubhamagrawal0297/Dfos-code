@@ -99,8 +99,8 @@ class FormViaFormCloneFormController extends CI_Controller {
             }
             
             // @Maulik@17062024 Update the workflow_approve_status to 3 (draft) after cloning
-            $update_status = array("workflow_approve_status" => 3);
-            $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $new_fvf_main_form_id, $update_status);
+            // $update_status = array("workflow_approve_status" => 3);
+            // $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $new_fvf_main_form_id, $update_status);
             
             $newMainFormData = $this->Sitefunction->fetchDataSingleRow(
                 'form_via_form_main_forms',
@@ -161,6 +161,23 @@ class FormViaFormCloneFormController extends CI_Controller {
                 $this->session->set_flashdata('error', 'Something went wrong! Please try again');
             } else {
                 $this->db->trans_complete(); #Commit
+                // @maulik@22012025 ## clone from NPD Master workflow status will changed to NPD Draft
+                $currentForm = $this->Sitefunction->fetchData("form_via_form_main_forms",array("fvf_main_form_id" => $formId),"workflow_approve_status")[0] ?? [];
+                $currentModule = $this->Sitefunction->fetchData("modules",array('module_id'=>$this->module_id),'module_department')[0]??[];
+                if($_SERVER['HTTP_HOST'] == 'dfos.azurewebsites.net' && $currentModule->module_department == 13 && $currentForm->workflow_approve_status == 9) // make module_department 25 for test in digitalfactory@designx.in
+                {
+                    $this->db->where('fvf_main_form_id', $new_fvf_main_form_id);
+                    $this->db->update('form_via_form_main_forms', ['workflow_approve_status' => 10]);
+                    // $npdFormStatus = array("workflow_approve_status" => 10);
+                    // $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $new_fvf_main_form_id, $npdFormStatus);
+                } else {
+                    // @Maulik@17062024 Update the workflow_approve_status to 3 (draft) after cloning
+                    $this->db->where('fvf_main_form_id', $new_fvf_main_form_id);
+                    $this->db->update('form_via_form_main_forms', ['workflow_approve_status' => 3]);
+                    // $update_status = array("workflow_approve_status" => 3);
+                    // $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $new_fvf_main_form_id, $update_status);
+                }
+                // end@maulik
                 $this->session->set_flashdata('success', 'Clonned Successfully.');
             }
         }
@@ -745,8 +762,8 @@ class FormViaFormCloneFormController extends CI_Controller {
                     $mappingFormQueId = []; #to store old form's question ids with new form ques ids
 
                     // Process questions in chunks
-                    $chunks = array_chunk($form_questions, 5); // Break into chunks of 100 //@kiran@16012025 - To resolve lock table issue
-                
+                    $chunks = array_chunk($form_questions, 10); // Break into chunks of 100 //@kiran@16012025 - To resolve lock table issue
+                    
                     foreach ($chunks as $chunk) {
                         foreach ($chunk as $value) {
                             $insert_question = array();
@@ -784,7 +801,6 @@ class FormViaFormCloneFormController extends CI_Controller {
 
                                 $mappingFormQueId[$value->fvf_main_field_id] = $new_fvf_main_field_id;
 
-                                //$this->db->update('form_via_form_if_blocks',array('question_id' => $new_fvf_main_field_id),array('left_form_id' => $array_arg['new_fvf_main_form_id'], 'question_id' => $value->fvf_main_field_id));
                                 //@kiran@16012025
                                 $checkIFData = $this->Sitefunction->fetchDataSingleRow("form_via_form_if_blocks",["question_id"=>$new_fvf_main_field_id,"left_form_id"=>$array_arg['new_fvf_main_form_id']],"id");
                                 if($checkIFData){

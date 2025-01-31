@@ -26,7 +26,7 @@ function throttle_ratelimit($screen_name, $type = null, $limit = 10, $time_windo
     $current_time = time();
     
     $ip_address = $CI->input->ip_address();
-    $user_id = ($_POST['user_id'] ? $_POST['user_id'] : $CI->session->userdata("is_user_logged_in")['USER_ID']);
+    $user_id = (isset($_POST['user_id']) && $_POST['user_id'] ? $_POST['user_id'] : $CI->session->userdata("is_user_logged_in")['USER_ID']);
     $ip_address = $user_id ? $ip_address.'_'.$user_id : $ip_address;
 
     $cache_key = 'rate_limit_data_' . date('m') . '_' . date('Y'); // Global cache key

@@ -100,22 +100,30 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                         <input class="form-control m-input" type="url" value="<?= $edit_data ? $value->url : ''; ?>" name="url[]" placeholder="Enter Dashboard Url" required="">
                                     </div>
 
-                                    <div class="form-group col-md-2">
+                                    <div class="form-group col-md-1">
                                         <label for="title" class="form-label">
                                             Height
                                         </label>
                                         <input class="form-control m-input" type="text" value="<?= $edit_data ? $value->height : ''; ?>" name="height[]" required="" placeholder="Enter Height in numbers">
                                     </div>
+                                    <!-- @maulik@16012025 ## module dashboard width add-->
+                                    <div class="form-group col-md-1">
+                                        <label for="title" class="form-label">
+                                            Width
+                                        </label>
+                                        <input class="form-control m-input" type="text" value="<?= $edit_data ? $value->width : ''; ?>" name="width[]" required="" placeholder="Enter Width in numbers">
+                                    </div>
+                                    <!-- end@maulik -->
                                     <div class="form-group col-md-3" style="display:inline-flex;">
                                         <!-- <label for="url" class="form-label"><br/></label> -->
-                                        <div class="checkbox mt-4">
+                                        <div class="checkbox mt-5">
                                             <label><input type="checkbox" name="disp_status[<?= $key; ?>]" value="1" <?= !empty($edit_data) && $value->url_status == '1' ? 'checked' : ''; ?>> Display in Web</label>
                                         </div>&nbsp;&nbsp;
-                                        <div class="checkbox mt-4">
+                                        <div class="checkbox mt-5">
                                             <label><input type="checkbox" name="disp_new_tab[<?= $key; ?>]" value="1" <?= !empty($edit_data) && $value->disp_new_tab == '1' ? 'checked' : ''; ?>>Display in New Tab</label>
                                         </div>
                                     </div>
-                                    <div class="form-group col-md-1">
+                                    <div class="form-group col-md-1" style="margin-top:1.5rem;">
 
                                         <span class="removeURL" data-rel="<?= $value->modules_url_id ?>"><i class="fa fa-trash"></i></span>
                                     </div>
@@ -142,12 +150,20 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                     <input class="form-control m-input" id="url_dash" type="url" value="" name="url[]" placeholder="Enter Dashboard Url" required="">
                                 </div>
 
-                                <div class="form-group col-md-2">
+                                <div class="form-group col-md-1">
                                     <label for="title" class="form-label">
                                         Height
                                     </label>
                                     <input class="form-control m-input" type="text" value="" name="height[]" required="" placeholder="Enter Height in numbers">
                                 </div>
+                                 <!-- @maulik@16012025 ## module dashboard width add-->
+                                 <div class="form-group col-md-1">
+                                    <label for="title" class="form-label">
+                                        Width
+                                    </label>
+                                    <input class="form-control m-input" type="text" value="<?= $edit_data ? $value->width : ''; ?>" name="width[]" required="" placeholder="Enter Width in numbers">
+                                </div>
+                                <!-- end@maulik -->
                                 <div class="form-group col-md-3" style="display:inline-flex;">
                                     <div class="checkbox mt-4">
                                         <label><input type="checkbox" name="disp_status[]" value="1" > Display in Web</label>

@@ -153,7 +153,7 @@ $this->load->view("layout/header");
                                 <button type="Submit" class="btn btn-success">
                                     Submit
                                 </button>
-                                <a href="<?=$_SERVER['HTTP_REFERER'];?>" class="btn btn-secondary"> Cancel</a>
+                                <a href="<?=site_url();?>admin/digital/twin?machine=2" class="btn btn-secondary"> Cancel</a>
                             </div>
                         </div>
 					</div>

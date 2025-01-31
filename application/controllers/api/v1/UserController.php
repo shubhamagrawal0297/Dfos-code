@@ -362,7 +362,6 @@ class UserController extends REST_Controller
 
                 if ($res->company_id != 0) {
                     $company_data = $this->Sitefunction->getIdWiseData("companies", "company_id", $res->company_id);
-                    //@kiran@21012025 - super admin company status check removed
                     if ($company_data != '' && $res->user_role > 1 && $company_data->company_status == 1) {
                         $message = "Your Company Disabled by our admin";
                         $status = "error";

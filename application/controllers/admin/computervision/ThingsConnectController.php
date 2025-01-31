@@ -69,11 +69,9 @@ class ThingsConnectController extends CI_Controller {
     }
 
     public function dashboardThingsConnect() {
-
         if(!isset($this->module_id) || empty($this->module_id)){
             redirect('admin/dashboard?clear=1','refrsh');
         }
-
         $resource_id = $this->input->get("resource_id");
         $dashboard_type = $this->input->get("dashboard");
         $this->data['module_id'] = $this->module_id;
@@ -592,9 +590,11 @@ class ThingsConnectController extends CI_Controller {
     }
 
     public function dashboardThingsConnectSKUStore() {
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
         if(!isset($this->module_id) || empty($this->module_id)){
             redirect('admin/dashboard?clear=1','refrsh');
         }
+        // end
         $part_name = $this->input->post('part_name');
         $sku_no = $this->input->post('sku_no');
         $die_type = $this->input->post('die_type');
@@ -625,9 +625,11 @@ class ThingsConnectController extends CI_Controller {
     }
 
     public function thingsConnectSchedule() {
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
         if(!isset($this->module_id) || empty($this->module_id)){
             redirect('admin/dashboard?clear=1','refrsh');
         }
+        // end
         $data['module_id'] = $this->module_id;
         $data['schedule_id'] = $this->input->get('schedule_id');
         $data['schedule_list'] = $this->Sitefunction->fetchData("performance_schedule",array("module_id"=>$this->module_id, "deleted_at"=>"0000-00-00 00:00:00"));
@@ -638,9 +640,11 @@ class ThingsConnectController extends CI_Controller {
     }
 
     public function dashboardThingsConnectScheduleStore() {
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
         if(!isset($this->module_id) || empty($this->module_id)){
             redirect('admin/dashboard?clear=1','refrsh');
         }
+        // end
         $part_name = $this->input->post('part_name');
         $resource_id = $this->input->post('resource_id');
         $start_date = $this->input->post('start_date');
@@ -664,18 +668,22 @@ class ThingsConnectController extends CI_Controller {
     }
 
     public function thingsConnectScheduleView() {
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
         if(!isset($this->module_id) || empty($this->module_id)){
             redirect('admin/dashboard?clear=1','refrsh');
         }
+        // end
         $data['module_id'] = $this->module_id;
         $data['location_list'] = $this->ModuleModel->getModuleResourceList($this->module_id);
         $this->load->view('things_connect/things_connect_schedule_view',$data);
     }
 
     public function thingsConnectScheduleDetailView() {
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
         if(!isset($this->module_id) || empty($this->module_id)){
             redirect('admin/dashboard?clear=1','refrsh');
         }
+        // end
         $data['module_id'] = $this->module_id;
         $data['resource_id'] = $this->input->get('location_id');
         $data['resourceTags'] = $this->ComputerVisionModel->resourceTagParameterTableData(array('resource_id'=>$data['resource_id'], 'parameter'=>'boolean'));
@@ -683,7 +691,6 @@ class ThingsConnectController extends CI_Controller {
     }
 
     public function thingsConnectScheduleDetailFilter() {
-
         $data['resource_id'] = $this->input->get('resource_id');
         $data['date'] = $this->input->get("fromdate");
         $data['resourceTags'] = $this->ComputerVisionModel->resourceTagParameterTableData(array('resource_id'=>$data['resource_id'], 'parameter'=>'boolean'));
@@ -802,10 +809,13 @@ class ThingsConnectController extends CI_Controller {
         echo json_encode(array("data_obj"=>$data_array));exit();
     }
     public function shopDashboardNew(){
+
         $module_id = $this->input->get("module_id") ?? $this->module_id;
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
         if(!isset($module_id) || empty($module_id)){
             redirect('admin/dashboard?clear=1','refrsh');
         }
+        // end
         $resource_id = $this->input->get("resource_id");
         $this->data['auto_mode'] = $this->input->get("auto_mode");
         $today_date = date('Y-m-d');
@@ -844,24 +854,28 @@ class ThingsConnectController extends CI_Controller {
         if(!isset($module_id) || empty($module_id)){
             redirect('admin/dashboard?clear=1','refrsh');
         }
-        $resource_id = $this->input->get("resource_id");
-        $dashboard_type = $this->input->get("dashboard");
-        $this->data['dashboard_list'] = $this->ModuleModel->audit_dashboard_list($module_id);
-        $this->data['module_id'] = $module_id;
-        $this->data['machine_list'] = $this->IOTModel->machineList_New($this->module_id);
-        // $this->data['dashboard_list'] = $this->ThingsConnectModel->getDashboardList($this->module_id,$this->company_id);
-        // $this->data['dashboard_id'] = !empty($this->data['dashboard_list'][0]) ? $this->data['dashboard_list'][0]->id : 0; 
-        if(empty($resource_id)){
-            $resource_id = !empty($this->data['machine_list'][0]) ? $this->data['machine_list'][0]->location_id : 0;
-        }
-        $this->data['resource_id'] = $resource_id;
-        $this->data['audit_module_id'] = $this->ThingsConnectModel->getActiveModuleId($resource_id);
-        // $dashboard_id = !empty($this->data['dashboard_list'][0]) ? $this->data['dashboard_list'][0]->dashboard_id : 0;
-        if($resource_id > 0){
+        if(isset($module_id) && $module_id > 0){
+            $resource_id = $this->input->get("resource_id");
+            $dashboard_type = $this->input->get("dashboard");
+            $this->data['dashboard_list'] = $this->ModuleModel->audit_dashboard_list($module_id);
+            $this->data['module_id'] = $module_id;
+            $this->data['machine_list'] = $this->IOTModel->machineList_New($this->module_id);
+            // $this->data['dashboard_list'] = $this->ThingsConnectModel->getDashboardList($this->module_id,$this->company_id);
+            // $this->data['dashboard_id'] = !empty($this->data['dashboard_list'][0]) ? $this->data['dashboard_list'][0]->id : 0; 
+            if(empty($resource_id)){
+                $resource_id = !empty($this->data['machine_list'][0]) ? $this->data['machine_list'][0]->location_id : 0;
+            }
             $this->data['resource_id'] = $resource_id;
+            $this->data['audit_module_id'] = $this->ThingsConnectModel->getActiveModuleId($resource_id);
+            // $dashboard_id = !empty($this->data['dashboard_list'][0]) ? $this->data['dashboard_list'][0]->dashboard_id : 0;
+            if($resource_id > 0){
+                $this->data['resource_id'] = $resource_id;
+            }
+            $this->data['module_url'] = $this->SitefunctionIot->get_data_by_id("modules_url","module_id",$this->module_id,"modules_url_id,url,height,title,url_status");
+            $this->load->view('things_connect/dashboard/performance_dashboard_new',$this->data);
+        }else{
+            redirect('admin/dashboard?clear=1','refresh');
         }
-        $this->data['module_url'] = $this->SitefunctionIot->get_data_by_id("modules_url","module_id",$this->module_id,"modules_url_id,url,height,title,url_status");
-        $this->load->view('things_connect/dashboard/performance_dashboard_new',$this->data);
     }
     public function hourlyChartList(){
         $location_id = $this->input->post("location_id");
@@ -898,6 +912,11 @@ class ThingsConnectController extends CI_Controller {
         exit();
     }
     public function textileDashboard(){
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
+        // end
         $resource_id = $this->input->get("resource_id");
         $this->data['auto_mode'] = $this->input->get("auto_mode");
         $today_date = date('Y-m-d');
@@ -932,9 +951,11 @@ class ThingsConnectController extends CI_Controller {
     }
     public function newTextileDashboard(){
         $module_id = $this->input->get("module_id") ?? $this->module_id;
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
         if(!isset($module_id) || empty($module_id)){
             redirect('admin/dashboard?clear=1','refrsh');
         }
+        // end
         // $resource_id = $this->input->get("resource_id");
         $this->data['auto_mode'] = $this->input->get("auto_mode");
         $today_date = date('Y-m-d');
@@ -968,9 +989,11 @@ class ThingsConnectController extends CI_Controller {
     }
     public function texPerformanceDashboard(){
         $module_id = $this->input->get("module_id") ?? $this->module_id;
-        if(!isset($module_id) || empty($module_id)){
+         // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
+         if(!isset($module_id) || empty($module_id)){
             redirect('admin/dashboard?clear=1','refrsh');
         }
+        // end
         $resource_id = $this->input->get("resource_id");
         $this->data['module_id'] = $module_id;
         $this->data['machine_list'] = $this->IOTModel->machineList_New($this->module_id);

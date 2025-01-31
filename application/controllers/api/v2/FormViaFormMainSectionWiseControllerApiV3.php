@@ -1279,6 +1279,19 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                                 endif;
                             endif;
                             //End
+
+                            //@kiran@09012025#questionncapprovers
+                            $fieldData = $this->db->from('form_via_form_main_fields')
+                                ->select('question_nc_approvers')
+                                ->where('fvf_main_field_id', $value->fvf_main_field_id)
+                                ->where('fvf_main_form_id', $fvf_main_form_id)
+                                ->limit(1)
+                                ->get()
+                                ->row();
+                            if($fieldData->question_nc_approvers){
+                                $insert_ar['answer_nc_approvers'] = $fieldData->question_nc_approvers;
+                            }
+                            //End
                         }
 
                         //@mitesh@saveasdraft@08072024

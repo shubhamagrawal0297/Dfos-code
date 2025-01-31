@@ -45,6 +45,11 @@ $this->load->view("layout/header");
         color: white;
         vertical-align: middle;
     }
+	/* <!-- @maulik@24012025 - back button --> */
+	.back-btn {
+        float: right;
+        margin-top: -48px;
+    }
 </style>
 <div class="m-content">
 	<div class="row">
@@ -60,6 +65,15 @@ $this->load->view("layout/header");
                             	<?=!empty($resource_data) ? $resource_data->location_name.' / ' : '';?>Tags
                             </h3>
                         </div>
+						<!-- @maulik@24012025 - back button -->
+						<div>
+							<?php 
+								$locationId = $this->input->get('location');
+								$backUrl = !empty($locationId) ? site_url('admin/resource_allocation/lists/' . $locationId) : site_url('admin/digital-twin-new/machines');
+							?>
+							<a href="<?= $backUrl ?>" class="btn btn-dark back-btn">Back</a>
+						</div>
+						<!-- end -->
                     </div>
                 </div>
                 <?php $this->load->view("layout/flash_messages"); ?>
@@ -786,7 +800,14 @@ $this->load->view("layout/header");
 			$('#tag_classification [value="'+selectedVal+'"]').prop("selected", true);
 		}
 		if(parameter_name == 'boolean') {
+			var selectedVal = '<?= $edit_data->data_type?>';
 			$(".virtualStatus").show();
+			var select = '';
+			select += '<option value="int">Integer</option>';
+			select += '<option value="tinyint">Tiny Integer</option>';
+			$('[name="data_type[1]"]').empty().append(select);
+			$('#data_type [value="'+selectedVal+'"]').prop("selected", true);
+
 		}
 		var datatypecheck = $('[name="data_type[1]"]').val();
 		if(datatypecheck == 'int' || datatypecheck == 'float' || datatypecheck == 'varchar'){
@@ -959,6 +980,14 @@ $(document).on('click', '.removeUser', function () {
 
 		if(parmaterType == 'boolean') {
 			$(this).parents('.section').find(".virtualStatus").show();
+
+			var select = '<option value="">---Data Type---</option>';
+			select += '<option value="int">Integer</option>';
+			select += '<option value="tinyint">Tiny Integer</option>';
+			// $('[name="data_type[1]"]').empty().append(select);
+			$(this).parents('.section').find('[name^="data_type"]').empty().append(select);
+			// $('#data_type [value="'+selectedVal+'"]').prop("selected", true);
+
 			// $(".virtualStatus").show();
 		}
 	});

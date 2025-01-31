@@ -20,6 +20,7 @@ $is_plant_asset = $this->session->userdata("is_user_logged_in")['is_plant_asset'
     .swal2-icon.swal2-warning {
         font-size: 14px !important;
     }
+
 </style>
 <div class="m-content">
     <div class="row">
@@ -104,6 +105,26 @@ $is_plant_asset = $this->session->userdata("is_user_logged_in")['is_plant_asset'
                 </div>
 
                 <div class="m-portlet__body">
+                    <!-- @maulik@07012025 company id selection added -->
+                    <div class="col-md-4" style="margin-left: -16px;">
+                        <div class="form-group">
+                            <label>Select Company <span style="color:red;">*</span> </label>
+                            <input type="hidden" name="company_id" value="<?= $company_id ?>">
+                            <select id="company" name="company" class="form-control" required="" onchange="filterImages()">
+                                <option value=""></option>
+                                <?php
+                                foreach ($companyList as $key => $value) {
+                                ?>
+                                    <option <?= $company_id == $value->company_id ? "selected" : ""; ?> value="<?= $value->company_id; ?>"><?= $value->company_id; ?> - <?= $value->company_name; ?></option>
+                                <?php
+                                }
+                                ?>
+                                <?php
+                                ?>
+                            </select>
+                        </div>
+                    </div>
+                    <!-- end@maulik -->
                     <table id="sample_1" class="table-responsive table-bordered display nowrap" style="width:100%">
                         <thead>
                             <tr>
@@ -180,55 +201,7 @@ $is_plant_asset = $this->session->userdata("is_user_logged_in")['is_plant_asset'
                             }
                             ?>
                         </tbody>
-                        <!-- <tbody>
-                            <?php
-                                $upload_path = IMAGES_UPLOAD_DISPLAY_PATH  . "/module_logos/";
 
-                                // Check if the directory exists
-                                if (is_dir($upload_path)) {
-                                    // Get all image files from the directory
-                                    $image_files = glob($upload_path . "*.{jpg,jpeg,png,gif}", GLOB_BRACE);
-
-                                    // Check if there are any images
-                                    if (!empty($image_files)) {
-                                        // Sort images by last modified time (newest first)
-                                        usort($image_files, function ($a, $b) {
-                                            return filemtime($b) - filemtime($a);
-                                        });
-
-                                        $id = 1; // Initialize ID for the rows
-                                        foreach ($image_files as $image) {
-                                            $filename = basename($image); // Get the file name
-                                            $file_url = base_url() . "/" . $image; // Generate file URL
-                            ?>
-                                            <tr>
-                                                <td><?php echo $id; ?></td>
-                                                <td><img src="<?php echo $file_url; ?>" alt="<?php echo $filename; ?>" style="width:100px; height:auto;"></td>
-                                                <td><?php echo $filename; ?></td>
-                                                <td>
-                                                    <a class="btn btn-primary" href="<?php echo $file_url; ?>" target="_blank">View</a>
-                                                    <button class="btn btn-danger delete-image" data-filename="<?php echo $filename; ?>">Delete</button>
-                                                </td>
-                                            </tr>
-                            <?php
-                                            $id++;
-                                        }
-                                    } else {
-                            ?>
-                                        <tr>
-                                            <td colspan="2">No images found in the directory.</td>
-                                        </tr>
-                            <?php
-                                    }
-                                } else {
-                            ?>
-                                    <tr>
-                                        <td colspan="2">Directory does not exist.</td>
-                                    </tr>
-                            <?php
-                                }
-                            ?>
-                        </tbody> -->
                     </table>
                 </div>
             </div>
@@ -244,11 +217,15 @@ $is_plant_asset = $this->session->userdata("is_user_logged_in")['is_plant_asset'
     $("#company_id").select2({
         placeholder: "Select Company"
     });
+    $("#company").select2({
+        placeholder: "Select Company"
+    });
 </script>
 <script>
 $(document).on('click', '.delete-image', function () {
     var filename = $(this).data('filename'); // Get the filename from the button's data attribute
-
+    var company_id = $(this).data('company-id'); // Get the filename from the button's data attribute
+    
     Swal.fire({
         title: 'Are you sure?',
         text: "You want to delete this image??",
@@ -263,7 +240,10 @@ $(document).on('click', '.delete-image', function () {
             $.ajax({
                 url: site_url + 'admin/settings/ModuleImageController/deleteModuleLogo',
                 type: 'POST',
-                data: { filename: filename },
+                data: { 
+                    filename: filename,
+                    company_id: company_id 
+                },
                 dataType: 'json', // Ensure the response is parsed as JSON
                 success: function (response) {
                     console.log('Response:', response); // Debug the response
@@ -295,4 +275,61 @@ $(document).on('click', '.delete-image', function () {
         }
     });
 });
+</script>
+
+<script type="text/javascript">
+    $(document).ready(function(){
+        const urlParams = new URLSearchParams(window.location.search); // Parse URL parameters
+        const companyIdFromUrl = urlParams.get('company_id'); // Get 'company_id' from URL
+        // console.log('companyIdFromUrl',companyIdFromUrl)
+        if (companyIdFromUrl) {
+            $('#company').val(companyIdFromUrl); // Set the dropdown to the value from the URL
+            filterImages(); // Trigger filtering with the URL-provided company ID
+        }
+
+        // Attach change event to the dropdown to filter images
+        $('#company').change(function () {
+            filterImages(); // Filter images when the company is changed
+        });
+    });
+
+    function filterImages() 
+    {
+        const companyId = $('#company').val(); // Get selected company ID
+        if (companyId) {
+            const currentUrl = new URL(window.location.href);
+            currentUrl.searchParams.set('company_id', companyId); // Update query parameter
+            window.history.pushState({}, '', currentUrl); // Update URL without reloading
+
+            $.ajax({
+                url: site_url + 'admin/settings/ModuleImageController/fetchImages', // Replace with your server-side PHP script URL
+                type: 'POST',
+                data: { company_id: companyId },
+                success: function (response) {
+                    console.log('response:', response);
+                    // console.log('length',$('#sample_1 tbody tr').length)
+                    // Destroy DataTable if already initialized
+                    if ($.fn.DataTable.isDataTable('#sample_1')) {
+                        $('#sample_1').DataTable().clear().destroy();
+                    }
+                    
+                    // Update table body
+                    $('#sample_1 tbody').html(response);
+                    
+                    // Reinitialize DataTable if there are rows
+                    $('#sample_1').DataTable({
+                        paging: true,
+                        searching: false,
+                        info: true
+                    });
+                },
+                error: function () {
+                    console.log('Error fetching images');
+                    alert('Failed to fetch images. Please try again.');
+                }
+            });
+        } else {
+            $('#sample_1 tbody').html('<tr><td colspan="5">Please select a company to view images.</td></tr>');
+        }
+    }
 </script>

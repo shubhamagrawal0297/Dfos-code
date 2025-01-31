@@ -428,6 +428,17 @@ $is_aggregator = $user_data['is_aggregator'];
                     </a>
                 </li>
                 <!-- end@@mitesh@19122024 -->
+
+                <!-- @maulik@24-12-2024 - ## add option in sidebar to upload module images -->
+                <li class="m-menu__item dashboardMenu" aria-haspopup="true">
+                    <a href="<?= site_url(); ?>admin/module-images/upload" class="m-menu__link">
+                        <img src="<?= site_url(); ?>assets/image_used/module_images.png" alt="Setup Infra Icon" class="m-menu__link-icon" style="width: 30px; height: 30px">
+                        <span class="m-menu__link-text">
+                            Module Images Upload
+                        </span>
+                    </a>
+                </li>
+                <!-- end@maulik -->
             <?php endif; ?>
 
             <?php //add raise ticket for normal user #vipin@18Jan2024
@@ -584,13 +595,13 @@ $is_aggregator = $user_data['is_aggregator'];
                     </li>
                 <?php } ?>
 
-                <?php
+                <?php 
                 //@kiran@20062024#userAdminModule //if (!in_array($user_role, array(3)) && !$is_aggregator)
                 if ($isModuleAdmin && !$is_aggregator):
                 ?>
                     <li class="m-menu__item " aria-haspopup="true" data-redirect="true">
                         <!-- <a href="<?= site_url('admin/formviaform/gui/flow'); ?>" class="m-menu__link "> --> <!-- //@gunjan@18052025 - code commented by gunjan-->
-                        <a href="<?php echo ($checkDasURLQ <= 0 || $checkDasURLQ != '') ? site_url('admin/formviaform/gui/flow') : '#'; ?>" class="m-menu__link"> <!-- //@gunjan@18052025 - Resolved bug for dashboard url redirection -->
+                        <a href="<?php echo ($checkDasURLQ <= 0 || $checkDasURLQ != '') ? site_url('admin/formviaform/gui/flow') : '#'; ?>" class="m-menu__link"> <!-- //@gunjan@18052025 - Resolved bug for dashboard url -->
                             <i class="m-menu__link-icon fa fa-file-text-o"></i>
                             <span class="m-menu__link-text">
                                 <?= isset($workflowDynamicName->label_name) ? $workflowDynamicName->label_name : 'Workflow' ?>

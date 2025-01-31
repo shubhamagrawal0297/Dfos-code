@@ -1949,6 +1949,21 @@ class FormViaFormGuiController extends CI_Controller
         $fvf_main_form_id = $this->input->get("fvf_main_form_id"); 
         $status = $this->input->get("status");
         $data = array('workflow_approve_status'=>$status);
+        
+        $currentRow = $this->Sitefunction->fetchDataSingleRow('form_via_form_main_forms', array('fvf_main_form_id'=>$fvf_main_form_id),['workflow_approve_status']);
+
+        #ActivityLog-start @mitesh@10012025
+        $logData = [
+            "action"=>"update",
+            "table_name"=>"form_via_form_main_forms",
+            "table_id"=>$fvf_main_form_id,
+            "log_type"=>'workflow_approval',
+            "existing_entry"=>json_encode($currentRow),
+            "additional_data"=>"Current Status = ".$currentRow->workflow_approve_status.", Updated Status = ".$status
+        ];
+        $this->ActivityLogModel->log_activity($logData);
+        #ActivityLog-end
+
         return $this->Sitefunction->updateData("form_via_form_main_forms","fvf_main_form_id",$fvf_main_form_id,$data);
     }
 
@@ -2011,7 +2026,6 @@ class FormViaFormGuiController extends CI_Controller
             /* QR End*/
         }
     }
-
 
     public function updateRedirectionStatus()
     {

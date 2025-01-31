@@ -1171,7 +1171,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                                                         <a class="nav-item nav-link active" id="nav-settings-tab" data-toggle="tab" href="#nav-settings<?= $qvalue->question_id ?>" role="tab" aria-controls="nav-settings" tag aria-selected="false">Check Control</a>
                                                                         <a class="nav-item nav-link" id="nav-flags-tab" data-toggle="tab" href="#nav-flags<?= $qvalue->question_id ?>" role="tab" aria-controls="nav-flags" aria-selected="false">Flags</a>
                                                                         <a class="nav-item nav-link" id="nav-formula-tab" data-toggle="tab" href="#nav-formula<?= $qvalue->question_id ?>" role="tab" aria-controls="nav-formula" aria-selected="false">Formula</a>
-                                                                        <a class="nav-item nav-link" id="nav-tag-tab" data-toggle="tab" href="#nav-tag<?= $qvalue->question_id ?>" role="tab" aria-controls="nav-tag" tag aria-selected="false">Tags</a>
+                                                                        <a class="nav-item nav-link" id="nav-tag-tab" data-toggle="tab" href="#nav-tag<?= $qvalue->question_id ?>" role="tab" aria-controls="nav-tag" tag aria-selected="false">Tags & Approvers</a>
                                                                         <a class="nav-item nav-link" id="nav-question-info-tab" data-toggle="tab" href="#nav-question-info<?= $qvalue->question_id ?>" role="tab" aria-controls="nav-question-info" aria-selected="true">Question Info</a>
                                                                         <a class="nav-item nav-link" id="nav-drilldown-tab" data-toggle="tab" href="#nav-drilldown<?= $qvalue->question_id ?>" role="tab" aria-controls="nav-drilldown" aria-selected="true" style="display:<?= $aPIDataTabStyle; ?>">API Data</a>
                                                                     </div>
@@ -1611,6 +1611,23 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                                                                     ?>
                                                                                 </select>
                                                                             </div>
+                                                                            <!-- @kiran@10012025#questionncapprovers -->
+                                                                            <div class="form-group m-form__group row">
+                                                                                <label for="example-email-input" class="form-label">
+                                                                                    NC approvers
+                                                                                </label>
+                                                                                <select class="form-control question_nc_approvers_cls" id="question_nc_approvers" name="question_nc_approvers[<?= $qvalue->question_id ?>][]" style="width: 100%;" multiple>
+                                                                                    <option value="">---Select Approvers---</option>
+                                                                                    <?php 
+                                                                                        foreach ($ncapprovers as $key => $value) {
+                                                                                            $ncapproversEx = $qvalue->question_nc_approvers ? explode(',',$qvalue->question_nc_approvers) : [];  
+                                                                                    ?>
+                                                                                        <option value="<?= $value->user_id; ?>" <?=in_array($value->user_id,$ncapproversEx) ? 'selected' : '';?>><?= $value->name; ?></option>
+                                                                                    <?php } ?>
+                                                                                </select>
+                                                                            </div>
+                                                                            <!-- end@kiran -->
+
                                                                         </div>
                                                                         <div class="tab-pane fade" id="nav-question-info<?= $qvalue->question_id ?>" role="tabpanel" aria-labelledby="nav-question-info-tab">
                                                                             <!-- @maulik@12-11-2024 ##-question-prefix -->
@@ -2421,7 +2438,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                                 <a class="nav-item nav-link active" id="nav-settings-tab" data-toggle="tab" href="#nav-settings" role="tab" aria-controls="nav-settings" tag aria-selected="false">Check Control</a>
                                                 <a class="nav-item nav-link" id="nav-flags-tab" data-toggle="tab" href="#nav-flags" role="tab" aria-controls="nav-flags" aria-selected="false">Flags</a>
                                                 <a class="nav-item nav-link" id="nav-formula-tab" data-toggle="tab" href="#nav-formula" role="tab" aria-controls="nav-formula" aria-selected="false">Formula</a>
-                                                <a class="nav-item nav-link" id="nav-tag-tab" data-toggle="tab" href="#nav-tag" role="tab" aria-controls="nav-tag" tag aria-selected="false">Tags</a>
+                                                <a class="nav-item nav-link" id="nav-tag-tab" data-toggle="tab" href="#nav-tag" role="tab" aria-controls="nav-tag" tag aria-selected="false">Tags & Approvers</a>
                                                 <a class="nav-item nav-link" id="nav-question-info-tab" data-toggle="tab" href="#nav-question-info" role="tab" aria-controls="nav-question-info" aria-selected="true">Question Info</a>
                                                 <a class="nav-item nav-link" id="nav-drilldown-tab" data-toggle="tab" href="#nav-drilldown" role="tab" aria-controls="nav-drilldown" aria-selected="true">API Data</a>
                                             </div>
@@ -2936,6 +2953,21 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                                             ?>
                                                         </select>
                                                     </div>
+
+                                                    <!-- @kiran@10012025#questionncapprovers -->
+                                                    <div class="form-group m-form__group row">
+                                                        <label for="example-email-input" class="form-label">
+                                                            NC approvers
+                                                        </label>
+                                                        <select class="form-control" id="question_nc_approvers" name="question_nc_approvers" style="width: 100%;" multiple>
+                                                            <option value="">---Select Approvers---</option>
+                                                            <?php foreach ($ncapprovers as $key => $value) { ?>
+                                                                <option value="<?= $value->user_id; ?>"><?= $value->name; ?></option>
+                                                            <?php } ?>
+                                                        </select>
+                                                    </div>
+                                                    <!-- end@kiran -->
+
                                                 </div>
 
                                                 <!-- @mitesh-13062024 -->
@@ -3098,7 +3130,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                                 <a class="nav-item nav-link active" id="nav-settings-tab" data-toggle="tab" href="#nav-settings" role="tab" aria-controls="nav-settings" tag aria-selected="false">Check Control</a>
                                                 <a class="nav-item nav-link" id="nav-flags-tab" data-toggle="tab" href="#nav-flags" role="tab" aria-controls="nav-flags" aria-selected="false">Flags</a>
                                                 <a class="nav-item nav-link" id="nav-formula-tab" data-toggle="tab" href="#nav-formula" role="tab" aria-controls="nav-formula" aria-selected="false">Formula</a>
-                                                <a class="nav-item nav-link" id="nav-tag-tab" data-toggle="tab" href="#nav-tag" role="tab" aria-controls="nav-tag" tag aria-selected="false">Tags</a>
+                                                <a class="nav-item nav-link" id="nav-tag-tab" data-toggle="tab" href="#nav-tag" role="tab" aria-controls="nav-tag" tag aria-selected="false">Tags & Approvers</a>
                                                 <a class="nav-item nav-link " id="nav-question-info-tab" data-toggle="tab" href="#nav-question-info" role="tab" aria-controls="nav-question-info" aria-selected="true">Question Info</a>
                                                 <a class="nav-item nav-link " id="nav-drilldown-tab" data-toggle="tab" href="#nav-drilldown" role="tab" aria-controls="nav-drilldown" aria-selected="true">API Data</a>
                                             </div>
@@ -3473,6 +3505,19 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                                             ?>
                                                         </select>
                                                     </div>
+                                                    <!-- @kiran@10012025#questionncapprovers -->
+                                                    <div class="form-group m-form__group row">
+                                                        <label for="example-email-input" class="form-label">
+                                                            NC approvers
+                                                        </label>
+                                                        <select class="form-control" id="question_nc_approvers" name="question_nc_approvers" style="width: 100%;" multiple>
+                                                            <option value="">---Select Approvers---</option>
+                                                            <?php foreach ($ncapprovers as $key => $value) { ?>
+                                                                <option value="<?= $value->user_id; ?>"><?= $value->name; ?></option>
+                                                            <?php } ?>
+                                                        </select>
+                                                    </div>
+                                                    <!-- end@kiran -->
                                                 </div>
 
                                                 <!-- @mitesh-13062024 -->
@@ -4285,6 +4330,13 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
             placeholder: 'Select Tag'
         });
         // end#M0207@maulik
+        
+        //@kiran@10012025#questionncapprovers - NC approvers select 2 searchable
+        $(this).parents('.innerElements').find('.questionInformationPopup').find('.question_nc_approvers_cls').select2({
+            placeholder: 'Select NC Approvers'
+        });
+        //end@kiran
+
         $(this).parents('.innerElements').find('.questionInformationPopup .quesInfoModal').show();
     })
 
@@ -4378,6 +4430,11 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
         //End
 
         answerTypes.find('.questionInformationPopup').find('select[name="global_tag_id"]').attr('name', 'global_tag_id[' + newEle + ']');
+
+        //@kiran@10012025#questionncapprovers
+        answerTypes.find('.questionInformationPopup').find('select[name="question_nc_approvers"]').attr('name', 'question_nc_approvers[' + newEle + '][]');
+        //end@kiran
+
         answerTypes.find('.questionInformationPopup').find('input[name="question_nc"]').attr('name', 'question_nc[' + newEle + ']');
         answerTypes.find('.questionInformationPopup').find('input[name="number_value_label"]').attr('name', 'number_value_label[' + newEle + ']'); //@shraddha
         answerTypes.find('.questionInformationPopup').find('input[name="question_image"]').attr({
@@ -4490,6 +4547,13 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
             placeholder: "Select Tag"
         });
         // end#M0207@maulik
+
+        //@kiran@10012025#questionncapprovers - reinitialize NC approvers selection dropdown after clone
+        answerTypes.find('.questionInformationPopup').find('#question_nc_approvers').select2({
+            placeholder: "Select NC Approvers"
+        });
+        //end@kiran
+
     });
 
     // #Maulik@28Feb2024
@@ -4930,6 +4994,13 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
     $('#global_tag_id').select2({
         placeholder: "Select Tag"
     });
+
+    //@kiran@10012025#questionncapprovers
+    $('#question_nc_approvers').select2({
+        placeholder: "Select NC Approvers"
+    });
+    //end@kiran
+
     $('#drilldown_relational_qn_id').select2({
         placeholder: "Select Question",
         allowClear: true

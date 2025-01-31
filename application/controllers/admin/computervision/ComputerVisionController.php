@@ -753,7 +753,9 @@ class ComputerVisionController extends CI_Controller
                     } else {
                         $size = 'INT(' . $d_length . ')';
                     }
-                } else if ($data_type == "varchar") {
+                }else if($data_type == 'tinyint'){
+                    $size = "TINYINT(" . 3 . ")";
+                }else if ($data_type == "varchar") {
                     $d_length = !empty($d_length) ? $d_length : '255';
                     $size = 'VARCHAR(' . $d_length . ')';
                 } else if ($data_type == "text") {
@@ -778,7 +780,7 @@ class ComputerVisionController extends CI_Controller
                         "tag_type" => $tag_type,
                         "parameter_name" => $parameter_name,
                         "data_type" => $data_type,
-                        "data_length" => $d_length,
+                        "data_length" => $data_type == 'tinyint' ? 3 : $d_length,
                         "virtual_production_status" => $virtual_production_status,
                         "cycle_time_status" => $cycle_time_status,
                         "parameter_datatype" => $parameterDataType,

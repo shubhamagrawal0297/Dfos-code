@@ -74,7 +74,7 @@ $this->load->view("layout/header");
 									<th>Total Planned Production</th>
 									<th>Start Date</th>
 									<th>Start Time</th>
-									<th></th>
+									<th>Active Multiplier</th>
 								</tr>
 							</thead>
 							<tbody>
@@ -85,7 +85,7 @@ $this->load->view("layout/header");
 											<option value="">Select Model</option>
 											<?php if(!empty($mould_list)) : ?>
 												<?php foreach ($mould_list as $key => $value) : ?>
-													<option value="<?=$value->mould_id;?>" <?=(!empty($edit_data) && $edit_data->mould_id == $value->mould_id ? 'selected' : '');?>><?=$value->mould_name;?></option>
+													<option value="<?=$value->mould_id;?>" <?=(!empty($edit_data) && $edit_data->mould_id == $value->mould_id ? 'selected' : '');?> rel="<?=$value->active_cavities;?>" ><?=$value->mould_name;?></option>
 												<?php endforeach; ?>
 											<?php endif; ?>
 										</select>
@@ -110,9 +110,8 @@ $this->load->view("layout/header");
 										<!-- <a href="javascript:void(0)" onclick="functionModelChange('1')" class=" ml-1 mt-1" title="Click here to Calculate End Date and Time" ><i class="fa fa-calculator" style="font-size:30px;" ></i></a> -->
 										
 									</td>
-									<td>
-										<a href="javascript:void(0)" onclick="functionModelChange('1')" class=" ml-1 mt-1 btn btn-dark" title="Click here to Calculate End Date and Time">Calculate</a>
-
+									<td>		
+										<input type='number' class="form-control m-input" onmouseup="functionClear('1')" onkeyup="functionClear('1')" name="active_multipler[]" id="active_multipler_1" min="0"  value="<?=(!empty($edit_data) ? $edit_data->total_plan_production : 0);?>"  />
 										<!-- <button type="Submit" class="btn btn-success">
                                     Submit
                                 </button> -->
@@ -122,7 +121,7 @@ $this->load->view("layout/header");
 									<th>End Time</th>
 									<th>Planned Weight</th>
 									<th>Planned Energy</th>
-									<!-- <th>Confidence %</th> -->
+									<th></th>
 									</thead>
 									<tr>
 										
@@ -146,6 +145,9 @@ $this->load->view("layout/header");
 									</td>
 									<td>
 										<input class="form-control m-input planned_energy_1" type="number" value="" name="planned_energy_1[]" disabled >
+									</td>
+									<td>
+										<a href="javascript:void(0)" onclick="functionModelChange('1')" class=" ml-1 mt-1 btn btn-dark" title="Click here to Calculate End Date and Time">Calculate</a>
 									</td>
 									<!-- <td>
 										<input  class="form-control m-input confidence_1 confidence" type="text" value="0" name="confidence[]" readonly required>
@@ -234,7 +236,7 @@ $this->load->view("layout/header");
 								<td><?=$i;?></td>
 								<td><?=(!empty($location) ? $location->location_name : '');?></td>
 								<td><?=(!empty($moulddata) ? $moulddata->mould_name : '');?></td>
-								<td><?=(!empty($moulddata) ? $moulddata->active_cavities : 0);?></td>
+								<td><?=($row->active_multipler > 0 ? $row->active_multipler : (!empty($moulddata) ? $moulddata->active_cavities : 0));?></td>
 								<td><?=$row->total_plan_production;?></td>
 								<td><?=$tt_prod;?></td>
 								<td><?=!empty($production_weight) ? $production_weight : 0;?></td>
@@ -496,6 +498,9 @@ $this->load->view("layout/header");
 
     	var planned_weight = ".planned_weight_"+indexID;
     	var planned_energy = ".planned_energy_"+indexID;
+
+		var active_multipler_id = "#active_multipler_"+indexID; //active multipler id
+		var active_multipler_val = $(active_multipler_id).val();
     	// var confidence = ".confidence_"+indexID;
 
     	var start_time = $(startTime).val();
@@ -530,7 +535,7 @@ $this->load->view("layout/header");
                 		$.ajax({
 				            url : site_url+"admin/settings/digital_twin/DigitaltwinController/calculateendDate",
 				            type : 'GET',
-				            data : {resource_id:resource_id,model_id:model_id,start_time:start_time,start_date:start_date,planProductionVal:planProductionVal},
+				            data : {resource_id:resource_id,model_id:model_id,start_time:start_time,start_date:start_date,planProductionVal:planProductionVal,active_multipler_val:active_multipler_val},
 				            cache: false,
 				            timeout: 20000,
 				            success : function(response) { 
@@ -620,5 +625,14 @@ $this->load->view("layout/header");
 		$(".plan_end_time").val(end_time);
     	$('#planned-extend-model').modal('toggle');
     });
+
+	$(".model-id").on("change", function(){
+		var active_multipler = $(this).find("option:selected").attr('rel');
+		// alert(active_multipler);
+		if(active_multipler){
+			$("#active_multipler_1").val(active_multipler);
+		}
+	});
+
 </script>
 <script src="<?=site_url();?>assets/demo/demo3/custom/components/forms/widgets/bootstrap-switch.js" type="text/javascript"></script>

@@ -455,7 +455,6 @@ class DashboardController extends CI_Controller
 
         $this->load->model("ModuleModel");
         $data['moduletype_list'] = $this->ModuleModel->getmoduleStatic();
-
         if ($this->user_role == 2 && !$search_data) //Bind module which are not came through API response / not have any module added in it
         {
             //get module_name and display_module_name in comma seperated list
@@ -586,166 +585,11 @@ class DashboardController extends CI_Controller
         return $modulegroups_data;
     }
 
-    // public function dashboardModuleAddNew()
-    // {
-    //     $this->UrlAccessModel->canAcessDashboard(2,5,7);////@mitesh@26112024#brokenaccesscontrol
-    //     //@gunjan@10092024 - #vaptreport - Absence of Rate Limit on Module Creation
-    //     //$this->load->helper('ratelimit_helper');
-
-    //     // Get the user's IP address
-    //     $ip_address = getIpAddress(); // Use your existing function or $_SERVER['REMOTE_ADDR']
-
-    //     // Enforce rate limiting: max 3 requests every 5 minutes (300 seconds)
-    //     //limitRequests($ip_address, 3, 300);
-    //     //@end
-
-    //     $url = $_SERVER['HTTP_REFERER'];
-
-    //     $module_name = trim($this->input->post("module_name"));
-
-    //     if (empty($module_name)) {
-    //         $this->session->set_flashdata('error', 'Module name is invalid');
-    //         redirect($url);
-    //         die();
-    //     }
-
-    //     $insertData = $_POST;
-
-    //     $array_arg_check = array("table" => "modules", "fieldname" => "module_name", "id" => $module_name, "fieldname2" => "company_id", "id2" => $this->company_id, "fieldnotequal" => null, "fieldnotid" => null);
-    //     $already = $this->CommonConnectionModel->checkAlreadyExitsName($array_arg_check);
-
-    //     if ($already) {
-    //         $this->session->set_flashdata('error', 'Name already exits.');
-    //         redirect($url);
-    //         die();
-    //     }
-
-    //     $insertData['created_at'] = CURRENT_DATETIME;
-        
-    //     // @maulik@01012025 ## copy uploaded image to new directory
-    //     $uploaded_module_image = $insertData['module_image'];
-    //     $oldImageDir = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id .  '/module_logos/';
-    //     $newImageDir = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/module-images/';
-
-    //     // Ensure the destination directory exists, or create it
-    //     if (!is_dir($newImageDir)) {
-    //         if (!mkdir($newImageDir, 0777, true)) {
-    //             error_log("Failed to create directory: $newImageDir");
-    //             die("Error: Unable to create destination directory.");
-    //         }
-    //         $this->createIndexHtml($newImageDir);
-    //     }
-
-    //     // Construct the full paths for the source and destination
-    //     $oldImagePath = $oldImageDir . $uploaded_module_image;
-    //     $newImagePath = $newImageDir . $uploaded_module_image;
-
-    //   //  print_r();
-    //    // die;
-
-    //     if (!is_dir($newImageDir)) {
-    //         mkdir($newImageDir, 0777, true); // Creates the directory with proper permissions
-    //     }
-
-    //     print_r($newImagePath);
-    //     die;
-    //     // Check if the source file exists before copying
-    //     if (file_exists($oldImagePath)) {
-    //         if (!copy($oldImagePath, $newImagePath)) {
-    //             error_log("Failed to copy $oldImagePath to $newImagePath");
-    //             die("Error: Unable to copy the file.");
-    //         } else {
-    //             error_log("File successfully copied from $oldImagePath to $newImagePath");
-    //         }
-    //     } else {
-    //         error_log("Source file does not exist: $oldImagePath");
-    //         die("Error: Source file does not exist.");
-    //     }
-    //     // end @maulik@01012025
-
-    //     //@gunjan@11062024-Module image uploading code
-    //     // if (isset($_FILES['module_image']) && $_FILES['module_image'] != '' && $_FILES['module_image']['name'] != '') {
-    //     //     $date = date('Y-m-d', strtotime(CURRENT_DATETIME));
-    //     //     $year = date('Y', strtotime($date));
-    //     //     $month = date('m', strtotime($date));
-    //     //     $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/module-images/';
-    //     //     $argFile = (object)array("fileName" => 'module_image', "upload_path" => $upload_path, "is_date" => 0); //is_date=>1
-    //     //     $audit_temp_image = $this->ImageUpload->imageUploadNew($argFile);
-    //     //     if ($audit_temp_image) {
-    //     //         $insertData['module_image'] = $audit_temp_image;
-    //     //     }
-    //     // }
-    //     //@end
-
-    //     $data_insert_id = $this->CommonConnectionModel->insertData("modules", $insertData);
-    //     //@maulik@mixpanel-11/11/2024
-    //     $moduleData = $this->Sitefunction->fetchData("modules", array("module_id" => $data_insert_id), "module_name")[0] ?? "";
-
-    //     $this->MixPanelModal->trackActivity(
-    //         $this->user_id,
-    //         'Admin - Module Created',
-    //         array(
-    //             // "Module ID" => $this->module_id,
-    //             "Company ID" =>  $this->company_id,
-    //             'Module Id' => $data_insert_id,
-    //             'Module Name' => $moduleData->module_name
-    //         )
-    //     );
-
-    //     if (!empty($data_insert_id) && $data_insert_id > 0 && $insertData['module_type'] == 'audit') {
-    //         $iot_url = site_url('admin/iot/dashboard/view') . '?module_id=' . $data_insert_id;
-    //         $dataArray = array(
-    //             "module_id" => $data_insert_id,
-    //             "title" => "iOT",
-    //             "url" => $iot_url,
-    //             "height" => 1200,
-    //             "url_status" => "0",
-    //             "created_at" => CURRENT_DATETIME
-    //         );
-    //         $this->Sitefunction->insertData("modules_url", $dataArray);
-    //     }
-    //     // @Maulik@11-04-2024 inserting create date and expiry date to module_subscription table when module is created
-    //     else if (!empty($data_insert_id) && $data_insert_id > 0) {
-    //         $current_date = date('Y-m-d'); // Get the current date
-    //         $expiry_date = date('Y-m-d', strtotime($current_date . ' +1 year'));
-    //         // @Maulik@11-04-2024 updating expiry_date in modules table when new module is created
-    //         if ($data_insert_id) {
-    //             $update_module_data = array(
-    //                 "expiry_date" => date('Y-m-d', strtotime($expiry_date)),
-    //                 "updated_at" => CURRENT_DATETIME
-    //             );
-    //             $this->Sitefunction->updateData("modules", "module_id", $data_insert_id, $update_module_data);
-    //             //@maulik@mixpanel-11/11/2024
-
-    //             $this->MixPanelModal->trackActivity(
-    //                 $this->user_id,
-    //                 'Admin - Module Updated',
-    //                 array(
-    //                     // "Module ID" => $this->module_id,
-    //                     "Company ID" =>  $this->company_id,
-    //                     'Module Id' => $data_insert_id,
-    //                     'Module Name' => $moduleData->module_name
-    //                 )
-    //             );
-    //         }
-    //         $module_subs_Array = array(
-    //             "module_id" => $data_insert_id,
-    //             "subscription_date" => $current_date,
-    //             "expiry_date" => $expiry_date,
-    //             "created_at" => CURRENT_DATETIME,
-    //             "updated_at" => CURRENT_DATETIME
-
-    //         );
-    //         $this->Sitefunction->insertData("module_subscriptions", $module_subs_Array);
-    //     }
-
-    //     $this->session->set_flashdata('success', 'Inserted Successfully.');
-    //     redirect($url);
-    // }
-
     public function dashboardModuleAdd()
     {
-        $this->UrlAccessModel->canAcessDashboard([2,5,7]);////@mitesh@26112024#brokenaccesscontrol //@maulik21012025 pass user role as array
+        // error_reporting(-1);
+        // ini_set('display_errors', 1);
+        $this->UrlAccessModel->canAcessDashboard([2,5,7]);////@mitesh@26112024#brokenaccesscontrol
         //@gunjan@10092024 - #vaptreport - Absence of Rate Limit on Module Creation
         //$this->load->helper('ratelimit_helper');
 
@@ -778,23 +622,49 @@ class DashboardController extends CI_Controller
         }
 
         $insertData['created_at'] = CURRENT_DATETIME;
+        
+        // @maulik@01012025 ## copy uploaded image to new directory
+        $uploaded_module_image = $insertData['module_image'];
+        $oldImageDir = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id .  '/module_logos/';
+        $newImageDir = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/module-images/';
 
-        //@gunjan@11062024-Module image uploading code
-        if (isset($_FILES['module_image']) && $_FILES['module_image'] != '' && $_FILES['module_image']['name'] != '') {
-            $date = date('Y-m-d', strtotime(CURRENT_DATETIME));
-            $year = date('Y', strtotime($date));
-            $month = date('m', strtotime($date));
-            $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/module-images/';
-            $argFile = (object)array("fileName" => 'module_image', "upload_path" => $upload_path, "is_date" => 0); //is_date=>1
-            $audit_temp_image = $this->ImageUpload->imageUploadNew($argFile);
-            if ($audit_temp_image) {
-                $insertData['module_image'] = $audit_temp_image;
+        // Construct the full paths for the source and destination
+        $oldImagePath = $oldImageDir . $uploaded_module_image;
+        $newImagePath = $newImageDir . $uploaded_module_image;
+
+        // Check if the source file exists before copying
+        if (file_exists($oldImagePath)) 
+        {
+            if($uploaded_module_image)
+            {
+                // Ensure the destination directory exists, or create it
+                if (!is_dir($newImageDir)) {
+                    if (!mkdir($newImageDir, 0777, true)) {
+                        error_log("Failed to create directory: $newImageDir");
+                        die("Error: Unable to create destination directory.");
+                    }
+                    $this->createIndexHtml($newImageDir);
+                }
+                copy($oldImagePath, $newImagePath);
             }
         }
+        // end @maulik@01012025
+
+        //@gunjan@11062024-Module image uploading code
+        // if (isset($_FILES['module_image']) && $_FILES['module_image'] != '' && $_FILES['module_image']['name'] != '') {
+        //     $date = date('Y-m-d', strtotime(CURRENT_DATETIME));
+        //     $year = date('Y', strtotime($date));
+        //     $month = date('m', strtotime($date));
+        //     $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/module-images/';
+        //     $argFile = (object)array("fileName" => 'module_image', "upload_path" => $upload_path, "is_date" => 0); //is_date=>1
+        //     $audit_temp_image = $this->ImageUpload->imageUploadNew($argFile);
+        //     if ($audit_temp_image) {
+        //         $insertData['module_image'] = $audit_temp_image;
+        //     }
+        // }
         //@end
 
         $data_insert_id = $this->CommonConnectionModel->insertData("modules", $insertData);
-
         // @maulik@21012025 ## map module_id in admin purpose when it admin creates  
         if ($this->user_role == 7) {
             // Fetch the existing user_admin_modules value
@@ -827,7 +697,6 @@ class DashboardController extends CI_Controller
             );
         }
         // end@maulik
-
         //@maulik@mixpanel-11/11/2024
         $moduleData = $this->Sitefunction->fetchData("modules", array("module_id" => $data_insert_id), "module_name")[0] ?? "";
 
@@ -888,10 +757,11 @@ class DashboardController extends CI_Controller
             );
             $this->Sitefunction->insertData("module_subscriptions", $module_subs_Array);
         }
-
         $this->session->set_flashdata('success', 'Inserted Successfully.');
         redirect($url);
     }
+
+
 
     /* New code*/
     // Nilesh Work Start
@@ -1056,7 +926,6 @@ class DashboardController extends CI_Controller
     // Devloper : Nilesh Pandit 
     public function iotDashboardKpi()
     {
-
         $resource_id = $this->input->get('resource_id');
         $type_view = $this->input->get('type');
         $module_id = $this->input->get('module_id');
@@ -1064,7 +933,7 @@ class DashboardController extends CI_Controller
         if (isset($module_id) && $module_id != '') {
             $this->module_id = $module_id;
         }
-         // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
         if(!isset($this->module_id) || empty($this->module_id)){
             redirect('admin/dashboard?clear=1','refrsh');
         }
@@ -2200,11 +2069,6 @@ class DashboardController extends CI_Controller
     }
     public function zoom_combined_graph()
     {
-        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
-        if(!isset($this->module_id) || empty($this->module_id)){
-            redirect('admin/dashboard?clear=1','refrsh');
-        }
-        // end
         $id = $this->input->get('id');
         $compbined_graph = $this->SitefunctionIot->get_data_by_id("tbl_weld_insight_graph_list", "module_id", $this->module_id, "*", array("graph_status" => "1", "id" => $id), "graph_order", "ASC", "", "row");
 
@@ -2395,7 +2259,7 @@ class DashboardController extends CI_Controller
     // Developer : Nilesh Pandit
     public function filterDashboarGraph()
     {
-         // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
         if(!isset($this->module_id) || empty($this->module_id)){
             redirect('admin/dashboard?clear=1','refrsh');
         }
@@ -2897,7 +2761,7 @@ class DashboardController extends CI_Controller
     }
     public function functionBooleanKPI($resource_id = 0, $group_id = 0)
     {
-         // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
         if(!isset($this->module_id) || empty($this->module_id)){
             redirect('admin/dashboard?clear=1','refrsh');
         }
@@ -2938,7 +2802,7 @@ class DashboardController extends CI_Controller
 
     public function kpiLabelList($resource_id = 0, $group_id = 0, $todate = '')
     {
-         // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
         if(!isset($this->module_id) || empty($this->module_id)){
             redirect('admin/dashboard?clear=1','refrsh');
         }
@@ -3179,7 +3043,7 @@ class DashboardController extends CI_Controller
     }
     public function booleankpiLabelList($resource_id = 0, $group_id = 0, $todate = "")
     {
-         // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
         if(!isset($this->module_id) || empty($this->module_id)){
             redirect('admin/dashboard?clear=1','refrsh');
         }
@@ -3254,7 +3118,7 @@ class DashboardController extends CI_Controller
     }
     public function booleanKPILabelNew($resource_id = 0, $group_id = 0, $todate = '')
     {
-         // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
         if(!isset($this->module_id) || empty($this->module_id)){
             redirect('admin/dashboard?clear=1','refrsh');
         }
@@ -3320,7 +3184,7 @@ class DashboardController extends CI_Controller
     }
     public function spcKpiList($resource_id = 0, $group_id = 0, $todate = "")
     {
-         // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
+        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
         if(!isset($this->module_id) || empty($this->module_id)){
             redirect('admin/dashboard?clear=1','refrsh');
         }
@@ -4020,7 +3884,6 @@ class DashboardController extends CI_Controller
     }
     public function functionGetUnitKPI($resource_id = 0, $group_id = 0, $todate = "")
     {
-
         if ($todate == '') {
             $todate = date('Y-m-d');
         }
@@ -4084,11 +3947,6 @@ class DashboardController extends CI_Controller
     }
     public function filterUnitGraph()
     {
-        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
-        if(!isset($this->module_id) || empty($this->module_id)){
-            redirect('admin/dashboard?clear=1','refrsh');
-        }
-        // end
         $dataArray = array();
         $graph_id = $this->input->get('graph_id');
         $resource_id = $this->input->get('resource_id');
@@ -4135,11 +3993,6 @@ class DashboardController extends CI_Controller
     }
     public function groupCharList($resource_id = 0, $group_id = 0, $todate = "")
     {
-        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
-        if(!isset($this->module_id) || empty($this->module_id)){
-            redirect('admin/dashboard?clear=1','refrsh');
-        }
-        // end
         $graphLabelArray = array();
         if ($todate == "") {
             $todate = date('Y-m-d');
@@ -4237,11 +4090,6 @@ class DashboardController extends CI_Controller
     }
     public function complexKpiList($resource_id = 0, $group_id = 0, $todate = "")
     {
-        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
-        if(!isset($this->module_id) || empty($this->module_id)){
-            redirect('admin/dashboard?clear=1','refrsh');
-        }
-        // end
         if ($todate == "") {
             $todate = date('Y-m-d');
         }
@@ -4372,11 +4220,6 @@ class DashboardController extends CI_Controller
     }
     public function filterCombinedGraph()
     {
-        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
-        if(!isset($this->module_id) || empty($this->module_id)){
-            redirect('admin/dashboard?clear=1','refrsh');
-        }
-        // end
         $graphLabelArray = array();
         $resource_id = $this->input->get('resource_id');
         $chart_id = $this->input->get('chart_id');
@@ -4499,11 +4342,6 @@ class DashboardController extends CI_Controller
     // devloper : Nilesh Pandit
     public function allTypeGraphFilter()
     {
-        // @Nilesh@16012025##check-module-session-expiry-redirect-to-dashboard-page
-        if(!isset($this->module_id) || empty($this->module_id)){
-            redirect('admin/dashboard?clear=1','refrsh');
-        }
-        // end
         $graphArray = array();
         $graphLabelArray = array();
         $resource_id = $this->input->get("resource_id");

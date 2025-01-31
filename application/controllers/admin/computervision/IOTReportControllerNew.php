@@ -49,9 +49,23 @@ class IOTReportControllerNew extends CI_Controller
         $today = $this->input->post("today");
         if(!empty($quarter_table) && $quarter_table != 'current_q'){
             $table_name = $quarter_table;
+            if(!$this->db->table_exists($table_name)){
+                $table_name = "plc_floattable_".$resource_id;
+            }
         }else{
         	$table_name = "plc_floattable_".$resource_id;
         }
+
+        $rowReportColArray = array();
+
+        if(!empty($selTag)){
+    		foreach ($selTag as $key => $tid) {
+                if ($this->db->field_exists($tid, $table_name)) {
+                    $rowReportColArray[] = $tid;
+                }
+    		}
+    	}
+
         if(!empty($today) && $today == 'checked'){
             $fromdate = date('Y-m-d');
             $todate = date('Y-m-d');
@@ -65,7 +79,7 @@ class IOTReportControllerNew extends CI_Controller
             "company_id"=>$this->company_id,
             "module_id"=>$this->module_id,
             "resources_ids"=>$resource_id,
-            "tag_ids"=> (!empty($selTag) ? implode(",",$selTag) : ''),
+            "tag_ids"=> (!empty($selTag) ? implode(",",$rowReportColArray) : ''),
             "report_type" => "row",
             "formdate" => $fromdate,
             "todate" => $todate,
@@ -84,8 +98,8 @@ class IOTReportControllerNew extends CI_Controller
         $_POST["todate"] = $todate;
         $array_arg = array('table'=>$table_name,'resource_id'=>$resource_id, "fromdate"=>$fromdate, "todate"=>$todate);
         $array_header = array('id','created_at');
-        if(!empty($selTag)){
-            $array_header = array_merge($array_header,$selTag);
+        if(!empty($rowReportColArray)){
+            $array_header = array_merge($array_header,$rowReportColArray);
         }
 
         $_POST["columns_list"] = $array_header;
@@ -95,7 +109,7 @@ class IOTReportControllerNew extends CI_Controller
         foreach($result as $row){
             $i++;
             $object = array($i, $row->id, $row->created_at);
-            foreach ($selTag as $tag_id) {
+            foreach ($rowReportColArray as $tag_id) {
             	$object[] = $row->$tag_id ?? '';
             }
             $result_array[] = $object;
@@ -140,16 +154,24 @@ class IOTReportControllerNew extends CI_Controller
     }
     public function get_table_header(){
     	$tag_id = $this->input->get("tag_id");
-    	// $response= array('Sr.No','Id','Created At');
-    	// $response = (object) array("tag_id")
-    	// $response = "<th>Sr.No</th><th>Id</th><th>Created At</th>";
+        $quarter_table = $this->input->get("quarter_table");
+        $resource_id = $this->input->get("resource_id");
+        $table_name = "";
+        if(!empty($quarter_table) && $quarter_table != 'current_q'){
+            $table_name = $quarter_table;
+            if(!$this->db->table_exists($table_name)){
+                $table_name = "plc_floattable_".$resource_id;
+            }
+        }else{
+        	$table_name = "plc_floattable_".$resource_id;
+        }
     	if(!empty($tag_id)){
     		foreach ($tag_id as $key => $id) {
-    			$res_id = substr($id, 3);
-    			$tag_data = $this->Sitefunction->getIdWiseData("ank_tags","tag_id",$res_id);
-    			// $response .= "<th>".$tag_data->tag_type ?? ''."</th>";
-    			$response[] = $tag_data;
-    			// $response[] = $tag_data->tag_type ?? '';
+                if ($this->db->field_exists($id, $table_name)) {
+                    $res_id = substr($id, 3);
+                    $tag_data = $this->Sitefunction->getIdWiseData("ank_tags","tag_id",$res_id);
+                    $response[] = $tag_data;
+                }
     		}
     	}
     	echo json_encode($response);
@@ -158,9 +180,6 @@ class IOTReportControllerNew extends CI_Controller
 
     // temp production report 
     public function production_report($fvf_main_form_id = 1021){
-        if(!isset($this->module_id) || empty($this->module_id)){
-            redirect('admin/dashboard?clear=1','refrsh');
-        }
         $shift_id = $this->input->get("shift");
         $today = date('Y-m-d');
         $array_arg = array("fvf_main_form_id"=>$fvf_main_form_id);

@@ -61,7 +61,8 @@ $this->load->view("layout/header");
 								<i class="la la-gear"></i>
 							</span>
 							<h3 class="m-portlet__head-text">
-								Downtime Reason
+								<span  style="float: left;margin-top:8px;" >Downtime Reason</span>
+								<a href="<?=site_url('admin/reason/master/downtime/reason/csv_upload');?>" class="btn" style="float: right;"><b><img src="<?=site_url();?>assets/image_used/excel_img.png" width="20px">Bulk Upload</b></a>
 							</h3>
 						</div>
 					</div>
@@ -91,7 +92,7 @@ $this->load->view("layout/header");
 											<select class="form-control m-input m-select2 module-id" id="module_id_1" name="module_id[1]" onchange="functionModuleChange(this,1)" >
 												<option value="">Select Module </option>
 												<?php foreach ($module_list as $mkey => $mrow) : ?>
-													<option value="<?=$mrow->module_id;?>"><?=$mrow->module_name;?></option>
+													<option value="<?=$mrow->module_id;?>" <?=!empty($edit_data) && $edit_data->module_id == $mrow->module_id ? 'selected' : '';?> ><?=$mrow->module_name;?></option>
 												<?php endforeach ?>
 											</select>
 										</td>

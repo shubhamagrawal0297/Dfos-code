@@ -65,7 +65,6 @@ class GoogleLoginController extends CI_Controller {
         
         if(!$userData){
             $this->session->unset_userdata('token');
-            //$this->session->set_flashdata('error', 'Email id does not exits.');
             $this->session->set_flashdata('error', 'Email id does not exist.'); //@gunjan@08012025 - corrected exist word.
             redirect("/login");
         }

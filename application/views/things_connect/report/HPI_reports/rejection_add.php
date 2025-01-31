@@ -2,6 +2,17 @@
     $mintime = !empty($dashboard_data) ? date("H:i:s a",strtotime($dashboard_data->start_at)) : '00:00:00'; 
     $maxtime = !empty($dashboard_data) ? date("H:i:s a",strtotime($dashboard_data->end_at)) : '00:00:00'; 
     $default_date = !empty($dashboard_data) ? date("Y-m-d",strtotime($dashboard_data->start_at)) : date('Y-m-d'); 
+
+    // @Nilesh@21012025##-dynamic columns name header
+    $cl_sku = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"sku");
+    $cl_rejection_quantity = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"rejection_quantity");
+    $cl_rejection_weight = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"rejection_weight");
+    $cl_rejection_reason = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"rejection_reason");
+    $cl_station_master = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"station_master");
+    $cl_remark = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"remark");
+    $cl_action = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"action");
+    // end
+
 ?>
 <style type="text/css">
     #sample_2 tbody td{
@@ -39,114 +50,162 @@
             <table class="table table-bordered display nowrap" style="width:100%" id="sample_2">
                 <thead>
                     <tr>
-                        <th>SKU</th>
-                        <!-- <th>SKU Quantity</th> -->
+                    <?php if($cl_sku->is_display): ?>
+                        <th><?=$cl_sku->columnName;?></th>
+                    <?php endif;?>
+                    <?php if($cl_rejection_quantity->is_display): ?>
+                        <th><?=$cl_rejection_quantity->columnName;?></th>
+                    <?php endif;?>
+                    <?php if($cl_rejection_weight->is_display): ?>
+                        <th><?=$cl_rejection_weight->columnName;?></th>
+                    <?php endif;?>
+                    <?php if($cl_rejection_reason->is_display): ?>
+                        <th><?=$cl_rejection_reason->columnName;?></th>
+                    <?php endif;?>
+                    <?php if($cl_station_master->is_display): ?>
+                        <th><?=$cl_station_master->columnName;?></th>
+                    <?php endif;?>
+                    <?php if($cl_remark->is_display): ?>
+                        <th><?=$cl_remark->columnName;?></th>
+                    <?php endif;?>
+                    <?php if($cl_action->is_display): ?>
+                        <th><?=$cl_action->columnName;?></th>
+                    <?php endif;?>
+                        <!-- <th>SKU</th>
                         <th>Rejection Quantity</th>
                         <th>Rejection Weight(In Gram)</th>
                         <th>Rejection Reason</th>
                         <th>Station Master</th>
                         <th>Remark</th>
-                        <th>Action</th>
+                        <th>Action</th> -->
                     </tr>
                 </thead>
                 <tbody>
                     <?php if(!empty($dataList)) { ?>
                     <?php foreach ($dataList as $key => $row) { ?>
                     <tr>
-                        <td>
-                            <input type="hidden" name="id[]" value="<?=$row->id;?>">
-                            <select class="form-control m-input" name="model_id[]" required >
-                                <option value="">Select Model</option>
-                                <?php if(!empty($model_list)) : ?>
-                                    <?php foreach ($model_list as $mkey => $mvalue) : ?>
-                                        <option value="<?=$mvalue->mould_id;?>" <?=(!empty($row->model_id) && $row->model_id == $mvalue->mould_id ? 'selected' : '');?> ><?=$mvalue->mould_name;?></option>
-                                    <?php endforeach; ?>
-                                <?php endif;?>
-                            </select>
-                        </td>
-                        <td>
-                            <input type="number" class="form-control m-input" value="<?=(!empty($row->rejection_quantity) ? $row->rejection_quantity : 0);?>" onchange="functionRejectionValue(this,<?=$key+1?>)" name="rejection_quantity[]" min="0" required >
-                        </td>
-                        <td>
-                            <input type="number" class="form-control m-input"  value="<?=(!empty($row->rejection_weight) ? $row->rejection_weight : 0);?>" name="rejection_weight[]" id="rejectionWeight_<?=$key+1?>"  step="any" >
-                            <!-- readonly -->
-                        </td>
-                        <td>
-                            <select class="form-control m-input" name="rejection_id[]" required >
-                                <option value="">Select Reason</option>
-                                <?php if(!empty($rejection_list)) : ?>
-                                    <?php foreach ($rejection_list as $rkey => $rvalue) : ?>
-                                        <option value="<?=$rvalue->id;?>" <?=(!empty($row->reason_id) && $row->reason_id == $rvalue->id ? 'selected' : '');?> ><?=$rvalue->reason;?></option>
-                                    <?php endforeach; ?>
-                                <?php endif; ?>
-                                <option value="123456" <?=(!empty($row->reason_id) && $row->reason_id == 123456 ? 'selected' : '');?> >Rework/Trial</option>
-                            </select>
-                        </td>
-                        <td>
-                            <select class="form-control m-input" name="station_master_id[]" >
-                                <option value="">Select Station Master</option>
-                                <?php if(!empty($station_master_list)) : ?>
-                                    <?php foreach ($station_master_list as $mkey => $mvalue) : ?>
-                                        <option value="<?=$mvalue->id;?>" <?=(!empty($row->station_master_id) && $row->station_master_id == $mvalue->id ? 'selected' : '');?> ><?=$mvalue->master_name;?></option>
-                                    <?php endforeach; ?>
-                                <?php endif; ?>
-                            </select>
-                        </td>
-                        <td>
-                            <input type="text" class="form-control m-input" value="<?=(!empty($row->remark) ? $row->remark : "");?>" name="rejection_remark[]" >
-                        </td>
-                        <td>
-                            <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="<?=$row->id;?>" data-rel="checkboxOptionTable"></i>
-                        </td>
+                        <?php if($cl_sku->is_display): ?>
+                            <td>
+                                <input type="hidden" name="id[]" value="<?=$row->id;?>">
+                                <select class="form-control m-input" name="model_id[]" id="selectedModel_1" required >
+                                    <option value="">Select Model</option>
+                                    <?php if(!empty($model_list)) : ?>
+                                        <?php foreach ($model_list as $mkey => $mvalue) : ?>
+                                            <option value="<?=$mvalue->mould_id;?>" <?=(!empty($row->model_id) && $row->model_id == $mvalue->mould_id ? 'selected' : '');?> rel="<?=$mvalue->cavity_weight;?>" ><?=$mvalue->mould_name;?></option>
+                                        <?php endforeach; ?>
+                                    <?php endif;?>
+                                </select>
+                            </td>
+                        <?php endif;?>
+                        <?php if($cl_rejection_quantity->is_display): ?>
+                            <td>
+                                <input type="number" class="form-control m-input" value="<?=(!empty($row->rejection_quantity) ? $row->rejection_quantity : 0);?>" onchange="functionRejectionValue(this,<?=$key+1?>)" name="rejection_quantity[]" min="0" required >
+                            </td>
+                        <?php endif;?>
+                        <?php if($cl_rejection_weight->is_display): ?>
+                            <td>
+                                <input type="number" class="form-control m-input"  value="<?=(!empty($row->rejection_weight) ? $row->rejection_weight : 0);?>" name="rejection_weight[]" id="rejectionWeight_<?=$key+1?>"  step="any" >
+                                <!-- readonly -->
+                            </td>
+                        <?php endif;?>
+                        <?php if($cl_rejection_reason->is_display): ?>
+                            <td>
+                                <select class="form-control m-input" name="rejection_id[]" required >
+                                    <option value="">Select Reason</option>
+                                    <?php if(!empty($rejection_list)) : ?>
+                                        <?php foreach ($rejection_list as $rkey => $rvalue) : ?>
+                                            <option value="<?=$rvalue->id;?>" <?=(!empty($row->reason_id) && $row->reason_id == $rvalue->id ? 'selected' : '');?> ><?=$rvalue->reason;?></option>
+                                        <?php endforeach; ?>
+                                    <?php endif; ?>
+                                    <option value="123456" <?=(!empty($row->reason_id) && $row->reason_id == 123456 ? 'selected' : '');?> >Rework/Trial</option>
+                                </select>
+                            </td>
+                        <?php endif;?>
+                        <?php if($cl_station_master->is_display): ?>
+                            <td>
+                                <select class="form-control m-input" name="station_master_id[]" >
+                                    <option value="">Select Station Master</option>
+                                    <?php if(!empty($station_master_list)) : ?>
+                                        <?php foreach ($station_master_list as $mkey => $mvalue) : ?>
+                                            <option value="<?=$mvalue->id;?>" <?=(!empty($row->station_master_id) && $row->station_master_id == $mvalue->id ? 'selected' : '');?> ><?=$mvalue->master_name;?></option>
+                                        <?php endforeach; ?>
+                                    <?php endif; ?>
+                                </select>
+                            </td>
+                        <?php endif;?>
+                        <?php if($cl_remark->is_display): ?>
+                            <td>
+                                <input type="text" class="form-control m-input" value="<?=(!empty($row->remark) ? $row->remark : "");?>" name="rejection_remark[]" >
+                            </td>
+                        <?php endif;?>
+                        <?php if($cl_action->is_display): ?>
+                            <td>
+                                <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="<?=$row->id;?>" data-rel="checkboxOptionTable"></i>
+                            </td>
+                        <?php endif;?>
                     </tr>
                     <?php } ?>
                     <?php }else { ?>
                     <tr>
-                        <td>
-                            <input type="hidden" name="id[]" value="">
-                            <select class="form-control m-input" name="model_id[]" required >
-                                <option value="">Select Model</option>
-                                <?php if(!empty($model_list)) : ?>
-                                    <?php foreach ($model_list as $mkey => $mvalue) : ?>
-                                        <option value="<?=$mvalue->mould_id;?>"><?=$mvalue->mould_name;?></option>
-                                    <?php endforeach; ?>
-                                <?php endif;?>
-                            </select>
-                        </td>
-                        <td>
-                            <input type="number" class="form-control m-input" value="0" onchange="functionRejectionValue(this,1)" name="rejection_quantity[]" min="0" required >
-                        </td>
-                        <td>
-                            <input type="number" class="form-control m-input" value="0" name="rejection_weight[]" id="rejectionWeight_1" step="any" > 
-                            <!-- readonly -->
-                        </td>
-                        <td>
-                            <select class="form-control m-input" name="rejection_id[]" required >
-                                <option value="">Select Reason</option>
-                                <?php if(!empty($rejection_list)) : ?>
-                                    <?php foreach ($rejection_list as $rkey => $rvalue) : ?>
-                                        <option value="<?=$rvalue->id;?>"><?=$rvalue->reason;?></option>
-                                    <?php endforeach; ?>
-                                <?php endif; ?>
-                                <option value="123456" >Rework/Trial</option>
-                            </select>
-                        </td>
-                        <td>
-                            <select class="form-control m-input" name="station_master_id[]" >
-                                <option value="">Select Station Master</option>
-                                <?php if(!empty($station_master_list)) : ?>
-                                    <?php foreach ($station_master_list as $mkey => $mvalue) : ?>
-                                        <option value="<?=$mvalue->id;?>" ><?=$mvalue->master_name;?></option>
-                                    <?php endforeach; ?>
-                                <?php endif; ?>
-                            </select>
-                        </td>
-                        <td>
-                            <input type="text" class="form-control m-input" value="" name="rejection_remark[]">
-                        </td>
-                        <td>
-                            <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="" data-rel="checkboxOptionTable"></i>
-                        </td>
+                        <?php if($cl_sku->is_display): ?>
+                            <td>
+                                <input type="hidden" name="id[]" value="">
+                                <select class="form-control m-input" name="model_id[]" id="selectedModel_1" required >
+                                    <option value="">Select Model</option>
+                                    <?php if(!empty($model_list)) : ?>
+                                        <?php foreach ($model_list as $mkey => $mvalue) : ?>
+                                            <option value="<?=$mvalue->mould_id;?>" rel="<?=$mvalue->cavity_weight;?>" ><?=$mvalue->mould_name;?></option>
+                                        <?php endforeach; ?>
+                                    <?php endif;?>
+                                </select>
+                            </td>
+                        <?php endif;?>
+                        <?php if($cl_rejection_quantity->is_display): ?>
+                            <td>
+                                <input type="number" class="form-control m-input" value="0" onchange="functionRejectionValue(this,1)" name="rejection_quantity[]" min="0" required >
+                            </td>
+                        <?php endif;?>
+                        <?php if($cl_rejection_weight->is_display): ?>
+                            <td>
+                                <input type="number" class="form-control m-input" value="0" name="rejection_weight[]" id="rejectionWeight_1" step="any" > 
+                                <!-- readonly -->
+                            </td>
+                        <?php endif;?>
+                        <?php if($cl_rejection_reason->is_display): ?>
+                            <td>
+                                <select class="form-control m-input" name="rejection_id[]" required >
+                                    <option value="">Select Reason</option>
+                                    <?php if(!empty($rejection_list)) : ?>
+                                        <?php foreach ($rejection_list as $rkey => $rvalue) : ?>
+                                            <option value="<?=$rvalue->id;?>"><?=$rvalue->reason;?></option>
+                                        <?php endforeach; ?>
+                                    <?php endif; ?>
+                                    <option value="123456" >Rework/Trial</option>
+                                </select>
+                            </td>
+                        <?php endif;?>
+                        <?php if($cl_station_master->is_display): ?>
+                            <td>
+                                <select class="form-control m-input" name="station_master_id[]" >
+                                    <option value="">Select Station Master</option>
+                                    <?php if(!empty($station_master_list)) : ?>
+                                        <?php foreach ($station_master_list as $mkey => $mvalue) : ?>
+                                            <option value="<?=$mvalue->id;?>" ><?=$mvalue->master_name;?></option>
+                                        <?php endforeach; ?>
+                                    <?php endif; ?>
+                                </select>
+                            </td>
+                        <?php endif;?>
+                        <?php if($cl_remark->is_display): ?>
+                            <td>
+                                <input type="text" class="form-control m-input" value="" name="rejection_remark[]">
+                            </td>
+                        <?php endif;?>
+                        <?php if($cl_action->is_display): ?>
+                            <td>
+                                <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="" data-rel="checkboxOptionTable"></i>
+                            </td>
+                        <?php endif;?>
                     </tr>
                     <?php } ?>
                 </tbody>
@@ -175,7 +234,29 @@
     var time_end = 'time_end';
     $(".addNewRow").click(function(){
         q_countar++;
-        var row_html = '<tr><td><input type="hidden" name="id[]" value=""><select class="form-control m-input" name="model_id[]" required ><option value="">Select Model</option><?php if(!empty($model_list)) : ?><?php foreach ($model_list as $mkey => $mvalue) : ?><option value="<?=$mvalue->mould_id;?>"><?=$mvalue->mould_name;?></option><?php endforeach; ?><?php endif;?></select></td><td><input type="number" class="form-control m-input" value="0" onchange="functionRejectionValue(this,'+q_countar+')" name="rejection_quantity[]" min="0" required ></td><td><input type="number" class="form-control m-input" value="0" name="rejection_weight[]" id="rejectionWeight_'+q_countar+'"  step="any"></td><td><select class="form-control m-input" name="rejection_id[]" required ><option value="">Select Reason</option><?php if(!empty($rejection_list)) : ?><?php foreach ($rejection_list as $rkey => $rvalue) : ?><option value="<?=$rvalue->id;?>"><?=$rvalue->reason;?></option><?php endforeach; ?><?php endif; ?><option value="123456" >Rework/Trial</option></select></td><td><select class="form-control m-input" name="station_master_id[]" ><option value="">Select Station Master</option><?php if(!empty($station_master_list)) : ?><?php foreach ($station_master_list as $mkey => $mvalue) : ?><option value="<?=$mvalue->id;?>" ><?=$mvalue->master_name;?></option><?php endforeach; ?><?php endif; ?></select></td><td><input type="text" class="form-control m-input" value="" name="rejection_remark[]"></td><td id="status"><i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="" data-rel="checkboxOptionTable"></i></td></tr>';
+        var row_html = '<tr>';
+        <?php if($cl_sku->is_display): ?>
+            row_html += '<td><input type="hidden" name="id[]" value=""><select class="form-control m-input" name="model_id[]" id="selectedModel_'+q_countar+'" required ><option value="">Select Model</option><?php if(!empty($model_list)) : ?><?php foreach ($model_list as $mkey => $mvalue) : ?><option value="<?=$mvalue->mould_id;?>" rel="<?=$mvalue->cavity_weight;?>" ><?=$mvalue->mould_name;?></option><?php endforeach; ?><?php endif;?></select></td>';
+        <?php endif;?>
+        <?php if($cl_rejection_quantity->is_display): ?>
+            row_html += '<td><input type="number" class="form-control m-input" value="0" onchange="functionRejectionValue(this,'+q_countar+')" name="rejection_quantity[]" min="0" required ></td>';
+        <?php endif;?>
+        <?php if($cl_rejection_weight->is_display): ?>
+            row_html += '<td><input type="number" class="form-control m-input" value="0" name="rejection_weight[]" id="rejectionWeight_'+q_countar+'"  step="any"></td>';
+        <?php endif;?>
+        <?php if($cl_rejection_reason->is_display): ?>
+            row_html += '<td><select class="form-control m-input" name="rejection_id[]" required ><option value="">Select Reason</option><?php if(!empty($rejection_list)) : ?><?php foreach ($rejection_list as $rkey => $rvalue) : ?><option value="<?=$rvalue->id;?>"><?=$rvalue->reason;?></option><?php endforeach; ?><?php endif; ?><option value="123456" >Rework/Trial</option></select></td>';
+        <?php endif;?>
+        <?php if($cl_station_master->is_display): ?>
+            row_html += '<td><select class="form-control m-input" name="station_master_id[]" ><option value="">Select Station Master</option><?php if(!empty($station_master_list)) : ?><?php foreach ($station_master_list as $mkey => $mvalue) : ?><option value="<?=$mvalue->id;?>" ><?=$mvalue->master_name;?></option><?php endforeach; ?><?php endif; ?></select></td>';
+        <?php endif;?>
+        <?php if($cl_remark->is_display): ?>
+            row_html += '<td><input type="text" class="form-control m-input" value="" name="rejection_remark[]"></td>';
+        <?php endif;?>
+        <?php if($cl_action->is_display): ?>
+            row_html += '<td id="status"><i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="" data-rel="checkboxOptionTable"></i></td>';
+        <?php endif;?>
+        row_html += '</tr>';
 
         $("#sample_2").append(row_html);
         $("input[type='number']").bind("input", function() {
@@ -277,7 +358,9 @@
     }
 
     function functionRejectionValue(object,numbCount){
-        var cavity_weight = "<?=$cavity_weight?>";
+
+        var cavity_weight = $("#selectedModel_"+numbCount).find("option:selected").attr('rel');
+        // var cavity_weight = "<?=$cavity_weight?>";
         var rejection_quantity = $(object).val();
         var rejectionWeightId = "#rejectionWeight_"+numbCount;
         var rejection_weight_value = 0;

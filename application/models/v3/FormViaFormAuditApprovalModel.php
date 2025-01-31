@@ -13,6 +13,8 @@ Class FormViaFormAuditApprovalModel extends CI_Model {
         //@gunjan@03072024 - get all audits with sent for approval status with colum is_remark_checked on behalf of audit id
         //End
         
+        //@kiran@09012025#questionncapprovers - answer_nc_approvers clm users condition added
+
         $status_check = "";
         /*
         * @mitesh06062024
@@ -75,8 +77,17 @@ Class FormViaFormAuditApprovalModel extends CI_Model {
                 f.module_id = {$arg->module_id}
                 AND ans.is_nc_marked = 1
                 {$status_check}
-                AND (
-                    (f.is_self_nc_approve = 0 AND FIND_IN_SET($arg->user_id, f.fvf_nc_approvers) > 0)
+                AND 
+                (
+                    ( 
+                        f.is_self_nc_approve = 0
+                        AND 
+                        ( 
+                            FIND_IN_SET($arg->user_id, f.fvf_nc_approvers) > 0
+                            OR
+                            FIND_IN_SET($arg->user_id, ans.answer_nc_approvers) > 0
+                        )
+                    )
                     OR (f.is_self_nc_approve != 0 AND a.user_id = {$arg->user_id})
                 )
                 AND ans.deleted_at = '0000-00-00 00:00:00'
@@ -106,6 +117,9 @@ Class FormViaFormAuditApprovalModel extends CI_Model {
         LIMIT {$arg->offset}, {$arg->pagelimit}";
 
         $res = $this->db->query($sql);
+
+        log_message("debug",$this->db->last_query());
+        
         if (!$res->num_rows() > 0) {
             return false;
         }
@@ -434,16 +448,32 @@ Class FormViaFormAuditApprovalModel extends CI_Model {
         $this->db->join('form_via_form_main_audit_answers ans', 'a.fvf_main_audit_id = ans.fvf_main_audit_id');
 
         //@gunjan@29082024 - Conditional logic based on f.is_self_nc_approve
-        $this->db->group_start(); // Start of grouped condition
-        $this->db->where('f.is_self_nc_approve', 0)
-            ->like('f.fvf_nc_approvers', $arg->user_id, 'both');
-           //->where("FIND_IN_SET($arg->user_id, f.fvf_nc_approvers)");
-        $this->db->or_group_start(); // Nested or condition
-        $this->db->where('f.is_self_nc_approve !=', 0)
-            ->where('a.user_id', $arg->user_id);
-        $this->db->group_end(); // End of grouped condition
-        $this->db->group_end(); // End of entire condition group
+        // $this->db->group_start(); // Start of grouped condition
+        // $this->db->where('f.is_self_nc_approve', 0)
+        //     ->like('f.fvf_nc_approvers', $arg->user_id, 'both');
+        //    //->where("FIND_IN_SET($arg->user_id, f.fvf_nc_approvers)");
+        // $this->db->or_group_start(); // Nested or condition
+        // $this->db->where('f.is_self_nc_approve !=', 0)
+        //     ->where('a.user_id', $arg->user_id);
+        // $this->db->group_end(); // End of grouped condition
+        // $this->db->group_end(); // End of entire condition group
         //@end
+
+        //@kiran@09012025#questionncapprovers
+        $this->db->group_start();   
+            $this->db->group_start(); // First grouping for is_self_nc_approve = 0
+                $this->db->where('f.is_self_nc_approve', 0);
+                $this->db->group_start(); // Nested group for LIKE conditions
+                    $this->db->like('f.fvf_nc_approvers', $arg->user_id, 'both');
+                    $this->db->or_like('ans.answer_nc_approvers', $arg->user_id, 'both');
+                $this->db->group_end();
+            $this->db->group_end();
+            $this->db->or_group_start(); // OR condition for is_self_nc_approve != 0
+                $this->db->where('f.is_self_nc_approve !=', 0);
+                $this->db->where('a.user_id', $arg->user_id);
+            $this->db->group_end();
+        $this->db->group_end();
+        //End@kiran
         
         $this->db->where("f.is_informationform", 0);
         //$this->db->or_where("FIND_IN_SET($arg->user_id, f.fvf_nc_approvers)");

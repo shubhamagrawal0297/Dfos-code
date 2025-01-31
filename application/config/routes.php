@@ -2387,8 +2387,10 @@ $route['admin/formviaform/main/question/ncclose-mandatory'] = 'admin/form_via_fo
 
 /*Reason Master*/
 $route['admin/reason/master'] = 'admin/reason_master/ReasonMasterController/addRejectionReason';
+$route['admin/reason/master/csv_upload'] = 'admin/reason_master/ReasonMasterController/reasonMasterCSV';
 $route['admin/station/master/add'] = 'admin/reason_master/ReasonMasterController/addStationMaster';
 $route['admin/reason/master/downtime/reason/add'] = 'admin/reason_master/ReasonMasterController/addDowntimeReason';
+$route['admin/reason/master/downtime/reason/csv_upload'] = 'admin/reason_master/ReasonMasterController/addDowntimeCSV';
 $route['admin/model/add'] = 'admin/reason_master/ReasonMasterController/addModel';
 $route['admin/model/qr/pdf'] = 'admin/reason_master/ReasonMasterController/modelQRPDF';
 $route['admin/model/bulk/upload'] = 'admin/reason_master/ReasonMasterController/modelBulkUpload';
@@ -3665,4 +3667,6 @@ $route['admin/mandatoryPasswordAlert'] = "admin/user/UserController/mandatoryPas
 $route['admin/image-repository'] = "super_admin/ImageRepositoryController/createZip";
 $route['admin/download-image-zip'] = "super_admin/ImageRepositoryController/downloadZip";
 $route['api/download-image-zip/(:num)'] = "super_admin/ImageRepositoryController/downloadZip/$1";
-
+// @maulik@24122024 - ## Module Image Upload
+$route['admin/module-images/upload'] = 'admin/settings/ModuleImageController/addModuleImage';
+$route['admin/module-images/store'] = 'admin/settings/ModuleImageController/storeModuleImage';

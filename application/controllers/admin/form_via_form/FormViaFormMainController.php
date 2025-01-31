@@ -531,6 +531,7 @@ class FormViaFormMainController extends CI_Controller
         $form_logo_name = $this->input->post("form_logo_name");
         // #M0207@maulik@02072024 - is_audit_clone_feature option added
         $is_audit_clone_feature = $this->input->post("is_audit_clone_feature");
+        $is_disable_sno = $this->input->post("is_disable_sno"); // @maulik@20012025 ## disable sno
 
         //Compare min/max values of radio, Bluetooth, number, and scoring answers with the selected SKU's min/max in infra audit. Prohibit audit submission if SKU limits exceed answer min and max value
         //#vipin@31012024
@@ -572,6 +573,7 @@ class FormViaFormMainController extends CI_Controller
             $array_up['is_allow_multiple_audit'] = ($is_allow_multiple_audit == 'on') ? 1 : 0;
             // #M0207@maulik@02072024 - is_audit_clone_feature option added
             $array_up['is_audit_clone_feature'] = ($is_audit_clone_feature == 'on') ? 1 : 0;
+            $array_up['is_disable_sno'] = ($is_disable_sno == 'on') ? 1 : 0; // @maulik@20012025 ## disable sno
 
             //@kiran@07072023
             $array_up['is_watermark'] = $is_watermark ? 1 : 0;

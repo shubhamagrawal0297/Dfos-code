@@ -877,12 +877,12 @@ function fnCapureImage(thisa, question_id) {
         var new_names = data_return.audit_temp_image;
         image_name_div.val(new_names);
         var image_html = `<div>
-            <i class="fa fa-close closeiconimage" 
-            onclick='deleteCaptureImage(this,${question_id})' 
-            rel="${data_return.audit_temp_image}"></i>
-            <img src="${data_base64}" rel="${data_return.audit_temp_image}"
-            style="margin-right:2px;border:1px solid grey;padding:3px;width:150px;">
-            </div>`;
+    		<i class="fa fa-close closeiconimage" 
+	    	onclick='deleteCaptureImage(this,${question_id})' 
+	    	rel="${data_return.audit_temp_image}"></i>
+	    	<img src="${data_base64}" rel="${data_return.audit_temp_image}"
+	    	style="margin-right:2px;border:1px solid grey;padding:3px;width:150px;">
+    		</div>`;
         this_preview.append(image_html);
         $("#answer_file" + question_id).removeAttr('required');
     });
