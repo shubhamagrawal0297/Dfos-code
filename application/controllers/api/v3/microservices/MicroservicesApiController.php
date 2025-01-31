@@ -410,6 +410,136 @@ class MicroservicesApiController extends REST_Controller {
         }
     }
 
+
+    //@gunjan@27012025-function for creating NPD form name on basis of appending audit answers.
+    public function formNameAppendNpd_get()
+    {
+        try{
+
+            $param_req = ['module_id'];
+            $param_error = $this->authorizationcheck->checkRequiredParameters($param_req);
+            if ($param_error):
+                $this->response($param_error, 403);
+            endif;
+
+            // $decodedToken = $this->authorizationcheck->checkAuthorization(); 
+            // if (!$decodedToken):
+            //     $response = [
+            //         'status' => 'invalid',
+            //         'message' => SESSION_EXPIRE_MSG
+            //     ];
+            //     $this->response($response, 403);
+            // endif;
+
+
+            ini_set('display_errors', 1);
+            $moduleId= $_GET['module_id']; //Get module Id
+            $getModuleName = $this->Sitefunction->fetchData("modules",array("module_id"=>$moduleId))[0] ?? "";
+            $modName = $getModuleName->module_name; //Get module name
+            
+            $moduleName = substr($modName, 0, 6); // Get first 6 letter of Module name
+            
+            // Get information forms of module
+            $informationFormResult = $this->db->query("SELECT f.fvf_main_form_id,f.linked_main_form FROM form_via_form_main_forms as f 
+            Join form_via_form_main_audits as a on f.fvf_main_form_id = a.fvf_main_form_id  WHERE f.module_id = '".$moduleId."' and f.is_informationform='1'")->result();//die;
+            if($informationFormResult)
+            {   
+                $form_ids = array_column($informationFormResult, "fvf_main_form_id"); //Get form id in array
+                if($form_ids)
+                {
+                    $formIds = implode(',', $form_ids); // implode form ids
+                    //Query to get answers of information node audit and is_info_node_qn flag enabled : concat function of mysql used here to get is_info_node_qn=1 answers
+                    $FormResult = $this->db->query("SELECT GROUP_CONCAT(ans.answer SEPARATOR '-') AS new_form_name,qn.fvf_main_form_id
+                                                FROM form_via_form_main_audit_answers ans
+                                                JOIN form_via_form_main_fields qn ON ans.fvf_main_field_id = qn.fvf_main_field_id
+                                                WHERE ans.fvf_main_form_id IN ($formIds) AND qn.is_information_node_qn = 1 and qn.deleted_at='0000-00-00 00:00:00' and ans.deleted_at='0000-00-00 00:00:00' GROUP BY qn.fvf_main_form_id")->result();
+                $repeatName = 0;                                
+                foreach ($informationFormResult as $info) { 
+                    
+                    $formId = $info->fvf_main_form_id;
+                    $answerData = array_reduce($FormResult, function ($carry, $item) use ($formId) {
+                        if ($item->fvf_main_form_id == $formId) {
+                            $carry = $item;
+                        }
+                        return $carry;
+                    });
+                    
+                    // Step 1: Split the string into parts using the hyphen as delimiter
+                    $parts = explode("-", $answerData->new_form_name);
+
+                    // Step 2: Rearrange parts by moving the last part (L30) to the front
+                    $l30 = array_pop($parts); // Removes and stores the last part (L30)
+                    array_unshift($parts, $l30); // Adds L30 to the front
+
+                    // Step 3: Join the parts back into a string
+                    $reorderedFormName = implode("-", $parts);
+
+                    //if($answerData->new_form_name)
+                    if($reorderedFormName)
+                    {
+                        //Concate audit answsers with module first 6 letters and with static P letter in statrting.
+                        $formName = 'N-'.$moduleName.'-QAV-'.$reorderedFormName;
+
+                        //@gunjan@18122024 - Remove special characters from $formName
+                        $formName = preg_replace('/[^A-Za-z0-9\-]/', '', $formName); // Keeps letters, numbers, and dashes
+                        
+                        //@gunjan@03102024 - Improvement - Duplicate main form name should not be able to create in same module 
+                        // Fetch data to check if form name already exists
+                        $checkFormName = $this->Sitefunction->fetchData(
+                            "form_via_form_main_forms",
+                            array("fvf_main_form_name" => $formName, "module_id" => $moduleId, "deleted_at" => "0000-00-00 00:00:00"), //@gunjan@23102024 - added deleted at flag condition while updating form name in flowy
+                            "fvf_main_form_name"
+                        );
+                        
+                        // Count rows found
+                        $rowCount = count($checkFormName);
+                        
+                        // If no rows are found, proceed to update the form name
+                        if ($rowCount == 0) {
+                            // Updated linked form name with created new form name
+                            $moduleupdate = array("fvf_main_form_name"=>$formName);
+                            $this->Sitefunction->updateData("form_via_form_main_forms","fvf_main_form_id",$info->linked_main_form,$moduleupdate);
+                        }
+                        else{ 
+                            $repeatName++;
+                        }
+                    }
+
+                }
+                //echo 'rr==>'.$repeatName;
+                if($repeatName>0)
+                {
+                    $showMessage = "Some form name are appended sucessfully and some are not updated as duplicate form names are not allowed";
+                }
+                else{
+                    $showMessage = "Form Name Appended Sucessfully";
+                }
+                $status = "Success";
+                $message = $showMessage;
+                $this->response(array('status'=>$status,'message'=>$message), 200);die;
+                //@end
+            }
+            
+                $status = "Error";
+                $message = "No Result Found!!";
+                $this->response(array('status'=>$status,'message'=>$message), 200);die;
+            }
+            else
+            {
+                $status = "Error";
+                $message = "Nothing Found!!";
+                $this->response(array('status'=>$status,'message'=>$message), 200);die;
+            }
+        } catch (Exception $e) {
+            $response = [
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ];
+            $this->response($response, 400);
+        }
+       
+    }
+
         
 
 }

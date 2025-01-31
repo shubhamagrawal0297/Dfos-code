@@ -588,8 +588,8 @@ class FormViaFormScheduleController extends CI_Controller
                 "Resource-ID",
                 "Sub-Resource-ID",
                 "Frequency",
-                "Start-Date",
-                "End-Date",
+                "Start-Date (Ex. 01/31/2025)",
+                "End-Date (Ex. 12/31/2025)",
                 "Frequency Days(Custom)",
                 "Frequency Daily (Shift)",
                 "Shift-ID",
@@ -608,6 +608,13 @@ class FormViaFormScheduleController extends CI_Controller
             $column = 'A';
             foreach ($table_columns as $field) {
                 $sheet->setCellValue($column . '1', $field);
+
+                //@kiran@31012025 - Make required field headers bold / Improvement - Bulk Upload Schedule Csv to be modified
+                if (in_array($field, ["Checksheet-Id", "User-ids", "Area-ID","Frequency", "Start-Date (Ex. 01/31/2025)", "End-Date (Ex. 12/31/2025)"])) {
+                    $sheet->getStyle($column)->getFont()->setBold(true);
+                }
+                //End
+                
                 $column++;
             }
 

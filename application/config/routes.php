@@ -3670,3 +3670,7 @@ $route['api/download-image-zip/(:num)'] = "super_admin/ImageRepositoryController
 // @maulik@24122024 - ## Module Image Upload
 $route['admin/module-images/upload'] = 'admin/settings/ModuleImageController/addModuleImage';
 $route['admin/module-images/store'] = 'admin/settings/ModuleImageController/storeModuleImage';
+
+//@gunjan@27012025 - Nomenclature api for NPD 
+$route['api/v3/formNameAppendNpd'] = "api/v3/microservices/MicroservicesApiController/formNameAppendNpd";
+//@end

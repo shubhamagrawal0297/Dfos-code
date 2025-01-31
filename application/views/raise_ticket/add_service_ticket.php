@@ -26,16 +26,7 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
         </div>
     </div>
 </div> -->
-<style>
-    /* // @maulik@20122024 ## raise ticket ajax pagination */
-    .image-cell {
-        display: flex;
-        align-items: center;
-    }
-    .dt-buttons {
-        margin-left: 5px;
-    }
-</style>
+
 <!-- // @maulik@25-11-2024 - ## raise ticket ui changes -->
 <div class="modal fade" id="ticketClosureModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
     <div class="modal-dialog" role="document">
@@ -184,7 +175,7 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
                             <div class="row">
                                 <div class="col-4"></div>
                                 <div class="col-10">
-                                    <button type="Submit" id="btn-submit" class="btn btn-success">
+                                    <button type="Submit" class="btn btn-success">
                                         Submit
                                     </button>
                                     <a  href="javascript:void(0);" type="reset" class="btn btn-secondary" onclick="resetForm();">
@@ -205,7 +196,7 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
                 <thead>
                     <tr>
                        
-                        <th>TICKET NO </th>
+                        <th>TICKET NO. </th>
                         <th>NAME</th>
                         <th>SUBJECT</th>
                         <!-- <th>TYPE</th> -->
@@ -218,16 +209,70 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
                         <th>CLOSURE ATTACHMENT</th><!-- // @maulik@25-11-2024 - ## raise ticket ui changes -->
                         <th>CLOSE</th>
                         <th>CREATED AT</th>
-                        <?php if ($isActionAvailable) : ?><!--@maulik@02122024 ##userpersona -->
+                        <?php if ($isActionAvailable) : ?><!-- @maulik@02122024 ##userpersona -->
                             <!-- @maulik@17122024 - Hide actiion column if user role 8:Machine Manager -->
-                            <th class="action-column" style="<?=$user_role == 8 ? 'display:none' : ''?>">ACTION</th>
+                            <th class="action-column" style="<?=$user_role == 8 ? 'display:none' : ''?>">Action</th>
                         <?php endif; ?>
                         <!-- <th>Action</th>// @maulik@25-11-2024 - ## raise ticket ui changes -->
 
                     </tr>
                 </thead>
                 <tbody>
-                    
+                    <?php
+                        if(isset($ticket_list) && $ticket_list !=''){
+                            foreach ($ticket_list as $key => $row) {
+                    ?>
+                            <tr>
+                                <td><?= $row->service_ticket_no; ?></td>
+                                <td><?= $row->raised_by; ?></td>
+                                <td><?= $row->service_subject; ?></td>
+                                <!-- <td><?= ucfirst($row->service_type); ?></td> -->
+                                <td><?= $row->module_name; ?></td>
+                                <td><?= $row->service_remark; ?></td>
+                                <td><?= $row->user_name; ?></td>
+                                <!-- @maulik@01112024 - ## show all the images -->
+                                <td style="<?=($row->service_image ? 'display: flex;' : '')?>">
+                                    <?php if ($row->service_image):
+                                        foreach ($row->service_image as $key => $image) {
+                                    ?>
+                                            <img src="<?= $image; ?>" style="margin-right: 5px;" height="70" width="70">
+                                    <?php }
+                                    endif; ?>
+                                </td>
+                                <!-- end -->
+                                <td><?= $row->status_name; ?></td>
+                                <td><?= $row->closed_remark; ?></td>
+                                <!-- // @maulik@25-11-2024 - ## raise ticket ui changes -->
+                                <td style="<?= $row->issue_attachment ? 'display: flex' : '' ?>">
+                                    <?php if ($row->issue_attachment): ?>
+                                        <img src="<?= $row->issue_attachment; ?>" style="margin-right: 5px;" height="70" width="70">
+                                    <?php endif; ?>
+                                </td>
+                                <td><?= empty($row->closed_at) ? '' : date('d-m-Y H:i:s', strtotime($row->closed_at)); ?></td>
+                                <td><?= date('d-m-Y H:i:s', strtotime($row->created_at)); ?></td>
+                                <?php if ($isActionAvailable) : ?><!--@maulik@02122024 ##userpersona-->
+                                    <td style="<?=$user_role == 8 ? 'display:none' : ''?>">
+                                        <!-- // @maulik@15102024 - ## Check if the ticket is pending and more than 48 hours old -->
+                                        <div>
+                                            <?php if($row->is_escalation_show == 1 && $row->is_escalation_send == 0 && $row->status == 1):?>
+                                                <a href="<?=site_url();?>admin/TicketController/serviceTicketEscalation/<?=$row->id;?>" class="btn btn-primary" name="escalation_btn" id="escalation_btn" style="color: white;margin-bottom:5px;">Escalation</a>
+                                            <?php endif;?>
+                                        
+                                            <?php if ($row->status == 1): ?>
+                                                <a href="#" name="close_ticket" class="btn btn-primary showTicketClosurePopup"
+                                                    data-ticket-id="<?= $row->id; ?>" data-toggle="modal" data-target="#exampleModal">
+                                                    Close Ticket
+                                                </a>
+                                            <?php endif; ?>
+                                        </div>
+                                    </td>
+                                <?php endif; ?>
+                                <!-- <td><a href="#" name="close_ticket" class="btn btn-primary showTicketClosurePopup" data-ticket-id="<?= $row->id; ?>" data-toggle="modal" data-target="#exampleModal">Close Ticket</a></td> -->
+                            </tr>
+                    <?php
+                            }
+                        }
+                    ?>
                 </tbody>
             </table>
             <!--end: Datatable -->
@@ -251,89 +296,17 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
     });
 
     $('#sample_1').dataTable({
+        dom: 'Bfrtip',
         order: [],
-            dom: 'lBfrtip',
-            buttons: [
-                'excel'
-            ],
-            pageLength: 10,
-            "drawCallback": function(settings) {
-                // $(".audit_date_cls").datepicker();
-            },
-            "lengthMenu": [10, 50, 100, 200, 500, 1000],
-            "bSort": false,
-            'processing': true,
-            'serverSide': true,
-            "ordering": false,
-            'serverMethod': 'post',
-            'ajax': {
-                'url': site_url + 'admin/TicketController/listFilter',
-                'data': function(data) {},
-
-            },
-            'deferRender': true,
-            'columns': [
-                { data: 'service_ticket_no'},
-                { data: 'raised_by'},
-                { data: 'service_subject'},
-                { data: 'module_name'},
-                { data: 'service_remark'},
-                { data: 'user_name'},
-                { 
-                    data: null, title: 'IMAGE',
-                    render: function(data, type, detail, meta) {
-                        if (detail.service_image && Array.isArray(detail.service_image)) {
-                            // Generate HTML for each image
-                            return detail.service_image.map(url => 
-                                `<img src="${url}" alt="Service Image" style="width:70px; height:70px; margin-right:5px;">`
-                            ).join('');
-                        }
-                        return ''; // Fallback if no images are available
-                    },
-                    createdCell: function(td, cellData, rowData, row, col) {
-                        if (rowData.service_image && Array.isArray(rowData.service_image) && rowData.service_image.length > 0) {
-                            $(td).addClass('image-cell'); // Add the custom class only if images exist
-                        }
-                    }
-                    
-                },
-                { data: 'status_name'},
-                { data: 'closed_remark'},
-                { 
-                    data: null, title: 'CLOSURE ATTACHMENT',
-                    render: function(data, type, detail, meta) {
-                        if(detail.issue_attachment){
-                            return `<img src="${detail.issue_attachment}" alt="Service Image" style="width:70px; height:70px; margin-right:5px;">`;
-                        }
-                        return '';
-                    },
-                },
-                { data: 'closed_at'},
-                { data: 'created_at'},
-                {
-                    data: null, 
-                    title: 'ACTION',
-                    visible: "<?= $isActionAvailable ? true : false ?>",
-                    render: function(data, type, detail, meta) {
-                        var html_action = '';
-                        if (detail.is_escalation_show == 1 && detail.is_escalation_send == 0 && detail.status == 1) {
-                            html_action += `<a href="<?= site_url(); ?>admin/TicketController/serviceTicketEscalation/${detail.id}" class="btn btn-primary" name="escalation_btn" id="escalation_btn" style="color: white; margin-bottom:5px;">
-                                Escalation
-                            </a>`;
-                        }
-                        if (detail.status == 1) {
-                            html_action += `<a href="#" name="close_ticket" class="btn btn-primary showTicketClosurePopup"
-                                data-ticket-id="${detail.id}" data-toggle="modal" data-target="#ticketClosureModal">
-                                Close Ticket
-                            </a>`;
-                        }
-                        return html_action;
-                    },
-                }
-            ],
-            "drawCallback": function(settings) {
-        
-            },
+        buttons: [
+            {extend: 'excel', text: 'Export to Excel'}  //'excel'
+        ],
+        aoColumnDefs: [
+            {
+                bSortable: false,
+                aTargets: [ -1 ]
+            }
+        ]
     });
 </script>
 <script>
@@ -346,7 +319,7 @@ function resetForm() {
 <!-- // @maulik@25-11-2024 - ## raise ticket ui changes -->
 <script type="text/javascript">
     $(document).ready(function() {
-        $(document).on('click','.showTicketClosurePopup',function() {
+        $('.showTicketClosurePopup').click(function() {
             var ticket_id = $(this).data('ticket-id');
             if (ticket_id) {
                 $.ajax({

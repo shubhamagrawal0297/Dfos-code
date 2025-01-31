@@ -36,7 +36,7 @@
 									<!-- <label>Name</label> -->
 									<input type="file" name="user_csv" class="form-control" required="" value="" accept=".csv" />
 
-									<!-- <a href="<?= site_url(); ?>sample_csv/user_add_csv_techfiles.csv" download>Download sample file</a> -->
+									<a href="<?= site_url(); ?>sample_csv/downtime_reason_sample_csv.csv" download>Download sample file</a>
 
 								</div>
 							</div>

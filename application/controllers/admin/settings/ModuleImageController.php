@@ -30,12 +30,11 @@ class ModuleImageController extends CI_Controller {
         $companyId = $this->input->post("company_id");
         if (isset($_FILES['module_images']) && is_array($_FILES['module_images']['tmp_name'])) {
             $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . $companyId . "/module_logos/";
-            
             // Ensure the directory exists, create it if not
             if (!is_dir($upload_path)) {
                 mkdir($upload_path, 0777, true);
+                $this->createIndexHtml($upload_path);
             }
-            // echo '<pre>';print_r($upload_path);exit;
             foreach ($_FILES["module_images"]['tmp_name'] as $index => $tmp_name) {
                 if ($_FILES["module_images"]['error'][$index] == UPLOAD_ERR_OK) {
                     // Call the file_upload function for each file
@@ -46,6 +45,7 @@ class ModuleImageController extends CI_Controller {
                     $_FILES['module_image']['size'] = $_FILES['module_images']['size'][$index];
 
                     $file_path = $this->ImageUpload->file_upload($upload_path, 'module_image', null);
+                    
                     if($file_path){
                         $this->session->set_flashdata('success', "Uploaded Successfully");
                     } else {
@@ -59,6 +59,20 @@ class ModuleImageController extends CI_Controller {
             // If no files are uploaded, set an error message
             $this->session->set_flashdata('error', "No files selected for upload.");
             redirect($_SERVER['HTTP_REFERER']);
+        }
+    }
+
+    function createIndexHtml($path)
+    {
+        $directories = explode('/', $path);
+        $fixpath = IMAGES_UPLOAD_DISPLAY_PATH; // Adjust the base path as per your requirement
+        foreach ($directories as $directory) {
+            $fixpath .= $directory . '/';
+            $indexPath = $fixpath . 'index.html';
+            if (!file_exists($indexPath)) {
+                $indexContent = '<!DOCTYPE html><html><head><title>403 Forbidden</title></head><body><p>Directory access is forbidden.</p></body></html>';
+                write_file($indexPath, $indexContent);
+            }
         }
     }
 

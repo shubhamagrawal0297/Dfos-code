@@ -98,6 +98,16 @@ class ThingsConnectReportController extends CI_Controller {
         $month = date('m',strtotime($fromdate));
         $tablename = "tbl_combined_oee_".$this->module_id."_".$month."_".$year;
         // $tablename = "tbl_combined_oee_hourly_".$this->module_id."_".$year;
+        if(!$this->db->table_exists($tablename)){
+            $response = array(
+                "draw" => 0,
+                "iTotalRecords" => 0,
+                "iTotalDisplayRecords" => 0,
+                "aaData" => false
+            );
+            echo json_encode($response);
+            exit;
+        }
 
         $arg_total = array("machine_id"=>$machine_id,"fromdate"=>$fromdate,"tablename"=>$tablename,"company_id"=>$this->company_id,"is_total"=>1);
         $totalRecords = $this->IOTDataTransferModel->misProductionReportFilter($arg_total);

@@ -196,7 +196,10 @@ $this->load->view("layout/header");
 					<?php if (!empty($result)) : $i = 0; ?>
 						<?php foreach ($result as $key => $row) {
 							$rids = !empty($row->resource_ids) ? $row->resource_ids : 0;
-							$location_name = $this->ThingsConnectModel->get_group_location_list($rids);
+							$location_name = "";
+							if(!empty($rids)){
+								$location_name = $this->ThingsConnectModel->get_group_location_list($rids);
+							}
 							$i++;
 						?>
 							<tr>

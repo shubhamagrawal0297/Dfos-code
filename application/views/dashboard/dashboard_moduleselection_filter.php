@@ -355,16 +355,17 @@
     // On form submit
     $(document).ready(function(){
         $('.module-add-form').on('submit', function(e) {
+            // Find the image with a non-empty src attribute
+            var imageSrc = $('#imgPreview').attr('src');
             // Check if an image is selected
-            if ($('.module_image').val() == '') {
-                e.preventDefault(); // Prevent form submission
-                
-                // Show Swal alert
+            if (!imageSrc) {
+                // Prevent form submission
                 Swal.fire({
                     title: 'Error!',
                     text: 'Module image is required.',
                     icon: 'error',
                 });
+                e.preventDefault(); // Stop the form from submitting
             }
         });
     });
