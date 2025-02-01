@@ -201,6 +201,31 @@ class FormWebAuditController extends CI_Controller{
         // echo "<pre>";
         // print_r($data);
         // die;
+
+        /* @Maulik@10062024 - show dynamic report button in audit screen
+        1: NC, 2: Secondary Form, 3: Approval (All), 4: Workflow, 5: Form Audit */
+        if ($this->module_id) {
+            $formIdMain = $mainFormlist->linked_main_form ? $mainFormlist->linked_main_form : $fvf_main_form_id;
+            $data['audit_form_dynamic_buttons'] = $this->Sitefunction->fetchData(
+                "modules_url",
+                "module_id = " . $this->module_id . " AND FIND_IN_SET(5, is_button_location) > 0 AND checksheet_id = " . $formIdMain,
+                "",
+                "created_at",
+                "desc"
+            );
+            //@Maulik@10062024 - Add Secondary form button here for secondary form audit
+            if ($linked_mainaudit_id):
+                $data['audit_form_dynamic_buttons'] = $this->Sitefunction->fetchData(
+                    "modules_url",
+                    "module_id = " . $this->module_id . " AND FIND_IN_SET(2, is_button_location) > 0 AND checksheet_id = " . $formIdMain,
+                    "",
+                    "created_at",
+                    "desc"
+                );
+            endif;
+        }
+        //@end@maulik
+        
         $this->load->view('form_via_form/webaudit/main/formviaform_mainform_fields_style_4', $data);
     }
 

@@ -312,6 +312,9 @@ if ($is_open_url) {
 			<button class="btn btn-secondary mb-2" onclick="confirmSwal()">Back</button>
 			<div class="AuditView" style="border-radius: 0;text-align: center;">
 				<strong style="text-align: center;font-size: 15px;"><?= $other_data->fvf_main_form_name; ?></strong>
+				<!-- Audit Dynamic buttons -->
+				<?php $this->load->view("form_via_form/webaudit/main/v3/dynamic_buttons"); ?>
+				<!-- /.Audit Dynamic buttons -->
 			</div>
 
 			<?php $this->load->view("layout/flash_messages"); ?>
@@ -1020,7 +1023,7 @@ if ($is_open_url) {
 			swal.fire({
 				title: 'Are you sure?',
 				text: "You won't be able to revert this!",
-				icon: 'warning',
+				//icon: 'warning',
 				showCancelButton: true,
 				confirmButtonText: 'Yes, delete it!',
 				cancelButtonText: 'No, cancel!',

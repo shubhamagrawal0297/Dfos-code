@@ -1,0 +1,26 @@
+<?php if (!empty($audit_form_dynamic_buttons)): ?>
+    <?php foreach ($audit_form_dynamic_buttons as $audit_dynamic_button): ?>
+        <?php
+        //@kiran@05072024#botforbutton - BOT button 
+        if ($audit_dynamic_button->button_url_type == 2):
+        ?>
+            <a href='javascript:void(0)' data-id="<?= $audit_dynamic_button->modules_url_id ?>"
+                class="btn btn-dark float-right btn-dynamic ml-3 mr-3 botApibutton">
+                <?= $audit_dynamic_button->title ?></a>
+        <?php
+        elseif ($audit_dynamic_button->disp_new_tab == 2):
+        ?>
+            <a href='javascript:void(0)' style="margin-top: -5px;" data-url="<?= $audit_dynamic_button->url ?>"
+                class="btn btn-dark float-right btn-dynamic mb-2 mr-3 api-button">
+                <?= $audit_dynamic_button->title ?> </a>
+        <?php
+        else:
+        ?>
+            <a href='<?= $audit_dynamic_button->url ?>' style="margin-top: -5px;"
+                class="btn btn-dark float-right mb-2 mr-3" <?= $audit_dynamic_button->disp_new_tab == 1 ? 'target="_blank"' : '' ?>> <?= $audit_dynamic_button->title ?> </a>
+        <?php
+        endif;
+        ?>
+
+    <?php endforeach; ?>
+<?php endif; ?>

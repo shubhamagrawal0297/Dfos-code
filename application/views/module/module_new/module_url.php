@@ -106,14 +106,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                         </label>
                                         <input class="form-control m-input" type="text" value="<?= $edit_data ? $value->height : ''; ?>" name="height[]" required="" placeholder="Enter Height in numbers">
                                     </div>
-                                    <!-- @maulik@16012025 ## module dashboard width add-->
-                                    <div class="form-group col-md-1">
-                                        <label for="title" class="form-label">
-                                            Width
-                                        </label>
-                                        <input class="form-control m-input" type="text" value="<?= $edit_data ? $value->width : ''; ?>" name="width[]" required="" placeholder="Enter Width in numbers">
-                                    </div>
-                                    <!-- end@maulik -->
+                                    
                                     <div class="form-group col-md-3" style="display:inline-flex;">
                                         <!-- <label for="url" class="form-label"><br/></label> -->
                                         <div class="checkbox mt-5">
@@ -156,14 +149,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                     </label>
                                     <input class="form-control m-input" type="text" value="" name="height[]" required="" placeholder="Enter Height in numbers">
                                 </div>
-                                 <!-- @maulik@16012025 ## module dashboard width add-->
-                                 <div class="form-group col-md-1">
-                                    <label for="title" class="form-label">
-                                        Width
-                                    </label>
-                                    <input class="form-control m-input" type="text" value="<?= $edit_data ? $value->width : ''; ?>" name="width[]" required="" placeholder="Enter Width in numbers">
-                                </div>
-                                <!-- end@maulik -->
+                                 
                                 <div class="form-group col-md-3" style="display:inline-flex;">
                                     <div class="checkbox mt-4">
                                         <label><input type="checkbox" name="disp_status[]" value="1" > Display in Web</label>

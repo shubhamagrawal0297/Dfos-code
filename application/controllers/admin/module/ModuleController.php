@@ -2031,7 +2031,6 @@ class ModuleController extends CI_Controller
         $title = $this->input->post("title");
         $url = $this->input->post("url");
         $height = $this->input->post("height");
-        $width = $this->input->post("width"); // @maulik@16012025 ## module dashboard width add
         $disp_status = $this->input->post("disp_status");
         $disp_new_tab = $this->input->post("disp_new_tab");
         $module_id = $this->input->post("module_id");
@@ -2046,20 +2045,12 @@ class ModuleController extends CI_Controller
         }
 
         foreach ($title as $key => $value) {
-            //@maulik@16012025 Ensure $width[$key] has a minimum value 800px
-            if (isset($width[$key]) && $width[$key] < 800) {
-                // Set a flash message for invalid width
-                $this->session->set_flashdata('error', 'Width must be greater then 800.');
-                // Redirect or handle as needed
-                redirect($_SERVER['HTTP_REFERER']); // Redirect back to the form or previous page
-                exit;
-            }
+            
             $data = array(
                 "module_id" => $module_id,
                 "title" => $value,
                 "url" => $url[$key],
                 "height" => $height[$key],
-                "width" => $width[$key], // @maulik@16012025 ## module dashboard width add
                 "url_status" => !empty($disp_status[$key]) ? $disp_status[$key] : '0',
                 "disp_new_tab" => !empty($disp_new_tab[$key]) ? $disp_new_tab[$key] : '0',
                 "button_url_type" => '0',
