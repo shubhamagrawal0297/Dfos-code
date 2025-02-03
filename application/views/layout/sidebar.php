@@ -114,6 +114,13 @@ if (!$selected_module || $selected_module == "form_via_form") {
 		$count_url  = site_url() . "api/v3/formviaform/task-count?user_id=" . $user_id . "&module_id=" . $module_id . "&count_type=task_count";
 		$count_data = $this->Sitefunction->callAPI("GET", $count_url, "", $this->Authorization);
 	}
+
+	// @Nilesh@28012025##-check manpower planning visible in sidebar
+	$is_manpower_planning = false;
+	if(in_array($user_role, array(8))){
+		$is_manpower_planning = $this->SitefunctionIot->get_data_by_id('users','user_id',$user_id,"is_man_power_planning")[0] ?? 0;
+	}
+	// end
 ?>
 
 	<style type="text/css">
@@ -2620,6 +2627,16 @@ if (!$selected_module || $selected_module == "form_via_form") {
 							<i class="m-menu__link-icon fa fa-calendar"></i>
 							<span class="m-menu__link-text">
 								Production Planning
+							</span>
+						</a>
+					</li>
+				<?php endif; ?>
+				<?php if (in_array($user_role, array(8)) && $is_manpower_planning == 1) : ?>
+					<li class="m-menu__item" aria-haspopup="true" data-redirect="true">
+						<a href="<?= site_url(); ?>admin/things/connect/manpower-planning" class="m-menu__link ">
+							<i class="m-menu__link-icon fa fa-users"></i>
+							<span class="m-menu__link-text">
+								Manpower Planning
 							</span>
 						</a>
 					</li>

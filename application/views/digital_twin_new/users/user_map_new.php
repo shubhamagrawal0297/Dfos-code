@@ -59,6 +59,13 @@
 				<div id="mobileNumberError" class="error"></div>
 			</div>
 		</div>
+		<!-- @Nilesh@27012025##-manpower user checked added -->
+		<div class="col-md-4" id="manpowerDiv">
+			<div class="form-group m-form__group row">
+				<label><input type="checkbox" id="is_man_power_planning" name="is_man_power_planning" value="1" <?=!empty($user_data) && $user_data->is_man_power_planning == 1 ? "checked" : '';?> > Manpower Planning</label>
+			</div>
+		</div>
+		<!-- end -->
 		<!-- // @maulik@29-08-2024 ##Userpersona -->
 		<div class="col-md-12 userGroupDiv">
 			<div class="form-group m-form__group row">
@@ -177,6 +184,15 @@ $selected_resources = $user_data->user_resources; // PHP array
 		dropdownParent: $('#map-usermodel'),
     });
 	// end@maulik
+
+	// @Nilesh@27012025##--show/hide manpower planning checkbox
+	$('#manpowerDiv').hide();
+	var userRole = "<?=!empty($user_data) && $user_data->user_role == 8 ? 'show' : 'hide';?>";
+	if(userRole == 'show'){
+		$('#manpowerDiv').show();
+	}
+	// end
+
 </script>
 
 <script type="text/javascript">
@@ -215,11 +231,17 @@ $selected_resources = $user_data->user_resources; // PHP array
 		let selected_role = $(this).val();
 		$('.moduleAdminDiv').hide();
 		$('.userGroupDiv').hide();
+		$('#manpowerDiv').hide();
 		// @maulik@18072024 - Allow user role IT admin to select admin modules.
 		if(selected_role == 5 || selected_role == 7){
 			$('.moduleAdminDiv').show();
 			$('.userGroupDiv').show();
 		}
+
+		if(selected_role == 8){
+			$('#manpowerDiv').show();
+		}
+
 	}).trigger("change");
 
 	function validateMobileNumber() {

@@ -764,23 +764,27 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 //@kiran@10042024#torayapivalidation
                 $current_sectionID = $form_answer_array[0]->fvf_section_id;
                 $external_api_question = $this->Sitefunction->fetchData("form_via_form_main_fields",array("fvf_main_form_id"=>$fvf_main_form_id,'fvf_main_field_type'=>'ExternalApi',"fvf_section_id"=>$current_sectionID,'is_hide_question'=>'1',"deleted_at"=>"0000-00-00 00:00:00"),"fvf_main_field_id")[0] ?? "";
+
+                //@kiran@03022025 - ifblock added - Feature - External API validation api for section wise audit
+                if($external_api_question){
                 
-                $external_api_conf_url = $this->Sitefunction->fetchData("form_via_form_main_field_configurations",array("question_id"=>$external_api_question->fvf_main_field_id,'configuration_type'=>'url'),"parameter_value")[0] ?? "";
+                    $external_api_conf_url = $this->Sitefunction->fetchData("form_via_form_main_field_configurations",array("question_id"=>$external_api_question->fvf_main_field_id,'configuration_type'=>'url'),"parameter_value")[0] ?? "";
 
-                if(empty($external_api_conf_url->parameter_value)){
-                    $status = "error";
-                    $message = 'Something went wrong with External api configuration.';
-                    $techfiles = (object) array();
-                    $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
-                }
-                $external_api_url  = $external_api_conf_url->parameter_value;
-                $api_response = $this->Sitefunction->callAPI("POST", $external_api_url, $this->input->post(), '', "return_status");
+                    if(empty($external_api_conf_url->parameter_value)){
+                        $status = "error";
+                        $message = 'Something went wrong with External api configuration.';
+                        $techfiles = (object) array();
+                        $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+                    }
+                    $external_api_url  = $external_api_conf_url->parameter_value;
+                    $api_response = $this->Sitefunction->callAPI("POST", $external_api_url, $this->input->post(), '', "return_status");
 
-                if($api_response->status == 'error'){
-                    $status = "error";
-                    $message = $api_response->message;
-                    $techfiles = (object) array();
-                    $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+                    if($api_response->status == 'error'){
+                        $status = "error";
+                        $message = $api_response->message;
+                        $techfiles = (object) array();
+                        $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+                    }
                 }
             }
 
