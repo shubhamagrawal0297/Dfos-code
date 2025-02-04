@@ -237,8 +237,12 @@ $this->load->view("layout/header");
         buttons.push({
             text: 'Delete All', // Custom button text
             action: function (e, dt, node, config) {
+
+                if (confirm("If you proceed, all the planning for operators will be permanently deleted.\n This action cannot be undone.\n Are you sure you want to continue ?")) {
+                    window.location.href = site_url + 'admin/things/connect/manpower-planning/delete/'+manpower_id;
+                }
+
                 // Redirect to a specific URL
-                window.location.href = site_url + 'admin/things/connect/manpower-planning/delete/'+manpower_id;
             },
             className: 'btn btn-primary custom-button'
         });

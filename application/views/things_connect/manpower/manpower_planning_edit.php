@@ -60,10 +60,11 @@ $this->load->view("layout/header");
                                 <div class="col-md-2 custom-col">
                                     <div class="form-group">
                                         <label class="mt-2">Operator</label>
-                                        <select class="form-control m-input machine-operator" name="old_machine_operators" readonly >
+                                        <select class="form-control m-input machine-operator" name="old_machine_operators" disabled >
+                                            <option value="1000000001" <?=$selectedUserId == '1000000001' ? 'selected' : '';?> >No Manpower Planning</option>
                                             <?php if(!empty($old_operator)) : ?>
                                                 <?php foreach ($old_operator as $okey => $ovalue) : ?>
-                                                    <option value="<?=$ovalue->user_id;?>"><?=$ovalue->username;?></option>
+                                                    <option value="<?=$ovalue->user_id;?>" <?=$selectedUserId == $ovalue->user_id ? 'selected' : '';?> ><?=$ovalue->username;?></option>
                                                 <?php endforeach;?>
                                             <?php endif;?>
                                         </select>
@@ -80,8 +81,7 @@ $this->load->view("layout/header");
                                         <label class="mt-2">End Time</label>
                                         <div style="display: flex;">
                                             <input type="text" class="form-control m-input shiftEnttime" name="oldUserendtime"  value="<?=$current_shift->end_time;?>"  style="width:75%;" >
-
-                                            <a href="javascript:void(0)" class="btn btn-blueButton plus-button ml-2"><i class="fas fa-plus"></i></a>
+                                            <a href="javascript:void(0)" class="btn btn-blueButton plus-button ml-2"><i class="fa fa-plus" aria-hidden="true"></i></a>
                                         </div>
                                     </div>
                                 </div>
