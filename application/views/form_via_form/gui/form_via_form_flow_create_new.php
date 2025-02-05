@@ -1019,13 +1019,14 @@
                             <label>BOT Note</label>
                             <input type="text" name="bot_note[]" id="botnote" value="" class="form-control" />
                         </div>
-                        <div class="col-md-6 form-group m-form__group">
+                        <!-- @maulik@31012025 ## bot_credentials ## remove bot username and password field -->
+                        <!-- <div class="col-md-6 form-group m-form__group">
                             <label>BOT API Username</label>
                             <input type="text" name="bot_user[]" id="botuser" value="" class="form-control" />
-                        </div>
-                        <div class="col-md-6 form-group m-form__group">
+                        </div> -->
+                        <!-- <div class="col-md-6 form-group m-form__group">
                             <label>BOT API Password</label>
-                            <!-- @maulik@25102024 ## password masking -->
+                            @maulik@25102024 ## password masking
                             <div id="show_hide_password">
                                 <div class="relative w-full mx-auto mt-[20px] md:mt-[40px]" style="display:flex;">
                                     <input type="password" name="bot_pass[]" id="botpass" value="" class="form-control" />
@@ -1038,8 +1039,8 @@
                                         />
 						        </div>
                             </div>
-                            <!-- end -->
-                        </div>
+                            end
+                        </div> -->
                         <div class="col-md-6">
                             <input type="button" name="btn" value="Add Bot" class="btn btn-primary addBot" style="margin-top: 15px;" />
                         </div>

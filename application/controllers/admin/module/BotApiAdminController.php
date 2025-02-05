@@ -12,6 +12,7 @@ class BotApiAdminController extends CI_Controller
         parent::__construct();
         $this->load->model('Sitefunction');
         $this->load->model('ImageUpload');
+        $this->load->model('v3/BotModel'); // @maulik@31012025 ## bot_credentials
         $this->load->helper('directory');
         if (!isset($this->session->userdata("is_user_logged_in")['USER_ID'])) {
             redirect("login", 'refresh');
@@ -77,12 +78,14 @@ class BotApiAdminController extends CI_Controller
         $buttonTitle = $this->input->post("button_title");
         $reportURL = $this->input->post("report_url");
         $ttmLocation = $this->input->post("tasktome_location");
-        
+        $botCredentials = $this->BotModel->botCredentials(); // @maulik@31012025 ## bot_credentials
         $disp_new_tab = 2;
         $bot_conf = $this->input->post("bot_conf");
         $bot_note = $this->input->post("bot_note");
-        $bot_user = $this->input->post("bot_user");
-        $bot_pass = $this->input->post("bot_pass");
+        // $bot_user = $this->input->post("bot_user");
+        // $bot_pass = $this->input->post("bot_pass");
+        $bot_user = $botCredentials['username']; // @maulik@31012025 ## bot_credentials
+        $bot_pass = $botCredentials['password']; // @maulik@31012025 ## bot_credentials
 
         // Convert tasktome_location array to a string
         $ttmLocationStr = !empty($ttmLocation) ? implode(',', $ttmLocation) : '';

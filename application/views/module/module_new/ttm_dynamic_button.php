@@ -203,7 +203,8 @@ $nameLabel = $button_url_type == 3 || $button_url_type == 2 ? 'BOT' : 'Button';
                                             value="<?= $edit_data && $edit_data->botData ? $edit_data->botData->bot_note : ''; ?>"
                                             placeholder="Bot Note" class="form-control" />
                                     </div>
-                                    <div class="col-md-3 form-group m-form__group">
+                                    <!-- @maulik@31012025 ## bot_credentials ## remove bot username and password field -->
+                                    <!-- <div class="col-md-3 form-group m-form__group">
                                         <label>BOT API Username</label>
                                         <input type="text" name="bot_user" id="botuser"
                                             value="<?= $edit_data && $edit_data->botData ? $edit_data->botData->bot_user : ''; ?>"
@@ -214,7 +215,7 @@ $nameLabel = $button_url_type == 3 || $button_url_type == 2 ? 'BOT' : 'Button';
                                         <input type="text" name="bot_pass" id="botpass"
                                             value="<?= $edit_data && $edit_data->botData ? $edit_data->botData->bot_pass : ''; ?>"
                                             placeholder="Bot Pass" class="form-control" />
-                                    </div>
+                                    </div> -->
                                 </div>
                             <?php endif; ?>
                             <!-- End -->

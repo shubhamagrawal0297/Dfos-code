@@ -215,6 +215,7 @@
 			$this->data['manpower_id'] = $manpower_id;
 			$this->data['machine_id'] = $machine_id;
 			$this->data['machine_data_id'] = $machine_data_id;
+			$this->data['selectedUserId'] = $machine_operator;
 
 			// echo "<pre>";print_r($this->data);exit;
 			$this->load->view('things_connect/manpower/manpower_planning_edit',$this->data);

@@ -130,65 +130,26 @@
                 <div class="question-div question_div_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>">
                     <div class="question-name">
                         <label class="form-label question_title">
-                            <!-- <strong><?= $numberid; ?>: <?= $value->fvf_main_field_name; ?></strong> -->
                             <strong>
-                                <?php if (isset($main_form_data->is_disable_sno) && (int)$main_form_data->is_disable_sno === 1): ?>
+                                <?php
+                                #Disable Disable S.No - Checksheet Control -
+                                if (isset($main_form_data->is_disable_sno) && (int)$main_form_data->is_disable_sno === 1) { ?>
                                     <?= htmlspecialchars($value->fvf_main_field_name); ?>
-                                <?php else: ?>
+                                <?php
+                                } else {
+                                ?>
                                     <?= htmlspecialchars($numberid); ?>: <?= htmlspecialchars($value->fvf_main_field_name); ?>
-                                <?php endif; ?>
+                                <?php
+                                }
+                                ?>
                             </strong>
-                            <?php if ($value->is_info_icon) : ?>
+                            <?php
+                            if ($value->is_info_icon) {
+                            ?>
                                 <i title="Question Info" class="fa fa-info-circle infoIcon" data-rel="<?= $value->is_critical_point_mapping; ?>" rel="<?= $value->fvf_main_field_id; ?>"></i>
-                            <?php endif; ?>
+                            <?php
+                            } ?>
                         </label>
-
-                        <!--<?php if ($value->is_info_display_view) : ?>
-                            <div class="info-div ml-3">
-                                <ul class="question-info question_info_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>">
-                                    @gunjan@19072024-Display Question Information
-                                    <?php
-                                    $questionJSON  = $value->is_question_json; // to get checkbox flag and color of question specification
-                                    $data = json_decode($questionJSON); // get json parameters in php
-
-                                    if (!$questionJSON) {
-                                        $data->info1->flag = 1;
-                                        $data->info2->flag = 1;
-                                        $data->info3->flag = 1;
-                                        $data->info4->flag = 1;
-                                        $data->info5->flag = 1;
-                                        $data->info1->color = 'red';
-                                        $data->info2->color = 'red';
-                                        $data->info3->color = 'red';
-                                        $data->info4->color = 'red';
-                                        $data->info5->color = 'red';
-                                    } else if ($value->is_critical_point_mapping) {
-                                        $data->info1->color = 'red';
-                                        $data->info2->color = 'red';
-                                        $data->info3->color = 'red';
-                                        $data->info4->color = 'red';
-                                        $data->info5->color = 'red';
-                                    }
-                                    ?>
-                                    <?php if ($value->fvf_main_field_info && $data->info1->flag) : ?>
-                                        <li style="color:<?php echo $data->info1->color;  ?>"><?= $value->fvf_main_field_info; ?></li>
-                                    <?php endif; ?>
-                                    <?php if ($value->fvf_main_field_info2 && $data->info2->flag) : ?>
-                                        <li style="color:<?php echo $data->info2->color;  ?>"><?= $value->fvf_main_field_info2; ?></li>
-                                    <?php endif; ?>
-                                    <?php if ($value->fvf_main_field_info3 && $data->info3->flag) : ?>
-                                        <li style="color:<?php echo $data->info3->color;  ?>"><?= $value->fvf_main_field_info3; ?></li>
-                                    <?php endif; ?>
-                                    <?php if ($value->fvf_main_field_info4 && $data->info4->flag) : ?>
-                                        <li style="color:<?php echo $data->info4->color;  ?>"><?= $value->fvf_main_field_info4; ?></li>
-                                    <?php endif; ?>
-                                    <?php if ($value->fvf_main_field_info5 && $data->info5->flag) : ?>
-                                        <li style="color:<?php echo $data->info5->color;  ?>"><?= $value->fvf_main_field_info5; ?></li>
-                                    <?php endif; ?>
-                                    @gunjan@15072024-Display Question Specification
-                                </ul>
-                            </div>
-                        <?php endif; ?> -->
 
                         <!-- @maulik@15012025 ## removed condition of flags if is_info_display_view is enable and question info is available then it will show in audit screen no need for checkbox enable to show particular question info-->
                         <?php if ($value->is_info_display_view) : ?>
@@ -408,7 +369,7 @@
                                 id="dropdownAnswerType_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                 data-section-id="<?= $value_sec->fvf_section_id; ?>"
                                 name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
-                                onchange="return drpdownOptionSelected(this,'<?= $value->fvf_main_field_id; ?>','<?= $question_count + 1 ?>',<?= $value->is_answer_remark_required ?>,'','',<?= $uniqueSectionCount ?>)"
+                                onchange="return drpdownOptionSelected(this,'<?= $value->fvf_main_field_id; ?>','<?= $question_count + 1 ?>','<?= $value->is_answer_remark_required ?>','','',<?= $uniqueSectionCount ?>)"
                                 question-unique-id="<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                 maxqnum="<?= $value->fvf_max_question_number; ?>"
                                 required>
@@ -448,7 +409,6 @@
                                     ?>
                                         <script>
                                             var drpDownSelector = "#dropdownAnswerType_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>";
-
                                             document.addEventListener('DOMContentLoaded', function() {
                                                 callDrpdownOptionSelected(drpDownSelector, '<?= $value->fvf_main_field_id; ?>', '<?= $question_count + 1 ?>', '<?= $value->is_answer_remark_required ?>', '<?= $answerRemark ?>', 'onload', '<?= $uniqueSectionCount ?>');
                                             });
@@ -876,6 +836,7 @@
                                                         }
                                                         ?>
                                                     </script>
+
                                                 <?php } ?>
                                             </label>
                                         <?php } ?>
@@ -904,7 +865,7 @@
                                     name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
                                     value="<?= $queAnswer ?>"
                                     class="required_input form-control"
-                                    oninput="return checkFormValidation(this,{is_number_range:<?= $value->is_number_range; ?>,number_min_range:<?= $value->number_min_range; ?>,number_max_range:<?= $value->number_max_range; ?>,question_id:<?= $value->fvf_main_field_id; ?>,is_nc_flag:<?= $value->is_nc_flag; ?>},null, '<?=$uniqueSectionCount?>')"
+                                    oninput="return checkFormValidation(this,{is_number_range:<?= $value->is_number_range; ?>,number_min_range:<?= $value->number_min_range; ?>,number_max_range:<?= $value->number_max_range; ?>,question_id:<?= $value->fvf_main_field_id; ?>,is_nc_flag:<?= $value->is_nc_flag; ?>},null, '<?= $uniqueSectionCount ?>')"
                                     esg_answer_formula="<?= $value->esg_answer_formula ?>"
                                     number_max_range="<?= $value->number_max_range ?>"
                                     number_min_range="<?= $value->number_min_range ?>"
@@ -969,7 +930,7 @@
                                             question-id="<?= $value->fvf_main_field_id; ?>"
                                             question-unique-id="<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                             onchange="return rangeslidervalue(this)" />
-                                            
+
                                         <?php
                                         if ($queAnswer) {
                                         ?>
@@ -1635,7 +1596,7 @@
     #@mitesh@16012025 - #Answer_Formula
     if (!empty($validation_fields)) {
     ?>
-        validationFields = '<?=json_encode($validation_fields);?>';
+        validationFields = '<?= json_encode($validation_fields); ?>';
     <?php
     }
     ?>

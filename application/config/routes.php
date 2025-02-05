@@ -3675,6 +3675,11 @@ $route['admin/module-images/store'] = 'admin/settings/ModuleImageController/stor
 $route['api/v3/formNameAppendNpd'] = "api/v3/microservices/MicroservicesApiController/formNameAppendNpd";
 //@end
 
+//@kiran@24012025#centraldblogin
+$route['api/v1/centralDB/get-configurl'] = 'api/v1/centraldb/CentralDBApiController/centralConfigData';
+$route['api/v1/centralDB/addUser'] = 'api/v1/centraldb/CentralDBApiController/centralAddUser';
+$route['api/v1/centralDB/deleteUser'] = 'api/v1/centraldb/CentralDBApiController/centralDeleteUser';
+//End@kiran
 // @Nilesh@28012025##-manpower planning
 $route['admin/things/connect/manpower-planning'] = 'admin/things_connect/ManPowerController/mapPlanningPlanning';
 $route['admin/things/connect/manpower-planning/filter'] = 'admin/things_connect/ManPowerController/mapPlanningPlanningFilter';
@@ -3682,4 +3687,4 @@ $route['admin/things/connect/manpower-planning/store'] = 'admin/things_connect/M
 $route['admin/things/connect/manpower-planning/edit/(:num)/(:num)'] = 'admin/things_connect/ManPowerController/mapPlanningPlanningEdit/$1/$2';
 $route['admin/things/connect/manpower-planning/update'] = 'admin/things_connect/ManPowerController/mapPlanningPlanningUpdate';
 $route['admin/things/connect/manpower-planning/delete/(:num)'] = 'admin/things_connect/ManPowerController/mapPlanningPlanningDelete/$1';
-// end
+

@@ -111,7 +111,8 @@ $nameLabel = "BOT";
                                     <input type="text" name="bot_note" id="botnote" value="<?=$edit_data && $edit_data->botData ? $edit_data->botData->bot_note : '';?>" placeholder="Bot Note" class="form-control" autocomplete="off"/>
                                 </div>
                             </div>
-                            <div class="col-md-4">
+                            <!-- @maulik@31012025 ## bot_credentials ## remove bot username and password field -->
+                            <!-- <div class="col-md-4">
                                 <div class="col-md-12 form-group m-form__group">
                                     <label>BOT API Username</label>
                                     <input type="text" name="bot_user" id="botuser" value="<?=$edit_data && $edit_data->botData ? $edit_data->botData->bot_user : '';?>" placeholder="Bot User" class="form-control" autocomplete="off"/>
@@ -121,16 +122,16 @@ $nameLabel = "BOT";
                             <div class="col-md-4">
                                 <div class="col-md-12 form-group m-form__group">
                                     <label>BOT API Password</label>
-                                    <!-- @maulik@25102024 ## password masking -->
+                                    @maulik@25102024 ## password masking
                                     <div class="input-group toggle-password" id="show_hide_password">
                                         <input type="password" name="bot_pass" id="botpass" value="<?=$edit_data && $edit_data->botData ? $edit_data->botData->bot_pass : '';?>" placeholder="Bot Pass" class="form-control" autocomplete="new-password"/>
                                         <div class="input-group-addon">
                                             <a href=""><i class="fa fa-eye-slash" aria-hidden="true"></i></a>
                                         </div>
                                     </div>
-                                    <!-- end -->
+                                    end
                                 </div>
-                            </div>
+                            </div> -->
                         </div>
 
                     </div>

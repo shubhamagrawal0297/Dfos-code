@@ -15,10 +15,18 @@
             <div class="question-ans-options ml-3">
                 <?php
                 $optQueAns = "";
+                $optQueId = "";//@mitesh@31012025 #StoreHiddenQuestionId - For Draft
+                $optQueValue = "";//@mitesh@31012025 #StoreHiddenQuestionId - For Draft
                 if (isset($value_opqn_qn->answer_object_hide) && isset($value_opqn_qn->answer_object_hide->answer)) {
                     $optQueAns = $value_opqn_qn->answer_object_hide->answer;
+                    $optQueId = $value_opqn_qn->answer_object_hide->ans_opt_question_id;//@mitesh@31012025 #StoreHiddenQuestionId
+                    $optQueValue = $value_opqn_qn->answer_object_hide->ans_opt_question_value;//@mitesh@31012025 #StoreHiddenQuestionId
                 }
                 ?>
+
+                <input type="hidden" name="ans_opt_question_id[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" class="ans_opt_question_id_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>" value="<?= $optQueId ?>">
+                <input type="hidden" name="ans_opt_question_value[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" class="ans_opt_question_value_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>" value="<?= $optQueValue ?>">
+
                 <?php if ($value_opqn_qn->answer_type == "Textbox") { ?>
                     <input type="text" name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" value="<?= $optQueAns; ?>" class="required_input form-control hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>" data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>" required>
                     <div class="hidden_question_error error-<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>">Please enter a value</div>
@@ -39,12 +47,24 @@
                     <div class="hidden_question_error error-<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>">Please select date and time</div>
                 <?php } ?>
                 <?php if ($value_opqn_qn->answer_type == "Dropdown") { ?>
-                    <select class="required_input form-control DynamicSelectHidden hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>" data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>" id="option_question_dropdownAnswer<?= $question_id; ?>_<?= strtotime("now") ?>" name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" style="width: 100%;" required>
+                    <select
+                        onchange="setHiddenQuestionData(
+                            this,
+                            'select',
+                            <?= $value_opqn_qn->opt_question_id; ?>,
+                            '<?= $uniqueSectionCount ?>'
+                            )"
+                        class="required_input form-control DynamicSelectHidden hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>"
+                        data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>"
+                        id="option_question_dropdownAnswer<?= $question_id; ?>_<?= strtotime("now") ?>"
+                        name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]"
+                        style="width: 100%;"
+                        required>
                         <option value="">--- Select Answer ---</option>
                         <?php
                         foreach ($value_opqn_qn->option_question_options as $key_oqqnop => $value_oqqnop) {
                         ?>
-                            <option value="<?= $value_oqqnop->ans_opt_question_name; ?>" <?= $value_oqqnop->ans_opt_question_name == $optQueAns ? 'selected' : '' ?>>
+                            <option data-ans_opt_question_id="<?= $value_oqqnop->ans_opt_question_id; ?>" data-ans_opt_question_value="<?= $value_oqqnop->ans_opt_question_value; ?>" value="<?= $value_oqqnop->ans_opt_question_name; ?>" <?= $value_oqqnop->ans_opt_question_name == $optQueAns ? 'selected' : '' ?>>
                                 <?= $value_oqqnop->ans_opt_question_name; ?>
                             </option>
                         <?php
@@ -60,7 +80,22 @@
                     ?>
                         <div class="RadioDiv row">
                             <div class="hidden-w-2">
-                                <input type="radio" class="required_input hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>" data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>" name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" value="<?= $value_oqqnop->ans_opt_question_name; ?>" <?= $value_oqqnop->ans_opt_question_name == $optQueAns ? 'checked' : '' ?> required>
+                                <input
+                                    onchange="setHiddenQuestionData(
+                                        this,
+                                        'radio',
+                                        <?= $value_opqn_qn->opt_question_id; ?>,
+                                        '<?= $uniqueSectionCount ?>',
+                                        '<?= $value_oqqnop->ans_opt_question_id; ?>',
+                                        '<?= $value_oqqnop->ans_opt_question_value; ?>'
+                                    )"
+                                    type="radio"
+                                    class="required_input hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>"
+                                    data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>"
+                                    name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]"
+                                    value="<?= $value_oqqnop->ans_opt_question_name; ?>"
+                                    <?= $value_oqqnop->ans_opt_question_name == $optQueAns ? 'checked' : '' ?>
+                                    required>
                                 <?php
                                 if ($radioCount == 0) {
                                 ?>
@@ -83,13 +118,22 @@
                     <?php
                     $optQueAnsCheckbox = explode(",", $optQueAns);
                     ?>
-                    <input type="hidden" name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" class="hidden_question_value required_input checkboxquestionvalueopqn<?= $value_opqn_qn->opt_question_id; ?> hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>" data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>" value="<?= $optQueAns; ?>">
+                    <input type="hidden" name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" class="hidden_question_value required_input checkboxQuestionValueOpqn_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?> hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>" data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>" value="<?= $optQueAns; ?>">
                     <div class="hidden_question_error error-<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>">Please select a value</div>
                     <?php
                     foreach ($value_opqn_qn->option_question_options as $key_oqqnop => $value_oqqnop) {
                     ?>
                         <div class="" style="display: block;width: 100%;">
-                            <input type="checkbox" value="<?= $value_oqqnop->ans_opt_question_name; ?>" <?= in_array($value_oqqnop->ans_opt_question_name, $optQueAnsCheckbox) ? 'checked' : '' ?> style="width: 20px; height: 20px;" class="required_input checkboxquestionopquestion<?= $value_opqn_qn->opt_question_id; ?> hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>" data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>" onclick="checkboxcheckedoptionquestion(this,<?= $value_opqn_qn->opt_question_id; ?>)">&nbsp;&nbsp;&nbsp;<strong>
+                            <input
+                                type="checkbox"
+                                value="<?= $value_oqqnop->ans_opt_question_name; ?>"
+                                data-ans_opt_question_id="<?= $value_oqqnop->ans_opt_question_id; ?>"
+                                data-ans_opt_question_value="<?= $value_oqqnop->ans_opt_question_value; ?>"
+                                <?= in_array($value_oqqnop->ans_opt_question_name, $optQueAnsCheckbox) ? 'checked' : '' ?>
+                                style="width: 20px; height: 20px;"
+                                class="required_input checkboxQuestionOpQuestion_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?> hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>"
+                                data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>"
+                                onclick="checkboxCheckedOptionQuestion(this,<?= $value_opqn_qn->opt_question_id; ?>,'<?= $uniqueSectionCount ?>')">&nbsp;&nbsp;&nbsp;<strong>
                                 <font>
                                     <?= $value_oqqnop->ans_opt_question_name; ?>
                                 </font>

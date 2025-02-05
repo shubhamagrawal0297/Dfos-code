@@ -363,8 +363,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         {
             if ($referenceModuleId) {
                 redirect("admin/web/formviaform/main/auditformfields/$fvf_main_form_id?reference_answer_id=$referenceAnswerId&ref_module_id=$referenceModuleId&backbtn=$backbtn");
-            }
-            else if($mainFormlist->is_schedule_audit_form == 1 || $fvf_schedule_id) #@mitesh@21012025 - if request came form schedule and is of style 4 then redirect it to style 4
+            } else if ($mainFormlist->is_schedule_audit_form == 1 || $fvf_schedule_id) #@mitesh@21012025 - if request came form schedule and is of style 4 then redirect it to style 4
             {
                 redirect("admin/web/formviaform/main/auditformfields/$fvf_main_form_id?backbtn=$backbtn");
             }
@@ -947,6 +946,11 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $opt_question_id = $this->input->post("opt_question_id");
         $opt_question_name = $this->input->post("opt_question_name");
         $answer_type = $this->input->post("answer_type");
+
+        //@mitesh@31012025 #StoreHiddenQuestionId
+        $ans_opt_question_id = $this->input->post("ans_opt_question_id");
+        $ans_opt_question_value = $this->input->post("ans_opt_question_value");
+
         $option_question_answer = $this->input->post("option_question_answer");
         $option_question_answer = ($option_question_answer && is_array($option_question_answer)) ? array_filter($option_question_answer) : [];
 
@@ -1159,6 +1163,11 @@ class FormViaFormWebAuditNewController extends CI_Controller
                                     $ar_add['opt_question_name'] = $opt_question_name[$key][$keyA][$keyQ][$keyoq];
                                     $ar_add['opt_question_id'] = $opt_question_id[$key][$keyA][$keyQ][$keyoq];
                                     $ar_add['is_value'] = $is_value_hideq[$key][$keyA][$keyQ][$keyoq];
+
+                                    //@mitesh@31012025 #StoreHiddenQuestionId
+                                    $ar_add['ans_opt_question_id'] = $ans_opt_question_id[$key][$keyA][$keyQ][$keyoq];
+                                    $ar_add['ans_opt_question_value'] = $ans_opt_question_value[$key][$keyA][$keyQ][$keyoq];
+
                                     $option_question_answer_pass[] = $ar_add;
                                 }
                             }
@@ -1173,6 +1182,11 @@ class FormViaFormWebAuditNewController extends CI_Controller
                                     $ar_add['opt_question_name'] = $opt_question_name[$key][$keyA][$keyQ][$keyoq];
                                     $ar_add['opt_question_id'] = $opt_question_id[$key][$keyA][$keyQ][$keyoq];
                                     $ar_add['is_value'] = $is_value_hideq[$key][$keyA][$keyQ][$keyoq];
+
+                                    //@mitesh@31012025 #StoreHiddenQuestionId
+                                    $ar_add['ans_opt_question_id'] = $ans_opt_question_id[$key][$keyA][$keyQ][$keyoq];
+                                    $ar_add['ans_opt_question_value'] = $ans_opt_question_value[$key][$keyA][$keyQ][$keyoq];
+
                                     $option_question_answer_pass[] = $ar_add;
                                 }
                             }
@@ -1580,6 +1594,10 @@ class FormViaFormWebAuditNewController extends CI_Controller
 
     public function sendSaveAuditAjaxResponse($ajaxResponse)
     {
+        if($ajaxResponse['status'] && $ajaxResponse['message'])
+        {
+            $this->session->set_flashdata('success', $ajaxResponse['message']);
+        }
         echo json_encode($ajaxResponse);
         die;
     }
@@ -3355,8 +3373,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
             $url = site_url() . "api/v3/formviaform/questions?fvf_main_form_id=" . $formId . "&user_id=" . $this->user_id . "&fvf_section_id=" . $sectionId;
             $apiData = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
             if ($apiData && isset($apiData->section_data) && isset($apiData->section_data[0])) {
-                $other_data = $apiData->other_data;#@mitesh@16012025 - #Answer_Formula
-                
+                $other_data = $apiData->other_data; #@mitesh@16012025 - #Answer_Formula
+
                 $mainFormlist = $this->Sitefunction->getIdWiseData("form_via_form_main_forms", "fvf_main_form_id", $formId);
                 $columnstyle = $mainFormlist->fvf_main_form_style == 1 ? 'col-md-12' : ($mainFormlist->fvf_main_form_style == 2 ? 'col-md-6' : 'col-md-4');
 
@@ -3365,7 +3383,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
 
                 $value_sec = $apiData->section_data[0];
                 $view = $this->load->view("form_via_form/webaudit/main/v3/formviaform_mainform_questions", [
-                    'main_form_data' => $mainFormlist,#@mitesh@29012025 - For disable serial number
+                    'main_form_data' => $mainFormlist, #@mitesh@29012025 - For disable serial number 
                     'value_sec' => $value_sec,
                     'uniqueSectionCount' => $repeatSectionCount,
                     'question_count' => 0,

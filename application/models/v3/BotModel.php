@@ -223,5 +223,10 @@ class BotModel extends CI_Model{
             return false;
         }
     }
+    // @maulik@31012025 ## bot_credentials
+    public function botCredentials()
+    {
+        return array("username" => "bot_engine", "password" => ")zY^D9z=5;j`vHyh");
+    }
 }
 ?>

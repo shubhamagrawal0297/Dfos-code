@@ -513,6 +513,13 @@ class CompanyController extends CI_Controller {
     public function changeStatus(){
         $company_id = $this->input->get("company_id");
         $company_status = $this->input->get("company_status");  
+        
+        //@mitesh@31012025 - #DisableCompanyRemoveAuthToken
+        if($company_status == 1) 
+        {
+            $this->db->query("UPDATE users SET Authorization = '' WHERE company_id = '" . $company_id . "' AND user_role > 2");
+        }
+
         $data = array("updated_at"=>CURRENT_DATETIME,"company_status"=>$company_status);
         $this->Sitefunction->updateData("companies","company_id",$company_id,$data);
         $this->session->set_flashdata('success', 'Company Updated.');

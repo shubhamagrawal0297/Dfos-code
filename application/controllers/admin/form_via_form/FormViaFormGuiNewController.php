@@ -370,7 +370,8 @@ class FormViaFormGuiNewController extends CI_Controller {
                 "fvf_main_form_style"=>$value->fvf_main_form_style,
                 "workflow_approve_status"=> $value->workflow_approve_status,
                 "is_redirection_url"=> $value->is_redirection_url,
-                "nc_form_redirect_url"=>$value->nc_form_redirect_url
+                "nc_form_redirect_url"=>$value->nc_form_redirect_url,
+                "is_allow_share_report"=>$value->is_allow_share_report // @maulik@27012025 ## is_allow_share_report
             ]);
         }
 

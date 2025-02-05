@@ -416,7 +416,7 @@ class FormViaFormScheduleController extends CI_Controller
     public function scheduleAllFilter()
     {
         $postData = $this->input->post();
-
+        $frequency = $postData['frequency'] ?? ""; // @maulik@28012025 ## frequency_filter
         ## Read value
         $draw = $postData['draw'];
         $start = $postData['start'];
@@ -425,10 +425,10 @@ class FormViaFormScheduleController extends CI_Controller
         $columnName = $postData['columns'][$columnIndex]['data']; // Column name
         $searchValue = $postData['search']['value']; // Search value
 
-        $arg_total = array("module_id" => $this->module_id, "fromdate" => $fromdate, "todate" => $todate, "user_id" => $this->user_id, "is_total" => 1);
+        $arg_total = array("module_id" => $this->module_id, "fromdate" => $fromdate, "todate" => $todate, "user_id" => $this->user_id, "is_total" => 1, "frequency" => $frequency); // @maulik@28012025 ## frequency_filter
         $totalRecords = $this->FormViaFormScheduleModel->getAllSchedules($arg_total);
 
-        $arg = array("module_id" => $this->module_id, "is_limit" => 1, "rowperpage" => $rowperpage, "start" => $start, "user_id" => $this->user_id, "searchValue" => $searchValue);
+        $arg = array("module_id" => $this->module_id, "is_limit" => 1, "rowperpage" => $rowperpage, "start" => $start, "user_id" => $this->user_id, "searchValue" => $searchValue, "frequency" => $frequency); // @maulik@28012025 ## frequency_filter
         $records = $this->FormViaFormScheduleModel->getAllSchedules($arg);
 
         $arg['is_limit'] = 0;
@@ -614,7 +614,7 @@ class FormViaFormScheduleController extends CI_Controller
                     $sheet->getStyle($column)->getFont()->setBold(true);
                 }
                 //End
-                
+
                 $column++;
             }
 

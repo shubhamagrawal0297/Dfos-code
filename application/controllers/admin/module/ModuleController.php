@@ -2045,7 +2045,6 @@ class ModuleController extends CI_Controller
         }
 
         foreach ($title as $key => $value) {
-            
             $data = array(
                 "module_id" => $module_id,
                 "title" => $value,

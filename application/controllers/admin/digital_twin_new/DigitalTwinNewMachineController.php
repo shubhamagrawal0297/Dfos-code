@@ -663,7 +663,36 @@ class DigitalTwinNewMachineController extends CI_Controller
     }
     public function createTable($table_name)
     {
-        $result = $this->db->query("CREATE TABLE $table_name ( `id` int(11) NOT NULL AUTO_INCREMENT, `created_at` timestamp  NOT NULL DEFAULT current_timestamp(),PRIMARY KEY (id))");
+        // $result = $this->db->query("CREATE TABLE $table_name ( `id` int(11) NOT NULL AUTO_INCREMENT, `created_at` timestamp  NOT NULL DEFAULT current_timestamp(),PRIMARY KEY (id))");
+
+        // @Nilesh@04022025##-partition added
+        // Get the current date
+        $currentDate = CURRENT_DATETIME;
+
+        // Start building the SQL statement
+        $sql = "CREATE TABLE `".$table_name."` (
+            `id` INT NOT NULL AUTO_INCREMENT,
+            `created_at` DATETIME NOT NULL,
+            PRIMARY KEY (`id`, `created_at`) USING BTREE
+        ) PARTITION BY RANGE COLUMNS(created_at) (";
+
+        // Generate partitions for the next 12 months
+        for ($i = 1; $i <= 12; $i++) {
+            $nextMonth = $currentDate;
+            $nextMonth = date("Y-m-01", strtotime("+".$i." month", strtotime($nextMonth)));
+
+            $lastMonth = date("Y-m-01", strtotime("+".($i - 1)." month", strtotime($currentDate)));
+
+            $partitionName = "p" . date('Ym',strtotime($lastMonth));
+            $nextMonthStart = $nextMonth." 00:00:00";
+
+            $sql .= "PARTITION $partitionName VALUES LESS THAN ('$nextMonthStart'), ";
+        }
+        // Add a final partition for MAXVALUE (future-proofing)
+        $sql .= "PARTITION pMax VALUES LESS THAN (MAXVALUE) );";
+
+        $result = $this->db->query($sql);
+
         if ($result == 1) {
             return true;
         } else {

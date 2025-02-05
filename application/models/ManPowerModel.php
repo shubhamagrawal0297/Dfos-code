@@ -15,7 +15,6 @@ Class ManPowerModel extends CI_Model
     public function manpower_planning_data_filter($arg){
 
         $databaseName = $this->db->database;
-    
         $this->db->select("op.id,mp.module_id,mp.shift_id,mp.shift_date,sf.shift_name,TIME(op.shift_start) AS start_time,TIME(op.shift_end) AS end_time,CONCAT(qi.firstname,' ',qi.lastname) AS quality_incharge,l.location_id,l.location_name,(CASE WHEN op.machine_operator = 1000000001 THEN 'No Manpower Planning' ELSE CONCAT(mo.firstname,' ',mo.lastname)END) AS machine_operator,mpl.created_at,mps.line_id,ls.line_name,(CASE WHEN mpl.line_incharge = 1000000001 THEN 'No Manpower Planning' ELSE CONCAT(spv.firstname,' ',spv.lastname)END) AS shift_supervisor,(SELECT COUNT(*) AS man_power_count FROM tbl_manpower_planning_machine_operator WHERE manpower_id = mp.id AND machine_id = l.location_id) AS man_power_count");
         $this->db->from("tbl_manpower_planning_machine_operator AS op");
         $this->db->join("locations AS l", "l.location_id = op.machine_id");

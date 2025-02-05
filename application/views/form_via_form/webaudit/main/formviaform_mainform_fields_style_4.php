@@ -1023,7 +1023,7 @@ if ($is_open_url) {
 			swal.fire({
 				title: 'Are you sure?',
 				text: "You won't be able to revert this!",
-				//icon: 'warning',
+				// icon: 'warning',
 				showCancelButton: true,
 				confirmButtonText: 'Yes, delete it!',
 				cancelButtonText: 'No, cancel!',
@@ -2128,8 +2128,8 @@ if(false)
 
 <script type="text/javascript">
 	function fnCheckRpnValue(event) {
-		console.log($("#fvfAuditForm").valid());
-		console.log("hii");
+		// console.log($("#fvfAuditForm").valid());
+		// console.log("hii");
 		if ($("#fvfAuditForm").valid()) {
 			var is_hira_checksheet = "<?= $other_data->is_hira_checksheet; ?>";
 			if (is_hira_checksheet == 1) {
@@ -2147,6 +2147,55 @@ if(false)
 					event.preventDefault();
 				}
 			}
+			
+			//@mitesh@03022025 #Style4Submission-ViaAjax
+			var submitBtn = $('#submitBtn');
+			submitBtn.prop('disabled', true);
+
+			event.preventDefault();
+
+			//Form Submission
+			// Gather form data
+			var formData = $("#fvfAuditForm").serialize();
+			// Get the form action URL dynamically
+			var actionUrl = $("#fvfAuditForm").attr('action');
+			// Perform the AJAX request
+			$.ajax({
+				url: actionUrl, // Replace with your server endpoint URL
+				type: 'POST', // HTTP method (POST or GET)
+				data: formData, // Data to be sent to the server
+				dataType: 'json', // Expected response type
+				success: function(response) {
+					
+					if (response.redirection_url) {
+						if (response.redirection_url == "backStep2") {
+							window.history.go(-2);
+						} else {
+							// Check if the redirection URL starts with "https://" or "http://"
+							if (response.redirection_url.startsWith("https://") || response.redirection_url.startsWith("http://")) {
+								window.location.href = response.redirection_url; // Use the URL as is
+							} else {
+								// Prepend the base URL if it's not an absolute URL
+								window.location.href = "<?= site_url() ?>" + response.redirection_url;
+							}
+						}
+					} else {
+						swal.fire(response.message);
+						// Re-enable the buttons
+						submitBtn.prop('disabled', false);
+					}
+
+				},
+				error: function(xhr, status, error) {
+					// Handle AJAX errors
+					// console.log(xhr);
+					// console.log(status);
+					// console.log(error);
+					swal.fire("An error occurred: " + error);
+					// Re-enable the buttons
+					submitBtn.prop('disabled', false);
+				}
+			});
 		}
 	}
 </script>

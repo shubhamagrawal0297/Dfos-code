@@ -1974,10 +1974,10 @@ class IOTModel extends CI_Model
         $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
         $user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
         if ($user_role == 3) {
-            $sql = "select l.location_id,l.location_name from locations as l join ank_tags as t on t.resource_id = l.location_id join machine_maps as mp on mp.location_id = l.location_id join users as u on FIND_IN_SET(l.location_id, u.user_resources) where l.deleted_at = '0000-00-00 00:00:00' and t.deleted_at = '0000-00-00 00:00:00' and mp.module_id = " . $module_id . " and l.location_status = '1' and l.compatibility_status = '1' and u.user_id = " . $user_id . " group by l.location_id";
+            $sql = "select l.location_id,l.location_name from locations as l join ank_tags as t on t.resource_id = l.location_id join machine_maps as mp on mp.location_id = l.location_id join users as u on FIND_IN_SET(l.location_id, u.user_resources) where l.deleted_at = '0000-00-00 00:00:00' and t.deleted_at = '0000-00-00 00:00:00' and mp.module_id = " . $module_id . " and l.location_status = '1' and l.compatibility_status = '1' AND l.planning_required_status = 1 and u.user_id = " . $user_id . " group by l.location_id";
             //  and t.virtual_production_status = '1'
         } else {
-            $sql = "select l.location_id,l.location_name from locations as l join ank_tags as t on t.resource_id = l.location_id join machine_maps as mp on mp.location_id = l.location_id where l.deleted_at = '0000-00-00 00:00:00' and t.deleted_at = '0000-00-00 00:00:00' and mp.module_id = " . $module_id . " and l.location_status = '1' and l.compatibility_status = '1' group by l.location_id";
+            $sql = "select l.location_id,l.location_name from locations as l join ank_tags as t on t.resource_id = l.location_id join machine_maps as mp on mp.location_id = l.location_id where l.deleted_at = '0000-00-00 00:00:00' and t.deleted_at = '0000-00-00 00:00:00' and mp.module_id = " . $module_id . " and l.location_status = '1' and l.compatibility_status = '1' AND l.planning_required_status = 1 group by l.location_id";
             //  and t.virtual_production_status = '1'
         }
         $res = $this->db->query($sql);
@@ -1993,7 +1993,7 @@ class IOTModel extends CI_Model
         if ($location_id > 0) {
             $cond = " AND l.location_id = " . $location_id . " ";
         }
-        $res = $this->db->query("select l.location_id,l.location_name,l.company_id from locations as l join machine_maps as mp on mp.location_id = l.location_id where l.deleted_at = '0000-00-00 00:00:00' " . $cond . " and mp.module_id = " . $module_id . " and l.location_status = '1' and l.compatibility_status = '1'group by l.location_id ORDER BY l.location_id");
+        $res = $this->db->query("select l.location_id,l.location_name,l.company_id from locations as l join machine_maps as mp on mp.location_id = l.location_id where l.deleted_at = '0000-00-00 00:00:00' " . $cond . " and mp.module_id = " . $module_id . " and l.location_status = '1' and l.compatibility_status = '1' AND l.planning_required_status = 1 group by l.location_id ORDER BY l.location_id");
         return $res->num_rows() > 0 ? $res->result() : array();
     }
     public function machineListCompanyWise($company_id, $user_role = 0, $user_id = 0, $resource_id = 0, $module_id = 0)

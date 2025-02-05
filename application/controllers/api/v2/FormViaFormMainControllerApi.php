@@ -1419,6 +1419,8 @@ class FormViaFormMainControllerApi extends REST_Controller {
                         "fvf_main_op_quest_answer"=> ($opqn_answer->fvf_main_op_quest_answer !=='') ? $opqn_answer->fvf_main_op_quest_answer : "",
                         "fvf_main_op_quest_answer_remark"=>$opqn_answer->fvf_main_op_quest_answer_remark ?? "",
                         "is_value"=>$opqn_answer->is_value ? $opqn_answer->is_value : NULL,
+                        "ans_opt_question_id" => $opqn_answer->ans_opt_question_id ? $opqn_answer->ans_opt_question_id : null, //@kiran@05022025#dropdownoptionquestionaudit
+                        "ans_opt_question_value" => $opqn_answer->ans_opt_question_value !=='' ? $opqn_answer->ans_opt_question_value : null, //@kiran@05022025#dropdownoptionquestionaudit
                         "updated_at"=>CURRENT_DATETIME
                     );
                     $hideAuditData = $this->Sitefunction->fetchData("form_via_form_main_opt_quest_audits",array("opt_question_id"=>$opqn_answer->opt_question_id,"fvf_main_ans_id"=>$fvf_main_ans_id),"fvf_main_op_quest_audit_id")[0] ?? false;
@@ -2022,6 +2024,10 @@ class FormViaFormMainControllerApi extends REST_Controller {
         $user_id = trim($this->input->post("user_id"));
         $fvf_main_op_quest_audit_id = trim($this->input->post("fvf_main_op_quest_audit_id"));
         $fvf_main_op_quest_answer = trim($this->input->post("fvf_main_op_quest_answer"));
+
+        //@kiran@05022025#dropdownoptionquestionaudit
+        $ans_opt_question_id = trim($this->input->post("ans_opt_question_id"));
+        $ans_opt_question_value = trim($this->input->post("ans_opt_question_value"));
         
         if(!$user_id || !$fvf_main_op_quest_audit_id) {
             $status = 'incomplete';
@@ -2046,7 +2052,11 @@ class FormViaFormMainControllerApi extends REST_Controller {
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
 
-        $update_ans = array("fvf_main_op_quest_answer"=>$fvf_main_op_quest_answer);
+        $update_ans = array(
+            "fvf_main_op_quest_answer"=>$fvf_main_op_quest_answer,
+            "ans_opt_question_id" => $ans_opt_question_id ? $ans_opt_question_id : null,
+            "ans_opt_question_value" => $ans_opt_question_value !=='' ? $ans_opt_question_value : null,
+        );
         $is_updated = $this->Sitefunction->updateData("form_via_form_main_opt_quest_audits","fvf_main_op_quest_audit_id",$fvf_main_op_quest_audit_id,$update_ans);
 
         if(!$is_updated){

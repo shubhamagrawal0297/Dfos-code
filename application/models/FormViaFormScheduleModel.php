@@ -728,6 +728,23 @@ Class FormViaFormScheduleModel extends CI_Model
         $this->db->where("fs.deleted_at","0000-00-00 00:00:00");
         $this->db->where("fm.deleted_at","0000-00-00 00:00:00");
         $this->db->where("fs.module_id",$arg['module_id']);
+
+        // @maulik@28012025 ## frequency_filter
+        if($arg['frequency'] != '' && ($arg['frequency'] == 1)){
+            $this->db->having("fvf_schedule_frequency","Daily");
+        }
+        if($arg['frequency'] != '' && $arg['frequency'] == 2){
+            $this->db->having("fvf_schedule_frequency","Weekly");
+
+        }
+        if($arg['frequency'] != '' && $arg['frequency'] == 3){
+            $this->db->having("fvf_schedule_frequency","Monthly");
+        }
+
+        if($arg['frequency'] != '' && $arg['frequency'] == 4){
+            $this->db->having("fvf_schedule_frequency","Custom");
+        }
+        // end
         if($arg['searchValue']){
             $this->db->having("(fm.fvf_main_form_name LIKE '%".$arg['searchValue']."%' OR fs.fvf_schedule_frequency LIKE '%".$arg['searchValue']."%' OR fs.fvf_schedule_startdate LIKE '%".date('Y-m-d',strtotime($arg['searchValue']))."%' OR area_name LIKE '%".$arg['searchValue']."%' OR fs.fvf_schedule_id LIKE '%".$arg['searchValue']."%')");
         }
