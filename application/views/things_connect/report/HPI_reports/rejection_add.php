@@ -40,6 +40,8 @@
     <input type="hidden" name="fromdate" value="<?=$reason_date;?>">
     <input type="hidden" name="machine_ids" value="<?=$machine_ids;?>">
     <input type="hidden" name="downtime_count" id="downtime_count" value="<?=!empty($total_downtime) ? $total_downtime : 0;?>" >
+    <input type="hidden" name="filterFrom" value="<?=$filterFrom;?>">
+    <input type="hidden" name="filterTo" value="<?=$filterTo;?>">
     <label>
         <strong>Reason Date :</strong> <?=$reason_date;?>
         <strong> | Reason Hour :</strong> <?=$hours_start;?> - <?=$hours_end;?>

@@ -187,15 +187,17 @@
 <!-- @Nilesh@24012025 date-range-filter apply -->
 <script>
     // Set default start and end dates to the last 7 days
-    var start = moment().set('hour', 0).set('minute', 0); // 7 days ago at midnight
-    var end = moment().set('hour', 23).set('minute', 59); // Today at 11:59 PM
+    // var start = moment().set('hour', 0).set('minute', 0); // 7 days ago at midnight
+    // var end = moment().set('hour', 23).set('minute', 59); // Today at 11:59 PM
+
+	var start = moment("<?=$fromdate;?>", "YYYY-MM-DD").set('hour', 0).set('minute', 0); // Specific start date
+	var end = moment("<?=$todate;?>", "YYYY-MM-DD").set('hour', 23).set('minute', 59); // Specific end date
 
     function cb(start, end) {
         $('#datepicker_todate span').html(start.format('DD-MM-YYYY') + ' - ' + end.format('DD-MM-YYYY'));
         $('#fromdate').attr('value', start.format('MM/DD/YYYY'));
         $('#todate').attr('value', end.format('MM/DD/YYYY'));
     }
-
     $('#datepicker_todate').daterangepicker({
         format: 'dd-mm-yyyy',
         changeMonth: true,
@@ -354,6 +356,10 @@
 	$("#sample_1").on("click", ".editModal", function(){
 		var machine_ids = $("#resource_id").val();
 		// var fromdate = $('input[name=formdate').val();
+
+		var filterFrom = $('input[name=fromdate').val();
+		var filterTo = $('input[name=todate').val();
+
 		var fromdate = $(this).attr("rel");
 		var production = $(this).attr("data-id");
 		var model_id = $(this).attr("data-id1");
@@ -362,7 +368,7 @@
 		$.ajax({
 			type: 'get',
 			url: site_url+'admin/things_connect/ThingsConnectReportController/rejectionAdd',
-			data:{resource_id:resource_id,hours:hours,model_id:model_id,fromdate:fromdate,production:production,machine_ids:machine_ids},   
+			data:{resource_id:resource_id,hours:hours,model_id:model_id,fromdate:fromdate,production:production,machine_ids:machine_ids,filterFrom:filterFrom,filterTo:filterTo},   
 			success:function(data){
 			$(".rejection_div").html(data);
 				$('#editModalData').modal('toggle');

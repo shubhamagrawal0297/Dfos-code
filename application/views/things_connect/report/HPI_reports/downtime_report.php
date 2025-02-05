@@ -205,6 +205,10 @@
 					<input type="hidden" name="downtime[]" id="downtime_new" value="">
 					<input type="hidden" name="hours[]" id="hours_new" value="">
 					<input type="hidden" name="downtime_array" id="downtime_array" value="">
+
+					<input type="hidden" name="muchine_ids" id="muchine_ids" value="">
+					<input type="hidden" name="filterFrom" id="filterFrom" value="">
+					<input type="hidden" name="filterTo" id="filterTo" value="">
 					<div class="form-group">
 						<label for="rejection_id">Downtime Reason</label>
 						<select class="form-control m-input" name="rejection_id" required >
@@ -242,8 +246,11 @@
 <!-- @Nilesh@24012025 date-range-filter apply -->
 <script>
     // Set default start and end dates to the last 7 days
-    var start = moment().set('hour', 0).set('minute', 0); // 7 days ago at midnight
-    var end = moment().set('hour', 23).set('minute', 59); // Today at 11:59 PM
+    // var start = moment().set('hour', 0).set('minute', 0); // 7 days ago at midnight
+    // var end = moment().set('hour', 23).set('minute', 59); // Today at 11:59 PM
+
+	var start = moment("<?=$fromdate;?>", "YYYY-MM-DD").set('hour', 0).set('minute', 0); // Specific start date
+	var end = moment("<?=$todate;?>", "YYYY-MM-DD").set('hour', 23).set('minute', 59); // Specific end date
 
     function cb(start, end) {
         $('#datepicker_todate span').html(start.format('DD-MM-YYYY') + ' - ' + end.format('DD-MM-YYYY'));
@@ -329,6 +336,15 @@
 						// Output the resulting array
 						// console.log(selectedData);
 
+						var filterFrom = $('input[name=fromdate').val();
+						var filterTo = $('input[name=todate').val();
+						var filterMachine = $("#resource_id").val();
+
+						$("#muchine_ids").val(filterMachine);
+						$("#filterFrom").val(filterFrom);
+						$("#filterTo").val(filterTo);
+
+
 						$("#downtime_array").val(JSON.stringify(selectedData));
 
 
@@ -387,11 +403,12 @@
                         if (detail.machine_id && detail.machine_id) {
 
 							if(detail.downtime > 0){
-								html_action += `<input type="checkbox" class="rowCheckbox" data-id="${detail.downtime}" data-id2="${detail.hours}" data-id3="${detail.shift_date}" rel="${detail.machine_id}" />`;
+								if(detail.planned_downtime <= 0){
+									html_action += `<input type="checkbox" class="rowCheckbox" data-id="${detail.downtime}" data-id2="${detail.hours}" data-id3="${detail.shift_date}" rel="${detail.machine_id}" />`;
+								}
 								html_action += `<a class="btn action_btn editModal" data-id="${detail.downtime}" data-id2="${detail.hours}" data-id3="${detail.shift_date}" rel="${detail.machine_id}" href="javascript:void(0)" title="Edit" ><i class="flaticon-edit-1"></i></a>`;
 							}
                             // html_action += `<a href="${detail.machine_id}" class=" ml-2" target="_blank" title="Qrcode" style="padding: 15px 10px 12px 10px;"><img src="${detail.machine_id}" width="30"></a>`;
-							
                         }
                         return html_action;
                     },
@@ -467,10 +484,15 @@
 		var hours = $(this).attr("data-id2");
 		var resource_id = $(this).attr("rel");
 		var fromdate = $(this).attr("data-id3");
+
+		var filterFrom = $('input[name=fromdate').val();
+		var filterTo = $('input[name=todate').val();
+		var filterMachine = $("#resource_id").val();
+
 		$.ajax({
 			type: 'get',
 			url: site_url+'admin/things_connect/ThingsConnectReportController/downtimeAdd',
-			data:{resource_id:resource_id,fromdate:fromdate,total_downtime:total_downtime,hours:hours,machine_ids:machine_ids},   
+			data:{resource_id:resource_id,fromdate:fromdate,total_downtime:total_downtime,hours:hours,machine_ids:machine_ids,filterFrom:filterFrom,filterTo:filterTo},   
 			success:function(data){
 			$(".rejection_div").html(data);
 				$('#downtimeReasonModel').modal('toggle');

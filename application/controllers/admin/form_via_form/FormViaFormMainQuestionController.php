@@ -4016,7 +4016,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $show_external_view_flag = $show_external_view_flag_index !== false ? $worksheet->getCell($columnLetter . $row)->getValue() : 0;
 
                 $is_answer_remark_index = array_search('is_remark', $columns_array) ?? '';
-                $columnLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($show_external_view_flag_index + 1);
+                $columnLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($is_answer_remark_index + 1);
                 $is_answer_remark = $is_answer_remark_index !== false ? $worksheet->getCell($columnLetter . $row)->getValue() : 0;
 
                 $is_number_value_index = array_search('is_number_value', $columns_array) ?? '';
