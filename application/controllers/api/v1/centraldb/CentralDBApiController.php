@@ -81,7 +81,10 @@ class CentralDBApiController extends REST_Controller {
             //Validate Email
             $emailData = $this->centraldb->from($this->usertablename)
                 ->select('id,email,company_base_url')
-                ->where("(email = {$input['email']} OR employee_id = {$input['email']})")
+                ->group_start()
+                ->where("email",$input['email'])
+                ->or_where("employee_id",$input['employee_id'])
+                ->group_end()
                 ->where("(deleted_at IS NULL OR deleted_at = '0000-00-00 00:00:00')")
                 ->limit(1)
                 ->get()
