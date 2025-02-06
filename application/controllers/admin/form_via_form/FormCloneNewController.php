@@ -59,7 +59,7 @@ class FormCloneNewController extends CI_Controller {
             ->where('f.deleted_at', '0000-00-00 00:00:00')
             ->get()
             ->row();
-        if(($totalForms->total_workflow >= $totalForms->workflow_limit_flag)) {
+        if($totalForms->total_workflow > 0 && ($totalForms->total_workflow >= $totalForms->workflow_limit_flag)) {
             $this->session->set_flashdata('error', 'Maximum workflow creation limit exceeded.');
             redirect($_SERVER['HTTP_REFERER'],'refresh');  
         }
