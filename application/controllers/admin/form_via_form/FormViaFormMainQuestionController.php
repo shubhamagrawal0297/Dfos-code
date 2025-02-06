@@ -1394,7 +1394,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     $insert_question['scoring_step_range'] = $question_options_number[1];
                 }
 
-                $array_arg = array("fvf_section_id" => $sectionID, "fvf_main_field_name" => $question_name, "deleted_at" => "0000-00-00 00:00:00");
+                $array_arg = array("fvf_section_id" => $sectionID, "fvf_main_form_id" => $fvf_main_form_id, "fvf_main_field_name" => $question_name, "deleted_at" => "0000-00-00 00:00:00");//@kiran@06022025
                 $questionAlready = $this->Sitefunction->fetchData("form_via_form_main_fields", $array_arg)[0] ?? "";
                 if ($questionAlready) {
                     $questionID = $questionAlready->fvf_main_field_id;
