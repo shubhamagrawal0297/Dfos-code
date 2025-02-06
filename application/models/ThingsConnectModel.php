@@ -2159,9 +2159,19 @@ Class ThingsConnectModel extends CI_Model
     	return $res->num_rows() > 0 ? $res->result() : false;
     }
     public function get_group_location_list($ids){
-    	$res = $this->db->query("SELECT GROUP_CONCAT(location_name) AS location_name FROM locations WHERE location_id IN(".$ids.")");
-    	return $res->num_rows() > 0 ? $res->row()->location_name : "";
-
+    	//$res = $this->db->query("SELECT GROUP_CONCAT(location_name) AS location_name FROM locations WHERE location_id IN(".$ids.")");
+    	//return $res->num_rows() > 0 ? $res->row()->location_name : "";
+		//@kiran@06022025 - Nilesh above code commented by me error : Database error pop up shows up on the rejection reason page.
+		if(!$ids){
+			return "";
+		}
+		$ids_array = is_string($ids) ? explode(',',$ids) : [];
+		$this->db->select("GROUP_CONCAT(location_name) AS location_name");
+		$this->db->from("locations");
+		$this->db->where("deleted_at","0000-00-00 00:00:00");
+		$this->db->where_in("location_id",$ids_array);
+		$res = $this->db->get();
+		return $res->num_rows() > 0 ? $res->row()->location_name : "";
     }
     public function get_reason_data($location_id,$reason_type="rejection"){
     	$this->db->select("*");

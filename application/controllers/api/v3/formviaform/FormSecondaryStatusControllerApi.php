@@ -168,7 +168,8 @@ class FormSecondaryStatusControllerApi extends REST_Controller {
                 endif;
                 /*End*/
 
-                if($form->check_previous_node !== 'deviation'):
+                //@kiran@05022025 -  If the previous node is equal to 'deviation,' enable the form for all assigned users. Alternatively, if the previous node is 'deviation' and the if-block conditions are empty, also enable the form for all assigned users.
+                if($form->check_previous_node !== 'deviation' || (is_array($conditiongroupar) && empty($conditiongroupar[$current_formid])) ):
                     $insert_data = array(
                         "audit_id"=>$main_audit_id,
                         "form_id"=>$current_formid,

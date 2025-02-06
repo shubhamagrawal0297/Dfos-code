@@ -201,7 +201,7 @@ $this->load->view("layout/header");
 	$("#industry_id").select2({
 		placeholder:"Select Industry"
     });
-	
+	$("#datepicker_todate").datepicker();//@kiran@06022025
 </script>
 
 <!-- @maulik@12122024  ## add company logo preview -->

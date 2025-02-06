@@ -4315,6 +4315,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     endif;
                 endif;
 
+               
                 //To Do : update schecksheet control fields in database  
                 $insert_question = array(
                     "fvf_main_form_id" => $fvf_main_form_id,
@@ -4392,9 +4393,6 @@ class FormViaFormMainQuestionController extends CI_Controller
                     "created_at" => CURRENT_DATETIME
                 );
 
-
-
-
                 //@kiran@28072023
                 $question_options_number = array_filter($question_options ? explode('##', $question_options) : []);
                 if ($fvf_main_field_type == 'Number' && $question_options_number) {
@@ -4411,8 +4409,12 @@ class FormViaFormMainQuestionController extends CI_Controller
                     $insert_question['scoring_step_range'] = $question_options_number[1];
                 }
 
+              
+
                 $array_arg = array("fvf_main_field_id" => $question_id, "deleted_at" => "0000-00-00 00:00:00");
                 // @Maulik 02-05-2024 Removed duplicate question insert check while bulk uploading
+
+                 
                 $questionAlready = $this->Sitefunction->fetchData("form_via_form_main_fields", $array_arg)[0] ?? "";
                  if ($questionAlready) {
                     $questionID = $questionAlready->fvf_main_field_id;
@@ -4420,6 +4422,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                  } else {
                 $questionID = $this->Sitefunction->insertForMainFieldsData("form_via_form_main_fields", $insert_question);
                  }
+
+                
 
                 $orderSequence = array(
                     "order_sequence" => $questionID
@@ -4501,6 +4505,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                     if ($check_question_option) {
                         continue;
                     }
+
+                   
                     $inserted_option = $this->Sitefunction->insertData("form_via_form_main_field_options", $insert_option);
                 }
             }
