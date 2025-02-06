@@ -15,12 +15,12 @@
             <div class="question-ans-options ml-3">
                 <?php
                 $optQueAns = "";
-                $optQueId = "";//@mitesh@31012025 #StoreHiddenQuestionId - For Draft
-                $optQueValue = "";//@mitesh@31012025 #StoreHiddenQuestionId - For Draft
+                $optQueId = ""; //@mitesh@31012025 #StoreHiddenQuestionId - For Draft
+                $optQueValue = ""; //@mitesh@31012025 #StoreHiddenQuestionId - For Draft
                 if (isset($value_opqn_qn->answer_object_hide) && isset($value_opqn_qn->answer_object_hide->answer)) {
                     $optQueAns = $value_opqn_qn->answer_object_hide->answer;
-                    $optQueId = $value_opqn_qn->answer_object_hide->ans_opt_question_id;//@mitesh@31012025 #StoreHiddenQuestionId
-                    $optQueValue = $value_opqn_qn->answer_object_hide->ans_opt_question_value;//@mitesh@31012025 #StoreHiddenQuestionId
+                    $optQueId = $value_opqn_qn->answer_object_hide->ans_opt_question_id; //@mitesh@31012025 #StoreHiddenQuestionId
+                    $optQueValue = $value_opqn_qn->answer_object_hide->ans_opt_question_value; //@mitesh@31012025 #StoreHiddenQuestionId
                 }
                 ?>
 
@@ -64,7 +64,11 @@
                         <?php
                         foreach ($value_opqn_qn->option_question_options as $key_oqqnop => $value_oqqnop) {
                         ?>
-                            <option data-ans_opt_question_id="<?= $value_oqqnop->ans_opt_question_id; ?>" data-ans_opt_question_value="<?= $value_oqqnop->ans_opt_question_value; ?>" value="<?= $value_oqqnop->ans_opt_question_name; ?>" <?= $value_oqqnop->ans_opt_question_name == $optQueAns ? 'selected' : '' ?>>
+                            <option
+                                data-ans_opt_question_id="<?= $value_oqqnop->ans_opt_question_id; ?>"
+                                data-ans_opt_question_value="<?= $value_oqqnop->ans_opt_question_value; ?>"
+                                value="<?= $value_oqqnop->ans_opt_question_name; ?>"
+                                <?= $value_oqqnop->ans_opt_question_name == $optQueAns ? 'selected' : '' ?>>
                                 <?= $value_oqqnop->ans_opt_question_name; ?>
                             </option>
                         <?php
@@ -158,12 +162,30 @@
                 <?php } ?>
 
                 <?php if ($value_opqn_qn->answer_type == "Material") { ?>
-                    <select class="form-control select2removed hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>" data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>" name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" id="materialAnswerTypeMainHide<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>" onchange="materialSelected(this,'MainHide','<?= $value_opqn_qn->opt_question_id; ?>','<?= $uniqueSectionCount ?>')" style="width: 100%;" required>
+                    <select
+                        class="form-control select2removed hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>"
+                        data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>"
+                        name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]"
+                        id="materialAnswerTypeMainHide<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>"
+                        onchange="materialSelected(this,'MainHide','<?= $value_opqn_qn->opt_question_id; ?>','<?= $uniqueSectionCount ?>'),
+                    setHiddenQuestionData(
+                            this,
+                            'material',
+                            <?= $value_opqn_qn->opt_question_id; ?>,
+                            '<?= $uniqueSectionCount ?>'
+                            )"
+                        style="width: 100%;"
+                        required>
                         <option value="">--- Select Answer ---</option>
                         <?php
                         foreach ($value_opqn_qn->option_question_options as $key_oqqnop => $value_oqqnop) {
                         ?>
-                            <option value="<?= $value_oqqnop->ans_opt_question_name; ?>" data-id="<?= $value_oqqnop->ans_opt_question_id; ?>">
+                            <option
+                                data-ans_opt_question_id="<?= $value_oqqnop->ans_opt_question_id; ?>"
+                                data-ans_opt_question_value="<?= $value_oqqnop->ans_opt_question_value; ?>"
+                                value="<?= $value_oqqnop->ans_opt_question_name; ?>"
+                                data-id="<?= $value_oqqnop->ans_opt_question_id; ?>"
+                                <?= $value_oqqnop->ans_opt_question_name == $optQueAns ? 'selected' : '' ?>>
                                 <?= $value_oqqnop->ans_opt_question_name; ?>
                             </option>
                         <?php

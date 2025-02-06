@@ -1798,7 +1798,7 @@ class FormViaFormMainQuestionController extends CI_Controller
 
     public function mainSectionDelete($fvf_section_id)
     {
-        $section_data = $this->Sitefunction->fetchData("form_via_form_main_sections", array("fvf_section_id" => $fvf_section_id), 'fvf_main_form_id')[0] ?? "";
+        $section_data = $this->Sitefunction->fetchData("form_via_form_main_sections", array("fvf_section_id" => $fvf_section_id), 'fvf_main_form_id,fvf_section_name')[0] ?? "";
         if (!$fvf_section_id || !$section_data) {
             $this->session->set_flashdata('error', 'Delete error.');
             redirect($_SERVER['HTTP_REFERER']);
@@ -1806,6 +1806,19 @@ class FormViaFormMainQuestionController extends CI_Controller
         $is_deleted = $this->FormViaFormMainModel->deleteQuestionsFromSection($fvf_section_id, $section_data->fvf_main_form_id);
         $delete_section = array("deleted_at" => CURRENT_DATETIME);
         $this->Sitefunction->updateData("form_via_form_main_sections", "fvf_section_id", $fvf_section_id, $delete_section);
+
+        #ActivityLog-start
+        $logData = [
+            "action"=>"Delete",
+            "table_name"=>"form_via_form_main_sections",
+            "table_id"=>$fvf_section_id,
+            "log_type"=>'section_delete',
+            "additional_data" => "Section \"{$section_data->fvf_section_name}\" is deleted by user id \"{$this->user_id}\"",
+            "existing_entry"=>null
+        ];
+        $this->ActivityLogModel->log_activity($logData);
+        #ActivityLog-end
+
         $this->session->set_flashdata('success', 'Deleted Successfully.');
         redirect($_SERVER['HTTP_REFERER']);
     }
@@ -4007,7 +4020,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $show_external_view_flag = $show_external_view_flag_index !== false ? $worksheet->getCell($columnLetter . $row)->getValue() : 0;
 
                 $is_answer_remark_index = array_search('is_remark', $columns_array) ?? '';
-                $columnLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($show_external_view_flag_index + 1);
+                $columnLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($is_answer_remark_index + 1);
                 $is_answer_remark = $is_answer_remark_index !== false ? $worksheet->getCell($columnLetter . $row)->getValue() : 0;
 
                 $is_number_value_index = array_search('is_number_value', $columns_array) ?? '';
@@ -4382,8 +4395,6 @@ class FormViaFormMainQuestionController extends CI_Controller
                     // "is_hide_question" => 0, //@kiran@23032024
                     "created_at" => CURRENT_DATETIME
                 );
-
-
 
 
                 //@kiran@28072023

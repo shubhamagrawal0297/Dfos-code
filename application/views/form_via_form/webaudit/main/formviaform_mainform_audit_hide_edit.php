@@ -23,6 +23,9 @@
 	    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
 	    <input type="hidden" name="date" id="date_id" value="<?=$audit_data->created_at;?>">
 
+		<input type="hidden" name="ans_opt_question_id" class="ans_opt_question_id_<?=$audit_data->opt_question_id;?>" value="<?=$audit_data->ans_opt_question_id?>">
+		<input type="hidden" name="ans_opt_question_value" class="ans_opt_question_value_<?=$audit_data->opt_question_id;?>" value="<?=$audit_data->ans_opt_question_value?>">
+
 	    <label>New Answer</label>
 	    <?php if($audit_data->answer_type == "Textbox") { ?>
 			<input type="text" name="answer" value="<?=$audit_data->answer;?>" class="form-control" required>
@@ -41,12 +44,27 @@
 		<?php } ?>
 
 		<?php if($audit_data->answer_type == "Dropdown") { ?>
-			<select class="form-control DynamicSelect" name="answer" required>
+			<select 
+			class="form-control DynamicSelect" 
+			name="answer"
+			onchange="updateHiddenQuestionData(
+                            this,
+                            'select',
+                            <?=$audit_data->opt_question_id;?>
+                            )" 
+			required>
 				<option value="">--- Select Value ---</option>
 				<?php
 					foreach ($audit_data->option_question_options as $key_op => $value_op) {
 				?>
-					<option value="<?=$value_op->ans_opt_question_name;?>" <?php echo ($value_op->ans_opt_question_name == $audit_data->answer ) ?  ' selected="selected"' : "" ;  ?> ><?=$value_op->ans_opt_question_name;?></option>
+					<option 
+						data-ans_opt_question_id="<?= $value_op->ans_opt_question_id; ?>"
+                        data-ans_opt_question_value="<?= $value_op->ans_opt_question_value; ?>"
+						value="<?=$value_op->ans_opt_question_name;?>" 
+						<?php echo ($value_op->ans_opt_question_name == $audit_data->answer ) ?  ' selected="selected"' : "" ;  ?> 
+					>
+					<?=$value_op->ans_opt_question_name;?>
+				</option>
 				<?php
 					}
 				?>
@@ -59,9 +77,17 @@
 			?>
 				<div class="RadioDiv row">
 					<div class="col-1">
-						<input type="radio" name="answer" value="<?=$value_op->ans_opt_question_name;?>" <?php echo ($value_op->ans_opt_question_name == $audit_data->answer ) ?  "checked" : "" ;  ?> style="width: 20px;height: 20px;" required>
+						<input 
+						onchange="updateHiddenQuestionData(
+							this,
+							'radio',
+							<?=$audit_data->opt_question_id;?>
+							'<?= $value_op->ans_opt_question_id; ?>',
+							'<?= $value_op->ans_opt_question_value; ?>'
+						)"
+						type="radio" name="answer" value="<?=$value_op->ans_opt_question_name;?>" <?php echo ($value_op->ans_opt_question_name == $audit_data->answer ) ?  "checked" : "" ;  ?> style="width: 20px;height: 20px;" required>
 					</div>
-					<div class="col-10">
+					<div class="col-10 p-0">
 						<label class="" style=""><?=$value_op->ans_opt_question_name;?></label>
 					</div>
 				</div>
@@ -77,7 +103,18 @@
 				foreach ($audit_data->option_question_options as $key_op => $value_op) {
 			?>
 				<div class="" style="display: block;width: 100%;">
-					<input type="checkbox"  value="<?=$value_op->ans_opt_question_name;?>" <?=in_array($value_op->ans_opt_question_name,$answer_ex) ? 'checked' : '';?>  style="width: 20px; height: 20px;" class="checkboxquestion<?=$audit_data->opt_question_id;?>" onclick="checkboxchecked(this,<?=$audit_data->opt_question_id;?>)">&nbsp;&nbsp;&nbsp;<strong ><font><?=$value_op->ans_opt_question_name;?></font></strong>
+					<input 
+					type="checkbox" 
+					data-ans_opt_question_id="<?= $value_op->ans_opt_question_id; ?>"
+					data-ans_opt_question_value="<?= $value_op->ans_opt_question_value; ?>"
+					value="<?=$value_op->ans_opt_question_name;?>" 
+					<?=in_array($value_op->ans_opt_question_name,$answer_ex) ? 'checked' : '';?> 
+					style="width: 20px; height: 20px;" 
+					class="checkboxquestion<?=$audit_data->opt_question_id;?>" 
+					onclick="checkboxchecked(this,<?=$audit_data->opt_question_id;?>)">&nbsp;&nbsp;&nbsp;
+					<strong >
+						<font><?=$value_op->ans_opt_question_name;?></font>
+					</strong>
 				</div>
 			<?php
 				}
@@ -115,12 +152,17 @@
 
 <script type="text/javascript">
 	function checkboxchecked(thisa,id) {
-		var id1 = ".checkboxquestion"+id;
-		var data = $(id1+':checked').map(function() {
+		var selectedId = ".checkboxquestion"+id;
+		var data = $(selectedId+':checked').map(function() {
 			return this.value;
 		}).get().join(',');
-		$(".checkboxquestionvalue"+id).val("");
-		$(".checkboxquestionvalue"+id).val(data);
+
+		var ansOptQuestionIds = $(selectedId + ':checked').map(function() {
+            return $(this).attr('data-ans_opt_question_id');
+        }).get().join(',');
+
+		$(".checkboxquestionvalue"+id).val(data?data:"");
+		$(".ans_opt_question_id_"+id).val(ansOptQuestionIds?ansOptQuestionIds:"");
 	}
 	function readImageUploadQues(input) {
         if (input.files && input.files[0]) {
@@ -160,4 +202,29 @@
 		    }
 		});
     }
+
+	//@mitesh@05022025 #StoreHiddenQuestionId
+	function updateHiddenQuestionData(
+		currentElement,
+		questionType,
+		id,
+		hiddenQuestionId=null,
+		hiddenQuestionVal=null
+	)
+	{
+		var hiddenQuestionId = hiddenQuestionId;
+        var hiddenQuestionVal = hiddenQuestionVal;
+
+		if (questionType == 'select' || questionType == 'material') {
+            hiddenQuestionId = $(currentElement).find('option:selected').attr('data-ans_opt_question_id');
+            hiddenQuestionVal = $(currentElement).find('option:selected').attr('data-ans_opt_question_value');
+        }
+
+		hiddenQuestionId = hiddenQuestionId ? hiddenQuestionId : null;
+        hiddenQuestionVal = hiddenQuestionVal ? hiddenQuestionVal : null;
+
+        //@mitesh@05022025 #StoreHiddenQuestionId
+        $(".ans_opt_question_id_" + id).val(hiddenQuestionId ? hiddenQuestionId : "");
+        $(".ans_opt_question_value_" + id).val(hiddenQuestionVal ? hiddenQuestionVal : "");
+	}
 </script>

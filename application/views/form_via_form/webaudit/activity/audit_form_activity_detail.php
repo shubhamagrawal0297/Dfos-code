@@ -487,7 +487,7 @@ $this->load->view("layout/image_preview");
     });
 
 
-    $(document).on('click', '.audit_hide_edit_btn', function(e) {
+    $(document).off('click', '.audit_hide_edit_btn').on('click', '.audit_hide_edit_btn', function(e) { //@mitesh@05022025 - This is in loop so it bind twice so added .off method and then added .on
         var fvf_main_op_quest_audit_id = $(this).attr("rel");
         var fvf_main_audit_id = $(this).attr("data-rel");
         // $(".audit_hide_edit_view").html('');

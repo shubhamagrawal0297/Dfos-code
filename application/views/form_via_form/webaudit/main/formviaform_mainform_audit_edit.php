@@ -43,6 +43,10 @@
 .datepicker {
     z-index: 2000 !important;
 }
+
+.hidden-w-2 {
+    width: 4%!important;
+}
 </style>
 <div class="edit_view">
     <div class="detail_view">
@@ -521,15 +525,14 @@
                 <?php //} 
                 ?>
 
-                <div class="question-flags-icons">
+                <div class="question-flags-icons" style="display: <?=$audit_data->is_na?'block':'none'?>;">
                     <?php if ($audit_data->is_na) : ?>
                     <input id="is_na_id" name="is_na" type="hidden" value="0">
                     <span class="icon-flag NAMarked"
                         onclick="return isNAMarked(this,'<?= $audit_data->fvf_main_ans_id ?>')">NA</span>
                     <?php endif; ?>
                 </div>
-                <label id="showErrMsg" class="error" for="errorMsg"></label>
-
+                <label id="showErrMsg" class="error" for="errorMsg" style="display: none;"></label>
                 <!-- @mitesh@04072024 -->
                 <div id="AnswerNumberDiv<?= $audit_data->fvf_main_field_id; ?>" class="mt-3" style="display: <?= $audit_data->is_number_value ? 'block' : 'none'; ?>;">
                     <?php
@@ -763,7 +766,7 @@ $("#submitQuestionForm").submit(function(event) {
                 return this.value;
             }).get().join(',');
             if(!data){
-                $("#showErrMsg").html("Please select at least one option");
+                $("#showErrMsg").css('display', 'block').html("Please select at least one option");
                 return false;
             }
             //End@kiran
@@ -822,7 +825,9 @@ function checkboxchecked(thisa) {
 function materialSelected(thiselement, type, id) {
     $("#materialqtyDiv" + type + id).show();
     $("#materialQtyLabel" + type + id).text("");
-    getOptionId(thiselement, 'selected', 'data-id');
+    if (type == 'Main') {
+        getOptionId(thiselement, 'selected', 'data-id');
+    }
 }
 
 function fetchMaterialQty(thiselement, type, id) {
@@ -1436,7 +1441,7 @@ function getHiddenQuestions(isParentQuestion,question_id,selected_option_id,sect
     if(isParentQuestion && selected_option_id)
     {
         $.ajax({
-            url: site_url + `admin/web/formviaform/main/get-hidden-question`,
+            url: site_url + `admin/web/formviaform/get-hidden-question`,
             type: "POST",
             dataType: 'JSON',
             data: {
@@ -1658,6 +1663,8 @@ function imgRadioClicked(thisa, id, enable_color_code_flag, is_color_flag, a, is
 
 <!-- @mitesh@04072024 -->
 <script>
+    /*
+    *Commented by @mitesh@05022024 as its new version added in common_js file
     function checkboxcheckedoptionquestion(thisa, id) {
         var id1 = ".checkboxquestionopquestion" + id;
         var data = $(thisa).parents('.question-ans-options').find(id1 + ':checked').map(function() {
@@ -1665,7 +1672,7 @@ function imgRadioClicked(thisa, id, enable_color_code_flag, is_color_flag, a, is
         }).get().join(',');
         $(thisa).parents('.question-ans-options').find(".checkboxquestionvalueopqn" + id).val("");
         $(thisa).parents('.question-ans-options').find(".checkboxquestionvalueopqn" + id).val(data);
-    }
+    }*/
 
     function cloneNumberValue(question_id,value="") {
         // Clone the first input field and clear its value
@@ -1705,3 +1712,8 @@ function imgRadioClicked(thisa, id, enable_color_code_flag, is_color_flag, a, is
     });
 </script>
 <!-- @mitesh@04072024 -->
+<?php
+#@mitesh@05022024
+$this->load->view('form_via_form/webaudit/main/v3/common_jscode');
+$this->load->view("form_via_form/webaudit/main/v3/question_form_css");
+?>
