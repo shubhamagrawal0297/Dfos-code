@@ -1376,11 +1376,15 @@ class DigitaltwinController extends CI_Controller {
                     // $this->sitefunctionIot->updateData("tbl_mould_planning","mould_id",$mouldId,$insert_array);
                 }
                 if(!empty($plan_production_type) && ($plan_production_type == 'quantity' || $plan_production_type == 'shift')){
-                    if(!empty($total_npa) && $total_npa > 0){
-                        $dataArray['plan_npa'] = $total_npa; 
+                    if($plan_production_type == 'shift'){
+                        $dataArray['plan_npa'] = $total_npa[$key] ?? 0; 
                     }else{
-                        $plan_npa = $this->calculateend_npa($mouldId,$total_plan_production[$key],$start_time[$key],$start_date[$key]);
-                        $dataArray['plan_npa'] = !empty($plan_npa) ? $plan_npa : 0;
+                        if(!empty($total_npa) && $total_npa > 0){
+                            $dataArray['plan_npa'] = $total_npa; 
+                        }else{
+                            $plan_npa = $this->calculateend_npa($mouldId,$total_plan_production[$key],$start_time[$key],$start_date[$key]);
+                            $dataArray['plan_npa'] = !empty($plan_npa) ? $plan_npa : 0;
+                        }
                     }
                     
 
@@ -1808,7 +1812,7 @@ class DigitaltwinController extends CI_Controller {
             $total_allnpa = 0;
 
             if(($from_time >= $shift_starttime || $from_time <= $enddatenew)  && ($to_time <= $enddatenew || $to_time >= $shift_starttime) && $totlahour <= 24){
-                // echo $totlahour;
+                // echo $totlahour;exit;
                 $working_date = date('Y-m-d',$from_time);
                 $selected_day = date('l', $from_time);
                 if(in_array($selected_day,$working_days) && !in_array($working_date,$holiday_date)){
@@ -1824,6 +1828,9 @@ class DigitaltwinController extends CI_Controller {
                     $currt_start_time = date('Y-m-d H:i:s',$from_time);
                     $currt_end_time = date('Y-m-d H:i:s',$to_time);
                     $total_npa = $this->SitefunctionIot->npaCount($this->company_id,$currt_start_time,$currt_end_time,$working_date);
+
+                    // echo $total_npa;exit;
+
                     $total_allnpa = $total_allnpa + $total_npa;
 
                     // echo $sql.'<br>';

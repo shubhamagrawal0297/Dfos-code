@@ -70,7 +70,7 @@ $this->load->view("layout/header");
 					<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
 					<input type="hidden" name="location_id" value="<?=$location_id;?>">
 					<input type="hidden" name="plan_production_type" value="shift">
-					<input type="hidden" name="total_npa" id="npaCount_1" value="0">
+					<!-- <input type="hidden" name="total_npa" id="npaCount_1" value="0"> -->
 					<div class="m-portlet__body">
 						<div class="row">
 							<div class="row col-md-12">
@@ -149,7 +149,7 @@ $this->load->view("layout/header");
 									</div>
 									<div class="col-md-2 colwith">
 										<div class="form-group" style="display: flex;" >
-											<!-- <input type="hidden" name="total_npa[]" value="0" id="npaCount_1"> -->
+											<input type="hidden" name="total_npa[]" value="0" id="npaCount_1">
 											<i class="fa fa-calculator" id="getPlan" onclick="functionModelChange('1')" style="font-size: 30px;color: #555696;margin-top: 3px;cursor: pointer;" title="Get Plan Production" ></i>
 											<input type='number' class="form-control m-input timePlan" name="total_plan_production[]" id="totalProduction_1"  value="<?=(!empty($edit_data) ? $edit_data->total_plan_production : '');?>"  readonly required />
 											<i style="float: left;cursor: pointer;" class="fa fa-close mt-3 ml-3 unitkpideleterow" onclick="functionDeleteRow('1')" data-id="" data-rel="checkboxOptionTable"></i>
@@ -160,7 +160,7 @@ $this->load->view("layout/header");
 						</div>
 						<div class="row">
                             <div class="col-8 text-left">
-                            	<!-- <strong style="text-decoration: underline;cursor: pointer;" class="addNewRow" data-rel="checkboxOptionTable" >Add New Value</strong> -->
+                            	<strong style="text-decoration: underline;cursor: pointer;" class="addNewRow" data-rel="checkboxOptionTable" >Add New Value</strong>
                             </div>
                             <div class="col-4 text-right">
                                 <button type="Submit" class="btn btn-success">
