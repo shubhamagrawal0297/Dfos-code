@@ -450,10 +450,13 @@ class UserController extends REST_Controller
 
                 unset($res->password);
 
-                $res->selected_module_detail = (object)array();
+                $res->selected_module_detail = strtolower($device_type) == 'iphone' ? (object)array() :null;//@mitesh@08022025
                 if ($res->selected_module_id) {
-                    $res->selected_module_detail = $this->Sitefunction->fetchData("modules", array("module_id" => $res->selected_module_id, "deleted_at" => "0000-00-00 00:00:00"), "module_id,module_name,module_type,selected_tab_id,selected_page_id")[0] ?? (object)array();
-                    $res->selected_module_detail->app_labels = $this->ModuleModel->getModuleLabel($res->selected_module_id);
+                    $res->selected_module_detail = $this->Sitefunction->fetchData("modules", array("module_id" => $res->selected_module_id, "deleted_at" => "0000-00-00 00:00:00"), "module_id,module_name,module_type,selected_tab_id,selected_page_id")[0] ?? (strtolower($device_type) == 'iphone' ? (object)array() :null); //@mitesh@08022025
+                    if($res->selected_module_detail) 
+                    {
+                        $res->selected_module_detail->app_labels = $this->ModuleModel->getModuleLabel($res->selected_module_id);
+                    }
                 }
 
                 // @gunjan@30092024 -  reset failed_attempts and last_failed_login column while login is successfull after 10 min or before 3 unsuccessfull attempt
