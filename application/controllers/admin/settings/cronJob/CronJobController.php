@@ -1359,6 +1359,7 @@ class CronJobController extends CI_Controller {
 
     //Running Method in cronjob to move data from raw table to dashboard table
     public function rawDataMovement() {
+        return false;
         $company_id = $this->input->get('company_id');
         $this->addCronLog(14,$company_id);
         $array_arg = array('company_id'=>$company_id, 'tag_classification'=>'Sensor'); //'parameter_name'=>'analog', 
