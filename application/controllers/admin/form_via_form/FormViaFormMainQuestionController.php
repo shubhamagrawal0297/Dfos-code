@@ -3221,9 +3221,14 @@ class FormViaFormMainQuestionController extends CI_Controller
 
                 $insertedOptionVsClonningOptionMapping = $ans_arr;
                 foreach ($ans_arr as $dkey => $dvalue) {
-                    if (!$dvalue) {
+                    // if (!$dvalue) {
+                    //     continue;
+                    // }
+                    // @maulik@04122024/11022025 - ## change condition to allow 0 also
+                    if ($dvalue === null || $dvalue === '') {
                         continue;
                     }
+                    // end@maulik
 
                     $is_notok_flag_value = $is_notok_flag[$qkey][$dkey];
                     $ans_option_value_val = $ans_option_value[$qkey][$dkey];

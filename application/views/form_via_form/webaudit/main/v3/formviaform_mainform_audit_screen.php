@@ -623,11 +623,15 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     }
 
     function checkFormValidation(thiselement, range_object, validation_fields = null, cloneId = "0", callFrom = "") {
+        if(!thiselement)
+        {
+            return false;//@mitesh@10022025
+        }
         let question_id = range_object.question_id;
         let questionSelector = question_id + "_" + cloneId;
         let showRemark = true;
         checkNumberRange(thiselement, range_object, cloneId, callFrom, showRemark);
-        var fields_array = validation_fields ? JSON.parse(validation_fields) : JSON.parse(validationFields); //Here validationFields is variable declared inside formviaform_mainform_questions.php file 
+        var fields_array = (validation_fields && validation_fields.trim() !== "")  ? JSON.parse(validation_fields) : (validationFields?JSON.parse(validationFields):false); //Here validationFields is variable declared inside formviaform_mainform_questions.php file 
         if (!fields_array) {
             return false;
         }

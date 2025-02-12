@@ -50,22 +50,23 @@
 				$this->data['manpower_planning_id'] = $this->data['active_shift_data']->id ?? 0;
 			}
 
-
-
 			// get quality incharge
-			$this->data['quality_incharge'] = $this->SitefunctionIot->get_data_by_id("users","company_id",$this->company_id,"user_id,CONCAT(firstname,' ',lastname) AS username",array("user_designation"=>"Quality Incharge","deleted_at"=>"0000-00-00 00:00:00","user_role"=>3));
+			$this->data['quality_incharge'] = $this->SitefunctionIot->get_data_by_id("users","company_id",$this->company_id,"user_id,CONCAT(firstname,' ',lastname) AS username",array("user_designation"=>"Quality Incharge","deleted_at"=>"0000-00-00 00:00:00","user_status"=>0)); //"user_role"=>3
 
 			// get line shift incharge 
-			$this->data['shift_incharge'] = $this->SitefunctionIot->get_data_by_id("users","company_id",$this->company_id,"user_id,CONCAT(firstname,' ',lastname) AS username",array("user_designation"=>"Supervisor","deleted_at"=>"0000-00-00 00:00:00","user_role"=>3));
+			$this->data['shift_incharge'] = $this->SitefunctionIot->get_data_by_id("users","company_id",$this->company_id,"user_id,CONCAT(firstname,' ',lastname) AS username",array("user_designation"=>"Supervisor","deleted_at"=>"0000-00-00 00:00:00","user_status"=>0)); //"user_role"=>3
 
 			// get machine operator incharge 
-			$this->data['machine_operators'] = $this->SitefunctionIot->get_data_by_id("users","company_id",$this->company_id,"user_id,CONCAT(firstname,' ',lastname) AS username",array("user_designation"=>"Operator","deleted_at"=>"0000-00-00 00:00:00","user_role"=>3));
+			$this->data['machine_operators'] = $this->SitefunctionIot->get_data_by_id("users","company_id",$this->company_id,"user_id,CONCAT(firstname,' ',lastname) AS username",array("user_designation"=>"Operator","deleted_at"=>"0000-00-00 00:00:00","user_status"=>0)); //"user_role"=>3
 
 			// get module id wise line list 
 			$this->data['line_list'] = $this->ManPowerModel->get_lines($this->module_id);
 			$this->data['module_id'] = $this->module_id;
 
-			$this->data['machine_list'] = $this->IOTModel->moduleWiseLoction($this->module_id);
+			// $this->data['machine_list'] = $this->IOTModel->moduleWiseLoction($this->module_id);
+			$this->data['machine_list'] = $this->ManPowerModel->lineMachine($this->module_id);
+
+			$this->data['active_btn'] = 'planning';
 
 			// echo "<pre>"; print_r($this->data);exit;
 			$this->load->view('things_connect/manpower/manpower_planning',$this->data);
@@ -81,6 +82,7 @@
 			
 			$module_id = $postdata['module_id'];
 			$shift_date = $postdata['shift_date'];
+			$shift_name = $postdata['shift_name'];
 			$shift_id = $postdata['shift_id'];
 			$quality_incharg = $postdata['quality_incharg'];
 			$line_list = $postdata['line_list'];
@@ -92,12 +94,14 @@
 				$shiftdataInsert = array(
 					"module_id" => $module_id,
 					"shift_date" => date("Y-m-d",strtotime($shift_date)),
+					"shift_name" => $shift_name,
 					"shift_id" => $shift_id,
 					"quality_incharg" => $quality_incharg,
 					"updated_at" => CURRENT_DATETIME,
 					"created_at" => CURRENT_DATETIME
 				);
 
+				// echo "<pre>";print_r($shiftdataInsert);exit;
 				$manpower_id = $this->SitefunctionIot->insertData("tbl_manpower_planning",$shiftdataInsert);
 
 				// Prepare data for the `line_list` table
@@ -108,6 +112,8 @@
 							'manpower_id' => $manpower_id,
 							'line_id' => $lineNo,
 							'line_incharge' => !empty($row[0]) && $row[0] > 0 ? $row[0] : 0,
+							'shift_date' => date("Y-m-d",strtotime($shift_date)),
+							'shift_name' => $shift_name,
 							"updated_at" => CURRENT_DATETIME,
 							"created_at" => CURRENT_DATETIME
 						];
@@ -124,6 +130,8 @@
 							'manpower_id' => $manpower_id,
 							'machine_id' => $machine_id,
 							'machine_operator' => !empty($operator_row[0]) ? $operator_row[0] : 0,
+							'shift_date' => date("Y-m-d",strtotime($shift_date)),
+							'shift_name' => $shift_name,
 							'shift_start' => $shift_start,
 							'shift_end' => $shift_end,
 							"updated_at" => CURRENT_DATETIME,
@@ -201,6 +209,7 @@
 			$manpower_id = $this->data['oldOperator']->manpower_id ?? 0;
 			$machine_id = $this->data['oldOperator']->machine_id ?? 0;
 			$machine_operator = $this->data['oldOperator']->machine_operator ?? 0;
+			$this->data['fromdate'] = $this->data['oldOperator']->shift_date ?? "";
 
 			$this->data['old_operator'] = $this->SitefunctionIot->get_data_by_id("users","user_id",$machine_operator,"user_id, CONCAT(firstname, ' ', lastname) AS username");
 
@@ -215,6 +224,7 @@
 			$this->data['manpower_id'] = $manpower_id;
 			$this->data['machine_id'] = $machine_id;
 			$this->data['machine_data_id'] = $machine_data_id;
+			$this->data['selectedUserId'] = $machine_operator;
 
 			// echo "<pre>";print_r($this->data);exit;
 			$this->load->view('things_connect/manpower/manpower_planning_edit',$this->data);
@@ -230,6 +240,8 @@
 			$operator_id = $postData['operator_user_id'];
 			// $startime = $postData['oldUserendtime'];
 			$endtime = $postData['endtime'];
+			$shift_name = $postData['shift_name'];
+			$shift_date = $postData['shift_date'];
 
 			// old operator data need to update
 			$id = $postData['machine_data_id']; // edit id
@@ -246,6 +258,8 @@
 					'manpower_id' => $manpower_id,
 					'machine_id' => $machine_id,
 					'machine_operator' => $operator_id,
+					'shift_date' => date("Y-m-d",strtotime($shift_date)),
+					'shift_name' => $shift_name,
 					'shift_start' => $oldUserendtime,
 					'shift_end' => $endtime,
 					"updated_at" => CURRENT_DATETIME,
@@ -275,6 +289,35 @@
 				$this->session->set_flashdata('success', 'Manpower Planning Data Deleted succesfully.');
 			}
 			redirect($_SERVER['HTTP_REFERER'], 'refresh');
+		}
+
+		// @Nilesh@12022025##manpower planning report 
+		public function mapPlanningPlanningReport(){
+
+			$todate = date('Y-m-d'); //defulat current date
+
+			$shiftStart = $this->SitefunctionIot->get_id_wise_shift($this->company_id,"asc"); //Shift A data
+        	$shiftstarttime = !empty($shiftStart->start_time) ? $todate.' '.$shiftStart->start_time : '';
+			$checkToday = strtotime(CURRENT_DATETIME);
+			if(strtotime($shiftstarttime) <= $checkToday){
+				$fromdate = date('Y-m-d',strtotime($todate));
+			}else{
+				$fromdate = date('Y-m-d',strtotime('-1 day',strtotime($todate)));
+			}
+			$this->data['fromdate'] = $fromdate;
+
+			// get current shift hour and date
+			$this->data['current_hour'] = $this->SitefunctionIot->get_shift_data($this->company_id,$fromdate,CURRENT_DATETIME);
+
+			if(!empty($this->data['current_hour'])){
+				$this->data['current_shift'] = $this->SitefunctionIot->get_data_by_id("tbl_shift","shift_id",$this->data['current_hour']->shift_id)[0] ?? array();
+				$this->data['active_shift_data'] = $this->SitefunctionIot->get_data_by_id("tbl_manpower_planning","module_id",$this->module_id,"*",array("shift_date"=>$fromdate,"shift_id"=>$this->data['current_shift']->shift_id),"","","","row");
+				$this->data['manpower_planning_id'] = $this->data['active_shift_data']->id ?? 0;
+			}
+
+			$this->data['module_id'] = $this->module_id;
+			$this->data['active_btn'] = 'report';
+			$this->load->view('things_connect/manpower/manpower_planning_report',$this->data);
 		}
     }
 ?>

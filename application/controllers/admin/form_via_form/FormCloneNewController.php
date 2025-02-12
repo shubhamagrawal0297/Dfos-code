@@ -368,7 +368,7 @@ class FormCloneNewController extends CI_Controller {
                     'fvf_main_field_id' => null,
                     'fvf_main_form_id' => $new_form_id,
                     'fvf_section_id' => $new_section_id,
-                    'global_tag_id' => 0,
+                    //'global_tag_id' => 0, //@gunjan@11022025 - code commented by gunjan to resolve global tag clonning issue.
                     'question_resources' => null,
                     'question_material' => null,
                     'question_sku' => null,  
