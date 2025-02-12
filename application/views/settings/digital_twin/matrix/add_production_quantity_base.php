@@ -85,7 +85,7 @@ $this->load->view("layout/header");
 											<option value="">Select Model</option>
 											<?php if(!empty($mould_list)) : ?>
 												<?php foreach ($mould_list as $key => $value) : ?>
-													<option value="<?=$value->mould_id;?>" <?=(!empty($edit_data) && $edit_data->mould_id == $value->mould_id ? 'selected' : '');?> rel="<?=$value->active_cavities;?>" data-id="<?=$value->no_of_cavities;?>" ><?=$value->mould_name;?></option>
+													<option value="<?=$value->mould_id;?>" <?=(!empty($edit_data) && $edit_data->mould_id == $value->mould_id ? 'selected' : '');?> rel="<?=round($value->active_cavities);?>" data-id="<?=round($value->no_of_cavities);?>" ><?=$value->mould_name;?></option>
 												<?php endforeach; ?>
 											<?php endif; ?>
 										</select>
@@ -644,8 +644,10 @@ $this->load->view("layout/header");
 	// @Nilesh@12022025##-active multipler validation added.
 	$(document).ready(function() {
 		$('#active_multipler_1').on('input', function() {
-			var multipler_current = $('.model-id').find("option:selected").attr('data-id');
-			var active_multipler = $(this).val();
+			var multipler_current = parseInt($('.model-id').find("option:selected").attr('data-id'), 10) || 0;
+			var active_multipler = parseInt($(this).val(), 10) || 0;
+
+			console.log("default value " + multipler_current + " selected value : " + active_multipler);
 
 			if(active_multipler > multipler_current){
 				alert("Active multiplier cannot be greater than the multiplier.");

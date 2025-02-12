@@ -2261,4 +2261,27 @@ class SiteFunction extends CI_Model
         $cache_key = $this->getLabelCacheKey($module_id, $company_id);
         $this->deleteCache($cache_key);
     }
+
+    public function update_data($table, $where_conditions, $data1)
+    {
+        // Remove HTML and JS tags
+        $data = array();
+        $exclude_fields = array("flowdata", "trigger_condition", "form_unique_number");
+        foreach ($data1 as $key => $value) {
+            if ($key == "csrf_token") {
+                continue;
+            }
+            if (!in_array($key, $exclude_fields)) {
+                if ($value !== NULL) {
+                    $value = trim(strip_tags($value));
+                }
+            }
+            $data[$key] = $value;
+        }
+
+        $tablename =  $table;
+        $this->db->where($where_conditions);
+        $this->db->update($tablename, $data);
+        return true;
+    }
 }
