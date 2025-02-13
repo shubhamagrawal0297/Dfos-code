@@ -37,7 +37,7 @@ Class ManPowerModel extends CI_Model
         if(!empty($arg['rowperpage']) && $arg['rowperpage'] > 1 && $arg['is_limit']){
             $this->db->limit($arg['rowperpage'], $arg['start']);
         }
-        $this->db->group_by("op.machine_id,op.machine_operator");
+        $this->db->group_by("op.id,op.machine_id,op.machine_operator");
 
         // $this->db->order_by("op.id","desc");
         

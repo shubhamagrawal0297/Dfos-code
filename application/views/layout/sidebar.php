@@ -118,7 +118,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 	// @Nilesh@28012025##-check manpower planning visible in sidebar
 	$is_manpower_planning = false;
 	if(in_array($user_role, array(8))){
-		$is_manpower_planning = $this->SitefunctionIot->get_data_by_id('users','user_id',$user_id,"is_man_power_planning")[0] ?? 0;
+		$is_manpower_planning = $this->SitefunctionIot->get_data_by_id('users','user_id',$user_id,"is_man_power_planning")[0]->is_man_power_planning ?? 0;
 	}
 	// end
 ?>

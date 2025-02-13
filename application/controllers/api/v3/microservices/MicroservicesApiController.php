@@ -573,6 +573,14 @@ class MicroservicesApiController extends REST_Controller {
 
             $field_ids = explode(',', $field_ids);
             $answer = explode(',', $answer);
+
+            if (count($field_ids) !== count($answer)) {
+                $this->response([
+                    'status' => 'Error',
+                    'message' => 'The number of answers must match the number of field IDs.'
+                ], 200);
+                die;
+             }
             $updated_fields = [];
             $not_updated_fields = [];
 
