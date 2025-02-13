@@ -7,7 +7,7 @@ Date : 24-01-2025
 Des : Central DB for all users to get login without set config URL in app only.
 hashtag : #centraldblogin
 */
-ini_set('display_errors',1);
+//ini_set('display_errors',1);
 class CentralDBApiController extends REST_Controller {
     
     protected $centraldb;
@@ -75,15 +75,12 @@ class CentralDBApiController extends REST_Controller {
             //Setup central db connection
             $this->setDBConnection();
 
-            //Remove trailing slash
-            $input['company_base_url'] = rtrim($input['company_base_url'],'/');
-
             //Validate Email
             $emailData = $this->centraldb->from($this->usertablename)
                 ->select('id,email,company_base_url')
                 ->group_start()
                 ->where("email",$input['email'])
-                ->or_where("employee_id",$input['employee_id'])
+                ->or_where("employee_id",$input['email'])
                 ->group_end()
                 ->where("(deleted_at IS NULL OR deleted_at = '0000-00-00 00:00:00')")
                 ->limit(1)

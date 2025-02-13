@@ -363,16 +363,16 @@ class UserController extends REST_Controller
                 if ($res->company_id != 0) {
                     $company_data = $this->Sitefunction->getIdWiseData("companies", "company_id", $res->company_id);
                     if ($company_data != '' && $res->user_role > 1 && $company_data->company_status == 1) {
-                        $message = "Your Company Disabled by our admin";
+                        $message = "Your company account has been disabled by the administrator. Please contact support for further assistance.";
                         $status = "error";
-                        $techfiles = array();
+                        $techfiles = strtolower($device_type) == 'iphone' ? array() :null;//@mitesh@12022025
                         $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
                     }
                     if ($company_data != '' && $company_data->valid_till != '0000-00-00') {
                         if (strtotime(date('Y-m-d')) > strtotime($company_data->valid_till)) {
                             $message = "Validity Expired, Please Contact Admin for Renewal.";
                             $status = "error";
-                            $techfiles = array();
+                            $techfiles = strtolower($device_type) == 'iphone' ? array() :null;//@mitesh@12022025
                             $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
                         }
                     }
@@ -412,7 +412,8 @@ class UserController extends REST_Controller
                         if (($current_time - $lockout_time) < $lockout_duration) {
                             $remaining_time = ($lockout_duration - ($current_time - $lockout_time)) / 60;
                             $message = 'Too many failed login attempts. Try again in ' . ceil($remaining_time) . ' minutes.';
-                            $response_pass = (object)array();
+                            // $response_pass = (object)array();
+                            $response_pass = strtolower($device_type) == 'iphone' ? array() :null;//@mitesh@12022025
                             $this->response(array('status' => 'error', 'message' => $message, 'Root' => $response_pass), 200);
                             return;
                         } else {
@@ -422,10 +423,6 @@ class UserController extends REST_Controller
                         }
                     }
                     //@end
-
-
-
-
                 }
 
                 //@kiran@25092023 - Company-logo-pass
