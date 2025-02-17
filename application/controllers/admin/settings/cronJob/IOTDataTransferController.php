@@ -2901,7 +2901,6 @@ class IOTDataTransferController extends CI_Controller {
 
     // @Nilesh@31072024##-minute wise plan production transfer cron for all module 
     public function planProductionTransfer(){
-        return false;
         $module_id = $this->input->get("module_id");
         $location_id = $this->input->get("location_id");
         $fromdate_filter = $this->input->get("fromdate");
@@ -2910,7 +2909,7 @@ class IOTDataTransferController extends CI_Controller {
             return false;
         }
 
-        if($module_id == 1407){
+        if($module_id == 1407 || $module_id == 779){
             return false;
         }
 

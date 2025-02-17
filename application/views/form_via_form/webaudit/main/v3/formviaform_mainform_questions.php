@@ -284,11 +284,47 @@
                         <?php
                         } else if ($value->fvf_main_field_type == "Bluetooth") { ?>
                             <input
-                                type="number"
+                                type="text"
                                 id="bluetooth_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                 name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
                                 value="<?= $queAnswer; ?>"
-                                class="bluetooth required_input form-control question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
+                                class="bluetooth allow_numbers_only required_input form-control question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
+                                required>
+                        <?php
+                        } else if ($value->fvf_main_field_type == "Location") { ?>
+                            <input
+                                type="text"
+                                id="location_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
+                                name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
+                                value="<?= $queAnswer; ?>"
+                                class="location required_input form-control question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
+                                required>
+                        <?php
+                        } else if ($value->fvf_main_field_type == "ocr_scan") { ?>
+                            <input
+                                type="text"
+                                id="ocr_scan_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
+                                name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
+                                value="<?= $queAnswer; ?>"
+                                class="ocr_scan required_input form-control question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
+                                required>
+                        <?php
+                        } else if ($value->fvf_main_field_type == "SpecialBarcode") { ?>
+                            <input
+                                type="text"
+                                id="SpecialBarcode_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
+                                name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
+                                value="<?= $queAnswer; ?>"
+                                class="SpecialBarcode required_input form-control question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
+                                required>
+                        <?php
+                        } else if ($value->fvf_main_field_type == "rfid") { ?>
+                            <input
+                                type="text"
+                                id="rfid_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
+                                name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
+                                value="<?= $queAnswer; ?>"
+                                class="rfid required_input form-control question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                 required>
                         <?php
                         } else if ($value->fvf_main_field_type == "Email") { ?>

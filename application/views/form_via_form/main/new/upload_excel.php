@@ -47,7 +47,7 @@ if ($mainform_data->is_secondary == 1) {
     <!-- <div class="row" style="padding-top: 19px;display:<?php if($_SERVER['HTTP_HOST'] == 'dfos.azurewebsites.net' && ($modDept=='2')){ echo "none";} else{ echo "block"; } ?>"> -->
     
     <?php
-    if($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [70, 71, 13])) // 70 and 71 for QA and 2 for Hero url
+    if(($_SERVER['HTTP_HOST'] == HERO_URL || $_SERVER['HTTP_HOST'] == 'qa.dfos.co') && in_array($modDept, [70, 71, 13])) // 70 and 71 for QA and 2 for Hero url
     {
     ?>
     <!-- ndp pqcs show-->
@@ -61,7 +61,7 @@ if ($mainform_data->is_secondary == 1) {
                         <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                         <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
                             <div class="form-group m-form__group col-md-7">
-                                <label for="NDP PQCS Excel Upload">NDP PQCS1</label>
+                                <label for="NDP PQCS Excel Upload">NPD PQCS1</label>
                                 <input class="form-control" type="file" value="" name="ndp_excel_file" placeholder="Upload Question" required="" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="width: 100%;">
                             </div>
                             <div class="form-group col-md-5  pl-0 pr-0" style="margin-top:30px;">
@@ -80,9 +80,9 @@ if ($mainform_data->is_secondary == 1) {
                     <div class="m-portlet__body row" style="padding: 21px 0px 21px 35px; display:<?php if($auditCount>0){ echo "block";} else{ echo "none"; } ?>"> 
                     <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
                             <div class="form-group m-form__group col-md-7">
-                                <label for="NDP PQCS Excel Upload">NDP PQCS</label><br>
+                                <label for="NDP PQCS Excel Upload">NPD PQCS1</label><br>
                                 
-                                <a href="https://xreport.dfos.co/reporting/site/site1/reports/2557e4d9-9635-439d-a4db-1c9c860e825f/Hero_moto_corp/hero_pqcs1_sample?showmyreports=1&audit_id_pcqs_1=<?=$auditId;  ?>" class="btn btn-success" download>
+                                <a href="https://dfos.azurewebsites.net/dfos/admin/bold-report/view?reporturl=https://xreport.dfos.co/reporting/site/site1/reports/2557e4d9-9635-439d-a4db-1c9c860e825f/Hero_moto_corp/hero_pqcs1_sample?audit_id_pcqs_1=<?=$auditId;  ?>" target="_blank" class="btn btn-success" download>
                                     Report
                                 </a> 
                             </div>
@@ -124,8 +124,8 @@ if ($mainform_data->is_secondary == 1) {
                     <div class="m-portlet__body row" style="padding: 21px 0px 21px 35px;display:<?php if($mainFormAuditCount>0){ echo "block";} else{ echo "none"; } ?>" > 
                     <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
                             <div class="form-group m-form__group col-md-7">
-                                <label for="PQCS2 Excel Upload">PQCS2</label><br>
-                                <a href="https://xreport.dfos.co/reporting/site/site1/reports/72c90106-ccaa-4ef4-bb09-8f0646f8845e/Hero_moto_corp/PQCS_2_Satyam_Auto?showmyreports=1&detail=<?=$fvf_main_form_id;  ?>" class="btn btn-success" download>
+                                <label for="PQCS2 Excel Upload">NPD PQCS2</label><br>
+                                <a href="https://dfos.azurewebsites.net/dfos/admin/bold-report/view?reporturl=https://xreport.dfos.co/reporting/site/site1/reports/72c90106-ccaa-4ef4-bb09-8f0646f8845e/Hero_moto_corp/PQCS_2_Satyam_Auto?detail=<?=$fvf_main_form_id;  ?>" target="_blank" class="btn btn-success" download>
                                     Report
                                 </a> 
                             </div>
@@ -138,7 +138,7 @@ if ($mainform_data->is_secondary == 1) {
     <!-- @maulik@07102024 -- Add if else condition -->
     <!-- @maulik@22102024 -- ## add in_array -->
     <?php
-    } else if($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [70, 71, 2])) // 70 and 71 for QA and 2 for Hero url
+    } else if(($_SERVER['HTTP_HOST'] == HERO_URL || $_SERVER['HTTP_HOST'] == 'qa.dfos.co') && in_array($modDept, [70, 71, 2])) // 70 and 71 for QA and 2 for Hero url
     {
     ?>
         <!-- standard excel hide -->
@@ -202,7 +202,7 @@ if ($mainform_data->is_secondary == 1) {
                             <div class="form-group m-form__group col-md-7">
                                 <label for="PQCS2 Excel Upload">PQCS1</label><br>
                                 
-                                <a href="https://xreport.dfos.co/reporting/site/site1/reports/2557e4d9-9635-439d-a4db-1c9c860e825f/Hero_moto_corp/hero_pqcs1_sample?showmyreports=1&audit_id_pcqs_1=<?=$auditId;  ?>" class="btn btn-success" download>
+                                <a href="https://dfos.azurewebsites.net/dfos/admin/bold-report/view?reporturl=https://xreport.dfos.co/reporting/site/site1/reports/2557e4d9-9635-439d-a4db-1c9c860e825f/Hero_moto_corp/hero_pqcs1_sample?audit_id_pcqs_1=<?=$auditId;  ?>" target="_blank" class="btn btn-success" download>
                                     Report
                                 </a> 
                             </div>
@@ -245,7 +245,7 @@ if ($mainform_data->is_secondary == 1) {
                     <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
                             <div class="form-group m-form__group col-md-7">
                                 <label for="PQCS2 Excel Upload">PQCS2</label><br>
-                                <a href="https://xreport.dfos.co/reporting/site/site1/reports/72c90106-ccaa-4ef4-bb09-8f0646f8845e/Hero_moto_corp/PQCS_2_Satyam_Auto?showmyreports=1&detail=<?=$fvf_main_form_id;  ?>" class="btn btn-success" download>
+                                <a href="https://dfos.azurewebsites.net/dfos/admin/bold-report/view?reporturl=https://xreport.dfos.co/reporting/site/site1/reports/72c90106-ccaa-4ef4-bb09-8f0646f8845e/Hero_moto_corp/PQCS_2_Satyam_Auto?detail=<?=$fvf_main_form_id;  ?>" target="_blank" class="btn btn-success" download>
                                     Report
                                 </a> 
                             </div>
@@ -266,7 +266,7 @@ if ($mainform_data->is_secondary == 1) {
                         <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                         <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
                             <div class="form-group m-form__group col-md-7">
-                                <label for="NDP PQCS Excel Upload">NDP PQCS</label>
+                                <label for="NDP PQCS Excel Upload">NPD PQCS</label>
                                 <input class="form-control" type="file" value="" name="ndp_excel_file" placeholder="Upload Question" required="" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="width: 100%;">
                             </div>
                             <div class="form-group col-md-5  pl-0 pr-0" style="margin-top:30px;">
@@ -285,9 +285,9 @@ if ($mainform_data->is_secondary == 1) {
                     <div class="m-portlet__body row" style="padding: 21px 0px 21px 35px; display:<?php if($auditCount>0){ echo "block";} else{ echo "none"; } ?>"> 
                     <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
                             <div class="form-group m-form__group col-md-7">
-                                <label for="NDP PQCS Excel Upload">NDP PQCS</label><br>
+                                <label for="NDP PQCS Excel Upload">NPD PQCS</label><br>
                                 
-                                <a href="https://xreport.dfos.co/reporting/site/site1/reports/2557e4d9-9635-439d-a4db-1c9c860e825f/Hero_moto_corp/hero_pqcs1_sample?showmyreports=1&audit_id_pcqs_1=<?=$auditId;  ?>" class="btn btn-success" download>
+                                <a href="https://xreport.dfos.co/reporting/site/site1/reports/2557e4d9-9635-439d-a4db-1c9c860e825f/Hero_moto_corp/hero_pqcs1_sample?showmyreports=1&audit_id_pcqs_1=<?=$auditId;  ?>" target="_blank" class="btn btn-success" download>
                                     Report
                                 </a> 
                             </div>
@@ -301,7 +301,7 @@ if ($mainform_data->is_secondary == 1) {
         </div>
 
     <?php
-        } else if ($_SERVER['HTTP_HOST'] == HERO_URL && !in_array($modDept, [70, 71, 2])) {
+        } else if (($_SERVER['HTTP_HOST'] == HERO_URL || $_SERVER['HTTP_HOST'] == 'qa.dfos.co') && !in_array($modDept, [70, 71, 2])) {
     ?>
         <!-- standard excel show -->
         <div class="row" style="padding-top: 19px;display:block">
@@ -364,7 +364,7 @@ if ($mainform_data->is_secondary == 1) {
                             <div class="form-group m-form__group col-md-7">
                                 <label for="PQCS2 Excel Upload">PQCS1</label><br>
                                 
-                                <a href="https://xreport.dfos.co/reporting/site/site1/reports/2557e4d9-9635-439d-a4db-1c9c860e825f/Hero_moto_corp/hero_pqcs1_sample?showmyreports=1&audit_id_pcqs_1=<?=$auditId;  ?>" class="btn btn-success" download>
+                                <a href="https://dfos.azurewebsites.net/dfos/admin/bold-report/view?reporturl=https://xreport.dfos.co/reporting/site/site1/reports/2557e4d9-9635-439d-a4db-1c9c860e825f/Hero_moto_corp/hero_pqcs1_sample?audit_id_pcqs_1=<?=$auditId;  ?>" target="_blank" class="btn btn-success" download>
                                     Report
                                 </a> 
                             </div>
@@ -407,7 +407,7 @@ if ($mainform_data->is_secondary == 1) {
                     <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
                             <div class="form-group m-form__group col-md-7">
                                 <label for="PQCS2 Excel Upload">PQCS2</label><br>
-                                <a href="https://xreport.dfos.co/reporting/site/site1/reports/72c90106-ccaa-4ef4-bb09-8f0646f8845e/Hero_moto_corp/PQCS_2_Satyam_Auto?showmyreports=1&detail=<?=$fvf_main_form_id;  ?>" class="btn btn-success" download>
+                                <a href="https://dfos.azurewebsites.net/dfos/admin/bold-report/view?reporturl=https://xreport.dfos.co/reporting/site/site1/reports/72c90106-ccaa-4ef4-bb09-8f0646f8845e/Hero_moto_corp/PQCS_2_Satyam_Auto?detail=<?=$fvf_main_form_id;  ?>" target="_blank" class="btn btn-success" download>
                                     Report
                                 </a> 
                             </div>
