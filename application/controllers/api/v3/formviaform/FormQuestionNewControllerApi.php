@@ -56,7 +56,7 @@ class FormQuestionNewControllerApi extends REST_Controller
                 $value->answer_object_hide = (object)array();
                 if ($fvf_main_ans_id):
                     $arg_clone_option = array("opt_question_id" => $value->opt_question_id, "fvf_main_ans_id" => $fvf_main_ans_id);
-                    $value->answer_object_hide = $this->Sitefunction->fetchData("form_via_form_main_opt_quest_audits", $arg_clone_option, "fvf_main_op_quest_answer as answer,is_value,'' as answer_type_image_url,created_at")[0] ?? (object)array();
+                    $value->answer_object_hide = $this->Sitefunction->fetchData("form_via_form_main_opt_quest_audits", $arg_clone_option, "fvf_main_op_quest_answer as answer,is_value,'' as answer_type_image_url,created_at,ans_opt_question_id,ans_opt_question_value")[0] ?? (object)array();
                     if ($value->answer_type == 'Image' && $value->answer_object_hide->answer) {
                         $path_hide = $this->ImageUpload->getAnswerImageUrl($value->answer_object_hide->answer, $value->answer_object_hide->created_at);
                         $value->answer_object_hide->answer_type_image_url = $path_hide ? $path_hide : "";

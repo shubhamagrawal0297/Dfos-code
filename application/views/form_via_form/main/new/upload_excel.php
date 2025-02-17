@@ -80,7 +80,7 @@ if ($mainform_data->is_secondary == 1) {
                     <div class="m-portlet__body row" style="padding: 21px 0px 21px 35px; display:<?php if($auditCount>0){ echo "block";} else{ echo "none"; } ?>"> 
                     <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
                             <div class="form-group m-form__group col-md-7">
-                                <label for="NDP PQCS Excel Upload">NPD PQCS1</label><br>
+                                <label for="NDP PQCS Excel Upload">NDP PQCS1</label><br>
                                 
                                 <a href="https://dfos.azurewebsites.net/dfos/admin/bold-report/view?reporturl=https://xreport.dfos.co/reporting/site/site1/reports/2557e4d9-9635-439d-a4db-1c9c860e825f/Hero_moto_corp/hero_pqcs1_sample?audit_id_pcqs_1=<?=$auditId;  ?>" target="_blank" class="btn btn-success" download>
                                     Report

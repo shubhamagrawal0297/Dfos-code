@@ -8,6 +8,7 @@ class UserHooks {
         $CI =& get_instance();  // Get the CodeIgniter instance to access models and session
         
         $user_id = $CI->session->userdata("is_user_logged_in")['USER_ID'];
+        $company_id = $CI->session->userdata('company_data')['company_id'];#@mitesh@04202024
 
         if ($user_id) {
             
@@ -20,7 +21,27 @@ class UserHooks {
                 // Log the user out and destroy the session
                 $CI->session->sess_destroy();
                 $message = 'Your account has been disabled or deleted by the company admin.';
-                redirect('login?returnMsg='.$message, 'refresh');
+                redirect('login?clear=1&returnMsg='.$message, 'refresh');#clear=1 added by @mitesh@04022024
+            }
+            else if($company_id) #@mitesh@04022024
+            {
+                $company = $CI->Sitefunction->fetchDataSingleRow(
+                    'companies',
+                    [
+                        "company_id"=>$company_id,
+                        "deleted_at" => '0000-00-00 00:00:00',#Not deleted
+                        "company_status"=>0#Active Company
+                    ],
+                    'company_id'
+                );
+
+                if(!$company)
+                {
+                    // Log the user out and destroy the session
+                    $CI->session->sess_destroy();
+                    $message = 'Your company has been disabled by the admin.';
+                    redirect('login?clear=1&returnMsg='.$message, 'refresh');
+                }
             }
 
             //No need to check password updated if column is NULL

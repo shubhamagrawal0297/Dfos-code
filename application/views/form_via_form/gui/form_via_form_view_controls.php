@@ -28,6 +28,10 @@ $this->load->view("layout/header");
         color: black !important;
         margin-top: 10px !important;
     }
+    /* @maulik@27092024 */
+    .swal2-icon.swal2-warning {
+        font-size: 14px !important;
+    }
 </style>
 <div class="m-content">
     <?php $this->load->view("layout/flash_messages"); ?>
@@ -555,6 +559,12 @@ $this->load->view("layout/header");
                 <input data-switch="true" class="is_schedule_audit_form make-switch" rel="<?= $fvf_main_form_id; ?>" type="checkbox" data-on-text="Enable" data-off-text="Disable" <?php if (isset($is_schedule_audit_form) && $is_schedule_audit_form == 1) { ?> checked="checked" <?php } ?> data-on-color="brand">
                 <h5>Allow Only Calendar</h5>
             </div>
+            <!-- @maulik@27012025 ## is_allow_share_report -->
+            <div class="col-2 controls_btn">
+                <input data-switch="true" class="is_allow_share_report make-switch" rel="<?= $fvf_main_form_id; ?>" type="checkbox" data-on-text="Enable" data-off-text="Disable" <?php if (isset($is_allow_share_report) && $is_allow_share_report == 1) { ?> checked="checked" <?php } ?> data-on-color="brand">
+                <h5>Share Report</h5>
+            </div>
+            <!-- end@maulik -->
             <div class="col-2 controls_btn">
                 <input data-switch="true" class="cronjob_status make-switch" rel="<?= $fvf_main_form_id; ?>" type="checkbox" data-on-text="Enable" data-off-text="Disable" <?php if (isset($cronjob_status) && $cronjob_status == 1) { ?> checked="checked" <?php } ?> data-on-color="brand">
                 <!-- <i class="fa fa-cog mt-2" data-toggle="modal" data-target="#cronsettingModel<?= $fvf_main_form_id; ?>" style="font-size: 15px;cursor: pointer;"></i> -->
@@ -652,6 +662,7 @@ $this->load->view("layout/header");
         $(".cronjob_status").bootstrapSwitch();
         $(".fvf_main_form_status").bootstrapSwitch(); //@shraddha@06032024- check sheet status display
         $(".subform_enabledisable").bootstrapSwitch();
+        $(".is_allow_share_report").bootstrapSwitch(); // @maulik@27012025 ## is_allow_share_report
     });
 //@pravesh@24052024 - Workflow Update status
     // function workflowStatus(status,fvf_main_form_id){ 
@@ -938,4 +949,49 @@ $this->load->view("layout/header");
             }
         });
     }
+</script>
+
+<!-- @maulik@27012025 ## is_allow_share_report -->
+<script type="text/javascript">
+    // is_schedule_audit_form handle event
+    $('.gui_controls').on('switchChange.bootstrapSwitch', '.is_allow_share_report', function(e, state) {
+        var $this = $(this);
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "Do you really want to change report sharing status?",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            cancelButtonText: 'Cancel',
+            confirmButtonText: 'Yes'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                var status = e.target.checked;
+                var fvf_main_form_id = $(this).attr("rel");
+                status = status == true ? 'Enable' : 'Disable';
+                var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
+                $.ajax({
+                    type: 'POST',
+                    url: site_url + 'admin/form_via_form/FormViaFormGuiController/isAllowShareReport',
+                    data: {
+                        status: status,
+                        id: fvf_main_form_id,
+                        'csrf_token': csrf_token
+                    },
+                    success: function(data) {
+                        // location.reload();
+                        Swal.fire('Updated!', 'Report Sharing Is '+status, 'success');
+                    },
+                    error: function() {
+                        Swal.fire('Error!', 'An unexpected error occurred.', 'error');
+                        $this.bootstrapSwitch('state', !state, true);
+                    }
+                });
+            } else {
+                // User cancelled the change, revert the checkbox to its previous state
+                $this.bootstrapSwitch('state', !state, true);
+            }
+        });
+    });
 </script>

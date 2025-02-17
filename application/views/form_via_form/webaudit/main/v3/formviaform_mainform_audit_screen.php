@@ -77,32 +77,7 @@ $this->load->view("form_via_form/webaudit/main/v3/question_form_css");
 
                 <!-- Audit Dynamic buttons -->
                 <!-- #Pending - KT_Req for Audit dynamic buttons  -->
-                <?php if (!empty($audit_form_dynamic_buttons)): ?>
-                    <?php foreach ($audit_form_dynamic_buttons as $audit_dynamic_button): ?>
-                        <?php
-                        //@kiran@05072024#botforbutton - BOT button 
-                        if ($audit_dynamic_button->button_url_type == 2):
-                        ?>
-                            <a href='javascript:void(0)' data-id="<?= $audit_dynamic_button->modules_url_id ?>"
-                                class="btn btn-dark float-right btn-dynamic ml-3 mr-3 botApibutton">
-                                <?= $audit_dynamic_button->title ?></a>
-                        <?php
-                        elseif ($audit_dynamic_button->disp_new_tab == 2):
-                        ?>
-                            <a href='javascript:void(0)' style="margin-top: -5px;" data-url="<?= $audit_dynamic_button->url ?>"
-                                class="btn btn-dark float-right btn-dynamic mb-2 mr-3 api-button">
-                                <?= $audit_dynamic_button->title ?> </a>
-                        <?php
-                        else:
-                        ?>
-                            <a href='<?= $audit_dynamic_button->url ?>' style="margin-top: -5px;"
-                                class="btn btn-dark float-right mb-2 mr-3" <?= $audit_dynamic_button->disp_new_tab == 1 ? 'target="_blank"' : '' ?>> <?= $audit_dynamic_button->title ?> </a>
-                        <?php
-                        endif;
-                        ?>
-
-                    <?php endforeach; ?>
-                <?php endif; ?>
+                <?php $this->load->view("form_via_form/webaudit/main/v3/dynamic_buttons"); ?>
                 <!-- /.Audit Dynamic buttons -->
             </div>
             <!--  /.AuditView -->
@@ -1084,15 +1059,6 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         $(".checkboxquestionvalue_" + questionSelector).val(data);
     }
 
-    function checkboxcheckedoptionquestion(thisa, id) { //#Pending - We can more approve below code
-        var id1 = ".checkboxquestionopquestion" + id;
-        var data = $(thisa).parents('.question-ans-options').find(id1 + ':checked').map(function() {
-            return this.value;
-        }).get().join(',');
-        $(thisa).parents('.question-ans-options').find(".checkboxquestionvalueopqn" + id).val("");
-        $(thisa).parents('.question-ans-options').find(".checkboxquestionvalueopqn" + id).val(data);
-    }
-
     function drpdownOptionSelected(thiselement, question_id, questionSeqId = '', isAnswerRemarkRequired = '', remakrValue = '', callFrom = "", cloneId = "0") {
         let questionSelector = question_id + "_" + cloneId;
         var selectedDropdown = $("#dropdownAnswerType_" + questionSelector);
@@ -1360,7 +1326,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     }
 
     //@mitesh@09012025 #isDefaultAnsAccept - Second parameter i.e defaultSelectFirstOption added with default value 
-    function createDrillDownOptions(data, defaultSelectFirstOption = false,questionSelector=false) {
+    function createDrillDownOptions(data, defaultSelectFirstOption = false, questionSelector = false) {
         let optionHtml = "<option data-optionid='' value='' selected>--- Select Answer ---</option>";
         data.forEach((value, key) => {
             optionHtml += "<option data-optionid='" + value.fvf_main_field_option_id + "' value='" + value.fvf_main_field_option_name + "'";
@@ -1826,7 +1792,6 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         $('.allow_numbers_only').on('input', function() {
             $(this).val($(this).val().replace(/[^0-9]/g, ''));
         });
-        
         // Check if validationFields is not empty
         if (typeof validationFields !== "undefined" && validationFields && validationFields.length > 0) {
             // Dynamically load math.js only if validationFields has a value
@@ -1865,7 +1830,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                             allSlidersInteracted = true;
                             $("#slider-error" + id_v).hide();
                         } else {
-                            if ($("#is_na_id_" + id_v).val() != 1) { //Check if selected range slider marked as NA or not
+                            if ($("#is_na_id_" + id_v).val() != 1 && !isDefaultAnsAccept) { //Check if selected range slider marked as NA or not and isDefaultAnsAccept flag is OFF
                                 $("#slider-error" + id_v).show();
                                 allSlidersInteracted = false;
                             }
@@ -2159,4 +2124,6 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 //JS code for setup infra
 $this->load->view('form_via_form/webaudit/main/v3/infra_question_js');
 $this->load->view('form_via_form/webaudit/main/v3/file_upload_js');
+#@mitesh@05022024
+$this->load->view('form_via_form/webaudit/main/v3/common_jscode');
 ?>

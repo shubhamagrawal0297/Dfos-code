@@ -10,6 +10,17 @@ $this->load->view("layout/header");
     .user-ids {
         word-break: break-all !important;
     }
+    /* @maulik@28012025 ## frequency_filter */
+    .frequency {
+        /* width: 42% !important;
+        position: relative;
+        top: 35px !important;
+        left: 13rem !important; */
+        width: 30%;
+        top: 36px;
+        position: relative;
+        left: 18rem;
+    }
 </style>
 <div class="m-content">
     <a href="<?= site_url(); ?>admin/formviaform/gui/flow" class="btn btn-secondary mb-2 ml-0">BACK</a>
@@ -22,7 +33,16 @@ $this->load->view("layout/header");
                     </h3>
                 </div>
             </div>
-            <div class="mt-3">
+            <div style="margin-top: -3rem !important;">
+                <!-- @maulik@28012025 ## frequency_filter -->
+                    <label style="position: relative;top:70px !important; left:7rem;">Schedule Frequency : &nbsp;&nbsp;</label>
+                    <select class="form-control frequency" id="frequency" name="frequency">
+                        <option value="">All</option>
+                        <option value="1">Daily</option>
+                        <option value="2">Weekly</option>
+                        <option value="3">Monthly</option>
+                        <option value="4">Custom</option>
+                    </select>
                 <a href="<?=site_url();?>admin/formviaform/schedules/bulk-upload" class="btn" style="float: right;"><b><img src="<?=site_url();?>assets/image_used/excel_img.png" width="20px">Bulk Upload</b></a>
             </div>
         </div>
@@ -88,7 +108,8 @@ $this->load->view("layout/header");
     $(document).ready(function(){
         ajaxTableLoad();
     });
-function ajaxTableLoad(is_filter=null){
+    function ajaxTableLoad(is_filter=null){
+        var frequency = $('#frequency').find("option:selected").val(); // @maulik@28012025 ## frequency_filter
         $('#sample_1').DataTable().destroy();
         $('#sample_1').dataTable({
             order: [],
@@ -107,7 +128,8 @@ function ajaxTableLoad(is_filter=null){
             'ajax': {
                 'url':site_url+'admin/formviaform/schedules-all-filter',
                 'data': function(data){
-            }
+                    data.frequency = frequency // @maulik@28012025 ## frequency_filter
+                }
             },
             'columns': [
             { data: 'fvf_schedule_id'},
@@ -154,7 +176,7 @@ function ajaxTableLoad(is_filter=null){
         var fvf_schedule_id = $(this).attr("rel");
         addEditSchedule(fvf_schedule_id);
     });
-function addEditSchedule(fvf_schedule_id=null){
+    function addEditSchedule(fvf_schedule_id=null){
         $.ajax({
             type: 'get',
             url: site_url+'admin/formviaform/schedules-edit-view',
@@ -180,4 +202,10 @@ function addEditSchedule(fvf_schedule_id=null){
         });
     }
 
+    // @maulik@28012025 ## frequency_filter
+    $('#frequency').on('change',function(e){
+        e.preventDefault();
+		ajaxTableLoad();
+    });
+    // end
 </script>

@@ -130,7 +130,7 @@ $this->load->view("layout/header");
 								<td>
 									<div class="form-group m-form__group row">
 										<div class="col-lg-9 col-md-9 col-sm-12">
-											<input data-switch="true" type="checkbox" class="company_status_change"  name="company_status" data-on-text="Active" data-handle-width="70" data-off-text="InActive" rel="<?=$value->company_id;?>" <?=$value->company_status == 0 ? 'checked="checked"' : '';?> data-on-color="brand" >
+											<input data-switch="true" type="checkbox" class="company_status_change"  name="company_status" data-on-text="Enable" data-handle-width="70" data-off-text="Disable" rel="<?=$value->company_id;?>" <?=$value->company_status == 0 ? 'checked="checked"' : '';?> data-on-color="brand" >
 										</div>
 									</div>
 								</td>
@@ -249,7 +249,7 @@ $this->load->view("layout/header");
 
 		Swal.fire({
 			title: 'Are you sure?',
-			text: "Do you really want to change the company status?",
+			html: "<b>Do you really want to change the company status?</b> <br><br>(Please note that, if a company is disabled, all associated users will be logged out from the application)",
 			icon: 'warning',
 			showCancelButton: true,
 			confirmButtonColor: '#3085d6',

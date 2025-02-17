@@ -1,6 +1,7 @@
-<?php 
+<?php
 if (!defined('BASEPATH')) exit('No direct script access allowed');
-class FormWebAuditController extends CI_Controller{
+class FormWebAuditController extends CI_Controller
+{
     public function __construct()
     {
         parent::__construct();
@@ -53,7 +54,7 @@ class FormWebAuditController extends CI_Controller{
     public function mainFormFields($fvf_main_form_id)
     {
         $mainFormlist = $this->Sitefunction->getIdWiseData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id);
-        if($mainFormlist && $mainFormlist->fvf_main_form_style != 4) //Desktop view check
+        if ($mainFormlist && $mainFormlist->fvf_main_form_style != 4) //Desktop view check
         {
             if (isset($_SERVER['HTTP_REFERER'])) {
                 return redirect($_SERVER['HTTP_REFERER']);
@@ -152,25 +153,22 @@ class FormWebAuditController extends CI_Controller{
             $data['subresourcelist'] = $subresourcelist;
         }
         /* end */
-        
+
         $isValidSubmission = false;
-        if($mainFormlist)
-        {
-            if($mainFormlist->module_id == $this->module_id && $mainFormlist->company_id == $this->company_id)
-            {
+        if ($mainFormlist) {
+            if ($mainFormlist->module_id == $this->module_id && $mainFormlist->company_id == $this->company_id) {
                 $isValidSubmission = true;
             }
         }
 
         $nc_id = $this->input->post('nc_id');
 
-        if(!$isValidSubmission && !$nc_id)
-        {
+        if (!$isValidSubmission && !$nc_id) {
             $this->session->set_flashdata('error', "Invalid request! Please re-select the module and try again");
             redirect(site_url() . "admin/web/formviaform/main/formlist");
             die;
         }
-        
+
         $columnstyle = $mainFormlist->fvf_main_form_style == 1 ? 'col-md-12' : ($mainFormlist->fvf_main_form_style == 2 ? 'col-md-6' : 'col-md-4');
 
         $moduledata = $this->Sitefunction->fetchData("modules", array("module_id" => $this->module_id), "module_id,module_name,audit_form_style");
@@ -225,12 +223,20 @@ class FormWebAuditController extends CI_Controller{
             endif;
         }
         //@end@maulik
-        
+
         $this->load->view('form_via_form/webaudit/main/formviaform_mainform_fields_style_4', $data);
     }
 
     public function mainFormAuditStore()
     {
+        $isAjaxCall = $this->input->is_ajax_request(); //@mitesh@08012025
+        $ajaxResponse = [
+            'status' => false,
+            'message' => 'Something went wrong! Please try again',
+            'redirection_url' => site_url() . "admin/web/formviaform/main/formlist",
+            'csrf_token' => ''
+        ];
+
         /*
         ** @mitesh@23092024 - get back url value from hidden input 
         ** Purpose : After submission redirect the user to back page
@@ -249,21 +255,25 @@ class FormWebAuditController extends CI_Controller{
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         $mainFormlist = $this->Sitefunction->getIdWiseData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id);
         $isValidSubmission = false;
-        if($mainFormlist)
-        {
-            if($mainFormlist->module_id == $this->module_id && $mainFormlist->company_id == $this->company_id)
-            {
+        if ($mainFormlist) {
+            if ($mainFormlist->module_id == $this->module_id && $mainFormlist->company_id == $this->company_id) {
                 $isValidSubmission = true;
             }
         }
 
         $nc_id = $this->input->post('nc_id');
 
-        if(!$isValidSubmission && !$nc_id)
-        {
-            $this->session->set_flashdata('error', "Invalid submission! Please re-select the module and try again");
-            redirect(site_url() . "admin/web/formviaform/main/formlist");
-            die;
+        if (!$isValidSubmission && !$nc_id) {
+            $errorMessage = "Invalid submission! Please re-select the module and try again";
+
+            if ($isAjaxCall) {
+                $ajaxResponse['message'] = $errorMessage;
+                $ajaxResponse['redirection_url'] = site_url() . "admin/web/formviaform/main/formlist";
+                $this->sendSaveAuditAjaxResponse($ajaxResponse);
+            } else {
+                $this->session->set_flashdata('error', $errorMessage);
+                redirect(site_url() . "admin/web/formviaform/main/formlist");
+            }
         }
 
         $this->db->trans_start(); #StartTransaction
@@ -304,7 +314,7 @@ class FormWebAuditController extends CI_Controller{
         $opt_question_name = $this->input->post("opt_question_name");
         $answer_type = $this->input->post("answer_type");
         $option_question_answer = $this->input->post("option_question_answer");
-        $option_question_answer = ($option_question_answer && is_array($option_question_answer)) ?array_filter($option_question_answer):[];
+        $option_question_answer = ($option_question_answer && is_array($option_question_answer)) ? array_filter($option_question_answer) : [];
 
         $fvf_section_id_audit = $this->input->post("fvf_section_id_audit");
         $fvf_main_audit_id = $this->input->post("fvf_main_audit_id");
@@ -364,7 +374,15 @@ class FormWebAuditController extends CI_Controller{
             $linked_mainaudit_id = 0;
         }
         if (!$fvf_main_form_id || !$fvf_main_field_id) {
-            redirect($_SERVER['HTTP_REFERER']);
+            $errorMessage = "Requested form is not found. Please check and try again";
+            if ($isAjaxCall) {
+                $ajaxResponse['message'] = $errorMessage;
+                $ajaxResponse['redirection_url'] = $_SERVER['HTTP_REFERER'];
+                $this->sendSaveAuditAjaxResponse($ajaxResponse);
+            } else {
+                $this->session->set_flashdata('error', $errorMessage);
+                redirect($_SERVER['HTTP_REFERER']);
+            }
         }
 
         $form_answer_json = array();
@@ -379,7 +397,7 @@ class FormWebAuditController extends CI_Controller{
             $question_ar = array();
 
             foreach ($section_value as $keyA => $value_key) {
-               
+
                 $data_ar = array();
 
                 foreach ($value_key as $keyQ => $value_qkey) {
@@ -491,24 +509,24 @@ class FormWebAuditController extends CI_Controller{
         $fvf_section_id_audit = $fvf_section_id_audit ? $fvf_section_id_audit : "";
         // add "proxy_date"=>$proxy_date,"proxydate_question"=>$proxydate_question, #vipin@13Apr2023 
         $post_data = array(
-            "user_id" => $this->user_id, 
-            "module_id" => $this->module_id, 
-            "fvf_main_form_id" => $fvf_main_form_id, 
-            "auditor_signature_base64" => $auditor_signature, 
+            "user_id" => $this->user_id,
+            "module_id" => $this->module_id,
+            "fvf_main_form_id" => $fvf_main_form_id,
+            "auditor_signature_base64" => $auditor_signature,
             "fvf_section_id" => $fvf_section_id_audit,
-            "fvf_main_audit_id" => $fvf_main_audit_id, 
-            "fvf_schedule_id" => $fvf_schedule_id, 
-            "sku_id" => $sku_id, 
-            "site_id" => $site_id, 
-            "plant_id" => $plant_id, 
-            "area_id" => $area_id, 
-            "line_id" => $line_id, 
-            "resource_id" => $resource_id, 
-            "resource_question" => $resource_question, 
-            "form_unique_number" => $form_unique_number, 
-            "proxy_date" => $proxy_date, 
-            "proxydate_question" => $proxydate_question, 
-            "sku_question" => $sku_question, 
+            "fvf_main_audit_id" => $fvf_main_audit_id,
+            "fvf_schedule_id" => $fvf_schedule_id,
+            "sku_id" => $sku_id,
+            "site_id" => $site_id,
+            "plant_id" => $plant_id,
+            "area_id" => $area_id,
+            "line_id" => $line_id,
+            "resource_id" => $resource_id,
+            "resource_question" => $resource_question,
+            "form_unique_number" => $form_unique_number,
+            "proxy_date" => $proxy_date,
+            "proxydate_question" => $proxydate_question,
+            "sku_question" => $sku_question,
             "form_answer_json" => json_encode($form_answer_json)
         );
 
@@ -543,37 +561,43 @@ class FormWebAuditController extends CI_Controller{
         $multipleAuditSubmitStatus = true;
 
         //echo "<pre>";
-        foreach($_POST['no_of_clone'] as $cloneKey=>$cloneVal)
-        {
+        foreach ($_POST['no_of_clone'] as $cloneKey => $cloneVal) {
             // echo "<br>Form Answer Json<br>";
-            $singleFormAnswer = $this->manageMultipleAudit($form_answer_json,$cloneKey);
+            $singleFormAnswer = $this->manageMultipleAudit($form_answer_json, $cloneKey);
             // print_r($singleFormAnswer);
             // die;
             $post_data['form_answer_json'] = json_encode($singleFormAnswer);
             // echo "<br>NEW POST DATA<br>";
             // print_r($post_data);
             // die;
-            
+
             $url = site_url() . "api/v3/formviaform/mainform/audit/insert/repeatsection";
             $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization, "return_status");
-            
+
             if ($api_response && $api_response->status == "error") {
                 $multipleAuditSubmitStatus = false;
-                $this->session->set_flashdata('error', $api_response->message);
-                redirect($_SERVER['HTTP_REFERER']);
+
+                if ($isAjaxCall) {
+                    $ajaxResponse['message'] = $api_response->message;
+                    $ajaxResponse['redirection_url'] = "";
+                    $this->sendSaveAuditAjaxResponse($ajaxResponse);
+                } else {
+                    $this->session->set_flashdata('error', $api_response->message);
+                    redirect($_SERVER['HTTP_REFERER']);
+                }
             }
-            
+
             $api_responsedata = $api_response->Root;
-           
+
             //@kiran@26042024#ifblockapicall
-            if($api_responsedata->is_final_audited):
+            if ($api_responsedata->is_final_audited):
                 $this->load->model("v3/Form_audit_model");
-                $this->Form_audit_model->fnIfblockApiCall($this->user_id,$api_responsedata->fvf_main_audit_id);
+                $this->Form_audit_model->fnIfblockApiCall($this->user_id, $api_responsedata->fvf_main_audit_id, $isAjaxCall);
             endif;
             //End
-            
+
         }
-        
+
         // die;
         /*
         if ($api_response && $api_response->status == "error") {
@@ -616,12 +640,19 @@ class FormWebAuditController extends CI_Controller{
         endif;
         */
 
+        $transactionMessage = "";
         if ($this->db->trans_status() === FALSE && !$multipleAuditSubmitStatus) {
             $this->db->trans_rollback(); #Rollback
-            $this->session->set_flashdata('error', 'Something went wrong! Please try again');
+            $transactionMessage = "Something went wrong! Please try again";
+            if (!$isAjaxCall) {
+                $this->session->set_flashdata('error', $transactionMessage);
+            }
         } else {
             $this->db->trans_complete(); #Commit
-            $this->session->set_flashdata('success', 'Audit Submitted Successfully');
+            $transactionMessage = "Audit Submitted Successfully";
+            if (!$isAjaxCall) {
+                $this->session->set_flashdata('success', $transactionMessage);
+            }
             $this->session->set_userdata('last_auditid', $api_responsedata->fvf_main_audit_id);
         }
 
@@ -632,19 +663,63 @@ class FormWebAuditController extends CI_Controller{
             if ($api_responsedata->is_final_audited) :
                 $previous_url = "admin/web/formviaform/main/auditedform/detail/" . $api_responsedata->linked_mainaudit_id;
             endif;
-            redirect($previous_url);
+            if ($isAjaxCall) {
+                $ajaxResponse['status'] = true;
+                $ajaxResponse['message'] = $transactionMessage;
+                $ajaxResponse['redirection_url'] = site_url($previous_url);
+                $this->sendSaveAuditAjaxResponse($ajaxResponse);
+            } else {
+                redirect($previous_url);
+            }
         endif;
         if ($module_data && $module_data->selected_page_id == 1) :
-            redirect("admin/web/formviaform/main/scan-unique-number");
+
+            $redirectionUrl = 'admin/web/formviaform/main/scan-unique-number';
+
+            if ($isAjaxCall) {
+                $ajaxResponse['status'] = true;
+                $ajaxResponse['message'] = $transactionMessage;
+                $ajaxResponse['redirection_url'] = site_url($redirectionUrl);
+                $this->sendSaveAuditAjaxResponse($ajaxResponse);
+            } else {
+                redirect($redirectionUrl);
+            }
         else:
             if ($referenceAnswerId) {
                 //@mitesh@21102024 - If reference audit id found then get the audit id from it and redirect it to audit detail page
                 $auditDetails = $this->getReferenceAuditDetails($referenceAnswerId);
-                redirect('admin/web/formviaform/main/auditedform/list/detail/' . $auditDetails->fvf_main_audit_id);
+
+                $redirectionUrl = 'admin/web/formviaform/main/auditedform/list/detail/' . $auditDetails->fvf_main_audit_id;
+                if ($isAjaxCall) {
+                    $ajaxResponse['status'] = true;
+                    $ajaxResponse['message'] = $transactionMessage;
+                    $ajaxResponse['redirection_url'] = site_url($redirectionUrl);
+                    $this->sendSaveAuditAjaxResponse($ajaxResponse);
+                } else {
+                    redirect($redirectionUrl);
+                }
             } else {
-                redirect("admin/web/formviaform/main/auditedforms");
+                $redirectionUrl = "admin/web/formviaform/main/auditedforms";
+                if ($isAjaxCall) {
+                    $ajaxResponse['status'] = true;
+                    $ajaxResponse['message'] = $transactionMessage;
+                    $ajaxResponse['redirection_url'] = site_url($redirectionUrl);
+                    $this->sendSaveAuditAjaxResponse($ajaxResponse);
+                } else {
+                    redirect($redirectionUrl);
+                }
             }
         endif;
+    }
+
+    //@mitesh@03022025 #Style4Submission-ViaAjax
+    public function sendSaveAuditAjaxResponse($ajaxResponse)
+    {
+        if ($ajaxResponse['status'] && $ajaxResponse['message']) {
+            $this->session->set_flashdata('success', $ajaxResponse['message']);
+        }
+        echo json_encode($ajaxResponse);
+        die;
     }
 
     public function getReferenceAuditDetails($referenceAnswerId)
@@ -652,21 +727,18 @@ class FormWebAuditController extends CI_Controller{
         return $this->Sitefunction->fetchDataSingleRow("form_via_form_main_audit_answers", array("fvf_main_ans_id" => $referenceAnswerId), "fvf_main_audit_id");
     }
 
-    public function manageMultipleAudit($answers,$key)
+    public function manageMultipleAudit($answers, $key)
     {
         // echo "Inside new funciton <br>";
         // echo "Cone Key = $key <br>";
         // print_r($answers);
 
         $response = $answers;
-        
-        foreach($response as $sectionKey=>$sectionVal)
-        {
-            foreach($sectionVal['question_array'] as $questionsKey=>$questions)
-            {
+
+        foreach ($response as $sectionKey => $sectionVal) {
+            foreach ($sectionVal['question_array'] as $questionsKey => $questions) {
                 // echo "Question <br><br>";
-                foreach($questions as $questionKey=>$question)
-                {
+                foreach ($questions as $questionKey => $question) {
                     $answersReIndex = array_values($question['answer']);
                     $fvf_main_field_option_idReIndex = array_values($question['fvf_main_field_option_id']);
 
@@ -677,11 +749,10 @@ class FormWebAuditController extends CI_Controller{
                     // echo $question['answer'][$key]."<br><br>";
                     $response[$sectionKey]['question_array'][$questionsKey][$questionKey]['answer'] = $answersReIndex[$key];
                     $response[$sectionKey]['question_array'][$questionsKey][$questionKey]['fvf_main_field_option_id'] = $fvf_main_field_option_idReIndex[$key];
-                }   
+                }
             }
         }
 
         return $response;
     }
 }
-?>

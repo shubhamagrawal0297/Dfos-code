@@ -1040,7 +1040,9 @@ class UserController extends CI_Controller
         // @maulik@29-08-2024 ##Userpersona
         $user_group = $postData['user_group'];
 
+
         // @Nileh@27012025##manpower planning check added
+        // $is_man_power_planning = $postData['is_man_power_planning'];
         $is_man_power_planning = $postData['is_man_power_planning'] ? 1 : 0;
 
 

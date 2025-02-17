@@ -53,3 +53,6 @@ assets_old/*
 contributing.md
 composer.lock
 application/config/database_bk.php
+
+# edited by shubham for curtu api folder - 06/02/2025
+custom_api

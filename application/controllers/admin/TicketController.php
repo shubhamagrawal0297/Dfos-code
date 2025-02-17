@@ -32,7 +32,7 @@ class TicketController extends CI_Controller
         $url  = site_url() . "api/v1/module/list?user_id=" . $this->user_id;
         $data['module_list'] = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
 
-        // module list #vipin@18Jan2023
+        // module list #vipin@18Jan2023 // @maulik@20/12/2024 - ## commented
         $url  = site_url() . "api/v2/service/tickets?user_id=" . $this->user_id;
         $data['ticket_list'] = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
 

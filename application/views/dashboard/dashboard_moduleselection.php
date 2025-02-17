@@ -281,6 +281,7 @@ $('.modal').on('hidden.bs.modal', function () {
 
 <!-- @maulik@01012025 - ## select and upload images from image gallary -->
 <script type="text/javascript">
+
     document.addEventListener('click', function (event) {
         // Check if a select-image-btn was clicked
         if (event.target.classList.contains('select-image-btn')) {
@@ -302,6 +303,7 @@ $('.modal').on('hidden.bs.modal', function () {
             const imageElements = document.querySelectorAll('.gallery-image');
             imageElements.forEach(img => {
                 img.addEventListener('click', function () {
+                    // console.log('Image selected!',img);
 
                     // Highlight the selected image
                     document.querySelectorAll('.gallery-image').forEach(i => i.classList.remove('selected'));
@@ -320,6 +322,7 @@ $('.modal').on('hidden.bs.modal', function () {
                     // Optional additional logic
                     $('.selected-image-preview').show();
                     var imagePath = img.src;
+                    // console.log('imagePath',imagePath)
                     $('#imgPreview').attr('src', imagePath);
 
                     // var bgColor = $(".module_bgcolor").val();

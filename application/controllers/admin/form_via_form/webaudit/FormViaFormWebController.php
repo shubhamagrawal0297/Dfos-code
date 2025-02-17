@@ -2138,6 +2138,7 @@ class FormViaFormWebController extends CI_Controller
             $this->load->view('form_via_form/webaudit/main/formviaform_mainform_audit_edit', $data);
         }
     }
+    
     public function auditEditStore()
     {
         $fvf_main_ans_id = $this->input->post("fvf_main_ans_id");
@@ -2187,6 +2188,10 @@ class FormViaFormWebController extends CI_Controller
         $is_value_hideq = $this->input->post("is_value_hideq");
         $option_question_answer = ($option_question_answer && is_array($option_question_answer)) ? array_filter($option_question_answer) :[];
 
+        //@mitesh@31012025 #StoreHiddenQuestionId
+        $ans_opt_question_id = $this->input->post("ans_opt_question_id");
+        $ans_opt_question_value = $this->input->post("ans_opt_question_value");
+
         $answer_number_value = $this->input->post("answer_number_value");
         $answer_number_value_data = "";
 
@@ -2212,6 +2217,10 @@ class FormViaFormWebController extends CI_Controller
                         $ar_add['opt_question_name'] = $opt_question_name[$fvf_section_id]['0-0'][$keyoq][$hiddenAnswerKey];
                         $ar_add['opt_question_id'] = $opt_question_id[$fvf_section_id]['0-0'][$keyoq][$hiddenAnswerKey];
                         $ar_add['is_value'] = $is_value_hideq[$fvf_section_id]['0-0'][$keyoq][$hiddenAnswerKey];
+
+                        //@mitesh@05022025 #StoreHiddenQuestionId
+                        $ar_add['ans_opt_question_id'] = $ans_opt_question_id[$fvf_section_id]['0-0'][$keyoq][$hiddenAnswerKey];
+                        $ar_add['ans_opt_question_value'] = $ans_opt_question_value[$fvf_section_id]['0-0'][$keyoq][$hiddenAnswerKey];
                         $option_question_answer_pass[] = $ar_add;
                     }
                 }
@@ -2241,6 +2250,10 @@ class FormViaFormWebController extends CI_Controller
             "option_question_answer" => $hidden_ans_array ? json_encode($hidden_ans_array) : '', //@mitesh@04072024=Save hide question while edit audit
             "answer_number_value" => $answer_number_value_data //@mitesh@04072024=Save Answer Number Values
         );
+
+        // echo "<pre>";
+        // print_r($post_data);
+        // die;
 
         $url = site_url() . "api/v2/formviaform/mainform/answer-data-store";
         $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization);
@@ -2715,6 +2728,7 @@ class FormViaFormWebController extends CI_Controller
         $data['audit_data'] = $audit_data;
         $this->load->view('form_via_form/webaudit/main/formviaform_mainform_audit_hide_edit', $data);
     }
+
     public function auditHideEditStore()
     {
         $fvf_main_op_quest_audit_id = $this->input->post("fvf_main_op_quest_audit_id");
@@ -2723,7 +2737,19 @@ class FormViaFormWebController extends CI_Controller
             $this->session->set_flashdata('error', 'Please complete all fields.');
             redirect($_SERVER['HTTP_REFERER']);
         }
-        $post_data = array("user_id" => $this->user_id, "fvf_main_op_quest_audit_id" => $fvf_main_op_quest_audit_id, "fvf_main_op_quest_answer" => $fvf_main_op_quest_answer);
+        
+        //@mitesh@05022025 #StoreHiddenQuestionId
+        $ans_opt_question_id = $this->input->post('ans_opt_question_id');
+        $ans_opt_question_value = $this->input->post('ans_opt_question_value');
+
+        $post_data = array(
+            "user_id" => $this->user_id, 
+            "fvf_main_op_quest_audit_id" => $fvf_main_op_quest_audit_id, 
+            "fvf_main_op_quest_answer" => $fvf_main_op_quest_answer,
+            "ans_opt_question_id" => $ans_opt_question_id,
+            "ans_opt_question_value" => $ans_opt_question_value
+        );
+
         $url = site_url() . "api/v2/formviaform/mainform/hide-answer-data-store";
         $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization);
         redirect($_SERVER['HTTP_REFERER']);
