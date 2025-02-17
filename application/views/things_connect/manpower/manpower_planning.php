@@ -47,24 +47,58 @@ $this->load->view("layout/header");
         }
     }
 
+    .btn-twins{
+        width: 100%;
+        box-shadow: 1px 1px 5px 1px grey !important;
+    }
+    .btn-div{
+        width: 15%;
+        margin-right: 10px;
+    }
+    .btn-twin-header{
+        display: flex;
+    }
+    @media only screen and (max-width: 600px) {
+      .btn-twin-header {
+        display: block;
+      }
+      .btn-div{
+        width: 100%;
+        margin-bottom: 10px;
+      }
+    }
+
  
 </style>
 <div class="m-content">
+
+    <div class="row mb-3">
+        <div class="col-md-12 btn-twin-header">
+            <div class="btn-div">
+                <a href="<?=site_url('admin/things/connect/manpower-planning');?>" class="btn btn-twins <?=$active_btn == 'planning' ? 'btn-success': 'btn-default';?> ">Manpower Planning</a>
+            </div>
+            <div class="btn-div">
+                <!-- <a href="<?=site_url();?>admin/things/connect/manpower-planning-report" class="btn  btn-twins <?=$active_btn == 'report' ? 'btn-success': 'btn-default';?>">Planning Report</a> -->
+            </div>
+        </div>
+    </div>
+
     <div class="row">
         <div class="col-md-12">
             <div class="m-portlet m-portlet--tab">
-                <div class="m-portlet__head">
+                <!-- <div class="m-portlet__head">
                     <div class="m-portlet__head-caption">
                         <div class="m-portlet__head-title">
                             <span class="m-portlet__head-icon m--hide">
                                 <i class="la la-gear"></i>
                             </span>
+
                             <h3 class="m-portlet__head-text">
                                 Manpower Planning
                             </h3>
                         </div>
                     </div>
-                </div>
+                </div> -->
 				<?php $this->load->view("layout/flash_messages"); ?>
 				<div class="m-portlet__body">
                 <input type="hidden" name="shift_date" id="shift_date" value="<?=$fromdate ?? '';?>" >
@@ -72,7 +106,7 @@ $this->load->view("layout/header");
                 <input type="hidden" name="module_id" id="module_id" value="<?=$module_id ?? 0;?>" >
                     <?php if(empty($active_shift_data)) : ?>
                         <form class="m-login__form m-form" action="<?=site_url('admin/things/connect/manpower-planning/store');?>" method="post">
-                            <input type="hidden" name="shift_date" id="shift_date" value="<?=$fromdate ?? '';?>" >
+                            <!-- <input type="hidden" name="shift_date" id="shift_date" value="<?=$fromdate ?? '';?>" > -->
                             <input type="hidden" name="shift_id" id="shift_id" value="<?=$current_shift->shift_id ?? 0;?>" >
                             <input type="hidden" name="module_id" id="module_id" value="<?=$module_id ?? 0;?>" >
                             <input type="hidden" name="shift_start" value="<?=$current_shift->start_time ?? "";?>" >
@@ -82,13 +116,13 @@ $this->load->view("layout/header");
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label class="">Shift Date : </label>
-                                            <input type="text" class="form-control m-input" name="shift_date" value="<?=$fromdate ?? '';?>" disabled  >
+                                            <input type="text" class="form-control m-input" name="shift_date" value="<?=$fromdate ?? '';?>" readonly  >
                                         </div>
                                     </div>
                                     <div class="col-md-6">
                                         <div class="form-group" >
                                             <label class="">Shift : </label>
-                                            <input type="text" class="form-control m-input" name="shift_name" value="<?=$current_shift->shift_name ?? '';?>" disabled  >
+                                            <input type="text" class="form-control m-input" name="shift_name" value="<?=$current_shift->shift_name ?? '';?>" readonly  >
                                         </div>
                                     </div>
                                 </div>
@@ -169,6 +203,7 @@ $this->load->view("layout/header");
                         </form>
                     <?php endif;?>
                 </div>
+                <?php if(!empty($active_shift_data)) : ?>
                 <div class="m-portlet__body pt-0">
                     <!--begin: Datatable -->
                     <div class="table-responsive">
@@ -191,6 +226,7 @@ $this->load->view("layout/header");
                     </div>
                     <!--end: Datatable -->
                 </div>
+                <?php endif;?>
             </div>
         </div>
     </div>
@@ -219,7 +255,10 @@ $this->load->view("layout/header");
 
     // defualt datatable load
     $(document).ready(function() {
-        ajaxTableLoad();
+
+        <?php if(!empty($active_shift_data)) : ?>
+            ajaxTableLoad();
+        <?php endif;?>
     });
 
     var manpower_id = `<?=(isset($manpower_planning_id) && $manpower_planning_id > 0 ? $manpower_planning_id : 0)?>`;

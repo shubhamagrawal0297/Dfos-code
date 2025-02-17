@@ -42,7 +42,9 @@ $this->load->view("layout/header");
                                 <div class="col-md-2 custom-col">
                                     <div class="form-group">
                                         <label class="mt-2">Shift</label>
-                                        <input type="text" class="form-control m-input" value="<?=$current_shift->shift_name;?>" readonly >
+                                        <input type="text" class="form-control m-input" name="shift_name" value="<?=$current_shift->shift_name;?>" readonly >
+
+                                        <input type="hidden" class="form-control m-input" name="shift_date" value="<?=$fromdate ?? '';?>"  >
                                     </div>
                                 </div>
                                 <div class="col-md-2 custom-col">
@@ -108,7 +110,7 @@ $this->load->view("layout/header");
                                 <div class="col-md-2 custom-col">
                                     <div class="form-group">
                                         <label class="mt-2">Operator<span id="alert">*</span></label>
-                                        <select class="form-control m-input machine-operator" name="operator_user_id" >
+                                        <select class="form-control m-input machine-operator" name="operator_user_id" required >
                                             <option value="">Select Machine Operator</option>
                                             <option value="1000000001">No Manpower Planning</option>
                                             <?php if(!empty($machine_operators)) : ?>

@@ -736,8 +736,8 @@ Class ModuleModel extends CI_Model
     }
 
     public function getUserListModules($company_id){
-        
-        $res = $this->db->query("SELECT CONCAT(firstname,' ',lastname) as name,user_id,user_type,user_modules FROM users where company_id = '".$company_id."' AND (user_role > 2 AND user_role !=4) AND deleted_at = '0000-00-00 00:00:00'");
+        // @maulik@10022025 - add user_status = 0 check so that only active user will be show in list
+        $res = $this->db->query("SELECT CONCAT(firstname,' ',lastname) as name,user_id,user_type,user_modules FROM users where company_id = '".$company_id."' AND (user_role > 2 AND user_role !=4)  AND user_status = 0 AND deleted_at = '0000-00-00 00:00:00'");
         if($res->num_rows() > 0){
             return $res->result();
         }else{

@@ -37,7 +37,7 @@ Class ManPowerModel extends CI_Model
         if(!empty($arg['rowperpage']) && $arg['rowperpage'] > 1 && $arg['is_limit']){
             $this->db->limit($arg['rowperpage'], $arg['start']);
         }
-        $this->db->group_by("op.machine_id,op.machine_operator");
+        $this->db->group_by("op.id,op.machine_id,op.machine_operator");
 
         // $this->db->order_by("op.id","desc");
         
@@ -60,7 +60,13 @@ Class ManPowerModel extends CI_Model
 
     // @Nilesh@31012025##-machine operator list 
     public function machine_operator($company_id,$manpower_id){
-        return $this->db->query("SELECT user_id, CONCAT(firstname, ' ', lastname) AS username FROM users WHERE company_id = ".$company_id." AND user_designation = 'Operator' AND deleted_at = '0000-00-00 00:00:00' AND user_role = 3 AND user_id NOT IN(SELECT machine_operator FROM tbl_manpower_planning_machine_operator WHERE manpower_id = ".$manpower_id.") ORDER BY created_at DESC")->result() ?? array();
+        return $this->db->query("SELECT user_id, CONCAT(firstname, ' ', lastname) AS username FROM users WHERE company_id = ".$company_id." AND user_designation = 'Operator' AND user_status = 0 AND deleted_at = '0000-00-00 00:00:00' AND user_id NOT IN(SELECT machine_operator FROM tbl_manpower_planning_machine_operator WHERE manpower_id = ".$manpower_id.") ORDER BY created_at DESC")->result() ?? array();
+    }
+
+    // @Nilesh@07022025 machine list from line wise 
+    public function lineMachine($module_id){
+        $databaseName = $this->db->database;
+        return $this->db->query("SELECT l.location_id,l.location_name,ln.line_id,ln.line_name,l.company_id  FROM locations AS l JOIN machine_maps AS mp ON mp.location_id = l.location_id JOIN ".$databaseName.".lines AS ln ON ln.line_id = mp.line_id WHERE l.deleted_at = '0000-00-00 00:00:00' AND mp.module_id = ".$module_id." AND l.location_status = '1' AND l.compatibility_status = '1' AND l.planning_required_status = 1 GROUP BY l.location_id ORDER BY l.location_id")->result() ?? "";
     }
 
 }

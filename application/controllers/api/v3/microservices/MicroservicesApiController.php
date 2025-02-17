@@ -542,6 +542,99 @@ class MicroservicesApiController extends REST_Controller {
             
     }
 
+
+
+       //@uditPrajapati@10022025.
+       public function formAnswerUpdate_post()
+       {
+           try {
+               ini_set('display_errors', 1);
+               $json = file_get_contents('php://input');
+               $data = json_decode($json, true);
+   
+               // Ensure JSON data is received properly
+               if (is_array($data)) {
+                   $audit_id = $data['audit_id'] ?? null;
+                   $form_id = $data['form_id'] ?? null;
+                   $field_ids = $data['field_id'] ?? null;
+                   $answer = $data['answer'] ?? null;
+               } else {
+                   $audit_id = $_POST['audit_id'] ?? null;
+                   $form_id = $_POST['form_id'] ?? null;
+                   $field_ids = $_POST['field_id'] ?? null;
+                   $answer = $_POST['answer'] ?? null;
+               }
+   
+               if (empty($audit_id) || empty($form_id) || empty($field_ids) || empty($answer)) {
+                   $this->response([
+                       'status' => 'Error',
+                       'message' => 'Please enter all required fields'
+                   ], 200);
+                   die;
+               }
+   
+               $field_ids = explode(',', $field_ids);
+               $answer = explode(',', $answer);
+
+               if (count($field_ids) !== count($answer)) {
+                $this->response([
+                    'status' => 'Error',
+                    'message' => 'The number of answers must match the number of field IDs.'
+                ], 200);
+                die;
+                 }
+               $updated_fields = [];
+               $not_updated_fields = [];
+   
+               foreach ($field_ids as $key => $field_id) {
+                   $where = [
+                       "fvf_main_audit_id" => $audit_id,
+                       "fvf_main_form_id" => $form_id,
+                       "fvf_main_field_id" => $field_id
+                   ];
+   
+                   // Check if entry exists
+                   $isEntryFound = $this->Sitefunction->fetchData("form_via_form_main_audit_answers", $where)[0] ?? null;
+   
+                   
+                   if ($isEntryFound) {
+                       $update = ["answer" => $answer[$key]];
+                       $status = $this->Sitefunction->update_data("form_via_form_main_audit_answers", $where, $update);
+   
+                       if ($status) {
+                           $updated_fields[] = $field_id;
+                       } else {
+                           $not_updated_fields[] = $field_id;
+                       }
+                   } else {
+                       $not_updated_fields[] = $field_id;
+                   }
+               }
+   
+               if (!empty($updated_fields)) {
+                   $status = "Success";
+                   $message = "Updated fields: " . implode(', ', $updated_fields);
+               } else {
+                   $status = "Error";
+                   $message = "Nothing updated!";
+               }
+   
+               if (!empty($not_updated_fields)) {
+                   $message .= " | Not updated fields: " . implode(', ', $not_updated_fields);
+               }
+   
+               $this->response([
+                   'status' => $status,
+                   'message' => $message
+               ], 200);
+           } catch (Exception $e) {
+               $this->response([
+                   'status' => 'error',
+                   'message' => $e->getMessage()
+               ], 400);
+           }
+       }
+
         
 
 }

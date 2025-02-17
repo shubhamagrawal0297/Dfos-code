@@ -976,6 +976,7 @@ class IOTDataTransferController extends CI_Controller {
     // end
     // @Nilesh@25042024 dellorto data transfer minutes wise same as amber  
     public function dellortoProductionDataTransfer(){
+        return false;
         $module_id = $this->input->get("module_id");
         $location_id = $this->input->get("location_id");
         $fromdate_filter = $this->input->get("fromdate");
@@ -2908,7 +2909,7 @@ class IOTDataTransferController extends CI_Controller {
             return false;
         }
 
-        if($module_id == 1407){
+        if($module_id == 1407 || $module_id == 779){
             return false;
         }
 

@@ -363,16 +363,16 @@ class UserController extends REST_Controller
                 if ($res->company_id != 0) {
                     $company_data = $this->Sitefunction->getIdWiseData("companies", "company_id", $res->company_id);
                     if ($company_data != '' && $res->user_role > 1 && $company_data->company_status == 1) {
-                        $message = "Your Company Disabled by our admin";
+                        $message = "Your company account has been disabled by the administrator. Please contact support for further assistance.";
                         $status = "error";
-                        $techfiles = array();
+                        $techfiles = strtolower($device_type) == 'iphone' ? array() :null;//@mitesh@12022025
                         $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
                     }
                     if ($company_data != '' && $company_data->valid_till != '0000-00-00') {
                         if (strtotime(date('Y-m-d')) > strtotime($company_data->valid_till)) {
                             $message = "Validity Expired, Please Contact Admin for Renewal.";
                             $status = "error";
-                            $techfiles = array();
+                            $techfiles = strtolower($device_type) == 'iphone' ? array() :null;//@mitesh@12022025
                             $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
                         }
                     }
@@ -412,7 +412,8 @@ class UserController extends REST_Controller
                         if (($current_time - $lockout_time) < $lockout_duration) {
                             $remaining_time = ($lockout_duration - ($current_time - $lockout_time)) / 60;
                             $message = 'Too many failed login attempts. Try again in ' . ceil($remaining_time) . ' minutes.';
-                            $response_pass = (object)array();
+                            // $response_pass = (object)array();
+                            $response_pass = strtolower($device_type) == 'iphone' ? array() :null;//@mitesh@12022025
                             $this->response(array('status' => 'error', 'message' => $message, 'Root' => $response_pass), 200);
                             return;
                         } else {
@@ -422,10 +423,6 @@ class UserController extends REST_Controller
                         }
                     }
                     //@end
-
-
-
-
                 }
 
                 //@kiran@25092023 - Company-logo-pass
@@ -450,10 +447,13 @@ class UserController extends REST_Controller
 
                 unset($res->password);
 
-                $res->selected_module_detail = (object)array();
+                $res->selected_module_detail = strtolower($device_type) == 'iphone' ? (object)array() :null;//@mitesh@08022025
                 if ($res->selected_module_id) {
-                    $res->selected_module_detail = $this->Sitefunction->fetchData("modules", array("module_id" => $res->selected_module_id, "deleted_at" => "0000-00-00 00:00:00"), "module_id,module_name,module_type,selected_tab_id,selected_page_id")[0] ?? (object)array();
-                    $res->selected_module_detail->app_labels = $this->ModuleModel->getModuleLabel($res->selected_module_id);
+                    $res->selected_module_detail = $this->Sitefunction->fetchData("modules", array("module_id" => $res->selected_module_id, "deleted_at" => "0000-00-00 00:00:00"), "module_id,module_name,module_type,selected_tab_id,selected_page_id")[0] ?? (strtolower($device_type) == 'iphone' ? (object)array() :null); //@mitesh@08022025
+                    if($res->selected_module_detail) 
+                    {
+                        $res->selected_module_detail->app_labels = $this->ModuleModel->getModuleLabel($res->selected_module_id);
+                    }
                 }
 
                 // @gunjan@30092024 -  reset failed_attempts and last_failed_login column while login is successfull after 10 min or before 3 unsuccessfull attempt

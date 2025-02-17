@@ -3660,10 +3660,10 @@ if (!$comingSoon) {
     <!-- @maulik@05112024 - ## enable fullscreen mode -->
     <!-- refactored code -->
     <script type="text/javascript">
-        document.addEventListener('DOMContentLoaded', function() {
-            const fullscreenIcon = document.getElementById('fullscreenIcon');
-            const header = document.getElementById('pageHeader');
-            const sidebar = document.getElementById('m_aside_left');
+        $(document).ready(function() {
+            const fullscreenIcon = $('#fullscreenIcon');
+            const header = $('#pageHeader');
+            const sidebar = $('#m_aside_left');
             const fullscreenStyleId = 'fullscreenIconTopStyle';
 
             // Function to toggle fullscreen mode
@@ -3676,143 +3676,45 @@ if (!$comingSoon) {
                     document.exitFullscreen();
                 }
             }
-
             // Function to handle fullscreen mode state changes
             function handleFullscreenChange() {
-                if (fullscreenIcon) {
+                if (fullscreenIcon.length) {
                     const isFullscreen = !!document.fullscreenElement;
 
                     // Update icon and tooltip based on fullscreen state
-                    fullscreenIcon.src = isFullscreen ?
+                    fullscreenIcon.attr('src', isFullscreen ?
                         "<?= site_url() ?>assets/image_used/exit-full-screen.png" :
-                        "<?= site_url() ?>assets/image_used/full-screen.png";
-                    fullscreenIcon.title = isFullscreen ? "Exit Full Screen" : "Full Screen";
+                        "<?= site_url() ?>assets/image_used/full-screen.png");
+                    fullscreenIcon.attr('title', isFullscreen ? "Exit Full Screen" : "Full Screen");
 
-                    // Toggle header and sidebar visibility, and add/remove padding style
-                    header.style.display = isFullscreen ? "none" : "";
-                    sidebar.style.display = isFullscreen ? "none" : "";
+                    // Toggle header and sidebar visibility
+                    header.css('display', isFullscreen ? 'none' : '');
+                    sidebar.css('display', isFullscreen ? 'none' : '');
 
                     // Manage injected style for top position
-                    let styleElement = document.getElementById(fullscreenStyleId);
+                    let styleElement = $('#' + fullscreenStyleId);
                     if (isFullscreen) {
-                        if (!styleElement) {
-                            styleElement = document.createElement('style');
-                            styleElement.id = fullscreenStyleId;
-                            styleElement.innerHTML = `
-                        #fullscreenIcon {
-                            top: 2rem !important;
-                        }
-                    `;
-                            document.head.appendChild(styleElement);
+                        if (!styleElement.length) {
+                            styleElement = $('<style>', {
+                                id: fullscreenStyleId,
+                                html: `
+                            #fullscreenIcon {
+                                top: 2rem !important;}`
+                            });
+                            $('head').append(styleElement);
                         }
                         $('.m-aside-left--fixed .m-body').addClass('m-demo');
                     } else {
-                        if (styleElement) styleElement.remove();
+                        if (styleElement.length) styleElement.remove();
                         $('.m-aside-left--fixed .m-body').removeClass('m-demo');
                     }
                 }
-
-                // Attach event listeners
-                fullscreenIcon.addEventListener('click', toggleFullscreen);
-                document.addEventListener('fullscreenchange', handleFullscreenChange);
             }
+            // Attach event listeners
+            fullscreenIcon.on('click', toggleFullscreen);
+            $(document).on('fullscreenchange', handleFullscreenChange);
         });
     </script>
 <?php
 }
 ?>
-
-
-
-
-
-
-
-
-<!-- normal code -->
-<!-- <script type="text/javascript">
-    document.getElementById('fullscreenIcon').addEventListener('click', function () {
-        if (!document.fullscreenElement) {
-            // Enter fullscreen mode
-            document.documentElement.requestFullscreen().catch(err => {
-                alert(`Error attempting to enable full-screen mode: ${err.message} (${err.name})`);
-            });
-        } else {
-            // Exit fullscreen mode
-            document.exitFullscreen();
-        }
-    });
-
-    // Listen for fullscreen state changes to toggle the icon
-    // document.addEventListener('fullscreenchange', function () {
-    //     const fullscreenIcon = document.getElementById('fullscreenIcon');
-    //     const header = document.getElementById('pageHeader'); // Select the header element
-    //     const sidebar = document.getElementById('m_aside_left');
-    //     const bodyContainer = document.querySelector('.m-header--fixed .m-body');
-
-    //     if (document.fullscreenElement) {
-    //         // Change to exit fullscreen icon
-    //         fullscreenIcon.src = "<?= site_url() ?>assets/image_used/exit-full-screen.png";
-    //         fullscreenIcon.title = "Exit Full Screen";
-    //         fullscreenIcon.style.top = "2rem !important";
-    //         header.style.display = "none"; // Hide the header
-    //         sidebar.style.display = "none"; // Hide the sidebar
-    //         $('.m-aside-left--fixed .m-body').addClass('m-demo');
-    //     } else {
-    //         // Change back to enter fullscreen icon
-    //         fullscreenIcon.src = "<?= site_url() ?>assets/image_used/full-screen.png";
-    //         fullscreenIcon.title = "Full Screen";
-    //         fullscreenIcon.style.top = "";
-    //         header.style.display = ""; // Show the header (empty string resets it to default)
-    //         sidebar.style.display = "";
-    //         $('.m-aside-left--fixed .m-body').removeClass('m-demo');
-    //     }
-    // });
-
-    document.addEventListener('fullscreenchange', function () {
-        const fullscreenIcon = document.getElementById('fullscreenIcon');
-        const header = document.getElementById('pageHeader'); // Select the header element
-        const sidebar = document.getElementById('m_aside_left');
-        const fullscreenStyleId = 'fullscreenIconTopStyle';
-
-        if (document.fullscreenElement) {
-            // Change to exit fullscreen icon
-            fullscreenIcon.src = "<?= site_url() ?>assets/image_used/exit-full-screen.png";
-            fullscreenIcon.title = "Exit Full Screen";
-            
-            // Inject a CSS rule to set top: 2rem !important
-            let styleElement = document.getElementById(fullscreenStyleId);
-            if (!styleElement) {
-                styleElement = document.createElement('style');
-                styleElement.id = fullscreenStyleId;
-                styleElement.innerHTML = `
-                    #fullscreenIcon {
-                        top: 2rem !important;
-                    }
-                `;
-                document.head.appendChild(styleElement);
-            }
-
-            // Hide header and sidebar
-            header.style.display = "none";
-            sidebar.style.display = "none";
-            $('.m-aside-left--fixed .m-body').addClass('m-demo');
-        } else {
-            // Change back to enter fullscreen icon
-            fullscreenIcon.src = "<?= site_url() ?>assets/image_used/full-screen.png";
-            fullscreenIcon.title = "Full Screen";
-
-            // Remove the injected style rule for top
-            const styleElement = document.getElementById(fullscreenStyleId);
-            if (styleElement) {
-                styleElement.remove();
-            }
-
-            // Show header and sidebar
-            header.style.display = "";
-            sidebar.style.display = "";
-            $('.m-aside-left--fixed .m-body').removeClass('m-demo');
-        }
-    });
-</script> -->
-<!-- end -->

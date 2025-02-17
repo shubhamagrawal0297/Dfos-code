@@ -7,7 +7,7 @@ Date : 24-01-2025
 Des : Central DB for all users to get login without set config URL in app only.
 hashtag : #centraldblogin
 */
-ini_set('display_errors',1);
+//ini_set('display_errors',1);
 class CentralDBApiController extends REST_Controller {
     
     protected $centraldb;
@@ -75,13 +75,13 @@ class CentralDBApiController extends REST_Controller {
             //Setup central db connection
             $this->setDBConnection();
 
-            //Remove trailing slash
-            $input['company_base_url'] = rtrim($input['company_base_url'],'/');
-
             //Validate Email
             $emailData = $this->centraldb->from($this->usertablename)
                 ->select('id,email,company_base_url')
-                ->where('email',$input['email'])
+                ->group_start()
+                ->where("email",$input['email'])
+                ->or_where("employee_id",$input['email'])
+                ->group_end()
                 ->where("(deleted_at IS NULL OR deleted_at = '0000-00-00 00:00:00')")
                 ->limit(1)
                 ->get()
@@ -112,7 +112,9 @@ class CentralDBApiController extends REST_Controller {
             $input = $this->input->post();
             $requiredFields = [
                 'email',
-                'company_base_url'
+                'employee_id',
+                'company_base_url',
+                'reference_company_id'
             ];
             $param_error = $this->authorizationcheck->checkRequiredParameters($requiredFields,'post');
             if ($param_error):
@@ -127,7 +129,10 @@ class CentralDBApiController extends REST_Controller {
             //Validate Email
             $emailData = $this->centraldb->from($this->usertablename)
                 ->select('id,email,company_base_url')
-                ->where('email',$input['email'])
+                ->group_start()
+                ->where("email",$input['email'])
+                ->or_where("employee_id",$input['employee_id'])
+                ->group_end()
                 ->where("TRIM(TRAILING '/' FROM company_base_url) =", $input['company_base_url'])
                 ->where("(deleted_at IS NULL OR deleted_at = '0000-00-00 00:00:00')")
                 ->limit(1)
@@ -144,7 +149,9 @@ class CentralDBApiController extends REST_Controller {
             //Add new user
             $data = array(
                 "email" => $input['email'],
+                "employee_id" => $input['employee_id'],
                 "company_base_url" => $input['company_base_url'],
+                "reference_company_id" => $input['reference_company_id'], // Reference Company ID
                 "created_at" => CURRENT_DATETIME,
                 "updated_at" => CURRENT_DATETIME,
                 "deleted_at" => "0000-00-00 00:00:00"
@@ -221,6 +228,99 @@ class CentralDBApiController extends REST_Controller {
                 'status' => 'success', 
                 'message' => 'Email deleted successfully.',
                 'Root' => []
+            ];
+            $this->response($response, 200);
+
+        }catch (Exception $e) {
+            $response = [
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ];
+            $this->response($response, 400);
+        }
+    }
+
+    //@kiran@04022025 - When a user enables the central database functionality from the super admin panel for any company, this API will be called. It will fetch all users from the company and insert them into the central database.
+    public function centralImportUser_post(){
+        try{
+            $input = $this->input->post();
+            $requiredFields = [
+                'reference_company_id',
+                'company_base_url',
+            ];
+            $param_error = $this->authorizationcheck->checkRequiredParameters($requiredFields,'post');
+            if ($param_error):
+                $this->response($param_error, 403);
+            endif;
+
+            //Setup central db connection
+            $this->setDBConnection();
+
+            //Remove trailing slash
+            $input['company_base_url'] = rtrim($input['company_base_url'],'/');
+            
+            //Get All Users
+            $companyUsers = $this->db->from('users')
+                ->select('email,employee_id')
+                ->where("(deleted_at = '0000-00-00 00:00:00')")
+                ->where('company_id',$input['reference_company_id'])
+                ->get()
+                ->result();
+            if(empty($companyUsers)){
+                $response = [
+                    'status' => 'error', 
+                    'message' => 'User already exists.',
+                ];
+                $this->response($response, 404);
+            }
+
+            $this->db->trans_start();
+
+            $chunks = array_chunk($companyUsers, 10);
+            foreach ($chunks as $chunk) {
+                foreach ($chunk as $user) {
+                    $alreadyUser = $this->centraldb->from($this->usertablename)
+                        ->select('id')
+                        ->where('email',$user->email)
+                        ->where("TRIM(TRAILING '/' FROM company_base_url) =", $input['company_base_url'])
+                        ->where("(deleted_at IS NULL OR deleted_at = '0000-00-00 00:00:00')")
+                        ->limit(1)
+                        ->get()
+                        ->row();
+                    if($alreadyUser){
+                        continue;
+                    }
+                    $userInsertAr[] = array(
+                        "email" => $user->email,
+                        "employee_id" => $user->employee_id,
+                        "company_base_url" => $input['company_base_url'],
+                        "reference_company_id" => $input['reference_company_id'], // Reference Company ID
+                        "created_at" => CURRENT_DATETIME,
+                        "updated_at" => CURRENT_DATETIME,
+                        "deleted_at" => "0000-00-00 00:00:00"
+                    );
+                }
+
+                if(isset($userInsertAr) && is_array($userInsertAr) && !empty($userInsertAr)){
+                    $this->centraldb->insert_batch($this->usertablename, $userInsertAr);
+                    $last_id = $this->centraldb->insert_id();
+                    if(!$last_id){
+                        $this->db->trans_rollback();
+                        $response = [
+                            'status' => 'error', 
+                            'message' => 'Something went wrong with user import.',
+                        ];
+                        $this->response($response, 404);
+                    }
+                }
+            }
+
+            $this->db->trans_commit();
+
+            $response = [
+                'status' => 'success', 
+                'message' => 'User added successfully',
+                'Root' => (object)array()
             ];
             $this->response($response, 200);
 

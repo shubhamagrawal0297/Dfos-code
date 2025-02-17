@@ -1394,7 +1394,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     $insert_question['scoring_step_range'] = $question_options_number[1];
                 }
 
-                $array_arg = array("fvf_section_id" => $sectionID, "fvf_main_field_name" => $question_name, "deleted_at" => "0000-00-00 00:00:00");
+                $array_arg = array("fvf_section_id" => $sectionID, "fvf_main_form_id" => $fvf_main_form_id, "fvf_main_field_name" => $question_name, "deleted_at" => "0000-00-00 00:00:00");//@kiran@06022025
                 $questionAlready = $this->Sitefunction->fetchData("form_via_form_main_fields", $array_arg)[0] ?? "";
                 if ($questionAlready) {
                     $questionID = $questionAlready->fvf_main_field_id;
@@ -3237,9 +3237,14 @@ class FormViaFormMainQuestionController extends CI_Controller
 
                 $insertedOptionVsClonningOptionMapping = $ans_arr;
                 foreach ($ans_arr as $dkey => $dvalue) {
-                    if (!$dvalue) {
+                    // if (!$dvalue) {
+                    //     continue;
+                    // }
+                    // @maulik@04122024/11022025 - ## change condition to allow 0 also
+                    if ($dvalue === null || $dvalue === '') {
                         continue;
                     }
+                    // end@maulik
 
                     $is_notok_flag_value = $is_notok_flag[$qkey][$dkey];
                     $ans_option_value_val = $ans_option_value[$qkey][$dkey];

@@ -1785,6 +1785,10 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     }
 
     $(function() {
+        $('.allow_numbers_only').on('input', function() {
+            $(this).val($(this).val().replace(/[^0-9]/g, ''));
+        });
+
         // Check if validationFields is not empty
         if (typeof validationFields !== "undefined" && validationFields && validationFields.length > 0) {
             // Dynamically load math.js only if validationFields has a value

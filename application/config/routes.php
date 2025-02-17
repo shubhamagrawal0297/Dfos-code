@@ -3394,6 +3394,8 @@ $route['api/v3/auditApprove'] = "api/v3/microservices/MicroservicesApiController
 $route['api/v3/formNameAppend'] = "api/v3/microservices/MicroservicesApiController/formNameAppend";
 //@gunjan@24062024 - for approving multiple NC audit with checkbox
 $route['admin/web/formviaform/auditApprove'] = 'admin/form_via_form/webaudit/FormViaFormWebController/formviaformApproveAudit';
+$route['api/v3/formAnswerUpdate'] = "api/v3/microservices/MicroservicesApiController/formAnswerUpdate";
+
 
 //@kiran@25062024#ncapprovalweb - NC approval fuctionality in web
 $route['admin/web/formviaform/tasktome/nc-approval-list'] = "admin/form_via_form/webaudit/v3web/FormWebTaskToMeController/ncApprovalList";

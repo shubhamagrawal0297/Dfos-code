@@ -85,7 +85,7 @@ $this->load->view("layout/header");
 											<option value="">Select Model</option>
 											<?php if(!empty($mould_list)) : ?>
 												<?php foreach ($mould_list as $key => $value) : ?>
-													<option value="<?=$value->mould_id;?>" <?=(!empty($edit_data) && $edit_data->mould_id == $value->mould_id ? 'selected' : '');?> rel="<?=$value->active_cavities;?>" ><?=$value->mould_name;?></option>
+													<option value="<?=$value->mould_id;?>" <?=(!empty($edit_data) && $edit_data->mould_id == $value->mould_id ? 'selected' : '');?> rel="<?=round($value->active_cavities);?>" data-id="<?=round($value->no_of_cavities);?>" ><?=$value->mould_name;?></option>
 												<?php endforeach; ?>
 											<?php endif; ?>
 										</select>
@@ -628,11 +628,36 @@ $this->load->view("layout/header");
 
 	$(".model-id").on("change", function(){
 		var active_multipler = $(this).find("option:selected").attr('rel');
-		// alert(active_multipler);
+		var multipler_current = $(this).find("option:selected").attr('data-id');
+		// if(active_multipler > multipler_current){
+		// 	alert("Active multiplier cannot be greater than the multiplier.");
+		// 	$("#active_multipler_1").val(multipler_current);
+		// }else{
+		// 	$("#active_multipler_1").val(active_multipler);
+		// }
+		// alert(multipler_current);
 		if(active_multipler){
 			$("#active_multipler_1").val(active_multipler);
 		}
 	});
+
+	// @Nilesh@12022025##-active multipler validation added.
+	$(document).ready(function() {
+		$('#active_multipler_1').on('input', function() {
+			var multipler_current = parseInt($('.model-id').find("option:selected").attr('data-id'), 10) || 0;
+			var active_multipler = parseInt($(this).val(), 10) || 0;
+
+			console.log("default value " + multipler_current + " selected value : " + active_multipler);
+
+			if(active_multipler > multipler_current){
+				alert("Active multiplier cannot be greater than the multiplier.");
+				$("#active_multipler_1").val(multipler_current);
+			}else{
+				$("#active_multipler_1").val(active_multipler);
+			}
+		});
+	});
+	// end
 
 </script>
 <script src="<?=site_url();?>assets/demo/demo3/custom/components/forms/widgets/bootstrap-switch.js" type="text/javascript"></script>
