@@ -643,6 +643,8 @@ Class FormViaFormMainModel extends CI_Model
             //$this->db->where("global_tag_id NOT IN (SELECT global_tag_id FROM form_via_form_main_fields WHERE fvf_main_form_id = ".$array_arg['fvf_main_form_id'].")");
         }
         $res = $this->db->get("global_tags");
+
+        
         if ($res->num_rows() > 0){
             return $res->result();
         }else{

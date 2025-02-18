@@ -30,6 +30,8 @@ class FormViaFormMainQuestionController extends CI_Controller
         $this->company_id = $this->session->userdata('company_data')['company_id'];
         $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
         $this->plant_id = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
+
+      
     }
 
     /** New Design **/
@@ -42,6 +44,8 @@ class FormViaFormMainQuestionController extends CI_Controller
             $data['field_options'] = $this->FormViaFormMainModel->getMainFieldOptions($fvf_main_field_id);
             $data['fvf_main_field_id'] = $fvf_main_field_id;
         }
+        
+        
 
         $module_flow = $this->Sitefunction->fetchData("form_module_flow", array('form_id' => $fvf_main_form_id));
         $data['module_flow_id'] = ($module_flow_id) ? $module_flow_id : $module_flow[0]->module_flow_id;
@@ -55,6 +59,8 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         $array_arg = array("company_id" => $this->company_id, "global_tag_type" => "question", "id" => $fvf_main_field_id, "fvf_main_form_id" => $fvf_main_form_id);
         $data['globaltag_list'] = $this->FormViaFormMainModel->formviaformMainQuestionTags($array_arg);
+        
+        
         $data['is_resource_question'] = $this->FormViaFormMainModel->checkIsResourceQuestion($fvf_main_form_id, $fvf_main_field_id);
 
         $array_arg = array("company_id" => $this->company_id, "module_id" => $this->module_id);
@@ -2662,6 +2668,8 @@ class FormViaFormMainQuestionController extends CI_Controller
         $array_arg = array("company_id" => $this->company_id, "global_tag_type" => "question", "id" => $fvf_main_field_id, "fvf_main_form_id" => $fvf_main_form_id);
         $data['globaltag_list'] = $this->FormViaFormMainModel->formviaformMainQuestionTags($array_arg);
 
+       
+
         $array_arg = array("company_id" => $this->company_id, "module_id" => $this->module_id);
         $resource_list = $this->LocationModel->getResourceListCompanyWise($array_arg);
         $data['resource_list'] = $resource_list;
@@ -3948,6 +3956,12 @@ class FormViaFormMainQuestionController extends CI_Controller
                     $columns_array[] = $cellValue;
                 }
             }
+            // @maulik@17022025 ## show error when empty file uploaded
+            if(empty($columns_array)){
+                $this->session->set_flashdata('error', 'Invalid file.Please upload a valid file.');
+                redirect($_SERVER['HTTP_REFERER']);
+            }
+            // end@maulik
             for ($row = 2; $row <= $highestRow; $row++) {
                 $section_index = array_search('section_name', $columns_array) ?? '';
                 $columnLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($section_index + 1);
