@@ -1596,6 +1596,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
     {
         if($ajaxResponse['status'] && $ajaxResponse['message'])
         {
+            http_response_code(200); //@kiran@19022025 - Bug : Open URL is not working
             $this->session->set_flashdata('success', $ajaxResponse['message']);
         }
         echo json_encode($ajaxResponse);

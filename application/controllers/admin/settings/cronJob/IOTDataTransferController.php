@@ -1530,7 +1530,7 @@ class IOTDataTransferController extends CI_Controller {
             echo "Module Id Required!";
             return false;
         }
-        $resources_array = $this->IOTModel->moduleWiseLoction($module_id,$location_id);
+        $resources_array = $this->IOTModel->machine_list_module_wise($module_id,$location_id);
         $company_id = $resources_array[0]->company_id ?? 0;
         // echo "<pre>";print_r($resources_array);exit;
 

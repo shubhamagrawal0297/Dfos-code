@@ -268,6 +268,11 @@ class FormCloneNewController extends CI_Controller {
             if($linkedMainForm && $formData->is_secondary == 1){
                 $this->updateIFblockProcessConditions($formData,$linkedMainForm,$new_form_id);
             }
+
+            //@kiran@19022025 - Update TypeID for information Form Node
+            if($linkedMainForm && $formData->is_informationform == 1){
+                $this->db->query("UPDATE form_via_form_node_connector SET typeID = {$new_form_id} WHERE fvf_main_form_id = {$linkedMainForm} AND typeID = {$formData->fvf_main_form_id}");
+            }
             
             //Clone bot data
             if(!$formData->is_informationform){

@@ -92,7 +92,7 @@ class FormViaFormGuiNewController extends CI_Controller {
             return;
         }
         else{
-             $this->session->set_flashdata('error', "Entered form name already exists");
+             $this->session->set_flashdata('error', "The workflow name already exists in the current module.");
              return;
         }
         //@end

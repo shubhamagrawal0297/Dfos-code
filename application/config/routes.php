@@ -3688,3 +3688,17 @@ $route['admin/things/connect/manpower-planning/store'] = 'admin/things_connect/M
 $route['admin/things/connect/manpower-planning/edit/(:num)/(:num)'] = 'admin/things_connect/ManPowerController/mapPlanningPlanningEdit/$1/$2';
 $route['admin/things/connect/manpower-planning/update'] = 'admin/things_connect/ManPowerController/mapPlanningPlanningUpdate';
 $route['admin/things/connect/manpower-planning/delete/(:num)'] = 'admin/things_connect/ManPowerController/mapPlanningPlanningDelete/$1';
+$route['admin/things/connect/manpower-planning-report'] = 'admin/things_connect/ManPowerController/mapPlanningPlanningReport';
+$route['admin/things_connect/machine-oee-show'] = 'admin/OpenUrlController/machine_oee_data';
+// end
+
+// @Nilesh@17022025##-partitioned data report 
+$route['admin/things-connect/partition-data-report'] = "admin/things_connect/PartitionController/partitionReport";
+$route['admin/things-connect/partition-data-report-filter'] = "admin/things_connect/PartitionController/partitionReportFilter";
+// end
+
+
+// @Nilesh@18022025##- production planning report for machine manager 
+$route['admin/things/connect/production-planning-report'] = 'admin/things_connect/ThingsConnectReportController/productionPlanningReport';
+$route['admin/things/connect/production-planning-report/filter'] = 'admin/things_connect/ThingsConnectReportController/productionPlanningReportFilter';
+// end

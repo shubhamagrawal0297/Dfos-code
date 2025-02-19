@@ -505,21 +505,39 @@ class FormViaFormGuiController extends CI_Controller
             );
 
             
-            $array_arg_check = array("fvf_main_form_name" => $fvf_main_form_name, "company_id" => $this->company_id, "module_id" => $module_id_new, "deleted_at" => "0000-00-00 00:00:00");
-            if (isset($_REQUEST['fvf_main_form_id']) && $_REQUEST['fvf_main_form_id'] != '') {
-                $array_arg_check['fvf_main_form_id !='] = $_REQUEST['fvf_main_form_id'];
-            }
+            // $array_arg_check = array("fvf_main_form_name" => $fvf_main_form_name, "company_id" => $this->company_id, "module_id" => $module_id_new, "deleted_at" => "0000-00-00 00:00:00");
+            // if (isset($_REQUEST['fvf_main_form_id']) && $_REQUEST['fvf_main_form_id'] != '') {
+            //     $array_arg_check['fvf_main_form_id !='] = $_REQUEST['fvf_main_form_id'];
+            // }
 
-            //$array_arg_check['fieldname3'] = "module_id";
-            //$array_arg_check['id3'] = $module_id;
+            // //$array_arg_check['fieldname3'] = "module_id";
+            // //$array_arg_check['id3'] = $module_id;
 
-            //Checking whether the name of mail form exists.
-            $alreadyMainForm = $this->Sitefunction->fetchData('form_via_form_main_forms', $array_arg_check, "fvf_main_form_id");
-            if (count($alreadyMainForm) > 0) {
-                $msg = "Name";
-                $this->session->set_flashdata('error', $msg . ' is already exits main form. ' . $array_arg_check['fvf_main_form_name']);
-                redirect($_SERVER['HTTP_REFERER'], 'refresh');
+            // //Checking whether the name of mail form exists.
+            // $alreadyMainForm = $this->Sitefunction->fetchData('form_via_form_main_forms', $array_arg_check, "fvf_main_form_id");
+            // if (count($alreadyMainForm) > 0) {
+            //     $msg = "Name";
+            //     $this->session->set_flashdata('error', $msg . ' is already exits main form. ' . $array_arg_check['fvf_main_form_name']);
+            //     redirect($_SERVER['HTTP_REFERER'], 'refresh');
+            // }
+
+            //@kiran@19022025 - BUG - On editing and removing users for existing forms in user node, after committing the form it does not updates the users in user node.
+            $this->db->select('fvf_main_form_id');
+            $this->db->from('form_via_form_main_forms');
+            $this->db->where('fvf_main_form_name', $fvf_main_form_name);
+            $this->db->where('company_id', $this->company_id);
+            $this->db->where('module_id', $module_id_new);
+            $this->db->where('deleted_at', '0000-00-00 00:00:00');
+            $this->db->where('(linked_main_form IS NULL or linked_main_form = 0)');
+            if($_REQUEST['fvf_main_form_id']){
+                $this->db->where("fvf_main_form_id !=",$_REQUEST['fvf_main_form_id']);
             }
+            $this->db->limit(1);
+            $alreadyNameExists = $this->db->get();
+            if($alreadyNameExists->num_rows() > 0){
+                echo "save_error_alreadyname";exit;
+            }
+            //end@kiran
 
             //update else add
             if (isset($_REQUEST['fvf_main_form_id']) && $_REQUEST['fvf_main_form_id'] != '') {

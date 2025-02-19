@@ -113,6 +113,7 @@ class ModuleController extends REST_Controller {
         endif;
 
         $this->load->model('FormViaFormDashboardModel');
+        // $platform_type = $headers['platform_type']; // @maulik@17022025 - ##platform_type
 
         $array_arg = array(
             "company_id"=>$decodedToken->company_id,
@@ -124,7 +125,8 @@ class ModuleController extends REST_Controller {
             "user_id"=>$decodedToken->user_id,
             "user_role"=>$decodedToken->user_role,
             "module_department"=>$module_department,
-            "search_data"=>$search_data
+            "search_data"=>$search_data,
+            // "platform_type"=>$platform_type // @maulik@17022025 - ##platform_type
         );
 
         // @maulik@02092024 - IT admin get only modules which is assigned for admin purpose

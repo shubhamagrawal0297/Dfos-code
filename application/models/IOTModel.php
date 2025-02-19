@@ -2400,4 +2400,16 @@ class IOTModel extends CI_Model
         }
     }
     // end
+
+    // @Nilesh@19022025##location list module wise
+    public function machine_list_module_wise($module_id, $location_id = 0)
+    {
+        $cond = "";
+        if ($location_id > 0) {
+            $cond = " AND l.location_id = " . $location_id . " ";
+        }
+        $res = $this->db->query("select l.location_id,l.location_name,l.company_id from locations as l join machine_maps as mp on mp.location_id = l.location_id where l.deleted_at = '0000-00-00 00:00:00' " . $cond . " and mp.module_id = " . $module_id . " and l.location_status = '1' and l.compatibility_status = '1'  group by l.location_id ORDER BY l.location_id");
+        return $res->num_rows() > 0 ? $res->result() : array();
+    }
+    // end
 }

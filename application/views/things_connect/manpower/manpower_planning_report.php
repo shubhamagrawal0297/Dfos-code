@@ -80,13 +80,26 @@ $this->load->view("layout/header");
             </div>
         </div>
     </div>
-
     <div class="row">
         <div class="col-md-12">
             <div class="m-portlet m-portlet--tab">
 				<?php $this->load->view("layout/flash_messages"); ?>
 				<div class="m-portlet__body">
-                    <input type="hidden" name="shift_date" id="shift_date" value="<?=$fromdate ?? '';?>" >
+                    <div class="datefilter row">
+                        <div class="col-md-9"></div>
+                        <div class="col-md-2">
+                            <!-- <label>Date</label> -->
+                            <div class='input-group date' id='datefilter'>
+                                <input type='text' class="form-control m-input" name="formdate" id="formdate" value="<?=date('Y-m-d');?>" readonly  placeholder="MM/DD/YYYY"/>
+                                <span class="input-group-addon">
+                                    <i class="la la-calendar"></i>
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-md-1 text-right">
+                            <button class="btn btn-blueButton" id="btnFilter">Apply</button>
+                        </div>
+                    </div>
                     <input type="hidden" name="shift_id" id="shift_id" value="<?=$current_shift->shift_id ?? 0;?>" >
                     <input type="hidden" name="module_id" id="module_id" value="<?=$module_id ?? 0;?>" >
                     <!--begin: Datatable -->
@@ -117,19 +130,25 @@ $this->load->view("layout/header");
 
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
-<style>
-    .custom-button{
-        background: rgb(230 15 15) !important;
-    }
 
-    div.dt-button > .custom-button{
-        background: rgb(230 15 15) !important;
-    }
-
-</style>
 <script type="text/javascript">
 
+    $("#datefilter").datepicker({
+        format: 'yyyy-mm-dd',
+        // startDate: new Date(new_startdate),
+        // endDate: new Date(new_enddate),
+        keyboardNavigation: false,
+        forceParse: false,
+        calendarWeeks: true,
+        autoclose: true
+    });
+
     $(".machine-operator").select2({});
+
+    $("#btnFilter").on("click",function(e){
+        e.preventDefault();
+		ajaxTableLoad();
+    });
 
     <?php if(empty($current_hour)) : ?>
         alert("Shift Data Not found!");
@@ -142,21 +161,11 @@ $this->load->view("layout/header");
             ajaxTableLoad();
         <?php endif;?>
     });
-
-
-    var buttons = [
-        {
-            extend: 'excel', // Default Excel button
-            text: 'Export Excel'
-        }
-    ];
-
     function ajaxTableLoad(is_filter = null) {
-        var edit_url = site_url + "admin/things/connect/manpower-planning/edit";
-        var fromdate = $("#shift_date").val();
+        var fromdate = $("#formdate").val();
         var module_id = $("#module_id").val();
         var shift_id = $("#shift_id").val();
-        // $('#sample_1').DataTable().destroy();
+        $('#sample_1').DataTable().destroy();
         $('#sample_1').dataTable({
             scrollY: '500px', /* Adjust as needed */
             scrollX: true,
@@ -164,7 +173,12 @@ $this->load->view("layout/header");
             order: [],
             dom: 'lBfrtip',
             scrollX: true,
-            buttons: buttons,
+            buttons: [
+                {
+                    extend: 'excel', // Default Excel button
+                    text: 'Export Excel'
+                }
+            ],
             // pageLength: 50,
             pageLength: -1,
             paging: false,
@@ -178,8 +192,8 @@ $this->load->view("layout/header");
                 'url': site_url + 'admin/things/connect/manpower-planning/filter',
                 'data': function(data) {
                     data.fromdate = fromdate,
-                    data.module_id = module_id,
-                    data.shift_id = shift_id
+                    data.module_id = module_id
+                    // data.shift_id = shift_id
                 }
             },
             'columns': [

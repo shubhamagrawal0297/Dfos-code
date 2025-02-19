@@ -28,7 +28,9 @@ Class ManPowerModel extends CI_Model
         $this->db->join("users AS spv","spv.user_id = mpl.line_incharge","left");
         $this->db->where("mp.module_id", $arg['module_id']);
         $this->db->where("mp.shift_date",$arg['fromdate']);
-        $this->db->where("mp.shift_id",$arg['shift_id']);
+        if(!empty($arg['shift_id']) && $arg['shift_id'] > 0){
+            $this->db->where("mp.shift_id",$arg['shift_id']);
+        }
         if($arg['searchValue']){
             $this->db->having("(l.location_name LIKE '%".$arg['searchValue']."%' OR ls.line_name LIKE '%".$arg['searchValue']."%' OR sf.shift_name LIKE '%".$arg['searchValue']."%' OR shift_supervisor LIKE '%".$arg['searchValue']."%' OR machine_operator LIKE '%".$arg['searchValue']."%')");
 

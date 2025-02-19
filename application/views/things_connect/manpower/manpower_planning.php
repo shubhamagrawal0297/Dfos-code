@@ -78,7 +78,7 @@ $this->load->view("layout/header");
                 <a href="<?=site_url('admin/things/connect/manpower-planning');?>" class="btn btn-twins <?=$active_btn == 'planning' ? 'btn-success': 'btn-default';?> ">Manpower Planning</a>
             </div>
             <div class="btn-div">
-                <!-- <a href="<?=site_url();?>admin/things/connect/manpower-planning-report" class="btn  btn-twins <?=$active_btn == 'report' ? 'btn-success': 'btn-default';?>">Planning Report</a> -->
+                <a href="<?=site_url();?>admin/things/connect/manpower-planning-report" class="btn  btn-twins <?=$active_btn == 'report' ? 'btn-success': 'btn-default';?>">Planning Report</a>
             </div>
         </div>
     </div>

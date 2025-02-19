@@ -2576,6 +2576,12 @@
                 } 
                 //End@kiran
 
+                //@kiran@19022025 - BUG - On editing and removing users for existing forms in user node, after committing the form it does not updates the users in user node
+                else if ($.trim(data) == 'save_error_alreadyname') {
+                    Swal.fire({ title: 'The workflow name already exists in the current module.'});
+                }
+                //End@kiran
+
                 else {
                   window.location.href = data;  
                 }
