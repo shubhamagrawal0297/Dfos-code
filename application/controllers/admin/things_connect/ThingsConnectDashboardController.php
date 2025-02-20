@@ -86,6 +86,7 @@
 		}
 		// @Nilesh@08082024- production planning filter 
 		public function productionPlanningFilter(){
+			$this->load->model('ThingsConnectReportModel');
 			$postData = $this->input->post();
 			$fromdate = $postData['fromdate'];
 			$status = $postData['status'] ?? "";
@@ -104,14 +105,27 @@
 			}
 
 			$arg_total = array("company_id"=>$this->company_id,"site_id"=>$this->site_id,"user_role"=>$this->user_role,"user_id"=>$this->user_id,"is_total"=>1,"fromdate"=>$fromdate,"status"=>$status);
-			$totalRecords = $this->LocationModel->productionPlanningDatafilter($arg_total);
+			
+			if(empty($status)){
+				$totalRecords = $this->ThingsConnectReportModel->productionPlanningReportfilterNew($arg_total);
+			}else{
+				$totalRecords = $this->LocationModel->productionPlanningDatafilter($arg_total);
+			}
 		
 			$arg = array("company_id"=>$this->company_id, "user_id"=>$this->user_id,"fromdate"=>$fromdate,"status"=>$status,"searchValue"=>$searchValue,"is_limit"=>1,"rowperpage"=>$rowperpage,"start"=>$start,"user_role"=>$this->user_role);  //@preamshankar@13062024 - To add user_id in arg
-			$records = $this->LocationModel->productionPlanningDatafilter($arg);
+			if(empty($status)){
+				$records = $this->ThingsConnectReportModel->productionPlanningReportfilterNew($arg);
+			}else{
+				$records = $this->LocationModel->productionPlanningDatafilter($arg);
+			}
 			// echo $this->db->last_query();exit;
 			$arg['is_limit'] = 0;
 			$arg['is_total'] = 1;
-			$totalRecordsWithFilter = $this->LocationModel->productionPlanningDatafilter($arg);
+			if(empty($status)){
+				$totalRecordsWithFilter = $this->ThingsConnectReportModel->productionPlanningReportfilterNew($arg);
+			}else{
+				$totalRecordsWithFilter = $this->LocationModel->productionPlanningDatafilter($arg);
+			}
 			
 			$response = array(
 				"draw" => intval($draw),

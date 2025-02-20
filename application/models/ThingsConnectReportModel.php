@@ -263,5 +263,140 @@ Class ThingsConnectReportModel extends CI_Model
         // $data = $result;
         return $data;
     }
+    // @Nilesh@18022025##-production planning report new filter function 
+    public function productionPlanningReportfilterNew($arg){
+        $qrcodepath = site_url().QR_CODE_PATH."resources/";
+    
+        $this->db->select("l.location_id,l.location_name,CASE WHEN l.resource_qrcode != '' THEN CONCAT('".$qrcodepath."', l.resource_qrcode) ELSE '' END as resource_qrcode_url");
+        $this->db->from("locations AS l");
+        $this->db->where("l.company_id", $arg['company_id']);
+        $this->db->where("l.deleted_at", "0000-00-00 00:00:00");
+        $this->db->where("l.location_id IN(SELECT l.location_id FROM locations AS l JOIN users AS u ON FIND_IN_SET(l.location_id, u.user_resources) WHERE u.user_id = ".$arg['user_id'].")");
+        $this->db->where("l.location_status",1);
+        $this->db->where("l.compatibility_status",'1');
+        $this->db->where("l.planning_required_status",'1');
+
+        if($arg['searchValue']){
+            $this->db->having("(l.location_id LIKE '%".$arg['searchValue']."%' OR l.location_name LIKE '%".$arg['searchValue']."%')");
+        }
+        if(!empty($arg['rowperpage']) && $arg['rowperpage'] > 1 && $arg['is_limit']){
+            $this->db->limit($arg['rowperpage'], $arg['start']);
+        }
+      
+        $this->db->group_by("l.location_id");
+        $this->db->order_by('l.location_id', 'DESC');
+        $res = $this->db->get();
+
+        // echo $this->db->last_query();exit;
+        // echo "<br>";
+        if (!$res->num_rows() > 0){
+            return $arg['is_total'] ? 0 : array();
+        }
+        $result = $res->result();
+    
+        if($arg['is_total']){
+            return count($result);
+        }
+        $data = array();
+        foreach ($result as $key => $value) {
+
+            if($value->resource_qrcode_url == '' || !file_exists($value->resource_qrcode_url)){
+                $value->resource_qrcode_url = "";
+            }
+
+            $value->plan_datetime = '-';
+            $value->start_datetime =  '-';
+            $value->end_datetime =  '-';
+            $value->stopped_time = '-';
+
+            $value->id = "";
+            $value->model_name = "No Plan";
+            $value->model_code = "-";
+            $value->ideal_cycle_time = "-";
+            $value->plan_status = "-";
+            $value->plan_production = "-";
+            $value->active_multiplier = "-";
+            $value->multiplier = "-";
+            $value->active_multiplier = "-";
+            $value->start_datetime = "-";
+            $value->end_datetime = "-";
+            $value->stopped_time = "-";
+
+            $checkActivePlan = $this->db->query("SELECT p.id,CASE WHEN p.created_at IS NOT NULL AND md.mould_name IS NOT NULL THEN p.created_at ELSE '-' END AS plan_datetime,CASE WHEN md.mould_name IS NOT NULL THEN md.mould_name ELSE 'No Plan' END AS model_name, CASE WHEN md.ideal_cycle_time IS NOT NULL THEN md.ideal_cycle_time ELSE '-' END AS ideal_cycle_time, CASE WHEN md.sap_code IS NOT NULL THEN md.sap_code ELSE '-' END AS model_code, CASE WHEN p.total_plan_production IS NOT NULL AND md.mould_name IS NOT NULL THEN p.total_plan_production ELSE '-' END AS plan_production, CASE WHEN md.no_of_cavities IS NOT NULL THEN md.no_of_cavities ELSE '-' END AS multiplier, CASE WHEN md.active_cavities IS NOT NULL THEN md.active_cavities ELSE '-' END AS active_multiplier, CASE WHEN CONCAT(p.start_date, ' ', p.start_time) IS NOT NULL AND md.mould_name IS NOT NULL THEN CONCAT(p.start_date, ' ', p.start_time) ELSE '-' END AS start_datetime,CASE WHEN CONCAT(p.end_date, ' ', p.end_time) IS NOT NULL AND md.mould_name IS NOT NULL THEN CONCAT(p.end_date, ' ', p.end_time) ELSE '-' END AS end_datetime, CASE WHEN p.production_status IS NOT NULL AND md.mould_name IS NOT NULL AND p.production_status = 1 THEN 'Active' WHEN p.production_status IS NOT NULL AND md.mould_name IS NOT NULL AND p.production_status = 0 THEN 'Stopped'  ELSE '-' END AS plan_status, CASE WHEN p.production_status IS NOT NULL AND md.mould_name IS NOT NULL AND p.production_status = 0 AND p.stopped_datetime IS NOT NULL THEN p.stopped_datetime ELSE '-' END AS stopped_time FROM tbl_production_planning AS p JOIN tbl_mould_planning AS md ON md.mould_id = p.mould_id WHERE p.location_id = ".$value->location_id." AND p.production_status = 1 HAVING '".CURRENT_DATETIME."' BETWEEN start_datetime AND end_datetime")->row() ?? "";
+
+            if(!empty($checkActivePlan)){
+                $value->id = $checkActivePlan->id;
+                $value->model_name = $checkActivePlan->model_name;
+                $value->model_code = $checkActivePlan->model_code;
+                $value->ideal_cycle_time = $checkActivePlan->ideal_cycle_time;
+                $value->plan_status = $checkActivePlan->plan_status;
+                $value->plan_production = $checkActivePlan->plan_production;
+                $value->active_multiplier = $checkActivePlan->active_multiplier;
+                $value->multiplier = $checkActivePlan->multiplier;
+                // $value->start_datetime = $checkActivePlan->start_datetime;
+                // $value->end_datetime = $checkActivePlan->end_datetime;
+                // $value->stopped_time = $checkActivePlan->stopped_time;
+                // $value->plan_datetime = $checkActivePlan->plan_datetime;
+
+                $value->plan_datetime = !empty($checkActivePlan->plan_datetime) && $checkActivePlan->plan_datetime != '-' ? date('d-m-Y H:i:s',strtotime($checkActivePlan->plan_datetime)) : '-';
+                $value->start_datetime = !empty($checkActivePlan->start_datetime) && $checkActivePlan->start_datetime != '-' ? date('d-m-Y H:i:s',strtotime($checkActivePlan->start_datetime)) : '-';
+                $value->end_datetime = !empty($checkActivePlan->end_datetime) && $checkActivePlan->end_datetime != '-' ? date('d-m-Y H:i:s',strtotime($checkActivePlan->end_datetime)) : '-';
+                $value->stopped_time = !empty($checkActivePlan->stopped_time) && $checkActivePlan->stopped_time != '-' ? date('d-m-Y H:i:s',strtotime($checkActivePlan->stopped_time)) : '-';
+
+            }else{
+
+                $checkFuturePlan = $this->db->query("SELECT p.id,CASE WHEN p.created_at IS NOT NULL AND md.mould_name IS NOT NULL THEN p.created_at ELSE '-' END AS plan_datetime,CASE WHEN md.mould_name IS NOT NULL THEN md.mould_name ELSE 'No Plan' END AS model_name, CASE WHEN md.ideal_cycle_time IS NOT NULL THEN md.ideal_cycle_time ELSE '-' END AS ideal_cycle_time, CASE WHEN md.sap_code IS NOT NULL THEN md.sap_code ELSE '-' END AS model_code, CASE WHEN p.total_plan_production IS NOT NULL AND md.mould_name IS NOT NULL THEN p.total_plan_production ELSE '-' END AS plan_production, CASE WHEN md.no_of_cavities IS NOT NULL THEN md.no_of_cavities ELSE '-' END AS multiplier, CASE WHEN md.active_cavities IS NOT NULL THEN md.active_cavities ELSE '-' END AS active_multiplier, CASE WHEN CONCAT(p.start_date, ' ', p.start_time) IS NOT NULL AND md.mould_name IS NOT NULL THEN CONCAT(p.start_date, ' ', p.start_time) ELSE '-' END AS start_datetime,CASE WHEN CONCAT(p.end_date, ' ', p.end_time) IS NOT NULL AND md.mould_name IS NOT NULL THEN CONCAT(p.end_date, ' ', p.end_time) ELSE '-' END AS end_datetime, CASE WHEN p.production_status IS NOT NULL AND md.mould_name IS NOT NULL AND p.production_status = 1 THEN 'Active' WHEN p.production_status IS NOT NULL AND md.mould_name IS NOT NULL AND p.production_status = 0 THEN 'Stopped'  ELSE '-' END AS plan_status, CASE WHEN p.production_status IS NOT NULL AND md.mould_name IS NOT NULL AND p.production_status = 0 AND p.stopped_datetime IS NOT NULL THEN p.stopped_datetime ELSE '-' END AS stopped_time FROM tbl_production_planning AS p JOIN tbl_mould_planning AS md ON md.mould_id = p.mould_id WHERE p.location_id = ".$value->location_id." AND p.production_status = 1 HAVING start_datetime > '".CURRENT_DATETIME."'")->row() ?? "";
+                if(!empty($checkFuturePlan)){
+
+                    $value->id = $checkFuturePlan->id;
+                    $value->model_name = $checkFuturePlan->model_name;
+                    $value->model_code = $checkFuturePlan->model_code;
+                    $value->ideal_cycle_time = $checkFuturePlan->ideal_cycle_time;
+                    // $value->plan_status = $checkFuturePlan->plan_status;
+                    $value->plan_status = '<span style="padding: 10px;color:#fff;background-color:#b6b606;">Future Plan</span>';
+                    $value->plan_production = $checkFuturePlan->plan_production;
+                    $value->active_multiplier = $checkFuturePlan->active_multiplier;
+                    $value->multiplier = $checkFuturePlan->multiplier;
+                    // $value->start_datetime = $checkFuturePlan->start_datetime;
+                    // $value->end_datetime = $checkFuturePlan->end_datetime;
+                    // $value->stopped_time = $checkFuturePlan->stopped_time;
+                    // $value->plan_datetime = $checkFuturePlan->plan_datetime;
+
+                    $value->plan_datetime = !empty($checkFuturePlan->plan_datetime) && $checkFuturePlan->plan_datetime != '-' ? date('d-m-Y H:i:s',strtotime($checkFuturePlan->plan_datetime)) : '-';
+                    $value->start_datetime = !empty($checkFuturePlan->start_datetime) && $checkFuturePlan->start_datetime != '-' ? date('d-m-Y H:i:s',strtotime($checkFuturePlan->start_datetime)) : '-';
+                    $value->end_datetime = !empty($checkFuturePlan->end_datetime) && $checkFuturePlan->end_datetime != '-' ? date('d-m-Y H:i:s',strtotime($checkFuturePlan->end_datetime)) : '-';
+                    $value->stopped_time = !empty($checkFuturePlan->stopped_time) && $checkFuturePlan->stopped_time != '-' ? date('d-m-Y H:i:s',strtotime($checkFuturePlan->stopped_time)) : '-';
+
+                }else{
+                    $checkStoppedPlan = $this->db->query("SELECT p.id,CASE WHEN p.created_at IS NOT NULL AND md.mould_name IS NOT NULL THEN p.created_at ELSE '-' END AS plan_datetime,CASE WHEN md.mould_name IS NOT NULL THEN md.mould_name ELSE 'No Plan' END AS model_name, CASE WHEN md.ideal_cycle_time IS NOT NULL THEN md.ideal_cycle_time ELSE '-' END AS ideal_cycle_time, CASE WHEN md.sap_code IS NOT NULL THEN md.sap_code ELSE '-' END AS model_code, CASE WHEN p.total_plan_production IS NOT NULL AND md.mould_name IS NOT NULL THEN p.total_plan_production ELSE '-' END AS plan_production, CASE WHEN md.no_of_cavities IS NOT NULL THEN md.no_of_cavities ELSE '-' END AS multiplier, CASE WHEN md.active_cavities IS NOT NULL THEN md.active_cavities ELSE '-' END AS active_multiplier, CASE WHEN CONCAT(p.start_date, ' ', p.start_time) IS NOT NULL AND md.mould_name IS NOT NULL THEN CONCAT(p.start_date, ' ', p.start_time) ELSE '-' END AS start_datetime,CASE WHEN CONCAT(p.end_date, ' ', p.end_time) IS NOT NULL AND md.mould_name IS NOT NULL THEN CONCAT(p.end_date, ' ', p.end_time) ELSE '-' END AS end_datetime, CASE WHEN p.production_status IS NOT NULL AND md.mould_name IS NOT NULL AND p.production_status = 1 THEN 'Active' WHEN p.production_status IS NOT NULL AND md.mould_name IS NOT NULL AND p.production_status = 0 THEN 'Stopped' ELSE '-' END AS plan_status, CASE WHEN p.production_status IS NOT NULL AND md.mould_name IS NOT NULL AND p.production_status = 0 AND p.stopped_datetime IS NOT NULL THEN p.stopped_datetime ELSE '-' END AS stopped_time FROM tbl_production_planning AS p JOIN tbl_mould_planning AS md ON md.mould_id = p.mould_id WHERE p.location_id = ".$value->location_id." AND p.production_status = 0 HAVING '".CURRENT_DATETIME."' BETWEEN start_datetime AND end_datetime")->row() ?? "";
+                    if(!empty($checkStoppedPlan)){
+                        $value->id = $checkStoppedPlan->id;
+                        $value->model_name = $checkStoppedPlan->model_name;
+                        $value->model_code = $checkStoppedPlan->model_code;
+                        $value->ideal_cycle_time = $checkStoppedPlan->ideal_cycle_time;
+                        // $value->plan_status = $checkStoppedPlan->plan_status;
+                        $value->plan_status = '<span style="padding: 10px;color:#fff;background-color:red;">'.$checkStoppedPlan->plan_status.'</span>';
+                        $value->plan_production = $checkStoppedPlan->plan_production;
+                        $value->active_multiplier = $checkStoppedPlan->active_multiplier;
+                        $value->multiplier = $checkStoppedPlan->multiplier;
+                        // $value->start_datetime = $checkStoppedPlan->start_datetime;
+                        // $value->end_datetime = $checkStoppedPlan->end_datetime;
+                        // $value->stopped_time = $checkStoppedPlan->stopped_time;
+                        // $value->plan_datetime = $checkStoppedPlan->plan_datetime;
+
+                        $value->plan_datetime = !empty($checkStoppedPlan->plan_datetime) && $checkStoppedPlan->plan_datetime != '-' ? date('d-m-Y H:i:s',strtotime($checkStoppedPlan->plan_datetime)) : '-';
+                        $value->start_datetime = !empty($checkStoppedPlan->start_datetime) && $checkStoppedPlan->start_datetime != '-' ? date('d-m-Y H:i:s',strtotime($checkStoppedPlan->start_datetime)) : '-';
+                        $value->end_datetime = !empty($checkStoppedPlan->end_datetime) && $checkStoppedPlan->end_datetime != '-' ? date('d-m-Y H:i:s',strtotime($checkStoppedPlan->end_datetime)) : '-';
+                        $value->stopped_time = !empty($checkStoppedPlan->stopped_time) && $checkStoppedPlan->stopped_time != '-' ? date('d-m-Y H:i:s',strtotime($checkStoppedPlan->stopped_time)) : '-';
+                    }
+                }
+            }
+
+            $data[] = $value;
+          
+        }
+        // $data = $result;
+        return $data;
+    }
 }
 ?>
