@@ -19,7 +19,7 @@ class IOTDataUploadController extends CI_Controller {
 
     public function IOTDataUpload()
     {   
-        $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
+        // $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
         $data['excel_list'] = $this->Sitefunction->getIdWiseDataAllData("iot_uploaded_data_table","user_id",$this->user_id);
         $data['table_data'] = $this->Sitefunction->getIdWiseData("upload_data_table_detail","module_id",$this->module_id);
         $this->load->view('alarm/iot_data_upload/upload_bulk_data', $data);
@@ -28,7 +28,7 @@ class IOTDataUploadController extends CI_Controller {
   
     public function IOTDataAddCSV()
     {   
-        $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
+        // $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
 
         $file_name = $this->input->post("file_name");
         if($this->user_id =='' || $_FILES['iot_data']['size'] == 0) {

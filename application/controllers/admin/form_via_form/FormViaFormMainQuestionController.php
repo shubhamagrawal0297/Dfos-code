@@ -2649,6 +2649,8 @@ class FormViaFormMainQuestionController extends CI_Controller
     /*Vipin #31Oct2023*/
     public function mainSectionQuestionsNew($fvf_main_form_id, $fvf_section_id)
     {
+
+       
         // error_reporting(-1);
         // ini_set('display_errors', 1);
         //@kiran@20062024#userAdminModule - @kiran@14112024#brokenaccesscontrol
@@ -2665,8 +2667,12 @@ class FormViaFormMainQuestionController extends CI_Controller
         $data['fvf_section_id'] = $fvf_section_id;
         // $data['fvf_form_main_question'] = $mainform->fvf_form_main_question;
 
-        $array_arg = array("company_id" => $this->company_id, "global_tag_type" => "question", "id" => $fvf_main_field_id, "fvf_main_form_id" => $fvf_main_form_id);
-        $data['globaltag_list'] = $this->FormViaFormMainModel->formviaformMainQuestionTags($array_arg);
+        $array_arg = array("company_id" => $this->company_id, "global_tag_type" => "question", "id" => $fvf_main_field_id, "fvf_main_form_id" => $fvf_main_form_id,"module_id" => $this->module_id);
+       
+      
+        //@uditprajapati@20022025 module vise tag should come#
+        //        $data['globaltag_list'] = $this->FormViaFormMainModel->formviaformMainQuestionTags($array_arg);
+        $data['globaltag_list'] = $this->FormViaFormMainModel->formviaformMainQuestionTagsBymodule($array_arg);
 
        
 

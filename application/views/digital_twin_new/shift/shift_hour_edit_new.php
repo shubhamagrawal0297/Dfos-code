@@ -91,13 +91,14 @@
                             
                             <td>
                                 <div class="form-group">
-                                    <!-- onblur -->
-                                    <input class="form-control m-input npa_starttime" onclick="function_starttime(this,'<?=$key;?>')" id="npa_start_Time_<?=$key;?>" rel="<?=$key;?>" type="text" style="border-radius: 0;" value="<?=!empty($row->npa_start_Time) && $row->npa_start_Time != '00:00:00' ? $row->npa_start_Time : '00:00:00';?>" name="npa_start_Time[]" placeholder="00:00:00" >
+                                    <!-- onblur onclick="function_starttime(this,'<?=$key;?>')" -->
+                                    <input class="form-control m-input npa_starttime"  id="npa_start_Time_<?=$key;?>" rel="<?=$key;?>" type="text" style="border-radius: 0;" value="<?=!empty($row->npa_start_Time) && $row->npa_start_Time != '00:00:00' ? $row->npa_start_Time : '00:00:00';?>" name="npa_start_Time[]" placeholder="00:00:00" >
                                 </div>
                             </td>
                             <td>
                                 <div class="form-group"  >
-                                    <input class="form-control m-input npa_endtime" onclick="function_endtime(this,'<?=$key;?>')"  id="npa_end_time_<?=$key;?>" type="text" style="border-radius: 0;" value="<?=!empty($row->npa_end_time) && $row->npa_end_time != '00:00:00' ? $row->npa_end_time : '00:00:00';?>" name="npa_end_time[]" required="" placeholder="00:00:00"  >
+                                    <!-- onclick="function_endtime(this,'<?=$key;?>')"  -->
+                                    <input class="form-control m-input npa_endtime"  id="npa_end_time_<?=$key;?>" rel="<?=$key;?>" type="text" style="border-radius: 0;" value="<?=!empty($row->npa_end_time) && $row->npa_end_time != '00:00:00' ? $row->npa_end_time : '00:00:00';?>" name="npa_end_time[]" placeholder="00:00:00"  >
                                 </div>
                             </td>
                             <td style="background-color: #f1f1f1 !important;">
@@ -147,12 +148,14 @@
                         </td>
                         <td>
                             <div class="form-group">
-                                <input class="form-control m-input npa_starttime" onclick="function_starttime(this,'0')"  id="npa_start_Time_0" rel="0" type="text" style="border-radius: 0;" value="00:00:00" name="npa_start_Time[]"  placeholder="00:00:00" >
+                                <!-- onclick="function_starttime(this,'0')"  -->
+                                <input class="form-control m-input npa_starttime"  id="npa_start_Time_0" rel="0" type="text" style="border-radius: 0;" value="00:00:00" name="npa_start_Time[]"  placeholder="00:00:00" >
                             </div>
                         </td>
                         <td>
                             <div class="form-group">
-                                <input class="form-control m-input npa_endtime" onclick="function_endtime(this,'0')" id="npa_end_time_0" type="text" style="border-radius: 0;" value="00:00:00" name="npa_end_time[]" placeholder="00:00:00"  >
+                                <!-- onclick="function_endtime(this,'0')" -->
+                                <input class="form-control m-input npa_endtime"  id="npa_end_time_0" rel="0" type="text" style="border-radius: 0;" value="00:00:00" name="npa_end_time[]" placeholder="00:00:00"  >
                             </div>
                         </td>
                         <td style="background-color: #f1f1f1 !important;">
@@ -197,10 +200,7 @@
         minuteStep: 1,
         secondStep: 1,
         showSeconds: true,
-        showMeridian: false,
-        // change: tmTotalHrsOnSite
-        // minTime: '11:00:00', // Set the desired min time
-        // maxTime: '12:00:00'  // Set the desired max time
+        showMeridian: false
     });
 
     // Initialize NPA end timepicker
@@ -208,10 +208,10 @@
         minuteStep: 1,
         secondStep: 1,
         showSeconds: true,
-        showMeridian: false,
-        // minTime: '11:00:00', // Set the desired min time
-        // maxTime: '12:00:00'  // Set the desired max time
+        showMeridian: false
     });
+
+    
 
     // $('.npa_endtime').timepicker({minuteStep: 1,secondStep: 1,showSeconds: true,showMeridian: false});
     // $('.npa_starttime').timepicker({minuteStep: 1,secondStep: 1,showSeconds: true,showMeridian: false});
@@ -223,13 +223,65 @@
     var time_start = 'time_start';
     var time_end = 'time_end';
     $(".addNewRow").click(function(){
+
+        // onclick="function_starttime(this,'+q_countar+')"
+        // onclick="function_endtime(this,'+q_countar+')"
         
-        var row_html = '<tr><td><input type="hidden" name="id[]" value=""><div class="form-group"><select class="form-control m-input" name="shift_hours[]" style="border-radius: 0;" required ><?php for ($i=0; $i <= 23; $i++) : ?><option value="<?=$i;?>"><?=$i;?></option><?php endfor; ?><option value="tea_break">Tea Break</option><option value="lunch_break">Lunch Break</option><option value="other_npa">Other NPA</option></select></div></td><td><div class="form-group"><input class="form-control m-input startTime_'+q_countar+'" onchange="functionClear('+q_countar+','+time_start+')" style="border-radius: 0;" id="hour_start_time" type="text" value="" name="hour_start_time[]" required="" placeholder="00:00:00"  ></div></td><td><div class="form-group"  ><input class="form-control m-input endTime_'+q_countar+'" onchange="functionClear('+q_countar+','+time_end+')" style="border-radius: 0;" id="hour_end_time" type="text" value="" name="hour_end_time[]" required="" placeholder="00:00:00"  ></div></td><td><div class="form-group"  ><select class="form-control m-input" style="border-radius: 0;" name="hour_remark[]" ><option value="">Select remark</option><option value="tea_break">Tea Break</option><option value="lunch_break">Lunch Break</option><option value="other_npa">Other NPA</option></select></div></td><td><div class="form-group"><input class="form-control m-input npa_starttime" onclick="function_starttime(this,'+q_countar+')" id="npa_start_Time_'+q_countar+'" type="text" style="border-radius: 0;" value="00:00:00" name="npa_start_Time[]" placeholder="00:00:00" ></div></td><td><div class="form-group"><input class="form-control m-input npa_endtime" onclick="function_endtime(this,'+q_countar+')" id="npa_end_time_'+q_countar+'" type="text" style="border-radius: 0;" value="00:00:00" name="npa_end_time[]" placeholder="00:00:00"  ></div></td><td style="background-color: #f1f1f1 !important;" ><input type="number" min="0" style="border-radius: 0;" class="form-control m-input npa_time_'+q_countar+'" name="npa_time[]" value="0" readonly ></td><td style="background-color: #f1f1f1 !important;"><input type="number" min="0" style="border-radius: 0;" class="form-control m-input planned_time_'+q_countar+'" name="planned_time[]" value="0" readonly ></td><td id="status"><i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="" data-rel="checkboxOptionTable"></i></td></tr>';
+        var row_html = '<tr><td><input type="hidden" name="id[]" value=""><div class="form-group"><select class="form-control m-input" name="shift_hours[]" style="border-radius: 0;" required ><?php for ($i=0; $i <= 23; $i++) : ?><option value="<?=$i;?>"><?=$i;?></option><?php endfor; ?><option value="tea_break">Tea Break</option><option value="lunch_break">Lunch Break</option><option value="other_npa">Other NPA</option></select></div></td><td><div class="form-group"><input class="form-control m-input startTime_'+q_countar+'" onchange="functionClear('+q_countar+','+time_start+')" style="border-radius: 0;" id="hour_start_time" type="text" value="" name="hour_start_time[]" required="" placeholder="00:00:00"  ></div></td><td><div class="form-group"  ><input class="form-control m-input endTime_'+q_countar+'" onchange="functionClear('+q_countar+','+time_end+')" style="border-radius: 0;" id="hour_end_time" type="text" value="" name="hour_end_time[]" required="" placeholder="00:00:00"  ></div></td><td><div class="form-group"  ><select class="form-control m-input" style="border-radius: 0;" name="hour_remark[]" ><option value="">Select remark</option><option value="tea_break">Tea Break</option><option value="lunch_break">Lunch Break</option><option value="other_npa">Other NPA</option></select></div></td><td><div class="form-group"><input class="form-control m-input npa_starttime" id="npa_start_Time_'+q_countar+'" rel="'+q_countar+'" type="text" style="border-radius: 0;" value="00:00:00" name="npa_start_Time[]" placeholder="00:00:00" ></div></td><td><div class="form-group"><input class="form-control m-input npa_endtime" id="npa_end_time_'+q_countar+'" rel="'+q_countar+'" type="text" style="border-radius: 0;" value="00:00:00" name="npa_end_time[]" placeholder="00:00:00"  ></div></td><td style="background-color: #f1f1f1 !important;" ><input type="number" min="0" style="border-radius: 0;" class="form-control m-input npa_time_'+q_countar+'" name="npa_time[]" value="0" readonly ></td><td style="background-color: #f1f1f1 !important;"><input type="number" min="0" style="border-radius: 0;" class="form-control m-input planned_time_'+q_countar+'" name="planned_time[]" value="0" readonly ></td><td id="status"><i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="" data-rel="checkboxOptionTable"></i></td></tr>';
         //  <a href="javascript:void(0)" onclick="functionPlannedTime('+q_countar+')" class=" ml-1 mt-1" title="Click here to Calculate End Date and Time" ><i class="fa fa-calculator" style="font-size:30px;" ></i></a>
         $("#sample_21").append(row_html);
         $('.startTime_'+q_countar).timepicker({defaultTime:'<?=$mintime;?>',minuteStep: 1,secondStep: 1,showSeconds: true,showMeridian: false});
         $('.endTime_'+q_countar).timepicker({defaultTime:'<?=$maxtime;?>',minuteStep: 1,secondStep: 1,showSeconds: true,showMeridian: false});
+
+        $('.npa_starttime').timepicker({minuteStep: 1,secondStep: 1,showSeconds: true,showMeridian: false });
+        $('.npa_endtime').timepicker({minuteStep: 1,secondStep: 1,showSeconds: true,showMeridian: false });
         q_countar++;
+
+        $(".npa_starttime").on('hide.timepicker', function(e) {
+            var indexCount = $(this).attr('rel');
+
+            var starttimeId = ".startTime_" + indexCount;
+            var endtimeId = ".endTime_" + indexCount;
+
+            var timepicker_id = "#npa_start_Time_" + indexCount;
+
+            var start_time = $(starttimeId).val();
+            var end_time = $(endtimeId).val();
+
+            var selected_time = $(this).val();
+
+            if(selected_time != "" && selected_time != "00:00:00" && selected_time != "0:00:00"){
+                function_to_check_validate_time(start_time,end_time,selected_time,timepicker_id);
+            }
+        });
+
+        $(".npa_endtime").on('hide.timepicker', function(e) {
+            var indexCount = $(this).attr('rel');
+
+            var starttimeId = ".startTime_" + indexCount;
+            var endtimeId = ".endTime_" + indexCount;
+
+            var timepicker_id = "#npa_end_time_" + indexCount;
+
+            var start_time = $(starttimeId).val();
+            var end_time = $(endtimeId).val();
+
+            var selected_time = $(this).val();
+
+            var starttimeNpaId = "#npa_start_Time_" + indexCount;
+            var npa_starttime = $(starttimeNpaId).val();
+
+            // Fix: Use explicit undefined/null check
+            if(selected_time && selected_time !== "0:00:00" && selected_time !== "00:00:00"){
+                if (!npa_starttime || npa_starttime === "00:00:00"  || npa_starttime === "0:00:00") {
+                    alert("Please select the NPA Start Time first.");
+                    $(timepicker_id).val('00:00:00');
+                    return false;
+                }else{
+                    function_to_check_validate_time(start_time,end_time,selected_time,timepicker_id);
+                }
+            }
+        });
     });
     $("#sample_21").on('click','.remove_kpi',function(){
         var id = $(this).attr("data-id");
@@ -306,7 +358,7 @@
 
         var startTimeOption = "#npa_start_Time_" + indexCount;
         if (start_time != '' && start_time != '00:00:00' && end_time != '' && end_time != '00:00:00') {
-            $("#npa_start_Time_" + indexCount).timepicker('setTime', start_time); 
+           // $("#npa_start_Time_" + indexCount).timepicker('setTime', start_time); 
             $(startTimeOption).on('change', function() {
                 var selectedTime = $(this).val();
                 $.ajax({
@@ -422,3 +474,74 @@ function checkTimeValid(selectedDate,start_time, end_time,selectedtime) {
         });
     });
 </script>
+
+
+<!-- @Nilesh@21022025 ## npa starttime and npa endtime validation check api -->
+<script>
+    $(".npa_starttime").on('hide.timepicker', function(e) {
+        var indexCount = $(this).attr('rel');
+
+        var starttimeId = ".startTime_" + indexCount;
+        var endtimeId = ".endTime_" + indexCount;
+
+        var timepicker_id = "#npa_start_Time_" + indexCount;
+
+        var start_time = $(starttimeId).val();
+        var end_time = $(endtimeId).val();
+
+        var selected_time = $(this).val();
+
+        if(selected_time != "" && selected_time != "00:00:00" && selected_time != "0:00:00"){
+            function_to_check_validate_time(start_time,end_time,selected_time,timepicker_id);
+        }
+        // console.log('Index ' + indexCount + ', Selected Time:', $(this).val());
+    });
+
+    $(".npa_endtime").on('hide.timepicker', function(e) {
+        var indexCount = $(this).attr('rel');
+
+        var starttimeId = ".startTime_" + indexCount;
+        var endtimeId = ".endTime_" + indexCount;
+
+        var timepicker_id = "#npa_end_time_" + indexCount;
+
+        var start_time = $(starttimeId).val();
+        var end_time = $(endtimeId).val();
+
+        var selected_time = $(this).val();
+
+
+        var starttimeNpaId = "#npa_start_Time_" + indexCount;
+        var npa_starttime = $(starttimeNpaId).val();
+
+        // Fix: Use explicit undefined/null check
+        if(selected_time && selected_time !== "00:00:00" && selected_time !== "0:00:00"){
+            if (!npa_starttime || npa_starttime === "00:00:00"  || npa_starttime === "0:00:00") {
+                alert("Please select the NPA Start Time first.");
+                $(timepicker_id).val('00:00:00');
+                return false;
+            }else{
+                function_to_check_validate_time(start_time,end_time,selected_time,timepicker_id);
+            }
+        }
+    });
+
+    function function_to_check_validate_time(hour_startime,hour_endtime,npa_time,timepicker_id){
+        $.ajax({
+            type: 'get',
+            url: site_url+"admin/digital_twin_new/DigitalTwinNewShiftController/checkNPAValidation",
+            data: {shift_starttime:hour_startime, shift_endtime:hour_endtime, npa_time:npa_time},
+            success: function (data) {
+                var response_data = JSON.parse(data);
+                if(response_data.status != 'success'){
+                    // alert("NPA Time required between shift hour start time and shift hour end time!");
+                    alert(`NPA Time must be between Shift Start Time (${hour_startime}) and Shift End Time (${hour_endtime}).`);
+                    $(timepicker_id).val('00:00:00');
+                }
+                // console.log(data);
+            }
+        });
+    }
+
+</script>
+ <!-- end -->

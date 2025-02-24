@@ -652,6 +652,35 @@ Class FormViaFormMainModel extends CI_Model
         }
     }
 
+    //@uditprajapati@20022025 module vise tag should come#f
+    public function formviaformMainQuestionTagsBymodule($array_arg){
+        
+        if(!$array_arg['module_id']){ //condition added by @mitesh@19072024
+            return [];
+        }
+        $this->db->select("global_tag_id,global_tag_name");
+        $this->db->where("company_id",$array_arg['company_id']);
+        $this->db->where("global_tag_type",'question');
+        $this->db->where("FIND_IN_SET({$array_arg['module_id']}, module_id)", null, false);
+        $this->db->where("deleted_at",'0000-00-00 00:00:00');
+        if(isset($array_arg['id']) && $array_arg['id']){
+            //$this->db->where("global_tag_id NOT IN (SELECT global_tag_id FROM form_via_form_main_fields WHERE fvf_main_field_id != ".$array_arg['id']." AND deleted_at = '0000-00-00 00:00:00' AND fvf_main_form_id = ".$array_arg['fvf_main_form_id'].")");
+        }else{
+            //$this->db->where("global_tag_id NOT IN (SELECT global_tag_id FROM form_via_form_main_fields WHERE fvf_main_form_id = ".$array_arg['fvf_main_form_id'].")");
+        }
+        $res = $this->db->get("global_tags");
+
+        
+        if ($res->num_rows() > 0){
+            return $res->result();
+        }else{
+            return array();
+        }
+    }
+
+
+
+
     public function sendNotificationToAssignUsers($array_arg)
     {
         $mainformdata = $this->Sitefunction->getIdWiseData("form_via_form_main_forms","fvf_main_form_id",$array_arg->fvf_main_form_id);

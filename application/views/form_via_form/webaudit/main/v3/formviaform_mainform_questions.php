@@ -788,7 +788,7 @@
                                     }
                                 ?>
                                     <div class="col-md-2 col-sm-12 radio-img-div p-0 <?= $value->radio_viewtype == 1 ? 'col-md-12' : ''; ?>">
-                                        <?php if ($value_op->fvf_main_field_option_image) { ?>
+                                        <?php if ($value_op->fvf_main_field_option_image && $value->radio_viewtype == 0) { ?>
                                             <label class="radi_ans ">
                                                 <input
                                                     data-optionid='<?= $value_op->fvf_main_field_option_id ?>'

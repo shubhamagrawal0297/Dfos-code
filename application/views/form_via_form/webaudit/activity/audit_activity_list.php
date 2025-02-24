@@ -173,7 +173,7 @@
 					$('.loadMore').show()
 				}
 
-				if(formDataObject){
+				if(formDataObject && activity_type != 1){
 					$('#clear_filter').show();
 				}
 				$('#exampleModal').modal('hide');

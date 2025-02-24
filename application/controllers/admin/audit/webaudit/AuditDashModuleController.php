@@ -440,6 +440,7 @@ class AuditDashModuleController extends CI_Controller {
         ));
         curl_setopt($curl, CURLOPT_RETURNTRANSFER, 1);
         curl_setopt($curl, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+        curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, false); // @maulik@20022025
 
         // EXECUTE:
         $result = curl_exec($curl);

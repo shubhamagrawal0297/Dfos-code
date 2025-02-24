@@ -5,8 +5,6 @@ Date : 21-01-2025
 Des : Used for clonning workflow
 Hash : #checksheetclonenewkiran
 */
-//error_reporting(E_ALL);
-//ini_set('display_errors',1);
 class FormCloneNewController extends CI_Controller {
     
     protected $user_id;
@@ -478,7 +476,7 @@ class FormCloneNewController extends CI_Controller {
         return $data;
     }
     
-    private function cloneConnectorData($formData,$new_form_id){
+    private function cloneConnectorData_21022025($formData,$new_form_id){
         $connectors = $this->db->get_where('form_via_form_node_connector', [
             'deleted_at' => '0000-00-00 00:00:00',
             'fvf_main_form_id' => $formData->fvf_main_form_id,
@@ -505,7 +503,55 @@ class FormCloneNewController extends CI_Controller {
             $this->db->update('form_via_form_if_blocks', ['connector_id' => $insertedId]);
         }
     }
-    private function cloneIFblockconditions($formData,$new_form_id){
+
+    //@kiran@21022025 - New function created and code modified due to deadlock table issue
+    private function cloneConnectorData($formData, $new_form_id) {
+        $connectors = $this->db->get_where('form_via_form_node_connector', [
+            'deleted_at' => '0000-00-00 00:00:00',
+            'fvf_main_form_id' => $formData->fvf_main_form_id,
+        ])->result_array(); // Get as array for better handling
+    
+        if (empty($connectors)) {
+            return false;
+        }
+    
+        $old_to_new_connector_ids = [];
+        $cloned_data = [];
+    
+        // Prepare batch insert data
+        foreach ($connectors as $connector) {
+            $oldConnectorID = $connector['fvf_node_connector_id'];
+            unset($connector['fvf_node_connector_id']); // Remove old ID
+            
+            $connector['fvf_main_form_id'] = $new_form_id;
+            $connector['left_node_id'] = ($connector['left_node_id'] == $formData->fvf_main_form_id) ? $new_form_id : $connector['left_node_id'];
+            $connector['created_at'] = CURRENT_DATETIME;
+            $connector['updated_at'] = CURRENT_DATETIME;
+    
+            $cloned_data[] = $connector;
+            $old_to_new_connector_ids[$oldConnectorID] = null; // Placeholder for new ID
+        }
+        
+        // Insert all new records at once
+        $this->db->insert_batch('form_via_form_node_connector', $cloned_data);
+    
+        // Fetch newly inserted IDs
+        $last_insert_id = $this->db->insert_id();
+        foreach ($old_to_new_connector_ids as $old_id => $new_id) {
+            $old_to_new_connector_ids[$old_id] = $last_insert_id++;
+        }
+    
+        // Update IF block conditions with new connector IDs
+        foreach ($old_to_new_connector_ids as $old_id => $new_id) {
+            $this->db->where('connector_id', $old_id);
+            $this->db->where('form_id', $new_form_id);
+            $this->db->update('form_via_form_if_blocks', ['connector_id' => $new_id]);
+        }
+    
+        return true;
+    }
+
+    private function cloneIFblockconditions_21022025($formData,$new_form_id){
         $ifconditions = $this->db->get_where('form_via_form_if_blocks', [
             'form_id' => $formData->fvf_main_form_id,
         ])->result();
@@ -529,6 +575,54 @@ class FormCloneNewController extends CI_Controller {
             $this->db->update('form_via_form_if_blocks', ['unique_id' => $insertedId]);
         }
     }
+
+    //@kiran@21022025 - New function created and code modified due to deadlock table issue
+    private function cloneIFblockconditions($formData, $new_form_id) {
+        $ifconditions = $this->db->get_where('form_via_form_if_blocks', [
+            'form_id' => $formData->fvf_main_form_id,
+        ])->result_array(); // Fetch as array
+    
+        if (empty($ifconditions)) {
+            return false;
+        }
+    
+        $old_to_new_unique_ids = [];
+        $cloned_data = [];
+    
+        // Prepare batch insert data
+        foreach ($ifconditions as $ifblock) {
+            $oldUniqueID = $ifblock['unique_id'];
+            unset($ifblock['id']); // Remove old primary key
+    
+            $ifblock['form_id'] = $new_form_id;
+            $ifblock['left_form_id'] = ($ifblock['left_form_id'] == $formData->fvf_main_form_id) ? $new_form_id : $ifblock['left_form_id'];
+            $ifblock['if_block_users'] = ($formData->module_id != $formData->moduleID) ? '' : $ifblock['if_block_users'];
+            $ifblock['created_at'] = CURRENT_DATETIME;
+            $ifblock['updated_at'] = CURRENT_DATETIME;
+    
+            $cloned_data[] = $ifblock;
+            $old_to_new_unique_ids[$oldUniqueID] = null; // Placeholder
+        }
+    
+        // Insert all at once
+        $this->db->insert_batch('form_via_form_if_blocks', $cloned_data);
+    
+        // Fetch newly inserted IDs
+        $last_insert_id = $this->db->insert_id();
+        foreach ($old_to_new_unique_ids as $old_id => $new_id) {
+            $old_to_new_unique_ids[$old_id] = $last_insert_id++;
+        }
+        
+        // Update new records with the new unique_id values
+        foreach ($old_to_new_unique_ids as $old_id => $new_id) {
+            $this->db->where('unique_id', $old_id);
+            $this->db->where('form_id', $new_form_id);
+            $this->db->update('form_via_form_if_blocks', ['unique_id' => $new_id]);
+        }
+    
+        return true;
+    }
+    
     private function cloneProcessConditions($formData,$new_form_id){
         $processconditions = $this->db->get_where('form_via_form_processcate_conditions', [
             'form_id' => $formData->fvf_main_form_id,

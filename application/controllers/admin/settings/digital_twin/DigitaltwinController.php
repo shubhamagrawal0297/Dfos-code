@@ -1163,7 +1163,7 @@ class DigitaltwinController extends CI_Controller {
                     "active_cavities" => !empty($active_cavities[$key]) ? $active_cavities[$key] : 0,
                     "cavity_weight" => !empty($cavity_weight[$key]) ? round($cavity_weight[$key],2) : 0,
                     "energy_multipler" => !empty($energy_multipler[$key]) ? $energy_multipler[$key] : 0,
-                    "ideal_cycle_time" => $ideal_cycle_time_tot,
+                    "ideal_cycle_time" => !empty($ideal_cycle_time[$key]) ? $ideal_cycle_time[$key] : 0,
                     // "ict_frequency" => !empty($ict_frequency[$key]) ? $ict_frequency[$key] : 0,
                     "ict_frequency" => ($ict_frequency > 1 ? $ict_frequency : 1),
                     "updated_at" => CURRENT_DATETIME,

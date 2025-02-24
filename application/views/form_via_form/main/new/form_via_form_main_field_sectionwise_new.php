@@ -3,8 +3,8 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
 // @maulik @30082024 ##userpersona
 $group_id = $this->session->userdata("is_user_logged_in")['group_id'];
 $isQuestionCreationAvailable = $this->UserPersona->getAccessLevelData(array(
-    "group_id" => $group_id, 
-    "screen_slug" => 'workflow_control', 
+    "group_id" => $group_id,
+    "screen_slug" => 'workflow_control',
     "access_level_slug" => 'workflow_control_qscreate'
 ));
 //end @maulik
@@ -69,8 +69,10 @@ $this->load->view("layout/header");
     input:checked+.round-slider:before {
         transform: translateX(20px);
     }
-    .fm_select_all_user{margin-left: 20px;}
-    
+
+    .fm_select_all_user {
+        margin-left: 20px;
+    }
 </style>
 
 <style type="text/css">
@@ -264,14 +266,52 @@ $this->load->view("layout/header");
     .select-text-type {
         padding: 5px 8px 1px 12px;
     }
+
+    .inline-checkbox {
+        display: inline-block;
+        margin-right: 2rem;
+        position: relative;
+        margin-bottom: 15px;
+        top: 7px;
+    }
+
+    .checkbox-round {
+        width: 1.6em;
+        height: 1.6em;
+        background-color: white;
+        border-radius: 50%;
+        vertical-align: middle;
+        border: 1px solid #ddd;
+        appearance: none;
+        -webkit-appearance: none;
+        outline: none;
+        cursor: pointer;
+        margin-right: 1rem;
+    }
+
+    .checkbox-round:checked {
+        background-color: #2585ff;
+        border-color: #2585ff;
+    }
+
+    .checkbox-round:checked::before {
+        content: '\2713';
+        /* Unicode checkmark */
+        color: white;
+        position: absolute;
+        top: 33px;
+        left: 13px;
+        transform: translate(-55%, -47%);
+        font-size: 1.3rem;
+    }
 </style>
 
 <!-- //@kiran@23062024#workflowApproveCheck - Disable question edit for Approved or Pending Approval 1,2 status -->
 <?php
 $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
 // if ($user_role != 2) :
-    // if(!in_array($user_role, [2, 7])) :
-    if(!$isQuestionCreationAvailable):
+// if(!in_array($user_role, [2, 7])) :
+if (!$isQuestionCreationAvailable):
 ?>
     <style type="text/css">
         .creationSection>.innerElements {
@@ -296,7 +336,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
     <a href="<?= site_url(); ?>admin/formviaform/main/field/sections/<?= $fvf_main_form_id; ?>" class="btn btn-secondary mb-2 ml-0" style="width: 7%; color: #0f4b7e;">BACK</a>
     <!-- <a href="<?= site_url(); ?>admin/formviaform/main/field/orderchange/<?= $fvf_main_form_id; ?>" class="btn btn-secondary mb-2 ml-0 change-previewbtn" style="width: 14%; color: #0f4b7e;">Change Preview</a> -->
     <!-- @kiran@10092024 - Bug :- change preview button in question list screen not working  -->
-    <a href="<?=site_url();?>admin/formviaform/main/field/questions/<?=$fvf_section_id?>/<?=$fvf_main_form_id;?>?redirect=<?=urlencode(current_url());?>" class="btn btn-secondary mb-2 ml-0 change-previewbtn" style="width: 14%; color: #0f4b7e;">Change Preview</a>
+    <a href="<?= site_url(); ?>admin/formviaform/main/field/questions/<?= $fvf_section_id ?>/<?= $fvf_main_form_id; ?>?redirect=<?= urlencode(current_url()); ?>" class="btn btn-secondary mb-2 ml-0 change-previewbtn" style="width: 14%; color: #0f4b7e;">Change Preview</a>
     <h4 style="display: inline-block; width: 54%; text-align: center;color: darkblue;margin-bottom: 10px;"><?= $mainform_data->fvf_main_form_name; ?> > <?= $section_data->section_name ?></h4>
     <a class="btn btn-secondary float-right ml-1 addQuestion col-md-2" style="width: 13%;color: #0f4b7e;" data-attr="edit"><i class="fa fa-plus-circle" style="color: #0f4b7e;"></i> Add Questions</a>
     <!-- <a class="btn btn-secondary mb-2 float-right col-md-1 setting-button" style="width: 10%; color: #0f4b7e;" data-toggle="modal" data-target="#exampleModal"> <i class="fa fa-cog" style="color: #0f4b7e"></i> Setting</a> -->
@@ -433,7 +473,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                             if (empty($question_data)) {
                                 $isQuestionListEmpty = true;
                                 $question_data[0] = new stdClass();
-                               
+
                                 $question_data[0]->fvf_main_field_id = 1;
                                 $question_data[0]->question_id = 1;
                                 $question_data[0]->section_id = $section_data->fvf_section_id;
@@ -478,9 +518,9 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                 }
                                 /* end */
                             ?>
-                            <!--@gunjan@06082024-Add input type to get question id-->
-                            <input type="hidden" name="questionID" id="questionID" value="<?= $qvalue->question_id ?>">
-                            <!--@end-->
+                                <!--@gunjan@06082024-Add input type to get question id-->
+                                <input type="hidden" name="questionID" id="questionID" value="<?= $qvalue->question_id ?>">
+                                <!--@end-->
                                 <div class="innerElements" id="innerElements_<?= $qvalue->question_id ?>">
                                     <div class="hiddenTypes1">
                                         <div class="modal">
@@ -547,7 +587,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                                                                         <div style="margin-left: 10px;float: left;">
                                                                                             <span>Enable Color Code</span>&nbsp;<input type="checkbox" value="1" name="enable_color_code_flag[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" class="form-control enableColorCodeFlag" <?= ($ovalue->enable_color_code_flag) ? "checked" : ''; ?> style="width: 20px;height: 20px;">
                                                                                         </div>
-                                                                                        
+
                                                                                         <div style="margin-left: 10px;float: left;">
                                                                                             <span>Select Color </span>&nbsp; <br>
                                                                                             <input type="color" id="favcolor" name="is_color_flag[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" value="<?= $ovalue->is_color_flag ?>"><br><br>
@@ -555,10 +595,10 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                                                                         <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 removeCloneRow" data-rel="radioOptionTable" data-id="<?= $ovalue->fvf_main_field_option_id; ?>"></i>
                                                                                     </td>
                                                                                 </tr>
-                                                                        <?php
+                                                                            <?php
                                                                             }
                                                                         } else { // @maulik@23092024 - ## defaultRow add if no options selected and submit                                                                    
-                                                                        ?>
+                                                                            ?>
                                                                             <tr>
                                                                                 <td>
                                                                                     <input type="text" name="answer_option[<?= $qvalue->fvf_main_field_id ?>][]" value="" class="form-control">
@@ -581,7 +621,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                                                                     <div style="margin-left: 10px;float: left;">
                                                                                         <span>Enable Color Code</span>&nbsp;<input type="checkbox" value="1" name="enable_color_code_flag[<?= $qvalue->fvf_main_field_id ?>][]" class="form-control enableColorCodeFlag" style="width: 20px;height: 20px;">
                                                                                     </div>
-                                                                                    
+
                                                                                     <div style="margin-left: 10px;float: left;">
                                                                                         <span>Select Color </span>&nbsp; <br>
                                                                                         <input type="color" id="favcolor" name="is_color_flag[<?= $qvalue->fvf_main_field_id ?>][]" value="#FFFFF"><br><br>
@@ -626,7 +666,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                                                                         <div style="margin-left: 10px;float: left;">
                                                                                             <span>Is Remark Req</span>&nbsp;<input type="checkbox" value="1" name="is_option_remark_required[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" class="form-control " <?= ($ovalue->is_option_remark_required) ? "checked" : ''; ?> style="width: 20px;height: 20px;">
                                                                                         </div>
-                                                                                        
+
                                                                                         <!-- @Maulik @16Apr2024 Add Is NotOk, Enable color code and color selector -->
                                                                                         <div style="margin-left: 10px;float: left;">
                                                                                             <span>Is NotOk</span>&nbsp;<input type="checkbox" value="1" name="is_notok_flag[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" class="form-control IsNotOkFlag" <?= ($ovalue->is_notok_flag) ? "checked" : ''; ?> style="width: 20px;height: 20px;">
@@ -641,7 +681,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                                                                             <input type="color" id="favcolor" name="is_color_flag[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" value="<?= $ovalue->is_color_flag ?>"><br><br>
                                                                                         </div>
                                                                                         <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 removeCloneRow" data-rel="dropdownOptionTable" data-id="<?= $ovalue->ans_option_id; ?>"></i>
-                                                                                        
+
                                                                                     </td>
                                                                                 </tr>
                                                                             <?php
@@ -662,11 +702,11 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                                                                     <div style="margin-left: 10px;float: left;">
                                                                                         <span>Is NotOk</span>&nbsp;<input type="checkbox" value="1" name="is_notok_flag[<?= $qvalue->fvf_main_field_id ?>][]" class="form-control IsNotOkFlag" style="width: 20px;height: 20px;">
                                                                                     </div>
-                                                                                    
+
                                                                                     <div style="margin-left: 10px;float: left;">
                                                                                         <span>Enable Color Code</span>&nbsp;<input type="checkbox" value="1" name="enable_color_code_flag[<?= $qvalue->fvf_main_field_id ?>][]" class="form-control enableColorCodeFlag" style="width: 20px;height: 20px;">
                                                                                     </div>
-                                                                                    
+
                                                                                     <div style="margin-left: 10px;float: left;">
                                                                                         <span>Select Color </span>&nbsp; <br>
                                                                                         <input type="color" id="favcolor" name="is_color_flag[<?= $qvalue->fvf_main_field_id ?>][]" value="#FFFFF"><br><br>
@@ -701,21 +741,21 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                                                         if (count($answer_options) > 0 && $qvalue->answer_type == 'Checkbox') {
                                                                             foreach ($answer_options as $okey => $ovalue) {
                                                                         ?>
-                                                                            <tr>
-                                                                                <td>
-                                                                                    <input type="text" name="answer_option[<?= $qvalue->question_id ?>][<?= $ovalue->ans_option_id ?>]" value="<?= $ovalue->ans_option_name; ?>" class="form-control" style="width: 96%;float: left;">
-                                                                                </td>
-                                                                                <td>
-                                                                                    <div style="margin-left: 10px;float: left;">
-                                                                                        <span>Is Remark Req</span>&nbsp;<input type="checkbox" value="1" name="is_option_remark_required[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" class="form-control " <?= ($ovalue->is_option_remark_required) ? "checked" : ''; ?> style="width: 20px;height: 20px;">
-                                                                                    </div>
-                                                                                    <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 removeCloneRow" data-rel="checkboxOptionTable" data-id="<?= $ovalue->ans_option_id; ?>"></i>
-                                                                                </td>
-                                                                            </tr>
-                                                                        <?php
+                                                                                <tr>
+                                                                                    <td>
+                                                                                        <input type="text" name="answer_option[<?= $qvalue->question_id ?>][<?= $ovalue->ans_option_id ?>]" value="<?= $ovalue->ans_option_name; ?>" class="form-control" style="width: 96%;float: left;">
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        <div style="margin-left: 10px;float: left;">
+                                                                                            <span>Is Remark Req</span>&nbsp;<input type="checkbox" value="1" name="is_option_remark_required[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" class="form-control " <?= ($ovalue->is_option_remark_required) ? "checked" : ''; ?> style="width: 20px;height: 20px;">
+                                                                                        </div>
+                                                                                        <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 removeCloneRow" data-rel="checkboxOptionTable" data-id="<?= $ovalue->ans_option_id; ?>"></i>
+                                                                                    </td>
+                                                                                </tr>
+                                                                            <?php
                                                                             }
                                                                         } else { // @maulik@23092024 - ## defaultRow add if no options selected and submit
-                                                                        ?>
+                                                                            ?>
                                                                             <tr>
                                                                                 <td>
                                                                                     <input type="text" name="answer_option[<?= $qvalue->question_id ?>][]" value="" class="form-control" style="width: 96%;float: left;">
@@ -812,16 +852,51 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                                         </div>
                                                     <?php endif; ?>
 
-                                                    <!-- @Maulik 30-04-2024 Add multiple image upload limit -->
-                                                    <?php if ($qvalue->answer_type == 'MultipleImage') : ?>
-                                                        <div id="MultipleImageOption_<?= $qvalue->question_id ?>" class="MultipleImage">
-                                                            <div id="MultipleImageDiv" class="row col-md-12">
-                                                                <!-- <input class="form-control m-input" type="text" placeholder="Multiple Image Upload Limit" name="multi_imageupload_limit[<?= $qvalue->fvf_main_field_id ?>]" value="<?= $qvalue->multi_imageupload_limit; ?>"> -->
-                                                                <input type="text" name="multi_imageupload_limit[<?= $qvalue->fvf_main_field_id ?>]" value="<?= $qvalue->multi_imageupload_limit; ?>" class="form-control" readonly>
-                                                                <input type="hidden" name="multi_imageupload_limit_hidden[<?= $qvalue->fvf_main_field_id ?>]" value="<?= $qvalue->multi_imageupload_limit; ?>" class="form-control multi_imageupload_limit_hidden" readonly>
-                                                                <a class="btn btn-secondary btn-plus-<?= $qvalue->question_id ?>" style="border-radius: 50%;" data-question="<?= $qvalue->fvf_main_field_id ?>"><i class="fa fa-plus" aria-hidden="true"></i></a>
-                                                                <a class="btn btn-secondary btn-minus-<?= $qvalue->question_id ?>" style="border-radius: 50%;" data-question="<?= $qvalue->fvf_main_field_id ?>"><i class="fa fa-minus" aria-hidden="true"></i></a>
-                                                            </div>
+                                                    <!--@udit 17022024  attachment add
+
+                                                     @Maulik 30-04-2024 Add multiple image upload limit -->
+                                                    <?php if ($qvalue->answer_type == 'MultipleImage' || $qvalue->answer_type == 'Attachment') : ?>
+                                                        <div id="MultipleImageOption_<?= $qvalue->question_id ?>" class="MultipleImage Attachment">
+
+
+                                                            <?php if ($qvalue->answer_type == 'MultipleImage') {  ?>
+                                                                <input type="hidden" class="modal_type" name="model_type[<?= $qvalue->fvf_main_field_id ?>]" value="MultipleImage">
+
+                                                                <div id="MultipleImageDiv" class="row col-md-12">
+
+
+                                                                    <input type="text" name="multi_imageupload_limit[<?= $qvalue->fvf_main_field_id ?>]" value="<?= $qvalue->multi_imageupload_limit; ?>" class="form-control" readonly>
+                                                                    <input type="hidden" name="multi_imageupload_limit_hidden[<?= $qvalue->fvf_main_field_id ?>]" value="<?= $qvalue->multi_imageupload_limit; ?>" class="form-control multi_imageupload_limit_hidden" readonly>
+                                                                    <a class="btn btn-secondary btn-minus-<?= $qvalue->question_id ?>" style="border-radius: 50%;" data-question="<?= $qvalue->fvf_main_field_id ?>"><i class="fa fa-minus" aria-hidden="true"></i></a>
+                                                                    <a class="btn btn-secondary btn-plus-<?= $qvalue->question_id ?>" style="border-radius: 50%;" data-question="<?= $qvalue->fvf_main_field_id ?>"><i class="fa fa-plus" aria-hidden="true"></i></a>
+
+                                                                </div>
+                                                                <div style="margin-top: 10px;float: left;" class="inline-checkbox">
+
+                                                                    <input type="hidden" class="is_multiimage_mandatory_required_hidden-<?= $qvalue->fvf_main_field_id ?>" name="is_multiimage_mandatory_required_hidden[<?= $qvalue->fvf_main_field_id ?>]" value="<?= $qvalue->is_multiimage_mandatory_required ? "1" : '0'; ?>">
+                                                                    <span>Is Mandatory Required</span>&nbsp;<input type="checkbox" data-key="<?= $qvalue->fvf_main_field_id ?>" value="<?= $qvalue->is_multiimage_mandatory_required; ?>" name="is_multiimage_mandatory_required[<?= $qvalue->fvf_main_field_id ?>]" class="form-control dataFlag checkbox-round is_multiimage_mandatory_required" <?= ($qvalue->is_multiimage_mandatory_required) ? "checked" : ''; ?> style="width: 25px;height: 25px;">
+                                                                </div>
+                                                            <?php } else { ?>
+
+
+                                                                <div id="MultipleImageDiv" class="row col-md-12">
+                                                                    <!-- <input class="form-control m-input" type="text" placeholder="Multiple Image Upload Limit" name="multi_imageupload_limit[<?= $qvalue->fvf_main_field_id ?>]" value="<?= $qvalue->attachment_upload_limit; ?>"> -->
+                                                                    <input type="hidden" class="modal_type" name="model_type[<?= $qvalue->fvf_main_field_id ?>]" value="Attachment">
+
+
+                                                                    <input type="text" name="multi_imageupload_limit[<?= $qvalue->fvf_main_field_id ?>]" value="<?= $qvalue->attachment_upload_limit; ?>" class="form-control" readonly>
+                                                                    <input type="hidden" name="multi_imageupload_limit_hidden[<?= $qvalue->fvf_main_field_id ?>]" value="<?= $qvalue->attachment_upload_limit; ?>" class="form-control multi_imageupload_limit_hidden" readonly>
+                                                                    <a class="btn btn-secondary btn-minus-<?= $qvalue->question_id ?>" style="border-radius: 50%;" data-question="<?= $qvalue->fvf_main_field_id ?>"><i class="fa fa-minus" aria-hidden="true"></i></a>
+                                                                    <a class="btn btn-secondary btn-plus-<?= $qvalue->question_id ?>" style="border-radius: 50%;" data-question="<?= $qvalue->fvf_main_field_id ?>"><i class="fa fa-plus" aria-hidden="true"></i></a>
+
+                                                                </div>
+                                                                <div style="margin-top: 10px;float: left;" class="inline-checkbox">
+
+                                                                    <input type="hidden" class="is_multiimage_mandatory_required_hidden-<?= $qvalue->fvf_main_field_id ?>" name="is_multiimage_mandatory_required_hidden[<?= $qvalue->fvf_main_field_id ?>]" value="<?= $qvalue->is_attachment_mandatory_required ? "1" : '0'; ?>">
+                                                                    <span>Is Mandatory Required</span>&nbsp;<input type="checkbox" data-key="<?= $qvalue->fvf_main_field_id ?>" value="<?= $qvalue->is_multiimage_mandatory_required; ?>" name="is_multiimage_mandatory_required[<?= $qvalue->fvf_main_field_id ?>]" class="form-control dataFlag checkbox-round is_multiimage_mandatory_required" <?= ($qvalue->is_attachment_mandatory_required) ? "checked" : ''; ?> style="width: 25px;height: 25px;">
+                                                                </div>
+
+                                                            <?php } ?>
                                                         </div>
                                                     <?php endif; ?>
                                                     <!-- End -->
@@ -831,14 +906,14 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                                             <div class="form-group m-form__group row ml-3">
                                                                 <label class="form-label">Resources</label>
                                                                 <!-- @gunjan@07082024 - Add Select all option for Resources -->
-                                                                <div class="fm_select_all_user"><input type="checkbox" class="checked_resource" data-id="<?php echo $qvalue->question_id; ?>">&nbsp; 
+                                                                <div class="fm_select_all_user"><input type="checkbox" class="checked_resource" data-id="<?php echo $qvalue->question_id; ?>">&nbsp;
                                                                     <span style="position: absolute;">Select All Resources</span>
                                                                 </div>
                                                                 <!-- @end -->
 
                                                                 <select class="form-control m-select2" id="question_resources" name="question_resources[<?= $qvalue->question_id ?>][]" multiple="" style="width: 100%;">
                                                                     <!-- <option value="">---Select Resource---</option> -->
-                                                                   
+
                                                                     <?php foreach ($resource_list as $key => $resvalue) {
                                                                         if (in_array($resvalue->location_id, explode(',', $qvalue->question_resources))) {
                                                                             $selected = "selected";
@@ -870,7 +945,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                                             <div class="form-group m-form__group row ml-3">
                                                                 <label class="form-label">Material</label>
                                                                 <!-- @gunjan@07082024 - Add Select all option for Material -->
-                                                                <div class="fm_select_all_user"><input type="checkbox" class="checked_material" data-id="<?= $qvalue->question_id ?>">&nbsp; 
+                                                                <div class="fm_select_all_user"><input type="checkbox" class="checked_material" data-id="<?= $qvalue->question_id ?>">&nbsp;
                                                                     <span style="position: absolute;">Select All Material</span>
                                                                 </div>
                                                                 <!-- @end -->
@@ -895,7 +970,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                                             <div class="form-group m-form__group row ml-3">
                                                                 <label class="form-label">SKU</label>
                                                                 <!-- @gunjan@07082024 - Add Select all option for SKU -->
-                                                                <div class="fm_select_all_user"><input type="checkbox" class="checked_sku" data-id="<?php echo $qvalue->question_id; ?>">&nbsp; 
+                                                                <div class="fm_select_all_user"><input type="checkbox" class="checked_sku" data-id="<?php echo $qvalue->question_id; ?>">&nbsp;
                                                                     <span style="position: absolute;">Select All SKU</span>
                                                                 </div>
                                                                 <!-- @end -->
@@ -982,7 +1057,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                                             <div class="form-group m-form__group row ml-3">
                                                                 <label class="form-label">User</label>
                                                                 <!-- @gunjan@06082024 - Add Select all option for Resources -->
-                                                                <div class="fm_select_all_user"><input type="checkbox" class="checked_user" data-id="<?php echo $qvalue->question_id; ?>">&nbsp; 
+                                                                <div class="fm_select_all_user"><input type="checkbox" class="checked_user" data-id="<?php echo $qvalue->question_id; ?>">&nbsp;
                                                                     <span style="position: absolute;">Select All Users</span>
                                                                 </div>
                                                                 <!-- @end -->
@@ -1045,7 +1120,12 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                                             <div class="row col-md-12">
                                                                 <div class="col-md-4">
                                                                     <label class="form-label">Modules</label>
-                                                                    <select class="form-control m-select2 linked_modules" name="linked_module_id[<?= $qvalue->question_id ?>]" style="width: 100%;" onchange="return linkedModulesChanged(this)">
+                                                                    <select
+                                                                        class="form-control m-select2 linked_modules linked_answer_type"
+                                                                        name="linked_module_id[<?= $qvalue->question_id ?>]"
+                                                                        style="width: 100%;"
+                                                                        onchange="return linkedModulesChanged(this)"
+                                                                        id="linked-module-<?= $qvalue->question_id ?>">
                                                                         <option value="">---Select Module---</option>
                                                                         <?php foreach ($fvf_modules as $ukey => $mvalue) {
                                                                             if ($qvalue->linked_module_id == $mvalue->module_id) {
@@ -1058,9 +1138,13 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                                                         <?php } ?>
                                                                     </select>
                                                                 </div>
+                                                                <!-- @19022025 uditprajapati  -->
                                                                 <div class="col-md-4">
                                                                     <label class="form-label">Checksheets</label>
-                                                                    <select class="form-control m-select2 linked_checksheets" name="linked_checksheet_id[<?= $qvalue->question_id ?>]" style="width: 100%;">
+                                                                    <select
+                                                                        class="form-control m-select2 linked_checksheets"
+                                                                        name="linked_checksheet_id[<?= $qvalue->question_id ?>]"
+                                                                        style="width: 100%;">
                                                                         <option value="">---Select Checksheet---</option>
                                                                         <?php foreach ($forms as $ukey => $mvalue) { ?>
                                                                             <option value="<?= $mvalue->fvf_main_form_id; ?>" selected><?= $mvalue->fvf_main_form_name; ?></option>
@@ -1618,11 +1702,11 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                                                                 </label>
                                                                                 <select class="form-control question_nc_approvers_cls" id="question_nc_approvers" name="question_nc_approvers[<?= $qvalue->question_id ?>][]" style="width: 100%;" multiple>
                                                                                     <option value="">---Select Approvers---</option>
-                                                                                    <?php 
-                                                                                        foreach ($ncapprovers as $key => $value) {
-                                                                                            $ncapproversEx = $qvalue->question_nc_approvers ? explode(',',$qvalue->question_nc_approvers) : [];  
+                                                                                    <?php
+                                                                                    foreach ($ncapprovers as $key => $value) {
+                                                                                        $ncapproversEx = $qvalue->question_nc_approvers ? explode(',', $qvalue->question_nc_approvers) : [];
                                                                                     ?>
-                                                                                        <option value="<?= $value->user_id; ?>" <?=in_array($value->user_id,$ncapproversEx) ? 'selected' : '';?>><?= $value->name; ?></option>
+                                                                                        <option value="<?= $value->user_id; ?>" <?= in_array($value->user_id, $ncapproversEx) ? 'selected' : ''; ?>><?= $value->name; ?></option>
                                                                                     <?php } ?>
                                                                                 </select>
                                                                             </div>
@@ -1639,33 +1723,42 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                                                             </div>
                                                                             <!-- end -->
                                                                             <div class="row col-md-12" style="margin: 2px;padding: 13px;margin-bottom: 17px;border: 1px solid #ccc;">
-                                                                                <div class="col-md-6 mb-3"> 
+                                                                                <div class="col-md-6 mb-3">
                                                                                     <?php $jsonString = $qvalue->is_question_json; // is_question_json in json string
-                                                                                          $data = json_decode($jsonString, true); // Decode JSON string 
+                                                                                    $data = json_decode($jsonString, true); // Decode JSON string 
                                                                                     //echo "<pre>";print_r($data); 
-                                                                                    //print_r($data['info1']['flag']); ?>
-                                                                                    
+                                                                                    //print_r($data['info1']['flag']); 
+                                                                                    ?>
+
                                                                                     <label for="example-email-input" class="form-label" style="float:left;">
                                                                                         Question Information
                                                                                     </label>
                                                                                     <!--@gunjan@12072024-Add checkbox for Question Information2-->
-                                                                                    <input type="checkbox" style="float:left;margin-left:20px;display:<?php if ($qvalue->is_info_display_view==1){echo "block";} else{ echo "none";}?>" id="informationCheckbox1_<?= $qvalue->question_id ?>" name="informationCheckbox1[<?= $qvalue->question_id ?>]" <?= isset($data['info1']['flag']) && $data['info1']['flag'] == '1' ? 'checked' : ''; ?>>
+                                                                                    <input type="checkbox" style="float:left;margin-left:20px;display:<?php if ($qvalue->is_info_display_view == 1) {
+                                                                                                                                                            echo "block";
+                                                                                                                                                        } else {
+                                                                                                                                                            echo "none";
+                                                                                                                                                        } ?>" id="informationCheckbox1_<?= $qvalue->question_id ?>" name="informationCheckbox1[<?= $qvalue->question_id ?>]" <?= isset($data['info1']['flag']) && $data['info1']['flag'] == '1' ? 'checked' : ''; ?>>
                                                                                     <!--@end-->
-                                                                                     <!--@gunjan@12072024-Add color option for Question Information1-->
-                                                                                     <!-- <label class="form-label">Select color</label> -->
+                                                                                    <!--@gunjan@12072024-Add color option for Question Information1-->
+                                                                                    <!-- <label class="form-label">Select color</label> -->
                                                                                     <input style="margin-left:10px;" class="" type="color" id="textColor" name="informationTextColor1[<?= $qvalue->question_id ?>]" value="<?= isset($data['info1']['color']) ? $data['info1']['color'] : ''; ?>">
                                                                                     <!--@end-->
                                                                                     <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->fvf_main_field_info : ''; ?>" name="question_info[<?= $qvalue->question_id ?>]">
-                                                                                   
+
                                                                                 </div>
                                                                                 <div class="col-md-6 mb-3">
                                                                                     <label for="example-email-input" class="form-label" style="float:left;">
                                                                                         Question Information 2
                                                                                     </label>
                                                                                     <!--@gunjan@12072024-Add checkbox for Question Information2-->
-                                                                                    <input type="checkbox" style="float:left;margin-left:20px;display:<?php if ($qvalue->is_info_display_view==1){echo "block";} else{ echo "none";}?>" id="informationCheckbox2_<?= $qvalue->question_id ?>" name="informationCheckbox2[<?= $qvalue->question_id ?>]" <?= isset($data['info2']['flag']) && $data['info2']['flag'] == '1' ? 'checked' : ''; ?>>
+                                                                                    <input type="checkbox" style="float:left;margin-left:20px;display:<?php if ($qvalue->is_info_display_view == 1) {
+                                                                                                                                                            echo "block";
+                                                                                                                                                        } else {
+                                                                                                                                                            echo "none";
+                                                                                                                                                        } ?>" id="informationCheckbox2_<?= $qvalue->question_id ?>" name="informationCheckbox2[<?= $qvalue->question_id ?>]" <?= isset($data['info2']['flag']) && $data['info2']['flag'] == '1' ? 'checked' : ''; ?>>
                                                                                     <!--@end-->
-                                                                                    
+
                                                                                     <!--@gunjan@12072024-Add color option for Question Information2-->
                                                                                     <!-- <label class="form-label">Select color</label> -->
                                                                                     <input style="margin-left:10px;" class="" type="color" id="textColor" name="informationTextColor2[<?= $qvalue->question_id ?>]" value="<?= isset($data['info2']['color']) ? $data['info2']['color'] : ''; ?>">
@@ -1677,9 +1770,13 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                                                                         Question Information 3
                                                                                     </label>
                                                                                     <!--@gunjan@12072024-Add checkbox for Question Information3-->
-                                                                                    <input type="checkbox" style="margin-left:20px;float:left;display:<?php if ($qvalue->is_info_display_view==1){echo "block";} else{ echo "none";}?>" id="informationCheckbox3_<?= $qvalue->question_id ?>" name="informationCheckbox3[<?= $qvalue->question_id ?>]" <?= isset($data['info3']['flag']) && $data['info3']['flag'] == '1' ? 'checked' : ''; ?>>
+                                                                                    <input type="checkbox" style="margin-left:20px;float:left;display:<?php if ($qvalue->is_info_display_view == 1) {
+                                                                                                                                                            echo "block";
+                                                                                                                                                        } else {
+                                                                                                                                                            echo "none";
+                                                                                                                                                        } ?>" id="informationCheckbox3_<?= $qvalue->question_id ?>" name="informationCheckbox3[<?= $qvalue->question_id ?>]" <?= isset($data['info3']['flag']) && $data['info3']['flag'] == '1' ? 'checked' : ''; ?>>
                                                                                     <!--@end-->
-                                                                                    
+
                                                                                     <!--@gunjan@12072024-Add color option for Question Information3-->
                                                                                     <input style="margin-left:10px;" class="" type="color" id="textColor" name="informationTextColor3[<?= $qvalue->question_id ?>]" value="<?= isset($data['info3']['color']) ? $data['info3']['color'] : ''; ?>">
                                                                                     <!--@end-->
@@ -1690,9 +1787,13 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                                                                         Question Information 4
                                                                                     </label>
                                                                                     <!--@gunjan@12072024-Add checkbox for Question Information4-->
-                                                                                    <input type="checkbox" style="float:left;margin-left:20px;display:<?php if ($qvalue->is_info_display_view==1){echo "block";} else{ echo "none";}?>" id="informationCheckbox4_<?= $qvalue->question_id ?>" name="informationCheckbox4[<?= $qvalue->question_id ?>]" <?= isset($data['info4']['flag']) && $data['info4']['flag'] == '1' ? 'checked' : ''; ?>>
+                                                                                    <input type="checkbox" style="float:left;margin-left:20px;display:<?php if ($qvalue->is_info_display_view == 1) {
+                                                                                                                                                            echo "block";
+                                                                                                                                                        } else {
+                                                                                                                                                            echo "none";
+                                                                                                                                                        } ?>" id="informationCheckbox4_<?= $qvalue->question_id ?>" name="informationCheckbox4[<?= $qvalue->question_id ?>]" <?= isset($data['info4']['flag']) && $data['info4']['flag'] == '1' ? 'checked' : ''; ?>>
                                                                                     <!--@end-->
-                                                                                    
+
                                                                                     <!--@gunjan@12072024-Add color option for Question Information4-->
                                                                                     <input style="margin-left:10px;" class="" type="color" id="textColor" name="informationTextColor4[<?= $qvalue->question_id ?>]" value="<?= isset($data['info4']['color']) ? $data['info4']['color'] : ''; ?>">
                                                                                     <!--@end-->
@@ -1703,9 +1804,13 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                                                                         Question Information 5
                                                                                     </label>
                                                                                     <!--@gunjan@12072024-Add checkbox for Question Information5-->
-                                                                                    <input type="checkbox" style="float:left;margin-left:20px;display:<?php if ($qvalue->is_info_display_view==1){echo "block";} else{ echo "none";}?>" id="informationCheckbox5_<?= $qvalue->question_id ?>" name="informationCheckbox5[<?= $qvalue->question_id ?>]" <?= isset($data['info5']['flag']) && $data['info5']['flag'] == '1' ? 'checked' : ''; ?>>
+                                                                                    <input type="checkbox" style="float:left;margin-left:20px;display:<?php if ($qvalue->is_info_display_view == 1) {
+                                                                                                                                                            echo "block";
+                                                                                                                                                        } else {
+                                                                                                                                                            echo "none";
+                                                                                                                                                        } ?>" id="informationCheckbox5_<?= $qvalue->question_id ?>" name="informationCheckbox5[<?= $qvalue->question_id ?>]" <?= isset($data['info5']['flag']) && $data['info5']['flag'] == '1' ? 'checked' : ''; ?>>
                                                                                     <!--@end-->
-                                                                                    
+
                                                                                     <!--@gunjan@12072024-Add color option for Question Information5-->
                                                                                     <input style="margin-left:10px;" class="" type="color" id="textColor" name="informationTextColor5[<?= $qvalue->question_id ?>]" value="<?= isset($data['info5']['color']) ? $data['info5']['color'] : ''; ?>">
                                                                                     <!--@end-->
@@ -1720,7 +1825,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                                                                     <!--@gunjan@12072024-Add checkbox for Question Specification1-->
                                                                                     <input type="checkbox" name="specificationCheckbox1[<?= $qvalue->question_id ?>]" <?= isset($data['speci1']['flag']) && $data['speci1']['flag'] == '1' ? 'checked' : ''; ?>>
                                                                                     <!--@end-->
-                                                                                    
+
                                                                                     <!--@gunjan@12072024-Add color option for Question Specification1-->
                                                                                     <input style="margin-left:10px;" class="" type="color" id="textColor" name="specificationTextColor1[<?= $qvalue->question_id ?>]" value="<?= isset($data['speci1']['color']) ? $data['speci1']['color'] : ''; ?>">
                                                                                     <!--@end-->
@@ -1734,7 +1839,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                                                                     <!--@gunjan@12072024-Add checkbox for Question Specification2-->
                                                                                     <input type="checkbox" name="specificationCheckbox2[<?= $qvalue->question_id ?>]" <?= isset($data['speci2']['flag']) && $data['speci2']['flag'] == '1' ? 'checked' : ''; ?>>
                                                                                     <!--@end-->
-                                                                                    
+
                                                                                     <!--@gunjan@12072024-Add color option for Question Specification2-->
                                                                                     <input style="margin-left:10px;" class="" type="color" id="textColor" name="specificationTextColor2[<?= $qvalue->question_id ?>]" value="<?= isset($data['speci2']['color']) ? $data['speci2']['color'] : ''; ?>">
                                                                                     <!--@end-->
@@ -1748,7 +1853,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                                                                     <!--@gunjan@12072024-Add checkbox for Question Specification3-->
                                                                                     <input type="checkbox" name="specificationCheckbox3[<?= $qvalue->question_id ?>]" <?= isset($data['speci3']['flag']) && $data['speci3']['flag'] == '1' ? 'checked' : ''; ?>>
                                                                                     <!--@end-->
-                                                                                    
+
                                                                                     <!--@gunjan@12072024-Add color option for Question Specification3-->
                                                                                     <input style="margin-left:10px;" class="" type="color" id="textColor" name="specificationTextColor3[<?= $qvalue->question_id ?>]" value="<?= isset($data['speci3']['color']) ? $data['speci3']['color'] : ''; ?>">
                                                                                     <!--@end-->
@@ -1762,7 +1867,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                                                                     <!--@gunjan@12072024-Add checkbox for Question Specification4-->
                                                                                     <input type="checkbox" name="specificationCheckbox4[<?= $qvalue->question_id ?>]" <?= isset($data['speci4']['flag']) && $data['speci4']['flag'] == '1' ? 'checked' : ''; ?>>
                                                                                     <!--@end-->
-                                                                                    
+
                                                                                     <!--@gunjan@12072024-Add color option for Question Specification4-->
                                                                                     <input style="margin-left:10px;" class="" type="color" id="textColor" name="specificationTextColor4[<?= $qvalue->question_id ?>]" value="<?= isset($data['speci4']['color']) ? $data['speci4']['color'] : ''; ?>">
                                                                                     <!--@end-->
@@ -1776,7 +1881,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                                                                     <!--@gunjan@12072024-Add checkbox for Question Specification5-->
                                                                                     <input type="checkbox" name="specificationCheckbox5[<?= $qvalue->question_id ?>]" <?= isset($data['speci5']['flag']) && $data['speci5']['flag'] == '1' ? 'checked' : ''; ?>>
                                                                                     <!--@end-->
-                                                                                    
+
                                                                                     <!--@gunjan@12072024-Add color option for Question Specification5-->
                                                                                     <input style="margin-left:10px;" class="" type="color" id="textColor" name="specificationTextColor5[<?= $qvalue->question_id ?>]" value="<?= isset($data['speci5']['color']) ? $data['speci5']['color'] : ''; ?>">
                                                                                     <!--@end-->
@@ -1790,7 +1895,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                                                                 <div class="row col-md-12">
                                                                                     <div class="col-md-6">
                                                                                         <label class="round-switch" title="If the value of this field is 1, it means the data for this question's options is a checklist and uses the drill-down answer type. The user can perform an audit from the audit detail screen by clicking the answer to this question, and the answer will be the checklist ID.">
-                                                                                            <input type="checkbox" name="is_answer_reference_audit[<?= $qvalue->question_id ?>]"  value="1" <?= (isset($qvalue) && $qvalue->is_answer_reference_audit == 1) ? "checked" : ''; ?>>
+                                                                                            <input type="checkbox" name="is_answer_reference_audit[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_answer_reference_audit == 1) ? "checked" : ''; ?>>
                                                                                             <span class="round-slider"></span>
                                                                                         </label>
                                                                                         &nbsp; Enable Answer Reference Audit (Data as Checksheet List)&nbsp;&nbsp;&nbsp;
@@ -1845,7 +1950,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                             <div class="col-md-4">
                                                 <div class="col-md-12 mb-3 pl-0 pr-0" style="display:inline-flex;">
                                                     <div class="col-md-8 btn-group pr-0">
-                                                        <select class="form-control m-input answerTypeSelect" style="width:100%" onchange="showDataPopUp(<?= $qvalue->question_id ?>)" id="answer_type_<?= $qvalue->question_id; ?>" name="answer_type_edit[<?= $qvalue->question_id ?>]">
+                                                        <select class="form-control m-input answerTypeSelect" style="width:100%" onchange="showDataPopUp(<?= $qvalue->question_id ?>)" id="answer_type_<?= $qvalue->question_id; ?>" name="answer_type_edit[<?= $qvalue->question_id ?>]" data-prevval="<?= $qvalue->answer_type ?>">
                                                             <option value="DateTime" data-rel='assets/image_used/datetime_blue.png' <?= ($qvalue->answer_type == 'DateTime') ? 'selected' : ''; ?>> DateTime</option>
                                                             <option value="Date" data-rel='assets/image_used/date_blue.svg' <?= ($qvalue->answer_type == 'Date') ? 'selected' : ''; ?>>Date</option>
 
@@ -1986,7 +2091,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                                             <div style="margin-left: 10px;float: left;">
                                                                 <span>Is Remark Req</span>&nbsp;<input type="checkbox" value="1" name="is_option_remark_required[]" class="form-control dataFlag" style="width: 20px;height: 20px;">
                                                             </div>
-                                                            
+
                                                             <!-- @Maulik @16Apr2024 Add Is NotOk, Enable color code and color selector -->
                                                             <div style="margin-left: 10px;float: left;">
                                                                 <span>Is NotOk</span>&nbsp;<input type="checkbox" value="1" name="is_notok_flag[]" class="form-control IsNotOkFlag" style="width: 20px;height: 20px;">
@@ -2078,18 +2183,24 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                     <!-- @Maulik 30-04-2024 Add multiple image upload limit -->
                                     <div id="MultipleImageOption">
                                         <div id="MultiImageDiv" class="row col-md-12">
+                                            <input type="hidden" class="modal_type" name="model_type[]" value="Attachment">
                                             <input class="form-control m-input multi_imageupload_limit_hidden" name="multi_imageupload_limit_hidden[]" type="hidden" value="1" readonly>
                                             <input class="form-control m-input multi_imageupload_limit" name="multi_imageupload_limit[]" type="text" value="1" readonly>
-                                            <a class="btn btn-secondary btn-plus-new" style="border-radius: 50%;"><i class="fa fa-plus" aria-hidden="true"></i></a>
                                             <a class="btn btn-secondary btn-minus-new" style="border-radius: 50%;"><i class="fa fa-minus" aria-hidden="true"></i></a>
+                                            <a class="btn btn-secondary btn-plus-new" style="border-radius: 50%;"><i class="fa fa-plus" aria-hidden="true"></i></a>
                                         </div>
+                                        <div style="margin-top: 10px;float: left;" class="inline-checkbox">
+                                            <input type="hidden" class="is_multiimage_mandatory_required_hidden" name="is_multiimage_mandatory_required_hidden[]" value="0">
+                                            <span>Is Mandatory Required</span>&nbsp;<input type="checkbox" data-key="" value="1" name="is_multiimage_mandatory_required[]" class="form-control dataFlag checkbox-round is_multiimage_mandatory_required" style="width: 25px;height: 25px;">
+                                        </div>
+
                                     </div>
                                     <!-- End -->
                                     <div id="resourceOption">
                                         <div class="form-group m-form__group row ml-3">
                                             <label class="form-label">Resources</label>
                                             <!-- @gunjan@07082024 - Add Select all option for Resources -->
-                                            <div class="fm_select_all_user"><input type="checkbox" class="checked_resource" data-id="1">&nbsp; 
+                                            <div class="fm_select_all_user"><input type="checkbox" class="checked_resource" data-id="1">&nbsp;
                                                 <span style="position: absolute;">Select All Resources</span>
                                             </div>
                                             <!-- @end -->
@@ -2125,7 +2236,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                         <div class="form-group m-form__group row ml-3">
                                             <label class="form-label">Material</label>
                                             <!-- @gunjan@07082024 - Add Select all option for Material -->
-                                            <div class="fm_select_all_user"><input type="checkbox" class="checked_material" data-id="1">&nbsp; 
+                                            <div class="fm_select_all_user"><input type="checkbox" class="checked_material" data-id="1">&nbsp;
                                                 <span style="position: absolute;">Select All Material</span>
                                             </div>
                                             <!-- @end -->
@@ -2159,7 +2270,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                         <div class="form-group m-form__group row ml-3">
                                             <label class="form-label">SKU</label>
                                             <!-- @gunjan@07082024 - Add Select all option for Material -->
-                                            <div class="fm_select_all_user"><input type="checkbox" class="checked_sku" data-id="1">&nbsp; 
+                                            <div class="fm_select_all_user"><input type="checkbox" class="checked_sku" data-id="1">&nbsp;
                                                 <span style="position: absolute;margin-left: 16px;">Select All SKU</span>
                                             </div>
                                             <!-- @end -->
@@ -2223,7 +2334,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                         <div class="form-group m-form__group row ml-3">
                                             <label class="form-label">User</label>
                                             <!-- @gunjan@07082024 - Add Select all option for Users -->
-                                            <div class="fm_select_all_user"><input type="checkbox" class="checked_user" data-id="1">&nbsp; 
+                                            <div class="fm_select_all_user"><input type="checkbox" class="checked_user" data-id="1">&nbsp;
                                                 <span style="position: absolute;margin-left: 16px;">Select All User</span>
                                             </div>
                                             <!-- @end -->
@@ -2384,7 +2495,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                             <div class="m-form__actions">
                                 <div class="row">
                                     <div class="col-10">
-                                        <button type="Submit" class="btn btn-success">
+                                        <button type="Submit" id="submitBtn" class="btn btn-success">
                                             Submit
                                         </button>
                                     </div>
@@ -2699,10 +2810,10 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                                         <label for="example-email-input" class="form-label">
                                                             Question Information
                                                         </label>
-                                                         <!--@gunjan@12072024-Add checkbox for Question Information1-->
-                                                         <input type="checkbox" style="margin-left: 20px;" name="informationCheckbox1" >
-                                                         <!--@end-->
-                                                        
+                                                        <!--@gunjan@12072024-Add checkbox for Question Information1-->
+                                                        <input type="checkbox" style="margin-left: 20px;" name="informationCheckbox1">
+                                                        <!--@end-->
+
                                                         <!--@gunjan@12072024-Add color option for Question Information1-->
                                                         <input style="margin-left:10px;" class="" type="color" id="textColor" name="informationTextColor1" value="">
                                                         <!--@end-->
@@ -2713,14 +2824,14 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                                             Question Information 2
                                                         </label>
                                                         <!--@gunjan@12072024-Add checkbox for Question Information2-->
-                                                        <input type="checkbox" style="margin-left: 20px;" name="informationCheckbox2" >
+                                                        <input type="checkbox" style="margin-left: 20px;" name="informationCheckbox2">
                                                         <!--@end-->
-                                                        
+
                                                         <!--@gunjan@12072024-Add color option for Question Information2-->
                                                         <input style="margin-left:10px;" class="" type="color" id="textColor" name="informationTextColor2" value="">
                                                         <!--@end-->
                                                         <input class="form-control m-input" type="text" value="" name="question_info_2">
-                                                        
+
                                                     </div>
                                                     <div class="form-group m-form__group row">
                                                         <label for="example-email-input" class="form-label">
@@ -2729,12 +2840,12 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                                         <!--@gunjan@12072024-Add checkbox for Question Information3-->
                                                         <input type="checkbox" style="margin-left: 20px;" name="informationCheckbox3">
                                                         <!--@end-->
-                                                        
+
                                                         <!--@gunjan@12072024-Add color option for Question Information3-->
                                                         <input style="margin-left:10px;" class="" type="color" id="textColor" name="informationTextColor3" value="">
                                                         <!--@end-->
                                                         <input class="form-control m-input" type="text" value="" name="question_info_3">
-                                                        
+
                                                     </div>
                                                     <div class="form-group m-form__group row">
                                                         <label for="example-email-input" class="form-label">
@@ -2743,7 +2854,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                                         <!--@gunjan@12072024-Add checkbox for Question Information4-->
                                                         <input type="checkbox" style="margin-left: 20px;" name="informationCheckbox4">
                                                         <!--@end-->
-                                                        
+
                                                         <!--@gunjan@12072024-Add color option for Question Information4-->
                                                         <input style="margin-left:10px;" class="" type="color" id="textColor" name="informationTextColor4" value="">
                                                         <!--@end-->
@@ -2756,90 +2867,90 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                                                         <!--@gunjan@12072024-Add checkbox for Question Information5-->
                                                         <input type="checkbox" style="margin-left: 20px;" name="informationCheckbo5">
                                                         <!--@end-->
-                                                        
+
                                                         <!--@gunjan@12072024-Add color option for Question Information5-->
                                                         <input style="margin-left:10px;" class="" type="color" id="textColor" name="informationTextColor5" value="">
                                                         <!--@end-->
                                                         <input class="form-control m-input" type="text" value="" name="question_info_5">
-                                                        
+
                                                     </div>
 
-                                                     
-                                                                
-                                                <div class="form-group m-form__group row">
-                                                    <label for="example-email-input" class="form-label">
-                                                        Question Specification 1
-                                                    </label>
-                                                    <!--@gunjan@12072024-Add checkbox for Question Specification1-->
-                                                    <input type="checkbox" style="margin-left: 20px;" name="specificationCheckbox1" >
-                                                    <!--@end-->
-                                                    
-                                                    <!--@gunjan@12072024-Add color option for Question Specification1-->
-                                                    <input style="margin-left:10px;" class="" type="color" id="textColor" name="specificationTextColor1" value="">
-                                                    <!--@end-->
-                                                    <input class="form-control m-input" type="text" name="question_specification1">
-                                                    
+
+
+                                                    <div class="form-group m-form__group row">
+                                                        <label for="example-email-input" class="form-label">
+                                                            Question Specification 1
+                                                        </label>
+                                                        <!--@gunjan@12072024-Add checkbox for Question Specification1-->
+                                                        <input type="checkbox" style="margin-left: 20px;" name="specificationCheckbox1">
+                                                        <!--@end-->
+
+                                                        <!--@gunjan@12072024-Add color option for Question Specification1-->
+                                                        <input style="margin-left:10px;" class="" type="color" id="textColor" name="specificationTextColor1" value="">
+                                                        <!--@end-->
+                                                        <input class="form-control m-input" type="text" name="question_specification1">
+
+                                                    </div>
+
+                                                    <div class="form-group m-form__group row">
+                                                        <label for="example-email-input" class="form-label">
+                                                            Question Specification 2
+                                                        </label>
+                                                        <!--@gunjan@12072024-Add checkbox for Question Specification2-->
+                                                        <input type="checkbox" style="margin-left: 20px;" name="specificationCheckbox2">
+                                                        <!--@end-->
+
+                                                        <!--@gunjan@12072024-Add color option for Question Specification2-->
+                                                        <input style="margin-left:10px;" class="" type="color" id="textColor" name="specificationTextColor2" value="">
+                                                        <!--@end-->
+                                                        <input class="form-control m-input" type="text" name="question_specification2">
+                                                    </div>
+
+                                                    <div class="form-group m-form__group row">
+                                                        <label for="example-email-input" class="form-label">
+                                                            Question Specification 3
+                                                        </label>
+                                                        <!--@gunjan@12072024-Add checkbox for Question Specification3-->
+                                                        <input type="checkbox" style="margin-left: 20px;" name="specificationCheckbox3">
+                                                        <!--@end-->
+
+                                                        <!--@gunjan@12072024-Add color option for Question Specification3-->
+                                                        <input style="margin-left:10px;" class="" type="color" id="textColor" name="specificationTextColor3" value="">
+                                                        <!--@end-->
+                                                        <input class="form-control m-input" type="text" name="question_specification3">
+
+                                                    </div>
+
+                                                    <div class="form-group m-form__group row">
+                                                        <label for="example-email-input" class="form-label">
+                                                            Question Specification 4
+                                                        </label>
+                                                        <!--@gunjan@12072024-Add checkbox for Question Specification4-->
+                                                        <input type="checkbox" style="margin-left: 20px;" name="specificationCheckbox4">
+                                                        <!--@end-->
+
+                                                        <!--@gunjan@12072024-Add color option for Question Specification4-->
+                                                        <input style="margin-left:10px;" class="" type="color" id="textColor" name="specificationTextColor4" value="">
+                                                        <!--@end-->
+                                                        <input class="form-control m-input" type="text" name="question_specification4">
+                                                    </div>
+
+                                                    <div class="form-group m-form__group row">
+                                                        <label for="example-email-input" class="form-label">
+                                                            Question Specification 5
+                                                        </label>
+                                                        <!--@gunjan@12072024-Add checkbox for Question Specification5-->
+                                                        <input type="checkbox" style="margin-left: 20px;" name="specificationCheckbox5">
+                                                        <!--@end-->
+
+                                                        <!--@gunjan@12072024-Add color option for Question Specification5-->
+                                                        <input style="margin-left:10px;" class="" type="color" id="textColor" name="specificationTextColor5" value="">
+                                                        <!--@end-->
+                                                        <input class="form-control m-input" type="text" name="question_specification5">
+                                                    </div>
+
                                                 </div>
 
-                                                <div class="form-group m-form__group row">
-                                                    <label for="example-email-input" class="form-label">
-                                                        Question Specification 2
-                                                    </label>
-                                                    <!--@gunjan@12072024-Add checkbox for Question Specification2-->
-                                                    <input type="checkbox" style="margin-left: 20px;" name="specificationCheckbox2">
-                                                    <!--@end-->
-                                                    
-                                                    <!--@gunjan@12072024-Add color option for Question Specification2-->
-                                                    <input style="margin-left:10px;" class="" type="color" id="textColor" name="specificationTextColor2" value="">
-                                                    <!--@end-->
-                                                    <input class="form-control m-input" type="text" name="question_specification2">
-                                                </div>
-
-                                                <div class="form-group m-form__group row">
-                                                    <label for="example-email-input" class="form-label">
-                                                        Question Specification 3
-                                                    </label>
-                                                    <!--@gunjan@12072024-Add checkbox for Question Specification3-->
-                                                    <input type="checkbox" style="margin-left: 20px;" name="specificationCheckbox3" >
-                                                    <!--@end-->
-                                                    
-                                                    <!--@gunjan@12072024-Add color option for Question Specification3-->
-                                                    <input style="margin-left:10px;" class="" type="color" id="textColor" name="specificationTextColor3" value="">
-                                                    <!--@end-->
-                                                    <input class="form-control m-input" type="text" name="question_specification3">
-                                                    
-                                                </div>
-
-                                                <div class="form-group m-form__group row">
-                                                <label for="example-email-input" class="form-label">
-                                                        Question Specification 4
-                                                    </label>
-                                                    <!--@gunjan@12072024-Add checkbox for Question Specification4-->
-                                                    <input type="checkbox" style="margin-left: 20px;" name="specificationCheckbox4">
-                                                    <!--@end-->
-                                                   
-                                                    <!--@gunjan@12072024-Add color option for Question Specification4-->
-                                                    <input style="margin-left:10px;" class="" type="color" id="textColor" name="specificationTextColor4" value="">
-                                                    <!--@end-->
-                                                    <input class="form-control m-input" type="text" name="question_specification4">
-                                                </div>
-
-                                                <div class="form-group m-form__group row">
-                                                    <label for="example-email-input" class="form-label">
-                                                        Question Specification 5
-                                                    </label>
-                                                    <!--@gunjan@12072024-Add checkbox for Question Specification5-->
-                                                    <input type="checkbox" style="margin-left: 20px;" name="specificationCheckbox5">
-                                                    <!--@end-->
-                                                    
-                                                    <!--@gunjan@12072024-Add color option for Question Specification5-->
-                                                    <input style="margin-left:10px;" class="" type="color" id="textColor" name="specificationTextColor5" value="">
-                                                    <!--@end-->
-                                                    <input class="form-control m-input" type="text" name="question_specification5">
-                                                </div>
-
-                                                </div>
-                                                
 
                                                 <div class="tab-pane fade" id="nav-flags" role="tabpanel" aria-labelledby="nav-flags-tab">
                                                     <div class="form-group m-form__group row">
@@ -3723,25 +3834,43 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 <script type="text/javascript" src="<?= site_url(); ?>assets/externaljscss/jquery/jquery.serializejson.min.js"> </script>
 
+<script>
+    //@mitesh@11022025 - To prevent multiple click of submit button at same time 
+    $(document).ready(function() {
+        $("#submitBtn").click(function() {
+            var btn = $(this);
+            btn.prop("disabled", true); // Disable the button
+            setTimeout(function() {
+                btn.prop("disabled", false); // Enable the button after 2 seconds
+                $("#questionForm").submit(); // Submit the form after 2 seconds
+            }, 2000);
+        });
+
+        //@mitesh@21022025#LinkedAnswerTypeAutoSelect
+        // $(".linked_answer_type").each(function() {
+        //     linkedModulesChanged(this, "onload");
+        // });
+    });
+</script>
+
 <script src="<?= site_url(); ?>assets/demo/demo3/custom/components/forms/widgets/select2.js" type="text/javascript"></script>
 <!-- New Design Script -->
 <script type="text/javascript">
     //@gunjan@22072024 - to display question info checkboxes on click on is_info_display_view
-    function displayCheckbox(id)
-    { 
+    function displayCheckbox(id) {
         var checkbox = $('#is_info_display_view_' + id).is(':checked');
         for (var i = 1; i <= 5; i++) {
-    if (checkbox) {
-        $('#informationCheckbox' + i + '_' + id).show();
-    } else {
-        $('#informationCheckbox' + i + '_' + id).hide();
-    }
-}
+            if (checkbox) {
+                $('#informationCheckbox' + i + '_' + id).show();
+            } else {
+                $('#informationCheckbox' + i + '_' + id).hide();
+            }
+        }
     }
 </script>
 
 <script type="text/javascript">
-    // @shraddha
+    // @shraddha#
     $(document).on('click', '.isNumberVal', function() {
         if ($(this).prop('checked')) {
             $(this).parent().parent().find('.alphaNumericVal').show(); //@Maulik@11062024 - show value and alphanumeric radkio buttons
@@ -3762,15 +3891,108 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
     }); //End
 
 
+    function getChcksheet(module_id, question_id) {
+        
+        let modalType = $("#linked-module-"+question_id).length;//if id with linked-module-{question_id} found then its edit modal else add modal @mitesh@24022024#
+
+        if(module_id && module_id > 0 && modalType)
+        {
+            module_id = $("#linked-module-"+question_id).val();//Get the module id from selecte module in popup @mitesh@24022024#
+
+            $.ajax({
+                type: 'get',
+                url: site_url + "admin/form_via_form/FormViaFormMainQuestionController/getModuleChecksheets",
+                data: {
+                    module_id: module_id
+                },
+                success: function(data) {
+                    let selectElement = $(`select[name="linked_checksheet_id[${question_id}]"]`);
+
+                    // Store old selected value before clearing
+                    var oldval = selectElement.val();
+
+                    // Clear and add default option
+                    selectElement.empty().append('<option value="">Select an option</option>');
+
+                    // Parse and append new options
+                    var checksheets = $.parseJSON(data);
+                    $.each(checksheets, function(key, value) {
+                        if(value.fvf_main_form_name)
+                        {
+                            selectElement.append($('<option>').val(value.fvf_main_form_id).text(value.fvf_main_form_name));
+                        }
+                    });
+
+                    // Determine the selected value (use old value if exists, otherwise default to first option)
+                    if (oldval && selectElement.find(`option[value="${oldval}"]`).length > 0) {
+                        selectElement.val(oldval);
+                    } else {
+                        oldval = selectElement.find("option:first").val(); // Set default if oldval is invalid
+                        selectElement.val(oldval);
+                    }
+
+                    // Refresh Select2
+                    selectElement.trigger('change.select2');
+
+                    // **Only proceed if there's a valid `checksheet_id`**
+                    if (oldval) {
+                        getChecksheetQuestions(oldval, question_id);
+                    }
+                }
+            });
+        }
+    }
+
+    function getChecksheetQuestions(checksheet_id, question_id) {
+        let htmlid = `linked_question_id[${question_id}][]`;
+        let selectElement = $(`[name='${htmlid}']`);
+
+        let oldSelectedValues = selectElement.val() || []; // Store old selected values
+
+        $.ajax({
+            type: 'get',
+            url: site_url + "admin/form_via_form/FormViaFormMainQuestionController/getChecksheetQuestions",
+            data: {
+                checksheet_id: checksheet_id
+            },
+            success: function(data) {
+                let linkedQuestionsSelect = selectElement.parents('.linkedOptionClass').find(".linked_questions");
+
+                linkedQuestionsSelect.empty(); // Clear previous options
+
+                let questions = $.parseJSON(data);
+                $.each(questions, function(key, value) {
+                    linkedQuestionsSelect.append($('<option>').val(value.fvf_main_field_id).text(value.fvf_main_field_name));
+                });
+
+                // Restore old selected values if they exist
+                let validSelectedValues = oldSelectedValues.filter(val => linkedQuestionsSelect.find(`option[value="${val}"]`).length > 0);
+                if (validSelectedValues.length > 0) {
+                    linkedQuestionsSelect.val(validSelectedValues);
+                }
+
+                // Refresh Select2
+                linkedQuestionsSelect.trigger('change.select2');
+            }
+        });
+    }
+
     //vipin
     function showDataPopUp(question_id) {
+
         var sec_ques = '_' + question_id;
         var inputType = $('#answer_type' + sec_ques).val();
         // @mitesh-14062024-To hide show API Data tab in information modal based on Answertype
+
         if (inputType == 'DrillDown') {
             $(".nav-link[href='#nav-drilldown" + question_id + "']").show();
         } else {
             $(".nav-link[href='#nav-drilldown" + question_id + "']").hide();
+        }
+
+        if (inputType === 'Linked') {
+            var module_id = "<?= $qvalue->linked_module_id; ?>";
+            getChcksheet(module_id, question_id)
         }
         // End@mitesh-14062024-To hide show API Data tab in information modal based on Answertype
 
@@ -3779,7 +4001,17 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
         var id_split = eleID.split('_');
         var is_submit_select = 'is_submit_onselect_' + id_split[1];
         $('#' + eleID).find('.questionInformationPopup .quesInfoModal').find('#' + is_submit_select).hide();
-        if ($('#' + eleID).find('.hiddenTypes1 .modalBodyContent > div').hasClass(inputType)) {
+        let prevValue = $('[name="answer_type_edit[' + question_id + ']"]').attr('data-prevval');
+        let edit_data = true;
+        if (prevValue == 'Attachment' && inputType == 'MultipleImage') {
+            edit_data = false;
+        } else if (prevValue == 'MultipleImage' && inputType == 'Attachment') {
+            edit_data = false;
+        } else {
+            edit_data = true;
+        }
+
+        if ($('#' + eleID).find('.hiddenTypes1 .modalBodyContent > div').hasClass(inputType) && edit_data == true) {
             //alert('has');
             if (inputType != 'Date') {
                 $('#' + eleID).find('.hiddenTypes1 .modal').show();
@@ -3793,7 +4025,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
             if (inputType != 'Textbox') {
                 $('#' + eleID).find('.hiddenTypes1 .modal').show();
             } else {
-                console.log('else')
+                //console.log('else')
                 $('#' + eleID).find('.hiddenTypes1').hide();
                 $('.textbox_model_view').html($('#TextboxOption_' + question_id).clone());
                 $('#textboxSettingModel').modal('toggle');
@@ -3807,12 +4039,27 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
             if (inputType != 'MultipleImage') {
                 $('#' + eleID).find('.hiddenTypes1 .modal').show();
             } else {
-                $('#' + eleID).find('.hiddenTypes1').hide();
-                $('.multi_image_model_view').html($('#MultipleImageOption_' + question_id).clone());
-                $('#multiImageModel').modal('toggle');
-                if (question_id != null && question_id != undefined) {
-                    updateMultiUploadLimit(question_id);
-                }
+                if (prevValue != 'Attachment') {
+                    $('#' + eleID).find('.hiddenTypes1').hide();
+                    $('.multi_image_model_view').html($('#MultipleImageOption_' + question_id).clone());
+                    $('#multiImageModel').modal('toggle');
+                    if (question_id != null && question_id != undefined) {
+                        updateMultiUploadLimit(question_id);
+                    }
+                } else {}
+            }
+            if (inputType != 'Attachment') {
+                $('#' + eleID).find('.hiddenTypes1 .modal').show();
+            } else {
+
+                if (prevValue != 'MultipleImage') {
+                    $('#' + eleID).find('.hiddenTypes1').hide();
+                    $('.multi_image_model_view').html($('#MultipleImageOption_' + question_id).clone());
+                    $('#multiImageModel').modal('toggle');
+                    if (question_id != null && question_id != undefined) {
+                        updateMultiUploadLimit(question_id);
+                    }
+                } else {}
             }
             // end
 
@@ -3894,9 +4141,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
         } else {
             var html = '';
             var img_url = '<?= site_url(); ?>assets/image_used/';
-
             $('#' + eleID).find('.element_id').val(eleID);
-
 
             if (inputType == 'Radio') {
                 $('#' + eleID).find('.questionInformationPopup .quesInfoModal').find('#' + is_submit_select).show();
@@ -3937,7 +4182,6 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
 
                 /*code_added*/
 
-
                 html.find('.enableColorCodeFlag').attr('name', 'enable_color_code_flag[' + id_split[1] + '][1]');
                 html.find('.dataFlag').attr('name', 'is_option_remark_required[' + id_split[1] + '][1]');
                 html.find('.IsNotOkFlag').attr('name', 'is_notok_flag[' + id_split[1] + '][1]');
@@ -3966,39 +4210,30 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
             }
 
             // @maulik 30-04-2024 
-            if (inputType == 'MultipleImage') {
+
+            if (inputType == 'MultipleImage' || inputType == 'Attachment') {
                 // var html = '';
 
                 $('#' + eleID).find('.hiddenTypes1').remove();
                 var html = $('#QuestionOptions #MultipleImageOption').clone();
                 html.find('[name="multi_imageupload_limit[]"]').attr('name', 'multi_imageupload_limit[' + id_split[1] + ']');
                 html.find('[name="multi_imageupload_limit_hidden[]"]').attr('name', 'multi_imageupload_limit_hidden[' + id_split[1] + ']');
+                html.find('[name="model_type[]"]').attr('name', 'model_type[' + id_split[1] + ']').val(inputType);
+
                 html.find('.btn-plus-new').attr('question', id_split[1]);
+
                 html.find('.btn-minus-new').attr('question', id_split[1]);
+
+
                 $('.multi_image_model_view').html(html);
                 $('#multiImageModel').modal('toggle');
                 $('.multi_image_model_view').find('input[name="multi_imageupload_limit[' + id_split[1] + ']"]').siblings('a.btn-plus-new').attr('id', 'btn-plus-new_' + id_split[1]);
                 $('.multi_image_model_view').find('input[name="multi_imageupload_limit[' + id_split[1] + ']"]').siblings('a.btn-minus-new').attr('id', 'btn-minus-new_' + id_split[1]);
+
+                html.find('[name="is_multiimage_mandatory_required[]"]').attr('name', 'is_multiimage_mandatory_required[' + id_split[1] + ']').attr('data-key', id_split[1]);
+                html.find('[name="is_multiimage_mandatory_required_hidden[]"]').attr('name', 'is_multiimage_mandatory_required_hidden[' + id_split[1] + ']').addClass('is_multiimage_mandatory_required_hidden-' + id_split[1]);
+
                 multiImageLimitSet(id_split[1]);
-                // html = $('#QuestionOptions #MultipleImageOption').clone();
-                // $('#' + eleID).find('.hiddenTypes1').remove();
-                // $('#multiImageModel').modal('toggle');
-                // $('.multi_image_model_view').html(html); // Append the cloned div to the modal's content area
-                // html.find('[name="multi_imageupload_limit[]"]').attr('name', 'multi_imageupload_limit[' + id_split[1] + ']');
-                // html.find('[name="multi_imageupload_limit_hidden[]"]').attr('name', 'multi_imageupload_limit_hidden[' + id_split[1] + ']');
-                // html.find('.btn-plus-new').attr('question', id_split[1]);
-                // html.find('.btn-minus-new').attr('question', id_split[1]);
-                // $('#multiImageModel').modal('toggle');
-
-                // $('.multi_image_model_view').html($('#QuestionOptions #MultipleImageOption').clone());
-                // $('#multiImageModel').modal('toggle');
-                // $('.multi_image_model_view').find('[name="multi_imageupload_limit[]"]').attr('name', 'multi_imageupload_limit[' + id_split[1] + ']');
-                // $('.multi_image_model_view').find('[name="multi_imageupload_limit_hidden[]"]').attr('name', 'multi_imageupload_limit_hidden[' + id_split[1] + ']');
-                // $('.multi_image_model_view').find('.btn-plus-new').attr('question', id_split[1]);
-                // $('.multi_image_model_view').find('.btn-minus-new').attr('question', id_split[1]);
-                // $('.multi_image_model_view').html(html); 
-                // $('#multiImageModel').modal('toggle');
-
             }
             // end
 
@@ -4330,7 +4565,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
             placeholder: 'Select Tag'
         });
         // end#M0207@maulik
-        
+
         //@kiran@10012025#questionncapprovers - NC approvers select 2 searchable
         $(this).parents('.innerElements').find('.questionInformationPopup').find('.question_nc_approvers_cls').select2({
             placeholder: 'Select NC Approvers'
@@ -4346,6 +4581,19 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
         $('#' + eleID + ' .modal').hide();
         $('.questionInformationPopup .quesInfoModal').hide();
         $('.modalPreview').hide();
+    });
+
+    $(document).on('change', '.is_multiimage_mandatory_required', function() {
+        let key = $(this).data('key'); // Get the dynamic key
+        let hiddenInput = $('.is_multiimage_mandatory_required_hidden-' + key); // Target the correct hidden input
+        // alert('is_multiimage_mandatory_required_hidden-'+ key);
+        if ($(this).is(':checked')) {
+            hiddenInput.val(1); // Set hidden input value to 1
+            $(this).prop('checked', true).attr('checked', 'checked'); // Keep it checked
+        } else {
+            hiddenInput.val(0); // Set hidden input value to 0
+            $(this).prop('checked', false).removeAttr('checked'); // Remove checked
+        }
     });
 
 
@@ -4379,7 +4627,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
         answerTypes.find('.questionInformationPopup').find('input[name="question_info_3"]').attr('name', 'question_info_3[' + newEle + ']');
         answerTypes.find('.questionInformationPopup').find('input[name="question_info_4"]').attr('name', 'question_info_4[' + newEle + ']');
         answerTypes.find('.questionInformationPopup').find('input[name="question_info_5"]').attr('name', 'question_info_5[' + newEle + ']');
-        answerTypes.find('.questionInformationPopup').find('input[name="question_prefix"]').attr('name', 'question_prefix[' + newEle + ']');//@maulik@12-11-2024 ##-question-prefix
+        answerTypes.find('.questionInformationPopup').find('input[name="question_prefix"]').attr('name', 'question_prefix[' + newEle + ']'); //@maulik@12-11-2024 ##-question-prefix
 
 
         //Add information Checkbox with question id
@@ -4496,7 +4744,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
 
         answerTypes.find('.questionInformationPopup').find('input[name="is_energy_consumption_formula"]').attr('name', 'is_energy_consumption_formula[' + newEle + ']');
         answerTypes.find('.questionInformationPopup').find('input[name="is_energy_difference_report"]').attr('name', 'is_energy_difference_report[' + newEle + ']');
-        
+
 
         answerTypes.find('.questionInformationPopup').find('#imagepreview').attr('id', 'imagepreview' + newEle);
         answerTypes.find('.questionInformationPopup').find('#videopreview').attr('id', 'videopreview' + newEle);
@@ -4786,7 +5034,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
 
         var questionToClone = $('#innerElements_' + questionId);
         var clonedQuestion = questionToClone.clone(true);
-        console.log(clonedQuestion);
+        //console.log(clonedQuestion);
         var cloningDiv = $('.contentSection .creationSection').find('#innerElements_' + questionId);
         var newID = cloneCounter + 'C' + questionId;
         eleID = 'innerElements_' + newID;
@@ -4815,18 +5063,17 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
 
         clonedQuestion.find('.cloneQuestion').hide();
         clonedQuestion.find('.add_dropdown_question').hide();
-        
+
         //@mitesh@18102024 - if clone button is clicked then add is_clonned hidden field with value=1 
         if ($("#questionForm input[name='is_clonned']").length === 0) {
             $("#questionForm").append('<input type="hidden" name="is_clonned" value="1">');
         }
 
         //@mitesh@18102024 - if clone button is clicked and clonning question type id Dropdown then add is_dropdown_clonned hidden field with value=1 
-        if(clonedQuestion.find('.answerTypeSelect').val() == 'Dropdown')
-        {
+        if (clonedQuestion.find('.answerTypeSelect').val() == 'Dropdown') {
             if ($("#questionForm input[name='is_dropdown_clonned']").length === 0) {
-    			$("#questionForm").append('<input type="hidden" name="is_dropdown_clonned" value="1">');
-			}
+                $("#questionForm").append('<input type="hidden" name="is_dropdown_clonned" value="1">');
+            }
         }
 
         // clonedQuestion.find('.answerTypeSelect option').removeAttr('data-select2-id');)
@@ -5305,7 +5552,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
 </script>
 
 <script type="text/javascript">
-    function linkedModulesChanged(thisa) {
+    function linkedModulesChanged(thisa, calledOn = null) { //@mitesh@21022025#LinkedAnswerTypeAutoSelect
         var module_id = $(thisa).val();
         $.ajax({
             type: 'get',
@@ -5314,14 +5561,24 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                 module_id: module_id
             },
             success: function(data) {
+                var checksheet_id = null;
+                if (calledOn == "onload") { //@mitesh@21022025#LinkedAnswerTypeAutoSelect
+                    checksheet_id = $(thisa).parents('.linkedOptionClass').find(".linked_checksheets option:selected").val();
+                }
 
                 $(thisa).parents('.linkedOptionClass').find(".linked_checksheets").empty();
                 var checksheets = $.parseJSON(data);
                 $.each(checksheets, function(key, value) {
-                    $(thisa).parents('.linkedOptionClass').find('.linked_checksheets').append($('<option>').val(value.fvf_main_form_id).text(value.fvf_main_form_name));
+                    if(value.fvf_main_form_name)
+                    {
+                        $(thisa).parents('.linkedOptionClass').find('.linked_checksheets').append($('<option>').val(value.fvf_main_form_id).text(value.fvf_main_form_name));
+                    }
                 });
 
-                var checksheet_id = $(thisa).parents('.linkedOptionClass').find(".linked_checksheets option:selected").val();
+                if (calledOn == null) { //@mitesh@21022025#LinkedAnswerTypeAutoSelect
+                    checksheet_id = $(thisa).parents('.linkedOptionClass').find(".linked_checksheets option:selected").val();
+                }
+
                 if (checksheet_id) {
                     $(thisa).parents('.linkedOptionClass').find(".linked_checksheets").val(checksheet_id).trigger('change');
                 }
@@ -5363,10 +5620,17 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
                 checksheet_id: checksheet_id
             },
             success: function(data) {
+                let currentSelectedValues = $("[name='" + htmlid + "']").parents('.linkedOptionClass').find(".linked_questions").val(); //@mitesh@21022025#LinkedAnswerTypeAutoSelect
                 $("[name='" + htmlid + "']").parents('.linkedOptionClass').find(".linked_questions").empty();
                 var questions = $.parseJSON(data);
                 $.each(questions, function(key, value) {
-                    $("[name='" + htmlid + "']").parents('.linkedOptionClass').find('.linked_questions').append($('<option>').val(value.fvf_main_field_id).text(value.fvf_main_field_name));
+                    let selected = "";
+                    if (currentSelectedValues && currentSelectedValues.includes(value.fvf_main_field_id.toString())) { //@mitesh@21022025#LinkedAnswerTypeAutoSelect
+                        selected = "selected"; // Set this option as selected if it exists in the array
+                    } else {
+                        selected = "";
+                    }
+                    $("[name='" + htmlid + "']").parents('.linkedOptionClass').find('.linked_questions').append($('<option ' + selected + '>').val(value.fvf_main_field_id).text(value.fvf_main_field_name));
                 });
             }
         });
@@ -5418,7 +5682,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
 
     };
 
-    // #vipin@10Apr2023 
+    // #vipin@10Apr2023# 
     function linkedChecksheetChanged(thisa) {
         var checksheet_id = $(thisa).val();
         $.ajax({
@@ -5442,9 +5706,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
             }
         });
     }
-
     //end
-
 
     var removeimg = function(i, j, delete_image = null) {
 
@@ -5830,37 +6092,6 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
             $('#questionForm').append('<input class="form-control m-input" name="multi_imageupload_limit[' + questionId + ']" type="hidden" value="' + dec_number + '" readonly="">');
         });
     }
-    // function multiImageLimitSet(questionId){
-    //     $(document).off('click', '#btn-plus-new_'+questionId).on('click', '#btn-plus-new_'+questionId, function() {
-    //         // var questionId = $(this).attr('question');
-    //         var number = parseInt($('input[name="multi_imageupload_limit[' + questionId + ']"]').eq(0).val());
-    //         var inc_number = number + 1;
-    //         $('.multi_imageupload_limit_hidden').val(inc_number);
-    //         $('.multi_imageupload_limit').val(inc_number);
-    //         // Check if the hidden field already exists
-    //         // if ($('#questionForm').find('input[name="multi_imageupload_limit[' + questionId + ']"]').length === 0) {
-    //             $('#questionForm').append('<input class="form-control m-input" name="multi_imageupload_limit[' + questionId + ']" type="hidden" value="' + inc_number + '" readonly="">');
-    //         // }
-    //     });
-
-    //     $(document).off('click', '#btn-minus-new_'+questionId).on('click', '#btn-minus-new_'+questionId, function() {
-    //         // var questionId = $(this).attr('question');
-    //         var number = parseInt($('input[name="multi_imageupload_limit[' + questionId + ']"]').eq(0).val());
-    //         var dec_number = number - 1;
-    //         if (dec_number < 1) {
-    //             alert('Select value greater than or equal to 1');
-    //             return false;
-    //         }
-    //         $('.multi_imageupload_limit_hidden').val(dec_number);
-    //         $('.multi_imageupload_limit').val(dec_number);
-    //         // Check if the hidden field already exists
-    //         // if ($('#questionForm input[name="multi_imageupload_limit[' + questionId + ']"]').length === 0) {
-    //             $('#questionForm').append('<input class="form-control m-input" name="multi_imageupload_limit[' + questionId + ']" type="hidden" value="' + dec_number + '" readonly="">');
-    //         // }
-    //     });
-    // }
-
-    // });
 </script>
 
 
@@ -5925,86 +6156,86 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
     }
     // });
 
-// @gunjan@07082024 - Select all functionality for User, Material, SKU and Resource
-// $(document)
-//     //select all for Resources
-//     .on('click', '.checked_resource', function () {
-//         var nodeId = $(this).data('id'); // Get the ID of the checkbox
-//         var dropdown = $(this).closest('.form-group').find('select'); // Find the select element within the same form-group
+    // @gunjan@07082024 - Select all functionality for User, Material, SKU and Resource
+    // $(document)
+    //     //select all for Resources
+    //     .on('click', '.checked_resource', function () {
+    //         var nodeId = $(this).data('id'); // Get the ID of the checkbox
+    //         var dropdown = $(this).closest('.form-group').find('select'); // Find the select element within the same form-group
 
-//         if ($(this).prop('checked')) {
-//             // Select all options in the dropdown
-//             dropdown.find('option').prop('selected', true);
-//         } else {
-//             // Deselect all options in the dropdown
-//             dropdown.find('option').prop('selected', false);
-//         }
+    //         if ($(this).prop('checked')) {
+    //             // Select all options in the dropdown
+    //             dropdown.find('option').prop('selected', true);
+    //         } else {
+    //             // Deselect all options in the dropdown
+    //             dropdown.find('option').prop('selected', false);
+    //         }
 
-//         // Trigger change event to update the UI
-//         dropdown.trigger('change');
-//     })
-//     // select all for Users
-//     // @maulik@03122024 - ## select all checkbox for user answer type not working 
-//     .on('click', '.checked_user', function () {
-//         var nodeId = $(this).data('id'); // Get the ID of the checkbox
-//         var dropdown = $(this).closest('.form-group').find('select'); // Find the select element within the same form-group
+    //         // Trigger change event to update the UI
+    //         dropdown.trigger('change');
+    //     })
+    //     // select all for Users
+    //     // @maulik@03122024 - ## select all checkbox for user answer type not working 
+    //     .on('click', '.checked_user', function () {
+    //         var nodeId = $(this).data('id'); // Get the ID of the checkbox
+    //         var dropdown = $(this).closest('.form-group').find('select'); // Find the select element within the same form-group
 
-//         if ($(this).prop('checked')) {
-//             // Select all options in the dropdown
-//             dropdown.find('option').prop('selected', true);
-//         } else {
-//             // Deselect all options in the dropdown
-//             dropdown.find('option').prop('selected', false);
-//         }
+    //         if ($(this).prop('checked')) {
+    //             // Select all options in the dropdown
+    //             dropdown.find('option').prop('selected', true);
+    //         } else {
+    //             // Deselect all options in the dropdown
+    //             dropdown.find('option').prop('selected', false);
+    //         }
 
-//         // Trigger change event to update the UI
-//         dropdown.trigger('change');
-//     })
-//     // end
+    //         // Trigger change event to update the UI
+    //         dropdown.trigger('change');
+    //     })
+    //     // end
 
-//     //select all for Material
-//     .on('click', '.checked_material', function() {
-//         var nodeId = $(this).data('id'); // Get the ID of the checkbox
-//         var dropdown = $(this).closest('.form-group').find('select'); // Find the select element within the same form-group
+    //     //select all for Material
+    //     .on('click', '.checked_material', function() {
+    //         var nodeId = $(this).data('id'); // Get the ID of the checkbox
+    //         var dropdown = $(this).closest('.form-group').find('select'); // Find the select element within the same form-group
 
-//         if ($(this).prop('checked')) {
-//             // Select all options in the dropdown
-//             dropdown.find('option').prop('selected', true);
-//         } else {
-//             // Deselect all options in the dropdown
-//             dropdown.find('option').prop('selected', false);
-//         }
+    //         if ($(this).prop('checked')) {
+    //             // Select all options in the dropdown
+    //             dropdown.find('option').prop('selected', true);
+    //         } else {
+    //             // Deselect all options in the dropdown
+    //             dropdown.find('option').prop('selected', false);
+    //         }
 
-//         // Trigger change event to update the UI
-//         dropdown.trigger('change');
-//     })
-    
-//     // select all for SKU
-//     .on('click', '.checked_sku', function() {
-//         var nodeId = $(this).data('id'); // Get the ID of the checkbox
-//         var dropdown = $(this).closest('.form-group').find('select'); // Find the select element within the same form-group
+    //         // Trigger change event to update the UI
+    //         dropdown.trigger('change');
+    //     })
 
-//         if ($(this).prop('checked')) {
-//             // Select all options in the dropdown
-//             dropdown.find('option').prop('selected', true);
-//         } else {
-//             // Deselect all options in the dropdown
-//             dropdown.find('option').prop('selected', false);
-//         }
+    //     // select all for SKU
+    //     .on('click', '.checked_sku', function() {
+    //         var nodeId = $(this).data('id'); // Get the ID of the checkbox
+    //         var dropdown = $(this).closest('.form-group').find('select'); // Find the select element within the same form-group
 
-//         // Trigger change event to update the UI
-//         dropdown.trigger('change');
-//     });
-//     //@end
+    //         if ($(this).prop('checked')) {
+    //             // Select all options in the dropdown
+    //             dropdown.find('option').prop('selected', true);
+    //         } else {
+    //             // Deselect all options in the dropdown
+    //             dropdown.find('option').prop('selected', false);
+    //         }
 
-$(document)
-    .on('click', '.checked_resource, .checked_user, .checked_material, .checked_sku', function () {
-        var dropdown = $(this).closest('.form-group').find('select'); // Find the select element within the same form-group
+    //         // Trigger change event to update the UI
+    //         dropdown.trigger('change');
+    //     });
+    //     //@end
 
-        // Select or deselect all options in the dropdown
-        dropdown.find('option').prop('selected', $(this).prop('checked'));
+    $(document)
+        .on('click', '.checked_resource, .checked_user, .checked_material, .checked_sku', function() {
+            var dropdown = $(this).closest('.form-group').find('select'); // Find the select element within the same form-group
 
-        // Trigger change event to update the UI
-        dropdown.trigger('change');
-    });
+            // Select or deselect all options in the dropdown
+            dropdown.find('option').prop('selected', $(this).prop('checked'));
+
+            // Trigger change event to update the UI
+            dropdown.trigger('change');
+        });
 </script>

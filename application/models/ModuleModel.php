@@ -26,11 +26,33 @@ Class ModuleModel extends CI_Model
             return 1;
         } 
     }
+
+    /*
+    @mitesh@14022025
+    To Merge two comma sepeated list into one with unique values
+    */
+    public function mergeCommaSeperatedValues($string1,$string2)
+    {
+        // Convert the strings to arrays
+        $array1 = explode(',', $string1);
+        $array2 = explode(',', $string2);
+
+        // Merge the arrays
+        $mergedArray = array_merge($array1, $array2);
+
+        // Remove duplicates
+        $uniqueArray = array_unique($mergedArray);
+
+        // Convert the array back to a comma-separated string
+        $mergedString = implode(',', $uniqueArray);
+        return $mergedString;
+    }
     
     public function getAssignedModule($array_arg)
     {
         $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
         $user_role = $array_arg['user_role'] ?? $user_role;
+        $platform_type = $array_arg['platform_type']; // @maulik@17022025 - ##platform_type if $platform_type==1 then show then remove where condition of module_status=0
 
         if($user_role != 2 && !$array_arg['user_modules']){
             return array();//return blank if no modules assigned expect companyadmin
@@ -39,7 +61,11 @@ Class ModuleModel extends CI_Model
         // @maulik@02092024 - IT admin should get only those modules which is assigned for admin purpose
         if($user_role == 7 && $array_arg['user_admin_modules'])
         {
-            $array_arg['user_modules'] = $array_arg['user_admin_modules'] ? $array_arg['user_admin_modules'] : '';
+            //$array_arg['user_modules'] = $array_arg['user_admin_modules'] ? $array_arg['user_admin_modules'] : '';
+            
+            #@mitesh@14022025
+            $userAndAdminModules = $this->mergeCommaSeperatedValues($array_arg['user_admin_modules'],$array_arg['user_modules']);
+            $array_arg['user_modules'] = $userAndAdminModules;
         }
         // end@maulik
         if($array_arg['user_modules'] && is_string($array_arg['user_modules'])){
@@ -59,7 +85,13 @@ Class ModuleModel extends CI_Model
         $sql = "SELECT *, IFNULL(module_bgcolor,'') as module_bgcolor, CASE WHEN module_image !='' THEN CONCAT('".$path."','',module_image) ELSE '' END as module_image 
             ,CASE WHEN module_department ='0' THEN 'Others' ELSE (select master_name from tbl_department_master where id = modules.module_department) END as module_category,'".$is_module_category."' as is_module_category,module_department as module_category_id
 
-            FROM modules WHERE deleted_at = '0000-00-00 00:00:00' AND module_status = 0";
+            FROM modules WHERE deleted_at = '0000-00-00 00:00:00'";
+
+        // @maulik@17022025 - ##platform_type
+        if($platform_type != 1) {
+            $sql .= " AND module_status=0";
+        }
+        // end@maulik
         if(isset($array_arg['module_type']) && $array_arg['module_type'] != ''){
             $sql .= " AND module_type = '".$array_arg['module_type']."'";
         }
