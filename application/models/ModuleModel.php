@@ -88,9 +88,12 @@ Class ModuleModel extends CI_Model
             FROM modules WHERE deleted_at = '0000-00-00 00:00:00'";
 
         // @maulik@17022025 - ##platform_type
-        if($platform_type != 1) {
-            $sql .= " AND module_status=0";
-        }
+        // if($platform_type != 1) {
+        //     $sql .= " AND module_status=0";
+        // }
+
+        $sql .= " AND module_status=0";
+        
         // end@maulik
         if(isset($array_arg['module_type']) && $array_arg['module_type'] != ''){
             $sql .= " AND module_type = '".$array_arg['module_type']."'";
