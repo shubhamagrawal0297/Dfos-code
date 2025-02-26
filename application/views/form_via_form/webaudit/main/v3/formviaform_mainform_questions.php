@@ -248,7 +248,8 @@
                                 class="form-control required_input question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                 required>
                         <?php
-                        } else if ($value->fvf_main_field_type == "Bluetooth") { ?>
+                        } else if ($value->fvf_main_field_type == "Bluetooth") {
+                        ?>
                             <input
                                 type="text"
                                 id="bluetooth_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
@@ -788,7 +789,7 @@
                                     }
                                 ?>
                                     <div class="col-md-2 col-sm-12 radio-img-div p-0 <?= $value->radio_viewtype == 1 ? 'col-md-12' : ''; ?>">
-                                        <?php if ($value_op->fvf_main_field_option_image && $value->radio_viewtype == 0) { ?>
+                                        <?php if ($value_op->fvf_main_field_option_image &&  $value->radio_viewtype == 0) { ?>
                                             <label class="radi_ans ">
                                                 <input
                                                     data-optionid='<?= $value_op->fvf_main_field_option_id ?>'
@@ -863,7 +864,7 @@
                                                 ?>
                                                     <script>
                                                         document.addEventListener('DOMContentLoaded', function() {
-                                                            callRadioOptionSelect('#radio_answer_type_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $value_op->fvf_main_field_option_id ?>','<?= $value->fvf_main_field_id; ?>', '<?= $value_op->enable_color_code_flag; ?>', '<?= $value_op->is_color_flag; ?>', '<?= $a ?>', '<?= $value_op->is_option_remark_required; ?>', '<?= $taskResponsibleId ?>', 'onload', '<?= $uniqueSectionCount ?>', '<?= $value_op->fvf_main_field_option_id ?>');
+                                                            callRadioOptionSelect('#radio_answer_type_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $value_op->fvf_main_field_option_id ?>', '<?= $value->fvf_main_field_id; ?>', '<?= $value_op->enable_color_code_flag; ?>', '<?= $value_op->is_color_flag; ?>', '<?= $a ?>', '<?= $value_op->is_option_remark_required; ?>', '<?= $taskResponsibleId ?>', 'onload', '<?= $uniqueSectionCount ?>', '<?= $value_op->fvf_main_field_option_id ?>');
                                                         });
 
                                                         <?php
@@ -872,7 +873,7 @@
                                                         #So we can direcly call the releated function. 
                                                         if (isset($repeat_section_call) && $repeat_section_call) {
                                                         ?>
-                                                            callRadioOptionSelect('#radio_answer_type_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $value_op->fvf_main_field_option_id ?>','<?= $value->fvf_main_field_id; ?>', '<?= $value_op->enable_color_code_flag; ?>', '<?= $value_op->is_color_flag; ?>', '<?= $a ?>', '<?= $value_op->is_option_remark_required; ?>', '<?= $taskResponsibleId ?>', 'onload', '<?= $uniqueSectionCount ?>', '<?= $value_op->fvf_main_field_option_id ?>');
+                                                            callRadioOptionSelect('#radio_answer_type_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $value_op->fvf_main_field_option_id ?>', '<?= $value->fvf_main_field_id; ?>', '<?= $value_op->enable_color_code_flag; ?>', '<?= $value_op->is_color_flag; ?>', '<?= $a ?>', '<?= $value_op->is_option_remark_required; ?>', '<?= $taskResponsibleId ?>', 'onload', '<?= $uniqueSectionCount ?>', '<?= $value_op->fvf_main_field_option_id ?>');
                                                         <?php
                                                         }
                                                         ?>
@@ -1005,7 +1006,21 @@
                         <?php
                         } else if ($value->fvf_main_field_type == "Attachment") { ?>
                             <div class="">
+                                <label class="form-label">Answer
+                                    <?php
+                                    $helpText = "";
+                                    if (isset($value->is_attachment_mandatory_required) && $value->is_attachment_mandatory_required == 1) {
+                                        $helpText = "{$value->attachment_upload_limit} attachment required";
+                                    } else {
+                                        $helpText = "Maximum {$value->attachment_upload_limit} attachment";
+                                    }
+                                    ?>
+                                    <span class="sub-label">(<?= $helpText ?>)</span>
+                                </label>
                                 <?php
+                                // echo "<pre>";
+                                // print_r($value);
+                                // echo "</pre>";
                                 if ($answerAttachment) {
                                 ?>
                                     <div class="mb-2 col-md-12 p-0">
@@ -1035,6 +1050,9 @@
                                     id="audit_temp_file_id_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>">
                                 <input
                                     type="file"
+                                    <?= $value->attachment_upload_limit > 1 ? "multiple" : "" ?>
+                                    data-is_mandatory="<?= $value->is_attachment_mandatory_required;// @mitesh@20022024#MultipleAttachment ?>"
+                                    data-max_upload_limit="<?= $value->attachment_upload_limit;// @mitesh@20022024#MultipleAttachment ?>"
                                     name="answer_attachment[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
                                     id="answer_attachment_file_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                     class="required_input form-control question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
@@ -1045,7 +1063,15 @@
                         } else if ($value->fvf_main_field_type == "MultipleImage") { ?>
                             <div class="mt-3">
                                 <label class="form-label">Answer
-                                    <span class="sub-label">(<?= $value->multi_imageupload_limit; ?> images required)</span>
+                                    <?php
+                                    $helpText = "";
+                                    if (isset($value->is_multiimage_mandatory_required) && $value->is_multiimage_mandatory_required == 1) {
+                                        $helpText = "{$value->multi_imageupload_limit} images required";
+                                    } else {
+                                        $helpText = "Maximum {$value->multi_imageupload_limit} image";
+                                    }
+                                    ?>
+                                    <span class="sub-label">(<?= $helpText ?>)</span>
                                 </label>
                                 <div class="MultipleImageDiv_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>">
                                     <?php
@@ -1081,11 +1107,13 @@
                                     <input
                                         type="file"
                                         multiple
+                                        accept="image/*"
                                         name="answer_multi_image[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
                                         id="answer_file_ma_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                         class="required_input form-control answser_image_input question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> answser_image_input_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                         data-max_upload_limit="<?= $value->multi_imageupload_limit; ?>"
                                         data-multi_imageupload_limit="<?= ($answerMultipleImageValue && !empty($answerMultipleImageValue)) ? ($value->multi_imageupload_limit - count($answerMultipleImageValue)) : $value->multi_imageupload_limit; ?>"
+                                        data-is_multiimage_mandatory_required="<?= isset($value->is_multiimage_mandatory_required) ? $value->is_multiimage_mandatory_required : 1 ?>"
                                         onchange="readImageUploadQues(this,'<?= $value->fvf_main_field_id; ?>','<?= $uniqueSectionCount ?>','MultipleImage');"
                                         <?= !$answerMultipleImage ? 'required' : '' ?>>
                                     <i class="fa fa-camera ml-3 mt-2 cursor-pointer fs-30"

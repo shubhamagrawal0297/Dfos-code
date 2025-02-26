@@ -390,7 +390,7 @@ if (!$isQuestionCreationAvailable):
                             <div class="modal-content" style="width: 100%;">
                                 <div class="modal-header" style="padding:10px;">
                                     <h5 class="modal-title">
-                                        Images Require To Attach
+                                        Number of files required
                                     </h5>
                                     <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="line-height: 20px;">
                                         <span aria-hidden="true">

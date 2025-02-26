@@ -691,10 +691,27 @@ class FormQuestionNewControllerApi extends REST_Controller
     function getAuditCloneData($answerData)
     {
         $answerData->is_na = $answerData->is_na ? "1" : "0";
+        
+        // $answerData->answer_attachment_url = "";
+        // if ($answerData->fvf_main_field_type == "Attachment") {
+        //     $answerData->answer_attachment_url = $answerData->answer ?  site_url() . MAIN_UPLOAD_PATH . "uploads/form_via_form/answertype_attachment/" . $answerData->answer : "";
+        // }
+
+        //@kiran@19022025#attachmentmultiselect - Attachment Type Multiselection
         $answerData->answer_attachment_url = "";
-        if ($answerData->fvf_main_field_type == "Attachment") {
-            $answerData->answer_attachment_url = $answerData->answer ?  site_url() . MAIN_UPLOAD_PATH . "uploads/form_via_form/answertype_attachment/" . $answerData->answer : "";
+        if ($answerData->fvf_main_field_type == "Attachment" && $answerData->answer) {
+            $attach_ex = explode(',', $answerData->answer);
+            $attach_multi = array();
+            foreach ($attach_ex as $attach_img) :
+                $attach_path = IMAGES_UPLOAD_DISPLAY_PATH."form_via_form/answertype_attachment/".$attach_img;
+                $attach_url = file_exists($attach_path) ? site_url() . $attach_path : '';
+                if ($attach_url) :
+                    $attach_multi[] = $attach_url;
+                endif;
+            endforeach;
+            $answerData->answer_attachment_url = implode(',', $attach_multi);
         }
+        //End@kiran
 
         $answerData->answer_attachment_fileurl = "";
         if ($answerData->answer_attachment) :

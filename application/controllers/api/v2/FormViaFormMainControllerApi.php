@@ -1229,6 +1229,26 @@ class FormViaFormMainControllerApi extends REST_Controller {
             $answer_data->answer_image_url = !empty($images_ar) ? implode(',', $images_ar) : '';
             $answer_data->answer_image = !empty($answer_image_new) ? implode(',', $answer_image_new) : '';
         endif;
+
+        //@kiran@19022025#attachmentmultiselect - Attachment Type Multiselection
+        $answer_data->answer_attachment_url = "";
+        if($answer_data->answer && in_array($answer_data->fvf_main_field_type,array("Attachment"))):
+            $attach_ex = array_filter(explode(',',$answer_data->answer));
+            $attach_ar = [];
+            $attach_ar_name = [];
+            foreach($attach_ex as $ans_img):
+                $attach_path = IMAGES_UPLOAD_DISPLAY_PATH."form_via_form/answertype_attachment/".$ans_img;
+                $attach_url = file_exists($attach_path) ? site_url() . $attach_path : '';
+                if($attach_url):
+                    $attach_ar[] = $attach_url;
+                    $attach_ar_name[] = $ans_img;
+                endif;
+            endforeach;
+            $answer_data->answer_attachment_url = $attach_ar ? implode(',',$attach_ar) : "";
+            $answer_data->answer = !empty($attach_ar_name) ? implode(',', $attach_ar_name) : '';
+        endif;
+        //End@kiran
+        
         // @Maulik@01072024 - add attachment url in audit edit
         $answer_data->answer_attachment_fileurl = "";
         if($answer_data->answer_attachment){

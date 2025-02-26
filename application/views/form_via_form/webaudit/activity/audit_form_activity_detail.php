@@ -170,13 +170,27 @@ $audit_detail = $activity_details->audit_detail;
                             <!-- @shraddha24052024- add sectionID attr -->
                             <p><strong><?= $labelData->app_question ?> <?= $value->fvf_main_field_name; ?> </strong></p>
                             <?php if ($value->fvf_main_field_type == "Attachment") : ?>
+                                <?php
+
+                                // echo "<pre>";
+                                // print_r($value);
+                                // echo "</pre>";
+
+                                ?>
                                 <p><strong><?= $labelData->app_answer ?></strong>
                                     <?php
                                     if (!$value->is_na) {
-                                        if ($value->answer) {
+                                        if ($value->answer) { 
+                                            //@mitesh@25022024#MultipleAttachment
+                                            $multipleAttachment = explode(",", $value->answer);
+                                            // echo "<pre>";
+                                            // print_r($multipleAttachment);
+                                            // echo "</pre>";
+                                            foreach ($multipleAttachment as $ma) {
                                     ?>
-                                            <a href="<?= $value->answer; ?>" target="_blank">View Attachment</a>
+                                                <a href="<?= $ma; ?>" target="_blank">View Attachment</a><br>
                                         <?php
+                                            }
                                         }
                                     } else {
                                         ?>
@@ -189,7 +203,7 @@ $audit_detail = $activity_details->audit_detail;
                                 <?php $multi_ans = explode(',', $value->answer);
                                 foreach ($multi_ans as $img_url) :
                                 ?>
-                                    <a href="javascript:void(0)" onclick="showDetails('<?= $img_url; ?>')"><img src="<?= $img_url; ?>" width="100"></a>
+                                    <a class="ml-2" title="Click here to preview" href="javascript:void(0)" onclick="showDetails('<?= $img_url; ?>')"><img src="<?= $img_url; ?>" width="100"></a>
                                 <?php endforeach; ?>
                             <?php else : ?>
                                 <p><strong><?= $labelData->app_answer ?></strong> <span
@@ -204,14 +218,13 @@ $audit_detail = $activity_details->audit_detail;
                             <!-- @Maulik@24-06-2024 - show attachment -->
                             <?php if ($value->answer_attachment && $value->answer_attachment_fileurl) : ?>
                                 <p><strong>Attachment : </strong>
-                                <?php 
-                                if(!empty($value->answer_attachment_fileurl))
-                                {
-                                ?>
-                                 <a href="<?= $value->answer_attachment_fileurl; ?>" target="_blank">View Attachment</a>
-                                <?php 
-                                }
-                                ?>
+                                    <?php
+                                    if (!empty($value->answer_attachment_fileurl)) {
+                                    ?>
+                                        <a href="<?= $value->answer_attachment_fileurl; ?>" target="_blank">View Attachment</a>
+                                    <?php
+                                    }
+                                    ?>
                                 </p>
                             <?php endif; ?>
                             <!-- end -->

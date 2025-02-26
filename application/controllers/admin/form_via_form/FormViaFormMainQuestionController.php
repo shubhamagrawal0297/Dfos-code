@@ -2765,7 +2765,7 @@ class FormViaFormMainQuestionController extends CI_Controller
     // end
     public function formViaFormNewMainFieldStore()
     {
-        //f echo '<pre>';print_r($_REQUEST);die();
+        // echo '<pre>';print_r($_REQUEST);die();
 
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         $section_id = $this->input->post("section_id");
@@ -2926,6 +2926,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         // @maulik 30-04-2024 add multiple image upload limit
         $multi_imageupload_limit = $this->input->post("multi_imageupload_limit");
         // $multi_imageupload_limit = $this->input->post("multi_imageupload_limit_hidden");
+        
         // to show info button in QR Code Answer type vipin#22Jan2024
         $is_view_info_button = $this->input->post("is_view_info_button");
         // to know which type of qrCode is scanned in qrcode type question #Vipin@24Jan2024
@@ -2937,24 +2938,31 @@ class FormViaFormMainQuestionController extends CI_Controller
             die();
         }
         $fvf_section_users = $fvf_section_users ? implode(',', $fvf_section_users) : '';
-
+        
         #Code by Mitesh 12 April 2024
         $existingQuestionImage = $_POST['existing_question_image']; #Get existing uploaded image url
         $existingQuestionVideo = $_POST['existing_question_video']; #Get existing uploaded video url
         $existingQuestionPDF = $_POST['existing_question_pdf']; #Get existing uploaded pdf url
-
+        
         $drillDownAPI = $this->input->post("drilldown_api");
         $drillDownRelationQuestionID = $this->input->post("drilldown_relational_qn_id");
-
+        
         //@kiran@17102024#answerreferenceaudit
         $is_answer_reference_audit = $this->input->post("is_answer_reference_audit");
-
+        
         //@kiran@10012025#questionncapprovers - Question level NC approvers
         $question_nc_approvers = $this->input->post('question_nc_approvers');
         //end@kiran
+        
+        $isMultiImageMandatoryRequired = $this->input->post("is_multiimage_mandatory_required_hidden");
 
+        $model_type = $this->input->post("model_type");
+
+     //  echo '<pre>';
+      // print_r($_POST);
+      // die;
         $this->db->trans_start(); #StartTransaction
-
+        
         $sectionData = array(
             "fvf_section_name" => trim($section_name), //Update section name on update
             "is_repeat_section" => $is_repeat_section ? 1 : 0,
@@ -3108,17 +3116,32 @@ class FormViaFormMainQuestionController extends CI_Controller
                 "past_days" => $past_days[$qkey] ? $past_days[$qkey] : 0,
                 "future_days" => $future_days[$qkey] ? $future_days[$qkey] : 0,
                 "type_settings" => $type_settings_value[$qkey] ? $type_settings_value[$qkey] : 0,
-                "multi_imageupload_limit" => $multi_imageupload_limit[$qkey] ? $multi_imageupload_limit[$qkey] : 1,
                 "drilldown_api" => $drillDownAPI[$qkey] ? $drillDownAPI[$qkey] : null,
                 "drilldown_relational_qn_id" => $drillDownRelationQuestionID[$qkey] ? $drillDownRelationQuestionID[$qkey] : null,
                 "is_answer_reference_audit" => $is_answer_reference_audit[$qkey] ? $is_answer_reference_audit[$qkey] : 0, //@kiran@17102024#answerreferenceaudit
                 "created_at" => CURRENT_DATETIME,
                 "is_question_json" => $jsonData, //@gunjan@13072024 - Add is_question_json column to get text color and checkbox flag for question informationa nd specification
                 "question_prefix" => $question_prefix[$qkey] ? $question_prefix[$qkey] : '', //@maulik@12-11-2024 ##-question-prefix
-
                 "question_nc_approvers" => isset($question_nc_approvers[$qkey]) && is_array($question_nc_approvers[$qkey]) ? implode(',',$question_nc_approvers[$qkey]) : null , //@kiran@10012025#questionncapprovers
-
             );
+            //@udit 17022024  attachment add 
+            if(isset($model_type[$qkey]) && $model_type[$qkey] == 'Attachment' )
+            {
+             
+            $insert_question["attachment_upload_limit"] = $multi_imageupload_limit[$qkey] ? $multi_imageupload_limit[$qkey] : 1;
+            $insert_question["is_multiimage_mandatory_required"] =  0;
+            $insert_question["multi_imageupload_limit"] =0;
+            $insert_question["is_attachment_mandatory_required"] = $isMultiImageMandatoryRequired[$qkey] == 1 ? 1 : 0;
+            }
+            else
+            {
+            
+            $insert_question["attachment_upload_limit"] =0;
+             $insert_question["multi_imageupload_limit"] = $multi_imageupload_limit[$qkey] ? $multi_imageupload_limit[$qkey] : 1;
+             $insert_question["is_attachment_mandatory_required"] =  0;
+            $insert_question["is_multiimage_mandatory_required"] = $isMultiImageMandatoryRequired[$qkey] == 1 ? 1 : 0;
+            }
+           
 
             // echo "<pre>";
             // print_r($insert_question);die;
@@ -3406,6 +3429,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         $url = $_SERVER['HTTP_REFERER'];
         redirect($url);
     } //End
+
 
     // @Nilesh@05042024-section quesion excel insert
     // @Maulik@08042024-section quesion excel insert add condition of "!== false"

@@ -238,9 +238,9 @@ class Form_audit_model extends CI_Model
 
             foreach ($question_answers as $value) {
 
-                if ($value->fvf_main_field_type == "Attachment") :
-                    $value->answer = $value->answer ?  site_url() . MAIN_UPLOAD_PATH . "uploads/form_via_form/answertype_attachment/" . $value->answer : "";
-                endif;
+                // if ($value->fvf_main_field_type == "Attachment") :
+                //     $value->answer = $value->answer ?  site_url() . MAIN_UPLOAD_PATH . "uploads/form_via_form/answertype_attachment/" . $value->answer : "";
+                // endif;
 
                 if ($value->answer_image) :
                     $answer_image_ex = explode(',', $value->answer_image);
@@ -265,10 +265,25 @@ class Form_audit_model extends CI_Model
                     $value->answer = implode(',', $answer_multi);
                 endif;
 
+                //@kiran@19022025#attachmentmultiselect - Attachment Type Multiselection
+                if ($value->fvf_main_field_type == "Attachment" && $value->answer) :
+                    $attach_ex = explode(',', $value->answer);
+                    $attach_multi = array();
+                    foreach ($attach_ex as $attach_img) :
+                        $attach_path = IMAGES_UPLOAD_DISPLAY_PATH."form_via_form/answertype_attachment/".$attach_img;
+                        $attach_url = file_exists($attach_path) ? site_url() . $attach_path : '';
+                        if ($attach_url) :
+                            $attach_multi[] = $attach_url;
+                        endif;
+                    endforeach;
+                    $value->answer = implode(',', $attach_multi);
+                endif;
+                //end
+
                 $value->is_edit_icon = $is_edit_icon_new;
                 // add Bluetooth @kiran@29012024
                 //@kiran@03052024 - Edit icon auditor condition based on answers table user_id
-                $edit_arr = array("Textbox", "Number", "Dropdown", "Checkbox", "Radio", "User", "Resource", "Date", "DateTime", "Scoring", "no_answer_type", "Time", "Bluetooth");
+                $edit_arr = array("Textbox", "Number", "Dropdown", "Checkbox", "Radio", "User", "Resource", "Date", "DateTime", "Scoring", "no_answer_type", "Time", "Bluetooth","MultipleImage","Attachment"); //@kiran@19022025 - Edit enabled for Attachment
                 if ($arg->user_id != $value->user_id && !$arg->is_supplier_report) :
                     $value->is_edit_icon = "0";
                 endif;

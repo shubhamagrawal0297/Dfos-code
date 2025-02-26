@@ -62,7 +62,7 @@
         // Check if capturing the image would exceed the limit
         if (multi_imageupload_limit && multi_imageupload_limit > 1) {
             if (currentImages >= multi_imageupload_limit) {
-                let message = 'Multiple Image Note : ' + multi_imageupload_limit + ' images are required to be upload';
+                let message = 'Multiple Image Note : ' + multi_imageupload_limit + ' Images are required to select together';
                 showSwalMessage('warning', message);
                 return false;
             }
@@ -194,6 +194,7 @@
 
     function readImageUploadQues(input, id, cloneId, callFrom) {
         let multi_imageupload_limit = $(input).attr('data-multi_imageupload_limit');
+        let is_multiimage_mandatory_required = $(input).attr('data-is_multiimage_mandatory_required') || 1; //@mitesh@13022025 - If atrribute exist then take its value else default true
         let max_upload_limit = $(input).attr('data-max_upload_limit');
         let questionSelector = id + "_" + cloneId;
         var totalSelectedImages = input.files.length;
@@ -243,8 +244,15 @@
         }
 
         if (typeof multi_imageupload_limit != 'undefined' && multi_imageupload_limit > 0) {
-            if (multi_imageupload_limit != totalSelectedImages) {
-                let message = 'Multiple Image Note : ' + multi_imageupload_limit + ' images are required to be upload';
+
+            let conditionalCheck = multi_imageupload_limit < totalSelectedImages;
+            if (is_multiimage_mandatory_required == 1) {
+                conditionalCheck = multi_imageupload_limit != totalSelectedImages;
+            }
+
+            if (conditionalCheck) {
+                //@mitesh@13022025 - Added condition to check if all required images are mandatory or not
+                let message = 'Multiple Image Note : ' + multi_imageupload_limit + ' images are required to select together';
                 showSwalMessage('warning', message);
                 if (callFrom != "MultipleImage") {
                     $(input).val('');
@@ -252,7 +260,7 @@
                     $(auditTempImageIdSelector + questionSelector).val('');
                 }
                 // Add custom validation attribute
-                $(input).attr('required', 'true').val('');//@mitesh@17012025 - When required images are not uploaded then clear the selected image files from input box
+                $(input).attr('required', 'true').val(''); //@mitesh@17012025 - When required images are not uploaded then clear the selected image files from input box
                 return false;
             }
         }
@@ -479,16 +487,53 @@
     }
 
     function readFileUploadQues(input, id, cloneId = "0") {
-        if (input.files && input.files[0]) {
-            uploadAnswerAttachment(input, input.files[0], id, cloneId);
+        //@mitesh@25022024#MultipleAttachment
+        let questionSelector = id + "_" + cloneId;
+
+        var totalSelectedAttachments = input.files.length;
+        var maxLimit = $(input).attr("data-max_upload_limit");
+        var isMandatory = $(input).attr("data-is_mandatory");
+
+        $("#audit_temp_file_id_" + questionSelector).val("");
+
+        var conditionalCheck = totalSelectedAttachments != maxLimit;
+        if (isMandatory == 0) {
+            var conditionalCheck = totalSelectedAttachments > maxLimit;
+        }
+        if (conditionalCheck) {
+            let message = 'Multiple Attachment Note : ' + maxLimit + ' attachment are required to select together';
+            showSwalMessage('warning', message);
+
+            $(input).val('');
+
+            // Add custom validation attribute
+            $(input).attr('required', 'true').val(''); //@mitesh@17012025 - When required images are not uploaded then clear the selected image files from input box
+            return false;
+
+        }
+        // if (input.files && input.files[0]) {
+        //     uploadAnswerAttachment(input, input.files[0], id, cloneId);
+        // }
+
+
+        for (let i = 0; i < totalSelectedAttachments; i++) {
+            (function(index) {
+                setTimeout(function() {
+                    uploadAnswerAttachment(input, input.files[index], id, cloneId, index);
+                }, index * 100); // 100ms delay between each  upload
+            })(i);
         }
     }
 
-    function uploadAnswerAttachment(thisa, file, id, cloneId = "0") {
+    function uploadAnswerAttachment(thisa, file, id, cloneId = "0", index = 0) {
         let questionSelector = id + "_" + cloneId;
 
+        // @mitesh@20022024#MultipleAttachment
+        let max_upload_limit = $(thisa).attr('data-max_upload_limit');
+        //alert(max_upload_limit);
+
         var data = new FormData();
-        data.append('answer_attachment', $("#answer_attachment_file_" + questionSelector).get(0).files[0]);
+        data.append('answer_attachment', $("#answer_attachment_file_" + questionSelector).get(0).files[index]);
         data.append('csrf_token', $("#csrf_token_id").val());
 
         let previousAttachment = false;
@@ -505,7 +550,18 @@
                 var data = JSON.parse(res);
                 if ($.trim(data)) {
                     $("#csrf_token_id").val(data.csrf_token);
-                    $("#audit_temp_file_id_" + questionSelector).val(data.audit_temp_file);
+                    //$("#audit_temp_file_id_" + questionSelector).val(data.audit_temp_file);
+
+                    var existingValue = $("#audit_temp_file_id_" + questionSelector).val();
+                    if (existingValue) {
+                        // If a value exists, append the new value as comma-separated
+                        $("#audit_temp_file_id_" + questionSelector).val(existingValue + ',' + data.audit_temp_file);
+                    } else {
+                        // If no value exists, directly bind the value
+                        $("#audit_temp_file_id_" + questionSelector).val(data.audit_temp_file);
+                    }
+
+                    /*@mitesh@25022024#MultipleAttachment
                     if (previousAttachment) //If any previously file upload path found then delete it
                     {
                         $.ajax({
@@ -520,7 +576,9 @@
                             }
                         });
                     }
-                    $("#preview_attachment_" + questionSelector).attr("href", data.audit_temp_file_url).show();
+                    */
+                    // $("#preview_attachment_" + questionSelector).attr("href", data.audit_temp_file_url).show();
+                    $("#preview_attachment_" + questionSelector).attr("href", data.audit_temp_file_url);
                 } else {
                     showFileUploadError();
                 }
@@ -619,7 +677,7 @@
                             $(answerFileSelector + questionSelector).attr("data-multi_imageupload_limit", (currentMultipleImgCount - newImageData.count)); //Update the multiple image count
                         }
 
-                        let markAsRequired = true;//Flag to mark attachment input as required ...
+                        let markAsRequired = true; //Flag to mark attachment input as required ...
                         if ($(answerFileSelector + questionSelector).attr("data-type") == "image_attachment") { // In case of image_attachment, if attachment is required based on that do it required or non required
                             if ($(answerFileSelector + questionSelector).attr("data-is-attachment-required") == 0) {
                                 markAsRequired = false

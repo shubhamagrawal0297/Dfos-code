@@ -1820,7 +1820,7 @@ Class FormViaFormMainModel extends CI_Model
     public function getAnswerDataEditView($arg){
         /*$this->db->select("fvf_main_ans_id,answer,fvf_main_field_type,fvf_main_field_name,fvf_main_field_id,is_value as answer_material_value,is_nc_marked,task_responsibility_id,task_target_date,task_status");*/
 
-        $this->db->select("ans.*,ans.is_value as answer_material_value,ans.is_na as is_na_ans,fa.form_unique_number,fa.module_id,fd.past_days,fd.future_days,fd.type_settings,fd.multi_imageupload_limit,fd.enable_attachment");
+        $this->db->select("ans.*,ans.is_value as answer_material_value,ans.is_na as is_na_ans,fa.form_unique_number,fa.module_id,fd.past_days,fd.future_days,fd.type_settings,fd.multi_imageupload_limit,attachment_upload_limit,fd.enable_attachment");
         $this->db->from("form_via_form_main_audit_answers ans");
         $this->db->join("form_via_form_main_audits fa","fa.fvf_main_audit_id = ans.fvf_main_audit_id");
         $this->db->join("form_via_form_main_fields fd","fd.fvf_main_field_id = ans.fvf_main_field_id");
@@ -1856,6 +1856,12 @@ Class FormViaFormMainModel extends CI_Model
         //#vipin@14Feb2024
         $data->radio_viewtype = $question_data->radio_viewtype;
         //end
+
+        //@kiran@19022025#attachmentmultiselect - Attachment Type Multiselection
+        $data->is_multiimage_mandatory_required = $question_data->is_multiimage_mandatory_required;
+        $data->is_attachment_mandatory_required = $question_data->is_attachment_mandatory_required;
+        $data->image_attachment_mandatory = $question_data->image_attachment_mandatory;
+        //end@kiran
 
         //@kiran@05072024 - Feature - Number Value to be Added in Edit Option
         $data->is_number_value = $question_data->is_number_value;
