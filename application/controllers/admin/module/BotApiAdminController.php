@@ -62,7 +62,8 @@ class BotApiAdminController extends CI_Controller
         }
         // echo '<pre>';print_r($data);exit;
         $data['boat_api_data'] = $this->Sitefunction->fetchData("modules_url",array("company_id"=>$this->company_id, "button_url_type"=>'3'),"","created_at","desc");
-        $data['modules_list'] = $this->Sitefunction->fetchData("modules",array("company_id"=>$this->company_id),"module_id,company_id,module_name");
+        //$data['modules_list'] = $this->Sitefunction->fetchData("modules",array("company_id"=>$this->company_id),"module_id,company_id,module_name");
+        $data['modules_list'] = $this->Sitefunction->fetchData("modules",array("company_id"=>$this->company_id,"deleted_at"=>'0000-00-00 00:00:00',"module_status"=>'0'),"module_id,company_id,module_name"); //@kiran@03022025
         
         // $data['module_id'] = $module_id;
         $data['screen_type'] = "dynamic-button";

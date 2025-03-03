@@ -388,7 +388,8 @@ $this->load->view("layout/header");
                                 <div class="form-check">
                                     <input class="form-check-input" type="radio" name="workflow_status" id="approve" value="1" <?= $workflow_approve_status == 1 ? 'checked' : '' ?>>
                                     <label class="form-check-label" for="approve">
-                                        Approve
+                                        <!-- Approve -->
+                                        Accepted <!-- @gunjan@2502025 - Changed status Approve to Accepted -->
                                     </label>
                                 </div>
                                 <div class="form-check">
@@ -406,7 +407,8 @@ $this->load->view("layout/header");
                                 <div class="form-check">
                                     <input class="form-check-input" type="radio" name="workflow_status" id="send_for_approval" value="4" <?= $workflow_approve_status == 4 ? 'checked' : '' ?>>
                                     <label class="form-check-label" for="send_for_approval">
-                                        Sent for Approval
+                                        <!-- Sent for Approval -->
+                                        Sent for Acceptance <!-- @gunjan@2502025 - Changed status Sent for Approval to Sent for Acceptance -->
                                     </label>
                                 </div>
                                 <!-- @maulik@20062024 - Workflow Update status add 3 more status -->

@@ -543,7 +543,7 @@ $this->load->view("layout/header");
                         <div class="clone_assigneduserdiv" style="display:none;">
                             <div class="form-group mt-4">
                                 <label for="clone_assigned_users" class="clone_assigned_users">
-                                    Assign Users<span style="color:red;">*</span>
+                                    Assign Users
                                 </label>
                                 <select class="form-control" name="clone_assigned_users[]" id="clone_assigned_users" style="width:100%" multiple>
                                 </select>
@@ -683,11 +683,11 @@ $this->load->view("layout/header");
                 }
 
                 //@kiran@22012025#checksheetclonenewkiran - set users required
-                let current_module_id = `<?=$currentModuleId;?>`;
-                if($("#clone_destination").val() != current_module_id && $("#clone_assigned_users").val() == ''){
-                    $(".assignuser_error").html('Please select users');
-                    return false;
-                }
+                // let current_module_id = `<?=$currentModuleId;?>`;
+                // if($("#clone_destination").val() != current_module_id && $("#clone_assigned_users").val() == ''){
+                //     $(".assignuser_error").html('Please select users');
+                //     return false;
+                // }
                 //End@kiran
 
             }
@@ -997,13 +997,15 @@ $this->load->view("layout/header");
                         if (data == 0) {
                             return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air  btn-warning">Pending</a>';
                         } else if (data == 1) {
-                            return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air btn-success">Approved</a>';
+                           // return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air btn-success">Approved</a>'; // @gunjan@2502025 - Code commented by gunjan
+                           return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air btn-success">Accepted</a>';// @gunjan@2502025 - Changed status Approve to Accepted
                         } else if (data == 2) {
                             return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air btn-danger">Reject</a>';
                         } else if (data == 3) { // @maulik@17062024 - add 'draft' status type
                             return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air btn btn-dark">Draft</a>';
                         } else if (data == 4) { // maulik@17062024 - add 'send for approval' status type
-                            return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air btn btn-info">Sent For Approval</a>';
+                            //return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air btn btn-info">Sent For Approval</a>'; // @gunjan@2502025 - Code commented by gunjan
+                            return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air btn btn-info">Sent for Acceptance</a>'; // @gunjan@2502025 - Sent for Approval to Sent for Acceptance
                         } else if (data == 5) { // maulik@20062024 - add 'Pending at Approver 1' status type
                             return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: cadetblue;color: white;">Pending at Approver 1</a>';
                         } else if (data == 6) { // maulik@20062024 - add 'Pending at Approver 2' status type

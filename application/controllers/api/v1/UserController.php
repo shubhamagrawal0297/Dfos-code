@@ -463,7 +463,8 @@ class UserController extends REST_Controller
 
                 // @gunjan@12122024 -  to show message for mandatory change password
                 if ($res->is_new_password == 1) {
-                    $res->is_new_password_Msg = 'testing message';
+                    //$res->is_new_password_Msg = 'testing message';
+                    $res->is_new_password_Msg = "Your password has been expired. Kindly change your password to access your acount."; //@kiran@03022025
                 }
                 //@end
 

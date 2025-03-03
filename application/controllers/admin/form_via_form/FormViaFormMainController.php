@@ -1067,6 +1067,8 @@ class FormViaFormMainController extends CI_Controller
         /* SKU #vipin@27june2023 */
         $array_arg = array("company_id" => $this->company_id, "module_id" => $this->module_id);
         $data['sku_list'] = $this->MaterialModel->getAssignedSKUDropdown($array_arg);
+        
+       
         // echo $this->db->last_query();exit();
         /* end */
 

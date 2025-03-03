@@ -74,27 +74,57 @@ class FormCloneNewController extends CI_Controller {
             redirect($_SERVER['HTTP_REFERER'],'refresh');     
         }
 
-        //Start Clone transcation
+        // Start Clone Transaction
         $this->db->trans_start();
 
-        $formData->moduleID = $moduleID;
-        $formData->clone_remark = $remark;
-        $formData->cloneType = $cloneType;
-        $formData->selectType = $selectType;
-        $formData->clone_assigned_users = $clone_assigned_users;
-        //Clone main-form-data
-        $mainFormID = $this->CloneFormData($formData,null); 
-        //Clone node connectors flowy
-        $this->cloneConnectorData($formData,$mainFormID);
-        //Clone secondary form data
-        $this->cloneSecondaryForms($formData,$mainFormID);
-        //Clone information form data
-        $this->cloneInformationForm($formData,$mainFormID);
+        try {
 
-        //Complete clone transaction
-        $this->db->trans_commit();
-        
-        $this->session->set_flashdata('success', 'Clonned successfully.');
+            $formData->moduleID = $moduleID;
+            $formData->clone_remark = $remark;
+            $formData->cloneType = $cloneType;
+            $formData->selectType = $selectType;
+            $formData->clone_assigned_users = $clone_assigned_users;
+            
+            //Clone main-form-data
+            $mainFormID = $this->CloneFormData($formData,null); 
+            if (!$mainFormID) {
+                throw new Exception("Failed to clone main form data.");
+            }
+            
+            // Clone node connectors flowy
+            if (!$this->cloneConnectorData($formData, $mainFormID)) {
+                throw new Exception("Failed to clone connector data.");
+            }
+
+            // Clone secondary form data
+            if (!$this->cloneSecondaryForms($formData, $mainFormID)) {
+                throw new Exception("Failed to clone secondary form data.");
+            }
+
+            /// Clone information form data
+            if (!$this->cloneInformationForm($formData, $mainFormID)) {
+                throw new Exception("Failed to clone information form data.");
+            }
+            
+            //Generate Form QR-code (No need to stop clonning if error ocurre in QR-code generation)
+            $this->generateFormQRcode($mainFormID,$moduleID);
+
+            // Commit transaction
+            $this->db->trans_complete();
+
+            // Check if transaction succeeded
+            if ($this->db->trans_status() === FALSE) {
+                throw new Exception("Transaction failed. Changes rolled back.");
+            }
+
+            $this->session->set_flashdata('success', 'Cloned successfully.');
+
+        } catch (Exception $e) {
+            $this->db->trans_rollback();
+            log_message('error', "Clone Transaction Failed: " . $e->getMessage());
+            $this->session->set_flashdata('error', 'Cloning failed. Error - '.$e->getMessage());
+        }
+
         redirect($_SERVER['HTTP_REFERER'],'refresh');
     }
 
@@ -185,7 +215,7 @@ class FormCloneNewController extends CI_Controller {
             
             //Remove users in case of clone to other module
             if(!$formData->linked_main_form && $formData->moduleID != $formData->module_id){
-                $formInsert['assigned_users'] = '';
+                //$formInsert['assigned_users'] = ''; //@kiran@28022025 - clone_assigned_users is non-mandatory, meaning the users will remain the same as in the cloned form.
                 if(is_array($formData->clone_assigned_users) && !empty($formData->clone_assigned_users)){
                     $formInsert['assigned_users'] = implode(',',$formData->clone_assigned_users);
                 }
@@ -301,7 +331,7 @@ class FormCloneNewController extends CI_Controller {
             ->get()
             ->result();
         if (!$sndforms) {
-            return [];
+            return true; // Secondary form not found
         }
         foreach($sndforms as $form){
             $form->moduleID = $formData->moduleID;
@@ -310,7 +340,11 @@ class FormCloneNewController extends CI_Controller {
             $form->selectType = $formData->selectType;
             $form->clone_assigned_users = $formData->clone_assigned_users;
             $new_secondary_form_id =$this->CloneFormData($form,$new_form_id);
+            if (!$new_secondary_form_id) {  // Return false only if cloning fails
+                return false;
+            }
         }
+        return true;  // Successfully cloned all secondary forms
     }
 
     //Find information forms
@@ -322,7 +356,7 @@ class FormCloneNewController extends CI_Controller {
             ->get()
             ->result();
         if (!$infoforms) {
-            return [];
+            return true; // Information form not found
         }
         foreach($infoforms as $form){
             $form->moduleID = $formData->moduleID;
@@ -331,7 +365,11 @@ class FormCloneNewController extends CI_Controller {
             $form->selectType = $formData->selectType;
             $form->clone_assigned_users = $formData->clone_assigned_users;
             $new_secondary_form_id =$this->CloneFormData($form,$new_form_id);
+            if (!$new_secondary_form_id) {  // Return false only if cloning fails
+                return false;
+            }
         }
+        return true;
     }
 
     //Clone Sections
@@ -532,8 +570,11 @@ class FormCloneNewController extends CI_Controller {
             $old_to_new_connector_ids[$oldConnectorID] = null; // Placeholder for new ID
         }
         
-        // Insert all new records at once
-        $this->db->insert_batch('form_via_form_node_connector', $cloned_data);
+        $batchSize = 5; // Adjust based on performance testing
+        $chunks = array_chunk($cloned_data, $batchSize);
+        foreach ($chunks as $batch) {
+            $this->db->insert_batch('form_via_form_node_connector', $batch);
+        }
     
         // Fetch newly inserted IDs
         $last_insert_id = $this->db->insert_id();
@@ -603,10 +644,13 @@ class FormCloneNewController extends CI_Controller {
             $cloned_data[] = $ifblock;
             $old_to_new_unique_ids[$oldUniqueID] = null; // Placeholder
         }
-    
-        // Insert all at once
-        $this->db->insert_batch('form_via_form_if_blocks', $cloned_data);
-    
+        
+        $batchSize = 5; // Adjust based on performance testing
+        $chunks = array_chunk($cloned_data, $batchSize);
+        foreach ($chunks as $batch) {
+            $this->db->insert_batch('form_via_form_if_blocks', $batch);
+        }
+        
         // Fetch newly inserted IDs
         $last_insert_id = $this->db->insert_id();
         foreach ($old_to_new_unique_ids as $old_id => $new_id) {
@@ -696,6 +740,22 @@ class FormCloneNewController extends CI_Controller {
             ]);
             $this->db->insert('form_via_form_main_approvers', $data);
         }
+    }
+
+    //@kiran@28022025 - Generate QRcode on clone
+    private function generateFormQRcode($new_form_id,$module_id){
+        $this->load->model("FormViaFormMainModel");
+        $qrdata = array(
+            "fvf_main_form_id"=>$new_form_id,
+            "module_id"=>$module_id,
+            "type" => "main_form"
+        );
+        $fvf_main_qrcode = $this->FormViaFormMainModel->generateQRCodeMainForm($qrdata);
+        if($fvf_main_qrcode){
+            $this->db->where('fvf_main_form_id',$new_form_id);
+            $this->db->update('form_via_form_main_forms',array('fvf_main_qrcode'=>$fvf_main_qrcode));
+        }
+        //End
     }
 }
 ?>

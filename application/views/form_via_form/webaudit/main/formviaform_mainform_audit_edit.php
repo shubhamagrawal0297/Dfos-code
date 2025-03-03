@@ -32,6 +32,10 @@
         color: #fff;
     }
 
+    .hide-btn {
+        display: none;
+    }
+
     /* #forNAButton{
     padding:15px;
 } */
@@ -52,6 +56,14 @@
         font-size: 22px;
         color: black;
         cursor: pointer;
+        float: inline-end;
+    }
+
+    .delete-file {
+        font-size: 22px;
+        color: #dd9393;
+        cursor: pointer;
+        float: inline-end;
     }
 
     .upload-image {
@@ -62,6 +74,10 @@
 
     .cancel-image {
         cursor: pointer;
+        margin-top: 12px;
+        margin-left: 10px;
+        font-size: 17px;
+        color: #dd9393;
     }
 
     .file-select-option {
@@ -71,6 +87,17 @@
     .hr-design {
         border: 1px solid #f1f1f1;
         width: 90%;
+    }
+
+    .help-text {
+        float: inline-end;
+        color: #dd9393;
+        font-style: italic;
+        margin-bottom: 20px;
+    }
+
+    .max-w-100 {
+        max-width: fit-content;
     }
 </style>
 <div class="edit_view">
@@ -87,6 +114,7 @@
     <form id="submitQuestionForm" method="post"
         action="<?= site_url(); ?>admin/web/formviaform/webaudit/mainform/audit-edit-store">
 
+        <input type="hidden" name="fvf_main_field_type" value="<?= $audit_data->fvf_main_field_type ?>">
         <input type="hidden" name="hidden_fvf_main_field_id" value="<?= $audit_data->fvf_main_field_id ?>">
         <input type="hidden" name="fvf_main_form_id" value="<?= $form_id; ?>"> <!--@shraddha@23052024- pass form-id with input field-->
         <input type="hidden" name="fvf_main_audit_id" value="<?= $audit_data->fvf_main_audit_id; ?>"> <!--@shraddha@23052024- pass Audit_id with input field-->
@@ -123,29 +151,30 @@
                         oninput="autoResize(this); <?= $convertFunction ? "convertText(this, '{$convertFunction}');" : "" ?>"
                         onfocus="autoResize(this)" type-setting="<?= $audit_data->type_settings ?>"
                         required><?php echo $audit_data->answer; ?></textarea>
-                <?php } ?>
-                <script>
-                    function convertText(textarea, conversionType) {
-                        let text = textarea.value;
-                        let convertedText;
-                        switch (conversionType) {
-                            case 'toLowerCase':
-                                convertedText = text.toLowerCase();
-                                break;
-                            case 'toUpperCase':
-                                convertedText = text.toUpperCase();
-                                break;
-                            case 'toTitleCase':
-                                convertedText = text.replace(/\w\S*/g, function(txt) {
-                                    return txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase();
-                                });
-                                break;
-                            default:
-                                convertedText = text;
+
+                    <script>
+                        function convertText(textarea, conversionType) {
+                            let text = textarea.value;
+                            let convertedText;
+                            switch (conversionType) {
+                                case 'toLowerCase':
+                                    convertedText = text.toLowerCase();
+                                    break;
+                                case 'toUpperCase':
+                                    convertedText = text.toUpperCase();
+                                    break;
+                                case 'toTitleCase':
+                                    convertedText = text.replace(/\w\S*/g, function(txt) {
+                                        return txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase();
+                                    });
+                                    break;
+                                default:
+                                    convertedText = text;
+                            }
+                            textarea.value = convertedText;
                         }
-                        textarea.value = convertedText;
-                    }
-                </script>
+                    </script>
+                <?php } ?>
                 <?php if ($audit_data->fvf_main_field_type == "Number") { ?>
                     <!-- <input type="number" name="answer" value="<?php echo $audit_data->answer; ?>" class="form-control" step="any" required onkeyup="return checkNCworkflow(<?= $audit_data->fvf_main_field_id; ?>)"> -->
                     <input type="number" name="answer" value="<?php echo $audit_data->answer; ?>" class="form-control"
@@ -160,6 +189,8 @@
                     // echo "<pre>";
                     // print_r($audit_data);
                     // echo "</pre>";
+                    $maxImage = $audit_data->multi_imageupload_limit;
+                    $isMultiImageMandatory = $audit_data->is_multiimage_mandatory_required;
                     $imageUrl = explode(",", $audit_data->answer_multiple_image_url);
                     $maxUploadLimit = $audit_data->multi_imageupload_limit;
                     if (count($imageUrl) != $maxUploadLimit) {
@@ -171,22 +202,38 @@
                     }
                 ?>
                     <div class="row">
+                        <div class="col-md-12">
+                            <?php
+                            if ($isMultiImageMandatory == 1) {
+                                echo "<p class='help-text'>* All the images are mandatory</p>";
+                            }
+                            ?>
+                        </div>
+                        <input type="hidden" class="maxImage" value="<?= $maxImage ?>">
+                        <input type="hidden" class="isMultiImageMandatory" value="<?= $isMultiImageMandatory ?>">
                         <input type="hidden" name="answer" value="<?php echo $audit_data->answer; ?>">
                         <?php
                         $i = 1;
                         foreach ($imageUrl as $image) {
                         ?>
                             <div class="col-md-12 mt-3">
-                                <div class="col-md-4 float-left">
+                                <div class="col-md-4 float-left view_uploaded_file">
                                     <img
-                                        src="<?= $image?$image:site_url('assets/app/media/img/no_image1.png') ?>"
-                                        alt="<?= $image?'Image':'No Image Attached' ?>"
+                                        src="<?= $image ? $image : site_url('assets/app/media/img/no_image1.png') ?>"
+                                        alt="<?= $image ? 'Image' : 'No Image Attached' ?>"
                                         width="100"
                                         id="imagepreview<?= $audit_data->fvf_main_ans_id; ?>_<?= $i ?>">
                                 </div>
-                                <div class="col-md-8 mt-4 float-left">
-                                    <i class="fa fa-edit edit-file" title="Edit Image"></i>
-                                    <!-- <i class="fa fa-times upload-image cancel-image float-left" title="Cancel"></i> -->
+                                <div class="col-md-8 mt-4 float-left max-w-100">
+                                    <?php
+                                    if ($isMultiImageMandatory == 0) {
+                                    ?>
+                                        <i class="fa fa-trash color-red delete-file ml-2 <?= !$image ? 'hide-btn' : '' ?>" data-field-type="<?= $audit_data->fvf_main_field_type ?>" title="Delete Attachment"></i>
+                                    <?php
+                                    }
+                                    ?>
+                                    <i class="fa fa-edit edit-file multi_image" title="Edit Image"></i>
+                                    <i class="fa fa-times upload-image cancel-image float-right" title="Cancel"></i>
                                     <input
                                         accept="image/*"
                                         type="file"
@@ -242,6 +289,12 @@
                     $imageUrl = explode(",", $audit_data->answer_attachment_url);
                     $maxAttachment = $audit_data->attachment_upload_limit;
                     $isAttachmentMandatory = $audit_data->is_attachment_mandatory_required;
+
+                    // echo "<pre>";
+                    // echo "Max Attachment = " . $maxAttachment;
+                    // echo "<br>";
+                    // echo "Is Attachment Mandatory = " . $isAttachmentMandatory;
+                    // echo "</pre>";
                     if (count($imageUrl) != $maxAttachment) {
                         for ($k = 0; $k < $maxAttachment; $k++) {
                             if (!isset($imageUrl[$k])) {
@@ -251,13 +304,22 @@
                     }
                 ?>
                     <div class="row">
+                        <div class="col-md-12">
+                            <?php
+                            if ($isAttachmentMandatory == 1) {
+                                echo "<p class='help-text'>* All the attachment are mandatory</p>";
+                            }
+                            ?>
+                        </div>
+                        <input type="hidden" class="maxAttachment" value="<?= $maxAttachment ?>">
+                        <input type="hidden" class="isAttachmentMandatory" value="<?= $isAttachmentMandatory ?>">
                         <input type="hidden" name="answer" value="<?php echo $audit_data->answer; ?>">
                         <?php
                         $i = 1;
                         foreach ($imageUrl as $image) {
                         ?>
                             <div class="col-md-12 mt-3">
-                                <div class="col-md-4 float-left">
+                                <div class="col-md-4 float-left view_uploaded_file">
                                     <?php
                                     if ($image) {
                                     ?>
@@ -271,8 +333,15 @@
                                     ?>
                                 </div>
                                 <div class="col-md-8 float-left">
+                                    <?php
+                                    if ($isAttachmentMandatory == 0) {
+                                    ?>
+                                        <i class="fa fa-trash color-red delete-file ml-2 <?= !$image ? 'hide-btn' : '' ?>" data-field-type="<?= $audit_data->fvf_main_field_type ?>" title="Delete Attachment"></i>
+                                    <?php
+                                    }
+                                    ?>
                                     <i class="fa fa-edit edit-file" title="Edit Attachment"></i>
-                                    <!-- <i class="fa fa-times upload-image cancel-image float-left" title="Cancel"></i> -->
+                                    <i class="fa fa-times upload-image cancel-image float-right" title="Cancel"></i>
                                     <input
                                         type="file"
                                         name="answer_image"
@@ -889,6 +958,40 @@
 
     //@shraddha@24052024- custom form validation
     $("#submitQuestionForm").submit(function(event) {
+        let fieldType = $("input[name=fvf_main_field_type]").val();
+
+        if (fieldType == "Attachment") {
+            let maxAttachment = $(".maxAttachment").val();
+            let isAttachmentMandatory = $(".isAttachmentMandatory").val();
+            let currentFiles = $("input[name=answer]").val() ? $("input[name=answer]").val().split(',').length : 0;
+            if (isAttachmentMandatory == 1) {
+                if (maxAttachment != currentFiles) {
+                    swal.fire(`Please upload all ${maxAttachment} required attachment`);
+                    return false;
+                }
+            } else {
+                if (currentFiles == 0 || !currentFiles) {
+                    swal.fire(`Please upload atleast 1 attachment`);
+                    return false;
+                }
+            }
+        } else if (fieldType == "MultipleImage") {
+            let maxImage = $(".maxImage").val();
+            let isMultiImageMandatory = $(".isMultiImageMandatory").val();
+            let currentFiles = $("input[name=answer]").val() ? $("input[name=answer]").val().split(',').length : 0;
+            if (isMultiImageMandatory == 1) {
+                if (maxImage != currentFiles) {
+                    swal.fire(`Please upload all ${maxImage} required images`);
+                    return false;
+                }
+            } else {
+                if (currentFiles == 0 || !currentFiles) {
+                    swal.fire(`Please upload atleast 1 image`);
+                    return false;
+                }
+            }
+        }
+
         $("#showErrMsg").html('');
         var isNAMarked = $("#is_na_id").val();
         var r = $("#is_na_id").parents().eq(3).find($("input[type='radio']")).val();
@@ -1280,11 +1383,19 @@
 
                     if (requestFrom == "Attachment") {
                         if (!currentImage) {
-                            newAnswer = currentAnswer + "," + data.audit_temp_file;
+                            if (currentAnswer) {
+                                newAnswer = currentAnswer + "," + data.audit_temp_file;
+                            } else {
+                                newAnswer = data.audit_temp_file;
+                            }
                         } else {
                             newAnswer = currentAnswer.replace(currentImage, data.audit_temp_file);
                         }
                         $(thisa).attr("data-current-img", data.audit_temp_file);
+
+                        $(thisa).closest('.col-md-8').find('.cancel-image').click();
+                        $(thisa).closest('.col-md-8').find('.delete-file').removeClass('hide-btn');
+                        $(thisa).closest('.col-md-8').siblings('.view_uploaded_file').html(`<a href="${data.audit_temp_file_url}" target="_blank" id="attachment_preview${id}">View Attachment</a>`);
                     } else {
                         if (!currentImage) {
                             newAnswer = currentAnswer + "," + data.audit_temp_image;
@@ -1292,6 +1403,9 @@
                             newAnswer = currentAnswer.replace(currentImage, data.audit_temp_image);
                         }
                         $(thisa).attr("data-current-img", data.audit_temp_image);
+
+                        $(thisa).closest('.col-md-8').find('.cancel-image').click();
+                        $(thisa).closest('.col-md-8').find('.delete-file').removeClass('hide-btn');
                     }
 
                     $("input[name=answer]").val(newAnswer);
@@ -1574,11 +1688,13 @@
         $('.edit-file').click(function() {
             // Find the closest parent with the class .col-md-8 and show the .upload-image input
             $(this).hide().closest('.col-md-8').find('.upload-image').show();
+            $(this).closest('.col-md-8').find('.delete-file').hide();
         });
         $('.cancel-image').click(function() {
             // Find the closest parent with the class .col-md-8 and show the .upload-image input
             $(this).hide().closest('.col-md-8').find('.upload-image').hide();
             $(this).closest('.col-md-8').find('.edit-file').show();
+            $(this).closest('.col-md-8').find('.delete-file').show();
         });
 
         //@mitesh@04072024
@@ -1940,6 +2056,49 @@
             format: 'yyyy-mm-dd',
             autoclose: true
         })
+    });
+
+    $(function() {
+        $(".delete-file").off('click').on('click', function() {
+            var currentImage = $(this).closest('.col-md-8').find('input[name="answer_image"]').attr('data-current-img');
+            let currentAnswer = $("input[name=answer]").val();
+
+            // Show SweetAlert2 confirmation dialog
+            Swal.fire({
+                title: 'Are you sure?',
+                text: 'Do you want to remove this?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, remove it!',
+                cancelButtonText: 'No, keep it',
+                reverseButtons: true
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Proceed with the deletion logic if the user confirms
+                    let newAnswer = currentAnswer.split(',').filter(function(file) {
+                        return file !== currentImage;
+                    }).join(',');
+
+                    $("input[name=answer]").val(newAnswer);
+                    $(this).closest('.col-md-8').find('input[name="answer_image"]').attr('data-current-img', "").val("");
+
+                    // Optionally, hide or remove the image preview or any other related UI
+                    $(this).closest('.col-md-8').find('img').hide(); // Hide the image preview, if any
+                    //Swal.fire('Removed!', 'The image has been removed.', 'success');
+                    if ($(this).attr("data-field-type") == "Attachment") {
+                        $(this).closest('.col-md-8').siblings('.view_uploaded_file').html("No Attachment");
+                    } else {
+                        $(this).closest('.col-md-8').siblings('.view_uploaded_file').find('img').attr('src', '<?= site_url('assets/app/media/img/no_image1.png') ?>');
+                    }
+                    $(this).hide();
+                } else {
+                    // Optionally, you can notify the user if they cancel
+                    //Swal.fire('Cancelled', 'The image was not removed.', 'info');
+                }
+            });
+        });
+
+
     });
 </script>
 <!-- @mitesh@04072024 -->

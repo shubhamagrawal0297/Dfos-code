@@ -69,7 +69,7 @@ $is_aggregator = $user_data['is_aggregator'];
         padding: 0px 5px;
         position: absolute;
         top: -17px;
-        /*	    right: 27%;*/
+        /*      right: 27%;*/
         font-size: 110%;
         font-weight: 600;
     }
@@ -204,7 +204,9 @@ $is_aggregator = $user_data['is_aggregator'];
                                 </li>
 
                                 <!-- @maulik@15102024 - ## commented and move to header.php file -->
-                                <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
+                                <!-- @udit@29012025 - ## Raise Ticket remove from header -->
+
+                                <!-- <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
                                     <a href="<?= site_url(); ?>admin/raise/ticket" class="m-menu__link ">
                                         <i class="m-menu__link-bullet fa fa-folder-open-o">
                                             <span></span>
@@ -213,7 +215,7 @@ $is_aggregator = $user_data['is_aggregator'];
                                             Raise Ticket
                                         </span>
                                     </a>
-                                </li>
+                                </li> -->
                             <?php endif; ?>
                             <?php if (in_array($user_role, array(2, 7))) : ?>
                                 <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
@@ -263,14 +265,14 @@ $is_aggregator = $user_data['is_aggregator'];
                                 <!-- <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
                                     <a href="<?= site_url(); ?>admin/service/tickets" class="m-menu__link ">
                                         <i class="m-menu__link-bullet fa fa-folder-open-o
-									"><span></span></i>
+                                    "><span></span></i>
                                         <span class="m-menu__link-text">Support</span>
                                     </a>
                                 </li> -->
                                 <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
                                     <a href="<?= site_url('admin/external/report/add'); ?>" class="m-menu__link ">
                                         <i class="m-menu__link-bullet fa fa-folder-open-o
-									"><span></span></i>
+                                    "><span></span></i>
                                         <span class="m-menu__link-text">Link External Reports</span>
                                     </a>
                                 </li>
@@ -278,7 +280,7 @@ $is_aggregator = $user_data['is_aggregator'];
                                 <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
                                     <a href="<?= site_url('admin/bot-api/add'); ?>" class="m-menu__link ">
                                         <i class="m-menu__link-bullet fa fa-folder-open-o
-									"><span></span></i>
+                                    "><span></span></i>
                                         <span class="m-menu__link-text">BOT API</span>
                                     </a>
                                 </li>
@@ -423,7 +425,7 @@ $is_aggregator = $user_data['is_aggregator'];
                     <a href="<?= site_url(); ?>admin/image-repository" class="m-menu__link ">
                         <i class="m-menu__link-icon flaticon-download"></i>
                         <span class="m-menu__link-text">
-                        Image Repository
+                            Image Repository
                         </span>
                     </a>
                 </li>
@@ -442,7 +444,7 @@ $is_aggregator = $user_data['is_aggregator'];
             <?php endif; ?>
 
             <?php //add raise ticket for normal user #vipin@18Jan2024
-            if (in_array($user_role, array(3))) : ?>
+            if (in_array($user_role, array(3)) && false) : #False added by Mitesh@28022025 - Confirmed with kiran?>
                 <li class="m-menu__item  m-menu__item--submenu m-menu__item--bottom-1" aria-haspopup="true" data-menu-submenu-toggle="hover">
                     <a href="#" class="m-menu__link m-menu__toggle">
                         <span class="m-menu__item-here"></span>
@@ -595,7 +597,7 @@ $is_aggregator = $user_data['is_aggregator'];
                     </li>
                 <?php } ?>
 
-                <?php 
+                <?php
                 //@kiran@20062024#userAdminModule //if (!in_array($user_role, array(3)) && !$is_aggregator)
                 if ($isModuleAdmin && !$is_aggregator):
                 ?>
@@ -622,52 +624,92 @@ $is_aggregator = $user_data['is_aggregator'];
                         </span>
                     </a>
                 </li>
-                <li class="m-menu__item m-menu__item--bottom-1 fvfschedule-menu" aria-haspopup="true">
-                    <a href="<?= site_url(); ?>admin/web/formviaform/schedule" class="m-menu__link">
-                        <span class="m-menu__item-here"></span>
-                        <i class="m-menu__link-icon flaticon-calendar-3"></i>
-                        <span class="m-menu__link-text">
-                            Schedules
-                        </span>
-                    </a>
-                </li>
-                <li class="m-menu__item m-menu__item--bottom-1 fvfactivity-menu" aria-haspopup="true">
-                    <a href="<?= site_url(); ?>admin/web/formviaform/main/auditedforms" class="m-menu__link">
 
-                        <span class="m-menu__item-here"></span>
-                        <i class="m-menu__link-icon flaticon-list"></i>
-                        <span class="m-menu__link-text">
-                            Activity
-                        </span>
-                    </a>
-                </li>
-                <li class="m-menu__item m-menu__item--bottom-1 fvftasktome-menu" aria-haspopup="true">
-                    <a href="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-list" class="m-menu__link">
-                        <span class="m-menu__item-here"></span>
-                        <i class="m-menu__link-icon flaticon-list-1"></i>
-                        <?php if (!empty($count_data)) { ?>
-                            <div class="notification-badge notification-count">
-                                <!-- Your notification content -->
+                <?php
+
+                $ScheduleDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(  #used for form_via_form
+                    array(
+                        'labelKey' => 'tab_schedule',
+                        'module_id' => $module_id,
+                        'company_id' => $company_id,
+                    )
+                );
+
+                $activityDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(  #used for form_via_form
+                    array(
+                        'labelKey' => 'tab_activity',
+                        'module_id' => $module_id,
+                        'company_id' => $company_id,
+                    )
+                );
+                $taskToMeDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(  #used for form_via_form
+                    array(
+                        'labelKey' => 'tab_tasktome',
+                        'module_id' => $module_id,
+                        'company_id' => $company_id,
+                    )
+                );
+                ?>
+                <?php if ($ScheduleDynamicName->is_display) { ?>
+
+                    <li class="m-menu__item m-menu__item--bottom-1 fvfschedule-menu" aria-haspopup="true">
+                        <a href="<?= site_url(); ?>admin/web/formviaform/schedule" class="m-menu__link">
+                            <span class="m-menu__item-here"></span>
+                            <i class="m-menu__link-icon flaticon-calendar-3"></i>
+                            <span class="m-menu__link-text">
+                                <?= isset($ScheduleDynamicName->label_name) ? $ScheduleDynamicName->label_name : 'Schedule';  ?>
+                            </span>
+                        </a>
+                    </li>
+                <?php  }
+                ?>
+
+                <?php if ($activityDynamicName->is_display) { ?>
+                    <li class="m-menu__item m-menu__item--bottom-1 fvfactivity-menu" aria-haspopup="true">
+                        <a href="<?= site_url(); ?>admin/web/formviaform/main/auditedforms" class="m-menu__link">
+
+                            <span class="m-menu__item-here"></span>
+                            <i class="m-menu__link-icon flaticon-list"></i>
+                            <span class="m-menu__link-text">
+                                <?= isset($activityDynamicName->label_name) ? $activityDynamicName->label_name : 'Activity';  ?>
+                            </span>
+                        </a>
+                    </li>
+
+                <?php  }
+                ?>
+
+                <?php if ($taskToMeDynamicName->is_display) {
+                ?>
+                    <li class="m-menu__item m-menu__item--bottom-1 fvftasktome-menu" aria-haspopup="true">
+                        <a href="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-list" class="m-menu__link">
+                            <span class="m-menu__item-here"></span>
+                            <i class="m-menu__link-icon flaticon-list-1"></i>
+                            <?php if (!empty($count_data)) { ?>
+                                <div class="notification-badge notification-count">
+                                    <!-- Your notification content -->
+                                    <i class="fa fa-bell1"></i>
+                                    <span class="badge1">
+                                        <?php if ($count_data->pending_task > 99) {
+                                            echo "99+";
+                                        } else {
+                                            echo $count_data->pending_task;
+                                        } ?>
+                                    </span> <!-- Replace 5 with your notification count -->
+                                </div>
+                            <?php } ?>
+                            <div class="notification-badge notification-count" style="display: none;">
                                 <i class="fa fa-bell1"></i>
-                                <span class="badge1">
-                                    <?php if ($count_data->pending_task > 99) {
-                                        echo "99+";
-                                    } else {
-                                        echo $count_data->pending_task;
-                                    } ?>
-                                </span> <!-- Replace 5 with your notification count -->
+                                <span class="badge1"></span>
                             </div>
-                        <?php } ?>
-                        <div class="notification-badge notification-count" style="display: none;">
-                            <i class="fa fa-bell1"></i>
-                            <span class="badge1"></span>
-                        </div>
-                        <span class="m-menu__link-text">
-                            Task To Me
-                        </span>
-                    </a>
-                </li>
-            <?php endif; ?>
+                            <span class="m-menu__link-text">
+                                <?= isset($taskToMeDynamicName->label_name) ? $taskToMeDynamicName->label_name : 'Task To Me';  ?>
+                            </span>
+                        </a>
+                    </li>
+            <?php
+                }
+            endif; ?>
 
             <?php if (!in_array($user_role, array(4))) : ?>
 

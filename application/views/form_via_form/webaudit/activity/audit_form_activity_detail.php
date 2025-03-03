@@ -180,16 +180,18 @@ $audit_detail = $activity_details->audit_detail;
                                 <p><strong><?= $labelData->app_answer ?></strong>
                                     <?php
                                     if (!$value->is_na) {
-                                        if ($value->answer) { 
+                                        if ($value->answer) {
                                             //@mitesh@25022024#MultipleAttachment
                                             $multipleAttachment = explode(",", $value->answer);
                                             // echo "<pre>";
                                             // print_r($multipleAttachment);
                                             // echo "</pre>";
                                             foreach ($multipleAttachment as $ma) {
-                                    ?>
-                                                <a href="<?= $ma; ?>" target="_blank">View Attachment</a><br>
+                                                if (basename($ma)) { #@mitesh@03032025-If attachment as valid filename then it will shown below
+                                            ?>
+                                                    <a href="<?= $ma; ?>" target="_blank">View Attachment</a><br>
                                         <?php
+                                                }
                                             }
                                         }
                                     } else {
@@ -453,8 +455,9 @@ $this->load->view("layout/image_preview");
         $("#optionaudit" + id).toggle();
     }
 
+    $(`.audit_edit_btn<?= $other_data->fvf_main_audit_id; ?>`).off('click').on('click', function(e) {
     //@kiran@02052024 - screen freeze on edit icon click issue resolved by adding fvf_main_audit_id in click and content model
-    $(document).on('click', `.audit_edit_btn<?= $other_data->fvf_main_audit_id; ?>`, function(e) {
+    //$(document).on('click', `.audit_edit_btn<?= $other_data->fvf_main_audit_id; ?>`, function(e) { //@mitesh@27022224 - As its called twice so comment this and added .off and click event above
         e.stopPropagation();
         var fvf_main_ans_id = $(this).attr("rel");
         var fvf_section_id = $(this).attr("sectionID"); //@shraddha@24052024
@@ -468,7 +471,10 @@ $this->load->view("layout/image_preview");
             },
             success: function(data) {
                 $(`.audit_edit_view<?= $other_data->fvf_main_audit_id; ?>`).html(data);
-                $(`#auditEditModel<?= $other_data->fvf_main_audit_id; ?>`).modal('toggle');
+                $(`#auditEditModel<?= $other_data->fvf_main_audit_id; ?>`).modal({
+                    backdrop: 'static',
+                    keyboard: false
+                }).modal('toggle');;
 
                 //@shraddha@23052024- search functionality
                 $(".DynamicSelect").select2({

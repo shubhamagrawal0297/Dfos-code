@@ -1,38 +1,38 @@
 <!-- //@kiran@10072024#boldreportdfos -->
 <head>
-	<meta charset="utf-8" />
-	<title>
-		<?= APP_TITLE; ?> | Dashboard
-	</title>
-	<script type="text/javascript">
-		window.onbeforeunload = function() {
-			var data = window.confirm("Did you save your stuff?");
-		}
-	</script>
-	<meta name="description" content="Latest updates and statistic charts">
-	<meta http-equiv="X-UA-Compatible" content="IE=edge">
-	<meta http-equiv="Cache-Control" content="no-cache" />
-	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-	<!--begin::Web font -->
-	<script src="<?= site_url(); ?>assets/externaljscss/jquery/webfont.js"></script>
-	<script>
-		WebFont.load({
-			google: {
-				"families": ["Montserrat:300,400,500,600,700", "Roboto:300,400,500,600,700"]
-				// "families": ["Noto+Sans+Devanagari:400,700"]
-			},
-			active: function() {
-				sessionStorage.fonts = true;
-			}
-		});
-	</script>
-	<!--end::Web font -->
-	
+    <meta charset="utf-8" />
+    <title>
+        <?= APP_TITLE; ?> | Dashboard
+    </title>
+    <script type="text/javascript">
+        window.onbeforeunload = function() {
+            var data = window.confirm("Did you save your stuff?");
+        }
+    </script>
+    <meta name="description" content="Latest updates and statistic charts">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta http-equiv="Cache-Control" content="no-cache" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <!--begin::Web font -->
+    <script src="<?= site_url(); ?>assets/externaljscss/jquery/webfont.js"></script>
+    <script>
+        WebFont.load({
+            google: {
+                "families": ["Montserrat:300,400,500,600,700", "Roboto:300,400,500,600,700"]
+                // "families": ["Noto+Sans+Devanagari:400,700"]
+            },
+            active: function() {
+                sessionStorage.fonts = true;
+            }
+        });
+    </script>
+    <!--end::Web font -->
+    
     <!--begin::Base Styles -->
-	<link href="<?= site_url(); ?>assets/vendors/base/vendors.bundle.css" rel="stylesheet" type="text/css" />
-	<link href="<?= site_url(); ?>assets/demo/demo3/base/style.bundle.css" rel="stylesheet" type="text/css" />
-	<link rel="shortcut icon" href="<?= site_url(); ?>assets/image_used/logo_login.png" />
-	<!--end::Base Styles -->
+    <link href="<?= site_url(); ?>assets/vendors/base/vendors.bundle.css" rel="stylesheet" type="text/css" />
+    <link href="<?= site_url(); ?>assets/demo/demo3/base/style.bundle.css" rel="stylesheet" type="text/css" />
+    <link rel="shortcut icon" href="<?= site_url(); ?>assets/image_used/logo_login.png" />
+    <!--end::Base Styles -->
 
     <link rel="stylesheet" href="<?=site_url();?>assets/js/boldreportviewer/bootstrap-theme/bold.theme.min.css" />
     <link rel="stylesheet" href="<?=site_url();?>assets/js/boldreportviewer/bold.widgets.core.bootstrap.min.css" />
@@ -181,7 +181,8 @@
 
 <!--Render the chart item. Add this script only if your report contains the chart report item.-->
 <script src="https://cdn.boldreports.com/7.1.9/scripts/data-visualization/ej.chart.min.js"></script>
-<script src="https://cdn.boldreports.com/7.1.9/scripts/bold.report-viewer.min.js"></script>
+<!-- <script src="https://cdn.boldreports.com/7.1.9/scripts/bold.report-viewer.min.js"></script> -->
+<script src="<?=site_url();?>assets/js/boldreportviewer/bold.report-viewer.min.js"></script>
 <script src="https://cdn.boldreports.com/7.1.9/scripts/bold.report-designer.min.js"></script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/crypto-js.min.js"></script>
