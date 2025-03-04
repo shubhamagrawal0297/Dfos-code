@@ -53,7 +53,7 @@
             <div class="col-md-6">
                 <div class="form-group">
                     <label class="form-label">Email <span id="alert">*</span></label>
-                    <input class="form-control m-input" type="email" id="Email" value="<?= $user_data->email ?? ''; ?>" name="email" required="" placeholder="Email *" title="Email" <?= ($user_data->email ? 'readonly' : '') ?>> <!-- @maulik@24012025 ## disabled email edit -->
+                    <input class="form-control m-input" type="email" id="Email" value="<?= $user_data->email ?? ''; ?>" name="email" required="" placeholder="Email *" title="Email"> <!-- @maulik@24012025 ## disabled email edit //@kiran@04032025 - Edit email enabled -->
                 </div>
             </div>
             <!-- <div class="col-md-6">
