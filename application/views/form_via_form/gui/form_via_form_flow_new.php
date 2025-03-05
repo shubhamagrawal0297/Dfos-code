@@ -860,6 +860,7 @@ $this->load->view("layout/header");
                         var isScheduleIconAvailable = `<?= $isScheduleIconAvailable ? true : false; ?>`;
                         var isViewControlsAvailable = `<?= $isViewControlsAvailable ? true : false; ?>`
                         var isEditIconAvailable = `<?= $isEditIconAvailable ? true : false; ?>`
+                        var ref_form_id = `<?=$reference_form_id?>`;//@mitesh@05032025#
                         // end@maulik
 
                         html += '<div class="d-flex">';
@@ -874,7 +875,7 @@ $this->load->view("layout/header");
                             // @maulik@09092024 - pass screen parameter in url so that i can again redirect back to previous url
                             html += '<a class="btn action_btn mr-3" style="margin-left: 5px;" href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=' + fvf_main_form_id + '&screen=workflow_list" title="Edit"><i class="flaticon-edit-1 editIcon"></i></a>';
                         }
-                        if (isCloneAvailable) {
+                        if (isCloneAvailable && !ref_form_id) {
                             html += `<a href="javascript:void(0)" class="btn action_btn" onclick="openChecksheetModal(${fvf_main_form_id},'${data.fvf_main_form_name}','${workApprovalStatus}')" title="Clone Checksheet">
                                     <img class='add_btns' src='<?= base_url("assets/image_used/copy.svg") ?>' alt='icon'>
                                 </a>`;

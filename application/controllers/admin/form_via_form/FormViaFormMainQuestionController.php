@@ -8262,21 +8262,21 @@ class FormViaFormMainQuestionController extends CI_Controller
     public function processExcel()
     {
         if ($_SERVER['HTTP_HOST'] == HERO_URL) {
- 
+
             $fvf_main_form_id = $this->input->post("fvf_main_form_id");
- 
+
             #Update main form flags => is_section_wise_audit and is_section_show
             $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, array(
                 'is_section_wise_audit' => 1,
                 'is_section_show' => 1,
             ));
- 
+
             if (!isset($_FILES["question_excel_file"]["name"]) || !$_FILES["question_excel_file"]["name"]) {
                 $this->session->set_flashdata('error', 'Please select excel file.');
                 //redirect($_SERVER['HTTP_REFERER']);
                 echo $_SERVER['HTTP_REFERER'];
             }
- 
+
             //@gunjan@16072024 - Validation added for PQCS1 and PQCS2 sheetname.
             $path = $_FILES["question_excel_file"]["tmp_name"];
             // $this->load->library("SpreadsheetLib");
@@ -8284,10 +8284,10 @@ class FormViaFormMainQuestionController extends CI_Controller
             $sheet_name2 = 'PQCS_2';
             // $this->load->library("SpreadsheetLib");
             $object = IOFactory::load($path);
- 
+
             $worksheet = $object->getSheetByName($sheet_name2);
             $worksheet1 = $object->getSheetByName($sheet_name);
- 
+
             //@gunjan@25072024 - Validation for  PQCS 2 starts here
             if (!$object->sheetNameExists($sheet_name) && !$object->sheetNameExists($sheet_name2)) {
                 //throw new Exception("Sheet '{$sheet_name}' not found in the Excel file.");
@@ -8295,13 +8295,13 @@ class FormViaFormMainQuestionController extends CI_Controller
                 echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
                 exit;
             }
- 
+
             $highestColumn = $worksheet->getHighestColumn(); // Last column with data
- 
+
             // Iterate through columns to find the first filled column
             $highestColumnIndex = Coordinate::columnIndexFromString($highestColumn);
             $first_filled_column = null;
- 
+
             for ($col = 1; $col <= $highestColumnIndex; $col++) { // Start from 1-based index
                 $columnLetter = Coordinate::stringFromColumnIndex($col); // Convert index to column letter
                 $cellValue = $worksheet->getCell($columnLetter . '1')->getValue(); // Use getCell with coordinate
@@ -8322,12 +8322,12 @@ class FormViaFormMainQuestionController extends CI_Controller
             //     $this->session->set_flashdata('error', 'Data must be entered between column A to U');
             //     echo site_url().'admin/formviaform/main/field/excel-upload/'.$fvf_main_form_id;exit;
             // }
- 
+
             $highestRow = 0;
             // Iterate through the rows to find the highest row number in column K
             foreach ($worksheet->getRowIterator() as $row) {
                 $cellValue = $worksheet->getCell('A' . $row->getRowIndex())->getValue();
- 
+
                 // Check if the cell in column G(Serial No) is not empty and the row number is higher than current highest
                 if (!empty($cellValue) && $row->getRowIndex() > $highestRow) {
                     $highestRow = $row->getRowIndex();
@@ -8337,7 +8337,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             for ($row = 7; $row <= $highestRow; $row++) {
                 // Get value of column K in the current row
                 $serialNo_value = $worksheet->getCell('A' . $row)->getValue();
- 
+
                 // Check if column K value is blank or null
                 if (empty($serialNo_value)) {
                     $getEmptyCellNo = 'A' . $row;
@@ -8358,7 +8358,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     $controlItem_value = $worksheet->getCell('H' . $row1)->getValue(); //get control unit values from column H
                     $controlItem_value2 = $worksheet->getCell('O' . $row1)->getValue(); //get control unit values from column O
                     $importantItem_value = $worksheet->getCell('F' . $row1)->getValue(); //get Important Item values from column O
- 
+
                     // Check if column A(sequence of process) and C(Process name) value is blank or null. If both colum are null then it will count the blank rows
                     if (empty($serialNo_value) && empty($processName_value)) {
                         break; // Exit the loop if column A and C value is blank
@@ -8369,21 +8369,21 @@ class FormViaFormMainQuestionController extends CI_Controller
                         echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
                         exit;
                     }
- 
+
                     // Handle error: validation to check Process Name value
                     if (empty($processName_value)) {
                         $this->session->set_flashdata('error', 'Error: Process name cannot be blank at column C.');
                         echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
                         exit;
                     }
- 
+
                     // Handle error: validation to check Control Items value
                     if (empty($controlItem_value) && empty($controlItem_value2)) {
                         $this->session->set_flashdata('error', 'Error: Control Item cannot be blank.Atleast one control item must be fill at column H or column O');
                         echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
                         exit;
                     }
- 
+
                     // Handle error: validation to check Important Items value
                     if ($importantItem_value != '') {
                         if ($importantItem_value != 'CTQ' && $importantItem_value != 'CTP' && $importantItem_value != 'P' && $importantItem_value != 'CTS') {
@@ -8399,7 +8399,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             $StartCell = 'A7';
             $cell = $row - 1;
             $EndCell = 'U' . $cell;
- 
+
             if ($this->isAnyCellMerged($worksheet, $StartCell, $EndCell, $path, $sheet_name2)) {
                 $this->session->set_flashdata('error', 'There is a merged cell within the range ' . $StartCell . ':' . $EndCell);
                 echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
@@ -8411,7 +8411,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             $sheet = $object->getActiveSheet();
             $hasHiddenRows = false;
             $hasHiddenColumns = false;
- 
+
             // validation to Check hidden rows
             foreach ($sheet->getRowIterator() as $row) {
                 $rowIndex = $row->getRowIndex();
@@ -8426,468 +8426,519 @@ class FormViaFormMainQuestionController extends CI_Controller
                 echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
                 exit;
             }
- 
-            /*
-            #### Save General Section
-            */
- 
-            $generalSectionName = "General Details";
-            $sectionID = $this->getSectionId($generalSectionName, $fvf_main_form_id);
- 
-            $generalSectionQuestion = $this->getGeneralSectionQuestion();
-            foreach ($generalSectionQuestion as $question) {
-                $data = new stdClass();
-                $data->fvf_main_form_id = $fvf_main_form_id;
-                $data->section_id = $sectionID;
-                $data->fieldType = $question['question_type'];
-                $data->qvalue = $question['question_name'];
-                $data->queSpec1 = "";
-                $data->queSpec2 = "";
-                $data->queSpec3 = "";
-                $data->queSpec4 = "";
-                $data->mainFieldInfo1 = "";
-                $data->mainFieldInfo2 = "";
-                $data->mainFieldInfo3 = "";
-                $data->mainFieldInfo4 = "";
-                $data->mainFieldInfo5 = "";
-                $data->criticalPointMapping = 0;
-                $data->is_na = 0;
-                $data->is_answer_remark = 0;
-                $data->image_attachment = 0;
-                $data->show_external_view_flag = 0;
-                $data->is_improvement = 0;
-                $data->is_number_value = 0;
-                $data->is_rnc = 0;
-                $data->is_info_display_view = '';
-                #Json Data for Question Specification Flag and color code - FRD 302000 @mitesh@05092024
-                $data->is_question_json = $this->getQuestionJson($data);
-                $this->insertQuestion($data);
-            }
-            /*
-            #### End - Save General Section
-            */
- 
-            //$path = $_FILES["question_excel_file"]["tmp_name"];
- 
-            //$this->load->library("SpreadsheetLib");
-            //$object = IOFactory::load($path);
- 
-            /*
-            #### Tier-II Supplier Confirmation - Start -10062024
-            # Read worksheet 1 - Suggested PQCS 1
-            */
- 
-            $partNo = 12; #Column L from Sheet 1
-            $partName = 13; #Column M from Sheet 1
-            $info1 = 15; #O column from Sheet 1
-            $info2 = 16; #P column from Sheet 1
-            $info3 = 17; #Q column from Sheet 1
-            $info4 = 18; #R column from Sheet 1
-            $info5 = 19; #S column from Sheet 1
- 
-            $staticFieldType = "Dropdown";
- 
-            $staticDropDownAnswers = [
-                "OK" => [
-                    'question' => [],
-                    'is_notok_flag' => null,
-                    'is_option_remark_required' => 0,
-                    'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
-                    'is_color_flag' => '#86B953' #mitesh16072024 - Color hex code
-                ],
-                "NG" => [
-                    'question' => [],
-                    'is_notok_flag' => null,
-                    'is_option_remark_required' => 1,
-                    'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
-                    'is_color_flag' => '#ff7d7d' #mitesh16072024 - Color hex code
-                ]
-            ];
- 
-            $sectionName = "Tier-II Supplier Confirmation";
-            $sectionID = $this->getSectionId($sectionName, $fvf_main_form_id);
-            //$worksheet = $object->getSheet(0); // Index 1 represents the second sheet
-            $sheet_name = 'PQCS_1';
-            $worksheet = $object->getSheetByName($sheet_name);
-            $highestRow = $worksheet->getHighestRow();
- 
-            $supplierValueTitle = trim($worksheet->getCell("O6")->getValue());
-            $locationByTitle = trim($worksheet->getCell("P6")->getValue());
-            $rawMaterialMethodTitle = trim($worksheet->getCell("Q6")->getValue());
-            $supplierRMSourceTitle = trim($worksheet->getCell("R6")->getValue());
-            $rmLocationTitle = trim($worksheet->getCell("S6")->getValue());
- 
-            for ($row = 7; $row <= $highestRow; $row++) #Sheet 1
-            {
-                $partNoValue = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($partNo) . $row)->getValue() ?? '');
-                $partNameValue = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($partName) . $row)->getValue() ?? '');
-                $mainFieldInfo1_1 = $supplierValueTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info1) . $row)->getValue() ?? '');
-                $mainFieldInfo2_1 = $locationByTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info2) . $row)->getValue() ?? '');
-                $mainFieldInfo3_1 = $rawMaterialMethodTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info3) . $row)->getValue() ?? '');
-                $mainFieldInfo4_1 = $supplierRMSourceTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info4) . $row)->getValue() ?? '');
-                $mainFieldInfo5_1 = $rmLocationTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info5) . $row)->getValue() ?? '');
- 
-                $data = new stdClass();
-                $data->fvf_main_form_id = $fvf_main_form_id;
-                $data->section_id = $sectionID;
-                $data->fieldType = $staticFieldType;
- 
-                $data->queSpec1 = "";
-                $data->queSpec2 = "";
-                $data->queSpec4 = "";
- 
-                $data->is_na = 0;
-                $data->is_answer_remark = 0;
-                $data->image_attachment = 1;
-                $data->show_external_view_flag = 0;
- 
-                $data->is_improvement = 0;
-                $data->is_number_value = 0;
-                $data->is_rnc = 0;
-                $data->is_info_display_view = 1;
- 
-                if ($partNoValue || $partNameValue) {
-                    $questionTitle = ($partNoValue ? $partNoValue . " - " : "") . $partNameValue;
-                    $data->qvalue = $questionTitle;
-                    $data->mainFieldInfo1 = $mainFieldInfo1_1;
-                    $data->mainFieldInfo2 = $mainFieldInfo2_1;
-                    $data->mainFieldInfo3 = $mainFieldInfo3_1;
-                    $data->mainFieldInfo4 = $mainFieldInfo4_1;
-                    $data->mainFieldInfo5 = $mainFieldInfo5_1;
- 
+
+            $this->db->trans_start();
+            try {
+                /*
+                #### Save General Section
+                */
+
+                $generalSectionName = "General Details";
+                $sectionID = $this->getSectionId($generalSectionName, $fvf_main_form_id);
+
+                $generalSectionQuestion = $this->getGeneralSectionQuestion();
+                foreach ($generalSectionQuestion as $question) {
+                    $data = new stdClass();
+                    $data->fvf_main_form_id = $fvf_main_form_id;
+                    $data->section_id = $sectionID;
+                    $data->fieldType = $question['question_type'];
+                    $data->qvalue = $question['question_name'];
+                    $data->queSpec1 = "";
+                    $data->queSpec2 = "";
+                    $data->queSpec3 = "";
+                    $data->queSpec4 = "";
+                    $data->mainFieldInfo1 = "";
+                    $data->mainFieldInfo2 = "";
+                    $data->mainFieldInfo3 = "";
+                    $data->mainFieldInfo4 = "";
+                    $data->mainFieldInfo5 = "";
                     $data->criticalPointMapping = 0;
                     $data->is_na = 0;
-                    $data->globalTagId = 29;
+                    $data->is_answer_remark = 0;
+                    $data->image_attachment = 0;
+                    $data->show_external_view_flag = 0;
+                    $data->is_improvement = 0;
+                    $data->is_number_value = 0;
+                    $data->is_rnc = 0;
+                    $data->is_info_display_view = '';
                     #Json Data for Question Specification Flag and color code - FRD 302000 @mitesh@05092024
                     $data->is_question_json = $this->getQuestionJson($data);
-                    $questionID = $this->insertQuestion($data);
- 
-                    #Save Dropdown Answers
-                    $queAnswer = new stdClass();
-                    $queAnswer->questionId = $questionID;
-                    $queAnswer->fieldType = $staticFieldType;
-                    $queAnswer->answerOption = $staticDropDownAnswers;
- 
-                    $this->insertQuestionAnswer($queAnswer);
-                    //echo "questionID = ".$questionID."<br>";
-                } else {
-                    break;
+                    $this->insertQuestion($data);
                 }
-            }
- 
-            /*
-            #### Tier-II Supplier Confirmation - End
-            */
- 
-            //$worksheet = $object->getSheet(1); // Index 1 represents the second sheet
-            $sheet_name = 'PQCS_2';
-            $worksheet = $object->getSheetByName($sheet_name);
-            $highestRow = $worksheet->getHighestRow();
-            $currentProcessName = "";
- 
-            #StaticColumns
-            $processColumn = 3; #C Column
-            $seqOfProcessColumn = 1; #A Column
- 
-            $questionColumn_1 = 8; #H - Control Item
-            $questionColumn_2 = 15;
- 
-            $specifiedValue_1 = 9;
-            $specifiedValue_2 = 16;
- 
-            $inspectedBy_1 = 10;
-            $inspectedBy_2 = 17;
- 
-            $inspectionMethod_1 = 11;
-            $inspectionMethod_2 = 18;
- 
-            $inspectionFrquency_1 = 12;
-            $inspectionFrquency_2 = 19;
- 
-            $dataFrom_1 = 13;
-            $dataFrom_2 = 20;
- 
-            $queSpec1Col = 5; #E-Trouble Mode
-            $queSpec2Col = 4; #D-Cycle Time
- 
-            $queSpec3Col_1 = 2; #B-Machine Name/Type
-            $queSpec3Col_2 = 2; #B-Machine Name/Type
- 
-            $queSpec4Col = 21; #Details of Process/Sketch
-            $queSpec5Col_1 = 6; #F-Important Term
-            $queSpec5Col_2 = 14; #N-Important Term
- 
-            $staticCriticalPointCheckText = [
-                "CTQ" => '#FF0000',
-                "CTS" => '#23DC02',
-                "CTP" => '#FFC000',
-                "P" => '#5C7AA9',
-            ];
- 
-            $staticFieldType = "Dropdown";
- 
-            $specifiedValueTitle = trim($worksheet->getCell("I5")->getValue());
-            $inspectedByTitle = trim($worksheet->getCell("J5")->getValue());
-            $inspectedMethodTitle = trim($worksheet->getCell("K5")->getValue());
-            $inspecttionFrequencyTitle = trim($worksheet->getCell("L5")->getValue());
-            $dataFromTitle = trim($worksheet->getCell("M5")->getValue());
- 
-            $staticCheboxValues = [
-                '1. Adequacy of Product / Process Parameters & Insp Freq',
-                '2. Adherence',
-                '3. Manpower Adequacy',
-                '4. Poka Yoke & its validation',
-                '5. Set up approval.',
-                '6. Insp Method (Gauges / Masters)',
-                '7. Handling /Ergonomics',
-                '8. Daily Maint / PM  (M/c / Jig / Fixture / Die )',
-                '9. CP / CPK (CTQs)',
-                '10. Rejection %',
-                '11. Data Recording',
-                '12. Other Reason (Please Specify in Remarks/Observations)',
-            ];
- 
-            $staticDropDownAnswers = [
-                "OK" => [
-                    'question' => [],
-                    'is_notok_flag' => null,
-                    'is_option_remark_required' => 0,
-                    'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
-                    'is_color_flag' => '#c5e0b4' #mitesh16072024 - Color hex code
-                ],
-                "NG" => [
-                    'question' => [
-                        'question_name' => 'Category of NCs',
-                        'answer_type' => 'Checkbox',
-                        'answer_values' => $staticCheboxValues
+                /*
+                #### End - Save General Section
+                */
+
+                //$path = $_FILES["question_excel_file"]["tmp_name"];
+
+                //$this->load->library("SpreadsheetLib");
+                //$object = IOFactory::load($path);
+
+                /*
+                #### Tier-II Supplier Confirmation - Start -10062024
+                # Read worksheet 1 - Suggested PQCS 1
+                */
+
+                $partNo = 12; #Column L from Sheet 1
+                $partName = 13; #Column M from Sheet 1
+                $info1 = 15; #O column from Sheet 1
+                $info2 = 16; #P column from Sheet 1
+                $info3 = 17; #Q column from Sheet 1
+                $info4 = 18; #R column from Sheet 1
+                $info5 = 19; #S column from Sheet 1
+
+                $staticFieldType = "Dropdown";
+
+                $staticDropDownAnswers = [
+                    "OK" => [
+                        'question' => [],
+                        'is_notok_flag' => null,
+                        'is_option_remark_required' => 0,
+                        'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
+                        'is_color_flag' => '#86B953' #mitesh16072024 - Color hex code
                     ],
-                    'is_notok_flag' => 1,
-                    'is_option_remark_required' => 1,
-                    'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
-                    'is_color_flag' => '#ff7d7d' #mitesh16072024 - Color hex code
-                ],
-                "OK - OPFI" => [
-                    'question' => [
-                        'question_name' => 'Category of NCs',
-                        'answer_type' => 'Checkbox',
-                        'answer_values' => $staticCheboxValues,
-                        'is_notok_flag' => 1
+                    "NG" => [
+                        'question' => [],
+                        'is_notok_flag' => null,
+                        'is_option_remark_required' => 1,
+                        'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
+                        'is_color_flag' => '#ff7d7d' #mitesh16072024 - Color hex code
+                    ]
+                ];
+
+                $sectionName = "Tier-II Supplier Confirmation";
+                $sectionID = $this->getSectionId($sectionName, $fvf_main_form_id);
+                //$worksheet = $object->getSheet(0); // Index 1 represents the second sheet
+                $sheet_name = 'PQCS_1';
+                $worksheet = $object->getSheetByName($sheet_name);
+                $highestRow = $worksheet->getHighestRow();
+
+                $supplierValueTitle = trim($worksheet->getCell("O6")->getValue());
+                $locationByTitle = trim($worksheet->getCell("P6")->getValue());
+                $rawMaterialMethodTitle = trim($worksheet->getCell("Q6")->getValue());
+                $supplierRMSourceTitle = trim($worksheet->getCell("R6")->getValue());
+                $rmLocationTitle = trim($worksheet->getCell("S6")->getValue());
+
+                $chunkSize = 100;  // Set the chunk size (number of rows to process at a time)
+                $startRow = 7;  // Starting row
+                $endRow = $highestRow;  // Highest row (you should already have this value from your code)
+
+                for ($chunkStart = $startRow; $chunkStart <= $endRow; $chunkStart += $chunkSize) {
+                    // Calculate the chunk end row
+                    $chunkEnd = min($chunkStart + $chunkSize - 1, $endRow);
+                    // Process the rows from $chunkStart to $chunkEnd
+                    for ($row = $chunkStart; $row <= $chunkEnd; $row++) {
+
+                        //for ($row = 7; $row <= $highestRow; $row++) #Sheet 1
+                        // {
+                        $partNoValue = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($partNo) . $row)->getValue() ?? '');
+                        $partNameValue = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($partName) . $row)->getValue() ?? '');
+                        $mainFieldInfo1_1 = $supplierValueTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info1) . $row)->getValue() ?? '');
+                        $mainFieldInfo2_1 = $locationByTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info2) . $row)->getValue() ?? '');
+                        $mainFieldInfo3_1 = $rawMaterialMethodTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info3) . $row)->getValue() ?? '');
+                        $mainFieldInfo4_1 = $supplierRMSourceTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info4) . $row)->getValue() ?? '');
+                        $mainFieldInfo5_1 = $rmLocationTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info5) . $row)->getValue() ?? '');
+
+                        $data = new stdClass();
+                        $data->fvf_main_form_id = $fvf_main_form_id;
+                        $data->section_id = $sectionID;
+                        $data->fieldType = $staticFieldType;
+
+                        $data->queSpec1 = "";
+                        $data->queSpec2 = "";
+                        $data->queSpec4 = "";
+
+                        $data->is_na = 0;
+                        $data->is_answer_remark = 0;
+                        $data->image_attachment = 1;
+                        $data->show_external_view_flag = 0;
+
+                        $data->is_improvement = 0;
+                        $data->is_number_value = 0;
+                        $data->is_rnc = 0;
+                        $data->is_info_display_view = 1;
+
+                        if ($partNoValue || $partNameValue) {
+                            $questionTitle = ($partNoValue ? $partNoValue . " - " : "") . $partNameValue;
+                            $data->qvalue = $questionTitle;
+                            $data->mainFieldInfo1 = $mainFieldInfo1_1;
+                            $data->mainFieldInfo2 = $mainFieldInfo2_1;
+                            $data->mainFieldInfo3 = $mainFieldInfo3_1;
+                            $data->mainFieldInfo4 = $mainFieldInfo4_1;
+                            $data->mainFieldInfo5 = $mainFieldInfo5_1;
+
+                            $data->criticalPointMapping = 0;
+                            $data->is_na = 0;
+                            $data->globalTagId = 29;
+                            #Json Data for Question Specification Flag and color code - FRD 302000 @mitesh@05092024
+                            $data->is_question_json = $this->getQuestionJson($data);
+                            $questionID = $this->insertQuestion($data);
+
+                            #Save Dropdown Answers
+                            $queAnswer = new stdClass();
+                            $queAnswer->questionId = $questionID;
+                            $queAnswer->fieldType = $staticFieldType;
+                            $queAnswer->answerOption = $staticDropDownAnswers;
+
+                            $this->insertQuestionAnswer($queAnswer);
+                            //echo "questionID = ".$questionID."<br>";
+                        } else {
+                            break;
+                        }
+                        // }
+                    }
+                }
+
+                /*
+                #### Tier-II Supplier Confirmation - End
+                */
+
+                //$worksheet = $object->getSheet(1); // Index 1 represents the second sheet
+                $sheet_name = 'PQCS_2';
+                $worksheet = $object->getSheetByName($sheet_name);
+                $highestRow = $worksheet->getHighestRow();
+                $currentProcessName = "";
+
+                #StaticColumns
+                $processColumn = 3; #C Column
+                $seqOfProcessColumn = 1; #A Column
+
+                $questionColumn_1 = 8; #H - Control Item
+                $questionColumn_2 = 15;
+
+                $specifiedValue_1 = 9;
+                $specifiedValue_2 = 16;
+
+                $inspectedBy_1 = 10;
+                $inspectedBy_2 = 17;
+
+                $inspectionMethod_1 = 11;
+                $inspectionMethod_2 = 18;
+
+                $inspectionFrquency_1 = 12;
+                $inspectionFrquency_2 = 19;
+
+                $dataFrom_1 = 13;
+                $dataFrom_2 = 20;
+
+                $queSpec1Col = 5; #E-Trouble Mode
+                $queSpec2Col = 4; #D-Cycle Time
+
+                $queSpec3Col_1 = 2; #B-Machine Name/Type
+                $queSpec3Col_2 = 2; #B-Machine Name/Type
+
+                $queSpec4Col = 21; #Details of Process/Sketch
+                $queSpec5Col_1 = 6; #F-Important Term
+                $queSpec5Col_2 = 14; #N-Important Term
+
+                $staticCriticalPointCheckText = [
+                    "CTQ" => '#FF0000',
+                    "CTS" => '#23DC02',
+                    "CTP" => '#FFC000',
+                    "P" => '#5C7AA9',
+                ];
+
+                $staticFieldType = "Dropdown";
+
+                $specifiedValueTitle = trim($worksheet->getCell("I5")->getValue());
+                $inspectedByTitle = trim($worksheet->getCell("J5")->getValue());
+                $inspectedMethodTitle = trim($worksheet->getCell("K5")->getValue());
+                $inspecttionFrequencyTitle = trim($worksheet->getCell("L5")->getValue());
+                $dataFromTitle = trim($worksheet->getCell("M5")->getValue());
+
+                $staticCheboxValues = [
+                    '1. Adequacy of Product / Process Parameters & Insp Freq',
+                    '2. Adherence',
+                    '3. Manpower Adequacy',
+                    '4. Poka Yoke & its validation',
+                    '5. Set up approval.',
+                    '6. Insp Method (Gauges / Masters)',
+                    '7. Handling /Ergonomics',
+                    '8. Daily Maint / PM  (M/c / Jig / Fixture / Die )',
+                    '9. CP / CPK (CTQs)',
+                    '10. Rejection %',
+                    '11. Data Recording',
+                    '12. Other Reason (Please Specify in Remarks/Observations)',
+                ];
+
+                $staticDropDownAnswers = [
+                    "OK" => [
+                        'question' => [],
+                        'is_notok_flag' => null,
+                        'is_option_remark_required' => 0,
+                        'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
+                        'is_color_flag' => '#c5e0b4' #mitesh16072024 - Color hex code
                     ],
-                    'is_notok_flag' => 1,
-                    'is_option_remark_required' => 1,
-                    'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
-                    'is_color_flag' => '#fce49c' #mitesh16072024 - Color hex code
-                ]
-            ];
- 
-            for ($row = 7; $row <= $highestRow; $row++) #For - QUALITY CHARACTERISTICS- Part 1
-            {
-                #getCellByColumnAndRow(Column, Row), Column starts from 0, Row starts from 1
-                $processName = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($processColumn) . $row)->getValue() ?? '');
-                if (!$processName) {
-                    break;
+                    "NG" => [
+                        'question' => [
+                            'question_name' => 'Category of NCs',
+                            'answer_type' => 'Checkbox',
+                            'answer_values' => $staticCheboxValues
+                        ],
+                        'is_notok_flag' => 1,
+                        'is_option_remark_required' => 1,
+                        'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
+                        'is_color_flag' => '#ff7d7d' #mitesh16072024 - Color hex code
+                    ],
+                    "OK - OPFI" => [
+                        'question' => [
+                            'question_name' => 'Category of NCs',
+                            'answer_type' => 'Checkbox',
+                            'answer_values' => $staticCheboxValues,
+                            'is_notok_flag' => 1
+                        ],
+                        'is_notok_flag' => 1,
+                        'is_option_remark_required' => 1,
+                        'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
+                        'is_color_flag' => '#fce49c' #mitesh16072024 - Color hex code
+                    ]
+                ];
+
+                $chunkSize = 100;  // Set the chunk size (number of rows to process at a time)
+                $startRow = 7;  // Starting row
+                $endRow = $highestRow;  // Highest row (you should already have this value from your code)
+
+                for ($chunkStart = $startRow; $chunkStart <= $endRow; $chunkStart += $chunkSize) {
+                    // Calculate the chunk end row
+                    $chunkEnd = min($chunkStart + $chunkSize - 1, $endRow);
+                    // Process the rows from $chunkStart to $chunkEnd
+                    for ($row = $chunkStart; $row <= $chunkEnd; $row++) {
+
+                        //for ($row = 7; $row <= $highestRow; $row++) #For - QUALITY CHARACTERISTICS- Part 1
+                        // {
+                        #getCellByColumnAndRow(Column, Row), Column starts from 0, Row starts from 1
+                        $processName = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($processColumn) . $row)->getValue() ?? '');
+                        if (!$processName) {
+                            break;
+                        }
+
+                        $sequenceProcess = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($seqOfProcessColumn) . $row)->getValue() ?? '');
+
+                        if ($sequenceProcess) {
+                            $processName = $sequenceProcess . " - " . $processName;
+                        }
+
+                        if ($currentProcessName != $processName) {
+                            $sectionID = $this->getSectionId($processName, $fvf_main_form_id);
+                        }
+
+                        $question_1 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($questionColumn_1) . $row)->getValue() ?? '');
+
+                        $mainFieldInfo1_1 = $specifiedValueTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($specifiedValue_1) . $row)->getValue() ?? '');
+                        $mainFieldInfo2_1 = $inspectedByTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($inspectedBy_1) . $row)->getValue() ?? '');
+                        $mainFieldInfo3_1 = $inspectedMethodTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($inspectionMethod_1) . $row)->getValue() ?? '');
+                        $mainFieldInfo4_1 = $inspecttionFrequencyTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($inspectionFrquency_1) . $row)->getValue() ?? '');
+                        $mainFieldInfo5_1 = $dataFromTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($dataFrom_1) . $row)->getValue() ?? '');
+
+                        // echo "<pre>";
+                        // echo "Section Name = ".$processName."<br>";
+                        // echo "Question 1 = ".$question_1."<br>";
+                        // echo "Question 2 = ".$question_2."<br><br>";  
+
+                        $data = new stdClass();
+                        $data->fvf_main_form_id = $fvf_main_form_id;
+                        $data->section_id = $sectionID;
+                        $data->fieldType = $staticFieldType;
+
+                        $data->queSpec1 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec1Col) . $row)->getValue() ?? '');
+                        $data->queSpec2 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec2Col) . $row)->getValue() ?? '');
+                        $data->queSpec4 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec4Col) . $row)->getValue() ?? '');
+
+                        $data->is_na = 1;
+                        $data->is_answer_remark = 1;
+                        $data->image_attachment = 1;
+                        $data->show_external_view_flag = 1;
+
+                        $data->is_improvement = 0;
+                        $data->is_number_value = 2; #0=Default-Nothing, 1=Number, 2=Alphanumeric
+                        $data->number_value_label = "Actual Value"; //FRD 302000 @mitesh@05092024
+                        $data->is_rnc = 1;
+                        $data->is_info_display_view = 1;
+
+                        if ($question_1) {
+                            $data->qvalue = $question_1 . " - QUALITY";
+                            $data->mainFieldInfo1 = $mainFieldInfo1_1;
+                            $data->mainFieldInfo2 = $mainFieldInfo2_1;
+                            $data->mainFieldInfo3 = $mainFieldInfo3_1;
+                            $data->mainFieldInfo4 = $mainFieldInfo4_1;
+                            $data->mainFieldInfo5 = $mainFieldInfo5_1;
+                            $data->queSpec3 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec3Col_1) . $row)->getValue() ?? '');
+                            $data->queSpec5 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec5Col_1) . $row)->getValue() ?? '');
+
+                            //$data->criticalPointMapping = (in_array($data->queSpec5,$staticCriticalPointCheckText)) ? 1 : 0;
+                            $data->criticalPointMapping = 0; //Critical Point Mapping Flag Disabled - FRD 302000 @mitesh@05092024
+
+                            //Set Information Color based on Important Item(F Column Value) - FRD 302000 @mitesh@05092024
+                            $informationTextColor = isset($staticCriticalPointCheckText[$data->queSpec5]) ? $staticCriticalPointCheckText[$data->queSpec5] : '';
+
+                            #Json Data for Question Specification Flag and color code - FRD 302000 @mitesh@05092024
+                            $data->is_question_json = $this->getQuestionJson($data, $informationTextColor);
+
+                            $data->globalTagId = 29;
+                            $questionID = $this->insertQuestion($data);
+
+                            #Save Dropdown Answers
+                            $queAnswer = new stdClass();
+                            $queAnswer->questionId = $questionID;
+                            $queAnswer->fieldType = $staticFieldType;
+                            $queAnswer->answerOption = $staticDropDownAnswers;
+
+                            $this->insertQuestionAnswer($queAnswer);
+                            //echo "questionID = ".$questionID."<br>";
+                        }
+                        $currentProcessName = $processName;
+                        // }
+                    }
                 }
- 
-                $sequenceProcess = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($seqOfProcessColumn) . $row)->getValue() ?? '');
-               
-                if ($sequenceProcess) {
-                    $processName = $sequenceProcess . " - " . $processName;
+
+                #Part 2
+                $currentProcessName = "";
+
+                $chunkSize = 100;  // Set the chunk size (number of rows to process at a time)
+                $startRow = 7;  // Starting row
+                $endRow = $highestRow;  // Highest row (you should already have this value from your code)
+
+                for ($chunkStart = $startRow; $chunkStart <= $endRow; $chunkStart += $chunkSize) {
+                    // Calculate the chunk end row
+                    $chunkEnd = min($chunkStart + $chunkSize - 1, $endRow);
+                    // Process the rows from $chunkStart to $chunkEnd
+                    for ($row = $chunkStart; $row <= $chunkEnd; $row++) {
+                        // for ($row = 7; $row <= $highestRow; $row++) # For - CONTROL OF MANUFACTURING CONDITIONS
+                        // {
+                        #getCellByColumnAndRow(Column, Row), Column starts from 0, Row starts from 1
+                        $processName = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($processColumn) . $row)->getValue() ?? '');
+                        if (!$processName) {
+                            break;
+                        }
+
+                        $sequenceProcess = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($seqOfProcessColumn) . $row)->getValue() ?? '');
+
+                        if ($sequenceProcess) {
+                            $processName = $sequenceProcess . " - " . $processName;
+                        }
+
+                        if ($currentProcessName != $processName) {
+                            $sectionID = $this->getSectionId($processName, $fvf_main_form_id);
+                        }
+
+                        $question_2 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($questionColumn_2) . $row)->getValue() ?? '');
+
+                        $mainFieldInfo1_2 = $specifiedValueTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($specifiedValue_2) . $row)->getValue() ?? '');
+                        $mainFieldInfo2_2 = $inspectedByTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($inspectedBy_2) . $row)->getValue() ?? '');
+                        $mainFieldInfo3_2 = $inspectedMethodTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($inspectionMethod_2) . $row)->getValue() ?? '');
+                        $mainFieldInfo4_2 = $inspecttionFrequencyTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($inspectionFrquency_2) . $row)->getValue() ?? '');
+                        $mainFieldInfo5_2 = $dataFromTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($dataFrom_2) . $row)->getValue() ?? '');
+
+                        $data = new stdClass();
+                        $data->fvf_main_form_id = $fvf_main_form_id;
+                        $data->section_id = $sectionID;
+                        $data->fieldType = $staticFieldType;
+                        $data->queSpec1 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec1Col) . $row)->getValue() ?? '');
+                        $data->queSpec2 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec2Col) . $row)->getValue() ?? '');
+                        $data->queSpec4 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec4Col) . $row)->getValue() ?? '');
+
+                        $data->is_na = 1;
+                        $data->is_answer_remark = 1;
+                        $data->image_attachment = 1;
+                        $data->show_external_view_flag = 1;
+
+                        $data->is_improvement = 0;
+                        $data->is_number_value = 2; #0=Default-Nothing, 1=Number, 2=Alphanumeric
+                        $data->number_value_label = "Actual Value"; //FRD 302000 @mitesh@05092024
+                        $data->is_rnc = 1;
+                        $data->is_info_display_view = 1;
+
+                        if ($question_2) {
+                            $data->qvalue = $question_2 . " - MANUFACTURING";
+                            $data->mainFieldInfo1 = $mainFieldInfo1_2;
+                            $data->mainFieldInfo2 = $mainFieldInfo2_2;
+                            $data->mainFieldInfo3 = $mainFieldInfo3_2;
+                            $data->mainFieldInfo4 = $mainFieldInfo4_2;
+                            $data->mainFieldInfo5 = $mainFieldInfo5_2;
+                            $data->queSpec3 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec3Col_2) . $row)->getValue() ?? '');
+                            $data->queSpec5 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec5Col_2) . $row)->getValue() ?? '');
+
+                            //$data->criticalPointMapping = (in_array($data->queSpec5,$staticCriticalPointCheckText)) ? 1 : 0;
+                            $data->criticalPointMapping = 0; //Critical Point Mapping Flag Disabled - FRD 302000 @mitesh@05092024
+
+                            //Set Information Color based on Important Item(F Column Value) - FRD 302000 @mitesh@05092024
+                            $informationTextColor = isset($staticCriticalPointCheckText[$data->queSpec5]) ? $staticCriticalPointCheckText[$data->queSpec5] : '';
+
+                            #Json Data for Question Specification Flag and color code - FRD 302000 @mitesh@05092024
+                            $data->is_question_json = $this->getQuestionJson($data, $informationTextColor);
+
+                            $data->globalTagId = 30;
+                            $questionID = $this->insertQuestion($data);
+
+                            #Save Dropdown Answers
+                            $queAnswer = new stdClass();
+                            $queAnswer->questionId = $questionID;
+                            $queAnswer->fieldType = $staticFieldType;
+                            $queAnswer->answerOption = $staticDropDownAnswers;
+
+                            $this->insertQuestionAnswer($queAnswer);
+                            //echo "questionID = ".$questionID."<br>";
+                        }
+                        $currentProcessName = $processName;
+                        //}
+                    }
                 }
- 
-                if ($currentProcessName != $processName) {
-                    $sectionID = $this->getSectionId($processName, $fvf_main_form_id);
-                }
- 
-                $question_1 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($questionColumn_1) . $row)->getValue() ?? '');
- 
-                $mainFieldInfo1_1 = $specifiedValueTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($specifiedValue_1) . $row)->getValue() ?? '');
-                $mainFieldInfo2_1 = $inspectedByTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($inspectedBy_1) . $row)->getValue() ?? '');
-                $mainFieldInfo3_1 = $inspectedMethodTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($inspectionMethod_1) . $row)->getValue() ?? '');
-                $mainFieldInfo4_1 = $inspecttionFrequencyTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($inspectionFrquency_1) . $row)->getValue() ?? '');
-                $mainFieldInfo5_1 = $dataFromTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($dataFrom_1) . $row)->getValue() ?? '');
- 
-                // echo "<pre>";
-                // echo "Section Name = ".$processName."<br>";
-                // echo "Question 1 = ".$question_1."<br>";
-                // echo "Question 2 = ".$question_2."<br><br>";  
- 
-                $data = new stdClass();
-                $data->fvf_main_form_id = $fvf_main_form_id;
-                $data->section_id = $sectionID;
-                $data->fieldType = $staticFieldType;
- 
-                $data->queSpec1 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec1Col) . $row)->getValue() ?? '');
-                $data->queSpec2 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec2Col) . $row)->getValue() ?? '');
-                $data->queSpec4 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec4Col) . $row)->getValue() ?? '');
- 
-                $data->is_na = 1;
-                $data->is_answer_remark = 1;
-                $data->image_attachment = 1;
-                $data->show_external_view_flag = 1;
- 
-                $data->is_improvement = 0;
-                $data->is_number_value = 2; #0=Default-Nothing, 1=Number, 2=Alphanumeric
-                $data->number_value_label = "Actual Value"; //FRD 302000 @mitesh@05092024
-                $data->is_rnc = 1;
-                $data->is_info_display_view = 1;
- 
-                if ($question_1) {
-                    $data->qvalue = $question_1 . " - QUALITY";
-                    $data->mainFieldInfo1 = $mainFieldInfo1_1;
-                    $data->mainFieldInfo2 = $mainFieldInfo2_1;
-                    $data->mainFieldInfo3 = $mainFieldInfo3_1;
-                    $data->mainFieldInfo4 = $mainFieldInfo4_1;
-                    $data->mainFieldInfo5 = $mainFieldInfo5_1;
-                    $data->queSpec3 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec3Col_1) . $row)->getValue() ?? '');
-                    $data->queSpec5 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec5Col_1) . $row)->getValue() ?? '');
- 
-                    //$data->criticalPointMapping = (in_array($data->queSpec5,$staticCriticalPointCheckText)) ? 1 : 0;
-                    $data->criticalPointMapping = 0; //Critical Point Mapping Flag Disabled - FRD 302000 @mitesh@05092024
- 
-                    //Set Information Color based on Important Item(F Column Value) - FRD 302000 @mitesh@05092024
-                    $informationTextColor = isset($staticCriticalPointCheckText[$data->queSpec5]) ? $staticCriticalPointCheckText[$data->queSpec5] : '';
- 
+
+                /*
+                #### Save General Highlight
+                */
+
+                $generalSectionName = "General Highlights";
+                $sectionID = $this->getSectionId($generalSectionName, $fvf_main_form_id);
+
+                $generalSectionQuestion = $this->getGeneralHighlightQuestion();
+                foreach ($generalSectionQuestion as $question) {
+                    $data = new stdClass();
+                    $data->fvf_main_form_id = $fvf_main_form_id;
+                    $data->section_id = $sectionID;
+                    $data->fieldType = $question['question_type'];
+                    $data->qvalue = $question['question_name'];
+                    $data->queSpec1 = "";
+                    $data->queSpec2 = "";
+                    $data->queSpec3 = "";
+                    $data->queSpec4 = "";
+                    $data->mainFieldInfo1 = "";
+                    $data->mainFieldInfo2 = "";
+                    $data->mainFieldInfo3 = "";
+                    $data->mainFieldInfo4 = "";
+                    $data->mainFieldInfo5 = "";
+                    $data->criticalPointMapping = 1; //Enable Critical Point Mapping Check - FRD 302000 @mitesh@05092024
+                    $data->is_na = 0;
+                    $data->is_answer_remark = 0;
+                    $data->image_attachment = 1; //Enable Image Attachment Check - FRD 302000 @mitesh@05092024
+                    $data->show_external_view_flag = 0;
+                    $data->is_improvement = 0;
+                    $data->is_number_value = 0;
+                    $data->is_rnc = 0;
+                    $data->is_info_display_view = '';
                     #Json Data for Question Specification Flag and color code - FRD 302000 @mitesh@05092024
-                    $data->is_question_json = $this->getQuestionJson($data, $informationTextColor);
- 
-                    $data->globalTagId = 29;
-                    $questionID = $this->insertQuestion($data);
- 
-                    #Save Dropdown Answers
-                    $queAnswer = new stdClass();
-                    $queAnswer->questionId = $questionID;
-                    $queAnswer->fieldType = $staticFieldType;
-                    $queAnswer->answerOption = $staticDropDownAnswers;
- 
-                    $this->insertQuestionAnswer($queAnswer);
-                    //echo "questionID = ".$questionID."<br>";
+                    $data->is_question_json = $this->getQuestionJson($data);
+                    $this->insertQuestion($data);
                 }
-                $currentProcessName = $processName;
+                /*
+                #### End - Save General Section
+                */
+                //echo "Done";die;
+                $this->session->set_flashdata('success', 'Excel Imported Successfully');
+
+                // Commit transaction
+                $this->db->trans_complete();
+
+                // Check if transaction succeeded
+                if ($this->db->trans_status() === FALSE) {
+                    throw new Exception("Transaction failed. Changes rolled back.");
+                }
+            } catch (Exception $e) {
+                $this->db->trans_rollback();
+                log_message('error', "Excel Import failed : " . $e->getMessage());
+                $this->session->set_flashdata('error', 'Excel Imported failed. Error - ' . $e->getMessage());
             }
- 
-            #Part 2
-            $currentProcessName = "";
-            for ($row = 7; $row <= $highestRow; $row++) # For - CONTROL OF MANUFACTURING CONDITIONS
-            {
-                #getCellByColumnAndRow(Column, Row), Column starts from 0, Row starts from 1
-                $processName = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($processColumn) . $row)->getValue() ?? '');
-                if (!$processName) {
-                    break;
-                }
- 
-                $sequenceProcess = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($seqOfProcessColumn) . $row)->getValue() ?? '');
- 
-                if ($sequenceProcess) {
-                    $processName = $sequenceProcess . " - " . $processName;
-                }
- 
-                if ($currentProcessName != $processName) {
-                    $sectionID = $this->getSectionId($processName, $fvf_main_form_id);
-                }
- 
-                $question_2 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($questionColumn_2) . $row)->getValue() ?? '');
- 
-                $mainFieldInfo1_2 = $specifiedValueTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($specifiedValue_2) . $row)->getValue() ?? '');
-                $mainFieldInfo2_2 = $inspectedByTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($inspectedBy_2) . $row)->getValue() ?? '');
-                $mainFieldInfo3_2 = $inspectedMethodTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($inspectionMethod_2) . $row)->getValue() ?? '');
-                $mainFieldInfo4_2 = $inspecttionFrequencyTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($inspectionFrquency_2) . $row)->getValue() ?? '');
-                $mainFieldInfo5_2 = $dataFromTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($dataFrom_2) . $row)->getValue() ?? '');
- 
-                $data = new stdClass();
-                $data->fvf_main_form_id = $fvf_main_form_id;
-                $data->section_id = $sectionID;
-                $data->fieldType = $staticFieldType;
-                $data->queSpec1 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec1Col) . $row)->getValue() ?? '');
-                $data->queSpec2 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec2Col) . $row)->getValue() ?? '');
-                $data->queSpec4 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec4Col) . $row)->getValue() ?? '');
- 
-                $data->is_na = 1;
-                $data->is_answer_remark = 1;
-                $data->image_attachment = 1;
-                $data->show_external_view_flag = 1;
- 
-                $data->is_improvement = 0;
-                $data->is_number_value = 2; #0=Default-Nothing, 1=Number, 2=Alphanumeric
-                $data->number_value_label = "Actual Value"; //FRD 302000 @mitesh@05092024
-                $data->is_rnc = 1;
-                $data->is_info_display_view = 1;
- 
-                if ($question_2) {
-                    $data->qvalue = $question_2 . " - MANUFACTURING";
-                    $data->mainFieldInfo1 = $mainFieldInfo1_2;
-                    $data->mainFieldInfo2 = $mainFieldInfo2_2;
-                    $data->mainFieldInfo3 = $mainFieldInfo3_2;
-                    $data->mainFieldInfo4 = $mainFieldInfo4_2;
-                    $data->mainFieldInfo5 = $mainFieldInfo5_2;
-                    $data->queSpec3 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec3Col_2) . $row)->getValue() ?? '');
-                    $data->queSpec5 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec5Col_2) . $row)->getValue() ?? '');
- 
-                    //$data->criticalPointMapping = (in_array($data->queSpec5,$staticCriticalPointCheckText)) ? 1 : 0;
-                    $data->criticalPointMapping = 0; //Critical Point Mapping Flag Disabled - FRD 302000 @mitesh@05092024
- 
-                    //Set Information Color based on Important Item(F Column Value) - FRD 302000 @mitesh@05092024
-                    $informationTextColor = isset($staticCriticalPointCheckText[$data->queSpec5]) ? $staticCriticalPointCheckText[$data->queSpec5] : '';
- 
-                    #Json Data for Question Specification Flag and color code - FRD 302000 @mitesh@05092024
-                    $data->is_question_json = $this->getQuestionJson($data, $informationTextColor);
- 
-                    $data->globalTagId = 30;
-                    $questionID = $this->insertQuestion($data);
- 
-                    #Save Dropdown Answers
-                    $queAnswer = new stdClass();
-                    $queAnswer->questionId = $questionID;
-                    $queAnswer->fieldType = $staticFieldType;
-                    $queAnswer->answerOption = $staticDropDownAnswers;
- 
-                    $this->insertQuestionAnswer($queAnswer);
-                    //echo "questionID = ".$questionID."<br>";
-                }
-                $currentProcessName = $processName;
-            }
- 
-            /*
-            #### Save General Highlight
-            */
- 
-            $generalSectionName = "General Highlights";
-            $sectionID = $this->getSectionId($generalSectionName, $fvf_main_form_id);
- 
-            $generalSectionQuestion = $this->getGeneralHighlightQuestion();
-            foreach ($generalSectionQuestion as $question) {
-                $data = new stdClass();
-                $data->fvf_main_form_id = $fvf_main_form_id;
-                $data->section_id = $sectionID;
-                $data->fieldType = $question['question_type'];
-                $data->qvalue = $question['question_name'];
-                $data->queSpec1 = "";
-                $data->queSpec2 = "";
-                $data->queSpec3 = "";
-                $data->queSpec4 = "";
-                $data->mainFieldInfo1 = "";
-                $data->mainFieldInfo2 = "";
-                $data->mainFieldInfo3 = "";
-                $data->mainFieldInfo4 = "";
-                $data->mainFieldInfo5 = "";
-                $data->criticalPointMapping = 1; //Enable Critical Point Mapping Check - FRD 302000 @mitesh@05092024
-                $data->is_na = 0;
-                $data->is_answer_remark = 0;
-                $data->image_attachment = 1; //Enable Image Attachment Check - FRD 302000 @mitesh@05092024
-                $data->show_external_view_flag = 0;
-                $data->is_improvement = 0;
-                $data->is_number_value = 0;
-                $data->is_rnc = 0;
-                $data->is_info_display_view = '';
-                #Json Data for Question Specification Flag and color code - FRD 302000 @mitesh@05092024
-                $data->is_question_json = $this->getQuestionJson($data);
-                $this->insertQuestion($data);
-            }
-            /*
-            #### End - Save General Section
-            */
- 
-            //echo "Done";die;
-            $this->session->set_flashdata('success', 'Excel Imported Successfully');
+
             //redirect(site_url().'admin/formviaform/main/field/sections/'.$fvf_main_form_id);
             echo site_url() . 'admin/formviaform/main/field/sections/' . $fvf_main_form_id;
             exit;
@@ -8896,9 +8947,6 @@ class FormViaFormMainQuestionController extends CI_Controller
             //redirect($_SERVER['HTTP_REFERER']);
         }
     }
- 
- 
-
 
     public function processExcel_Backup12Sep2024()
     {

@@ -15,7 +15,59 @@ class ServiceTicketApiController extends REST_Controller
         $techfiles = array();
     }
 
+    // // @maulik@20122024 ## raise ticket ajax pagination
     public function serviceTickets_get()
+    {
+        $user_id = trim($this->input->get("user_id"));
+        $start = $this->input->get("start");
+        $length = $this->input->get("length");
+        $search = trim($this->input->get("search"));
+
+        if (!$user_id) {
+            $status = 'incomplete';
+            $message = 'Please complete all fields.';
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $headers = $this->input->request_headers();
+        if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
+            $status = "header request failed";
+            $message = '';
+            $techfiles =  array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'], $user_id);
+
+        if (!$decodedToken) {
+            $status = "invalid";
+            $message = SESSION_EXPIRE_MSG;
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        // $arg = array("user_id" => $user_id, "name" => $decodedToken->firstname . ' ' . $decodedToken->lastname);
+        // @maulik@201220204 - ## ajax pagination
+        $arg = array("user_id" => $user_id, "name" => $decodedToken->firstname . ' ' . $decodedToken->lastname, "user_role" => $decodedToken->user_role, "company_id" => $decodedToken->company_id, "start" => is_numeric($start) ? (int)$start : 0, "length" => is_numeric($length) ? (int)$length : 10, "search" => $search); // @maulik@11122024 ## pass logged in user role
+        $tickets = $this->ServiceTicketModel->getServiceTicketsApi($arg);
+
+        if (count($tickets) == 0) {
+            $status = "error";
+            $message = "No record found";
+            $techfiles = array();
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+        }
+
+        $status = "success";
+        $message = "Record listed";
+        // $techfiles = isset($tickets['ticket_data'])?$tickets['ticket_data']:[]; //@mitesh@30122024 - Fix the responce key, as Maulik has changed the model response so.
+        $techfiles = $tickets; //@maulik@06012025 - Need to also get counts for pagination.
+
+        $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+    }
+
+    public function serviceTickets_get20122024()
     {
         $user_id = trim($this->input->get("user_id"));
 
@@ -43,7 +95,8 @@ class ServiceTicketApiController extends REST_Controller
             $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
         }
 
-        $arg = array("user_id" => $user_id, "name" => $decodedToken->firstname . ' ' . $decodedToken->lastname, "user_role" => $decodedToken->user_role, "company_id" => $decodedToken->company_id); // @maulik@11122024 ## pass logged in user role
+        // $arg = array("user_id" => $user_id, "name" => $decodedToken->firstname . ' ' . $decodedToken->lastname);
+        $arg = array("user_id" => $user_id, "name" => $decodedToken->firstname . ' ' . $decodedToken->lastname, "user_role" => $decodedToken->user_role,"company_id"=>$decodedToken->company_id); // @maulik@11122024 ## pass logged in user role
         $tickets = $this->ServiceTicketModel->getServiceTicketsApi($arg);
 
         if (count($tickets) == 0) {
@@ -179,7 +232,6 @@ class ServiceTicketApiController extends REST_Controller
         $arg_mail = (object) array("email"=>$decodedToken->email,"subject"=>$subject,"message"=>$message_user);
         $this->EmailModel->sendMailNew($arg_mail);
         /* end*/
-        
 
         $status = "success";
         $message = "Service ticket is generated & Ticket No. is this : " . $service_ticket_no;

@@ -156,7 +156,7 @@ class FormSecondaryStatusControllerApi extends REST_Controller {
                             if ($item->fvf_main_field_id == $tm_condition_qn_id) { return $item; }
                             return $carry;
                         }, null);
-                        if($qnanswerData->answer && $qnanswerData->answer == $tm_answer_value):
+                        if($qnanswerData->answer !=='' && $qnanswerData->answer === $tm_answer_value):
                             $is_terminate = 1;
                         endif;
                     endforeach;
