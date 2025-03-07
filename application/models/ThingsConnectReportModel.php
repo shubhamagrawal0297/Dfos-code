@@ -127,17 +127,17 @@ Class ThingsConnectReportModel extends CI_Model
             $value->reasons_list = $this->SitefunctionIot->get_reason_list($resource_ids);
             
             // station master get
-            $value->station_master = $this->db->query("SELECT GROUP_CONCAT(mt.master_name) AS station_master FROM tbl_hourly_downtime_reason AS dt JOIN tbl_station_master AS mt ON mt.id = dt.station_master_id WHERE dt.resource_id = ".$value->machine_id." AND dt.shift_hours_start = '".$value->shift_hour_start."' AND dt.shift_hours_end = '".$value->shift_hour_end."' AND DATE(dt.rejection_date) = '".$arg['fromdate']."' AND dt.deleted_at = '0000-00-00 00:00:00'")->row()->station_master ?? "";
+            $value->station_master = $this->db->query("SELECT GROUP_CONCAT(mt.master_name) AS station_master FROM tbl_hourly_downtime_reason AS dt JOIN tbl_station_master AS mt ON mt.id = dt.station_master_id WHERE dt.resource_id = ".$value->machine_id." AND dt.shift_hours_start = '".$value->shift_hour_start."' AND dt.shift_hours_end = '".$value->shift_hour_end."' AND DATE(dt.rejection_date) = '".$value->shift_date."' AND dt.deleted_at = '0000-00-00 00:00:00'")->row()->station_master ?? "";
 
             // remark
-            $value->remark = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$value->machine_id,"GROUP_CONCAT(remark) as remark",array("DATE(rejection_date)"=>$arg['fromdate'],"shift_hours_start"=>$value->shift_hour_start,"shift_hours_end"=>$value->shift_hour_end),"","","","row")->remark ?? "";
+            $value->remark = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$value->machine_id,"GROUP_CONCAT(remark) as remark",array("DATE(rejection_date)"=>$value->shift_date,"shift_hours_start"=>$value->shift_hour_start,"shift_hours_end"=>$value->shift_hour_end),"","","","row")->remark ?? "";
             // echo $this->db->last_query();echo"<br>";
 
             // planned downtime 
-            $value->planned_downtime = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$value->machine_id,"SUM(downtime_minutes) as downtime_minutes",array("DATE(rejection_date)"=>$arg['fromdate'],"shift_hours_start"=>$value->shift_hour_start,"shift_hours_end"=>$value->shift_hour_end),"","","","row")->downtime_minutes ?? 0;
+            $value->planned_downtime = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$value->machine_id,"SUM(downtime_minutes) as downtime_minutes",array("DATE(rejection_date)"=>$value->shift_date,"shift_hours_start"=>$value->shift_hour_start,"shift_hours_end"=>$value->shift_hour_end),"","","","row")->downtime_minutes ?? 0;
             // echo $this->db->last_query();exit;
 
-            $downtime_reason = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$value->machine_id,"GROUP_CONCAT(rejection_id) as rejection_assigned",array("DATE(rejection_date)"=>$arg['fromdate'],"shift_hours_start"=>$value->shift_hour_start,"shift_hours_end"=>$value->shift_hour_end),"","","","row");
+            $downtime_reason = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$value->machine_id,"GROUP_CONCAT(rejection_id) as rejection_assigned",array("DATE(rejection_date)"=>$value->shift_date,"shift_hours_start"=>$value->shift_hour_start,"shift_hours_end"=>$value->shift_hour_end),"","","","row");
             $reasons_ids = explode(",",$downtime_reason->rejection_assigned) ?? array();
             $static_reason = "";
             if(!empty($reasons_ids) && in_array(123456,$reasons_ids)){
@@ -574,17 +574,17 @@ Class ThingsConnectReportModel extends CI_Model
             $value->reasons_list = $this->SitefunctionIot->get_reason_list($resource_ids);
             
             // station master get
-            $value->station_master = $this->db->query("SELECT GROUP_CONCAT(mt.master_name) AS station_master FROM tbl_hourly_downtime_reason AS dt JOIN tbl_station_master AS mt ON mt.id = dt.station_master_id WHERE dt.resource_id = ".$value->machine_id." AND dt.shift_hours_start = '".$value->shift_hour_start."' AND dt.shift_hours_end = '".$value->shift_hour_end."' AND DATE(dt.rejection_date) = '".$arg['fromdate']."' AND dt.deleted_at = '0000-00-00 00:00:00'")->row()->station_master ?? "";
+            $value->station_master = $this->db->query("SELECT GROUP_CONCAT(mt.master_name) AS station_master FROM tbl_hourly_downtime_reason AS dt JOIN tbl_station_master AS mt ON mt.id = dt.station_master_id WHERE dt.resource_id = ".$value->machine_id." AND dt.shift_hours_start = '".$value->shift_hour_start."' AND dt.shift_hours_end = '".$value->shift_hour_end."' AND DATE(dt.rejection_date) = '".$value->shift_date."' AND dt.deleted_at = '0000-00-00 00:00:00'")->row()->station_master ?? "";
 
             // remark
-            $value->remark = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$value->machine_id,"GROUP_CONCAT(remark) as remark",array("DATE(rejection_date)"=>$arg['fromdate'],"shift_hours_start"=>$value->shift_hour_start,"shift_hours_end"=>$value->shift_hour_end),"","","","row")->remark ?? "";
+            $value->remark = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$value->machine_id,"GROUP_CONCAT(remark) as remark",array("DATE(rejection_date)"=>$value->shift_date,"shift_hours_start"=>$value->shift_hour_start,"shift_hours_end"=>$value->shift_hour_end),"","","","row")->remark ?? "";
             // echo $this->db->last_query();echo"<br>";
 
             // planned downtime 
-            $value->planned_downtime = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$value->machine_id,"SUM(downtime_minutes) as downtime_minutes",array("DATE(rejection_date)"=>$arg['fromdate'],"shift_hours_start"=>$value->shift_hour_start,"shift_hours_end"=>$value->shift_hour_end),"","","","row")->downtime_minutes ?? 0;
+            $value->planned_downtime = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$value->machine_id,"SUM(downtime_minutes) as downtime_minutes",array("DATE(rejection_date)"=>$value->shift_date,"shift_hours_start"=>$value->shift_hour_start,"shift_hours_end"=>$value->shift_hour_end),"","","","row")->downtime_minutes ?? 0;
             // echo $this->db->last_query();exit;
 
-            $downtime_reason = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$value->machine_id,"GROUP_CONCAT(rejection_id) as rejection_assigned",array("DATE(rejection_date)"=>$arg['fromdate'],"shift_hours_start"=>$value->shift_hour_start,"shift_hours_end"=>$value->shift_hour_end),"","","","row");
+            $downtime_reason = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$value->machine_id,"GROUP_CONCAT(rejection_id) as rejection_assigned",array("DATE(rejection_date)"=>$value->shift_date,"shift_hours_start"=>$value->shift_hour_start,"shift_hours_end"=>$value->shift_hour_end),"","","","row");
             $reasons_ids = explode(",",$downtime_reason->rejection_assigned) ?? array();
             $static_reason = "";
             if(!empty($reasons_ids) && in_array(123456,$reasons_ids)){
