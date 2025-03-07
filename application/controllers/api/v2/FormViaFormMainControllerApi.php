@@ -1045,6 +1045,18 @@ class FormViaFormMainControllerApi extends REST_Controller {
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
 
+        //@kiran@03032025 - Bug : QA 2 Server : Access via QR : Any user can audit any check sheet using this feature even if that user is not assigned to that check sheet.
+        if($formdata->assigned_users){
+            $assigned_users_ex = explode(',',$formdata->assigned_users);
+            if(!empty($assigned_users_ex) && !in_array($user_id,$assigned_users_ex)){
+                $status = "error";
+                $message = "This form has not been assigned to you.";
+                $techfiles = (object) array();
+                $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+            }
+        }
+        //End
+
         //@kiran@07112024 - Feature - On scanning the Checksheet QR code, open the existing draft audit if the is_shift_wise_audit check is enabled. - API
         $formdata->fvf_main_audit_id = "";
         if($formdata->is_section_wise_audit == 1 && $formdata->is_section_shift_audit == 1){

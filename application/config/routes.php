@@ -3702,3 +3702,10 @@ $route['admin/things-connect/partition-data-report-filter'] = "admin/things_conn
 $route['admin/things/connect/production-planning-report'] = 'admin/things_connect/ThingsConnectReportController/productionPlanningReport';
 $route['admin/things/connect/production-planning-report/filter'] = 'admin/things_connect/ThingsConnectReportController/productionPlanningReportFilter';
 // end
+
+// @Nilesh@28022025##-Onchange downtime and rejection report 
+$route['admin/things-connect/on-change-rejection-report'] = "admin/things_connect/ThingsConnectReportController/onChangeRejectionReport";
+$route['admin/things-connect/on-change-rejection-report-filter'] = "admin/things_connect/ThingsConnectReportController/onChangeRejectionReportFilter";
+$route['admin/things-connect/on-change-downtime-report'] = "admin/things_connect/ThingsConnectReportController/onChangeDowntimeReport";
+$route['admin/things-connect/on-change-downtime-report-filter'] = "admin/things_connect/ThingsConnectReportController/onChangeDowntimeReportFilter";
+// end

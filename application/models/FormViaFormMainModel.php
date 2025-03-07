@@ -333,7 +333,7 @@ Class FormViaFormMainModel extends CI_Model
     }
 
     public function getMainFormDetailApi($fvf_main_form_id){
-        $res = $this->db->query("SELECT fv.fvf_main_form_id,fv.fvf_main_form_name,fv.is_fvf_main_site,fv.is_fvf_main_plant,fv.is_fvf_main_area,fv.is_signature,fv.control_number,fv.fvf_main_type,fv.is_section_wise_audit,fv.module_id,fv.is_section_shift_audit,fv.is_section_show,fv.is_section_shift_timecheck FROM $this->table_form_via_form_main_forms fv WHERE fvf_main_form_id = '".$fvf_main_form_id."'");
+        $res = $this->db->query("SELECT fv.fvf_main_form_id,fv.fvf_main_form_name,fv.is_fvf_main_site,fv.is_fvf_main_plant,fv.is_fvf_main_area,fv.is_signature,fv.control_number,fv.fvf_main_type,fv.is_section_wise_audit,fv.module_id,fv.is_section_shift_audit,fv.is_section_show,fv.is_section_shift_timecheck,fv.assigned_users FROM $this->table_form_via_form_main_forms fv WHERE fvf_main_form_id = '".$fvf_main_form_id."'");
         if ($res->num_rows() > 0){
             return $res->row();
         }else{

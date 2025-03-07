@@ -42,6 +42,7 @@
     <input type="hidden" name="downtime_count" id="downtime_count" value="<?=!empty($total_downtime) ? $total_downtime : 0;?>" >
     <input type="hidden" name="filterFrom" value="<?=$filterFrom;?>">
     <input type="hidden" name="filterTo" value="<?=$filterTo;?>">
+    <input type="hidden" name="report_type" value="<?=$report_type;?>">
     <label>
         <strong>Reason Date :</strong> <?=$reason_date;?>
         <strong> | Reason Hour :</strong> <?=$hours_start;?> - <?=$hours_end;?>
@@ -270,10 +271,10 @@
             var total_downtime = $("#downtime_count").val();
             var change_number = $(this).val();
             if(total_downtime < total_usedtime){
-                return true;
-                // alert("Rejected Sum Must Be Equal Or Less Than Total UpTime!");
-                // $(this).val(0);
-                // return false;
+                // return true;
+                alert("Rejection Quantity Must Be Equal Or Less Than Total Production!");
+                $(this).val(0);
+                return false;
             }else{
                 return true;
             }
@@ -287,11 +288,14 @@
         });
         var total_downtime = $("#downtime_count").val();
         var change_number = $(this).val();
+
+        console.log(total_downtime);
+
         if(total_downtime < total_usedtime){
-            return true;
-            // alert("Rejected Sum Must Be Equal Or Less Than Total UpTime!");
-            // $(this).val(0);
-            // return false;
+            // return true;
+            alert("Rejection Quantity Must Be Equal Or Less Than Total Production!");
+            $(this).val(0);
+            return false;
         }else{
             return true;
         }

@@ -263,6 +263,127 @@ Class ThingsConnectReportModel extends CI_Model
         // $data = $result;
         return $data;
     }
+
+    // @Nilesh@10022025##-machine oee data date wise  
+    public function machineoee_data($machine_id,$fromdate,$module_id)
+    {
+        return $this->db->query("WITH cte1 AS (SELECT shift_date AS dt,shift,machine_id,machine_name,model_name,model_id,SUM(CASE WHEN npa = 1 THEN 0 ELSE uptime END) AS uptime,SUM(CASE WHEN npa = 1 THEN 0 ELSE downtime END) AS downtime,SUM(plan_production) AS plan_production,SUM(actual_production) AS actual_production,SUM(machine_production * per_min_ideal_cycle_time_min) / SUM(CASE WHEN npa = 1 THEN 0 ELSE uptime END) AS performance,ROUND(SUM(CASE WHEN npa = 1 THEN 0 ELSE uptime END) / SUM(available_minutes) * 100, 2) AS Availability FROM tbl_oee_partitioned_".$module_id." t1 WHERE t1.machine_id = ".$machine_id." 
+        AND t1.plan_production != 0 AND t1.shift_date = '".$fromdate."' GROUP BY t1.shift_date)SELECT DATE_FORMAT(dt, '%Y-%m-%d') AS shift_date,shift,machine_name,COALESCE(model_name, 'No Plan') AS model_name,uptime,downtime,ROUND(plan_production) AS plan_production,ROUND(actual_production) AS actual_production,Availability,ROUND(performance * 100, 2) AS performance,ROUND(((SUM(actual_production) - IFNULL(SUM(rejection_quantity), 0)) / SUM(actual_production)) * 100, 2) AS quality,ROUND(((performance * 100) * Availability * (ROUND(((SUM(actual_production) - IFNULL(SUM(rejection_quantity), 0)) / SUM(actual_production)) * 100, 2))) / 10000, 2) AS oee FROM cte1 LEFT JOIN tbl_up_down_time_reason t4 ON t4.reason_date = dt AND cte1.machine_id = t4.resource_id AND cte1.model_id = t4.model_id GROUP BY cte1.model_id, cte1.machine_id, cte1.dt ORDER BY dt, cte1.machine_id ASC")->row() ?? "";
+    }
+
+    // @Nilesh@18022025##-old planning report function 
+    public function productionPlanningDatafilter($arg){
+        $qrcodepath = site_url().QR_CODE_PATH."resources/";
+    
+        $this->db->select("p.id,l.location_id,l.location_name,CASE WHEN l.resource_qrcode != '' THEN CONCAT('".$qrcodepath."', l.resource_qrcode) ELSE '' END as resource_qrcode_url,(CASE WHEN p.created_at IS NOT NULL AND md.mould_name IS NOT NULL THEN p.created_at ELSE '-' END) AS plan_datetime,(CASE WHEN md.mould_name IS NOT NULL THEN md.mould_name ELSE 'No Plan' END) AS model_name,(CASE WHEN md.ideal_cycle_time IS NOT NULL THEN md.ideal_cycle_time ELSE '-' END) AS ideal_cycle_time,(CASE WHEN md.sap_code IS NOT NULL THEN md.sap_code ELSE '-' END) AS model_code,(CASE WHEN p.total_plan_production IS NOT NULL AND md.mould_name IS NOT NULL THEN p.total_plan_production ELSE '-' END) AS plan_production,(CASE WHEN md.no_of_cavities IS NOT NULL THEN md.no_of_cavities ELSE '-' END) AS multiplier,(CASE WHEN md.active_cavities IS NOT NULL THEN md.active_cavities ELSE '-' END) AS active_multiplier,(CASE WHEN CONCAT(p.start_date, ' ', p.start_time) IS NOT NULL AND md.mould_name IS NOT NULL THEN CONCAT(p.start_date, ' ', p.start_time) ELSE '-' END) AS start_datetime,(CASE WHEN CONCAT(p.end_date, ' ', p.end_time) IS NOT NULL AND md.mould_name IS NOT NULL THEN CONCAT(p.end_date, ' ', p.end_time) ELSE '-' END) AS end_datetime,CASE WHEN p.production_status IS NOT NULL AND md.mould_name IS NOT NULL AND p.production_status = 1 AND ('".CURRENT_DATETIME."' BETWEEN CONCAT(p.start_date, ' ', p.start_time) AND CONCAT(p.end_date, ' ', p.end_time) OR CONCAT(p.start_date, ' ', p.start_time) > '".CURRENT_DATETIME."') THEN 'Active'ELSE CASE WHEN p.production_status IS NOT NULL AND md.mould_name IS NOT NULL AND p.production_status = 1 THEN 'Expired' ELSE CASE WHEN p.production_status IS NOT NULL AND md.mould_name IS NOT NULL AND p.production_status = 0 THEN 'Stopped' ELSE '-' END END END AS plan_status,CASE WHEN p.production_status IS NOT NULL AND md.mould_name IS NOT NULL AND p.production_status = 0 AND p.stopped_datetime IS NOT NULL THEN p.stopped_datetime ELSE '-' END AS stopped_time");
+        $this->db->from("locations AS l");
+
+        if(strtotime($arg['fromdate']) <= strtotime(date('Y-m-d',strtotime(CURRENT_DATETIME)))){
+            // $this->db->join("tbl_production_planning AS p", "(p.location_id = l.location_id AND ('".$arg['fromdate']."' BETWEEN p.start_date AND p.end_date))", "left");
+            $this->db->join("tbl_production_planning AS p", "(p.location_id = l.location_id AND ('".$arg['fromdate']."' BETWEEN p.start_date AND p.end_date OR p.start_date > '".$arg['fromdate']."'))", "left");
+        }else{
+            $this->db->join("tbl_production_planning AS p", "(p.location_id = l.location_id AND ('".$arg['fromdate']."' BETWEEN p.start_date AND p.end_date OR p.start_date > '".$arg['fromdate']."'))", "left");
+        }
+        $this->db->join("tbl_mould_planning AS md", "md.mould_id = p.mould_id", "left");
+        $this->db->where("l.company_id", $arg['company_id']);
+        // $this->db->where("l.user_id", $arg['user_id']);  //@preamshankar@13062024 - To verify machines based on user
+        $this->db->where("l.deleted_at", "0000-00-00 00:00:00");
+        $this->db->where("l.location_id IN(SELECT l.location_id FROM locations AS l JOIN users AS u ON FIND_IN_SET(l.location_id, u.user_resources) WHERE u.user_id = ".$arg['user_id'].")");
+        $this->db->where("l.location_status",1);
+        $this->db->where("compatibility_status",'1');
+        $this->db->where("planning_required_status",'1');
+
+        if($arg['status'] != '' && ($arg['status'] == 1 || $arg['status'] == 5)){
+            $this->db->having("plan_status","Active");
+        }
+        if($arg['status'] != '' && $arg['status'] == 2){
+            $this->db->having("plan_status","Expired");
+        }
+        if($arg['status'] != '' && $arg['status'] == 3){
+            $this->db->having("plan_status","Stopped");
+        }
+        // @Nilesh@27112024##-not planned status 
+        if($arg['status'] != '' && $arg['status'] == 4){
+            $this->db->having("plan_status",'-');
+        }
+
+        if($arg['searchValue']){
+            $this->db->having("(l.location_id LIKE '%".$arg['searchValue']."%' OR l.location_name LIKE '%".$arg['searchValue']."%')");
+        }
+        if(!empty($arg['rowperpage']) && $arg['rowperpage'] > 1 && $arg['is_limit']){
+            $this->db->limit($arg['rowperpage'], $arg['start']);
+        }
+        $this->db->where("l.location_id IN(SELECT l.location_id FROM locations AS l JOIN users AS u ON FIND_IN_SET(l.location_id, u.user_resources) WHERE u.user_id = ".$arg['user_id'].")");
+
+        if(empty($arg['status']) || $arg['status'] == ''){
+            $this->db->group_by("l.location_id");
+        }
+        $this->db->order_by('l.location_id', 'DESC');
+        $res = $this->db->get();
+
+        // echo $this->db->last_query();exit;
+        // echo "<br>";
+        if (!$res->num_rows() > 0){
+            return $arg['is_total'] ? 0 : array();
+        }
+        $result = $res->result();
+    
+        if($arg['is_total']){
+            return count($result);
+        }
+        $data = array();
+        foreach ($result as $key => $value) {
+
+            if($value->resource_qrcode_url == '' || !file_exists($value->resource_qrcode_url)){
+                $value->resource_qrcode_url = "";
+            }
+
+            $value->plan_datetime = !empty($value->plan_datetime) && $value->plan_datetime != '-' ? date('d-m-Y H:i:s',strtotime($value->plan_datetime)) : '-';
+            $value->start_datetime = !empty($value->start_datetime) && $value->start_datetime != '-' ? date('d-m-Y H:i:s',strtotime($value->start_datetime)) : '-';
+            $value->end_datetime = !empty($value->end_datetime) && $value->end_datetime != '-' ? date('d-m-Y H:i:s',strtotime($value->end_datetime)) : '-';
+            $value->stopped_time = !empty($value->stopped_time) && $value->stopped_time != '-' ? date('d-m-Y H:i:s',strtotime($value->stopped_time)) : '-';
+
+            if($value->plan_status == 'Active' && $arg['status'] == 5){
+                if(strtotime(CURRENT_DATETIME) > strtotime($value->start_datetime)){
+                    continue;
+                }
+            }
+            if($value->plan_status == 'Stopped'){
+                $value->plan_status = '<span style="padding: 10px;color:#fff;background-color:red;">'.$value->plan_status.'</span>';
+            }
+            if($value->plan_status == 'Expired'){
+                $value->plan_status = '<span style="padding: 10px;color:#fff;background-color:gray;">'.$value->plan_status.'</span>';
+            }
+            if($value->plan_status == 'Active'){
+                if(strtotime(CURRENT_DATETIME) < strtotime($value->start_datetime)){
+                    if($arg['status'] == 1){
+                        continue;
+                    }
+                    $value->plan_status = '<span style="padding: 10px;color:#fff;background-color:#b6b606;">Future Plan</span>';
+                }else{
+                    // $value->plan_status = '<span style="padding: 10px;color:#fff;background-color:green;">'.$value->plan_status.'</span>';
+                    $value->plan_status = 'Active';
+                }
+            }
+
+            if(strtotime(CURRENT_DATETIME) >= strtotime($value->start_datetime) && strtotime(CURRENT_DATETIME) <= strtotime($value->end_datetime)){
+                $data[] = $value;
+            }else{
+                $checkPlan = $this->db->query("SELECT * FROM tbl_production_planning WHERE location_id = ".$value->location_id." AND '".CURRENT_DATETIME."' BETWEEN CONCAT(start_date, ' ', start_time) AND CONCAT(end_date, ' ', end_time)")->row() ?? "";
+                if(empty($checkPlan)){
+                    $data[] = $value;
+                }else{
+                    if($arg['status'] != '' && $arg['status'] != 1){
+                        $data[] = $value;
+                    }
+                }
+            }
+        }
+        // $data = $result;
+        return $data;
+    }
+    // end
+
     // @Nilesh@18022025##-production planning report new filter function 
     public function productionPlanningReportfilterNew($arg){
         $qrcodepath = site_url().QR_CODE_PATH."resources/";
@@ -322,7 +443,7 @@ Class ThingsConnectReportModel extends CI_Model
             $value->end_datetime = "-";
             $value->stopped_time = "-";
 
-            $checkActivePlan = $this->db->query("SELECT p.id,CASE WHEN p.created_at IS NOT NULL AND md.mould_name IS NOT NULL THEN p.created_at ELSE '-' END AS plan_datetime,CASE WHEN md.mould_name IS NOT NULL THEN md.mould_name ELSE 'No Plan' END AS model_name, CASE WHEN md.ideal_cycle_time IS NOT NULL THEN md.ideal_cycle_time ELSE '-' END AS ideal_cycle_time, CASE WHEN md.sap_code IS NOT NULL THEN md.sap_code ELSE '-' END AS model_code, CASE WHEN p.total_plan_production IS NOT NULL AND md.mould_name IS NOT NULL THEN p.total_plan_production ELSE '-' END AS plan_production, CASE WHEN md.no_of_cavities IS NOT NULL THEN md.no_of_cavities ELSE '-' END AS multiplier, CASE WHEN md.active_cavities IS NOT NULL THEN md.active_cavities ELSE '-' END AS active_multiplier, CASE WHEN CONCAT(p.start_date, ' ', p.start_time) IS NOT NULL AND md.mould_name IS NOT NULL THEN CONCAT(p.start_date, ' ', p.start_time) ELSE '-' END AS start_datetime,CASE WHEN CONCAT(p.end_date, ' ', p.end_time) IS NOT NULL AND md.mould_name IS NOT NULL THEN CONCAT(p.end_date, ' ', p.end_time) ELSE '-' END AS end_datetime, CASE WHEN p.production_status IS NOT NULL AND md.mould_name IS NOT NULL AND p.production_status = 1 THEN 'Active' WHEN p.production_status IS NOT NULL AND md.mould_name IS NOT NULL AND p.production_status = 0 THEN 'Stopped'  ELSE '-' END AS plan_status, CASE WHEN p.production_status IS NOT NULL AND md.mould_name IS NOT NULL AND p.production_status = 0 AND p.stopped_datetime IS NOT NULL THEN p.stopped_datetime ELSE '-' END AS stopped_time FROM tbl_production_planning AS p JOIN tbl_mould_planning AS md ON md.mould_id = p.mould_id WHERE p.location_id = ".$value->location_id." AND p.production_status = 1 HAVING '".CURRENT_DATETIME."' BETWEEN start_datetime AND end_datetime")->row() ?? "";
+            $checkActivePlan = $this->db->query("SELECT p.id,CASE WHEN p.created_at IS NOT NULL AND md.mould_name IS NOT NULL THEN p.created_at ELSE '-' END AS plan_datetime,CASE WHEN md.mould_name IS NOT NULL THEN md.mould_name ELSE 'No Plan' END AS model_name, CASE WHEN md.ideal_cycle_time IS NOT NULL THEN md.ideal_cycle_time ELSE '-' END AS ideal_cycle_time, CASE WHEN md.sap_code IS NOT NULL THEN md.sap_code ELSE '-' END AS model_code, CASE WHEN p.total_plan_production IS NOT NULL AND md.mould_name IS NOT NULL THEN p.total_plan_production ELSE '-' END AS plan_production, CASE WHEN md.no_of_cavities IS NOT NULL THEN md.no_of_cavities ELSE '-' END AS multiplier, CASE WHEN md.active_cavities IS NOT NULL THEN md.active_cavities ELSE '-' END AS active_multiplier, CASE WHEN CONCAT(p.start_date, ' ', p.start_time) IS NOT NULL AND md.mould_name IS NOT NULL THEN CONCAT(p.start_date, ' ', p.start_time) ELSE '-' END AS start_datetime,CASE WHEN CONCAT(p.end_date, ' ', p.end_time) IS NOT NULL AND md.mould_name IS NOT NULL THEN CONCAT(p.end_date, ' ', p.end_time) ELSE '-' END AS end_datetime, CASE WHEN p.production_status IS NOT NULL AND md.mould_name IS NOT NULL AND p.production_status = 1 THEN 'Active' WHEN p.production_status IS NOT NULL AND md.mould_name IS NOT NULL AND p.production_status = 0 THEN 'Stopped'	ELSE '-' END AS plan_status, CASE WHEN p.production_status IS NOT NULL AND md.mould_name IS NOT NULL AND p.production_status = 0 AND p.stopped_datetime IS NOT NULL THEN p.stopped_datetime ELSE '-' END AS stopped_time FROM tbl_production_planning AS p JOIN tbl_mould_planning AS md ON md.mould_id = p.mould_id WHERE p.location_id = ".$value->location_id." AND p.production_status = 1 HAVING '".CURRENT_DATETIME."' BETWEEN start_datetime AND end_datetime")->row() ?? "";
 
             if(!empty($checkActivePlan)){
                 $value->id = $checkActivePlan->id;
@@ -345,7 +466,7 @@ Class ThingsConnectReportModel extends CI_Model
 
             }else{
 
-                $checkFuturePlan = $this->db->query("SELECT p.id,CASE WHEN p.created_at IS NOT NULL AND md.mould_name IS NOT NULL THEN p.created_at ELSE '-' END AS plan_datetime,CASE WHEN md.mould_name IS NOT NULL THEN md.mould_name ELSE 'No Plan' END AS model_name, CASE WHEN md.ideal_cycle_time IS NOT NULL THEN md.ideal_cycle_time ELSE '-' END AS ideal_cycle_time, CASE WHEN md.sap_code IS NOT NULL THEN md.sap_code ELSE '-' END AS model_code, CASE WHEN p.total_plan_production IS NOT NULL AND md.mould_name IS NOT NULL THEN p.total_plan_production ELSE '-' END AS plan_production, CASE WHEN md.no_of_cavities IS NOT NULL THEN md.no_of_cavities ELSE '-' END AS multiplier, CASE WHEN md.active_cavities IS NOT NULL THEN md.active_cavities ELSE '-' END AS active_multiplier, CASE WHEN CONCAT(p.start_date, ' ', p.start_time) IS NOT NULL AND md.mould_name IS NOT NULL THEN CONCAT(p.start_date, ' ', p.start_time) ELSE '-' END AS start_datetime,CASE WHEN CONCAT(p.end_date, ' ', p.end_time) IS NOT NULL AND md.mould_name IS NOT NULL THEN CONCAT(p.end_date, ' ', p.end_time) ELSE '-' END AS end_datetime, CASE WHEN p.production_status IS NOT NULL AND md.mould_name IS NOT NULL AND p.production_status = 1 THEN 'Active' WHEN p.production_status IS NOT NULL AND md.mould_name IS NOT NULL AND p.production_status = 0 THEN 'Stopped'  ELSE '-' END AS plan_status, CASE WHEN p.production_status IS NOT NULL AND md.mould_name IS NOT NULL AND p.production_status = 0 AND p.stopped_datetime IS NOT NULL THEN p.stopped_datetime ELSE '-' END AS stopped_time FROM tbl_production_planning AS p JOIN tbl_mould_planning AS md ON md.mould_id = p.mould_id WHERE p.location_id = ".$value->location_id." AND p.production_status = 1 HAVING start_datetime > '".CURRENT_DATETIME."'")->row() ?? "";
+                $checkFuturePlan = $this->db->query("SELECT p.id,CASE WHEN p.created_at IS NOT NULL AND md.mould_name IS NOT NULL THEN p.created_at ELSE '-' END AS plan_datetime,CASE WHEN md.mould_name IS NOT NULL THEN md.mould_name ELSE 'No Plan' END AS model_name, CASE WHEN md.ideal_cycle_time IS NOT NULL THEN md.ideal_cycle_time ELSE '-' END AS ideal_cycle_time, CASE WHEN md.sap_code IS NOT NULL THEN md.sap_code ELSE '-' END AS model_code, CASE WHEN p.total_plan_production IS NOT NULL AND md.mould_name IS NOT NULL THEN p.total_plan_production ELSE '-' END AS plan_production, CASE WHEN md.no_of_cavities IS NOT NULL THEN md.no_of_cavities ELSE '-' END AS multiplier, CASE WHEN md.active_cavities IS NOT NULL THEN md.active_cavities ELSE '-' END AS active_multiplier, CASE WHEN CONCAT(p.start_date, ' ', p.start_time) IS NOT NULL AND md.mould_name IS NOT NULL THEN CONCAT(p.start_date, ' ', p.start_time) ELSE '-' END AS start_datetime,CASE WHEN CONCAT(p.end_date, ' ', p.end_time) IS NOT NULL AND md.mould_name IS NOT NULL THEN CONCAT(p.end_date, ' ', p.end_time) ELSE '-' END AS end_datetime, CASE WHEN p.production_status IS NOT NULL AND md.mould_name IS NOT NULL AND p.production_status = 1 THEN 'Active' WHEN p.production_status IS NOT NULL AND md.mould_name IS NOT NULL AND p.production_status = 0 THEN 'Stopped'	ELSE '-' END AS plan_status, CASE WHEN p.production_status IS NOT NULL AND md.mould_name IS NOT NULL AND p.production_status = 0 AND p.stopped_datetime IS NOT NULL THEN p.stopped_datetime ELSE '-' END AS stopped_time FROM tbl_production_planning AS p JOIN tbl_mould_planning AS md ON md.mould_id = p.mould_id WHERE p.location_id = ".$value->location_id." AND p.production_status = 1 HAVING start_datetime > '".CURRENT_DATETIME."'")->row() ?? "";
                 if(!empty($checkFuturePlan)){
 
                     $value->id = $checkFuturePlan->id;
@@ -368,7 +489,7 @@ Class ThingsConnectReportModel extends CI_Model
                     $value->stopped_time = !empty($checkFuturePlan->stopped_time) && $checkFuturePlan->stopped_time != '-' ? date('d-m-Y H:i:s',strtotime($checkFuturePlan->stopped_time)) : '-';
 
                 }else{
-                    $checkStoppedPlan = $this->db->query("SELECT p.id,CASE WHEN p.created_at IS NOT NULL AND md.mould_name IS NOT NULL THEN p.created_at ELSE '-' END AS plan_datetime,CASE WHEN md.mould_name IS NOT NULL THEN md.mould_name ELSE 'No Plan' END AS model_name, CASE WHEN md.ideal_cycle_time IS NOT NULL THEN md.ideal_cycle_time ELSE '-' END AS ideal_cycle_time, CASE WHEN md.sap_code IS NOT NULL THEN md.sap_code ELSE '-' END AS model_code, CASE WHEN p.total_plan_production IS NOT NULL AND md.mould_name IS NOT NULL THEN p.total_plan_production ELSE '-' END AS plan_production, CASE WHEN md.no_of_cavities IS NOT NULL THEN md.no_of_cavities ELSE '-' END AS multiplier, CASE WHEN md.active_cavities IS NOT NULL THEN md.active_cavities ELSE '-' END AS active_multiplier, CASE WHEN CONCAT(p.start_date, ' ', p.start_time) IS NOT NULL AND md.mould_name IS NOT NULL THEN CONCAT(p.start_date, ' ', p.start_time) ELSE '-' END AS start_datetime,CASE WHEN CONCAT(p.end_date, ' ', p.end_time) IS NOT NULL AND md.mould_name IS NOT NULL THEN CONCAT(p.end_date, ' ', p.end_time) ELSE '-' END AS end_datetime, CASE WHEN p.production_status IS NOT NULL AND md.mould_name IS NOT NULL AND p.production_status = 1 THEN 'Active' WHEN p.production_status IS NOT NULL AND md.mould_name IS NOT NULL AND p.production_status = 0 THEN 'Stopped' ELSE '-' END AS plan_status, CASE WHEN p.production_status IS NOT NULL AND md.mould_name IS NOT NULL AND p.production_status = 0 AND p.stopped_datetime IS NOT NULL THEN p.stopped_datetime ELSE '-' END AS stopped_time FROM tbl_production_planning AS p JOIN tbl_mould_planning AS md ON md.mould_id = p.mould_id WHERE p.location_id = ".$value->location_id." AND p.production_status = 0 HAVING '".CURRENT_DATETIME."' BETWEEN start_datetime AND end_datetime")->row() ?? "";
+                    $checkStoppedPlan = $this->db->query("SELECT p.id,CASE WHEN p.created_at IS NOT NULL AND md.mould_name IS NOT NULL THEN p.created_at ELSE '-' END AS plan_datetime,CASE WHEN md.mould_name IS NOT NULL THEN md.mould_name ELSE 'No Plan' END AS model_name, CASE WHEN md.ideal_cycle_time IS NOT NULL THEN md.ideal_cycle_time ELSE '-' END AS ideal_cycle_time, CASE WHEN md.sap_code IS NOT NULL THEN md.sap_code ELSE '-' END AS model_code, CASE WHEN p.total_plan_production IS NOT NULL AND md.mould_name IS NOT NULL THEN p.total_plan_production ELSE '-' END AS plan_production, CASE WHEN md.no_of_cavities IS NOT NULL THEN md.no_of_cavities ELSE '-' END AS multiplier, CASE WHEN md.active_cavities IS NOT NULL THEN md.active_cavities ELSE '-' END AS active_multiplier, CASE WHEN CONCAT(p.start_date, ' ', p.start_time) IS NOT NULL AND md.mould_name IS NOT NULL THEN CONCAT(p.start_date, ' ', p.start_time) ELSE '-' END AS start_datetime,CASE WHEN CONCAT(p.end_date, ' ', p.end_time) IS NOT NULL AND md.mould_name IS NOT NULL THEN CONCAT(p.end_date, ' ', p.end_time) ELSE '-' END AS end_datetime, CASE WHEN p.production_status IS NOT NULL AND md.mould_name IS NOT NULL AND p.production_status = 1 THEN 'Active' WHEN p.production_status IS NOT NULL AND md.mould_name IS NOT NULL AND p.production_status = 0 THEN 'Stopped'	ELSE '-' END AS plan_status, CASE WHEN p.production_status IS NOT NULL AND md.mould_name IS NOT NULL AND p.production_status = 0 AND p.stopped_datetime IS NOT NULL THEN p.stopped_datetime ELSE '-' END AS stopped_time FROM tbl_production_planning AS p JOIN tbl_mould_planning AS md ON md.mould_id = p.mould_id WHERE p.location_id = ".$value->location_id." AND p.production_status = 0 HAVING '".CURRENT_DATETIME."' BETWEEN start_datetime AND end_datetime")->row() ?? "";
                     if(!empty($checkStoppedPlan)){
                         $value->id = $checkStoppedPlan->id;
                         $value->model_name = $checkStoppedPlan->model_name;
@@ -398,5 +519,159 @@ Class ThingsConnectReportModel extends CI_Model
         // $data = $result;
         return $data;
     }
+
+    // @Nilesh@04032025##-onchange downtime report data function for minda
+    public function onChangeDowntimeReportData($arg){
+        if(!$this->db->table_exists($arg['tablename'])){
+            return false;
+        }
+        $this->db->select("p.shift, p.shift_date, TIME(p.starttime_working) AS shift_hour_start,TIME(p.endtime_working) AS shift_hour_end,CONCAT(TIME(p.starttime_working), ' - ', TIME(p.endtime_working)) AS hours, p.machine_id, p.machine_name,CASE WHEN (ROUND(SUM(p.uptime))/60) > 60 THEN  60 ELSE ROUND((SUM(p.uptime))/60) END AS uptime,CASE WHEN (ROUND(SUM(p.uptime))/60) >= 60 THEN 0 ELSE ROUND(SUM(p.downtime)) END AS downtime,(CASE WHEN (ROUND(SUM(p.uptime))/60) > 60 THEN  60 ELSE ROUND((SUM(p.uptime))/60) END) + (CASE WHEN (ROUND(SUM(p.uptime))/60) >= 60 THEN 0 ELSE ROUND(SUM(p.downtime)) END) AS available_minutes,ROUND(SUM(p.npa)) AS npa,p.starttime_working, p.endtime_working");
+        $this->db->from($arg['tablename']." AS p");
+
+        $this->db->where("(p.shift_date BETWEEN '".$arg['fromdate']."' AND '".$arg['todate']."')");
+
+        $resource_ids = implode(",", $arg['resource_id']);
+        $this->db->where('(p.machine_id IN('.$resource_ids.'))');  // This is the WHERE clause
+
+        $this->db->where("(p.plan_production != (0))");
+
+        if(!empty($arg['shift'])){
+            $this->db->where("p.shift", $arg['shift']);
+        }
+        if($arg['searchValue']){
+            $this->db->having("(p.shift LIKE '%".$arg['searchValue']."%' OR p.machine_name LIKE '%".$arg['searchValue']."%')");
+        }
+        if(!empty($arg['rowperpage']) && $arg['rowperpage'] > 1 && $arg['is_limit']){
+            $this->db->limit($arg['rowperpage'], $arg['start']);
+        }
+
+        $this->db->group_by("p.starttime_working,p.machine_id");
+        $this->db->order_by('p.starttime_working', 'ASC');
+        $res = $this->db->get();
+
+        // echo $this->db->last_query();exit;
+
+        // echo "<br>";
+        if (!$res->num_rows() > 0){
+            return $arg['is_total'] ? 0 : array();
+        }
+        $result = $res->result();
+    
+        if($arg['is_total']){
+            return count($result);
+        }
+        
+        foreach ($result as $key => $value) {
+
+            if($value->downtime <= 0){
+                $value->downtime = 0;
+            }
+            // $station_master = $this->SitefunctionIot->get_station_master($value->machine_id,$hour_id,$fromdate);
+
+
+            // echo $this->db->last_query();exit;
+
+            $value->reasons_list = $this->SitefunctionIot->get_reason_list($resource_ids);
+            
+            // station master get
+            $value->station_master = $this->db->query("SELECT GROUP_CONCAT(mt.master_name) AS station_master FROM tbl_hourly_downtime_reason AS dt JOIN tbl_station_master AS mt ON mt.id = dt.station_master_id WHERE dt.resource_id = ".$value->machine_id." AND dt.shift_hours_start = '".$value->shift_hour_start."' AND dt.shift_hours_end = '".$value->shift_hour_end."' AND DATE(dt.rejection_date) = '".$arg['fromdate']."' AND dt.deleted_at = '0000-00-00 00:00:00'")->row()->station_master ?? "";
+
+            // remark
+            $value->remark = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$value->machine_id,"GROUP_CONCAT(remark) as remark",array("DATE(rejection_date)"=>$arg['fromdate'],"shift_hours_start"=>$value->shift_hour_start,"shift_hours_end"=>$value->shift_hour_end),"","","","row")->remark ?? "";
+            // echo $this->db->last_query();echo"<br>";
+
+            // planned downtime 
+            $value->planned_downtime = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$value->machine_id,"SUM(downtime_minutes) as downtime_minutes",array("DATE(rejection_date)"=>$arg['fromdate'],"shift_hours_start"=>$value->shift_hour_start,"shift_hours_end"=>$value->shift_hour_end),"","","","row")->downtime_minutes ?? 0;
+            // echo $this->db->last_query();exit;
+
+            $downtime_reason = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$value->machine_id,"GROUP_CONCAT(rejection_id) as rejection_assigned",array("DATE(rejection_date)"=>$arg['fromdate'],"shift_hours_start"=>$value->shift_hour_start,"shift_hours_end"=>$value->shift_hour_end),"","","","row");
+            $reasons_ids = explode(",",$downtime_reason->rejection_assigned) ?? array();
+            $static_reason = "";
+            if(!empty($reasons_ids) && in_array(123456,$reasons_ids)){
+                $static_reason .= "Planned Downtime,";
+            }
+            if(!empty($reasons_ids) && in_array(123457,$reasons_ids)){
+                $static_reason .= "Preventive Maintenance,";
+            }
+            if(!empty($reasons_ids) && in_array(123458,$reasons_ids)){
+                $static_reason .= "Tool Preventive Maintenance,";
+            }
+            if(!empty($reasons_ids) && in_array(123459,$reasons_ids)){
+                $static_reason .= "Other Downtime No Plan,";
+            }
+            $reasonsList = $this->SitefunctionIot->get_reason_list($reasons_ids);
+
+            $value->reasons_list = $reasonsList.' '.$static_reason;
+            $value->mark_as_no_plan = "";
+            $data[$key] = $value;
+        }
+
+        // $data = $result;
+        return $data;
+    }
+    // end
+
+    // @Nilesh@04032025##-onchange rejection report data function for minda
+    public function onchageRejectionReportData($arg){
+
+        if(!$this->db->table_exists($arg['tablename'])){
+            return false;
+        }
+        $resource_ids = implode(",", $arg['resource_id']);
+
+        $searchvalue = "";
+        if($arg['searchValue']){
+            $searchvalue = " AND (p.shift LIKE '%".$arg['searchValue']."%' OR p.machine_name LIKE '%".$arg['searchValue']."%') ";
+        }
+        $limit = "";
+        if($arg['is_limit']){
+            // $limit = " LIMIT ".$arg['start'].",".$arg['rowperpage']." ";
+        }
+        $shift_filter = "";
+        if($arg['shift']){
+            $shift_filter = "AND p.shift = '".$arg['shift']."'";
+        }
+
+        $sql = " SELECT p.shift, p.shift_date, TIME(p.starttime_working) AS shift_hour_start, TIME(p.endtime_working) AS shift_hour_end,CONCAT(TIME(p.starttime_working), ' - ', TIME(p.endtime_working)) AS hours,p.model_id,p.model_name, p.machine_id, p.machine_name,ROUND(SUM(p.plan_production)) AS plan_production,SUM(CASE WHEN countbool_id IN ('-1','-2','-3') THEN 0 WHEN active_multipler = 0 THEN ROUND(actual_production)ELSE ROUND(actual_production) END)  AS actual_production,p.starttime_working, p.endtime_working FROM ".$arg['tablename']." AS p WHERE p.shift_date BETWEEN '".$arg['fromdate']."' AND '".$arg['todate']."' ".$searchvalue." ".$shift_filter." AND p.plan_production > 0 AND (p.machine_id IN(".$resource_ids.")) GROUP BY p.starttime_working, p.machine_id ORDER BY p.starttime_working ASC ".$limit;
+
+
+        $res = $this->db->query($sql);
+       
+        if (!$res->num_rows() > 0){
+            return $arg['is_total'] ? 0 : array();
+        }
+        $result = $res->result();
+    
+        if($arg['is_total']){
+            return count($result);
+        }
+        
+        foreach ($result as $key => $value) {
+
+            $value->rejection_qty = $this->db->query("SELECT sum(rejection_quantity) as rejected_qty FROM tbl_up_down_time_reason WHERE resource_id = ".$value->machine_id." AND  reason_date = '".$value->shift_date."' AND start_time = '".$value->shift_hour_start."' AND end_time = '".$value->shift_hour_end."'")->row()->rejected_qty ?? 0;
+
+            // rejection weight
+            $value->rejection_weight = $this->db->query("SELECT sum(rejection_weight) as rejection_weight FROM tbl_up_down_time_reason WHERE resource_id = ".$value->machine_id." AND  reason_date = '".$value->shift_date."' AND start_time = '".$value->shift_hour_start."' AND end_time = '".$value->shift_hour_end."'")->row()->rejection_weight ?? 0;
+
+            // rejection reason
+            $value->rejection_reason = $this->db->query("SELECT GROUP_CONCAT(rm.reason) AS rejection_reason FROM tbl_up_down_time_reason AS dt JOIN tbl_reason_master AS rm ON rm.id = dt.reason_id WHERE dt.resource_id = ".$value->machine_id." AND  dt.reason_date = '".$value->shift_date."' AND dt.start_time = '".$value->shift_hour_start."' AND dt.end_time = '".$value->shift_hour_end."'")->row()->rejection_reason ?? "";
+            // GROUP BY rm.id
+            
+            // station master 
+            $value->station_master = $this->db->query("SELECT group_concat(sm.master_name) AS station_master FROM tbl_up_down_time_reason AS dt JOIN tbl_station_master AS sm ON sm.id = dt.station_master_id WHERE dt.resource_id = ".$value->machine_id." AND  dt.reason_date = '".$value->shift_date."' AND dt.start_time = '".$value->shift_hour_start."' AND dt.end_time = '".$value->shift_hour_end."'  GROUP BY dt.station_master_id")->row()->station_master ?? "";
+            
+            // rework trial qty 
+            $value->rework_trial_qty = $this->db->query("SELECT SUM(rejection_quantity) AS rejection_quantity FROM tbl_up_down_time_reason WHERE resource_id = ".$value->machine_id." AND reason_id = 123456 AND  reason_date = '".$value->shift_date."' AND start_time = '".$value->shift_hour_start."' AND end_time = '".$value->shift_hour_end."'")->row()->rejection_quantity ?? 0;
+
+            // rejection remark
+            $value->remark = $this->db->query("SELECT GROUP_CONCAT(remark) AS remark FROM tbl_up_down_time_reason WHERE resource_id = ".$value->machine_id." AND  reason_date = '".$value->shift_date."' AND start_time = '".$value->shift_hour_start."' AND end_time = '".$value->shift_hour_end."'")->row()->remark ?? "";
+
+            $data[$key] = $value;
+        }
+
+        // $data = $result;
+        return $data;
+    }
+
 }
 ?>

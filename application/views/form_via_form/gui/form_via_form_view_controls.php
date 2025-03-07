@@ -37,10 +37,14 @@ $this->load->view("layout/header");
     <?php $this->load->view("layout/flash_messages"); ?>
     <!--@maulik@02092024 - ##userpersona-  add backurl so that if i open view controls from listing then backurl is listing page and if i open view controls page form section listing then backurl is section listing page -->
     <?php $screen = isset($_GET['screen']) ? $_GET['screen'] : '';
+        $screen = isset($_GET['screen']) ? $_GET['screen'] : '';
+        $referenceId = isset($_GET['reference_form_id'])?$_GET['reference_form_id']:false;
         if($screen == 'section_list'){
             $backURL = site_url()."admin/formviaform/main/field/sections/".$fvf_main_form_id;
-        } else if($screen == 'workflow_list'){
+        } else if($screen == 'workflow_list' && !$referenceId){
             $backURL = site_url()."admin/formviaform/gui/flow";
+        } else if($screen == 'workflow_list' && $referenceId){
+            $backURL = site_url()."admin/formviaform/gui/flow?reference_form_id=$referenceId";
         }
     ?> 
     <!-- <a href="<?= site_url(); ?>admin/formviaform/gui/flow" class="mt-2 btn btn-primary mb-2 ml-0">BACK</a> -->

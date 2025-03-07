@@ -99,6 +99,13 @@ class FormViaFormScheduleController extends CI_Controller
         // @maulik@22112024 - ##schedulejsondata
         $schedule_json_data = $this->input->post("schedule_json_data");
 
+        //@kiran@06032025 - Improvement : QA Server : After adding Schedule from bulk upload, we need a validation for schedule node whether it is present in the flowy or not
+        $isScheduleIcon = $this->FormViaFormScheduleModel->isScheduleIconAvailable(['fvf_main_form_id'=>$fvf_main_form_id]);
+        if(!$isScheduleIcon){
+            $this->session->set_flashdata('error', 'The schedule functionality is not available for this checksheet.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+
         //@kiran@03122024 - validated selected module before storing data schedule create
         $formData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "module_id");
         if ($formData && $this->module_id != $formData->module_id) {
@@ -556,8 +563,8 @@ class FormViaFormScheduleController extends CI_Controller
     }
     public function scheduleBulkUpload()
     {
-        error_reporting(E_ALL);
-        ini_set('display_errors', 1);
+        //error_reporting(E_ALL);
+        //ini_set('display_errors', 1);
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
 
@@ -567,6 +574,14 @@ class FormViaFormScheduleController extends CI_Controller
         $upload = $this->input->post('upload');
         $download = $this->input->post('download');
 
+        //@kiran@06032025 - Improvement : QA Server : After adding Schedule from bulk upload, we need a validation for schedule node whether it is present in the flowy or not
+        if($fvf_main_form_id){
+            $isScheduleIcon = $this->FormViaFormScheduleModel->isScheduleIconAvailable(['fvf_main_form_id'=>$fvf_main_form_id]);
+            if(!$isScheduleIcon){
+                $this->session->set_flashdata('error', 'The schedule functionality is not available for this checksheet.');
+                redirect($_SERVER['HTTP_REFERER']);
+            }
+        }
 
         if ($download) {
             $spreadsheet = new Spreadsheet();

@@ -28,6 +28,7 @@
     <input type="hidden" name="machine_ids" value="<?=$machine_ids;?>">
     <input type="hidden" name="filterFrom" value="<?=$filterFrom;?>">
     <input type="hidden" name="filterTo" value="<?=$filterTo;?>">
+    <input type="hidden" name="report_type" value="<?=$report_type;?>">
     <input type="hidden" name="downtime_count" id="downtime_count" value="<?=!empty($total_downtime) ? $total_downtime : 0;?>" >
     <label>
         <strong>DATE :</strong> <?=$default_date;?>
@@ -101,7 +102,7 @@
                         <?php endif;?>
                         <?php if($cl_remark->is_display): ?>
                             <td>
-                                <input type="text" class="form-control m-input" value="<?=(!empty($row->remark) ? $rw->remaork : "");?>" name="remark[]" >
+                                <input type="text" class="form-control m-input" value="<?=(!empty($row->remark) ? $row->remark : "");?>" name="remark[]" >
                             </td>
                         <?php endif;?>
                         <?php if($cl_action->is_display): ?>
@@ -192,7 +193,7 @@
 
         var row_html = '<tr>';
         <?php if($cl_downtime_min->is_display): ?>
-            row_html += '<td><input type="hidden" name="id[]" value=""><input type="hidden" class="form-control m-input" value="<?=!empty($total_downtime) ? $total_downtime : 0;?>" name="total_downtime[]" readonly ><input type="number" class="form-control m-input" value="0" name="downtime_minutes[]" min="0" required ></td>';
+            row_html += '<td><input type="hidden" name="id[]" value=""><input type="hidden" class="form-control m-input" value="" name="total_downtime[]" readonly ><input type="number" class="form-control m-input" value="0" name="downtime_minutes[]" min="0" required ></td>';
         <?php endif;?>
 
         <?php if($cl_downtime_reason->is_display): ?>
@@ -204,7 +205,7 @@
         <?php endif;?>
 
         <?php if($cl_remark->is_display): ?>
-            row_html += '<td><input type="text" class="form-control m-input" value="<?=(!empty($row->remark) ? $row->remark : "");?>" name="remark[]" ></td>';
+            row_html += '<td><input type="text" class="form-control m-input" value="" name="remark[]" ></td>';
         <?php endif;?>
         <?php if($cl_action->is_display): ?>
             row_html += '<td id="status"><i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="" data-rel="checkboxOptionTable"></i></td>';

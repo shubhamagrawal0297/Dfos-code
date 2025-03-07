@@ -415,6 +415,9 @@ class Form_audit_model extends CI_Model
                 }
                 //end
 
+                //@kiran@06022025 - Formula-based questions are showing too many extra values after the decimal. Please refer to screenshots.
+                $value->answer = is_numeric($value->answer) ? number_format((float)$value->answer, 2, '.', '') : $value->answer;
+
                 $return_array->question_answers[] = $value;
             }
 

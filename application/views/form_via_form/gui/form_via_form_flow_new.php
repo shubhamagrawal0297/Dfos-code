@@ -289,17 +289,15 @@ $this->load->view("layout/header");
 </style>
 
 <div class="m-content">
+    <div class="mb-4">
+        <?php if (isset($_GET['reference_form_id']) > 0) {
+            $refvar = 1; ?>
+                <a href="<?= site_url('admin/formviaform/gui/flow'); ?>" class="btn btn-success">Back</a>
+        <?php } 
+            else {
+            $refvar = 0;
+        } ?>
 
-    <?php if (isset($_GET['reference_form_id']) > 0) {
-        $refvar = 1; ?>
-        <div class="" style="text-align: left;position: absolute;margin-top: -25px;">
-            <a href="<?= site_url('admin/formviaform/gui/flow'); ?>" class="btn btn-success">Back</a>
-        </div>
-    <?php } else {
-        $refvar = 0;
-    } ?>
-
-    <div class="mb-4" style="text-align: right;">
         <?php if ($fvfflowview) { ?>
             <!-- <a href="<?= site_url('admin/formviaform/gui/flow'); ?>" class="btn btn-success">OLD FLOW DATA</a> -->
             <!-- <a href="<?= site_url('admin/formviaform/gui/flow/create/new'); ?>" class="btn btn-primary">Create New flow</a> -->
@@ -898,7 +896,7 @@ $this->load->view("layout/header");
                         let vcontrolurl = site_url + `admin/formviaform/gui/flow-new/view-controls/${fvf_main_form_id}?screen=workflow_list`;
                         let reference_form_id = `<?= $reference_form_id; ?>`;
                         if (reference_form_id) {
-                            vcontrolurl += `?reference_form_id=${reference_form_id}`;
+                            vcontrolurl += `&reference_form_id=${reference_form_id}`;
                         }
                         if (isViewControlsAvailable) {
                             html += `<a href="${vcontrolurl}" style="margin-left: 5px;" class="btn btn-primary view_controls" rel="${fvf_main_form_id}" title="View Controls">

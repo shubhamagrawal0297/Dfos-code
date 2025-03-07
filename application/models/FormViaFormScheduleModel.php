@@ -1067,6 +1067,19 @@ Class FormViaFormScheduleModel extends CI_Model
         return $check ? true : false;
     }
 
+    //@kiran@06032025 - Improvement : QA Server : After adding Schedule from bulk upload, we need a validation for schedule node whether it is present in the flowy or not
+    public function isScheduleIconAvailable($arg){
+        $nodeData = $this->db->from('form_via_form_node_connector')
+            ->select('fvf_node_connector_id')
+            ->where('fvf_main_form_id',$arg['fvf_main_form_id'])
+            ->where('deleted_at','0000-00-00 00:00:00')
+            ->where('nodeName','schedule')
+            ->limit(1)
+            ->get()
+            ->row();
+        return $nodeData ? $nodeData : false;
+    }
+
 }
 
 ?>

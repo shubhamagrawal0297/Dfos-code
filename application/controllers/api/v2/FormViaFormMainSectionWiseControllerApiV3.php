@@ -684,6 +684,9 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             $clone_reference_audit_id = $this->input->post('clone_reference_audit_id');
             $isCloneAudit = $clone_reference_audit_id ? 1 : 0;
 
+            //@kiran@27022025 - Improvement: Modify the local draft API to clear local data upon audit completion using the Audit ID or Linked Audit ID.
+            $is_local_sync = $this->input->post('is_local_sync');
+
             if(!$user_id || !$fvf_main_form_id || !$form_answer_json)
             {
                 $status = 'incomplete';
@@ -750,7 +753,14 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             if($linked_mainaudit_id && !$formdata->is_allow_multiple_audit):
                 $checkAudited = $this->db->query("SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE fvf_main_form_id = {$fvf_main_form_id} AND linked_mainaudit_id = {$linked_mainaudit_id} AND deleted_at ='0000-00-00 00:00:00' AND is_draft_save !=1 LIMIT 1")->row();
                 if($checkAudited):
+
+                    //@kiran@27022025 - Improvement: Modify the local draft API to clear local data upon audit completion using the Audit ID or Linked Audit ID.
                     $status = "error";
+                    if($is_local_sync == 1){
+                        $status = 'success';
+                    }
+                    //End
+                    
                     $message = "This form has already been audited.";
                     $techfiles = (object) array();
                     $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
