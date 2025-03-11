@@ -867,6 +867,15 @@ Class Form_task_model extends CI_Model {
 
         if($arg->filter_status == 2):
             $this->db->where("sa.fvf_main_audit_id !=",null);
+
+            //@kiran@10032025 - Improvement - In the 'Task to Me' section of the secondary audit list, only assigned audits should be shown to the user in the completed filter.
+            $this->db->group_start();
+            $this->db->where('sts.ifblock_users IS NOT NULL');
+            $this->db->like('sts.ifblock_users', $arg->user_id, 'both');
+            $this->db->or_where('sts.ifblock_users IS NULL');
+            $this->db->group_end();
+            //End
+            
         endif;
 
         if ($arg->offset !== '') {

@@ -918,7 +918,7 @@ class CronJobController extends CI_Controller {
                     $checMachineStatus = $this->SitefunctionIot->get_data_by_id("ank_tags","tag_id",$value->tag_id,"*",array("virtual_production_status"=>"1","deleted_at"=>"0000-00-00 00:00:00","parameter_name"=>"boolean"),"","","","row");
                     if(!empty($checMachineStatus) && $interval_time_min > 0){
                         $fromdate = date("Y-m-d H:i:s",strtotime("-".$interval_time_min." minutes",strtotime(CURRENT_DATETIME)));
-                        $boolean_status_count = $this->db->query("SELECT COUNT(tag".$value->tag_id.") AS machine_status_count FROM plc_floattable_".$value->resource_id."_countbool WHERE tag".$value->tag_id." = 0 AND created_at BETWEEN '".$fromdate."' AND '".CURRENT_DATETIME."'")->row()->machine_status_count ?? 0;
+                        $boolean_status_count = $this->db->query("SELECT COUNT(tag".$value->tag_id.") AS machine_status_count FROM plc_floattable_".$value->resource_id." WHERE tag".$value->tag_id." = 0 AND created_at BETWEEN '".$fromdate."' AND '".CURRENT_DATETIME."'")->row()->machine_status_count ?? 0;
                         if($boolean_status_count != $interval_time_min){
                             $checkStatus = false;
                             echo "Alarm Notification duration minutes activated.<br>";

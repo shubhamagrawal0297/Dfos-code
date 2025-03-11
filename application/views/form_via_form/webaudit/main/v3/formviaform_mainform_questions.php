@@ -824,9 +824,11 @@
                                             }
 
                                             $onselect_submit = "";
+                                            $onselect_submit_class = ""; //@mitesh@11032025#AutoSubmitOnRadio
 
                                             if ($value->is_submit_onselect) {
-                                                $onselect_submit = 'onchange="this.form.submit()"';
+                                                // $onselect_submit = 'onchange="this.form.submit()"';
+                                                $onselect_submit_class = 'radio_submit'; //@mitesh@11032025#AutoSubmitOnRadio
                                             }
                                         ?>
                                             <label class="radi_ans <?= $value->radio_viewtype == 1 ? 'radio-view-button radio_view_button_' . $value->fvf_main_field_id . '_' . $uniqueSectionCount : ''; ?>">
@@ -836,7 +838,7 @@
                                                 ?>
                                                 <input
                                                     <?= $onselect_submit; ?>
-                                                    class="required_input radioInput radioid_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
+                                                    class="required_input radioInput radioid_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> <?=$onselect_submit_class?>"
                                                     accesskey="<?= $accessKey; ?>"
                                                     type="radio"
                                                     name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"

@@ -379,10 +379,9 @@
 					}
 				}
             ],
-            // pageLength: 50,
-            pageLength: -1,
-            paging: false,
-            "lengthMenu": [10, 50, 100, 200, 500],
+			pageLength: 50,
+			paging: true,     // Enable pagination
+            "lengthMenu": [50, 100, 200],
             "bSort": false,
             'processing': true,
             'serverSide': true,

@@ -134,6 +134,77 @@
             font-size: 19px !important;
         }
         /* End@kiran@14022025 */
+        
+        /* @kiran@10032025 - Popup view issue bold-report */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: rgba(0, 0, 0, 0.4);
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 10%;
+            left: 10%;
+            width: 80%;
+            height: 80%;
+            background-color: #fefefe;
+            border: 1px solid #888;
+            border-radius: 5px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .title-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #f6f8fa;
+            color: white;
+            padding: 5px 10px;
+            border-bottom: 1px solid #bebfc0;
+            cursor: move;
+        }
+
+        .title-bar .controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        .control-button {
+            border-radius: 3px;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+            color: black;
+            font-weight: 900;
+        }
+
+        .control-button:hover {
+            background-color: #f1f1f1;
+        }
+
+        .modal-body {
+            flex-grow: 1;
+            padding: 10px;
+            overflow: auto;
+        }
+
+        #drillViewer {
+            height: 100% !important;
+            width: 100% !important;
+        }
+        /* @kiran@10032025 - End  */
     </style>
     
 </head>
@@ -143,47 +214,60 @@
     <div id="viewer">
     </div>
     <div id="designer" style="width: 100%;height: 950px; display:none;"></div>
+
+    <!-- @kiran@10032025 - Popup view issue bold-report -->
+    <div id="myModal" class="modal">
+        <div class="modal-content">
+            <div class="title-bar">
+                <div></div>
+                <div class="controls">
+                    <div class="control-button" id="maximize">□</div>
+                    <div class="control-button" id="close">×</div>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div id="drillViewer"></div>
+            </div>
+        </div>
+    </div>
+    <!-- end -->
+
 </div>
 
 <?php $this->load->view('layout/footer');?>
 
 <!-- kiran@14022025 - Whole file changed to implement designer view functionlity -->
 
-<!-- <script src="https://cdn.boldreports.com/external/jquery-1.10.2.min.js" type="text/javascript"></script> //This file already present inside footer.php -->
+<!-- <script src="https://cdn.boldreports.com/external/jquery-1.10.2.min.js" type="text/javascript"></script> -->
 <script src="https://cdn.boldreports.com/external/jsrender.min.js" type="text/javascript"></script>
 
-<script type="text/javascript"
-    src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/codemirror.min.js"></script>
-<script type="text/javascript"
-    src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/addon/hint/show-hint.min.js"></script>
-<script type="text/javascript"
-    src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/addon/hint/sql-hint.min.js"></script>
-<script type="text/javascript"
-    src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/mode/sql/sql.min.js"></script>
-<script type="text/javascript"
-    src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/mode/vb/vb.min.js"></script>
+<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/codemirror.min.js"></script> 
+<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/addon/hint/show-hint.min.js"></script>
+<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/addon/hint/sql-hint.min.js"></script> 
+<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/mode/sql/sql.min.js"></script>
+<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/mode/vb/vb.min.js"></script>
 
 <!--Render the gauge item. Add this script only if your report contains the gauge report item. -->
-<script src="https://cdn.boldreports.com/7.1.9/scripts/common/ej2-base.min.js"></script>
-<script src="https://cdn.boldreports.com/7.1.9/scripts/common/ej2-data.min.js"></script>
-<script src="https://cdn.boldreports.com/7.1.9/scripts/common/ej2-pdf-export.min.js"></script>
-<script src="https://cdn.boldreports.com/7.1.9/scripts/common/ej2-svg-base.min.js"></script>
-<script src="https://cdn.boldreports.com/7.1.9/scripts/data-visualization/ej2-lineargauge.min.js"></script>
-<script src="https://cdn.boldreports.com/7.1.9/scripts/data-visualization/ej2-circulargauge.min.js"></script>
+<script src="https://cdn.boldreports.com/8.1.3/scripts/common/ej2-base.min.js"></script>
+<script src="https://cdn.boldreports.com/8.1.3/scripts/common/ej2-data.min.js"></script>
+<script src="https://cdn.boldreports.com/8.1.3/scripts/common/ej2-pdf-export.min.js"></script>
+<script src="https://cdn.boldreports.com/8.1.3/scripts/common/ej2-svg-base.min.js"></script>
+<script src="https://cdn.boldreports.com/8.1.3/scripts/data-visualization/ej2-lineargauge.min.js"></script>
+<script src="https://cdn.boldreports.com/8.1.3/scripts/data-visualization/ej2-circulargauge.min.js"></script>
 
 <!--Render the map item. Add this script only if your report contains the map report item.-->
-<script src="https://cdn.boldreports.com/7.1.9/scripts/data-visualization/ej2-maps.min.js"></script>
+<script src="https://cdn.boldreports.com/8.1.3/scripts/data-visualization/ej2-maps.min.js"></script>
 
 <!-- Report Viewer component script-->
-<script src="https://cdn.boldreports.com/7.1.9/scripts/common/bold.reports.common.min.js"></script>
-<script src="https://cdn.boldreports.com/7.1.9/scripts/common/bold.reports.widgets.min.js"></script>
-<script src="https://cdn.boldreports.com/7.1.9/scripts/common/bold.report-designer-widgets.min.js"></script>
+<script src="https://cdn.boldreports.com/8.1.3/scripts/common/bold.reports.common.min.js"></script>
+<script src="https://cdn.boldreports.com/8.1.3/scripts/common/bold.reports.widgets.min.js"></script>
+<script src="https://cdn.boldreports.com/8.1.3/scripts/common/bold.report-designer-widgets.min.js"></script>
 
 <!--Render the chart item. Add this script only if your report contains the chart report item.-->
-<script src="https://cdn.boldreports.com/7.1.9/scripts/data-visualization/ej.chart.min.js"></script>
-<!-- <script src="https://cdn.boldreports.com/7.1.9/scripts/bold.report-viewer.min.js"></script> -->
+<script src="https://cdn.boldreports.com/8.1.3/scripts/data-visualization/ej.chart.min.js"></script>
+<!-- <script src="https://cdn.boldreports.com/8.1.3/scripts/bold.report-viewer.min.js"></script> -->
 <script src="<?=site_url();?>assets/js/boldreportviewer/bold.report-viewer.min.js"></script>
-<script src="https://cdn.boldreports.com/7.1.9/scripts/bold.report-designer.min.js"></script>
+<script src="https://cdn.boldreports.com/8.1.3/scripts/bold.report-designer.min.js"></script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/crypto-js.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/hmac-sha256.min.js"></script>
@@ -211,6 +295,19 @@
 </script>
 
 <script type="text/javascript">
+
+    //@kiran@10032025 - Popup view issue bold-report
+    const modal = document.getElementById("myModal");
+    const drillViewer = document.getElementById("drillViewer");
+    const closeBtn = document.getElementById("close");
+    const maximizeBtn = document.getElementById("maximize");
+    const modalContent = document.querySelector(".modal-content");
+    const titleBar = document.querySelector(".title-bar");
+    let isDragging = false;
+    let offsetX, offsetY;
+    let isMaximized = false;
+    //End@kiran@10032025
+    
     GetTokenWithEmbedSecreKey();
     function GetTokenWithEmbedSecreKey(){
         var userName = userEmail;
@@ -344,7 +441,9 @@
             enableDropDownSearch: true,
             //parameters: [{ name: 'module_id', labels: ['145'], values: ['145'] }]
             parameters:reportParameters, //@kiran@11112024
-            toolBarItemClick: ontoolBarItemClick
+            toolBarItemClick: ontoolBarItemClick,
+            hyperlink: onHyperlink, //@kiran@10032025 - Popup view issue bold-report
+            drillThrough: onDrillThrough, //@kiran@10032025 - Popup view issue bold-report
         });
     }
 
@@ -435,4 +534,219 @@
             }
         }
     }
+
+    /* @kiran@10032025 - Popup view issue bold-report */
+    function onHyperlink(args) {
+        args.cancel = true;
+
+        if (!args.actionInfo || !args.actionInfo.Hyperlink) {
+            console.error("Invalid hyperlink data.");
+            return;
+        }
+
+        var TabMode = "";
+        var splitUrl = args.actionInfo.Hyperlink.split(',');
+        var url = splitUrl[0];
+        TabMode = splitUrl[1] ? splitUrl[1].trim() : "new"; // Default to "new" if not specified
+
+        if (TabMode === "popup") {
+            var width = Math.floor(screen.width * 0.8);
+            var height = Math.floor(screen.height * 0.7);
+            var left = Math.floor((screen.width - width) / 2);
+            var top = Math.floor((screen.height - height) / 2);
+            var popup = window.open(
+                url,
+                "_blank",
+                `width=${width},height=${height},top=${top},left=${left},resizable=yes,scrollbars=yes`
+            );
+            if (popup) {
+                popup.focus();
+            } else {
+                console.error("Popup blocked by the browser. Please allow popups for this site.");
+            }
+        }
+        else if (TabMode === "same") {
+            window.location.href = url; // Open URL in the same tab
+        }
+        else {
+            window.open(url, "_blank"); // Open URL in a new tab (default behavior)
+        }
+    }
+
+    function onDrillThrough(args) {
+
+        var TabMode = "";
+        var parameters = args.actionInfo.Parameters;
+        parameters.forEach(element => {
+            if (element.Name === "TabMode") {
+                TabMode = element.Value[0];
+            }
+        });
+
+        if (TabMode === "popup") {
+            args.cancel = true;
+            modal.style.display = "block";
+            let parameters_value = Object.values(args.actionInfo.Parameters).map(item => ({
+                name: item.Name,
+                values: item.Value
+            }));
+            $("#drillViewer").boldReportViewer({
+                reportServiceUrl: args.model.reportServiceUrl,
+                reportServerUrl: args.model.reportServerUrl,
+                serviceAuthorizationToken: args.model.serviceAuthorizationToken,
+                reportPath: args.actionInfo.ReportName,
+                parameters: parameters_value,
+                toolbarSettings: {
+                    items: ej.ReportViewer.ToolbarItems.All & ~ej.ReportViewer.ToolbarItems.Analytics
+                },
+                parameterSettings: {
+                    hideTooltip: true,
+                    hideParameterBlock: true
+                },
+                enableDropDownSearch: true
+            });
+        }
+        else if (TabMode === "new") {
+            args.cancel = true;
+            let argss = {
+                model: {
+                    reportServiceUrl: args.model.reportServiceUrl,
+                    reportServerUrl: args.model.reportServerUrl,
+                    serviceAuthorizationToken: args.model.serviceAuthorizationToken
+                },
+                actionInfo: {
+                    reportPath: args.actionInfo.ReportName,
+                    Parameters: args.actionInfo.Parameters
+                }
+            };
+            sessionStorage.setItem("argss", JSON.stringify(argss));
+            // window.open("viewer.html", "_blank");
+            openDrillViewer(argss);
+        }
+    };
+
+    closeBtn.onclick = function () {
+        modal.style.display = "none";
+    };
+
+    maximizeBtn.onclick = function () {
+        if (isMaximized) {
+            drillViewer.style.width = "100% !important";
+            drillViewer.style.height = "100% !important";
+            modalContent.style.width = "80%";
+            modalContent.style.height = "80%";
+            modalContent.style.top = "10%";
+            modalContent.style.left = "10%";
+            maximizeBtn.innerHTML = "□";
+            isMaximized = false;
+            var drillreportviewerObj = $("#drillViewer").data("boldReportViewer");
+            drillreportviewerObj._viewerResize();
+        } else {
+            drillViewer.style.width = "100% !important";
+            drillViewer.style.height = "100% !important";
+            modalContent.style.width = "100%";
+            modalContent.style.height = "100%";
+            modalContent.style.top = "0";
+            modalContent.style.left = "0";
+            maximizeBtn.innerHTML = "-";
+            isMaximized = true;
+            var drillreportviewerObj = $("#drillViewer").data("boldReportViewer");
+            drillreportviewerObj._viewerResize();
+        }
+    };
+
+    function openDrillViewer(args) {
+        const argsString = encodeURIComponent(JSON.stringify(args));
+        const newWindow = window.open('', '_blank');
+
+        if (!newWindow) {
+            alert('Popup blocked! Please allow popups for this site.');
+            return;
+        }
+
+        newWindow.document.write(`<!DOCTYPE html>
+            <html lang="en">
+            <head>
+                <meta charset="UTF-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                <title>Drill Viewer</title>
+                
+                <link rel="stylesheet" href="<?=site_url();?>assets/js/boldreportviewer/bootstrap-theme/bold.theme.min.css" />
+                <link rel="stylesheet" href="<?=site_url();?>assets/js/boldreportviewer/bold.widgets.core.bootstrap.min.css" />
+
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"><\/script>
+                <script src="https://cdn.boldreports.com/8.1.3/scripts/common/ej2-base.min.js"><\/script>
+                <script src="https://cdn.boldreports.com/8.1.3/scripts/common/ej2-data.min.js"><\/script>
+                <script src="https://cdn.boldreports.com/8.1.3/scripts/common/ej2-pdf-export.min.js"><\/script>
+                <script src="https://cdn.boldreports.com/8.1.3/scripts/common/ej2-svg-base.min.js"><\/script>
+                <script src="https://cdn.boldreports.com/8.1.3/scripts/data-visualization/ej2-lineargauge.min.js"><\/script>
+                <script src="https://cdn.boldreports.com/8.1.3/scripts/data-visualization/ej2-circulargauge.min.js"><\/script>
+
+                <script src="https://cdn.boldreports.com/8.1.3/scripts/data-visualization/ej2-maps.min.js"><\/script>
+
+                <script src="https://cdn.boldreports.com/8.1.3/scripts/common/bold.reports.common.min.js"><\/script>
+                <script src="https://cdn.boldreports.com/8.1.3/scripts/common/bold.reports.widgets.min.js"><\/script>
+
+                <script src="https://cdn.boldreports.com/8.1.3/scripts/data-visualization/ej.chart.min.js"><\/script>
+                <script src="https://cdn.boldreports.com/8.1.3/scripts/bold.report-viewer.min.js"><\/script>
+
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/crypto-js.min.js"><\/script>
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/hmac-sha256.min.js"><\/script>
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/enc-base64.min.js"><\/script>
+            </head>
+            <body>
+                <div id="drillViewer" style="width: 100%; height: 950px;"></div>
+                <script>
+                    let args = JSON.parse(decodeURIComponent("${argsString}"));
+                    if (args) {
+                                let parameters_value = Object.values(args.actionInfo.Parameters).map(item => ({
+                                    name: item.Name,
+                                    values: item.Value
+                                }));
+
+                            $(document).ready(function () {
+                                $("#drillViewer").boldReportViewer({
+                                    reportServiceUrl: args.model.reportServiceUrl,
+                                    reportServerUrl: args.model.reportServerUrl,
+                                    serviceAuthorizationToken: args.model.serviceAuthorizationToken,
+                                    reportPath: args.actionInfo.reportPath,
+                                    parameters: parameters_value,
+                                    toolbarSettings: {
+                                        items: ej.ReportViewer.ToolbarItems.All & ~ej.ReportViewer.ToolbarItems.Analytics
+                                    },
+                                    parameterSettings: {
+                                        hideTooltip: true,
+                                        hideParameterBlock: true
+                                    },
+                                    enableDropDownSearch: true
+                                });
+                            });
+                        } else {
+                            alert("Error: No report data received!");
+                        }
+                <\/script>
+            </body>
+            </html>`);
+
+        newWindow.document.close();
+    }
+
+    titleBar.addEventListener("mousedown", (e) => {
+        isDragging = true;
+        offsetX = e.clientX - modalContent.offsetLeft;
+        offsetY = e.clientY - modalContent.offsetTop;
+    });
+
+    window.addEventListener("mousemove", (e) => {
+        if (isDragging) {
+            modalContent.style.left = `${e.clientX - offsetX}px`;
+            modalContent.style.top = `${e.clientY - offsetY}px`;
+        }
+    });
+
+    window.addEventListener("mouseup", () => {
+        isDragging = false;
+    });
+    /* @kiran@10032025 - End*/
+
 </script>

@@ -257,15 +257,17 @@
             buttons: [
                 'excel'
             ],
-            // pageLength: 50,
-            pageLength: -1,
-            paging: false,
+            pageLength: 50,
+			paging: true,     // Enable pagination
+            "lengthMenu": [50, 100, 200],
+            // pageLength: -1,
+            // paging: false,
             "drawCallback": function(settings) {
                 /* $(".resource_status").bootstrapSwitch();
                  $(".batch_status").bootstrapSwitch();
                  $(".location_compatibility").bootstrapSwitch();*/
             },
-            "lengthMenu": [10, 50, 100, 200, 500],
+            // "lengthMenu": [10, 50, 100, 200, 500],
             "bSort": false,
             'processing': true,
             'serverSide': true,

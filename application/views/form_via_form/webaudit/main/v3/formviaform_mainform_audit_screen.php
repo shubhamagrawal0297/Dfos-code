@@ -1806,6 +1806,10 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         //Common function bind. So it can wokr on load as well as after repeat sectino load;
         bindCommonFunctions();
 
+        $(".radio_submit").on("change", function() { //@mitesh@11032025#AutoSubmitOnRadio
+            $("#fvfAuditForm").submit(); // Triggers the submit event
+        });
+
         $("#fvfAuditForm").on("submit", function(event) { //#Pending
             checkHiddenAnswerValues(event).then(function(response) {
                 $('.checkbox-cls label.error').each(function() {

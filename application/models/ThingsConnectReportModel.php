@@ -177,7 +177,7 @@ Class ThingsConnectReportModel extends CI_Model
         }
         $limit = "";
         if($arg['is_limit']){
-            // $limit = " LIMIT ".$arg['start'].",".$arg['rowperpage']." ";
+            $limit = " LIMIT ".$arg['start'].",".$arg['rowperpage']." ";
         }
         $shift_filter = "";
         if($arg['shift']){
@@ -625,7 +625,7 @@ Class ThingsConnectReportModel extends CI_Model
         }
         $limit = "";
         if($arg['is_limit']){
-            // $limit = " LIMIT ".$arg['start'].",".$arg['rowperpage']." ";
+            $limit = " LIMIT ".$arg['start'].",".$arg['rowperpage']." ";
         }
         $shift_filter = "";
         if($arg['shift']){
