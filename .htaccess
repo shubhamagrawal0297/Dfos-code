@@ -40,7 +40,7 @@ RewriteRule     ^(.*)$ https://%{SERVER_NAME}%{REQUEST_URI} [L,R]
    php_value max_input_time 25252
    php_flag display_errors Off
    php_value max_input_vars 10000
-   php_value memory_limit 384M
+   php_value memory_limit 1024M
    php_value session.gc_maxlifetime 1440
    php_value session.save_path "/var/cpanel/php/sessions/ea-php70"
    php_flag zlib.output_compression Off
@@ -50,7 +50,7 @@ RewriteRule     ^(.*)$ https://%{SERVER_NAME}%{REQUEST_URI} [L,R]
    php_value max_input_time 25252
    php_flag display_errors Off
    php_value max_input_vars 10000
-   php_value memory_limit 384M
+   php_value memory_limit 1024M
    php_value session.gc_maxlifetime 1440
    php_value session.save_path "/var/cpanel/php/sessions/ea-php70"
    php_flag zlib.output_compression Off

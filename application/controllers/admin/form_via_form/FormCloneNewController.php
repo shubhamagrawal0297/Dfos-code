@@ -374,27 +374,32 @@ class FormCloneNewController extends CI_Controller {
 
     //Clone Sections
     private function cloneSectionQuestions($formData,$new_form_id){
-        $sections = $this->db->get_where('form_via_form_main_sections', [
-            'fvf_main_form_id' => $formData->fvf_main_form_id,
-            'deleted_at' => '0000-00-00 00:00:00'
-        ])->result();
+        $sections = $this->db->from('form_via_form_main_sections')
+            ->where('fvf_main_form_id', $formData->fvf_main_form_id)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->order_by('order_sequence', 'asc') //@kiran@18032025-Order sequence issue resolved
+            ->get()
+            ->result();
         if (empty($sections)) return false;
         
         foreach ($sections as $section) {
             $dataSection = $this->prepareInsertData((array)$section, [
                 'fvf_section_id' => null,
                 'fvf_main_form_id' => $new_form_id,
+                'order_sequence' => 0, //@kiran@18032025-Order sequence issue resolved
                 'created_at' => CURRENT_DATETIME,
                 'updated_at' => CURRENT_DATETIME
             ]);
             $this->db->insert('form_via_form_main_sections', $dataSection);
             $new_section_id = $this->db->insert_id();
             if ($new_section_id) {
-                $questions = $this->db->get_where('form_via_form_main_fields', [
-                    'fvf_main_form_id' => $formData->fvf_main_form_id,
-                    'fvf_section_id' => $section->fvf_section_id,
-                    'deleted_at' => '0000-00-00 00:00:00'
-                ])->result();
+                $questions = $this->db->from('form_via_form_main_fields')
+                    ->where('fvf_main_form_id', $formData->fvf_main_form_id)
+                    ->where('fvf_section_id', $section->fvf_section_id)
+                    ->where('deleted_at', '0000-00-00 00:00:00')
+                    ->order_by('order_sequence', 'asc') //@kiran@18032025-Order sequence issue resolved
+                    ->get()
+                    ->result();
                 $this->cloneQuestions($questions, $new_form_id, $new_section_id);
             }
         }
@@ -423,7 +428,8 @@ class FormCloneNewController extends CI_Controller {
                     'drilldown_relational_qn_id' => 0,
                     'fvf_main_field_image'=>'',
                     'fvf_main_field_video'=>'',
-                    'fvf_main_field_pdf'=>''
+                    'fvf_main_field_pdf'=>'',
+                    'order_sequence' => 0, //@kiran@18032025-Order sequence issue resolved
                 ]);
                 unset($data['parent_question_id']); // Column not exists
                 unset($data['parent_question_opn_id']); // Column not exists

@@ -28,6 +28,12 @@ $this->load->view("layout/header");
         min-width: 150px !important;
         white-space: normal;
     }
+
+	.rowCheckbox {
+		transform: scale(1.5); /* Increase size */
+		margin: 5px; /* Add some spacing */
+	}
+
 </style>
 <div class="m-content">
 	<div class="row">
@@ -163,7 +169,7 @@ $this->load->view("layout/header");
 			<table id="sample_1" class="table-bordered display nowrap" style="width:100%">
 				<thead>
 					<tr>
-						<th>Sr.No</th>
+						<th><input type="checkbox" class="checkAll rowCheckbox" rel="" /> Sr.No</th>
 						<th style="width:40%;">Resources</th>
 						<th>Model Id</th>
 						<th>Model/Product/SKU</th>
@@ -202,8 +208,44 @@ function ajaxTableLoad(is_filter=null){
         dom: 'lBfrtip',
         scrollX: true,
         buttons: [
-            'excel'
-        ],
+                'excel',
+				{
+					text: 'Delete', // Text for the custom button
+					className: 'btn-custom', // Add a custom class for styling
+					id: 'updateButton',
+					action: function (e, dt, node, config) {
+						// Define what happens when the button is clicked
+
+						// Select all checked checkboxes
+						const checkedCheckboxes = Array.from(document.querySelectorAll('.rowCheckbox:checked'));
+
+						// Map the checked checkboxes into an array of objects
+						const selectedData = checkedCheckboxes.map(cb => ({
+							mould_id: cb.getAttribute('rel') // `rel` attribute
+						}));
+
+						// Output the resulting array
+						
+
+						var mould_id = String(Array.from(document.querySelectorAll('.rowCheckbox:checked')).map(cb => cb.getAttribute('rel')));
+						if (mould_id.length > 0) {
+							$.ajax({
+								type: 'get',
+								url: site_url + "admin/reason_master/ReasonMasterController/deleteMultiModel",
+								data: {
+									mould_id: mould_id
+								},
+								success: function(data) {
+									window.location.replace(site_url + "admin/model/add");
+								}
+							});
+						} else {
+							alert("Please select at least one checkbox.");
+						}
+
+					}
+				}
+            ],
         scrollCollapse: true,
         // scrollY: '50vh',
         // scrollX: '50vh',
@@ -235,7 +277,18 @@ function ajaxTableLoad(is_filter=null){
         },
         'deferRender': true,
         'columns': [
-            { data: 'sr_no'},
+            // { data: 'sr_no'},
+			{
+				data: '',
+				render: function(data, type, detail, meta) {
+					var html_action = '';
+					if (detail.mould_id) {
+							html_action += `<input type="checkbox" class="rowCheckbox" rel="${detail.mould_id}" /> `;
+					}
+					html_action += detail.sr_no;
+					return html_action;
+				},
+			},
 			{ data: 'location_name'},
 			{ data: 'mould_id'},
 			{ data: 'mould_name'},
@@ -286,6 +339,23 @@ function ajaxTableLoad(is_filter=null){
         ]
     });
 }
+
+	$(document).ready(function () {
+		// When checkAll checkbox is clicked
+		$('.checkAll').on('change', function () {
+			// Check or uncheck all checkboxes based on the state of checkAll
+			$('.rowCheckbox').prop('checked', $(this).prop('checked'));
+		});
+
+		// Optional: If any individual checkbox is unchecked, uncheck the checkAll checkbox
+		$(document).on('change', '.rowCheckbox', function () {
+			if (!$('.rowCheckbox:checked').length) {
+				$('.checkAll').prop('checked', false);
+			} else if ($('.rowCheckbox:checked').length === $('.rowCheckbox').length) {
+				$('.checkAll').prop('checked', true);
+			}
+		});
+	});
 
 	function model_status(thisStatus) {
         var model_id = $(thisStatus).attr("rel");

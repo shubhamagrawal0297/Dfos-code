@@ -174,7 +174,7 @@ class ReasonMasterController extends CI_Controller
         $this->data['module_list'] = $this->SitefunctionIot->get_data_by_id("modules","company_id",$this->company_id,"module_id,module_name,module_status",array("module_type"=>"things_connect_performance","deleted_at"=>"0000-00-00 00:00:00","module_status"=>0));
 
         
-        $this->data['result'] = $this->SitefunctionIot->get_data_by_id("tbl_reason_master","company_id",$this->company_id,"*",array("reason_type"=>"rejection"),"id","DESC","");
+        $this->data['result'] = $this->SitefunctionIot->get_data_by_id("tbl_reason_master","company_id",$this->company_id,"*",array("reason_type"=>"rejection","deleted_at"=>"0000-00-00 00:00:00"),"id","DESC","");
         // echo "<pre>";print_r($this->data);exit();
         $this->load->view("reason_master/rejection_reason",$this->data);
     }
@@ -220,7 +220,10 @@ class ReasonMasterController extends CI_Controller
     public function deleteRejectionReason($id){
         // $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
         if(!empty($id) && $id > 0){
-            $this->Sitefunction->deleteData("tbl_reason_master","id",$id);
+
+            $deleted_arr = array("deleted_at" => CURRENT_DATETIME);
+            $this->SitefunctionIot->updateData("tbl_reason_master","id",$id,$deleted_arr);
+            // $this->Sitefunction->deleteData("tbl_reason_master","id",$id);
             $this->session->set_flashdata('success', 'Deleted succesfully.');
         }
         redirect($_SERVER['HTTP_REFERER'],'refresh');
@@ -247,7 +250,7 @@ class ReasonMasterController extends CI_Controller
             $this->data['location_list'] = $this->SitefunctionIot->get_data_by_id("locations","company_id",$this->company_id,"location_id,location_name",array("location_status"=>"1","compatibility_status"=>"1","deleted_at"=>"0000-00-00 00:00:00","planning_required_status"=>1));
         }
         $this->data['user_id'] = $this->user_id;
-        $this->data['result'] = $this->SitefunctionIot->get_data_by_id("tbl_reason_master","company_id",$this->company_id,"*",array("reason_type"=>"downtime"));
+        $this->data['result'] = $this->SitefunctionIot->get_data_by_id("tbl_reason_master","company_id",$this->company_id,"*",array("reason_type"=>"downtime","deleted_at"=>"0000-00-00 00:00:00"));
         $this->data['module_list'] = $this->SitefunctionIot->get_data_by_id("modules","company_id",$this->company_id,"module_id,module_name,module_status",array("module_type"=>"things_connect_performance","deleted_at"=>"0000-00-00 00:00:00","module_status"=>0));
         $this->load->view("reason_master/downtime_reason",$this->data);
     }
@@ -812,7 +815,8 @@ class ReasonMasterController extends CI_Controller
                     if(!$machine_ids || $machine_ids == ''){
                         // echo $machine_ids;
                         // echo $this->db->last_query();exit;
-                        $error .= " Invalid Resource id data <br />";
+                        // $error .= " Invalid Resource id data <br />";
+                        $error .= "Resource Planning Status Disabled Needs to be activated first to add a Model!";
                         continue;
                     }
 
@@ -1100,7 +1104,7 @@ class ReasonMasterController extends CI_Controller
     // @Nilesh@26062024##get module wise resource list 
     public function getLocationList(){
         $module_id = $this->input->get("module_id");
-        $location_list = $this->ModuleModel->getModuleResourceList($module_id);
+        $location_list = $this->ModuleModel->getModuleResourceList($module_id,$this->company_id);
         // echo $this->db->last_query();
         if(!empty($location_list)){
             echo json_encode($location_list);
@@ -1161,14 +1165,9 @@ class ReasonMasterController extends CI_Controller
         $file = $_FILES['user_csv']['tmp_name'];
         $handle = fopen($file, "r");
 
-        // Validate CSV header
-        // $headers = fgetcsv($handle, 10000, ",");
-        // if ($headers !== ['Rejection Reason', 'Module Id', 'Resource Id']) {
-        //     $this->session->set_flashdata('error', 'Invalid CSV format. Please try correct format.');
-        //     redirect($_SERVER['HTTP_REFERER']);
-        // }
-
         $url = $_SERVER['HTTP_REFERER'];
+
+        $hasValidData = false; // Flag to track if any valid data row exists
 
         $header = fgetcsv($handle, 1000, ",");
 
@@ -1183,15 +1182,23 @@ class ReasonMasterController extends CI_Controller
                 continue;
             }
 
-            // echo "<pre>";print_r($resource_id);exit;
-            $resource_ids = explode('##', $resource_id);
+            $hasValidData = true; // Mark that at least one valid row exists
 
+            $ids = str_replace("##", ",", $resource_id);
+
+            $resource_ids = $this->db->query("SELECT GROUP_CONCAT(location_id) AS location_id FROM locations WHERE location_status = 1 AND company_id = ".$this->company_id." AND planning_required_status = 1 AND compatibility_status = '1' AND location_id IN(".$ids.") AND deleted_at = '0000-00-00 00:00:00'")->row()->location_id ?? "";
+
+            if(empty($resource_ids) && !$resource_ids){
+                $this->session->set_flashdata('error', 'Resource Planning Status Disabled Needs to be activated first to add a rejection reason!');
+                continue;
+            }
 
             $dataArray = array(
                 "company_id" => $this->company_id,
                 "user_id" => $this->user_id,
+                "module_id" => $module_id,
                 "reason" => !empty($rejection_reason) ? $rejection_reason : '',
-                "resource_ids" => !empty($resource_ids) ? implode(",",$resource_ids) : "",
+                "resource_ids" => $resource_ids,
                 "reason_type" => "rejection",
                 "updated_at" => CURRENT_DATETIME,
                 "created_at" => CURRENT_DATETIME
@@ -1202,6 +1209,13 @@ class ReasonMasterController extends CI_Controller
             $url = "admin/reason/master";
         }
         fclose($handle);
+
+        // Check if no valid data rows were found
+        if (!$hasValidData) {
+            $this->session->set_flashdata('error', 'CSV file contains only headers. Please add data before uploading.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+
         redirect($url,'refresh');
     }
     // end
@@ -1236,16 +1250,12 @@ class ReasonMasterController extends CI_Controller
         $file = $_FILES['user_csv']['tmp_name'];
         $handle = fopen($file, "r");
 
-        // Validate CSV header
-        // $headers = fgetcsv($handle, 10000, ",");
-        // if ($headers !== ['Rejection Reason', 'Module Id', 'Resource Id']) {
-        //     $this->session->set_flashdata('error', 'Invalid CSV format. Please try correct format.');
-        //     redirect($_SERVER['HTTP_REFERER']);
-        // }
-
         $url = $_SERVER['HTTP_REFERER'];
 
         $header = fgetcsv($handle, 1000, ",");
+
+        $hasValidData = false; // Flag to track if any valid data row exists
+
 
         while (($data = fgetcsv($handle, 1000, ",")) !== FALSE) {
             // echo '<pre>';print_r($data);exit;
@@ -1258,8 +1268,20 @@ class ReasonMasterController extends CI_Controller
                 continue;
             }
 
+            $hasValidData = true; // Mark that at least one valid row exists
+
             // echo "<pre>";print_r($resource_id);exit;
-            $resource_ids = explode('##', $resource_id);
+            // $resource_ids = explode('##', $resource_id);
+
+            $ids = str_replace("##", ",", $resource_id);
+
+            $resource_ids = $this->db->query("SELECT GROUP_CONCAT(location_id) AS location_id FROM locations WHERE location_status = 1 AND company_id = ".$this->company_id." AND planning_required_status = 1 AND compatibility_status = '1' AND location_id IN(".$ids.") AND deleted_at = '0000-00-00 00:00:00'")->row()->location_id ?? "";
+
+            if(empty($resource_ids) && !$resource_ids){
+                $this->session->set_flashdata('error', 'Resource Planning Status Disabled Needs to be activated first to add a Downtime reason!');
+                continue;
+            }
+
 
 
             $dataArray = array(
@@ -1267,7 +1289,7 @@ class ReasonMasterController extends CI_Controller
                 "user_id" => $this->user_id,
                 "module_id" => $module_id,
                 "reason" => !empty($rejection_reason) ? $rejection_reason : '',
-                "resource_ids" => !empty($resource_ids) ? implode(",",$resource_ids) : "",
+                "resource_ids" => $resource_ids,
                 "reason_type" => "downtime",
                 "updated_at" => CURRENT_DATETIME,
                 "created_at" => CURRENT_DATETIME
@@ -1278,7 +1300,42 @@ class ReasonMasterController extends CI_Controller
             $url = "admin/reason/master/downtime/reason/add";
         }
         fclose($handle);
+
+        // Check if no valid data rows were found
+        if (!$hasValidData) {
+            $this->session->set_flashdata('error', 'CSV file contains only headers. Please add data before uploading.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+
         redirect($url,'refresh');
     }
     // end
+    // @Nilesh@04032025##-delete multiple model 
+    public function deleteMultiModel(){
+        $mould_id = $this->input->get("mould_id");
+        if(!empty($mould_id)){
+            $array_mould_ids = explode(",",$mould_id);
+            $deleted_at = array("deleted_at"=>CURRENT_DATETIME);
+            $this->db->where_in('mould_id', array_filter($array_mould_ids)); // List of machine_ids to update
+            $this->db->update('tbl_mould_planning', ['deleted_at' => CURRENT_DATETIME]);
+            $this->session->set_flashdata('success', 'Deleted succesfully.');
+            // $this->Sitefunction->deleteData("tbl_mould_planning","mould_id",$id);
+        }
+        redirect($_SERVER['HTTP_REFERER'],'refresh');
+    }
+    // end
+
+      // @Nilesh@04032025##-delete multiple model 
+    public function deleteMultiReason(){
+        $reason_id = $this->input->get("reason_id");
+        if(!empty($reason_id)){
+            $array_reason_ids = explode(",",$reason_id);
+            $deleted_at = array("deleted_at"=>CURRENT_DATETIME);
+            $this->db->where_in('id', array_filter($array_reason_ids)); // List of machine_ids to update
+            $this->db->update('tbl_reason_master', ['deleted_at' => CURRENT_DATETIME]);
+            $this->session->set_flashdata('success', 'Deleted succesfully.');
+            // $this->Sitefunction->deleteData("tbl_mould_planning","mould_id",$id);
+        }
+        redirect($_SERVER['HTTP_REFERER'],'refresh');
+    }
 }

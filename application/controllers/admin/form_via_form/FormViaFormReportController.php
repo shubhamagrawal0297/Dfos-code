@@ -2626,8 +2626,10 @@ class FormViaFormReportController extends CI_Controller
         //validateCsrf("custom_csrf_token_fvf_audit_delete"); - its creating issue if you dont reload the page after ajax delete - So validating csrf token is commented @mitesh@30102024
 
         $fvf_main_audit_id = $this->input->post('fvf_main_audit_ids');
+
+        //@kiran@18032025 - Bug :- Normal adnin is unable to delete audit
         
-        if (in_array($this->user_role, array(2, 7)) && $fvf_main_audit_id) {
+        if (in_array($this->user_role, array(2, 7 , 5)) && $fvf_main_audit_id) {
             $delete_audit = array("deleted_at" => CURRENT_DATETIME);
 
             for ($i = 0; $i < count($fvf_main_audit_id); $i++) {
@@ -2689,8 +2691,10 @@ class FormViaFormReportController extends CI_Controller
         //Validate CSRF token //@mitesh@30102024
         validateCsrf("custom_csrf_token_fvf_audit_delete");
         $fvf_main_audit_id = $this->input->post('fvf_main_audit_id');
+
+        //@kiran@18032025 - Bug :- Normal adnin is unable to delete audit
         
-        if (in_array($this->user_role, array(2, 7)) && $fvf_main_audit_id) {
+        if (in_array($this->user_role, array(2, 7, 5)) && $fvf_main_audit_id) {
 
             $delete_audit = array("deleted_at" => CURRENT_DATETIME);
 

@@ -3093,6 +3093,19 @@
                 <?php 
                 }
                 if($nvalue->nodeName == 'delayNotify'){?>
+
+                    //mitesh@13032025-Show All New Users even when editing the node
+                    var selectedUserElement = $('#model_dnotify_<?=$nvalue->node2?>').find('[name="dnotify_user_list[]"]');
+                    var currentSelectedUsers = selectedUserElement.val();
+                    selectedUserElement.empty(); // Remove all existing options
+                    <?php foreach ($user_list as $user) : ?>
+                        var delayUserId = "<?= $user->user_id ?>";
+                        var delayUserName = "<?= $user->name ?>";
+                        selectedUserElement.append(new Option(delayUserName, delayUserId, false, currentSelectedUsers.includes(delayUserId)));
+                    <?php endforeach; ?>
+                    selectedUserElement.trigger('change');
+                    //EndOcCode#mitesh@13032025#
+                    
                     $('#node-<?=$nvalue->node2?>').find('.dnotify_model').attr('data-rel','<?=$nvalue->node2?>');
                     $('#node-<?=$nvalue->node2?>').find('.dnotify_model').attr('id','model_dnotify_<?=$nvalue->node2?>');
                     $('#node-<?=$nvalue->node2?>').find('.dnotifyShowText').attr('data-rel','<?=$nvalue->node2?>');
@@ -3598,7 +3611,8 @@ $(document).on('click','.select2-selection__choice__remove', function(){
 // @maulik@14082024#SpecialChar - prevent special characters in user_group and main_form_name textboxes, but allow letters, numbers, spaces and dash(-)
 // @maulik@04112024#SpecialChar - prevent special characters in secondary form name textboxes, but allow letters, numbers, spaces and dash(-)
 $(document).on('keypress', '[name="user_group[]"], [name="main_form_name[]"], [name="secondary_form_name[]"]', function(e) {
-    var regex = new RegExp("^[a-zA-Z0-9- ]+$");
+    //var regex = new RegExp("^[a-zA-Z0-9- ]+$");//@kiran@17032025-line commented
+    var regex = new RegExp("^[a-zA-Z0-9- ,.!?();:#@^&*$]+$");//@kiran@17032025-Improvement - Full Stop ,Invert comma and other punctuation marks are not updated
     var key = String.fromCharCode(e.which);
 
     if (!regex.test(key)) {

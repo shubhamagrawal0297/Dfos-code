@@ -55,6 +55,11 @@
         color: white;
     }
 
+	.rowCheckbox {
+		transform: scale(1.5); /* Increase size */
+		margin: 5px; /* Add some spacing */
+	}
+
 </style>
 <div class="m-content">
 	<div class="m-portlet m-portlet--mobile">
@@ -115,7 +120,7 @@
 					<table id="sample_1" class="table-bordered display nowrap" style="width:100%">
 						<thead>
 							<tr>
-								<th>Action</th>
+								<th><input type="checkbox" class="checkAll rowCheckbox" rel="" /> Action</th>
 								<th id="mxwidcol">Date</th>
 								<th id="mxwidcol">Hour</th>
 								<th id="mxwidcol">Machine Name</th>
@@ -277,6 +282,24 @@
 
     // Call the callback to set the initial display
     cb(start, end);
+
+
+	$(document).ready(function () {
+		// When checkAll checkbox is clicked
+		$('.checkAll').on('change', function () {
+			// Check or uncheck all checkboxes based on the state of checkAll
+			$('.rowCheckbox').prop('checked', $(this).prop('checked'));
+		});
+
+		// Optional: If any individual checkbox is unchecked, uncheck the checkAll checkbox
+		$(document).on('change', '.rowCheckbox', function () {
+			if (!$('.rowCheckbox:checked').length) {
+				$('.checkAll').prop('checked', false);
+			} else if ($('.rowCheckbox:checked').length === $('.rowCheckbox').length) {
+				$('.checkAll').prop('checked', true);
+			}
+		});
+	});
 
 </script>
 <!-- end -->

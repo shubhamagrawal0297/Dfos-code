@@ -26,6 +26,10 @@ $this->load->view("layout/header");
 		min-width: 100px !important;
 		white-space: normal;
 	}
+	.rowCheckbox {
+		transform: scale(1.5); /* Increase size */
+		margin: 5px; /* Add some spacing */
+	}
 </style>
 <div class="m-content">
 	<div class="row">
@@ -89,7 +93,7 @@ $this->load->view("layout/header");
 											<input type="text" class="form-control m-input" value="<?= (!empty($edit_data) ? $edit_data->reason : ''); ?>" name="rejection_reason[1]" placeholder="Downtime Reason..." required >
 										</td>
 										<td>
-											<select class="form-control m-input m-select2 module-id" id="module_id_1" name="module_id[1]" onchange="functionModuleChange(this,1)" >
+											<select class="form-control m-input m-select2 module-id" id="module_id_1" name="module_id[1]" onchange="functionModuleChange(this,1)" required >
 												<option value="">Select Module </option>
 												<?php foreach ($module_list as $mkey => $mrow) : ?>
 													<option value="<?=$mrow->module_id;?>" <?=!empty($edit_data) && $edit_data->module_id == $mrow->module_id ? 'selected' : '';?> ><?=$mrow->module_name;?></option>
@@ -117,7 +121,7 @@ $this->load->view("layout/header");
 											<input type="text" class="form-control m-input" value="" name="rejection_reason[1]" placeholder="Downtime Reason..." required >
 										</td>
 										<td>
-											<select class="form-control m-input m-select2 module-id" id="module_id_1" name="module_id[1]" onchange="functionModuleChange(this,1)" >
+											<select class="form-control m-input m-select2 module-id" id="module_id_1" name="module_id[1]" onchange="functionModuleChange(this,1)" required >
 												<option value="">Select Module </option>
 												<?php foreach ($module_list as $mkey => $mrow) : ?>
 													<option value="<?=$mrow->module_id;?>"><?=$mrow->module_name;?></option>
@@ -185,8 +189,9 @@ $this->load->view("layout/header");
 			<table id="sample_1" class=" table-bordered display nowrap" style="width:100%">
 				<thead>
 					<tr>
-						<th>Sr.No</th>
+						<th><input type="checkbox" class="checkAll rowCheckbox" rel="" /> Sr.No</th>
 						<th title="Field #3">Downtime Reason</th>
+						<th>Module</th>
 						<th>Resources</th>
 						<th>CreatedAt</th>
 						<th>Action</th>
@@ -200,11 +205,13 @@ $this->load->view("layout/header");
 							if(!empty($rids)){
 								$location_name = $this->ThingsConnectModel->get_group_location_list($rids);
 							}
+							$module_name = $this->SitefunctionIot->get_data_by_id("modules","module_id",$row->module_id,"module_name")[0]->module_name ?? "";
 							$i++;
 						?>
 							<tr>
-								<td><?= $i; ?></td>
+								<td><input type="checkbox" class="rowCheckbox" rel="<?= $row->id; ?>" />  <?= $i; ?></td>
 								<td><?= (!empty($row) ? $row->reason : ''); ?></td>
+								<td><?=$module_name;?></td>
 								<td><?= $location_name; ?></td>
 								<td><?= date("d/m/Y H:i:s", strtotime($row->created_at)); ?></td>
 								<td>
@@ -231,14 +238,73 @@ $this->load->view("layout/header");
 	$('#sample_1').dataTable({
 		order: [],
 		dom: 'Bfrtip',
-		buttons: [
-			'excel'
+		buttons: 
+		[
+			'excel',
+			{
+				text: 'Delete', // Text for the custom button
+				className: 'btn-custom', // Add a custom class for styling
+				id: 'updateButton',
+				action: function (e, dt, node, config) {
+					// Define what happens when the button is clicked
+
+					// Select all checked checkboxes
+					const checkedCheckboxes = Array.from(document.querySelectorAll('.rowCheckbox:checked'));
+
+					// Map the checked checkboxes into an array of objects
+					const selectedData = checkedCheckboxes.map(cb => ({
+						mould_id: cb.getAttribute('rel') // `rel` attribute
+					}));
+
+					// Output the resulting array
+					
+
+					var reason_id = String(Array.from(document.querySelectorAll('.rowCheckbox:checked')).map(cb => cb.getAttribute('rel')));
+					if (reason_id.length > 0) {
+						$.ajax({
+							type: 'get',
+							url: site_url + "admin/reason_master/ReasonMasterController/deleteMultiReason",
+							data: {
+								reason_id: reason_id
+							},
+							success: function(data) {
+								window.location.replace(site_url + "admin/reason/master/downtime/reason/add");
+							}
+						});
+					} else {
+						alert("Please select at least one checkbox.");
+					}
+
+				}
+			}
 		],
-		aoColumnDefs: [{
+		aoColumnDefs: [
+		{
+            "bSortable": false,  // Disable sorting
+            "aTargets": [0]      // Target the first column (index 0)
+        },{
 			bSortable: false,
 			aTargets: [-1]
 		}]
 	});
+
+	$(document).ready(function () {
+		// When checkAll checkbox is clicked
+		$('.checkAll').on('change', function () {
+			// Check or uncheck all checkboxes based on the state of checkAll
+			$('.rowCheckbox').prop('checked', $(this).prop('checked'));
+		});
+
+		// Optional: If any individual checkbox is unchecked, uncheck the checkAll checkbox
+		$(document).on('change', '.rowCheckbox', function () {
+			if (!$('.rowCheckbox:checked').length) {
+				$('.checkAll').prop('checked', false);
+			} else if ($('.rowCheckbox:checked').length === $('.rowCheckbox').length) {
+				$('.checkAll').prop('checked', true);
+			}
+		});
+	});
+
 	$('#samplenew_1').dataTable({
 		"paging": false,
 		"ordering": false,
@@ -249,7 +315,7 @@ $this->load->view("layout/header");
 	$(".addNewKpiRow").click(function() {
 		q_countar++;
 		var moduleIdd = "module_id_"+q_countar;
-		var row_html = '<tr><td><input type="hidden" value="" name="id[' + q_countar + ']"><input type="text" class="form-control m-input" value="" name="rejection_reason[' + q_countar + ']" placeholder="Downtime Reason..." required ></td><td><select class="form-control m-input m-select2 module-id" id="' + moduleIdd + '" name="module_id[' + q_countar + ']" onchange="functionModuleChange(this,' + q_countar + ')" ><option value="">Select Module </option><?php foreach ($module_list as $mkey => $mrow) : ?><option value="<?=$mrow->module_id;?>"><?=$mrow->module_name;?></option><?php endforeach ?></select></td><td><select class="form-control m-input m-select2 resource-id" id="resourced_id_' + q_countar + '" name="resource_id[' + q_countar + '][]" multiple required ><?php foreach ($location_list as $key => $lrow) : ?><option value="<?= $lrow->location_id; ?>"><?= $lrow->location_name; ?></option><?php endforeach ?></select><label><input type="checkbox" id="checkAll" onchange="checkAllFunction(this,'+q_countar+')" name="checkAll"> Select All</label></td><td><i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="" data-rel="checkboxOptionTable"></i></td></tr>';
+		var row_html = '<tr><td><input type="hidden" value="" name="id[' + q_countar + ']"><input type="text" class="form-control m-input" value="" name="rejection_reason[' + q_countar + ']" placeholder="Downtime Reason..." required ></td><td><select class="form-control m-input m-select2 module-id" id="' + moduleIdd + '" name="module_id[' + q_countar + ']" onchange="functionModuleChange(this,' + q_countar + ')" required ><option value="">Select Module </option><?php foreach ($module_list as $mkey => $mrow) : ?><option value="<?=$mrow->module_id;?>"><?=$mrow->module_name;?></option><?php endforeach ?></select></td><td><select class="form-control m-input m-select2 resource-id" id="resourced_id_' + q_countar + '" name="resource_id[' + q_countar + '][]" multiple required ><?php foreach ($location_list as $key => $lrow) : ?><option value="<?= $lrow->location_id; ?>"><?= $lrow->location_name; ?></option><?php endforeach ?></select><label><input type="checkbox" id="checkAll" onchange="checkAllFunction(this,'+q_countar+')" name="checkAll"> Select All</label></td><td><i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="" data-rel="checkboxOptionTable"></i></td></tr>';
 		$("#samplenew_1").append(row_html);
 		$(".resource-id").select2({placeholder : 'Select Location'});
 		$("#" + moduleIdd).select2();

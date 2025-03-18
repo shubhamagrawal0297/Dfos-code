@@ -77,6 +77,7 @@ class FormViaFormGuiNewController extends CI_Controller {
             array(
                 "fvf_main_form_name" => $new_form_name, 
                 "module_id" => $this->module_id,
+                "fvf_main_form_id !=" => $form_name_id,//@kiran@17032025
                 "deleted_at" => "0000-00-00 00:00:00"  //@gunjan@23102024 - added deleted at flag condition while updating form name in flowy
             ),
             "fvf_main_form_name"

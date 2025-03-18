@@ -936,7 +936,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 $auditor_signature = $this->ImageUpload->uploadbase64Image($auditor_signature_base64,$upload_path,$signature_image_name);
             }
 
-            if(!$fvf_schedule_id && !$fvf_main_audit_id){
+            if(!$fvf_schedule_id && !$fvf_main_audit_id && !$isCloneAudit){
                 $this->load->model("FormViaFormScheduleModel");
                 $array_scheck = array("fvf_main_form_id"=>$fvf_main_form_id,"user_id"=>$user_id,"date"=>date("Y-m-d"),"area_id"=>$area_id,"line_id"=>$line_id,"resource_id"=>$resource_id,"subresource_id"=>$subresource_id);
                 $schedule_data = $this->FormViaFormScheduleModel->checkAnyScheduleExitsForUserApi($array_scheck);
@@ -944,6 +944,12 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                     $fvf_schedule_id = $schedule_data->fvf_schedule_id;
                 }
             }
+
+            //@kiran@17032025 - Bug - Schedule ID stored in clonning of audit
+            if($isCloneAudit){
+                $fvf_schedule_id = 0;
+            }
+            //end
 
             //@kiran@13122024 - Bug :- Audit record still appearing in the draft section. Upon reviewing, audit was found completely submitted.
             $sectionData = false;

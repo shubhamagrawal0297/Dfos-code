@@ -148,7 +148,15 @@ class Form_audit_model extends CI_Model
                     $this->db->or_where('a.fvf_main_audit_id', $filter_json_ex->ticket_no);
                 endif;
                 if (isset($filter_json_ex->main_answer) && $filter_json_ex->main_answer) :
-                    $this->db->or_where_in('a.fvf_main_audit_id', "SELECT fvf_main_audit_id FROM form_via_form_main_audit_answers WHERE fvf_main_audit_id = a.fvf_main_audit_id AND fvf_main_field_id IN (f.fvf_form_main_question) AND answer like '%{$filter_json_ex->main_answer}%'", false);  //change query ---fvf_main_field_id IN (f.fvf_form_main_question) AND answer like '%{$filter_json_ex->main_answer}%'--- from ---answer = '{$filter_json_ex->main_answer}' #vipin@24Apr2024
+                    //@mitesh@12032025 - Query changed from whereIn to find_in_set
+                    $this->db->or_where_in(
+                        'a.fvf_main_audit_id',
+                        "SELECT fvf_main_audit_id FROM form_via_form_main_audit_answers 
+                         WHERE fvf_main_audit_id = a.fvf_main_audit_id 
+                         AND FIND_IN_SET(fvf_main_field_id, f.fvf_form_main_question) 
+                         AND answer LIKE '%{$filter_json_ex->main_answer}%'",
+                        false
+                ); //change query ---fvf_main_field_id IN (f.fvf_form_main_question) AND answer like '%{$filter_json_ex->main_answer}%'--- from ---answer = '{$filter_json_ex->main_answer}' #vipin@24Apr2024
                 endif;
                 if (isset($filter_json_ex->auditor_name) && $filter_json_ex->auditor_name) :
                     $this->db->or_like("CONCAT(ur.firstname,' ',ur.lastname)", $filter_json_ex->auditor_name);

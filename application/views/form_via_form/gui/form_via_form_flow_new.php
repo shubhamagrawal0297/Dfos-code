@@ -1642,7 +1642,8 @@ $this->load->view("layout/header");
 <!-- @maulik@041020224 - ##disable spetial characters while editing form name -->
 <script type="text/javascript">
     $(document).on('keypress', '[name="formName"]', function(e) {
-        var regex = new RegExp("^[a-zA-Z0-9- ]+$");
+        //var regex = new RegExp("^[a-zA-Z0-9- ]+$");//@kiran@17032025-line commented
+        var regex = new RegExp("^[a-zA-Z0-9- ,.!?();:#@^&*$]+$");//@kiran@17032025-Improvement - Full Stop ,Invert comma and other punctuation marks are not updated
         var key = String.fromCharCode(e.which);
 
         if (!regex.test(key)) {

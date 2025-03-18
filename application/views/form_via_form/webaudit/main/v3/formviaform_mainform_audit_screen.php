@@ -1811,6 +1811,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         });
 
         $("#fvfAuditForm").on("submit", function(event) { //#Pending
+            is_error = 0;
+            event.preventDefault();
             checkHiddenAnswerValues(event).then(function(response) {
                 $('.checkbox-cls label.error').each(function() {
                     $(this).appendTo($(this).parent()); //To align chcekbox input validation error

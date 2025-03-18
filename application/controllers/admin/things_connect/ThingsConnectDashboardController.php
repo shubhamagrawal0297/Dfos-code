@@ -104,7 +104,7 @@
 				$fromdate = date('Y-m-d');
 			}
 
-			$arg_total = array("company_id"=>$this->company_id,"site_id"=>$this->site_id,"user_role"=>$this->user_role,"user_id"=>$this->user_id,"is_total"=>1,"fromdate"=>$fromdate,"status"=>$status);
+			$arg_total = array("company_id"=>$this->company_id, "module_id"=>$this->module_id, "site_id"=>$this->site_id,"user_role"=>$this->user_role,"user_id"=>$this->user_id,"is_total"=>1,"fromdate"=>$fromdate,"status"=>$status);
 			
 			if(empty($status)){
 				$totalRecords = $this->ThingsConnectReportModel->productionPlanningReportfilterNew($arg_total);
@@ -112,7 +112,7 @@
 				$totalRecords = $this->LocationModel->productionPlanningDatafilter($arg_total);
 			}
 		
-			$arg = array("company_id"=>$this->company_id, "user_id"=>$this->user_id,"fromdate"=>$fromdate,"status"=>$status,"searchValue"=>$searchValue,"is_limit"=>1,"rowperpage"=>$rowperpage,"start"=>$start,"user_role"=>$this->user_role);  //@preamshankar@13062024 - To add user_id in arg
+			$arg = array("company_id"=>$this->company_id, "module_id"=>$this->module_id, "user_id"=>$this->user_id,"fromdate"=>$fromdate,"status"=>$status,"searchValue"=>$searchValue,"is_limit"=>1,"rowperpage"=>$rowperpage,"start"=>$start,"user_role"=>$this->user_role);  //@preamshankar@13062024 - To add user_id in arg
 			if(empty($status)){
 				$records = $this->ThingsConnectReportModel->productionPlanningReportfilterNew($arg);
 			}else{

@@ -3709,3 +3709,6 @@ $route['admin/things-connect/on-change-rejection-report-filter'] = "admin/things
 $route['admin/things-connect/on-change-downtime-report'] = "admin/things_connect/ThingsConnectReportController/onChangeDowntimeReport";
 $route['admin/things-connect/on-change-downtime-report-filter'] = "admin/things_connect/ThingsConnectReportController/onChangeDowntimeReportFilter";
 // end
+
+//@gunjan@12032025 - Api to update closed_at,updated_at,bau_username,closed_remark in service_tickets table to close raise ticket with bot
+$route['api/v3/closedServiceTicket'] = "api/v3/microservices/MicroservicesApiController/closedServiceTicket";

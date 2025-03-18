@@ -635,6 +635,64 @@ class MicroservicesApiController extends REST_Controller {
            }
        }
 
+    //@gunjan@12032025 - Api to update closed_at,updated_at,bau_username,closed_remark in service_tickets table to close raise ticket with bot
+    public function closedServiceTicket_post()
+    {
+        try {
+            $closed_remark = trim($this->input->post("closed_remark"));
+            $closed_at = $this->input->post("closed_at");
+            $updated_at = $this->input->post("updated_at");
+            $bau_username = $this->input->post("bau_username");
+            $service_id = $this->input->post("service_id");
+            $user_id = $this->input->post("user_id");
+            
+            $param_req = ['closed_remark', 'closed_at', 'updated_at','bau_username','service_id','user_id'];
+            $param_error = $this->authorizationcheck->checkRequiredParameters($param_req, 'post');
+            if ($param_error):
+                $this->response($param_error, 403);
+            endif;
+ 
+            if ($service_id != '' && $user_id!='' ) {
+                $headers = $this->input->request_headers();
+                $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
+
+                if (!empty($headers['Authorization'])) 
+                {
+                    $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
+                    if($decodedToken){
+                        $update_data = array(
+                            "status" => 2,
+                            "closed_remark" => $closed_remark, 
+                            "bau_username" => $bau_username, 
+                            "closed_at" => date("Y-m-d H:i:s",strtotime($closed_at)),
+                            "updated_at" => date("Y-m-d H:i:s",strtotime($updated_at))
+                        );
         
+                        $this->Sitefunction->updateData("service_tickets", "service_ticket_no", $service_id, $update_data);
+                        $status = "success";
+                        $message = "Updated Sucessfully.";
+                    } else {
+                        $status = "invalid";
+                        $message = SESSION_EXPIRE_MSG;
+                    }
+                } else {
+                    $status = "error";
+                    $message = "header request failed";
+                }
+            } else {
+                $status = "error";
+                $message = "Something went wrong.Try again later";
+            }
+    
+    
+            $this->response(array('status' => $status, 'message' => $message), 200);
+            
+        } catch (Exception $e) {
+            $this->response([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ], 400);
+        }
+    }    
 
 }

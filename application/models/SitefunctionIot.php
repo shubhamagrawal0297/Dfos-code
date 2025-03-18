@@ -185,12 +185,16 @@ class SitefunctionIot extends CI_Model
     }
     public function checkResourceStatus($resource_id){
         $table_name_temp = 'plc_floattable_'.$resource_id;
-        $current_time = CURRENT_DATETIME;
-        $convertedTime = date('Y-m-d H:i:s', strtotime('-20 minutes', strtotime(CURRENT_DATETIME)));
-        $sql = "SELECT id FROM ".$table_name_temp." where timestamp(created_at)  BETWEEN '".$convertedTime."' and '".$current_time."' ;";
-        $res = $this->db->query($sql);
-        if($res->num_rows() > 0){
-            return $res->row();
+        if($this->db->table_exists($table_name_temp)){
+            $current_time = CURRENT_DATETIME;
+            $convertedTime = date('Y-m-d H:i:s', strtotime('-20 minutes', strtotime(CURRENT_DATETIME)));
+            $sql = "SELECT id FROM ".$table_name_temp." where timestamp(created_at)  BETWEEN '".$convertedTime."' and '".$current_time."' ;";
+            $res = $this->db->query($sql);
+            if($res->num_rows() > 0){
+                return $res->row();
+            }else{
+                return false;
+            }
         }else{
             return false;
         }

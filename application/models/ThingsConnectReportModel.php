@@ -390,6 +390,8 @@ Class ThingsConnectReportModel extends CI_Model
     
         $this->db->select("l.location_id,l.location_name,CASE WHEN l.resource_qrcode != '' THEN CONCAT('".$qrcodepath."', l.resource_qrcode) ELSE '' END as resource_qrcode_url");
         $this->db->from("locations AS l");
+        $this->db->join("machine_maps AS mp","mp.location_id = l.location_id");
+        $this->db->where("mp.module_id", $arg['module_id']);
         $this->db->where("l.company_id", $arg['company_id']);
         $this->db->where("l.deleted_at", "0000-00-00 00:00:00");
         $this->db->where("l.location_id IN(SELECT l.location_id FROM locations AS l JOIN users AS u ON FIND_IN_SET(l.location_id, u.user_resources) WHERE u.user_id = ".$arg['user_id'].")");
