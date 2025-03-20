@@ -501,7 +501,8 @@ class ModuleController extends CI_Controller
                         $url = site_url() . "admin/things_connect/textile/dashboard?module_id=" . $module_data->module_id;
                     }
                 } else {
-                    $url = site_url() . "admin/dashboard/things_connect?module_id=" . $module_data->module_id;
+                    $url = site_url() . "admin/audit/dashboard?module_id=" . $module_data->module_id . "&type=audit";
+                    // $url = site_url() . "admin/dashboard/things_connect?module_id=" . $module_data->module_id;
                 }
             }
         }

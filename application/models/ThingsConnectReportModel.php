@@ -535,7 +535,7 @@ Class ThingsConnectReportModel extends CI_Model
         $resource_ids = implode(",", $arg['resource_id']);
         $this->db->where('(p.machine_id IN('.$resource_ids.'))');  // This is the WHERE clause
 
-        $this->db->where("(p.plan_production != (0))");
+        // $this->db->where("(p.plan_production != (0))");
 
         if(!empty($arg['shift'])){
             $this->db->where("p.shift", $arg['shift']);
@@ -634,7 +634,9 @@ Class ThingsConnectReportModel extends CI_Model
             $shift_filter = "AND p.shift = '".$arg['shift']."'";
         }
 
-        $sql = " SELECT p.shift, p.shift_date, TIME(p.starttime_working) AS shift_hour_start, TIME(p.endtime_working) AS shift_hour_end,CONCAT(TIME(p.starttime_working), ' - ', TIME(p.endtime_working)) AS hours,p.model_id,p.model_name, p.machine_id, p.machine_name,ROUND(SUM(p.plan_production)) AS plan_production,SUM(CASE WHEN countbool_id IN ('-1','-2','-3') THEN 0 WHEN active_multipler = 0 THEN ROUND(actual_production)ELSE ROUND(actual_production) END)  AS actual_production,p.starttime_working, p.endtime_working FROM ".$arg['tablename']." AS p WHERE p.shift_date BETWEEN '".$arg['fromdate']."' AND '".$arg['todate']."' ".$searchvalue." ".$shift_filter." AND p.plan_production > 0 AND (p.machine_id IN(".$resource_ids.")) GROUP BY p.starttime_working, p.machine_id ORDER BY p.starttime_working ASC ".$limit;
+        $sql = " SELECT p.shift, p.shift_date, TIME(p.starttime_working) AS shift_hour_start, TIME(p.endtime_working) AS shift_hour_end,CONCAT(TIME(p.starttime_working), ' - ', TIME(p.endtime_working)) AS hours,p.model_id,p.model_name, p.machine_id, p.machine_name,ROUND(SUM(p.plan_production)) AS plan_production,SUM(CASE WHEN countbool_id IN ('-1','-2','-3') THEN 0 WHEN active_multipler = 0 THEN ROUND(actual_production)ELSE ROUND(actual_production) END)  AS actual_production,p.starttime_working, p.endtime_working FROM ".$arg['tablename']." AS p WHERE p.shift_date BETWEEN '".$arg['fromdate']."' AND '".$arg['todate']."' ".$searchvalue." ".$shift_filter." AND (p.machine_id IN(".$resource_ids.")) GROUP BY p.starttime_working, p.machine_id ORDER BY p.starttime_working ASC ".$limit;
+
+        // AND p.plan_production > 0
 
 
         $res = $this->db->query($sql);

@@ -1918,58 +1918,58 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         submitBtn.prop('disabled', true);
                         $("#draftBtn").prop('disabled', true);
 
-                        if (!isDraftClicked) { //@mitesh@16012025 - When Submit btn is clicked
-                            event.preventDefault();
+                        //if (!isDraftClicked) { //@mitesh@16012025 - When Submit btn is clicked
+                        //event.preventDefault();
 
-                            //Form Submission
-                            // Gather form data
-                            var formData = $("#fvfAuditForm").serialize();
-                            // Get the form action URL dynamically
-                            var actionUrl = $("#fvfAuditForm").attr('action');
-                            // Perform the AJAX request
-                            $.ajax({
-                                url: actionUrl, // Replace with your server endpoint URL
-                                type: 'POST', // HTTP method (POST or GET)
-                                data: formData, // Data to be sent to the server
-                                dataType: 'json', // Expected response type
-                                success: function(response) {
-                                    // response = JSON.parse(response);
-                                    if (response.csrf_token) {
-                                        $("#fvfAuditForminput[name=csrf_token]").val(response.csrf_token);
-                                    }
+                        //Form Submission
+                        // Gather form data
+                        var formData = $("#fvfAuditForm").serialize();
+                        // Get the form action URL dynamically
+                        var actionUrl = $("#fvfAuditForm").attr('action');
+                        // Perform the AJAX request
+                        $.ajax({
+                            url: actionUrl, // Replace with your server endpoint URL
+                            type: 'POST', // HTTP method (POST or GET)
+                            data: formData, // Data to be sent to the server
+                            dataType: 'json', // Expected response type
+                            success: function(response) {
+                                // response = JSON.parse(response);
+                                if (response.csrf_token) {
+                                    $("#fvfAuditForminput[name=csrf_token]").val(response.csrf_token);
+                                }
 
-                                    if (response.redirection_url) {
-                                        if (response.redirection_url == "backStep2") {
-                                            window.history.go(-2);
-                                        } else {
-                                            // Check if the redirection URL starts with "https://" or "http://"
-                                            if (response.redirection_url.startsWith("https://") || response.redirection_url.startsWith("http://")) {
-                                                window.location.href = response.redirection_url; // Use the URL as is
-                                            } else {
-                                                // Prepend the base URL if it's not an absolute URL
-                                                window.location.href = "<?= site_url() ?>" + response.redirection_url;
-                                            }
-                                        }
+                                if (response.redirection_url) {
+                                    if (response.redirection_url == "backStep2") {
+                                        window.history.go(-2);
                                     } else {
-                                        swal.fire(response.message);
-                                        // Re-enable the buttons
-                                        submitBtn.prop('disabled', false);
-                                        $("#draftBtn").prop('disabled', false);
+                                        // Check if the redirection URL starts with "https://" or "http://"
+                                        if (response.redirection_url.startsWith("https://") || response.redirection_url.startsWith("http://")) {
+                                            window.location.href = response.redirection_url; // Use the URL as is
+                                        } else {
+                                            // Prepend the base URL if it's not an absolute URL
+                                            window.location.href = "<?= site_url() ?>" + response.redirection_url;
+                                        }
                                     }
-
-                                },
-                                error: function(xhr, status, error) {
-                                    // Handle AJAX errors
-                                    // console.log(xhr);
-                                    // console.log(status);
-                                    // console.log(error);
-                                    swal.fire("An error occurred: " + error);
+                                } else {
+                                    swal.fire(response.message);
                                     // Re-enable the buttons
                                     submitBtn.prop('disabled', false);
                                     $("#draftBtn").prop('disabled', false);
                                 }
-                            });
-                        }
+
+                            },
+                            error: function(xhr, status, error) {
+                                // Handle AJAX errors
+                                // console.log(xhr);
+                                // console.log(status);
+                                // console.log(error);
+                                swal.fire("An error occurred: " + error);
+                                // Re-enable the buttons
+                                submitBtn.prop('disabled', false);
+                                $("#draftBtn").prop('disabled', false);
+                            }
+                        });
+                        //}
                     }
                 }
             }).catch(function(error) {

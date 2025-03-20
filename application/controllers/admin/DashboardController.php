@@ -103,6 +103,8 @@ class DashboardController extends CI_Controller
                         $this->load->view('dashboard/new/iot_dashboard_disabled');
                     }
                 }
+            }else{
+                $this->load->view('dashboard/new/iot_dashboard_disabled');
             }
         }
     }

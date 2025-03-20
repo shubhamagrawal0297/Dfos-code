@@ -3093,7 +3093,8 @@ class UserController extends CI_Controller
         $date_of_joining = $this->input->post("date_of_joining");
 
         header('Content-Type: application/json');
-        if (!$email || !$password || !$firstname || !$employee_id) {
+        
+        if (!$email || (!$password && !$user_id) || !$firstname || !$employee_id) {
             $response = array('success' => false, 'error' => 'Please complete all fields.');
             echo json_encode($response);
             return false;
@@ -3175,7 +3176,10 @@ class UserController extends CI_Controller
         }
         //end
 
-        $password_en = $this->Sitefunction->encrypt($password);
+        if($password){
+            $password_en = $this->Sitefunction->encrypt($password);
+        }
+
         $user_modules = $user_modules ? implode(',', $user_modules) : "";
 
         
@@ -3221,6 +3225,11 @@ class UserController extends CI_Controller
         //end
 
         if (!$user_id) {
+
+            //@kiran@11032025- Improvement - Password to view option to be hidden & Mandatory Change Password Change to be default enabled for new user
+            $insert_array['is_new_password'] = 1;
+            //End
+
             $insert_array['created_at'] = CURRENT_DATETIME;
             $inserted_id = $this->Sitefunction->insertData("users", $insert_array);
             $qrcode_image = $this->generateUserQRCode($inserted_id, $insert_array);

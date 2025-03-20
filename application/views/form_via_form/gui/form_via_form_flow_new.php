@@ -696,7 +696,11 @@ $this->load->view("layout/header");
         });
         $(".subform_enabledisable").bootstrapSwitch();
 
-        $('#sample_1').DataTable().destroy();
+        //$('#sample_1').DataTable().destroy();
+        // @kiran@12032025 - showing processing on IT admin account worklow listing - Destroy DataTable only if it is already initialized
+        if ($.fn.DataTable.isDataTable('#sample_1')) {
+            $('#sample_1').DataTable().destroy();
+        }
 
         // @maulik@13092024 - ##WorkflowListingCookie
         dataTable = $('#sample_1').DataTable({

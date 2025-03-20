@@ -1081,6 +1081,10 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 }
                 //end
 
+                //@kiran@19032025 - Feature - Flag source audit ID while cloning an audit
+                $insert_audit['clone_reference_audit_id'] = $clone_reference_audit_id ? $clone_reference_audit_id : null;
+                //end
+
                 $fvf_main_audit_id = $this->Sitefunction->insertData("form_via_form_main_audits",$insert_audit);
 
                 //@kiran@13122024#trycatchauditsubmit - Function check is there any database error

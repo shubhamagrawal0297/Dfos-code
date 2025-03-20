@@ -2569,10 +2569,12 @@ if (!$selected_module || $selected_module == "form_via_form") {
 			<?php elseif ($selected_module == "things_connect_performance") : ?>
 				<?php
 				$module_data_url = $this->SitefunctionIot->get_data_by_id("modules_url", "module_id", $module_id, "modules_url_id,url,height,title,url_status", array("url_status" => "1"));
-				if (!empty($module_data_url) && count($module_data_url) > 0) {
-					$thing_connect_url = "admin/things_connect/dashboard";
+				$external_url = $this->SitefunctionIot->get_data_by_id("modules_url", "module_id", $module_id, "modules_url_id,url,height,title,url_status", array("url_status" => "1"))[0] ?? "";
+				if (!empty($external_url)) {
+					$thing_connect_url = "admin/things/connect/external/dashboard/" . $external_url->modules_url_id;
 				} else {
-					$thing_connect_url = "admin/dashboard/things_connect?module_id=" . $module_id;
+					// $thing_connect_url = "admin/dashboard/things_connect?module_id=" . $module_id;
+					$thing_connect_url = "admin/audit/dashboard?module_id=" . $module_id . "&type=audit";
 				}
 				?>
 				<li class="m-menu__item dashboardMenu" aria-haspopup="true">

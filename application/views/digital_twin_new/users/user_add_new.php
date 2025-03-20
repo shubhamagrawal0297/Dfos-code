@@ -66,6 +66,8 @@
                 </div>
             </div> -->
             <!-- @maulik@25102024 ## password masking -->
+            <!-- @kiran@19032025 - Improvement - Password hide for all the users  -->
+            <?php if(!$user_data || $user_role == 2){?>
             <div class="col-md-6">
                 <div class="form-group">
                     <label class="form-label">Password <span id="alert">*</span></label>
@@ -85,6 +87,7 @@
                     <span class="_checkbox_span"> Change Password on Login</span>  -->
                 </div>
             </div>
+            <?php } ?>
             <!-- end -->
 
         </div>
