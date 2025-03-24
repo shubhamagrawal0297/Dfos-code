@@ -259,7 +259,7 @@
             ],
 			pageLength: 50,
 			paging: true,     // Enable pagination
-            "lengthMenu": [50, 100, 200],
+            "lengthMenu": [50, 100, 200, 500, 1000, 1500],
             "bSort": false,
             'processing': true,
             'serverSide': true,

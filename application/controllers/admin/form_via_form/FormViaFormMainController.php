@@ -429,6 +429,7 @@ class FormViaFormMainController extends CI_Controller
         $question = array_filter(is_array($_POST['question']) ? $_POST['question'] : []);
         $q = 1;
         foreach ($question as $key => $value) {
+            $q = !$q ? $value['question'] : $q; //@kiran@21032025 - Bug : QA Server : User is unable to change sequence of cloned check sheet 
             $sql = $this->db->query("UPDATE form_via_form_main_fields SET order_sequence=" . $q . " WHERE fvf_main_field_id=" . $value['question'] . "");
             $q++;
         }
@@ -436,6 +437,7 @@ class FormViaFormMainController extends CI_Controller
         $section = array_filter(is_array($_POST['section']) ? $_POST['section'] : []);
         $s = 1;
         foreach ($section as $k => $v) {
+            $v['sort'] = !$v['sort'] ? $v['section'] : $v['sort']; //@kiran@21032025 - Bug : QA Server : User is unable to change sequence of cloned check sheet 
             $sql = $this->db->query("UPDATE form_via_form_main_sections SET order_sequence=" . $v['sort'] . " WHERE fvf_section_id=" . $v['section']);
         }
     }

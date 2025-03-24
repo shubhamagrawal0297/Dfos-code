@@ -1863,6 +1863,10 @@ Class FormViaFormMainModel extends CI_Model
         $data->image_attachment_mandatory = $question_data->image_attachment_mandatory;
         //end@kiran
 
+        //@kiran@21032025 - Bug :- in the question id 482, and in audit ID - 7061, from the activity page, the user is not able to edit the "range" Question, when he does, a pop appears where he cant enter any text except Numbers
+        $data->fvf_main_field_type = $question_data->fvf_main_field_type;
+        //end
+
         //@kiran@05072024 - Feature - Number Value to be Added in Edit Option
         $data->is_number_value = $question_data->is_number_value;
         $data->number_value_label = $question_data->number_value_label;

@@ -63,7 +63,7 @@
                         <?php foreach ($section_data as $key => $value) : ?>
                             <div class="section-name">
                                 <a href="<?= site_url(); ?>admin/formviaform/main/field/questions/<?= $value->fvf_section_id ?>/<?= $value->fvf_main_form_id ?>">
-                                    <li class="section" id="<?= $value->fvf_section_id; ?>" data-section-id="<?= $value->fvf_section_id ?>" data-main-form-id="<?= $value->fvf_main_form_id ?>" sort="<?= $value->order_sequence; ?>"><strong><?= $value->fvf_section_name ?></strong></li>
+                                    <li class="section" id="<?= $value->fvf_section_id; ?>" data-section-id="<?= $value->fvf_section_id ?>" data-main-form-id="<?= $value->fvf_main_form_id ?>" sort="<?= $value->order_sequence ? $value->order_sequence : $value->fvf_section_id; ?>"><strong><?= $value->fvf_section_name ?></strong></li>
                                 </a>
                             </div>
                         <?php endforeach; ?>

@@ -2441,8 +2441,6 @@ class FormViaFormMainQuestionController extends CI_Controller
         $company_user_list = $this->User->getUserlistResponsiblity($userArg);
         $data['company_user_list'] = $company_user_list;
 
-        $data['formfield_list'] = $this->Sitefunction->fetchData("form_via_form_main_fields", array("fvf_main_form_id" => $fvf_main_form_id, "deleted_at" => "0000-00-00 00:00:00"), "fvf_main_field_id,fvf_main_field_name");
-
         $data['sections'] = $this->FormViaFormMainModel->mainformSections($fvf_main_form_id);
 
         $data['fvf_main_form_id'] = $fvf_main_form_id;
@@ -2454,12 +2452,34 @@ class FormViaFormMainQuestionController extends CI_Controller
         $data['global_tags'] = $this->FormViaFormMainModel->globalTagsForChecksheet(array("fvf_main_form_id" => $fvf_main_form_id, "module_id" => $this->module_id));
 
         /*@kiran@11072023 - Process categorization Checksheet-level*/
-        if ($mainform_data->is_secondary == 0):
+        if ($mainform->is_secondary == 0):
             $secondary_forms = $this->Sitefunction->fetchData("form_via_form_main_forms", array("linked_main_form" => $fvf_main_form_id, "is_secondary" => 1, "deleted_at" => "0000-00-00 00:00:00"), "fvf_main_form_id,fvf_main_form_name,process_cate_color");
             array_unshift($secondary_forms, (object) array("fvf_main_form_id" => $mainform->fvf_main_form_id, "fvf_main_form_name" => $mainform->fvf_main_form_name, "process_cate_color" => $mainform->process_cate_color));
             $data['secondary_forms'] = $secondary_forms;
+
+            //@kiran@19032025 - Feature - Display Serial no. in NC Card
+            $secondaryFormIds = [];
+            if (!empty($secondary_forms)) {
+                $secondaryFormIds = array_map(function($obj) {
+                    return $obj->fvf_main_form_id;
+                }, $secondary_forms);
+            }
+            $secondaryFormIds[] = $fvf_main_form_id;
+            $formQuestions = $this->db->select('q.fvf_main_field_id,q.fvf_main_field_name,f.fvf_main_form_name as form_name')
+                ->from('form_via_form_main_fields q')
+                ->join('form_via_form_main_forms f','f.fvf_main_form_id = q.fvf_main_form_id','inner')
+                ->where_in('q.fvf_main_form_id',$secondaryFormIds)
+                ->where('q.deleted_at','0000-00-00 00:00:00')
+                ->get()
+                ->result();
+            $data['formfield_list'] = $formQuestions;
+            //end@kiran
+            
+        else:
+            $data['formfield_list'] = $this->Sitefunction->fetchData("form_via_form_main_fields", array("fvf_main_form_id" => $fvf_main_form_id, "deleted_at" => "0000-00-00 00:00:00"), "fvf_main_field_id,fvf_main_field_name");
         endif;
         /*end*/
+        
         $this->load->view('form_via_form/main/checksheet_control_detail', $data);
     }
     // Nilesh 18/04/2023

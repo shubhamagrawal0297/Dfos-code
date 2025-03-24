@@ -90,10 +90,10 @@ $login_logo = $logo_data['login_logo'];
 					height: 50px;
 				}
 			.raise_ticket {
-				top: 12px; 
+				top: 8px; 
 				position: relative;
-				height: 32px;
-				width: 32px;
+				/* height: 32px; */
+				width: 43px !important;
 			}
 			@media (max-width: 992px){
 				.img-h {
@@ -180,7 +180,7 @@ $login_logo = $logo_data['login_logo'];
 										<!-- @maulik@15102024 - ## add raise ticket code -->
 										<li class="m-nav__item m-topbar__quick-actions m-topbar__quick-actions--img">
 											<a href="<?= site_url(); ?>admin/raise/ticket" class="m-nav__link">
-												<img class="raise_ticket" src="<?= site_url(); ?>/assets/image_used/raise_ticket.png" alt="No image" title="Raise Ticket"/>
+												<img class="raise_ticket" src="<?= site_url(); ?>/assets/image_used/raise_ticket.gif" alt="No image" title="Raise Ticket"/>
 											</a>
 										</li>
 										<!-- end -->

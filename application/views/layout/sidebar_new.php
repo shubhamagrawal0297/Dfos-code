@@ -285,6 +285,13 @@ $is_aggregator = $user_data['is_aggregator'];
                                     </a>
                                 </li>
                                 <!-- end@maulik -->
+                                <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
+                                     <a href="<?= site_url('admin/raise/ticket'); ?>" class="m-menu__link ">
+                                         <i class="m-menu__link-bullet fa fa-folder-open-o
+                                    "><span></span></i>
+                                         <span class="m-menu__link-text">Raise Tickets</span>
+                                     </a>
+                                 </li>
                             <?php endif; ?>
                         </ul>
                     </div>

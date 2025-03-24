@@ -318,7 +318,7 @@ if ($mainform_data->is_secondary == '1') {
                                     foreach ($formfield_list as $key => $value) {
                                         $selected = in_array($value->fvf_main_field_id, explode(',', $mainform_data->fvf_form_main_question)) ? 'selected' : '';
                                     ?>
-                                        <option value="<?= $value->fvf_main_field_id; ?>" <?= $selected; ?>><?= $value->fvf_main_field_name; ?></option>
+                                        <option value="<?= $value->fvf_main_field_id; ?>" <?= $selected; ?>><?= $value->fvf_main_field_name; ?> (<?=$value->form_name;?>)</option>
                                     <?php
                                     }
                                     ?>

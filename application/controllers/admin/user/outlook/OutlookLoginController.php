@@ -26,8 +26,8 @@ class OutlookLoginController extends CI_Controller {
         }else{
 
             $this->clientId = "a3b6a9ad-bc76-4498-a83f-252aa47153c6";
-            $this->tenantId = "common";
-            $this->client_secret = "BDN8Q~gsGTbXJQn.ct3DrFmTz7wh1r2r8MZxJcec";  
+            $this->tenantId = "common";//4244aabd-0060-4324-a188-b683e653be9c
+            $this->client_secret = "5uA8Q~HxtktVSHv5e407CaUO.fd.8BZKPwQb7bPK";//BDN8Q~gsGTbXJQn.ct3DrFmTz7wh1r2r8MZxJcec//@kiran@21032025  
         }
         $this->callback = base_url()."signin/data";
         $this->scopes = ["User.Read"]; 
