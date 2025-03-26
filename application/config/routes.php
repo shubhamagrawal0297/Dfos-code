@@ -3722,3 +3722,6 @@ $route['admin/things-connect/machine/plan/delete/(:num)'] = 'admin/things_connec
 $route['admin/things-connect/fin-press-downtime/production-loss-report'] = 'admin/things_connect/ThingsConnectReportController/finPressDowntimeReport';
 $route['admin/things-connect/fin-press-downtime/production-loss-report-filter'] = 'admin/things_connect/ThingsConnectReportController/finPressDowntimeReportFilter';
 // end
+
+//@gunjan@27012025 - Form status update api
+$route['api/v3/formStatusUpdate'] = "api/v3/microservices/MicroservicesApiController/formStatusUpdate";
