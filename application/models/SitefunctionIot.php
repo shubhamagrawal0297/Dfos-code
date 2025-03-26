@@ -1071,5 +1071,22 @@ class SitefunctionIot extends CI_Model
         return $this->db->get()->row()->location_id ?? "";
         
     }
+
+    // @Nilesh@@260325##-module base report data
+    public function get_module_report_data($module_id,$report_type){
+        $this->db->select("lb.id, lb.report_name");
+        $this->db->from("tbl_iot_report_label AS lb");
+        $this->db->join("tbl_iot_report_list AS ir", "ir.id = lb.report_id");
+        $this->db->where([
+            "lb.module_id"    => $module_id,
+            "lb.report_status" => 1,
+            "ir.report_status" => '1',
+            "ir.report_type"   => $report_type
+        ]);
+
+        $result = $this->db->get()->row_array();
+        return $result['report_name'] ?? "";
+
+    }
 } 
 ?>

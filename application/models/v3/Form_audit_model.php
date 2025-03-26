@@ -1195,7 +1195,13 @@ class Form_audit_model extends CI_Model
 
             //@kiran@19032025 - Feature - Display Serial no. in NC Card
             $this->db->select("
-                GROUP_CONCAT(CONCAT(q.question_prefix, ' ', aa.answer) SEPARATOR '\n') AS prefixed_answer, 
+                GROUP_CONCAT(
+                    CONCAT(
+                        IF(q.question_prefix != '', CONCAT(q.question_prefix, ' '), ''), 
+                        aa.answer
+                    ) 
+                    SEPARATOR '\n'
+                ) AS prefixed_answer, 
                 GROUP_CONCAT(aa.answer_image) AS answer_images", false)
                 ->from('form_via_form_main_audit_answers aa')
                 ->join('form_via_form_main_fields q', 'q.fvf_main_field_id = aa.fvf_main_field_id', 'inner')

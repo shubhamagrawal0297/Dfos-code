@@ -678,12 +678,13 @@
                         } else if ($value->fvf_main_field_type == "DrillDown") {
                         ?>
                             <!-- @mitesh-12062024 -->
+                             <!-- @maulik@20032025 ## use htmlspecialchars function in api url -->
                             <select
                                 class="required_input form-control drillDown-select DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> drillDown-select-<?= $uniqueSectionCount ?> dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                 data-sectionkey="<?= $uniqueSectionCount ?>"
                                 data-question-type="drilldown"
                                 data-question-id="<?= $value->fvf_main_field_id; ?>"
-                                data-drilldown_api="<?= $value->drilldown_api; ?>"
+                                data-drilldown_api="<?= htmlspecialchars($value->drilldown_api, ENT_QUOTES, 'UTF-8'); ?>"  
                                 data-drilldownanswer="<?= $queAnswer ?>"
                                 data-drilldownqueid="<?= $value->drilldown_relational_qn_id; ?>"
                                 id="drillDownAnswertype_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
@@ -793,7 +794,7 @@
                                             <label class="radi_ans ">
                                                 <input
                                                     data-optionid='<?= $value_op->fvf_main_field_option_id ?>'
-                                                    class="img-radio required_input"
+                                                    class="img-radio required_input radioInput radioid_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                                     type="radio"
                                                     name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
                                                     value="<?= $value_op->fvf_main_field_option_name; ?>"

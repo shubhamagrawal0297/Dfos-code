@@ -693,6 +693,117 @@ class MicroservicesApiController extends REST_Controller {
                 'message' => $e->getMessage()
             ], 400);
         }
-    }    
+    } 
+    
+    //@gunjan@20022025 - Api to update form status  in main form table
+    public function formStatusUpdate_post()
+    {
+        try {
+            ini_set('display_errors', 1);
+            $json = file_get_contents('php://input');
+            $data = json_decode($json, true);
+
+            // Ensure JSON data is received properly
+            if (is_array($data)) {
+                
+                $form_id = $data['form_id'] ?? null;
+                $form_status = $data['form_status'] ?? null;
+                $user_id = $data['user_id'] ?? null;
+            } else {
+                $form_id = $_POST['form_id'] ?? null;
+                $form_status = $_POST['form_status'] ?? null;
+                $user_id = $_POST['user_id'] ?? null;
+            }
+
+            // if (empty($form_id) || empty($form_status) || empty($user_id)) {
+            //     $this->response([
+            //         'status' => 'Error',
+            //         'message' => 'Please enter all required fields'
+            //     ], 200);
+            //     die;
+            // }
+
+            $param_req = ['form_id', 'form_status', 'user_id'];
+            $param_error = $this->authorizationcheck->checkRequiredParameters($param_req, 'post');
+            if ($param_error):
+                $this->response($param_error, 403);
+            endif;
+
+            if ($form_id != '' && $user_id!='' ) {
+                $headers = $this->input->request_headers();
+                //$headers = getallheaders(); print_r($headers);
+                $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
+
+                if (!empty($headers['Authorization'])) 
+                {
+                    $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
+                    if($decodedToken){
+                        $form_id = explode(',', $form_id);
+                        $form_status = explode(',', $form_status);
+                        
+                        $updated_fields = [];
+                        $not_updated_fields = [];
+
+                        foreach ($form_id as $key => $form_id) {
+                            $where = [
+                                "fvf_main_form_id" => $form_id,
+                            ];
+
+                            // Check if entry exists
+                            $isEntryFound = $this->Sitefunction->fetchData("form_via_form_main_forms", $where)[0] ?? null;
+
+                            
+                            if ($isEntryFound) {
+                                $update = ["fvf_main_form_status" => $form_status[$key], 
+                                "updated_at" => date("Y-m-d H:i:s")];
+                                $status = $this->Sitefunction->update_data("form_via_form_main_forms", $where, $update);
+
+                                if ($status) {
+                                    $updated_fields[] = $form_id;
+                                } else {
+                                    $not_updated_fields[] = $form_id;
+                                }
+                            } else {
+                                $not_updated_fields[] = $form_id;
+                            }
+
+                            if (!empty($updated_fields)) {
+                                $status = "Success";
+                                $message = "Updated Forms: " . implode(', ', $updated_fields);
+                            } else {
+                                $status = "Error";
+                                $message = "No Records Found!";
+                            }
+                
+                            if (!empty($not_updated_fields)) {
+                                $message .= " | Not updated forms: " . implode(', ', $not_updated_fields);
+                            }
+                        }
+                    } else {
+                        $status = "invalid";
+                        $message = SESSION_EXPIRE_MSG;
+                    }
+                } else {
+                    $status = "error";
+                    $message = "header request failed";
+                }
+
+           
+        } else {
+            $status = "error";
+            $message = "Something went wrong.Try again later";
+        }
+
+            $this->response([
+                'status' => $status,
+                'message' => $message
+            ], 200);
+        } catch (Exception $e) {
+            $this->response([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ], 400);
+        }
+    }
 
 }

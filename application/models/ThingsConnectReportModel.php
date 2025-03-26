@@ -676,6 +676,148 @@ Class ThingsConnectReportModel extends CI_Model
         // $data = $result;
         return $data;
     }
+    // @Nilesh@250325## fin press downtime & production losses report 
+    public function finPressDowntimeData($arg) {
+        // Check if the specified table exists
+        if (!$this->db->table_exists($arg['tablename'])) {
+            return false;
+        }
+    
+        // Prepare the SELECT query with required columns
+        $this->db->select("p.shift,DATE_FORMAT(p.shift_date, '%Y-%m-%d') AS shift_date,TIME(p.starttime_working) AS shift_hour_start,TIME(p.endtime_working) AS shift_hour_end,CONCAT(TIME(p.starttime_working), ' - ', TIME(p.endtime_working)) AS hours,p.machine_id,p.machine_name,SUM(p.uptime) AS uptime,SUM(p.available_minutes) AS available_minutes,ROUND(SUM(p.npa)) AS npa,ROUND(SUM(p.available_minutes) - SUM(p.uptime)) AS stoptime,SUM(p.downtime) AS downtime,p.starttime_working,p.endtime_working,SUM(p.actual_production) AS actual_production,SUM(p.plan_production) AS plan_production,(SUM(p.plan_production) - SUM(p.actual_production)) AS balance_production
+        ");
+        
+        $this->db->from($arg['tablename'] . " AS p");
+        
+        // Filter records within the date range
+        $this->db->where("(p.shift_date BETWEEN '{$arg['fromdate']}' AND '{$arg['todate']}')");
+
+        $this->db->where("p.actual_production <= ", 1000000);
+    
+        // Filter by machine IDs
+        $resource_ids = implode(",", $arg['resource_id']);
+        $this->db->where("(p.machine_id IN({$resource_ids}))");
+    
+        // Apply shift filter if provided
+        if (!empty($arg['shift'])) {
+            $this->db->where("p.shift", $arg['shift']);
+        }
+    
+        // Apply search filter if applicable
+        if (!empty($arg['searchValue'])) {
+            $this->db->having("(p.shift LIKE '%{$arg['searchValue']}%' OR p.machine_name LIKE '%{$arg['searchValue']}%')");
+        }
+    
+        // Apply pagination if needed
+        if (!empty($arg['rowperpage']) && $arg['rowperpage'] > 1 && $arg['is_limit']) {
+            $this->db->limit($arg['rowperpage'], $arg['start']);
+        }
+    
+        // Group and order results
+        $this->db->group_by("p.starttime_working, p.machine_id");
+        $this->db->order_by('p.starttime_working', 'ASC');
+    
+        // Execute query
+        $res = $this->db->get();
+
+        // echo $this->db->last_query();exit;
+    
+        // Return empty results if no records found
+        if (!$res->num_rows() > 0) {
+            return $arg['is_total'] ? 0 : [];
+        }
+    
+        $result = $res->result();
+    
+        // Return total record count if requested
+        if ($arg['is_total']) {
+            return count($result);
+        }
+    
+        // Process each record
+        foreach ($result as $key => $value) {
+            // Ensure downtime is non-negative
+            $value->downtime = max($value->downtime, 0);
+    
+            // Fetch downtime reasons list
+            $value->reasons_list = $this->SitefunctionIot->get_reason_list($resource_ids);
+    
+            // Fetch station master information
+            $value->station_master = $this->db->query("
+                SELECT GROUP_CONCAT(mt.master_name) AS station_master 
+                FROM tbl_hourly_downtime_reason AS dt 
+                JOIN tbl_station_master AS mt ON mt.id = dt.station_master_id 
+                WHERE dt.resource_id = {$value->machine_id} 
+                AND dt.shift_hours_start = '{$value->shift_hour_start}' 
+                AND dt.shift_hours_end = '{$value->shift_hour_end}' 
+                AND DATE(dt.rejection_date) = '{$value->shift_date}' 
+                AND dt.deleted_at = '0000-00-00 00:00:00'
+            ")->row()->station_master ?? "";
+    
+            // Fetch remarks for the downtime
+            $value->remark = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$value->machine_id,"GROUP_CONCAT(remark) as remark",["DATE(rejection_date)" => $value->shift_date,"shift_hours_start" => $value->shift_hour_start,"shift_hours_end" => $value->shift_hour_end],"","","","row")->remark ?? "";
+    
+            // Fetch planned downtime duration
+            $value->planned_downtime = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$value->machine_id,"SUM(downtime_minutes) as downtime_minutes",["DATE(rejection_date)" => $value->shift_date,"shift_hours_start" => $value->shift_hour_start,"shift_hours_end" => $value->shift_hour_end],"","","","row")->downtime_minutes ?? 0;
+    
+            // Fetch assigned downtime reasons
+            $downtime_reason = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$value->machine_id,"GROUP_CONCAT(rejection_id) as rejection_assigned",["DATE(rejection_date)" => $value->shift_date,"shift_hours_start" => $value->shift_hour_start,"shift_hours_end" => $value->shift_hour_end],"","","","row");
+
+            // Fetch production_loss_reason for the downtime
+            $value->production_loss_reason = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$value->machine_id,"GROUP_CONCAT(production_loss_reason) as production_loss_reason",["DATE(rejection_date)" => $value->shift_date,"shift_hours_start" => $value->shift_hour_start,"shift_hours_end" => $value->shift_hour_end],"","","","row")->production_loss_reason ?? "";
+    
+            // Identify static reasons
+            $reasons_ids = explode(",", $downtime_reason->rejection_assigned ?? "");
+            $static_reason = "";
+    
+            if (!empty($reasons_ids)) {
+                if (in_array(123456, $reasons_ids)) {
+                    $static_reason .= "Planned Downtime, ";
+                }
+                if (in_array(123457, $reasons_ids)) {
+                    $static_reason .= "Preventive Maintenance, ";
+                }
+                if (in_array(123458, $reasons_ids)) {
+                    $static_reason .= "Tool Preventive Maintenance, ";
+                }
+                if (in_array(123459, $reasons_ids)) {
+                    $static_reason .= "Other Downtime No Plan, ";
+                }
+            }
+    
+            // Append downtime reasons to the result
+            $reasonsList = $this->SitefunctionIot->get_reason_list($reasons_ids);
+            $value->reasons_list = trim($reasonsList . ' ' . $static_reason, ", ");
+            $value->mark_as_no_plan = "";
+    
+            // Store processed record
+            $data[$key] = $value;
+        }
+    
+        return $data;
+    }    
+
+    public function get_locations_by_module($module_id)
+    {
+        $combined_table = "tbl_combined_finpress_".$module_id."_partitioned_shift_date";
+        if(!$this->db->table_exists($combined_table)){
+            return false;
+        }
+        $this->db->select("l.location_id, l.location_name");
+        $this->db->from("locations AS l");
+        $this->db->join("machine_maps AS mp", "mp.location_id = l.location_id");
+        $this->db->join($combined_table." AS cm", "cm.machine_id = l.location_id");
+        $this->db->where([
+            "l.deleted_at" => "0000-00-00 00:00:00",
+            "mp.module_id" => $module_id,
+            "l.location_status" => "1",
+            "l.compatibility_status" => "1"
+        ]);
+        $this->db->group_by("l.location_id");
+
+        $query = $this->db->get();
+        return $query->result(); // Returns an array of results
+    }
 
 }
 ?>

@@ -35,8 +35,8 @@ if ($nc_list) {
                                 <strong><?= $dynamic_labels->app_question ?></strong> <?= $data->question_name ?><br>
                             <?php } ?>
 
-                            <?php if ($data->answer) { ?>
-                                <strong><?= $dynamic_labels->app_answer ?></strong> <?= $data->answer ?><br>
+                            <?php if ($data->answer) { //nl2br added for new line @mitesh@25032025 ?>
+                                <strong><?= $dynamic_labels->app_answer ?></strong> <?= nl2br($data->answer) ?><br>
                             <?php } ?>
 
                             <?php if (isset($dynamic_labels->submitted_by_list)) { ?>

@@ -1963,7 +1963,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                                 // console.log(xhr);
                                 // console.log(status);
                                 // console.log(error);
-                                swal.fire("An error occurred: " + error);
+                                //swal.fire("An error occurred: " + error);
+                                swal.fire("Something went wrong! Please reload the page and try again");
                                 // Re-enable the buttons
                                 submitBtn.prop('disabled', false);
                                 $("#draftBtn").prop('disabled', false);

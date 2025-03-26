@@ -680,15 +680,14 @@ if ($is_open_url) {
 													$value_op->is_option_remark_required = 1;
 												}
 											?>
-												<div class="col-md-2 col-sm-12 radio-img-div <?= $value->radio_viewtype == 1 ? 'col-md-12' : ''; ?>">
+												<div class="col-md-12 col-sm-12 radio-img-div <?= $value->radio_viewtype == 1 ? 'col-md-12' : ''; ?>">
 													<?php if ($value_op->fvf_main_field_option_image) : ?>
 														<label class="radi_ans ">
-															<input data-optionid='<?=$value_op->fvf_main_field_option_id?>' class="img-radio" type="radio" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" value="<?= $value_op->fvf_main_field_option_name; ?>" idname="<?= $value_op->fvf_main_field_option_id; ?>" rel="<?= $value_op->is_notok_flag; ?>" data-rel="<?= $value->workflow_type; ?>" class="img-radio">
+															<input data-radioid="<?= $value->fvf_main_field_id; ?>_#clone_number#" data-optionid='<?=$value_op->fvf_main_field_option_id?>' type="radio" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][#clone_number#]" value="<?= $value_op->fvf_main_field_option_name; ?>" idname="<?= $value_op->fvf_main_field_option_id; ?>" rel="<?= $value_op->is_notok_flag; ?>" data-rel="<?= $value->workflow_type; ?>" class="img-radio radioInput radioid_<?= $value->fvf_main_field_id; ?>_#clone_number#">
 															<?php
 															$a = str_replace('#', '', $value_op->is_color_flag);
-
 															?>
-															<img id="<?php echo 'color_code_' . $value->fvf_main_field_id . '_' . $value_op->enable_color_code_flag . '_' . $a; ?>" onclick="imgRadioClicked(this,<?= $value->fvf_main_field_id; ?>,'<?= $value_op->enable_color_code_flag; ?>','<?= $value_op->is_color_flag; ?>', '<?= $a ?>','#clone_number#' )" width="100" height="100" src="<?= $value_op->fvf_main_field_option_image; ?>" alt="<?= $value_op->fvf_main_field_option_name; ?>">
+															<img id="<?php echo 'color_code_' . $value->fvf_main_field_id . '_' . $value_op->enable_color_code_flag . '_' . $a; ?>" width="100" height="100" src="<?= $value_op->fvf_main_field_option_image; ?>" alt="<?= $value_op->fvf_main_field_option_name; ?>">
 															<input type="hidden" id="colorvalchangeinfo">
 														</label>
 													<?php else : ?>
@@ -712,7 +711,7 @@ if ($is_open_url) {
 															$a = str_replace('#', '', $value_op->is_color_flag);
 
 															?>
-															<input <?= $onselect_submit; ?> class="radioId<?= $value->fvf_main_field_id; ?>" accesskey="<?= $accessKey; ?>" type="radio" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][#clone_number#]" value="<?= $value_op->fvf_main_field_option_name; ?>" rel="<?= $value_op->is_notok_flag; ?>" data-rel="<?= $value->workflow_type; ?>" maxqnum="<?= $value->fvf_max_question_number; ?>" radiovalue="<?= $value_op->fvf_main_field_option_value; ?>" data-optionid='<?=$value_op->fvf_main_field_option_id?>'  onchange="return radioOptionSelected(this,'<?= $value->fvf_main_field_id; ?>','<?= $value_op->enable_color_code_flag; ?>','<?= $value_op->is_color_flag; ?>', '<?= $a ?>', '<?= $value_op->is_option_remark_required; ?>','#clone_number#')" idname="<?= $value_op->fvf_main_field_option_id; ?>" remarkcheck="<?= $value_op->is_option_remark_required; ?>" style="width: 15px;height: 15px;" required>
+															<input data-radioid="<?= $value->fvf_main_field_id; ?>_#clone_number#" <?= $onselect_submit; ?> class="radioInput radioId<?= $value->fvf_main_field_id; ?> radioid_<?= $value->fvf_main_field_id; ?>_#clone_number#" accesskey="<?= $accessKey; ?>" type="radio" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][#clone_number#]" value="<?= $value_op->fvf_main_field_option_name; ?>" rel="<?= $value_op->is_notok_flag; ?>" data-rel="<?= $value->workflow_type; ?>" maxqnum="<?= $value->fvf_max_question_number; ?>" radiovalue="<?= $value_op->fvf_main_field_option_value; ?>" data-optionid='<?=$value_op->fvf_main_field_option_id?>'  onchange="return radioOptionSelected(this,'<?= $value->fvf_main_field_id; ?>','<?= $value_op->enable_color_code_flag; ?>','<?= $value_op->is_color_flag; ?>', '<?= $a ?>', '<?= $value_op->is_option_remark_required; ?>','#clone_number#')" idname="<?= $value_op->fvf_main_field_option_id; ?>" remarkcheck="<?= $value_op->is_option_remark_required; ?>" style="width: 15px;height: 15px;" required>
 
 															<span id="<?php echo 'color_code_' . $value->fvf_main_field_id . '_' . $value_op->enable_color_code_flag . '_' . $a; ?>"><?= $value_op->fvf_main_field_option_name; ?></span>
 
@@ -723,6 +722,7 @@ if ($is_open_url) {
 											<?php
 											}
 											?>
+											<div id="radio-button-error<?= $value->fvf_main_field_id ?>_#clone_number#" style="display: none; color: red;">Please select a value</div>
 										</div>
 									<?php } ?>
 
@@ -736,7 +736,7 @@ if ($is_open_url) {
 											}
 										?>
 											<div class="" style="display: block;width: 100%;">
-												<input type="checkbox" value="<?= $value_op->fvf_main_field_option_name; ?>" style="width: 20px; height: 20px;" class="checkboxquestion<?= $value->fvf_main_field_id; ?>" onclick="checkboxchecked(this,<?= $value->fvf_main_field_id; ?>,'#clone_number#')" remarkcheck="<?= $value_op->is_option_remark_required; ?>" idname="<?= $value_op->fvf_main_field_option_id; ?>">
+												<input data-checkboxid="<?= $value->fvf_main_field_id; ?>_#clone_number#" type="checkbox" value="<?= $value_op->fvf_main_field_option_name; ?>" style="width: 20px; height: 20px;" class="checkboxInput checkboxquestion<?= $value->fvf_main_field_id; ?> checkboxid_<?= $value->fvf_main_field_id; ?>_#clone_number#"" onclick="checkboxchecked(this,<?= $value->fvf_main_field_id; ?>,'#clone_number#')" remarkcheck="<?= $value_op->is_option_remark_required; ?>" idname="<?= $value_op->fvf_main_field_option_id; ?>">
 												<strong class="chkbx">
 													<font><?= $value_op->fvf_main_field_option_name; ?></font>
 												</strong>
@@ -744,6 +744,8 @@ if ($is_open_url) {
 										<?php
 										}
 										?>
+										<div id="checkbox-button-error<?= $value->fvf_main_field_id ?>_#clone_number#" style="display: none; color: red;">Please select a value</div>
+
 									<?php } ?>
 
 									<?php
@@ -972,6 +974,12 @@ if ($is_open_url) {
 			*/
 
 			auditFormCount++;
+
+			$("#fvfAuditForm").validate({
+				// No custom rules, so it will use the 'required' attribute for validation
+				errorClass: "error",
+				validClass: "valid"
+			});
 		}
 		else
 		{
@@ -1059,26 +1067,26 @@ if ($is_open_url) {
 	var is_min_max_sku = <?= $other_data->is_min_max_sku ?>;
 	var is_min_max_avg = <?= $other_data->is_min_max_avg ?>;
 
-	$("#fvfAuditForm").on("submit", function(event) {
-		allSlidersInteracted = true;
-		console.log(sliderInteracted);
-		for (var sliderId in sliderInteracted) {
-			if(!sliderInteracted[sliderId]){ //User not interacted with any slider
-				allSlidersInteracted = false;
-				$("#"+sliderId).siblings(".slider_error").show();
-			}
-			else
-			{
-				$("#"+sliderId).siblings(".slider_error").hide();
-			}
-		}
+	// $("#fvfAuditForm").on("submit", function(event) {
+	// 	allSlidersInteracted = true;
+	// 	console.log(sliderInteracted);
+	// 	for (var sliderId in sliderInteracted) {
+	// 		if(!sliderInteracted[sliderId]){ //User not interacted with any slider
+	// 			allSlidersInteracted = false;
+	// 			$("#"+sliderId).siblings(".slider_error").show();
+	// 		}
+	// 		else
+	// 		{
+	// 			$("#"+sliderId).siblings(".slider_error").hide();
+	// 		}
+	// 	}
 
-		if (!allSlidersInteracted) {
-			event.preventDefault();
-			// swal.fire("Please interact with all sliders");
-			return false;
-		}
-	});
+	// 	if (!allSlidersInteracted) {
+	// 		event.preventDefault();
+	// 		// swal.fire("Please interact with all sliders");
+	// 		return false;
+	// 	}
+	// });
 
 	$(document).on('focus', '.m_datetimepicker_time', function() {
 		$(this).timepicker({
@@ -2127,10 +2135,14 @@ if(false)
 </script>
 
 <script type="text/javascript">
+	var is_error = 0;
 	function fnCheckRpnValue(event) {
+		is_error = 0;
 		// console.log($("#fvfAuditForm").valid());
 		// console.log("hii");
 		if ($("#fvfAuditForm").valid()) {
+			event.preventDefault();
+			//alert("Submit 2");
 			var is_hira_checksheet = "<?= $other_data->is_hira_checksheet; ?>";
 			if (is_hira_checksheet == 1) {
 				var rpn_qtn = '<?= json_encode($rpn_qtn); ?>';
@@ -2144,19 +2156,96 @@ if(false)
 				});
 				var rpn_confirm = confirm("Your RPN value is " + rpn_value + ". Do you wish to continue? (Fill decision matrix if value is >= 12)");
 				if (!rpn_confirm) {
-					event.preventDefault();
+					// event.preventDefault();
+					is_error = 1;
 				}
 			}
-			
+
+			// for radio button
+			var allRadioIds = [];
+			$("#fvfAuditForm .radioInput").each(function() {
+				var radioId = $(this).attr('data-radioid');
+				allRadioIds.push(radioId); // Push the data-radioid into the array
+			});
+			var uniqueArray = [...new Set(allRadioIds)];
+			//console.log(uniqueArray);
+
+			for (var i = 0; i < uniqueArray.length; i++) {
+				$('#radio-button-error' + uniqueArray[i]).hide();
+				var radioGroupChecked = $('.radioid_' + uniqueArray[i] + ':checked').length > 0;
+				if (!radioGroupChecked) {
+					$('#radio-button-error' + uniqueArray[i]).show();
+					is_error = 1;
+					//event.preventDefault();
+				}
+			}
+
+			// for checkbox
+			var allCheckboxIds = [];
+			$("#fvfAuditForm .checkboxInput").each(function() {
+				var checkboxId = $(this).attr('data-checkboxid');
+				allCheckboxIds.push(checkboxId);
+			});
+			var uniqueArrayCheckbox = [...new Set(allCheckboxIds)];
+			//console.log(uniqueArray);
+
+			for (var i = 0; i < uniqueArrayCheckbox.length; i++) {
+				$('#checkbox-button-error' + uniqueArrayCheckbox[i]).hide();
+				var checkboxGroupChecked = $('.checkboxid_' + uniqueArrayCheckbox[i] + ':checked').length > 0;
+				if (!checkboxGroupChecked) {
+					$('#checkbox-button-error' + uniqueArrayCheckbox[i]).show();
+					is_error = 1;
+					//event.preventDefault();
+				}
+			}
+
+			allSlidersInteracted = true;
+			for (var sliderId in sliderInteracted) {
+				if(!sliderInteracted[sliderId]){ //User not interacted with any slider
+					allSlidersInteracted = false;
+					$("#"+sliderId).siblings(".slider_error").show();
+				}
+				else
+				{
+					$("#"+sliderId).siblings(".slider_error").hide();
+				}
+			}
+
+			if (!allSlidersInteracted) {
+				event.preventDefault();
+				// swal.fire("Please interact with all sliders");
+				return false;
+			}
+
+			$("#fvfAuditForm input[required]").each(function() {
+				if(!$(this).val())
+				{
+					is_error = 1;
+				}
+			});
+			$("#fvfAuditForm textarea[required]").each(function() {
+				if(!$(this).val())
+				{
+					is_error = 1;
+				}
+			});
+
+			if(is_error == 1)
+			{
+				return false;
+			}
+
 			//@mitesh@03022025 #Style4Submission-ViaAjax
 			var submitBtn = $('#submitBtn');
-			submitBtn.prop('disabled', true);
+			//submitBtn.prop('disabled', true);
 
-			event.preventDefault();
+			//event.preventDefault();
 
 			//Form Submission
 			// Gather form data
 			var formData = $("#fvfAuditForm").serialize();
+			// console.log(formData);
+			// alert(2);
 			// Get the form action URL dynamically
 			var actionUrl = $("#fvfAuditForm").attr('action');
 			// Perform the AJAX request

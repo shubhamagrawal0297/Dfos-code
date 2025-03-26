@@ -3712,3 +3712,13 @@ $route['admin/things-connect/on-change-downtime-report-filter'] = "admin/things_
 
 //@gunjan@12032025 - Api to update closed_at,updated_at,bau_username,closed_remark in service_tickets table to close raise ticket with bot
 $route['api/v3/closedServiceTicket'] = "api/v3/microservices/MicroservicesApiController/closedServiceTicket";
+
+
+// @Nilesh@190325##-delete plan data 
+$route['admin/things-connect/machine/plan/delete/(:num)'] = 'admin/things_connect/ThingsConnectDashboardController/deletePlan/$1';
+// end
+
+// @Nilesh@250325## fin press downtime & production loss report
+$route['admin/things-connect/fin-press-downtime/production-loss-report'] = 'admin/things_connect/ThingsConnectReportController/finPressDowntimeReport';
+$route['admin/things-connect/fin-press-downtime/production-loss-report-filter'] = 'admin/things_connect/ThingsConnectReportController/finPressDowntimeReportFilter';
+// end

@@ -1083,7 +1083,9 @@ if (!$isQuestionCreationAvailable):
                                                             <div class="row col-md-12">
                                                                 <div class="col-md-12">
                                                                     <label class="form-label">Api URL<span id="alert">*</span></label>
-                                                                    <input class="form-control m-input" type="text" placeholder="" name="api_url[<?= $qvalue->question_id ?>]" value="<?= $qvalue->api_url; ?>" required="">
+                                                                    <!-- <input class="form-control m-input" type="text" placeholder="" name="api_url[<?= $qvalue->question_id ?>]" value="<?= $qvalue->api_url; ?>" required=""> -->
+                                                                     <!-- @maulik@20032025 ## use htmlspecialchars function in api url -->
+                                                                    <input class="form-control m-input" type="text" placeholder="" name="api_url[<?= $qvalue->question_id ?>]" value="<?php echo htmlspecialchars($qvalue->api_url, ENT_QUOTES, 'UTF-8'); ?>" required="">
                                                                     <button type="button" class="btn btn-success mt-2 mb-3" onclick="return fetchApiData(this)">Fetch Data</button>
                                                                 </div>
                                                                 <div class="col-md-12">
@@ -1906,7 +1908,9 @@ if (!$isQuestionCreationAvailable):
                                                                                     <label for="example-email-input" class="form-label">
                                                                                         Add API URL
                                                                                     </label>
-                                                                                    <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->drilldown_api : ''; ?>" name="drilldown_api[<?= $qvalue->question_id ?>]">
+                                                                                    <!-- <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->drilldown_api : ''; ?>" name="drilldown_api[<?= $qvalue->question_id ?>]"> -->
+                                                                                     <!-- @maulik@20032025 ## use htmlspecialchars function in api url -->
+                                                                                    <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? htmlspecialchars($qvalue->drilldown_api, ENT_QUOTES, 'UTF-8') : ''; ?>" name="drilldown_api[<?= $qvalue->question_id ?>]">
                                                                                 </div>
                                                                                 <div class="col-md-6 mb-3">
                                                                                     <label for="example-email-input" class="form-label">

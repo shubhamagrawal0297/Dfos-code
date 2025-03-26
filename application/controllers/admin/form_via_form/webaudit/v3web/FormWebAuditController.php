@@ -6,6 +6,17 @@ class FormWebAuditController extends CI_Controller
     {
         parent::__construct();
         if (!isset($this->session->userdata("is_user_logged_in")['USER_ID']) && !$is_open_url) {
+            if($this->input->is_ajax_request())#@mitesh@26062025 - To show proper message in case of session expired
+            {
+                $ajaxResponse = [
+                    'status' => false,
+                    'message' => 'Your session has expired. Please log in again to continue.',
+                    'redirection_url' => false,
+                    'csrf_token' => ''
+                ];
+                echo json_encode($ajaxResponse);
+                die;
+            }
             redirect("login", 'refresh');
             die();
         }

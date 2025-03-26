@@ -1067,6 +1067,143 @@
                 "aaData" => $records
             ]);
         }
+         // @Nilesh@250325## - Things Connect - Fin Press Downtime & Production Loss Report
+        public function finPressDowntimeReport() {
+            // Redirect to dashboard if module_id is not set or empty
+            if (!isset($this->module_id) || empty($this->module_id)) {
+                redirect('admin/dashboard?clear=1', 'refresh');
+            }
+
+            // Get input parameters
+            $resource_id = $this->input->get("resource_id");
+            $fromdate = $this->input->get("fromdate");
+            $todate = $this->input->get("todate");
+            $rid = $this->input->get("rid");
+
+            // Set default values for date range
+            $this->data['fromdate'] = !empty($fromdate) ? date('Y-m-d', strtotime($fromdate)) : date('Y-m-d');
+            $this->data['todate'] = !empty($todate) ? date('Y-m-d', strtotime($todate)) : date('Y-m-d');
+
+            // Convert resource_id into an array if provided
+            $this->data['machine_array'] = !empty($resource_id) ? explode(",", $resource_id) : [];
+
+            // Fetch machine list based on module_id
+            $this->data['machine_list'] = $this->ThingsConnectReportModel->get_locations_by_module($this->module_id);
+
+            // Set default machine ID if no machine array is provided
+            $this->data['machine_id'] = (!empty($this->data['machine_list']) && empty($this->data['machine_array'])) ? $this->data['machine_list'][0]->location_id : 0;
+
+            // Fetch shift list from IOT database
+            $this->data['shift_list'] = $this->SitefunctionIot->get_data_by_id("tbl_shift","module_id",$this->module_id,"*",[],"shift_id", "ASC");
+
+            // If no shift list found in IOT, fetch from company data
+            if (empty($this->data['shift_list'])) {
+                $this->data['shift_list'] = $this->Sitefunction->getIdWiseDataAllData("tbl_shift","company_id",$this->company_id);
+            }
+
+            // Fetch downtime reasons from reason master table
+            $this->data['rejection_list'] = $this->SitefunctionIot->get_data_by_id("tbl_reason_master","reason_type","downtime","*",["company_id" => $this->company_id, "module_id" => $this->module_id]);
+
+            // Fetch report dymanci name from iot report table
+            if(!empty($rid) && $rid > 0){
+                $this->data['report_name'] = $this->SitefunctionIot->get_data_by_id("tbl_iot_report_label","id",$rid,"report_name")[0]->report_name ?? "";
+            }else{
+                $this->data['report_name'] = $this->SitefunctionIot->get_module_report_data($this->module_id,"fin_press_downtime_report");
+            }
+
+            // Load downtime report view with the prepared data
+            $this->load->view('things_connect/report/HPI_reports/fin_press_downtime_report', $this->data);
+        }
+
+        // @Nilesh@250325 ##- Things Connect - Fin Press Downtime & Production Loss Report filter 
+        public function finPressDowntimeReportFilter() {
+            // Retrieve POST request data
+            $postData = $this->input->post();
+            $fromdate = $postData['fromdate'] ?? '';
+            $todate = $postData['todate'] ?? '';
+            $resource_id = $postData['resource_id'] ?? '';
+            $shift = $postData['shift'] ?? '';
         
+            // DataTable parameters
+            $draw = $postData['draw']; // Draw counter for DataTables
+            $start = $postData['start']; // Pagination start
+            $rowperpage = $postData['length']; // Rows per page
+            $columnIndex = $postData['order'][0]['column']; // Column index for sorting
+            $columnName = $postData['columns'][$columnIndex]['data']; // Column name for sorting
+            $searchValue = $postData['search']['value']; // Search input value
+        
+            // Validate and format date range
+            if (!empty($fromdate) && !empty($todate)) {
+                $fromdate = date('Y-m-d', strtotime($fromdate));
+                $todate = date('Y-m-d', strtotime($todate));
+            } else {
+                $fromdate = date('Y-m-d');
+                $todate = date('Y-m-d');
+            }
+        
+            // Construct table name dynamically based on module_id
+            // $tablename = "tbl_oee_partitioned_" . $this->module_id; 
+            $tablename = "tbl_combined_finpress_".$this->module_id."_partitioned_shift_date";
+        
+            // Check if the table exists and if resource_id is provided
+            if (empty($resource_id) || !$this->db->table_exists($tablename)) {
+                $response = [
+                    "draw" => 0,
+                    "iTotalRecords" => 0,
+                    "iTotalDisplayRecords" => 0,
+                    "aaData" => false
+                ];
+                echo json_encode($response);
+                exit;
+            }
+        
+            // Prepare arguments for total record count
+            $arg_total = [
+                "company_id" => $this->company_id,
+                "site_id" => $this->site_id,
+                "user_role" => $this->user_role,
+                "user_id" => $this->user_id,
+                "is_total" => 1,
+                "fromdate" => $fromdate,
+                "todate" => $todate,
+                "resource_id" => $resource_id,
+                "shift" => $shift,
+                "tablename" => $tablename
+            ];
+            $totalRecords = $this->ThingsConnectReportModel->finPressDowntimeData($arg_total);
+        
+            // Prepare arguments for fetching paginated records
+            $arg = [
+                "company_id" => $this->company_id,
+                "user_id" => $this->user_id,
+                "fromdate" => $fromdate,
+                "todate" => $todate,
+                "searchValue" => $searchValue,
+                "is_limit" => 1,
+                "rowperpage" => $rowperpage,
+                "start" => $start,
+                "user_role" => $this->user_role,
+                "resource_id" => $resource_id,
+                "shift" => $shift,
+                "tablename" => $tablename
+            ]; 
+            $records = $this->ThingsConnectReportModel->finPressDowntimeData($arg);
+        
+            // Fetch filtered record count
+            $arg['is_limit'] = 0;
+            $arg['is_total'] = 1;
+            $totalRecordsWithFilter = $this->ThingsConnectReportModel->finPressDowntimeData($arg);
+        
+            // Prepare and send response in JSON format
+            $response = [
+                "draw" => intval($draw),
+                "iTotalRecords" => $totalRecords,
+                "iTotalDisplayRecords" => $totalRecordsWithFilter,
+                "aaData" => $records
+            ];
+            echo json_encode($response);
+        }
+        
+        // end
     }
 ?>
