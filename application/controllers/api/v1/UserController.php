@@ -956,7 +956,7 @@ class UserController extends REST_Controller
             } else {
                 $res = $this->Sitefunction->getIdWiseData("users", "email", $email);
 
-                $message = "Email does not exits.";
+                $message = "Email Id not found in our records.";
                 if ($res->user_status == 1) {
                     $message = "You are not allowed to login into app as your account has been disabled by admin.";
                 }
@@ -1480,7 +1480,7 @@ class UserController extends REST_Controller
             } else {
                 $res = $this->Sitefunction->getIdWiseData("users", "email", $email);
 
-                $message = "Email does not exits.";
+                $message = "Email Id not found in our records.";
                 if ($res->user_status == 1) {
                     $message = "You are not allowed to login into app as your account has been disabled by admin.";
                 }
