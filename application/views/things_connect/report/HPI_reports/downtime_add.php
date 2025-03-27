@@ -33,6 +33,13 @@
     <label>
         <strong>DATE :</strong> <?=$default_date;?>
         <strong> | Total Downtime : </strong><span style="font-size:16px;"><strong><?=!empty($total_downtime) ? $total_downtime : 0;?></strong></span>
+        <?php if(isset($report_type) && $report_type == 'fin_press') : ?>
+            <strong> | Production Loss : </strong>
+            <span style="font-size:16px;">
+                <strong><?=!empty($balance_production) ? $balance_production : 0;?></strong>
+            </span>
+        <?php endif; ?>
+
     </label>
     <div class="row">
         <div class="col-md-12 table-responsive">
@@ -50,6 +57,9 @@
                     <?php endif;?>
                     <?php if($cl_remark->is_display): ?>
                         <th><?=$cl_remark->columnName;?></th>
+                    <?php endif;?>
+                    <?php if(isset($report_type) && $report_type == 'fin_press') : ?>
+                        <th>Production Loss Reason</th>
                     <?php endif;?>
                     <?php if($cl_action->is_display): ?>
                         <th><?=$cl_action->columnName;?></th>
@@ -105,6 +115,11 @@
                                 <input type="text" class="form-control m-input" value="<?=(!empty($row->remark) ? $row->remark : "");?>" name="remark[]" >
                             </td>
                         <?php endif;?>
+                        <?php if(isset($report_type) && $report_type == 'fin_press') : ?>
+                            <td>
+                                <input type="text" class="form-control m-input" value="<?=(!empty($row->production_loss_reason) ? $row->production_loss_reason : "");?>" name="production_loss_reason[]" >
+                            </td>
+                        <?php endif;?>
                         <?php if($cl_action->is_display): ?>
                             <td>
                                 <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="<?=$row->id;?>" data-rel="checkboxOptionTable"></i>
@@ -151,7 +166,12 @@
                         <?php endif;?>
                         <?php if($cl_remark->is_display): ?>
                             <td>
-                                <input type="text" class="form-control m-input" value="<?=(!empty($row->remark) ? $row->remark : "");?>" name="remark[]" >
+                                <input type="text" class="form-control m-input" value="" name="remark[]" >
+                            </td>
+                        <?php endif;?>
+                        <?php if(isset($report_type) && $report_type == 'fin_press') : ?>
+                            <td>
+                                <input type="text" class="form-control m-input" value="" name="production_loss_reason[]" >
                             </td>
                         <?php endif;?>
                         <?php if($cl_action->is_display): ?>
@@ -206,6 +226,9 @@
 
         <?php if($cl_remark->is_display): ?>
             row_html += '<td><input type="text" class="form-control m-input" value="" name="remark[]" ></td>';
+        <?php endif;?>
+        <?php if(isset($report_type) && $report_type == 'fin_press') : ?>
+            row_html += '<td><input type="text" class="form-control m-input" value="" name="production_loss_reason[]" ></td>';
         <?php endif;?>
         <?php if($cl_action->is_display): ?>
             row_html += '<td id="status"><i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="" data-rel="checkboxOptionTable"></i></td>';
