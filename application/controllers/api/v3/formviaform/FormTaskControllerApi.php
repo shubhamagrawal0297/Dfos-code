@@ -194,6 +194,7 @@ class FormTaskControllerApi extends REST_Controller {
                 if($audit->type_flag == 1):
                     $argans = (object)array("fvf_main_audit_id"=>$audit->audit_id,"fvf_form_main_question"=>$audit->fvf_form_main_question,"sku_id"=>$audit->sku_id,"resource_id"=>$audit->resource_id,"is_display_resource"=>$audit->is_display_resource,"resource_label"=>$infraLabel->resource,"sku_label"=>$audit->sku_question);
                     $argans->screen_name = 'nclist';//@kiran@19032025 - Feature - Display Serial no. in NC Card
+                    $argans->answer_id = !$audit_id ? $audit->answer_id : null;//@kiran@27032025 - Feature - Display Serial no. in NC Card
                     $auditansData = $this->Form_audit_model->getAuditResourceAnswerApi($argans);
                     $audit->resource_name = $auditansData->resource_name;
                     $audit->resource_label = $auditansData->resource_label;

@@ -1215,6 +1215,11 @@ class Form_audit_model extends CI_Model
                 else:
                     $this->db->where('aa.fvf_main_audit_id', $audit->fvf_main_audit_id);
                 endif;
+                //@kiran@27032025 - Feature - Display Serial no. in NC Card
+                if($audit->answer_id){
+                    $this->db->where('aa.fvf_main_ans_id', $audit->answer_id);
+                }
+                //end
             $mainansData = $this->db->get()->row();
             //End@kiran
 
