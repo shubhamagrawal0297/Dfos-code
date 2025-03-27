@@ -362,7 +362,7 @@ class UserController extends REST_Controller
 
                 //@kiran@25032025#ssoMultiEmail
                 if (in_array($res->user_role, [2,7]) && (($res->user_role == 7 && $res->enable_sso == 1) || $res->user_role == 2)) {
-                    $message = "Sign in securely using your Outlook account. Click the button below to authenticate with Microsoft Single Sign-On (SSO) and access your account seamlessly.";
+                    $message = "Sign in securely using your Outlook account.";
                     $status = "invalid";
                     $techfiles = (object)$email;
                     $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
