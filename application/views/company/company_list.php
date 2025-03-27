@@ -40,6 +40,14 @@ $this->load->view("layout/header");
                 </div>
 				<?php $this->load->view("layout/flash_messages"); ?>
 				<div class="m-portlet__body">
+					<!-- @kiran@26032025 -->
+					<div class="form-group row col-md-3">
+						<label>Status</label>
+						<select class="form-control companyStatusFilter">
+							<option value="0" <?=$filterStatus == 0 ? 'selected' : '';?>>Active</option>
+							<option value="1" <?=$filterStatus == 1 ? 'selected' : '';?>>In-Active</option>
+						</select>
+					</div>
 					<!--begin: Datatable -->
 					<table id="sample_1" class="table-responsive table-bordered display nowrap" style="width:100%">
 						<thead>
@@ -379,4 +387,19 @@ $this->load->view("layout/header");
 		});
 	});
 	// end
+</script>
+<!-- @kiran@26032025 -->
+<script>
+	$(document).ready(function() {
+		$(".companyStatusFilter").change(function() {
+			let selectedValue = $(this).val();
+			let currentUrl = new URL(window.location.href);
+			if (selectedValue) {
+				currentUrl.searchParams.set("filterStatus", selectedValue); // Add/update filter-status parameter
+			} else {
+				currentUrl.searchParams.delete("filterStatus"); // Remove parameter if empty
+			}
+			window.location.href = currentUrl.toString(); // Redirect with updated URL
+		});
+	});
 </script>

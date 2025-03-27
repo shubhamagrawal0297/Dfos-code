@@ -353,6 +353,15 @@ $is_aggregator = $user_data['is_aggregator'];
                 </li>
 
                 <li class="m-menu__item dashboardMenu" aria-haspopup="true">
+                    <a href="<?= site_url('admin/company/user/list'); ?>" class="m-menu__link ">
+                        <i class="m-menu__link-icon fa fa-group"></i>
+                        <span class="m-menu__link-text">
+                            Users
+                        </span>
+                    </a>
+                </li>
+
+                <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                     <a href="<?= site_url(); ?>admin/company/cron/job/list" class="m-menu__link ">
                         <i class="m-menu__link-icon flaticon-alarm-1"></i>
                         <span class="m-menu__link-text">
@@ -381,14 +390,6 @@ $is_aggregator = $user_data['is_aggregator'];
                         <i class="m-menu__link-icon flaticon-folder-2"></i>
                         <span class="m-menu__link-text">
                             App Version
-                        </span>
-                    </a>
-                </li>
-                <li class="m-menu__item dashboardMenu" aria-haspopup="true">
-                    <a href="<?= site_url('admin/company/user/list'); ?>" class="m-menu__link ">
-                        <i class="m-menu__link-icon fa fa-group"></i>
-                        <span class="m-menu__link-text">
-                            Users
                         </span>
                     </a>
                 </li>

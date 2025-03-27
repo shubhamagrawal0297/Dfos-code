@@ -9,6 +9,7 @@ $this->load->view("layout/header");
 	    vertical-align: middle;
 	    border: 0;
 	}
+    .select2-dropdown {z-index: 1050 !important;}
 </style>
 <div class="m-content">
 
@@ -27,6 +28,7 @@ $this->load->view("layout/header");
                         </div>
                     </div>
                 </div>
+                <?php $this->load->view("layout/flash_messages"); ?>
                 <div class="m-portlet__body pt-4">
                     <div class="row">
                         <div class="col-md-7"></div>
@@ -54,7 +56,7 @@ $this->load->view("layout/header");
                         </div>
                     </div>
 					<!--begin: Datatable -->
-					<table id="sample_1" class="table-bordered display nowrap" style="width:100%">
+					<table id="sample_1" class="table-responsive table-bordered display nowrap" style="width:100%">
 						<thead>
 							<tr>     
 								<th title="Field #2">Sr No.</th>
@@ -64,8 +66,10 @@ $this->load->view("layout/header");
 		                        <th>Last Name</th>
 		                        <th>Email</th>
                                 <th>User Type</th>
+                                <th>User Role</th>
                                 <th>Gender</th>
 								<th>Created At</th>
+                                <th>Company Mapping</th>
 							</tr>
 						</thead>
 					</table>
@@ -75,12 +79,31 @@ $this->load->view("layout/header");
         </div>
     </div>
 </div>
+
+
+<!-- Modal //@kiran@25032025#ssoMultiEmail -->
+<div class="modal fade" id="mapCompanyModel" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">User Company Mapping - <span id="user_id_email"></span></h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="map-companydiv"></div>
+      </div>
+    </div>
+  </div>
+</div>
 			
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
 <script type="text/javascript">
     $(document).ready(function(){
         $("#company_id").select2({placeholder:"Select Company"});
+        
        /* $('#datefilter').datepicker({
             'dateFormat': 'dd-mm-yy',
             todayBtn: "linked",
@@ -121,5 +144,26 @@ $this->load->view("layout/header");
 
         
     });
-  
+
+</script>
+
+<script>
+    //@kiran@25032025#ssoMultiEmail
+    $(document).ready(function() {
+        $("#sample_1").on("click", ".mapCompany", function(e){
+            e.preventDefault();
+            var user_id = $(this).attr("rel");
+            let userEmail = $(this).data('email'); // Use `data-email` instead of `data-rel`
+            $.ajax({
+                type: 'get',
+                url: site_url+'admin/company/CompanyController/mapCompanyView',
+                data:{id:user_id},
+                success:function(data){
+                    $(".map-companydiv").html(data);
+                    $("#mapCompanyModel").find('#user_id_email').text(userEmail);
+                    $("#mapCompanyModel").modal('show'); // Show modal using Bootstrap's method
+                }
+            });
+        });
+    });
 </script>

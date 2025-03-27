@@ -254,7 +254,7 @@ class UserLoginController extends CI_Controller
 
         if (!$email && !$password) {
             $this->session->set_flashdata('error', 'Please complete all fields.');
-            redirect('admin', 'refresh');
+            redirect('login', 'refresh');
             die();
         }
         $ip_address = $this->input->ip_address();//die;
@@ -294,7 +294,7 @@ class UserLoginController extends CI_Controller
         if ($api_response && $api_response->status != "success") {
             $this->session->set_flashdata('error', $api_response->message);
             $this->session->set_flashdata('email', $email); // @maulik@17072024 - store email in session if email and password not metched and show in email text box
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect('login', 'refresh');
         }
 
         $login_data = $api_response->Root;
@@ -644,7 +644,7 @@ class UserLoginController extends CI_Controller
         }
     }
 
-    public function checkEmailAlready()
+    public function checkEmailAlready_26032025()
     {
         $email = $this->input->get("email");
         $user_id = $this->input->get("user_id");
@@ -652,6 +652,38 @@ class UserLoginController extends CI_Controller
             $data = $this->CommonConnectionModel->checkValueAlreadyExits("users", "email", $email, "user_id", $user_id);
         }
         echo $data ? 'false' : 'true';
+    }
+
+    //@kiran@26032025 - Company wise unique email
+    public function checkEmailAlready()
+    {
+        $email = $this->input->get("email");
+        $user_id = $this->input->get("user_id");
+        $company_id = $this->input->get("company_id");
+
+        if ($email) {
+            $this->db->select("email");
+            $this->db->from("users");
+            $this->db->where("deleted_at", "0000-00-00 00:00:00");
+            $this->db->where("email", $email);
+
+            if (!empty($company_id)) {
+                $this->db->where("company_id", $company_id);
+            }
+
+            if (!empty($user_id)) {
+                $this->db->where("user_id !=", $user_id);
+            }
+
+            $query = $this->db->get();
+            $data = $query->row(); // Fetch single row instead of unnecessary full result set
+
+            echo $data ? 'false' : 'true';
+            
+            return; // Exit to prevent extra processing
+        }
+
+        echo 'true'; // Default to true if no email provided
     }
 
     public function checkCompanyAlready()

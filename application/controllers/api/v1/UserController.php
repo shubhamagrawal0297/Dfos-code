@@ -360,6 +360,15 @@ class UserController extends REST_Controller
             if ($res) {
                 $res->company_base_url = "";
 
+                //@kiran@25032025#ssoMultiEmail
+                if (in_array($res->user_role, [2,7]) && (($res->user_role == 7 && $res->enable_sso == 1) || $res->user_role == 2)) {
+                    $message = "Sign in securely using your Outlook account. Click the button below to authenticate with Microsoft Single Sign-On (SSO) and access your account seamlessly.";
+                    $status = "invalid";
+                    $techfiles = (object)$email;
+                    $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
+                }
+                //end
+
                 if ($res->company_id != 0) {
                     $company_data = $this->Sitefunction->getIdWiseData("companies", "company_id", $res->company_id);
                     if ($company_data != '' && $res->user_role > 1 && $company_data->company_status == 1) {
@@ -1439,7 +1448,7 @@ class UserController extends REST_Controller
                 if ($res->company_id != 0) {
                     $company_data = $this->Sitefunction->getIdWiseData("companies", "company_id", $res->company_id);
                     if ($company_data != '' && $company_data->company_status == 1) {
-                        $message = "Your Company Disabled by our admin";
+                        $message = "Your company account has been disabled by the administrator. Please contact support for further assistance.";
                         $status = "error";
                         $techfiles = array();
                         $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);

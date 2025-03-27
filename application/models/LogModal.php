@@ -22,7 +22,7 @@ class LogModal extends CI_Model
         // cron job log data
 		$this->table_user = 'users';
 		$this->column_order_user = array(null, 'user_id','company_id','firstname','lastname','email','user_type','mobile_number','user_status','gender','created_at');
-        $this->column_search_user = array('user_id','company_id','firstname','lastname','email','user_type','mobile_number','user_status','gender','created_at');
+        $this->column_search_user = array('user_id','company_id','firstname','lastname','email','user_type','user_role','mobile_number','user_status','gender','created_at');
 
         $this->order = array('id' => 'desc');
         $this->user_order = array('user_id' => 'desc');
@@ -42,6 +42,7 @@ class LogModal extends CI_Model
         	$this->db->from($this->table);
     	}else if($type == 'users'){
         	$this->db->from($this->table_user);
+			$this->db->where('company_id IN (SELECT company_id FROM companies WHERE company_status = 0 AND deleted_at = "0000-00-00 00:00:00")');//@kiran@26032025 - Show only active company users
     	}
     	else{
         	$this->db->from($this->table_email);
@@ -60,6 +61,7 @@ class LogModal extends CI_Model
     	if($company_id){
     		$this->db->where('company_id',$company_id);
     	}
+		$this->db->where('company_id IN (SELECT company_id FROM companies WHERE company_status = 0 AND deleted_at = "0000-00-00 00:00:00")');//@kiran@26032025 - Show only active company users
     	if($formdate){
     		$this->db->where('DATE(created_at)',date('Y-m-d',strtotime($formdate)));
     	}

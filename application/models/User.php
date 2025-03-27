@@ -46,7 +46,7 @@ class User extends CI_Model
         $email = trim($email);
         $password = trim($password);
 
-        $this->db->select("user_id,firstname,lastname,email,user_avatar,user_type,mobile_number,company_id,user_role,selected_module_id,site_id,Authorization,is_new_password,group_id,password_updated_at,created_at,failed_attempts,last_failed_login,enable_mfa,enable_password"); // @gunjan@26092024 - added created_at column fot 90 days password policy //@gunjan@27092024 - added failed_attempts and last_failed_login column to check user login failed attempts //@gunjan@30092024 - added enable_infra column to check multifactor authentication //@gunjan@20102024 - added enable_password to check 90 days password update 
+        $this->db->select("user_id,firstname,lastname,email,user_avatar,user_type,mobile_number,company_id,user_role,selected_module_id,site_id,Authorization,is_new_password,group_id,password_updated_at,created_at,failed_attempts,last_failed_login,enable_mfa,enable_password,enable_sso"); // @gunjan@26092024 - added created_at column fot 90 days password policy //@gunjan@27092024 - added failed_attempts and last_failed_login column to check user login failed attempts //@gunjan@30092024 - added enable_infra column to check multifactor authentication //@gunjan@20102024 - added enable_password to check 90 days password update 
         $this->db->where("password", $password);
         $this->db->where("(email = '" . $email . "' OR unique_id = '" . $email . "' OR employee_id = '" . $email . "')");
         $this->db->where("user_status", 0);
@@ -69,7 +69,7 @@ class User extends CI_Model
             ->where('email', trim($email))
             ->where("deleted_at", "0000-00-00 00:00:00")
             ->where("user_status", 0)
-            ->where("(user_role = 3 OR user_role = 5 OR user_role = 6)")
+            //->where("(user_role = 3 OR user_role = 5 OR user_role = 6)")//@kiran@24032025#ssoMultiEmail
             ->get($this->table_users);
 
         if ($res_login->num_rows() > 0) {

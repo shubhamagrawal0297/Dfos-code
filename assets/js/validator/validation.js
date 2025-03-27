@@ -170,7 +170,7 @@
 						email:true,
 						remote: {
 							url: site_url+"admin/login/UserLoginController/checkEmailAlready",
-							data: { user_id: $('#user_id_id').val() },
+							data: { user_id: $('#user_id_id').val() , company_id : typeof $('[name="company_id"]').val() !='undefined' ? $('[name="company_id"]').val() : 0 }, //@kiran@26032025 - Company wise unique email
 							type: "get"
 						}
 					}

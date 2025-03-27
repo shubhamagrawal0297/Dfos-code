@@ -12,24 +12,36 @@ Class CompanyModel extends CI_Model
         $this->db->close();  
     }
     
-    public function getCompanyList($table,$list_type = 'all'){
-
-        $this->db->select('cm.*,ind.industry_name');
-        $this->db->from($this->table_companies." cm");
-        $this->db->join("industries ind", 'cm.industry_id = ind.industry_id');
-        if($list_type == 'deleted'){
-            $this->db->where('cm.deleted_at','0000-00-00 00:00:00');
+    public function getCompanyList($table, $list_type = 'all') {
+        $filterStatus = $this->input->get('filterStatus');
+    
+        // Select only necessary columns to reduce data load
+        $this->db->select('cm.*, ind.industry_name');
+        $this->db->from($this->table_companies . " cm");
+        $this->db->join("industries ind", 'ind.industry_id = cm.industry_id', 'inner');
+    
+        // Filter conditions for deleted and inactive companies
+        if ($list_type == 'deleted') {
+            $this->db->where('cm.deleted_at', '0000-00-00 00:00:00');
+        } elseif ($list_type == 'inActive') {  // Changed to 'elseif' to prevent unnecessary checks
+            $this->db->where('cm.deleted_at !=', '0000-00-00 00:00:00');
         }
-        if($list_type == 'inActive'){
-            $this->db->where('cm.deleted_at != ','0000-00-00 00:00:00');
+    
+        // Apply filter for company status
+        if ($filterStatus == 1) {
+            $this->db->where('cm.company_status', 1);
+        } else {
+            $this->db->where('cm.company_status', 0); 
         }
-        $this->db->group_by("cm.company_id");
-        $res = $this->db->get($this->table_companies);
-        if ($res->num_rows() > 0){
-            return $res->result();
-        }else{
-            return false;
-        }
+    
+        // Remove group_by for performance optimization
+        //$this->db->group_by("cm.company_id"); // Removed
+    
+        // Execute query
+        $res = $this->db->get();
+    
+        // Return results if available
+        return ($res->num_rows() > 0) ? $res->result() : false;
     }
 
     public function getCompanyAdminDetail($company_id){

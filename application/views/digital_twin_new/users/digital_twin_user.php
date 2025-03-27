@@ -1,6 +1,7 @@
 <?php 
 $this->load->view("layout/header");
 $group_id = $this->session->userdata("is_user_logged_in")['group_id'];
+$user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
 
 // @maulik @30082024 ##userpersona
 $isEditIconAvailable = $this->UserPersona->getAccessLevelData(array(
@@ -115,6 +116,11 @@ $is90DaysPasswordAvailable = $this->UserPersona->getAccessLevelData(array(
                         <!-- // @maulik @05112024 ##userpersona -->
                         <th <?= $isMFAAvailable ? '' : 'style="background-color: lightgrey;"' ?>>MFA</th> <!--@maulik@27092024 ##MFA-->
                         <th <?= $is90DaysPasswordAvailable ? '' : 'style="background-color: lightgrey;"' ?>>90 Days Password</th> <!--@gunjan@29102024 ##enable 90 days password update-->
+                        <!-- //@kiran@25032025#ssoMultiEmail -->
+                        <?php if($user_role == 2):?>
+                            <th>Login Via Only SSO</th>
+                        <?php endif;?>
+                        <!-- End -->
                     </tr>
                 </thead>
             </table>
@@ -231,6 +237,7 @@ function ajaxTableLoad(is_filter=null){
             $(".mandatoryChangePassword_switch").bootstrapSwitch(); // @gunjan@29102024 ##mandatory change password
             $(".mfa_switch").bootstrapSwitch(); // @maulik@27092024 ##MFA
             $(".password_switch").bootstrapSwitch(); // @gunjan@29102024 ##MFA
+            $(".enable_sso_switch").bootstrapSwitch(); //@kiran@25032025#ssoMultiEmail
         },
         "lengthMenu": [ 10, 50 , 100 , 200 , 500 ],
         "bSort":false,
@@ -394,7 +401,30 @@ function ajaxTableLoad(is_filter=null){
                         var greyStyle = is90DaysPasswordAvailable ? '' : 'style="background-color: lightgrey;"';
                         return `<input data-switch="true" class="password_switch make-switch" type="checkbox" data-on-text="Enable" rel="${detail.user_id}" data-off-text="Disable" ${is_checkd} data-on-color="brand" ${disabledAttr} ${greyStyle}>`;
                     },
+                },
+
+                //@kiran@25032025#ssoMultiEmail
+                {
+                    data: '',
+                    visible: <?= $user_role == 2 ? 'true' : 'false'; ?>,
+                    render: function(data, type, detail, meta) {
+                        if(detail.user_role != "7"){
+                            return '';
+                        }
+                        let is_checked = detail.enable_sso == 1 ? 'checked' : '';
+                        return `
+                            <input data-switch="true" 
+                                class="enable_sso_switch make-switch" 
+                                type="checkbox" 
+                                data-on-text="Enable" 
+                                rel="${detail.user_id}" 
+                                data-off-text="Disable" 
+                                ${is_checked} 
+                                data-on-color="brand">
+                        `;
+                    },
                 }
+                //End@kiran
             ]
         });
 
@@ -785,6 +815,49 @@ $(document).on('switchChange.bootstrapSwitch', '.mandatoryChangePassword_switch'
     });
 });
 //@end
+
+//@kiran@25032025#ssoMultiEmail
+$(document).on('switchChange.bootstrapSwitch', '.enable_sso_switch', function(e, state) {
+    var $this = $(this);
+    var enable_sso = e.target.checked;
+    enable_sso = enable_sso == true ? 1 : 0;
+    var user_id = $this.attr("rel");
+    var csrf_token = '<?=$this->security->get_csrf_hash();?>';
+    Swal.fire({
+        title: 'Are you sure?',
+        text: "Are you sure you want to change the SSO login status? If enabled, the user will not be able to log in using an ID and password.",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        cancelButtonText: 'Cancel',
+        confirmButtonText: 'Yes'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            // User confirmed the change, make the AJAX call
+            $.ajax({
+                type: 'POST',
+                url: site_url + 'admin/user/UserController/updateSSOloginFlag',
+                data: {
+                    enable_sso: enable_sso,
+                    user_id: user_id,
+                    'csrf_token': csrf_token
+                },
+                success: function(data) {
+                    Swal.fire('Updated!', 'SSO login status has been changed.', 'success');
+                },
+                error: function() {
+                    Swal.fire('Error!', 'An unexpected error occurred.', 'error');
+                    $this.bootstrapSwitch('state', !state, true);
+                }
+            });
+        } else {
+            $this.bootstrapSwitch('state', !state, true);
+        }
+    });
+});
+//end
+
 </script>
 
  <!-- @maulik@28102024 - ## seemore user module -->

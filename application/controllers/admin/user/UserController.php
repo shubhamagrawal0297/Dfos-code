@@ -3146,6 +3146,11 @@ class UserController extends CI_Controller
         if ($user_id) {
             $condition['user_id !='] = $user_id;
         }
+        //@kiran@26032025 - Company wise unique email
+        if($user_role == 7){
+            $condition["company_id"] = $this->company_id;
+        }
+        //end
         $email_already = $this->Sitefunction->fetchData("users", $condition, "user_id,company_id")[0] ?? "";
         if ($email_already) {
             $company_data = $this->Sitefunction->fetchData("companies", array("company_id" => $email_already->company_id), "company_name")[0] ?? "";
@@ -3508,6 +3513,18 @@ class UserController extends CI_Controller
 
             $this->load->view('user/mandatoryPasswordAlert', $data);die; //New UI - @mitesh@12112024
         } 
+    }
+    //@end
+
+    //@kiran@25032025#ssoMultiEmail
+    public function updateSSOloginFlag(){
+        $this->UrlAccessModel->canAcessDigitalTwin();
+        $enable_sso = $this->input->post("enable_sso");
+        $user_id = $this->input->post("user_id");
+        if ($user_id) {
+            $statusData = array("enable_sso" => $enable_sso);
+            $this->Sitefunction->updateData("users", "user_id", $user_id, $statusData);
+        }
     }
     //@end
     

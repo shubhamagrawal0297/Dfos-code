@@ -22,7 +22,9 @@ class CompanyController extends CI_Controller {
     
     public function companyList()
     {
+        $filterStatus = $this->input->get('filterStatus');
         $data['company_list'] = $this->CompanyModel->getCompanyList("companies","deleted");
+        $data['filterStatus'] = $filterStatus;
         $this->load->view('company/company_list',$data);
     }
      public function companyAppUserList(){
@@ -611,6 +613,7 @@ class CompanyController extends CI_Controller {
         $data = $row = array();
         
         $_GET['type'] = 'users';
+        $_GET['deleted_at'] = '0000-00-00 00:00:00';
         $memData = $this->LogModal->getRows($_GET);
         
         $i = $_GET['start'];
@@ -620,8 +623,16 @@ class CompanyController extends CI_Controller {
             $company_name = $member->company_id.' - '.$company_data->company_name;
             // $created_at = date( 'jS M Y', strtotime($member->created_at));
             // $status = ($member->success_flag == 1)?'Success':'Failed';
+
+            //@kiran@25032025#ssoMultiEmail
+            $company_mapping = "";
+            if(in_array($member->user_role,[2,7])):
+                $company_mapping = '<button class="btn btn-success mapCompany" rel="'.$member->user_id.'" data-email="'.$member->email.'">Map company</button>';
+            endif;
+            $member->user_role_name = $this->Sitefunction->fetchDataSingleRow("user_role",["role_id"=>$member->user_role],"role_name")->role_name ?? "";
+            //end
             
-            $data[] = array($i, $member->user_id, $company_name, $member->firstname, $member->lastname,$member->email,$member->user_type,$member->gender,$member->created_at);
+            $data[] = array($i, $member->user_id, $company_name, $member->firstname, $member->lastname,$member->email,$member->user_type,$member->user_role_name,$member->gender,$member->created_at,$company_mapping);
             // $member->mobile_number
             // $member->user_status
         }
@@ -1446,6 +1457,81 @@ class CompanyController extends CI_Controller {
         // echo $this->db->last_query();exit();
         $this->load->view('company/add_new_company', $data);
     }
+
+    //@kiran@25032025#ssoMultiEmail
+    public function mapCompanyView(){
+        $id = $this->input->get('id');
+        if(!$id){
+            return false;
+        }
+        $userData = $this->Sitefunction->fetchDataSingleRow("users", ["user_id" => $id]);
+        $email = $userData->email;
+        $data['id'] = $id;
+        $companies = $this->Sitefunction->fetchData("companies",["deleted_at"=>"0000-00-00 00:00:00","company_status"=>0]);
+        $userCompany = $this->Sitefunction->fetchDataSingleRow("users",["deleted_at"=>"0000-00-00 00:00:00","email"=>$email],"GROUP_CONCAT(company_id) as company_ids");
+        $data['selected_companies'] = $userCompany && $userCompany->company_ids ? explode(',',$userCompany->company_ids) : [];
+        $data['companies'] = $companies;
+        $data['email'] = $email;
+        $this->load->view('user/user_new/user_company_map',$data);
+    }
+    public function mapCompanyStore() {
+        $id = $this->input->post('id');
+        $company_ids = $this->input->post('company_ids');
+
+        // Validate required inputs
+        if (empty($id) || empty($company_ids)) {
+            $this->session->set_flashdata('error', 'Please select a company to map.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+
+        // Filter out any empty company IDs
+        $company_id_ar = array_filter($company_ids);
+        if (empty($company_id_ar)) {
+            $this->session->set_flashdata('error', 'Please select a company to map.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+
+        // Fetch user data
+        $userData = $this->Sitefunction->fetchDataSingleRow("users", ["user_id" => $id]);
+
+        if (!$userData) {
+            $this->session->set_flashdata('error', 'User not found.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+
+        foreach ($company_id_ar as $company_id) {
+            // Check if the user is already mapped to the company
+            $checkAlready = $this->Sitefunction->fetchDataSingleRow("users", [
+                "company_id" => $company_id,
+                "email" => $userData->email,
+                "deleted_at" => "0000-00-00 00:00:00"
+            ], 'user_id');
+            
+            if ($checkAlready) {
+                $this->session->set_flashdata('error', 'User with same email already exists in selected company.');
+                redirect($_SERVER['HTTP_REFERER']);
+            }
+
+            // Prepare new user data for insertion
+            $insert_data = (array) $userData;
+            unset($insert_data['user_id']);
+            $insert_data['user_modules'] = "";
+            $insert_data['user_admin_modules'] = "";
+            $insert_data['site_id'] = 0;
+            $insert_data['plant_id'] = 0;
+            $insert_data['selected_module_id'] = NULL;
+            $insert_data['company_id'] = $company_id;
+            $insert_data['last_logged_in'] = NULL;
+            $insert_data['web_session_module_id'] = NULL;
+            $insert_data['group_id'] = NULL;
+            // Insert new mapping
+            $this->Sitefunction->insertData("users", $insert_data);
+        }
+
+        $this->session->set_flashdata('success', 'Company mapped successfully.');
+        redirect($_SERVER['HTTP_REFERER']);
+    }
+    // end@kiran
 }
 
 ?>

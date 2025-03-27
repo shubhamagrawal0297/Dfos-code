@@ -55,16 +55,43 @@ class OutlookLoginController extends CI_Controller {
          $user = new User;
          $email = $user->data->getUserPrincipalName();  
          
-         $post_data = array("outlook_token"=>$accessToken,"email"=>$email); 
-         $url = site_url()."api/v1/login/outlook";
-         $api_response = $this->Sitefunction->callAPI("POST",$url,$post_data,$this->Authorization,"return_status");
-         
-         if($api_response && $api_response->status != "success"){
+        if(!$email){
             $this->session->set_flashdata('error', $api_response->message);
-            redirect($_SERVER['HTTP_REFERER']);
-         }
+            redirect('login');
+        }
 
-         $login_data = $api_response->Root;
+        $post_data = array("outlook_token"=>$accessToken,"email"=>$email); 
+        $url = site_url()."api/v1/login/outlook";
+        $api_response = $this->Sitefunction->callAPI("POST",$url,$post_data,$this->Authorization,"return_status");
+         
+        if($api_response && $api_response->status != "success"){
+            $this->session->set_flashdata('error', $api_response->message);
+            redirect('login');
+        }
+        
+        $login_data = $api_response->Root;
+        //@kiran@24032025#ssoMultiEmail
+        if (in_array($login_data->user_role, [2, 7])) {
+            // Find email users
+            $totalEmail = $this->db->from("users u")
+                ->select('u.email')
+                ->join("companies c", "c.company_id = u.company_id", "inner") // Join instead of subquery
+                ->where("u.email", $email)
+                ->where("u.deleted_at", "0000-00-00 00:00:00")
+                ->where("u.user_status", 0)
+                ->where_in("u.user_role", [2, 7])
+                ->where("c.company_status", 0) // Applying company status filter
+                ->where("c.deleted_at", "0000-00-00 00:00:00") // Ensuring company is not deleted
+                ->get()
+                ->result();
+            if (count($totalEmail) > 1) {
+                $this->session->set_userdata('login_email_id', $email);
+                $this->session->set_userdata('accessToken', $accessToken);
+                redirect("admin/user/outlook/OutlookLoginController/selectCompany");
+            }
+        }
+        // end
+
 
          $session_data = array(
             'USER_ID' => $login_data->user_id,
@@ -94,14 +121,62 @@ class OutlookLoginController extends CI_Controller {
          
          redirect("admin/dashboard");  
     
-
-
-
-
     }
 
+    //@kiran@24032025#ssoMultiEmail
+    public function selectCompany(){
+        $login_email_id = $this->session->userdata('login_email_id');
+        if(!$login_email_id){
+            redirect('login');
+        }
+        $companies = $this->db->from('companies c')
+            ->select('u.user_id,CONCAT(u.firstname," ",u.lastname) as username,c.company_id,c.company_name,u.user_role,c.company_logo')
+            ->join('users u','c.company_id = u.company_id','inner')
+            ->where('u.email',$login_email_id)
+            ->where('u.deleted_at','0000-00-00 00:00:00')
+            ->get()
+            ->result();
+        $data = [];
+        $data['companies'] = $companies;
+        $data['username'] = $companies ? $companies[0]->username : $login_email_id;
+        $this->load->view('login/select_company',$data);
+    }
 
+    //@kiran@24032025#ssoMultiEmail
+    public function selectCompanyStore($company_id,$login_user_id){ 
 
+        if(!$company_id || !$login_user_id){
+            redirect('login');
+        }
+
+        $login_data = $this->Sitefunction->fetchDataSingleRow("users",["user_id"=>$login_user_id]);
+
+        $session_data = array(
+            'USER_ID' => $login_data->user_id,
+            'SITE_ID' => $login_data->site_id,
+            'USER_NAME' => $login_data->firstname." ".$login_data->lastname,
+            'USER_EMAIL'=>$login_data->email,
+            'logged_in' => TRUE,
+            'USER_ROLE' => $login_data->user_role,
+            'user_avatar'=>$login_data->user_avatar,
+            "token"=>$login_data->Authorization,
+            "last_password_update" => $login_data->password_updated_at
+         );
+
+         $this->session->set_userdata('is_user_logged_in', $session_data);
+
+         $company_data = $this->CommonConnectionModel->getIdWiseData("companies","company_id",$company_id);
+         $company_session = array("company_id"=>$company_id,"company_name"=>$company_data->company_name,"company_logo"=>$company_data->company_logo,"super_dashboard_status"=>$company_data->super_dashboard_status);
+         $this->session->set_userdata('company_data' ,$company_session);
+         $this->session->set_flashdata('success', 'Login Successfully.'); 
+
+        if($login_data->user_role == 1){
+            redirect("admin/company/list");
+        }
+        
+        redirect("admin/dashboard");  
+    
+    }
 
 
 } ?>
