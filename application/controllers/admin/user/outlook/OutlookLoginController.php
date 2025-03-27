@@ -112,12 +112,12 @@ class OutlookLoginController extends CI_Controller {
          $this->session->set_userdata('company_data' ,$company_session);
          $this->session->set_flashdata('success', 'Login Successfully.'); 
 
-         if($login_data->user_role == 1){
-            redirect("admin/company/list");
-         }
-         if($login_data->user_role == 7){
-            redirect("admin/digital/twin");
-         }
+         // if($login_data->user_role == 1){
+         //    redirect("admin/company/list");
+         // }
+         // if($login_data->user_role == 7){
+         //    redirect("admin/digital/twin");
+         // }
          
          redirect("admin/dashboard");  
     
