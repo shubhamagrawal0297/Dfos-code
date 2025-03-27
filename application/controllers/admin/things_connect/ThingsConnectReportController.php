@@ -382,6 +382,7 @@
             $filterFrom = $this->input->get("filterFrom");
             $filterTo = $this->input->get("filterTo");
             $report_type = $this->input->get("report_type");
+            $balance_production = $this->input->get("balance_production");
             $hours = $this->input->get("hours");
             if(!empty($resource_id)){
                 $this->data['model_list'] = $this->Sitefunction->getIdWiseDataAllData("tbl_mould_planning","location_id",$resource_id);
@@ -394,6 +395,7 @@
                 $this->data['dataList'] = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$resource_id,"*",array("DATE(rejection_date)"=>date('Y-m-d',strtotime($active_date)),"shift_hours_start"=>$this->data['hours_start'],"shift_hours_end"=>$this->data['hours_end']));
                 // echo $this->db->last_query();exit();
                 $this->data['report_type'] = $report_type;
+                $this->data['balance_production'] = $balance_production;
                 $this->data['active_date'] = $active_date;
                 $this->data['hours'] = $hours;
                 $this->data['resource_id'] = $resource_id;
@@ -435,7 +437,7 @@
             $filterTo = $this->input->post("filterTo");
 
             $report_type = $this->input->post("report_type");
-            // $fromdate = $this->input->post("fromdate");
+            $production_loss_reason = $this->input->post("production_loss_reason");
             // $shift_hour_data = $this->Sitefunction->getIdWiseData("tbl_shift_hours","id",$hour_id);
             $starthour = !empty($hours_start) ? $hours_start : '00:00:00';
             $endhour = !empty($hours_end) ? $hours_end : '00:00:00';
@@ -455,6 +457,7 @@
                         "shift_hours_end" => $endhour,
                         "downtime_minutes" => $downtime_min,
                         "remark" => !empty($remark[$key]) ? $remark[$key] : "",
+                        "production_loss_reason" => isset($production_loss_reason[$key]) && !empty($production_loss_reason[$key]) ? $production_loss_reason[$key] : "",
                         "updated_at" => CURRENT_DATETIME,
                     );
                     if($rejection_id[$key] == 123456 || $rejection_id[$key] == 123457 || $rejection_id[$key] == 123458 || $rejection_id[$key] == 123459){
@@ -499,6 +502,8 @@
     
             if(isset($report_type) && $report_type == 'onchange'){
                 $url = site_url('admin/things-connect/on-change-downtime-report').'?resource_id='.$machine_ids.'&fromdate='.$filterFrom.'&todate='.$filterTo;
+            }else if(isset($report_type) && $report_type == 'fin_press'){
+                $url = site_url('admin/things-connect/fin-press-downtime/production-loss-report').'?resource_id='.$machine_ids.'&fromdate='.$filterFrom.'&todate='.$filterTo;
             }else{
                 $url = site_url('admin/things-connect/downtime-report').'?resource_id='.$machine_ids.'&fromdate='.$filterFrom.'&todate='.$filterTo;
             }
@@ -1067,7 +1072,7 @@
                 "aaData" => $records
             ]);
         }
-         // @Nilesh@250325## - Things Connect - Fin Press Downtime & Production Loss Report
+        // @Nilesh@250325## - Things Connect - Fin Press Downtime & Production Loss Report
         public function finPressDowntimeReport() {
             // Redirect to dashboard if module_id is not set or empty
             if (!isset($this->module_id) || empty($this->module_id)) {
@@ -1188,6 +1193,8 @@
                 "tablename" => $tablename
             ]; 
             $records = $this->ThingsConnectReportModel->finPressDowntimeData($arg);
+
+            
         
             // Fetch filtered record count
             $arg['is_limit'] = 0;
