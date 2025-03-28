@@ -83,6 +83,10 @@ $is90DaysPasswordAvailable = $this->UserPersona->getAccessLevelData(array(
     .swal2-icon.swal2-warning {
         font-size: 14px !important;
     }
+    input.select2-search__field { width: auto !important; }
+    .hidden {
+        visibility: hidden;
+    }
 </style>
 <div class="m-content">
     <?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
