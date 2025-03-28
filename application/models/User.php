@@ -41,7 +41,7 @@ class User extends CI_Model
         }
     }
 
-    public function login_app($email, $password, $is_admin = null)
+    public function login_app_28032025($email, $password, $is_admin = null)
     {
         $email = trim($email);
         $password = trim($password);
@@ -55,6 +55,32 @@ class User extends CI_Model
             $this->db->where_in("user_role", [3, 4, 5, 6, 7, 8]);
         endif;
         $res = $this->db->get("users");
+
+        if (!$res->num_rows() > 0) {
+            return;
+        }
+
+        return $res->row();
+    }
+
+    //@kiran@28032025 - Deleted company check added in login screen
+    public function login_app($email, $password, $is_admin = null)
+    {
+        $email = trim($email);
+        $password = trim($password);
+
+        $this->db->select("u.user_id,u.firstname,u.lastname,u.email,u.user_avatar,u.user_type,u.mobile_number,u.company_id,u.user_role,u.selected_module_id,u.site_id,u.Authorization,u.is_new_password,u.group_id,u.password_updated_at,u.created_at,u.failed_attempts,u.last_failed_login,u.enable_mfa,u.enable_password,u.enable_sso"); // @gunjan@26092024 - added created_at column fot 90 days password policy //@gunjan@27092024 - added failed_attempts and last_failed_login column to check user login failed attempts //@gunjan@30092024 - added enable_infra column to check multifactor authentication //@gunjan@20102024 - added enable_password to check 90 days password update 
+        $this->db->from("users u");
+        $this->db->join("companies c", "u.company_id = c.company_id", "left");
+        $this->db->where("u.password", $password);
+        $this->db->where("(u.email = '" . $email . "' OR u.unique_id = '" . $email . "' OR u.employee_id = '" . $email . "')");
+        $this->db->where("u.user_status", 0);
+        $this->db->where("u.deleted_at", "0000-00-00 00:00:00");
+        $this->db->where("c.deleted_at", "0000-00-00 00:00:00"); // Added company deleted_at check
+        if (!$is_admin):
+            $this->db->where_in("u.user_role", [3, 4, 5, 6, 7, 8]);
+        endif;
+        $res = $this->db->get();
 
         if (!$res->num_rows() > 0) {
             return;
@@ -532,9 +558,19 @@ class User extends CI_Model
         // }
         // @maulik@08112024 - ## add user_id field also when search user with their id
         $this->db->where("deleted_at", "0000-00-00 00:00:00");
+
+        //@bhavesh24032025 - module filter
+        if ($arg['module'] && !empty($arg['module'])) {
+            $mid = implode(',', $arg['module']);
+            $this->db->where("CONCAT(',', users.user_modules, ',') REGEXP CONCAT(',(', REPLACE('".$mid."', ',', '|'), '),')");
+        }
+
         if ($arg['searchValue']) {
             // @maulik@13122024 ## add user_designation and role type for search
-            $this->db->having("(user_id LIKE '%" . $arg['searchValue'] . "%' OR firstname LIKE '%" . $arg['searchValue'] . "%' OR lastname LIKE '%" . $arg['searchValue'] . "%' OR CONCAT(firstname,' ',lastname) LIKE '%" . $arg['searchValue'] . "%' OR email LIKE '%" . $arg['searchValue'] . "%' OR employee_id LIKE '%" . $arg['searchValue'] . "%' OR user_modules_name LIKE '%" . $arg['searchValue'] . "%' OR user_type LIKE '%" . $arg['searchValue'] . "%' OR user_role.role_name LIKE '%" . $arg['searchValue'] . "%' OR user_designation LIKE '%" . $arg['searchValue'] . "%'  OR role_type LIKE '%" . $arg['searchValue'] . "%')");
+            //$this->db->having("(user_id LIKE '%" . $arg['searchValue'] . "%' OR firstname LIKE '%" . $arg['searchValue'] . "%' OR lastname LIKE '%" . $arg['searchValue'] . "%' OR CONCAT(firstname,' ',lastname) LIKE '%" . $arg['searchValue'] . "%' OR email LIKE '%" . $arg['searchValue'] . "%' OR employee_id LIKE '%" . $arg['searchValue'] . "%' OR user_modules_name LIKE '%" . $arg['searchValue'] . "%' OR user_type LIKE '%" . $arg['searchValue'] . "%' OR user_role.role_name LIKE '%" . $arg['searchValue'] . "%' OR user_designation LIKE '%" . $arg['searchValue'] . "%'  OR role_type LIKE '%" . $arg['searchValue'] . "%')");
+
+            //@bhavesh@24032025 - not passing module search but making it seperate filter for module
+            $this->db->having("(user_id LIKE '%" . $arg['searchValue'] . "%' OR firstname LIKE '%" . $arg['searchValue'] . "%' OR lastname LIKE '%" . $arg['searchValue'] . "%' OR email LIKE '%" . $arg['searchValue'] . "%' OR employee_id LIKE '%" . $arg['searchValue'] . "%' OR user_type LIKE '%" . $arg['searchValue'] . "%' OR user_role.role_name LIKE '%" . $arg['searchValue'] . "%' OR user_designation LIKE '%" . $arg['searchValue'] . "%'  OR role_type LIKE '%" . $arg['searchValue'] . "%' )");
         }
         if ($arg['is_limit']) {
             $this->db->limit($arg['rowperpage'], $arg['start']);
@@ -544,6 +580,12 @@ class User extends CI_Model
         }
         $this->db->where("user_role > ", 2);
         $this->db->order_by('user_id', 'DESC');
+
+        //@bhavesh24032025 - for getting total number of records, will return just the number.
+        if ($arg['is_total']) {
+            return $this->db->count_all_results('users');
+        }
+        
         $res = $this->db->get('users');
 
         if (!$res->num_rows() > 0) {
@@ -551,9 +593,10 @@ class User extends CI_Model
         }
         $result = $res->result();
 
-        if ($arg['is_total']) {
-            return count($result);
-        }
+        //@bhavesh24032025 - avoid using this type of total count, for better performance
+        // if ($arg['is_total']) {
+        //     return count($result);
+        // }
 
         $data = array();
         foreach ($result as $value):

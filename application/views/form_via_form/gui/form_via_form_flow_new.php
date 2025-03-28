@@ -1423,6 +1423,7 @@ $this->load->view("layout/header");
     }
 
     function openChecksheetModal(formId, formName, workflowApproveStatus) {
+        var host = "<?php echo $_SERVER['HTTP_HOST']; ?>"; // @maulik@07032025 - ## host name
         // Reset modal content before applying conditions
         $("#clone_chesheet_modal .clonning_checksheet_name").text('Clone - ' + formName);
 
@@ -1460,6 +1461,20 @@ $this->load->view("layout/header");
             $('#select_option option[value="with_question"]').hide();
         }
         //@end
+        //@maulik@07032025 - added condition to hide create copy radio button if workflow approval status is 1,2 and 10 1:accept, 2:reject, 10:npd draft
+        else if(host == 'dfos.azurewebsites.net' && (workflowApproveStatus == '1' || workflowApproveStatus == '2' || workflowApproveStatus == '10')){
+             // Hide the first radio button
+            $("#clone_chesheet_modal input[name=form_id]").val(formId);
+            $('input[type=radio][name=clone_type][value="without_question"]').parent().hide();
+            $('#select_option option[value="with_question"]').hide();//@kiran@28032205-Bug :- Like when cloning a "NPD Master", it just shows "Create a Copy". So In Case Cloning from "NPD Draft" and "Accepted" It should only show "Create a Version". 2. And, On creating a version from "NPD Draft" and "Accepted", it should create "NPD Dr
+            
+            // Check and trigger click event for the second radio button
+            $('input[type=radio][name=clone_type][value="create_new_type_version"]').prop("checked", true).trigger('click');
+
+            // Hide the "create new version" option
+            $("#clone_chesheet_modal .create_copy").hide();
+        }
+        // end@maulik
         else {
             // Reset form for other workflowApproveStatus values
             $('#versionCopy').trigger("reset"); // Reset the form

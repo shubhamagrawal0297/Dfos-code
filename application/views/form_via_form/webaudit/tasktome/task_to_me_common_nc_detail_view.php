@@ -17,6 +17,19 @@
         border-left: 8px solid #198754;
     }
 
+    .detail-0 {
+        border-left: 8p solid #f7bd02;
+    }
+    .detail-1 {
+        border-left: 8px solid #f7bd02;
+    }
+    .detail-2 {
+        border-left: 8px solid #598527;
+    }
+    .detail-3 {
+        border-left: 8px solid #AEAEAE;
+    }
+
     h4 {
         color: #000;
     }
@@ -73,7 +86,7 @@
         ?>
             <div class="m-accordion__item lineno-78 main_form_accordian">
                 <div class="m-accordion__item-head collapsed" style="background:#fff;" role="tab" id="m_accordion_nclist_item_nc_tab_head" data-toggle="collapse" href="#m_accordion_nclist_item_nc_tab_body" aria-expanded="false">
-                    <span class="m-accordion__item-title detail-success">
+                    <span class="m-accordion__item-title detail-<?=$value->task_status?>">
                         <h4><?= $value->fvf_main_form_name; ?></h4>
                         Section Name : <?= $value->fvf_section_name; ?><br>
                         <b><?= $dynamicLabel->app_question ?> <?= $value->fvf_main_field_name; ?></b>

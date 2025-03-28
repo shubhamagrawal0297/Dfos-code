@@ -141,7 +141,7 @@ Class ServiceTicketModel extends CI_Model
 		// Count total filtered records
 		$totalFilteredRecords = $countQuery->get()->num_rows();
 		// Apply pagination
-		if (isset($arg['start']) && isset($arg['length'])) {
+		if (isset($arg['start']) && isset($arg['length']) && $arg['platform_type'] == 1) {
 			$this->db->limit($arg['length'], $arg['start']);
 		}
 		// end
@@ -214,14 +214,19 @@ Class ServiceTicketModel extends CI_Model
 
 		endforeach;
 
-		// return $data;
-		// @maulik@20122024 ## raise ticket ajax pagination
-		return [
-			"recordsTotal" => $totalFilteredRecords,
-			"recordsFiltered" => $totalFilteredRecords,
-			"ticket_data" => $data,
-		];
-		// end
+		if($arg['platform_type'] == 1){
+			// @maulik@20122024 ## raise ticket ajax pagination
+			return [
+				"recordsTotal" => $totalFilteredRecords,
+				"recordsFiltered" => $totalFilteredRecords,
+				"ticket_data" => $data,
+			];
+			// end
+		}else{
+			return $data;
+		}
+
+		
 	}
 
 	public function getServiceTicketsApi20122024($arg){

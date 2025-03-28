@@ -407,7 +407,8 @@
                         ?>
                             <select
                                 data-questionid="<?= $value->fvf_main_field_id; ?>"
-                                class="required_input form-control DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> dropdownAnswertype type_dropdown dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
+                                data-fieldtype='dropdown'
+                                class="required_input form-control DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> dropdownAnswertype type_dropdown dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> dropdownAnswerType_<?= $value->fvf_main_field_id; ?> question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                 id="dropdownAnswerType_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                 data-section-id="<?= $value_sec->fvf_section_id; ?>"
                                 name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
@@ -678,10 +679,11 @@
                         } else if ($value->fvf_main_field_type == "DrillDown") {
                         ?>
                             <!-- @mitesh-12062024 -->
-                             <!-- @maulik@20032025 ## use htmlspecialchars function in api url -->
+                            <!-- @maulik@20032025 ## use htmlspecialchars function in api url -->
                             <select
-                                class="required_input form-control drillDown-select DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> drillDown-select-<?= $uniqueSectionCount ?> dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
+                                class="required_input form-control drillDown-select DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> drillDown-select-<?= $uniqueSectionCount ?> dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> dd_relational_<?= $value->drilldown_relational_qn_id; ?>"
                                 data-sectionkey="<?= $uniqueSectionCount ?>"
+                                data-section-id="<?= $value_sec->fvf_section_id; ?>"
                                 data-question-type="drilldown"
                                 data-question-id="<?= $value->fvf_main_field_id; ?>"
                                 data-drilldown_api="<?= htmlspecialchars($value->drilldown_api, ENT_QUOTES, 'UTF-8'); ?>"  
@@ -718,7 +720,9 @@
                         <?php
                         } else if ($value->fvf_main_field_type == "Api") { ?>
                             <select
-                                class="required_input form-control DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
+                                class="required_input form-control DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> api_answer_type_<?= $value->fvf_main_field_id; ?> question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
+                                data-fieldtype='api'
+                                data-section-id="<?= $value_sec->fvf_section_id; ?>"
                                 id="api_answer_type_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                 name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
                                 onchange="return apiDropdownChange(this,'<?= $value->fvf_main_field_id; ?>','<?= $uniqueSectionCount ?>')"
@@ -795,7 +799,9 @@
                                                 <input
                                                     data-optionid='<?= $value_op->fvf_main_field_option_id ?>'
                                                     class="img-radio required_input radioInput radioid_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
+                                                    data-section-id="<?= $value_sec->fvf_section_id; ?>"
                                                     type="radio"
+                                                    data-fieldtype='radio'
                                                     name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
                                                     value="<?= $value_op->fvf_main_field_option_name; ?>"
                                                     idname="<?= $value_op->fvf_main_field_option_id; ?>"
@@ -839,7 +845,9 @@
                                                 ?>
                                                 <input
                                                     <?= $onselect_submit; ?>
-                                                    class="required_input radioInput radioid_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> <?=$onselect_submit_class?>"
+                                                    class="required_input radioInput radioid_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> <?=$onselect_submit_class?>"
+                                                    data-fieldtype='radio'
+                                                    data-section-id="<?= $value_sec->fvf_section_id; ?>"
                                                     accesskey="<?= $accessKey; ?>"
                                                     type="radio"
                                                     name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
@@ -1586,6 +1594,7 @@
                                         <input type="hidden" name="audit_temp_image[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][]" value="<?= $answerImage; ?>" class="question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> audit_temp_image_cls" id="audit_temp_image_id_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>">
                                         <input type="hidden" value="" class="question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> audit_temp_image_file_cls" id="audit_temp_image_file_id_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>">
                                         <input type="file" accept="image/*"
+                                            multiple
                                             name="answer_image[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
                                             id="answer_file_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                             class="required_input form-control answser_image_input question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"

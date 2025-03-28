@@ -207,5 +207,54 @@
 		}
 		
 		// end
+
+		/**
+		 * @Nilesh@19032025
+         * Deletes a plan by its ID and removes related data from associated tables.
+         * 
+         * @param int $plan_id The ID of the plan to be deleted.
+         */
+		public function deletePlan($plan_id) {
+			// Get location ID from request
+			$location_id = $this->input->get("location_id");
+
+			// Validate plan ID and location ID
+			if (empty($plan_id) || !is_numeric($plan_id) || $plan_id <= 0 || empty($location_id) || !is_numeric($location_id)) {
+				$this->session->set_flashdata('error', 'Error: Invalid plan ID or location ID.');
+				redirect($_SERVER['HTTP_REFERER']);
+				return;
+			}
+			
+			// Load the required model
+			$this->load->model('ThingsConnectReportModel');
+			
+			// Retrieve partitioned table information for the given location
+			$partitioned_data = $this->ThingsConnectReportModel->get_partitioned_table_info($location_id);
+			
+			// Check if partitioned data exists and delete relevant records
+			if (!empty($partitioned_data)) {
+				foreach ($partitioned_data as $value) {
+					$tablename = $value->partitioned_table ?? "";
+					
+					// Check if the table exists before attempting deletion
+					if (!empty($tablename) && $this->db->table_exists($tablename) && $this->db->field_exists('planned_id', $tablename)) {
+						$this->SitefunctionIot->deleteData($tablename, "planned_id", $plan_id);
+					}
+				}
+			}
+			
+			// Delete related data from production planning table
+			$this->SitefunctionIot->deleteData("tbl_production_planning", "id", $plan_id);
+			
+			// Delete related data from production planning data table
+			$this->SitefunctionIot->deleteData("tbl_production_planning_data", "planned_id", $plan_id);
+			
+			// Set success message
+			$this->session->set_flashdata('success', 'Plan and associated data deleted successfully.');
+			
+			// Redirect back to the previous page
+			redirect($_SERVER['HTTP_REFERER']);
+		}
+		// end
 	}
 ?>

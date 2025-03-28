@@ -66,7 +66,7 @@ $login_logo = $logo_data['login_logo'];
 	<div class="block md:grid md:grid-cols-2 gap-4">
 		<div class="hidden md:flex flex-col items-center justify-center min-h-screen bg-white text-center pt-[40px]">
 			<div class="flex justify-center">
-				<img src="<?= site_url(); ?>assets/login/media/DFOS_Full.svg" alt="" class="w-[60%]" />
+				<img src="<?= getPageLogo(); ?>" alt="" class="w-[60%]" />
 			</div>
 			<div class="flex justify-center text-[14px] lg:text-[20px] 2xl:text-[20px] text-[#002147] font-medium mt-[31px]">
 				<p class="w-[100%] text-center">
@@ -84,9 +84,9 @@ $login_logo = $logo_data['login_logo'];
 			<div class="w-full md:w-full max-w-[500px] mx-auto">
 				<div class="flex justify-center md:hidden pt-[20px]">
 					<img
-						src="<?= $login_logo; ?>"
+						src="<?= getPageLogo(); ?>"
 						alt=""
-						class="w-[70px] h-[70px]" />
+						class="h-[70px]" />
 				</div>
 				<div class="text-white text-center pt-[0px] md:pt-[30px]">
 					<p class="font-ubuntu text-[30px] lg:text-[40px] 2xl:text-[50px] font-medium">

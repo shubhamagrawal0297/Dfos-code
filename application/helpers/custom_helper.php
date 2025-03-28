@@ -187,3 +187,16 @@ if (!function_exists('getBrowserData')) { //@mitesh@24102024 - For mixpanel
         return $browser;
     }
 }
+
+if (!function_exists('getPageLogo')) { //@mitesh@18032025 - For Login and other page logo URL
+    function getPageLogo()
+    {
+        if($_SERVER['HTTP_HOST'] != HERO_URL)
+        {
+            return site_url()."assets/login/media/DFOS_Full.svg";
+        }
+        else{
+            return site_url()."assets/login/media/hero.svg";
+        }
+    }
+}

@@ -42,6 +42,7 @@ class LogModal extends CI_Model
         	$this->db->from($this->table);
     	}else if($type == 'users'){
         	$this->db->from($this->table_user);
+			$this->db->where('deleted_at','0000-00-00 00:00:00'); //@kiran@28032025 - Show only active company users
 			$this->db->where('company_id IN (SELECT company_id FROM companies WHERE company_status = 0 AND deleted_at = "0000-00-00 00:00:00")');//@kiran@26032025 - Show only active company users
     	}
     	else{
@@ -62,6 +63,7 @@ class LogModal extends CI_Model
     		$this->db->where('company_id',$company_id);
     	}
 		$this->db->where('company_id IN (SELECT company_id FROM companies WHERE company_status = 0 AND deleted_at = "0000-00-00 00:00:00")');//@kiran@26032025 - Show only active company users
+		$this->db->where('deleted_at','0000-00-00 00:00:00'); //@kiran@28032025 - Show only active company users
     	if($formdate){
     		$this->db->where('DATE(created_at)',date('Y-m-d',strtotime($formdate)));
     	}

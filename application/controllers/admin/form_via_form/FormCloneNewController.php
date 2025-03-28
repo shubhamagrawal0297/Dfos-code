@@ -242,8 +242,7 @@ class FormCloneNewController extends CI_Controller {
                 $formInsert['clone_reference_id'] = 0;
             }
 
-            //@maulik@23012025 - on clonning NPD master (9) status workflow set new form workflow status as NPD draft hero
-            if(!$formData->linked_main_form && $_SERVER['HTTP_HOST'] == 'dfos.azurewebsites.net' && $formData->workflow_approve_status == 9){
+            if(!$formData->linked_main_form && $_SERVER['HTTP_HOST'] == 'dfos.azurewebsites.net'){ //@maulik@07032025 ## hero url department id 13 while cloning using new version checksheet make its status as NPD DRAFT
                 $currentModuleData = $this->db->select('module_id,module_department')
                     ->from('modules')
                     ->where('module_id', $this->module_id)
@@ -251,10 +250,32 @@ class FormCloneNewController extends CI_Controller {
                     ->limit(1)
                     ->get()
                     ->row();
-                if($currentModuleData && $currentModuleData->module_department == 13){
-                    $formInsert['workflow_approve_status'] = 10; // NPD Draft
+
+                if ($currentModuleData && $currentModuleData->module_department == 13) {
+                // if ($currentModuleData ) {
+                    if ($formData->cloneType === 'create_new_type_version' || $formData->workflow_approve_status == 9) {
+                        $formInsert['workflow_approve_status'] = 10; // NPD Draft for both conditions
+                    }
                 }
+                
+                // if ($currentModuleData) {
+                //     $formInsert['workflow_approve_status'] = 10; // NPD Draft
+                // }
             }
+            //end@maulik
+            //@maulik@23012025 - on clonning NPD master (9) status workflow set new form workflow status as NPD draft hero
+            // if(!$formData->linked_main_form && $_SERVER['HTTP_HOST'] == 'dfos.azurewebsites.net' && $formData->workflow_approve_status == 9){
+            //     $currentModuleData = $this->db->select('module_id,module_department')
+            //         ->from('modules')
+            //         ->where('module_id', $this->module_id)
+            //         ->where('deleted_at', '0000-00-00 00:00:00')
+            //         ->limit(1)
+            //         ->get()
+            //         ->row();
+            //     if($currentModuleData && $currentModuleData->module_department == 13){
+            //         $formInsert['workflow_approve_status'] = 10; // NPD Draft
+            //     }
+            // }
             //end@maulik
 
             $this->db->set($formInsert);

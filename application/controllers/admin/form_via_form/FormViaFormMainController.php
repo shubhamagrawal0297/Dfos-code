@@ -140,14 +140,16 @@ class FormViaFormMainController extends CI_Controller
             $lastestForm = $this->db->query("SELECT MAX(fvf_main_form_id) as latest_form,COUNT(fvf_main_form_id) as total_forms FROM form_via_form_main_forms WHERE clone_reference_id = {$id} AND deleted_at = '0000-00-00 00:00:00'")->row();
             if ($lastestForm->latest_form):
                 //Update version reference id to Last latest form id
-                $data_up = array("clone_reference_id" => $lastestForm->latest_form, "workflow_approve_status" => 3);//3 as draft
+                // $data_up = array("clone_reference_id" => $lastestForm->latest_form, "workflow_approve_status" => 3);//3 as draft
+                $data_up = array("clone_reference_id" => $lastestForm->latest_form);//3 as draft  // @maulik@18032025 ## after cloning with new version if i delete new form then approval status of old form should not be changed
                 if ($lastestForm->total_forms == 1):
                     $data_up['workflow_version'] = 0;//Set version as 0 if only if version exits
                 endif;
                 $this->db->where('clone_reference_id', $id);
                 $this->db->update('form_via_form_main_forms', $data_up);
                 //Set clone refence_id as 0 for lastest version form
-                $data_cln = array("clone_reference_id" => 0, "workflow_approve_status" => 3);
+                // $data_cln = array("clone_reference_id" => 0, "workflow_approve_status" => 3);
+                $data_cln = array("clone_reference_id" => 0); // @maulik@18032025 ## after cloning with new version if i delete new form then approval status of old form should not be changed
                 $this->db->where('fvf_main_form_id', $lastestForm->latest_form);
                 $this->db->update('form_via_form_main_forms', $data_cln);
             endif;

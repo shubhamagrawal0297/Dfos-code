@@ -94,6 +94,22 @@ $is90DaysPasswordAvailable = $this->UserPersona->getAccessLevelData(array(
             <?php if($isBulkUploadAvailable) :?>
                 <a href="<?=site_url();?>admin/user/csv_upload" class="btn" style="float: right;"><b><img src="<?=site_url();?>assets/image_used/excel_img.png" width="20px">Bulk Upload</b></a>
             <?php endif; ?>
+            <!-- @bhavesh@24032025 - module selection filter part -->
+            <div class="col-8 pl-0 mb-3 hidden" style="display: flex;">
+                <div class="form-group col-md-8 pl-0">
+                    <label>Module</label>
+                    <select class="name form-control" name="module[]" id="moduleSelect" style="width: 100%;" multiple="multiple">
+                        <!-- <option value="">Select Module</option> -->
+                        <?php foreach ($module_list as $module) : ?>
+                            <option value="<?= $module->module_id; ?>"><?= $module->module_name; ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div> 
+                <div>
+                    <button type="button" class="btn btn-primary" id="btnFilterModule" style="margin-top: 25px;">Apply</button>
+                </div>
+            </div>
+            <!-- @bhavesh@24032025 - End -->
             <table id="sample_1" class="table-bordered display nowrap" style="width:100%">
                 <thead>
                     <tr>
@@ -210,10 +226,17 @@ $is90DaysPasswordAvailable = $this->UserPersona->getAccessLevelData(array(
 <?php $this->load->view("layout/DatatableJsCss");?>
 
 <script type="text/javascript">
+//@bhavesh@24032025 - no need of this
 $(document).ready(function(){
-    ajaxTableLoad();
+    //ajaxTableLoad();
+    $("#moduleSelect").select2({
+        placeholder: "Select Module", // Placeholder text
+        allowClear: true
+    });
+
+    $('.hidden').css('visibility', 'visible'); // Show the select after initializing Select2
 });
-function ajaxTableLoad(is_filter=null){
+//function ajaxTableLoad(is_filter=null){
     var isStatusAvailable = `<?=$isStatusAvailable ? true : false;?>`;
     var isNotificationAvailable = `<?=$isNotificationAvailable ? true : false;?>`;
     //@gunjan@03122024 - emable mandatory change password
@@ -222,7 +245,7 @@ function ajaxTableLoad(is_filter=null){
     let isMFAAvailable = `<?=$isMFAAvailable ? true : false;?>`;
     let is90DaysPasswordAvailable = `<?=$is90DaysPasswordAvailable ? true : false;?>`;
     $('#sample_1').DataTable().destroy();
-    var table = $('#sample_1').dataTable({
+    var table = $('#sample_1').DataTable({
         order: [],
         dom: 'lBfrtip',
         scrollX: true,
@@ -248,6 +271,9 @@ function ajaxTableLoad(is_filter=null){
         'ajax': {
             'url':site_url+'admin/digital-twin-new/users-filter',
             'data': function(data){
+                //@bhavesh@24032025 - passing module id for filter.
+                var module_id = $('[name="module[]"]').val();
+                data.module = module_id;
             }
         },
         'deferRender': true,
@@ -426,9 +452,14 @@ function ajaxTableLoad(is_filter=null){
                 }
                 //End@kiran
             ]
-        });
+    });
+    
+    //@bhavesh24032025 - module filter apply button.
+    $(document).on('click', '#btnFilterModule', function(){
+        table.draw();
+    });
 
-    }
+//}
 
  
 /*$('#sample_1').on('switchChange.bootstrapSwitch', '.user_notification_email', function(e, state) {*/

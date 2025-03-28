@@ -89,22 +89,14 @@ $this->load->view("layout/header");
             <div class="btn-div">
                 <a href="<?=site_url();?>admin/things/connect/production-planning" class="btn btn-twins <?=$active_twin == 'production_planning' ? 'btn-success': 'btn-default';?> ">Production Planning</a>
             </div>
-            <!-- <div class="btn-div">
-                <a href="<?=site_url();?>admin/digital-twin-new/planning-machines" class="btn btn-twins <?=$active_twin == 'machine' ? 'btn-success' : 'btn-default';?>">MACHINE</a>
-            </div> -->
         </div>
     </div>
     <div class="m-portlet m-portlet--mobile">
         <div class="datefilter row pt-4 mr-0 ml-0">
+            <div class="col-md-12">
+                <?php $this->load->view("layout/flash_messages"); ?>
+            </div>
             <div class="col-md-10"></div>
-            <!-- <div class="col-md-2">
-                <div class='input-group date' id='datefilter'>
-                    <input type='text' class="form-control m-input" name="formdate" id="formdate" value="<?=date('d-m-Y');?>" readonly  placeholder="DD-MM-YYYY"/>
-                    <span class="input-group-addon">
-                        <i class="la la-calendar"></i>
-                    </span>
-                </div>
-            </div> -->
             <div class="col-md-2">
                 <div class="form-group">
                     <select class="form-control m-input" id="status" name="status" >
@@ -117,12 +109,6 @@ $this->load->view("layout/header");
                     </select>
                 </div>
             </div>
-            <!-- @maulik@24012025 ## commented apply button -->
-            <!-- <div class="col-md-1">
-                <div class="form-group">
-                    <button class="btn default applydatefilter ml-4">Apply</button>
-                </div>
-            </div> -->
         </div>
         <div class="m-portlet__body pt-0">
             <div class="table-responsive">
@@ -169,23 +155,23 @@ $this->load->view("layout/header");
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">
-					Are you sure want to <span id="stText"></span> ?
+                    Are you sure want to <span id="stText"></span> ?
                 </h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span>
                 </button>
             </div>
             <div class="modal-body">
-				<form method="get" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/updatePlanStatus');?>">
-					<input type="hidden" id="plan_id_input" name="planned_id" value="" >
-					<input type="hidden" id="status_input" name="status" value="" >
-					<div class="form-group">
-						<label for="remark">Add a remark:</label>
-						<input class="form-control m-input" type="text" name="remark" id="remark" required />		
-					</div>
-					<div class="form-group text-right">
-                		<input type="submit" class="btn btn-primary" name="Update" value="Update" />
-                	</div>
-				</form>				
+                <form method="get" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/updatePlanStatus');?>">
+                    <input type="hidden" id="plan_id_input" name="planned_id" value="" >
+                    <input type="hidden" id="status_input" name="status" value="" >
+                    <div class="form-group">
+                        <label for="remark">Add a remark:</label>
+                        <input class="form-control m-input" type="text" name="remark" id="remark" required />       
+                    </div>
+                    <div class="form-group text-right">
+                        <input type="submit" class="btn btn-primary" name="Update" value="Update" />
+                    </div>
+                </form>             
             </div>
         </div>
     </div>
@@ -198,9 +184,9 @@ $this->load->view("layout/header");
 <script type="text/javascript">
 
     $('#datefilter').datepicker({
-    	format: 'dd-mm-yyyy',
-    	todayBtn: "linked",
-    	clearBtn: true,
+        format: 'dd-mm-yyyy',
+        todayBtn: "linked",
+        clearBtn: true,
         todayHighlight: true,
         orientation: "bottom left",
         templates: {
@@ -210,14 +196,14 @@ $this->load->view("layout/header");
     });
     // @maulik@24022025 ## commented
     // $('.applydatefilter').on('click',function(e){
-	// 	e.preventDefault();
-	// 	    ajaxTableLoad();
-	// });
+    //  e.preventDefault();
+    //      ajaxTableLoad();
+    // });
 
     // @maulik@21012025 ## filter data on change event
     $('#status').on('change',function(e){
         e.preventDefault();
-		ajaxTableLoad();
+        ajaxTableLoad();
     });
     // end@maulik
     var user_role = '<?= $user_role; ?>';
@@ -304,19 +290,6 @@ $this->load->view("layout/header");
                 },
                 {data: 'ideal_cycle_time'},
                 {data: 'model_code'},
-                // {
-                //     data: '',
-                //     render: function(data, type, detail, meta) {
-                //         var html_action = '';
-                //         if(detail.plan_status == 'Stopped' || detail.plan_status == 'Expired'){
-                //             html_action += `<span style="color:red;">${detail.plan_status}</span>`;
-                //         }else{
-                //             html_action += `<span style="color:green;">${detail.plan_status}</span>`;
-                //         }
-                //         return html_action;
-                //     },
-                // },
-                // {data: 'plan_status'},
                 {
                     data: '',
                     render: function(data, type, detail, meta) {
@@ -327,6 +300,11 @@ $this->load->view("layout/header");
                             
                         }else{
                             html_action += detail.plan_status;
+                            if(detail.is_delete == true){
+
+                                var deletemsg = "'Are you sure want to delete?'";
+                                html_action += `<a href="${site_url}admin/things-connect/machine/plan/delete/${detail.id}?location_id=${detail.location_id}" title="Delete" onclick="return confirm(${deletemsg})"><i class="fa fa-trash-o deleteIcon control_icons"></i></a>`;
+                            }
                         }
                         return html_action;
                     },
@@ -369,14 +347,14 @@ $this->load->view("layout/header");
         });
     }
     $("#sample_1").on("click", ".status_btn", function(e, state){
-    	var status = e.target.checked;
-    	var planned_id = $(this).attr('rel');
-    	status = status == true ? 'Active' : 'InActive';
-		$("#stText").text(status);
-		$("#plan_id_input").val(planned_id);
-		$("#status_input").val(status);
-		$('#planned-status-model').modal('toggle');
-		return false;
+        var status = e.target.checked;
+        var planned_id = $(this).attr('rel');
+        status = status == true ? 'Active' : 'InActive';
+        $("#stText").text(status);
+        $("#plan_id_input").val(planned_id);
+        $("#status_input").val(status);
+        $('#planned-status-model').modal('toggle');
+        return false;
     });
     $("#sample_1").on("click", ".plan_info", function() {
         var machine_id = $(this).attr('rel');

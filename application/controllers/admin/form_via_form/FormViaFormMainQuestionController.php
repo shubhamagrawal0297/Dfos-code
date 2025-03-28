@@ -2969,6 +2969,9 @@ class FormViaFormMainQuestionController extends CI_Controller
         
         //@kiran@17102024#answerreferenceaudit
         $is_answer_reference_audit = $this->input->post("is_answer_reference_audit");
+
+        //@mitesh@19032025#DrillDownExcludeRepeatSelection
+        $drilldown_exclude_same_option = $this->input->post("drilldown_exclude_same_option");
         
         //@kiran@10012025#questionncapprovers - Question level NC approvers
         $question_nc_approvers = $this->input->post('question_nc_approvers');
@@ -3139,6 +3142,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 "drilldown_api" => $drillDownAPI[$qkey] ? $drillDownAPI[$qkey] : null,
                 "drilldown_relational_qn_id" => $drillDownRelationQuestionID[$qkey] ? $drillDownRelationQuestionID[$qkey] : null,
                 "is_answer_reference_audit" => $is_answer_reference_audit[$qkey] ? $is_answer_reference_audit[$qkey] : 0, //@kiran@17102024#answerreferenceaudit
+                "drilldown_exclude_same_option" => $drilldown_exclude_same_option[$qkey] ? $drilldown_exclude_same_option[$qkey] : 0, //@mitesh@19032025#DrillDownExcludeRepeatSelection
                 "created_at" => CURRENT_DATETIME,
                 "is_question_json" => $jsonData, //@gunjan@13072024 - Add is_question_json column to get text color and checkbox flag for question informationa nd specification
                 "question_prefix" => $question_prefix[$qkey] ? $question_prefix[$qkey] : '', //@maulik@12-11-2024 ##-question-prefix

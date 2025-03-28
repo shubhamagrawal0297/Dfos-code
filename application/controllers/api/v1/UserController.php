@@ -1607,4 +1607,129 @@ class UserController extends REST_Controller
         $techfiles = $user_data;
         $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
     }
+
+    //@kiran@17032025 - Feature - Forgot password add contact admin & send reset link option - API
+    public function forgotpasswordNew_post() {
+        try {
+            $email = trim($this->input->post("email"));
+            $type = $this->input->post("type");
+            $description = $this->input->post("description");
+
+            if (!$email) {
+                return $this->response([
+                    'status' => 'error',
+                    'message' => 'Please complete all fields.'
+                ], 200);
+            }
+
+            $user_data = $this->db->select('user_id, firstname, lastname, email, company_id')
+                ->from('users')
+                ->where('email', $email)
+                ->where('deleted_at', '0000-00-00 00:00:00')
+                ->get()
+                ->row();
+
+            if (!$user_data) {
+                return $this->response([
+                    'status' => 'error',
+                    'message' => 'No user account found with this email address.'
+                ], 200);
+            }
+            
+            if ($type === 'contact_admin') {
+                // Send mail to admin
+                $subject = "Password Reset Request";
+                $email_content = [
+                    'customer_name' => $user_data->firstname.' '.$user_data->lastname,
+                    'customer_email' => $user_data->email,
+                    'description' => $description,
+                    'requested_date' => date('d/M/Y h:i A')
+                ];
+                $email_message = $this->load->view('emailtemplate/forgot_password_admin_template', $email_content, true);
+                $adminEmail = "support@designx.in";
+                $argmail = (object) [
+                    "email" => $adminEmail,
+                    "subject" => $subject,
+                    "message" => $email_message
+                ];
+                $this->EmailModel->sendMailNew($argmail);
+
+                //Update customer
+                $subject = "Password Reset Request";
+                $email_content = [
+                    'customer_name' => $user_data->firstname.' '.$user_data->lastname
+                ];
+                $email_message = $this->load->view('emailtemplate/forgot_password_customerupdate_template', $email_content, true);
+                $argmail = (object) [
+                    "email" => $user_data->email,
+                    "subject" => $subject,
+                    "message" => $email_message
+                ];
+                $isSend = $this->EmailModel->sendMailNew($argmail);
+                
+                if(!$isSend){
+                    return $this->response([
+                        'status' => 'error',
+                        'message' => 'An error occurred while sending the email. Please try again later.'
+                    ], 200);
+                }
+
+                return $this->response([
+                    'status' => 'success',
+                    'message' => 'Your request for a password reset has been accepted. Our admin team will communicate with you.'
+                ], 200);
+
+            } else {
+                $token = $this->Sitefunction->encrypt($user_data->user_id);
+                $subject = "DFOS : Forgot your password";
+                $password_link = site_url("user/resetpassword?link=") . strtotime(date('Y-m-d H:i:s')) . '-' . $token;
+
+                $email_content = [
+                    'firstname' => $user_data->firstname,
+                    'lastname' => $user_data->lastname,
+                    'password_link' => $password_link,
+                ];
+
+                $email_message = $this->load->view('emailtemplate/forgot_password_template', $email_content, true);
+
+                $argmail = (object) [
+                    "email" => $email,
+                    "subject" => $subject,
+                    "message" => $email_message
+                ];
+
+                $isSend = $this->EmailModel->sendMailNew($argmail);
+
+                if(!$isSend){
+                    return $this->response([
+                        'status' => 'error',
+                        'message' => 'An error occurred while sending the email. Please try again later.'
+                    ], 200);
+                }
+
+                $email_log = [
+                    "company_id" => $user_data->company_id,
+                    "module_id" => null,
+                    "email_id" => $user_data->email,
+                    "type" => "forgot_password",
+                    "success_flag" => 1
+                ];
+                $this->EmailModel->storeEmailLog($email_log);
+
+                // Update is_reset_password to 0 when the forgot password link is sent
+                $this->Sitefunction->updateData("users", "user_id", $user_data->user_id, ["is_reset_password" => 0]);
+
+                return $this->response([
+                    'status' => 'success',
+                    'message' => 'If your email address is registered with us, you will receive the password reset link.'
+                ], 200);
+            }
+        } catch (Exception $e) {
+            return $this->response([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ], 200);
+        }
+    }
+    //end
 }

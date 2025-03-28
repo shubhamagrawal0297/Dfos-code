@@ -18,6 +18,7 @@ class DigitalTwinNewUserController extends CI_Controller {
     public function digitalTwinUsers(){
         $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
         $data['active_twin'] = 'man';
+        $data['module_list'] = $this->ModuleModel->getModulesFromCompanyIds(array('id'=>$this->company_id));
         $this->load->view("digital_twin_new/users/digital_twin_user",$data);
     }
     
@@ -33,12 +34,13 @@ class DigitalTwinNewUserController extends CI_Controller {
         $columnIndex = $postData['order'][0]['column']; // Column index
         $columnName = $postData['columns'][$columnIndex]['data']; // Column name
         $searchValue = $postData['search']['value']; // Search value
+        $module = $postData['module'] ?? '';
 
-        $arg_total = array("company_id"=>$this->company_id,"site_id"=>$this->site_id,"user_role"=>$this->user_role,"is_total"=>1);
+        $arg_total = array("company_id"=>$this->company_id,"site_id"=>$this->site_id,"user_role"=>$this->user_role,"is_total"=>1,"module"=>$module);
         $totalRecords = $this->User->usersListDigitalTwinNew($arg_total);
         //print_r($this->db->last_query()); die;
         
-        $arg = array("company_id"=>$this->company_id,"site_id"=>$this->site_id,"searchValue"=>$searchValue,"is_limit"=>1,"rowperpage"=>$rowperpage,"start"=>$start,"user_role"=>$this->user_role);
+        $arg = array("company_id"=>$this->company_id,"site_id"=>$this->site_id,"searchValue"=>$searchValue,"is_limit"=>1,"rowperpage"=>$rowperpage,"start"=>$start,"user_role"=>$this->user_role,"module"=>$module);
         $records = $this->User->usersListDigitalTwinNew($arg);
 
         $arg['is_limit'] = 0;

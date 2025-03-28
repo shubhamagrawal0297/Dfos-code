@@ -1902,6 +1902,13 @@ if (!$isQuestionCreationAvailable):
                                                                                         </label>
                                                                                         &nbsp; Enable Answer Reference Audit (Data as Checksheet List)&nbsp;&nbsp;&nbsp;
                                                                                     </div>
+                                                                                    <div class="col-md-6">
+                                                                                        <label class="round-switch" title="In case of repeat section, exclude all those values which selected in another section(s)">
+                                                                                            <input type="checkbox" name="drilldown_exclude_same_option[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->drilldown_exclude_same_option == 1) ? "checked" : ''; ?>>
+                                                                                            <span class="round-slider"></span>
+                                                                                        </label>
+                                                                                        &nbsp; Exclude Same Option Selection&nbsp;&nbsp;&nbsp;
+                                                                                    </div>
                                                                                 </div>
                                                                                 <!-- End@kiran -->
                                                                                 <div class="col-md-6 mb-3">

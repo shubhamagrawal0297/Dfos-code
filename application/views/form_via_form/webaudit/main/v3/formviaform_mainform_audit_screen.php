@@ -527,20 +527,21 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             repeatSectionCount[section_id] = 1;
         }
         let repeatSectionNumber = repeatSectionCount[section_id]; //Pass this value to create repeat secion html - to bind [0-0], [1-0] input name
+        var nextRepeatSectionNumber = repeatSectionNumber + 1;
         $.ajax({
             url: site_url + "admin/web/formviaform/get_question",
             type: "POST",
             data: {
                 'form_id': form_id,
                 'section_id': section_id,
-                'repeat_section_count': (repeatSectionNumber + 1),
+                'repeat_section_count': nextRepeatSectionNumber,
                 'is_open_url': isOpenUrl
             },
             dataType: 'json',
             success: function(res) {
                 if (res.status) {
                     $('#cloneAppendDiv' + section_id + '_' + section_repeat_no).append(res.view);
-                    $('.DynamicSelect_' + (repeatSectionNumber + 1)).select2({
+                    $('.DynamicSelect_' + nextRepeatSectionNumber).select2({
                         placeholder: "--- Select Value ---"
                     });
                     repeatSectionCount[section_id] = repeatSectionCount[section_id] + 1; //increase repeat section count for related section id
@@ -549,6 +550,27 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     if ($(".ex5").length) { //Bind slider js only when it exist in UI
                         bindSliderJs();
                     }
+
+                    //@mitesh@10032025#DrillDownWithDifferentSection
+                    $(`.drillDown-select-${nextRepeatSectionNumber}[data-section-id='${section_id}']`).each(function() {
+                        let drillDownQuestionId = $(this).attr('data-drilldownqueid');
+                        let parentQuestion = $(".question_" + drillDownQuestionId + "_0");
+                        if (parentQuestion.length) {
+                            let parentQuestionId = parentQuestion.attr("id");
+                            let parentSectionId = $("#" + parentQuestionId).attr("data-section-id");
+                            let currentSectionId = $(this).attr("data-section-id");
+                            if (parentSectionId != currentSectionId) {
+                                let fieldType = $("#" + parentQuestionId).attr("data-fieldtype");
+                                //alert(fieldType);
+                                //alert(parentSectionId + " - " + currentSectionId);
+                                if(fieldType == "radio")
+                                {
+                                    parentQuestion = $(".question_" + drillDownQuestionId + "_0:checked");
+                                }
+                                getDrillDownSelect("6", drillDownQuestionId, fieldType, null, nextRepeatSectionNumber, parentSectionId,parentQuestion);
+                            }
+                        }
+                    })
                 }
             }
         });
@@ -598,15 +620,14 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     }
 
     function checkFormValidation(thiselement, range_object, validation_fields = null, cloneId = "0", callFrom = "") {
-        if(!thiselement)
-        {
-            return false;//@mitesh@10022025
+        if (!thiselement) {
+            return false; //@mitesh@10022025
         }
         let question_id = range_object.question_id;
         let questionSelector = question_id + "_" + cloneId;
         let showRemark = true;
         checkNumberRange(thiselement, range_object, cloneId, callFrom, showRemark);
-        var fields_array = (validation_fields && validation_fields.trim() !== "")  ? JSON.parse(validation_fields) : (validationFields?JSON.parse(validationFields):false); //Here validationFields is variable declared inside formviaform_mainform_questions.php file 
+        var fields_array = (validation_fields && validation_fields.trim() !== "") ? JSON.parse(validation_fields) : (validationFields ? JSON.parse(validationFields) : false); //Here validationFields is variable declared inside formviaform_mainform_questions.php file 
         if (!fields_array) {
             return false;
         }
@@ -1062,7 +1083,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     function drpdownOptionSelected(thiselement, question_id, questionSeqId = '', isAnswerRemarkRequired = '', remakrValue = '', callFrom = "", cloneId = "0") {
         let questionSelector = question_id + "_" + cloneId;
         var selectedDropdown = $("#dropdownAnswerType_" + questionSelector);
-        getDrillDownSelect("1", question_id, 'dropdown', thiselement, cloneId);
+        var currentSectionId = $(thiselement).attr("data-section-id"); //@mitesh@10032025#DrillDownWithDifferentSection
+        getDrillDownSelect("1", question_id, 'dropdown', thiselement, cloneId, currentSectionId); //@mitesh@10032025#DrillDownWithDifferentSection
 
         //@mitesh@02072024-get hidden question=>if selected option has value is_parent_question == 1 then call api to get hidden question
         var isParentQuestion = selectedDropdown.find('option:selected').data('is-parent-question');
@@ -1180,9 +1202,12 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     }
 
     function apiDropdownChange(thiselement, question_id, cloneId = "0") {
+        var currentSectionId = $(thiselement).attr("data-section-id");
         let questionSelector = question_id + "_" + cloneId;
-        getDrillDownSelect("4", question_id, 'api', null, cloneId);
+
+        getDrillDownSelect("4", question_id, 'api', null, cloneId, currentSectionId);
         $(".apitype_labeldata_" + questionSelector).html("");
+
         var apioption_json = $('option:selected', thiselement).attr('api_parameters_object');
         if (apioption_json) {
             var apidata = JSON.parse(apioption_json);
@@ -1203,112 +1228,195 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
     function drillDownOptionSelectedFn(thiselement, question_id, cloneId = "0") {
         let questionSelector = question_id + "_" + cloneId;
-        getDrillDownSelect("2", question_id, 'dropdown', thiselement, cloneId);
+        let currentSectionId = $(thiselement).attr("data-section-id");
+        getDrillDownSelect("2", question_id, 'dropdown', thiselement, cloneId, currentSectionId);
         //@kiran@19062024 - Store option ID for api answer
         selected_option_id = $(thiselement).find('option:selected').attr('data-optionid');
         $('#fvf_main_field_option_id_' + questionSelector).val(selected_option_id);
         //End
     }
 
-    function getDrillDownSelect(callFrom, question_id, question_type, thiselement = null, cloneId = "0") {
+    function getDrillDownSelect(callFrom, question_id, question_type, thiselement = null, cloneId = "0", parentSectionId = null,parentQuestion=null) {
+        //console.log("CallFrom = " + callFrom);
         let questionSelector = question_id + "_" + cloneId;
-        var drillDownSelector = $(".drillDown-select-" + cloneId);
+        //console.log("questionSelector = " + questionSelector);
+        if (callFrom == 6) //@mitesh@10032025#DrillDownWithDifferentSection
+        {
+            var drillDownSelector = $(".drillDown-select-" + cloneId + ":not([data-section-id='" + parentSectionId + "'])"); //@mitesh@10032025#DrillDownWithDifferentSection
+        } else {
+            var drillDownSelector = $(".drillDown-select-" + cloneId + "[data-section-id='" + parentSectionId + "']");
+        }
+
+        if (cloneId == 0) { //@mitesh@10032025#DrillDownWithDifferentSection
+            var drillDownRelSelector = $(".dd_relational_" + question_id + ":not([data-section-id='" + parentSectionId + "'])");
+            //var currentSectionId = $(".drillDown-select-" + cloneId).first().attr('data-section-id');
+            if (drillDownRelSelector.length && parentSectionId) {
+                drillDownAjax(callFrom, drillDownRelSelector, question_id, question_type, thiselement, cloneId, parentSectionId,parentQuestion);
+            }
+        }
 
         if (drillDownSelector.length) {
-            drillDownSelector.each(function() {
-                var selectedDrillDown = $(this);
-                var selectedDrillDownQuestionId = selectedDrillDown.attr('data-question-id'); //@mitesh@29012025
-                var selectedDrillDownQuestionSelector = selectedDrillDownQuestionId + "_" + cloneId; //@mitesh@29012025
-                var selectedValue = "";
-                var selectedOptionId = "";
-                var selectedQuestionType = "";
-                var inputSelector = "";
-                var selectedSectionCloneId = "";
+            drillDownAjax(callFrom, drillDownSelector, question_id, question_type, thiselement, cloneId, parentSectionId,parentQuestion);
+        }
+    }
 
-                if (question_type == 'dropdown') {
-                    inputSelector = "dropdownAnswerType_" + questionSelector;
-                    if (thiselement) {
-                        selectedQuestionType = $(thiselement);
-                        selectedValue = $(thiselement).val();
-                        selectedOptionId = $(thiselement).find("option:selected").data('optionid');
-                        selectedSectionCloneId = thiselement.getAttribute('data-sectionkey');
-                    } else {
-                        selectedQuestionType = $("#" + inputSelector);
-                        selectedValue = (selectedQuestionType).val();
-                        selectedOptionId = (selectedQuestionType).find("option:selected").data("optionid");
-                        selectedSectionCloneId = selectedQuestionType.attr('data-sectionkey');
-                    }
-                } else if (question_type == 'api') {
-                    inputSelector = "#api_answer_type_" + questionSelector;
-                    selectedQuestionType = $(inputSelector);
+    //@mitesh@10032025#DrillDownWithDifferentSection
+    function drillDownAjax(callFrom, drillDownSelector, question_id, question_type, thiselement = null, cloneId = "0", parentSectionId = null,parentQuestion=null) {
+        let questionSelector = question_id + "_" + cloneId;
+        drillDownSelector.each(function() {
+            currentSectionId = $(this).attr("data-section-id");
+
+            var selectedDrillDown = $(this);
+            var selectedDrillDownQuestionId = selectedDrillDown.attr('data-question-id'); //@mitesh@29012025
+            var selectedDrillDownQuestionSelector = selectedDrillDownQuestionId + "_" + cloneId; //@mitesh@29012025
+            //alert(selectedDrillDownQuestionSelector);
+            var selectedValue = "";
+            var selectedOptionId = "";
+            var selectedQuestionType = "";
+            var inputSelector = "";
+            var selectedSectionCloneId = "";
+            if (question_type == 'dropdown') {
+                //inputSelector = "dropdownAnswerType_" + questionSelector;
+                let updatedQuestionSelector = questionSelector;
+                if (callFrom == "6") { //6 = Repeat Section in case of different section drill down //@mitesh@10032025#DrillDownWithDifferentSection
+                    let parts = questionSelector.split("_");
+                    updatedQuestionSelector = parts[0] + "_0";
+                    //alert(callFrom+"-- "+updatedQuestionSelector);
+                    //alert("Inside = dropdownAnswerType_" + updatedQuestionSelector);
+                }
+                inputSelector = "dropdownAnswerType_" + updatedQuestionSelector;
+                if (thiselement) {
+                    selectedQuestionType = $(thiselement);
+                    selectedValue = $(thiselement).val();
+                    selectedOptionId = $(thiselement).find("option:selected").data('optionid');
+                    selectedSectionCloneId = thiselement.getAttribute('data-sectionkey');
+                } else {
+                    selectedQuestionType = $("#" + inputSelector);
                     selectedValue = (selectedQuestionType).val();
                     selectedOptionId = (selectedQuestionType).find("option:selected").data("optionid");
-                } else if (question_type == 'radio' && thiselement) {
+                    selectedSectionCloneId = selectedQuestionType.attr('data-sectionkey');
+                }
+                //alert(callFrom+" -- "+selectedValue);
+            } else if (question_type == 'api') {
+                let updatedQuestionSelector = questionSelector;
+                if (callFrom == "6") {
+                    let parts = questionSelector.split("_");
+                    updatedQuestionSelector = parts[0] + "_0";
+                }
+                inputSelector = "#api_answer_type_" + updatedQuestionSelector;
+                // alert("Parent SectionId = " + parentSectionId);
+                // alert("Current SectionId = " + currentSectionId);
+                //alert(questionSelector);
+                selectedQuestionType = $(inputSelector);
+                selectedValue = (selectedQuestionType).val();
+                selectedOptionId = (selectedQuestionType).find("option:selected").data("optionid");
+            } else if (question_type == 'radio') {
+                if (thiselement) {
                     inputSelector = thiselement;
                     selectedQuestionType = $(inputSelector);
                     selectedValue = thiselement.value;
                     selectedOptionId = thiselement.getAttribute('data-optionid');
+                } else if(parentQuestion) {
+                    selectedQuestionType = parentQuestion;
+                    selectedValue = (selectedQuestionType).val();
+                    selectedOptionId = (selectedQuestionType).attr('data-optionid');
                 }
+            }
 
-                if ((question_id == $(this).data('drilldownqueid')) && selectedValue) {
-                    let infraQuestions = {};
-                    $(".infra_question").each(function() {
-                        if ($(this).is("input, textarea, select")) {
-                            infraQuestions[$(this).attr("name")] = $(this).val()
+            if ((question_id == $(this).data('drilldownqueid')) && selectedValue) {
+                let infraQuestions = {};
+                $(".infra_question").each(function() {
+                    if ($(this).is("input, textarea, select")) {
+                        infraQuestions[$(this).attr("name")] = $(this).val()
+                    }
+                });
+
+                //@mitesh@17032025#PassSelectedValuesInDrillDown
+                var commaSeparatedList = false;
+                var uniqueValues = {}; // Initialize the uniqueValues as an object
+
+                $(".drillDown-select").each(function() {
+                    var sectionKey = $(this).attr("data-sectionkey");//Repeat Section Count Number
+                    var question_id = $(this).attr("data-question-id"); // Get question ID from the select tag
+                    var selectedOption = $(this).find("option:selected");
+                    var answer = selectedOption.text().trim(); // Get selected option text (answer)
+                    var option_id = selectedOption.attr("data-optionid"); // Get option ID
+
+                    if (question_id && option_id && answer) {
+
+                        if (!uniqueValues[sectionKey]) {
+                            uniqueValues[sectionKey] = []; // Initialize an empty array for this sectionKey if it doesn't exist
                         }
-                    });
+                        var existingEntry = uniqueValues[sectionKey].find(item => item.question_id === question_id && item.answer === answer);
 
-                    $.ajax({
-                        url: $(this).data("drilldown_api"),
-                        type: "POST",
-                        data: {
-                            answer: selectedValue,
-                            option_id: selectedOptionId,
-                            user_id: "<?= $user_id ?>",
-                            infra_data: JSON.stringify(infraQuestions)
-                        },
-                        success: function(res) {
-                            if (res.status == 'success') {
+                        // If question_id exists but with a different answer, allow a new entry
+                        if (!existingEntry) {
+                            uniqueValues[sectionKey].push({
+                                "question_id": question_id,
+                                "answer": answer,
+                                "option_id": option_id
+                            });
+                        }
+                    }
+                });
 
-                                //@mitesh@09012025 #isDefaultAnsAccept - Variable is declared and based on it some conditional code added
-                                let defaultSelectFirstOption = false;
-                                if (!selectedDrillDown.data("drilldownanswer") && isDefaultAnsAccept) {
-                                    defaultSelectFirstOption = true;
-                                }
-                                var options = createDrillDownOptions(res.data.records, defaultSelectFirstOption, selectedDrillDownQuestionSelector); //@mitesh@29012025 - selectedDrillDownQuestionSelector added
-                                selectedDrillDown.html(options);
+                //End--@mitesh@17032025#PassSelectedValuesInDrillDown
 
-                                if (!defaultSelectFirstOption) { //@mitesh@09012025 #isDefaultAnsAccept - If condition added
-                                    selectedDrillDown.val(selectedDrillDown.data("drilldownanswer")).trigger("change");
-                                }
-                            } else {
-                                var options = createDrillDownOptions([]);
-                                selectedDrillDown.html(options);
+                $.ajax({
+                    url: $(this).data("drilldown_api"),
+                    type: "POST",
+                    data: {
+                        selected_values: Object.keys(uniqueValues).length ? JSON.stringify(uniqueValues) : "", // Ensuring it's always a string
+                        current_section_key: cloneId, 
+                        answer: selectedValue,
+                        option_id: selectedOptionId,
+                        user_id: "<?= $user_id ?>",
+                        infra_data: JSON.stringify(infraQuestions) // Ensuring infraQuestions is always passed as a JSON string
+                    },
+                    success: function(res) {
+                        if (res.status == 'success') {
+
+                            //@mitesh@09012025 #isDefaultAnsAccept - Variable is declared and based on it some conditional code added
+                            let defaultSelectFirstOption = false;
+                            if (!selectedDrillDown.data("drilldownanswer") && isDefaultAnsAccept) {
+                                defaultSelectFirstOption = true;
                             }
-                        },
-                        error: function() {
+                            var options = createDrillDownOptions(res.data.records, defaultSelectFirstOption, selectedDrillDownQuestionSelector); //@mitesh@29012025 - selectedDrillDownQuestionSelector added
+                            selectedDrillDown.html(options);
+
+                            if (!defaultSelectFirstOption) { //@mitesh@09012025 #isDefaultAnsAccept - If condition added
+                                if(selectedDrillDown.attr("data-drilldownanswer"))
+                                {
+                                    selectedDrillDown.val(selectedDrillDown.attr("data-drilldownanswer")).trigger("change");
+                                }
+                            }
+                        } else {
                             var options = createDrillDownOptions([]);
                             selectedDrillDown.html(options);
                         }
-                    });
-                } else if (question_id == $(this).data('drilldownqueid') && (selectedQuestionType && !(selectedQuestionType).val())) {
-                    var options = createDrillDownOptions([]);
-                    selectedDrillDown.html(options);
+                    },
+                    error: function() {
+                        var options = createDrillDownOptions([]);
+                        selectedDrillDown.html(options);
+                    }
+                });
+            } else if (question_id == $(this).data('drilldownqueid') && (selectedQuestionType && !(selectedQuestionType).val())) {
+                var options = createDrillDownOptions([]);
+                selectedDrillDown.html(options);
 
-                    /*@mitesh@28062024 - When there is no value found (Case like :: Cleared the input or NA )
-                                         then related question's value should be updated by below lines
+                /*@mitesh@28062024 - When there is no value found (Case like :: Cleared the input or NA )
+                                     then related question's value should be updated by below lines
 
-                                         ex : country - state - city
-                                         if country selected then based on it state selected 
-                                         and based on it city selected, but if i click on NA (Insicde country question) 
-                                         then state and city dropdown values should be emptied 
-                    */
+                                     ex : country - state - city
+                                     if country selected then based on it state selected 
+                                     and based on it city selected, but if i click on NA (Insicde country question) 
+                                     then state and city dropdown values should be emptied 
+                */
 
-                    var drillDownQuestionID = selectedDrillDown.data('question-id');
-                    clearRelatedDrillDownOptions(drillDownQuestionID);
-                }
-            });
-        }
+                var drillDownQuestionID = selectedDrillDown.data('question-id');
+                clearRelatedDrillDownOptions(drillDownQuestionID);
+            }
+        });
     }
 
     function clearRelatedDrillDownOptions(drillDownQuestionID) //@mitesh@28062024
@@ -1563,7 +1671,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         let questionSelector = question_id + "_" + cloneId;
         // alert(questionSelector);
 
-        getDrillDownSelect("5", question_id, 'radio', thiselement, cloneId);
+        var currentSectionId = $(thiselement).attr("data-section-id"); //@mitesh@10032025#DrillDownWithDifferentSection
+        getDrillDownSelect("5", question_id, 'radio', thiselement, cloneId, currentSectionId);
         let resultdata = a; //a = ColorFlag
 
         //HideShowRemark
@@ -1792,6 +1901,15 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         $('.allow_numbers_only').on('input', function() {
             $(this).val($(this).val().replace(/[^0-9]/g, ''));
         });
+
+        <?php
+        #@mitesh@16012025 - #Answer_Formula
+        if (!empty($validation_fields)) {
+        ?>
+            validationFields = '<?= json_encode($validation_fields); ?>';
+        <?php
+        }
+        ?>
         // Check if validationFields is not empty
         if (typeof validationFields !== "undefined" && validationFields && validationFields.length > 0) {
             // Dynamically load math.js only if validationFields has a value
@@ -1918,7 +2036,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         submitBtn.prop('disabled', true);
                         $("#draftBtn").prop('disabled', true);
 
-                        //if (!isDraftClicked) { //@mitesh@16012025 - When Submit btn is clicked
+                        //if (!isDraftClicked) { //@mitesh@16012025 - When Submit btn is clicked //Commented by @mitesh@20032025#SaveAsDraftIssue
                         //event.preventDefault();
 
                         //Form Submission
@@ -1963,14 +2081,15 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                                 // console.log(xhr);
                                 // console.log(status);
                                 // console.log(error);
-                                //swal.fire("An error occurred: " + error);
+                                
+                                // swal.fire("An error occurred: " + error);
                                 swal.fire("Something went wrong! Please reload the page and try again");
                                 // Re-enable the buttons
                                 submitBtn.prop('disabled', false);
                                 $("#draftBtn").prop('disabled', false);
                             }
                         });
-                        //}
+                        //} //Commented by @mitesh@20032025#SaveAsDraftIssue
                     }
                 }
             }).catch(function(error) {

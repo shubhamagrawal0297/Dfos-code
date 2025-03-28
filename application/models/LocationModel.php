@@ -551,7 +551,9 @@ Class LocationModel extends CI_Model
     
         $this->db->select("p.id,l.location_id,l.location_name,CASE WHEN l.resource_qrcode != '' THEN CONCAT('".$qrcodepath."', l.resource_qrcode) ELSE '' END as resource_qrcode_url,(CASE WHEN p.created_at IS NOT NULL AND md.mould_name IS NOT NULL THEN p.created_at ELSE '-' END) AS plan_datetime,(CASE WHEN md.mould_name IS NOT NULL THEN md.mould_name ELSE 'No Plan' END) AS model_name,(CASE WHEN md.ideal_cycle_time IS NOT NULL THEN md.ideal_cycle_time ELSE '-' END) AS ideal_cycle_time,(CASE WHEN md.sap_code IS NOT NULL THEN md.sap_code ELSE '-' END) AS model_code,(CASE WHEN p.total_plan_production IS NOT NULL AND md.mould_name IS NOT NULL THEN p.total_plan_production ELSE '-' END) AS plan_production,(CASE WHEN md.no_of_cavities IS NOT NULL THEN md.no_of_cavities ELSE '-' END) AS multiplier,(CASE WHEN md.active_cavities IS NOT NULL THEN md.active_cavities ELSE '-' END) AS active_multiplier,(CASE WHEN CONCAT(p.start_date, ' ', p.start_time) IS NOT NULL AND md.mould_name IS NOT NULL THEN CONCAT(p.start_date, ' ', p.start_time) ELSE '-' END) AS start_datetime,(CASE WHEN CONCAT(p.end_date, ' ', p.end_time) IS NOT NULL AND md.mould_name IS NOT NULL THEN CONCAT(p.end_date, ' ', p.end_time) ELSE '-' END) AS end_datetime,CASE WHEN p.production_status IS NOT NULL AND md.mould_name IS NOT NULL AND p.production_status = 1 AND ('".CURRENT_DATETIME."' BETWEEN CONCAT(p.start_date, ' ', p.start_time) AND CONCAT(p.end_date, ' ', p.end_time) OR CONCAT(p.start_date, ' ', p.start_time) > '".CURRENT_DATETIME."') THEN 'Active'ELSE CASE WHEN p.production_status IS NOT NULL AND md.mould_name IS NOT NULL AND p.production_status = 1 THEN 'Expired' ELSE CASE WHEN p.production_status IS NOT NULL AND md.mould_name IS NOT NULL AND p.production_status = 0 THEN 'Stopped' ELSE '-' END END END AS plan_status,CASE WHEN p.production_status IS NOT NULL AND md.mould_name IS NOT NULL AND p.production_status = 0 AND p.stopped_datetime IS NOT NULL THEN p.stopped_datetime ELSE '-' END AS stopped_time");
         $this->db->from("locations AS l");
+
         $this->db->join("machine_maps AS mp","mp.location_id = l.location_id");
+
         if(strtotime($arg['fromdate']) <= strtotime(date('Y-m-d',strtotime(CURRENT_DATETIME)))){
             // $this->db->join("tbl_production_planning AS p", "(p.location_id = l.location_id AND ('".$arg['fromdate']."' BETWEEN p.start_date AND p.end_date))", "left");
             $this->db->join("tbl_production_planning AS p", "(p.location_id = l.location_id AND ('".$arg['fromdate']."' BETWEEN p.start_date AND p.end_date OR p.start_date > '".$arg['fromdate']."'))", "left");
@@ -579,6 +581,8 @@ Class LocationModel extends CI_Model
         }
         // @Nilesh@27112024##-not planned status 
         if($arg['status'] != '' && $arg['status'] == 4){
+            // $this->db->having("plan_status",'-');
+            // $this->db->having("plan_status = '-' OR plan_status = 'Expired'");
             $this->db->having("plan_status",'-');
         }
 
@@ -609,6 +613,7 @@ Class LocationModel extends CI_Model
         $data = array();
         foreach ($result as $key => $value) {
 
+            $value->is_delete = false;
             if($value->resource_qrcode_url == '' || !file_exists($value->resource_qrcode_url)){
                 $value->resource_qrcode_url = "";
             }
@@ -624,6 +629,7 @@ Class LocationModel extends CI_Model
                 }
             }
             if($value->plan_status == 'Stopped'){
+                $value->is_delete = true;
                 $value->plan_status = '<span style="padding: 10px;color:#fff;background-color:red;">'.$value->plan_status.'</span>';
             }
             if($value->plan_status == 'Expired'){

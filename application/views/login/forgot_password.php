@@ -35,7 +35,7 @@ $login_logo = $logo_data['login_logo'];
 	<div class="block md:grid md:grid-cols-2 gap-4">
 		<div class="hidden md:flex flex-col items-center justify-center min-h-screen bg-white text-center pt-[40px]">
 			<div class="flex justify-center">
-				<img src="<?= site_url(); ?>assets/login/media/DFOS_Full.svg" alt="" class="w-[60%]" />
+				<img src="<?= getPageLogo(); ?>" alt="" class="w-[60%]" />
 			</div>
 			<div class="flex justify-center text-[14px] lg:text-[20px] 2xl:text-[20px] text-[#002147] font-medium mt-[31px]">
 				<p class="w-[100%] text-center">
@@ -53,9 +53,9 @@ $login_logo = $logo_data['login_logo'];
 			<div class="w-full md:w-full max-w-[500px] mx-auto">
 				<div class="flex justify-center md:hidden pt-[20px]">
 					<img
-						src="<?= $login_logo; ?>"
+						src="<?= getPageLogo(); ?>"
 						alt=""
-						class="w-[70px] h-[70px]" />
+						class="h-[70px]" />
 				</div>
 				<div class="text-white text-center pt-[0px] md:pt-[30px]">
 					<p
@@ -87,6 +87,31 @@ $login_logo = $logo_data['login_logo'];
 						</div>
 						<div id="email-error-container"></div>
 					</div>
+					<!-- //@mitesh@170320255#ResetPasswordChanges -->
+ 					<div class="flex items-center mt-8 text-white w-full mx-auto px-4 md:px-5">
+ 						<label class="flex items-center">
+ 							<input type="radio" name="type" value="send_reset_link" checked class="w-6 h-6 border-2 border-[#0459BE] rounded-full text-[#0459BE] focus:ring-0">
+ 							<span class="ml-2">Send Reset Link</span>
+ 						</label>
+ 						<label class="flex items-center ml-5">
+ 							<input type="radio" name="type" value="contact_admin" class="w-6 h-6 border-2 border-[#0459BE] rounded-full text-[#0459BE] focus:ring-0">
+ 							<span class="ml-2">Contact Admin</span>
+ 						</label>
+ 					</div>
+ 					<div class="md:px-[20px] px-[10px] pt-[20px] md:pt-[26px] desc-div" style="display: none;">
+ 						<div class="relative mx-auto">
+ 							<input
+ 								disabled
+ 								type="text"
+ 								name="description"
+ 								id="m_description"
+ 								class="w-full h-[50px] rounded-[10px] text-[14px] lg:text-[16px] 2xl:text-[18px] placeholder-[#A7BBEC] pl-[20px] focus:outline-none"
+ 								placeholder="Enter description"
+ 								required />
+ 						</div>
+ 						<div id="description-error-container"></div>
+ 					</div>
+ 					<!-- End//@mitesh@170320255#ResetPasswordChanges -->
 					<div
 						class="flex justify-between items-center mt-[30px] text-white w-full  mx-auto md:px-[20px] px-[10px]">
 						<button
@@ -145,5 +170,20 @@ $login_logo = $logo_data['login_logo'];
 <script type="text/javascript">
 	$('.alert-success').delay(5000).fadeOut(500);
 	$('.alert-danger').delay(5000).fadeOut(500);
+
+	$(document).ready(function() { //@mitesh@170320255#ResetPasswordChanges
+ 		// When the radio button selection changes
+ 		$('input[name="type"]').change(function() {
+ 			if ($(this).val() === 'contact_admin') {
+ 				// Show .desc-div and enable the input
+ 				$('.desc-div').show();
+ 				$('input[name="description"]').prop('disabled', false);
+ 			} else {
+ 				// Hide .desc-div and disable the input
+ 				$('.desc-div').hide();
+ 				$('input[name="description"]').prop('disabled', true);
+ 			}
+ 		});
+ 	});
 </script>
 <!-- end -->

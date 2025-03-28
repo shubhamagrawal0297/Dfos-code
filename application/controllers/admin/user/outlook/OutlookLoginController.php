@@ -134,6 +134,9 @@ class OutlookLoginController extends CI_Controller {
             ->join('users u','c.company_id = u.company_id','inner')
             ->where('u.email',$login_email_id)
             ->where('u.deleted_at','0000-00-00 00:00:00')
+            ->where('c.deleted_at','0000-00-00 00:00:00')
+            ->where('c.company_status',0)
+            ->where('u.user_status',0)
             ->get()
             ->result();
         $data = [];

@@ -315,7 +315,7 @@ $route['admin/device/delete/(:any)'] = 'admin/DeviceController/deviceDelete/$1';
 /* Api Start (15-02-2019) */
 
 
-$route['api/v1/forgotpassword'] = "api/v1/UserController/forgotpassword"; //logout
+$route['api/v1/forgotpassword'] = "api/v1/UserController/forgotpasswordNew"; //logout ////@kiran@17032025 - Feature - Forgot password add contact admin & send reset link option - API
 
 $route['api/v1/user/editprofile'] = "api/v1/UserController/editprofile"; //logout
 

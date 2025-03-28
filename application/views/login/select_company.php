@@ -28,7 +28,7 @@
       }
     </style>
   </head>
-  <body class="bg-[#F4F5FA]">
+  <body class="bg-[#FFFFFF]"> <!--F4F5FA-->
     <!-- Header -->
     <header
       class="w-full h-[75px] bg-gray-200 flex items-center justify-between px-[7px] lg:px-[20px]"
@@ -66,7 +66,7 @@
           <hr class="border-[1px] border-solid border-[#F1F3F9]" />
         </div>
         <div
-          class="grid grid-cols-1 md:grid-cols-2 gap-4 mx-[10px] xl:mx-[20px]"
+          class="grid grid-cols-1 md:grid-cols-2 gap-4 mx-[10px] xl:mx-[20px] pb-[100px]"
         >
         <?php 
           foreach ($companies as $company): 

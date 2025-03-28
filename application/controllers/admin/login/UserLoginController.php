@@ -749,7 +749,23 @@ class UserLoginController extends CI_Controller
         //Validate CSRF token
         //validateCsrf("custom_csrf_token_forgot_password");
         $email = $this->input->post("email");
-        $post_data = array("email" => $email);
+        
+        //@mitesh@170320255#ResetPasswordChanges
+        $type = $this->input->post("type");
+        $type = $type?$type:"send_reset_link";
+        $description = "";
+        if($type == "contact_admin")
+        {
+             $description = $this->input->post('description');
+        }
+
+        $post_data = array(
+            "email" => $email,
+            "type" => $type,
+            "description" => $description
+        );
+        //End-@mitesh@170320255#ResetPasswordChanges
+
         $url = site_url() . "api/v1/forgotpassword";
         $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization, "return_status");
 
