@@ -569,8 +569,8 @@ class User extends CI_Model
             // @maulik@13122024 ## add user_designation and role type for search
             //$this->db->having("(user_id LIKE '%" . $arg['searchValue'] . "%' OR firstname LIKE '%" . $arg['searchValue'] . "%' OR lastname LIKE '%" . $arg['searchValue'] . "%' OR CONCAT(firstname,' ',lastname) LIKE '%" . $arg['searchValue'] . "%' OR email LIKE '%" . $arg['searchValue'] . "%' OR employee_id LIKE '%" . $arg['searchValue'] . "%' OR user_modules_name LIKE '%" . $arg['searchValue'] . "%' OR user_type LIKE '%" . $arg['searchValue'] . "%' OR user_role.role_name LIKE '%" . $arg['searchValue'] . "%' OR user_designation LIKE '%" . $arg['searchValue'] . "%'  OR role_type LIKE '%" . $arg['searchValue'] . "%')");
 
-            //@bhavesh@24032025 - not passing module search but making it seperate filter for module
-            $this->db->having("(user_id LIKE '%" . $arg['searchValue'] . "%' OR firstname LIKE '%" . $arg['searchValue'] . "%' OR lastname LIKE '%" . $arg['searchValue'] . "%' OR email LIKE '%" . $arg['searchValue'] . "%' OR employee_id LIKE '%" . $arg['searchValue'] . "%' OR user_type LIKE '%" . $arg['searchValue'] . "%' OR user_role.role_name LIKE '%" . $arg['searchValue'] . "%' OR user_designation LIKE '%" . $arg['searchValue'] . "%'  OR role_type LIKE '%" . $arg['searchValue'] . "%' )");
+            //@bhavesh@24032025 - not passing module search but making it seperate filter for module //@kiran@29032025 - replaced having with where
+            $this->db->where("(user_id LIKE '%" . $arg['searchValue'] . "%' OR firstname LIKE '%" . $arg['searchValue'] . "%' OR lastname LIKE '%" . $arg['searchValue'] . "%' OR email LIKE '%" . $arg['searchValue'] . "%' OR employee_id LIKE '%" . $arg['searchValue'] . "%' OR user_type LIKE '%" . $arg['searchValue'] . "%' OR user_role.role_name LIKE '%" . $arg['searchValue'] . "%' OR user_designation LIKE '%" . $arg['searchValue'] . "%'  OR role_type LIKE '%" . $arg['searchValue'] . "%' )");
         }
         if ($arg['is_limit']) {
             $this->db->limit($arg['rowperpage'], $arg['start']);
