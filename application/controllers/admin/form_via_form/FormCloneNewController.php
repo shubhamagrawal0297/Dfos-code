@@ -182,6 +182,7 @@ class FormCloneNewController extends CI_Controller {
             $formInsert['updated_at'] =  CURRENT_DATETIME;
             $formInsert['openurl_qr_code'] =  "";
             $formInsert['nc_form_open_url'] =  "";
+            $formInsert['nc_form_id'] = NULL;//@kiran@01042025 - Remove NC form Id on clone
             //$formInsert['global_tag_id'] =  ""; //@gunjan@13022025 - code commented by gunjan to resolve global tag clonning issue.
             $formInsert['clone_remark'] =  $formData->clone_remark ? $formData->clone_remark : '';
             $formInsert['workflow_version'] =  0;
