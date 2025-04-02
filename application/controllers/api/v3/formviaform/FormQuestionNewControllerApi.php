@@ -135,6 +135,7 @@ class FormQuestionNewControllerApi extends REST_Controller
             $fvf_main_audit_id = trim($this->input->get("fvf_main_audit_id")); //Passed in case of save draft and Clone
             $fvf_areaqrcode_id = trim($this->input->get("fvf_areaqrcode_id")); // Area level QRcode scan
             $is_clone_icon = trim($this->input->get("is_clone_icon")); //While clone screen
+            $token = $this->session->userdata("is_user_logged_in")['token'];
 
             //@kiran@02082024#saveasdraftapikiran
             $is_draft_audit = trim($this->input->get("is_draft_audit"));
@@ -356,7 +357,17 @@ class FormQuestionNewControllerApi extends REST_Controller
                     endif;
                     if ($fvf_main_field_type == 'Api' && $question->api_url && $question->api_param_name):
                         $this->load->model('FormViaFormMainModel');
-                        $apiArg = array("api_url" => $question->api_url, "api_param_name" => $question->api_param_name, "api_parameters" => $question->api_parameters, "company_id" => $decodedToken->company_id);
+                        // @maulik@01042024 ## append user_id and token
+                        $api_url = $question->api_url;
+                        // Check if '?' is already in the URL
+                        $separator = strpos($api_url, '?') !== false ? '&' : '?';
+                        // Append user_id dynamically
+                        $api_url .= $separator . 'user_id=' . $user_id;
+                        // Append token dynamically
+                        $api_url .= '&token=' . $token;
+                        $apiArg = array("api_url" => $api_url, "api_param_name" => $question->api_param_name, "api_parameters" => $question->api_parameters, "company_id" => $decodedToken->company_id);
+                        // end
+                        // $apiArg = array("api_url" => $question->api_url, "api_param_name" => $question->api_param_name, "api_parameters" => $question->api_parameters, "company_id" => $decodedToken->company_id);
                         $apitype_data = $this->FormViaFormMainModel->getAnswerApiTypeQuestionDataApi($apiArg);
                         $field_options = $apitype_data;
                     endif;

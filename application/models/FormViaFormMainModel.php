@@ -1321,6 +1321,20 @@ Class FormViaFormMainModel extends CI_Model
         }
     }
 
+    // @maulik @05032024 - ## merge all section question in relational questions list in drill down answer type
+    public function fvfQuestionListRelationalQuestion($fvf_main_form_id){
+        $this->db->select("*,fvf_section_id as section_id,fvf_main_field_id as question_id,fvf_main_field_name as question_name,fvf_main_field_type as answer_type,is_targetdate_required,is_na,is_countermeasure_required,is_option_shuffle,is_submit_onselect,is_nc_hold,is_improvement,is_rnc,is_task_completion_image_required,is_dynamic_completion_date,is_nc_label_first,is_nc_label_second,is_nc_label_third,is_nc_label_fourth,is_energy_difference_report,radio_viewtype");
+        $this->db->where("fvf_main_form_id",$fvf_main_form_id);
+        $this->db->where("deleted_at","0000-00-00 00:00:00");
+        $res = $this->db->get($this->table_form_via_form_main_fields);
+        if ($res->num_rows() > 0){
+            return $res->result();
+        }else{
+            return array();
+        }
+    }
+    // end
+
     public function getMainFieldOptionsNew($fvf_main_field_id){
         $this->db->select('*,fvf_main_field_option_id as ans_option_id,fvf_main_field_type as answer_type,fvf_main_field_option_name as ans_option_name');
         $this->db->where("fvf_main_field_id",$fvf_main_field_id);

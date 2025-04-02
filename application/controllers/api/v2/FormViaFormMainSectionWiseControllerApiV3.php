@@ -787,6 +787,17 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                         $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
                     }
                     $external_api_url  = $external_api_conf_url->parameter_value;
+                    
+                    // @maulik@01042024 ## append user_id and token
+                    $token = isset($headers['Authorization']) ? trim($headers['Authorization']) : null;
+
+                    // Append user_id & token to the API URL
+                    if ($user_id && $token) {
+                        $separator = strpos($external_api_url, '?') !== false ? '&' : '?';
+                        $external_api_url .= $separator . "user_id=$user_id&token=$token";
+                    }
+                    // end
+
                     $api_response = $this->Sitefunction->callAPI("POST", $external_api_url, $this->input->post(), '', "return_status");
     
                     if($api_response->status == 'error'){

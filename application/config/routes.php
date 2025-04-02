@@ -743,7 +743,8 @@ $route['api/v2/general/task/form/answer/insert'] = "api/v2/GeneralTaskFormContro
 $route['api/v2/dashboard'] = "api/v2/DashboardApiController/dashboardapi"; //
 /* end */
 
-$route['signin/google'] = 'admin/user/GoogleLoginController/GoogleLoginCallback';
+//$route['signin/google'] = 'admin/user/GoogleLoginController/GoogleLoginCallback';
+$route['signin/google'] = 'admin/user/google/GoogleLoginNewController/GoogleLoginCallbackNew';//@kiran@02042025-Feature - 380432 - Sign in With Google SSG (same as outlook)
 
 $route['admin/records/checksheet/list'] = 'admin/DashboardRecordsController/recordsChecksheetList';
 $route['admin/records/checksheet/store'] = 'admin/DashboardRecordsController/recordChecksheetAdd';
@@ -3725,3 +3726,6 @@ $route['admin/things-connect/fin-press-downtime/production-loss-report-filter'] 
 
 //@gunjan@27012025 - Form status update api
 $route['api/v3/formStatusUpdate'] = "api/v3/microservices/MicroservicesApiController/formStatusUpdate";
+
+// @maulik@01042024 ## verify auth and user_id ## append user_id and token
+$route['api/v3/checkauth'] = "api/v3/microservices/MicroservicesApiController/checkAuth";

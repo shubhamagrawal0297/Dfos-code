@@ -806,4 +806,43 @@ class MicroservicesApiController extends REST_Controller {
         }
     }
 
+    public function checkAuth_post()
+    {
+        $inputJSON = file_get_contents('php://input');
+        $input = json_decode($inputJSON, true);
+
+        // Retrieve values from the decoded JSON
+        $user_id = isset($input['user_id']) ? trim($input['user_id']) : null;
+        $token = isset($input['token']) ? $input['token'] : null;
+
+        $data =[];
+
+        if (!isset($user_id) || !isset($token)) {
+            $status = 'error';
+            $message = 'Missing required parameters: token or user_id';
+
+        }
+        else
+        {
+
+            $decodedToken = $this->Sitefunction->validateHeaderToken($token,$user_id);
+            if($decodedToken){
+
+                $status = "success";
+                $message = "Updated Sucessfully.";
+                $data= $decodedToken;
+
+            }
+            else
+            {
+                $status = "error";
+                $message = "user session expire or invalid session";
+                $data= [];
+            }
+        }
+        $this->response(array('status' => $status, 'message' => $message, 'data' => $data), 200);
+
+
+    }
+
 }

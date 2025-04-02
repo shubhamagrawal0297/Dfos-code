@@ -924,8 +924,17 @@ class UserController extends REST_Controller
         $device_token = trim($this->input->post('device_token'));
 
         if (isset($email) && $email != '' && $gmail_id != '') {
-            $res = $this->User->checkEmailRegistered($email);
-
+            //$res = $this->User->checkEmailRegistered($email);
+            //@kiran@02042025-Feature - 380432 - Sign in With Google SSG (same as outlook)
+            $res = $this->db->select('u.*') // Explicitly select needed columns
+                ->from('users u')
+                ->join('companies c', 'u.company_id = c.company_id', 'left')
+                ->where('u.email', $email)
+                ->where('c.deleted_at', '0000-00-00 00:00:00')
+                ->where('u.deleted_at', '0000-00-00 00:00:00')
+                ->get()
+                ->row();
+            //End@kiran
             if ($res) {
                 if ($res->company_id != 0) {
                     $company_data = $this->Sitefunction->getIdWiseData("companies", "company_id", $res->company_id);

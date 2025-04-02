@@ -846,6 +846,52 @@ class FormViaFormMainQuestionController extends CI_Controller
     public function answerTypeApiData()
     {
         $apiurl = $this->input->get("apiurl");
+        $user_id = $this->session->userdata("is_user_logged_in")['USER_ID'] ?? false;
+        $token = $this->session->userdata("is_user_logged_in")['token'] ?? false;
+        // @maulik@01042024 ## append user_id and token
+        if ($user_id && $token) {
+            $apiurl .= (strpos($apiurl, '?') !== false) ? "&user_id=$user_id&token=$token" : "?user_id=$user_id&token=$token";
+        }
+        // end@maulik
+        if ($apiurl) {
+            if (strpos($apiurl, 'company_id') !== false) {
+                $apiurl = $apiurl;
+            } else {
+                //$apiurl = $apiurl.'?company_id='.$this->company_id;
+            }
+            $curl = curl_init();
+            curl_setopt_array($curl, array(
+                CURLOPT_URL => $apiurl,
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_ENCODING => "",
+                CURLOPT_MAXREDIRS => 10,
+                CURLOPT_TIMEOUT => 30,
+                CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                CURLOPT_CUSTOMREQUEST => "GET",
+                CURLOPT_POSTFIELDS => "",
+                CURLOPT_SSL_VERIFYPEER => "false", //@gunjan@20012025 - Disable SSL verification #sslverifyfalse
+                CURLOPT_HTTPHEADER => array(
+                    "Content-Type: application/json",
+                ),
+            ));
+            $response = curl_exec($curl);
+            $err = curl_error($curl);
+            $data = json_decode($response, true);
+            if (!$data) {
+                return array();
+            }
+            $data_columns = array_flip($data[0]);
+            $data_return = array();
+            foreach ($data_columns as $key => $value) {
+                $data_return[] = $value;
+            }
+            print_r(json_encode($data_return));
+        }
+    }
+
+    public function answerTypeApiData02042025()
+    {
+        $apiurl = $this->input->get("apiurl");
         if ($apiurl) {
 
             if (strpos($apiurl, 'company_id') !== false) {
@@ -2681,7 +2727,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         endif;
         //End
 
-        $mainform = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "is_informationform,fvf_main_form_name,fvf_main_form_id,fvf_form_main_question,is_display_resource,is_esg_form,fvf_nc_users,is_hira_checksheet,fvf_main_nc_label_first,fvf_main_nc_label_second,fvf_main_nc_label_third,fvf_main_nc_label_fourth,assigned_users,fvf_main_question_specification_first,fvf_main_question_specification_second,fvf_main_question_specification_third,fvf_main_question_specification_fourth,fvf_main_question_specification_fifth,workflow_approve_status")[0] ?? "";
+        $mainform = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "is_informationform,fvf_main_form_name,fvf_main_form_id,fvf_form_main_question,is_display_resource,is_esg_form,fvf_nc_users,is_hira_checksheet,fvf_main_nc_label_first,fvf_main_nc_label_second,fvf_main_nc_label_third,fvf_main_nc_label_fourth,assigned_users,fvf_main_question_specification_first,fvf_main_question_specification_second,fvf_main_question_specification_third,fvf_main_question_specification_fourth,fvf_main_question_specification_fifth,workflow_approve_status,is_section_wise_audit,is_section_show")[0] ?? "";
 
         $data['fvf_main_form_id'] = $fvf_main_form_id;
         $data['fvf_section_id'] = $fvf_section_id;
@@ -2725,6 +2771,13 @@ class FormViaFormMainQuestionController extends CI_Controller
         $question_list = $this->FormViaFormMainModel->fvfQuestionListSectionWise($fvf_main_form_id, $fvf_section_id);
         $data['question_data'] = $question_list;
         $data['relational_data'] = $question_list;
+
+        // @maulik @05032024 - ## merge all section question in relational questions list in drill down answer type
+        if(!$mainform->is_section_wise_audit){
+            $relational_question_list = $this->FormViaFormMainModel->fvfQuestionListRelationalQuestion($fvf_main_form_id);
+            $data['relational_data'] = $relational_question_list;
+        }
+        // end
         /* dynamic label */
         $data['infra_label'] = $this->Sitefunction->infraLabels(array("company_id" => $this->company_id, "label_type" => "infra"));
         /* end */

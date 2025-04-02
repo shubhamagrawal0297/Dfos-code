@@ -173,6 +173,11 @@ class OutlookLoginController extends CI_Controller {
          $this->session->set_userdata('company_data' ,$company_session);
          $this->session->set_flashdata('success', 'Login Successfully.'); 
 
+        //@kiran@02042025 - module listing issue
+        $tokenArg = array("user_id" => $login_data->user_id, "email" => $login_data->email, "timestamp" => now(), "company_id" => $login_data->company_id);
+        $token = $this->User->saveGenerateJwtToken($tokenArg);
+        //end
+
         if($login_data->user_role == 1){
             redirect("admin/company/list");
         }
