@@ -2147,13 +2147,13 @@ class UserController extends CI_Controller
                     }
                 }
 
-                if (empty($data[11])) {
+                if (empty($data[9])) {
                     $this->Sitefunction->deleteData("user_plants", "user_id", $email_already->user_id);
                 }
-                if (empty($data[12])) {
+                if (empty($data[10])) {
                     $this->Sitefunction->deleteData("user_areas", "user_id", $email_already->user_id);
                 }
-                if (empty($data[13])) {
+                if (empty($data[11])) {
                     $this->Sitefunction->deleteData("user_lines", "user_id", $email_already->user_id);
                 }
                 $this->Sitefunction->updateData("users", "user_id", $email_already->user_id, $insert_user);

@@ -75,6 +75,14 @@ if (!$selected_module || $selected_module == "form_via_form") {
 		)
 	);
 
+	// @Nilesh@01042025##-external reports dyanmic laber fetch
+	$externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
+		array(
+			'labelKey' => 'tab_external_report',
+			'company_id' => $company_id
+		)
+	);
+
 	//$external_report = $this->Sitefunction->getIdWiseDataAllData("tbl_external_reports","company_id",$this->company_id);
 	$query_string_status = false;
 	if (empty($module_id)) {
@@ -688,7 +696,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 							<span class="m-menu__item-here"></span>
 							<i class="m-menu__link-icon flaticon-list-3"></i>
 							<span class="m-menu__link-text">
-								External Reports
+								<?= isset($externalReportDynamicName->label_name) ? $externalReportDynamicName->label_name : 'External Reports';  ?>
 							</span>
 							<i class="m-menu__ver-arrow la la-angle-right"></i>
 						</a>
@@ -699,7 +707,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 									<span class="m-menu__link">
 										<span class="m-menu__item-here"></span>
 										<span class="m-menu__link-text">
-											External Reports
+											<?= isset($externalReportDynamicName->label_name) ? $externalReportDynamicName->label_name : 'External Reports';  ?>
 										</span>
 									</span>
 								</li>

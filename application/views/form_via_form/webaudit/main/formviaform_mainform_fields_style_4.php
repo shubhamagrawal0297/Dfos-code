@@ -926,7 +926,7 @@ if ($is_open_url) {
 
 <!-- New JS Code -->
 <script type="text/javascript">
-	var addMoreLimit = 5;
+	var addMoreLimit = 20;
 	var auditFormCount = 0;
 	var sliderInteracted = {};
 	var sliders; 

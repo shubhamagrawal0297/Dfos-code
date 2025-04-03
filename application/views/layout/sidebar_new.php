@@ -33,6 +33,14 @@ if (empty($module_id)) {
     $external_report = $res->result();
 }
 
+// @Nilesh@01042025##-external reports dyanmic laber fetch
+$externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
+    array(
+        'labelKey' => 'tab_external_report',
+        'company_id' => $company_id
+    )
+);
+
 //$iot_report = $this->Sitefunction->getIOTReportList($module_id);//commented by @mitesh@15112024 - As this variable is not in use on sidebar.php page
 // $material_report = $this->Sitefunction->getIOTReportList($module_id, 'material_management');//commented by @mitesh@15112024 - As this variable is not in use on sidebar.php page
 // $audit_reports = $this->SitefunctionIot->get_audit_reports($module_id, array(13, 14));//commented by @mitesh@15112024 - As this variable is not in use on sidebar.php page
@@ -493,7 +501,7 @@ $is_aggregator = $user_data['is_aggregator'];
                         <span class="m-menu__item-here"></span>
                         <i class="m-menu__link-icon flaticon-list-3"></i>
                         <span class="m-menu__link-text">
-                            External Reports
+                             <?= isset($externalReportDynamicName->label_name) ? $externalReportDynamicName->label_name : 'External Reports';  ?>
                         </span>
                         <i class="m-menu__ver-arrow la la-angle-right"></i>
                     </a>
@@ -504,7 +512,7 @@ $is_aggregator = $user_data['is_aggregator'];
                                 <span class="m-menu__link">
                                     <span class="m-menu__item-here"></span>
                                     <span class="m-menu__link-text">
-                                        External Reports
+                                         <?= isset($externalReportDynamicName->label_name) ? $externalReportDynamicName->label_name : 'External Reports';  ?>
                                     </span>
                                 </span>
                             </li>
