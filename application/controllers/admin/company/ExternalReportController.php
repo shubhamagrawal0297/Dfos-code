@@ -164,7 +164,7 @@ class ExternalReportController extends CI_Controller
     }
 
     public function reportView($id){
-        $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSettings([2,7,8]); //@mitesh@14112024#brokenaccesscontrol
         $this->data['report_data'] = $this->Sitefunction->getIdWiseData("tbl_external_reports","report_id",$id);
         $this->load->view("company/externla_reports/report_view",$this->data);
     }

@@ -690,7 +690,8 @@ if (!$selected_module || $selected_module == "form_via_form") {
 						</div>
 					</li>
 				<?php endif; ?>
-				<?php if (!empty($external_report) && (count($external_report) > 0) && ($query_string_status == true) && !in_array($user_role, array(8))) : ?>
+				<?php if (!empty($external_report) && (count($external_report) > 0) && ($query_string_status == true)) : ?>
+					<!--  && !in_array($user_role, array(8)) -->
 					<li class="m-menu__item  m-menu__item--submenu m-menu__item--bottom-1" aria-haspopup="true" data-menu-submenu-toggle="hover">
 						<a href="#" class="m-menu__link m-menu__toggle">
 							<span class="m-menu__item-here"></span>

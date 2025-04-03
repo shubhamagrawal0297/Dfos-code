@@ -169,7 +169,7 @@ class OutlookLoginController extends CI_Controller {
          $this->session->set_userdata('is_user_logged_in', $session_data);
 
          $company_data = $this->CommonConnectionModel->getIdWiseData("companies","company_id",$company_id);
-         $company_session = array("company_id"=>$company_id,"company_name"=>$company_data->company_name,"company_logo"=>$company_data->company_logo,"super_dashboard_status"=>$company_data->super_dashboard_status);
+         $company_session = array("company_id"=>$company_id,"company_name"=>$company_data->company_name,"company_logo"=>$company_data->company_logo,"super_dashboard_status"=>$company_data->super_dashboard_status,"theme_color"=>$company_data->theme_color);
          $this->session->set_userdata('company_data' ,$company_session);
          $this->session->set_flashdata('success', 'Login Successfully.'); 
 
