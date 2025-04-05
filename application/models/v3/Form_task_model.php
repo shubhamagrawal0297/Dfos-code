@@ -392,6 +392,7 @@ Class Form_task_model extends CI_Model {
             if (isset($filter_json_ex->checksheet_name) && $filter_json_ex->checksheet_name) :
                 $this->db->like('f.fvf_main_form_name', $filter_json_ex->checksheet_name);
                 $this->db->or_like('f.checksheet_masking_name', $filter_json_ex->checksheet_name);
+                $this->db->or_where_in('a.fvf_main_audit_id', "SELECT fvf_main_audit_id FROM form_via_form_main_audit_answers WHERE fvf_main_audit_id = a.fvf_main_audit_id AND fvf_main_field_id IN (f.is_checksheet_question) AND answer like '%{$filter_json_ex->checksheet_name}%'", false);//@kiran@05042025 - Bug - Check Sheet Name not searching in Task to me
             endif;
             if (isset($filter_json_ex->ticket_no) && $filter_json_ex->ticket_no) :
                 $this->db->or_where('a.fvf_main_audit_id', $filter_json_ex->ticket_no);
