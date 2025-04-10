@@ -243,6 +243,8 @@ class FormCloneNewController extends CI_Controller {
                 $formInsert['clone_reference_id'] = 0;
             }
 
+            //@maulik@23012025 - on clonning NPD master (9) status workflow set new form workflow status as NPD draft hero
+            // if(!$formData->linked_main_form && $_SERVER['HTTP_HOST'] == 'dfos.azurewebsites.net' && $formData->workflow_approve_status == 9){
             if(!$formData->linked_main_form && $_SERVER['HTTP_HOST'] == 'dfos.azurewebsites.net'){ //@maulik@07032025 ## hero url department id 13 while cloning using new version checksheet make its status as NPD DRAFT
                 $currentModuleData = $this->db->select('module_id,module_department')
                     ->from('modules')
@@ -263,20 +265,6 @@ class FormCloneNewController extends CI_Controller {
                 //     $formInsert['workflow_approve_status'] = 10; // NPD Draft
                 // }
             }
-            //end@maulik
-            //@maulik@23012025 - on clonning NPD master (9) status workflow set new form workflow status as NPD draft hero
-            // if(!$formData->linked_main_form && $_SERVER['HTTP_HOST'] == 'dfos.azurewebsites.net' && $formData->workflow_approve_status == 9){
-            //     $currentModuleData = $this->db->select('module_id,module_department')
-            //         ->from('modules')
-            //         ->where('module_id', $this->module_id)
-            //         ->where('deleted_at', '0000-00-00 00:00:00')
-            //         ->limit(1)
-            //         ->get()
-            //         ->row();
-            //     if($currentModuleData && $currentModuleData->module_department == 13){
-            //         $formInsert['workflow_approve_status'] = 10; // NPD Draft
-            //     }
-            // }
             //end@maulik
 
             $this->db->set($formInsert);
@@ -571,7 +559,7 @@ class FormCloneNewController extends CI_Controller {
     }
 
     //@kiran@21022025 - New function created and code modified due to deadlock table issue
-    private function cloneConnectorData($formData, $new_form_id) {
+    private function cloneConnectorData_10042025_ifblockissue($formData, $new_form_id) {
         $connectors = $this->db->get_where('form_via_form_node_connector', [
             'deleted_at' => '0000-00-00 00:00:00',
             'fvf_main_form_id' => $formData->fvf_main_form_id,
@@ -608,6 +596,54 @@ class FormCloneNewController extends CI_Controller {
         $last_insert_id = $this->db->insert_id();
         foreach ($old_to_new_connector_ids as $old_id => $new_id) {
             $old_to_new_connector_ids[$old_id] = $last_insert_id++;
+        }
+    
+        // Update IF block conditions with new connector IDs
+        foreach ($old_to_new_connector_ids as $old_id => $new_id) {
+            $this->db->where('connector_id', $old_id);
+            $this->db->where('form_id', $new_form_id);
+            $this->db->update('form_via_form_if_blocks', ['connector_id' => $new_id]);
+        }
+    
+        return true;
+    }
+
+    //@kiran@10042025 - Bug :- If-Block conditions do not appear when cloning from one module to another for the first time. However, working fine on the second attempt.
+    private function cloneConnectorData($formData, $new_form_id) {
+        $connectors = $this->db->get_where('form_via_form_node_connector', [
+            'deleted_at' => '0000-00-00 00:00:00',
+            'fvf_main_form_id' => $formData->fvf_main_form_id,
+        ])->result_array();
+    
+        if (empty($connectors)) {
+            return false;
+        }
+        
+        $old_to_new_connector_ids = [];
+        $cloned_data = [];
+    
+        // Prepare batch insert data and maintain mapping
+        foreach ($connectors as $connector) {
+            $oldConnectorID = $connector['fvf_node_connector_id'];
+            unset($connector['fvf_node_connector_id']);
+            
+            $connector['fvf_main_form_id'] = $new_form_id;
+            $connector['left_node_id'] = ($connector['left_node_id'] == $formData->fvf_main_form_id) ? $new_form_id : $connector['left_node_id'];
+            $connector['created_at'] = CURRENT_DATETIME;
+            $connector['updated_at'] = CURRENT_DATETIME;
+    
+            $cloned_data[] = $connector;
+            $old_to_new_connector_ids[$oldConnectorID] = null;
+        }
+    
+        // Insert records one by one to properly track IDs
+        foreach ($cloned_data as $index => $data) {
+            $this->db->insert('form_via_form_node_connector', $data);
+            $new_id = $this->db->insert_id();
+            
+            // Update the mapping with the actual new ID
+            $old_id = array_keys($old_to_new_connector_ids)[$index];
+            $old_to_new_connector_ids[$old_id] = $new_id;
         }
     
         // Update IF block conditions with new connector IDs
