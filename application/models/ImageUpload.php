@@ -39,7 +39,7 @@ class ImageUpload extends CI_Model
         $allowedExtensions = [
             'jpg', 'jpeg', 'png', 'gif', 'pdf', 'mp4', 'webm', 'ogg', 'mov', 'wmv',
             'avi', 'flv', 'f4v', 'swf', 'csv', 'xls', 'xlsx', 'json', 'ppt',
-            'octet-stream', 'docx', 'pdf', 'pptx'
+            'octet-stream', 'docx', 'pdf', 'pptx','igs','ps2','stp'
         ];
 
         // Check if the uploaded file has an allowed extension
@@ -118,7 +118,7 @@ class ImageUpload extends CI_Model
         $fileType = strtolower(pathinfo($file, PATHINFO_EXTENSION));
         // echo '<pre>';print_r($fileType);exit;
         // Define the allowed file types
-        $allowedExtensions = array('jpg', 'jpeg', 'png', 'gif', 'pdf', 'mp4', 'webm', 'ogg', 'mov', 'wmv', 'avi', 'flv', 'f4v', 'swf', 'csv', 'xls', 'xlsx','json','ppt','octet-stream','docx','PDF','pptx');
+        $allowedExtensions = array('jpg', 'jpeg', 'png', 'gif', 'pdf', 'mp4', 'webm', 'ogg', 'mov', 'wmv', 'avi', 'flv', 'f4v', 'swf', 'csv', 'xls', 'xlsx','json','ppt','octet-stream','docx','PDF','pptx','igs','ps2','stp');
         
         // Check if the uploaded file has an allowed extension
         if (!in_array($fileType, $allowedExtensions)) {
@@ -259,7 +259,7 @@ class ImageUpload extends CI_Model
 
         $config['upload_path'] = $upload_path;
         // $config['allowed_types'] = '*';
-        $config['allowed_types'] = 'gif|jpg|png|jpeg|pdf|mp4|webm|ogg|mov|wmv|avi|flv|f4v|swf|svg|csv|xls|xlsx|ppt|octet-stream|docx|PDF|pptx';
+        $config['allowed_types'] = 'gif|jpg|png|jpeg|pdf|mp4|webm|ogg|mov|wmv|avi|flv|f4v|swf|svg|csv|xls|xlsx|ppt|octet-stream|docx|PDF|pptx|igs|ps2|stp';
         $config['file_name'] = $new_filename;
         $this->load->library('upload', $config);
 
@@ -331,7 +331,7 @@ class ImageUpload extends CI_Model
         endif;
 
         $config['upload_path'] = $upload_path;
-        $config['allowed_types'] = 'gif|jpg|png|jpeg|pdf|mp4|webm|ogg|mov|wmv|avi|flv|f4v|csv|xls|xlsx|ppt|octet-stream|docx|PDF|pptx'; //@gunjan@22112024 - removed svg,swf extention for #vapt - XSS Via SVG File Upload
+        $config['allowed_types'] = 'gif|jpg|png|jpeg|pdf|mp4|webm|ogg|mov|wmv|avi|flv|f4v|csv|xls|xlsx|ppt|octet-stream|docx|PDF|pptx|igs|ps2|stp'; //@gunjan@22112024 - removed svg,swf extention for #vapt - XSS Via SVG File Upload
         $config['file_name'] = $new_filename;
         $this->load->library('upload', $config);
 
@@ -418,7 +418,7 @@ class ImageUpload extends CI_Model
         endif;
 
         $config['upload_path'] = $upload_path;
-        $config['allowed_types'] = 'gif|jpg|png|jpeg|pdf|mp4|webm|ogg|mov|wmv|avi|flv|f4v|csv|xls|xlsx|ppt|octet-stream|docx|PDF|pptx'; //@gunjan@22112024 - removed svg,swf extention for #vapt - XSS Via SVG File Upload
+        $config['allowed_types'] = 'gif|jpg|png|jpeg|pdf|mp4|webm|ogg|mov|wmv|avi|flv|f4v|csv|xls|xlsx|ppt|octet-stream|docx|PDF|pptx|igs|ps2|stp'; //@gunjan@22112024 - removed svg,swf extention for #vapt - XSS Via SVG File Upload
         $config['file_name'] = $new_filename;
         $this->load->library('upload', $config);
 
