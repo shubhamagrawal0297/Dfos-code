@@ -685,6 +685,7 @@
                                 data-sectionkey="<?= $uniqueSectionCount ?>"
                                 data-section-id="<?= $value_sec->fvf_section_id; ?>"
                                 data-question-type="drilldown"
+                                repeat_section_call = "<?=isset($repeat_section_call) && $repeat_section_call ? 1: 0?>" 
                                 data-question-id="<?= $value->fvf_main_field_id; ?>"
                                 data-drilldown_api="<?= htmlspecialchars($value->drilldown_api, ENT_QUOTES, 'UTF-8'); ?>"  
                                 data-drilldownanswer="<?= $queAnswer ?>"

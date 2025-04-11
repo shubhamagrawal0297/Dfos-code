@@ -309,7 +309,14 @@ if ($is_open_url) {
 <div class="m-content">
 	<div class="row">
 		<div class="col-md-12">
-			<button class="btn btn-secondary mb-2" onclick="confirmSwal()">Back</button>
+			<?php
+ 			if(!$is_open_url)
+ 			{ #@mitesh@03042025#Style4OpenURL - Hide back button in case of open url 
+ 			?>
+ 				<button class="btn btn-secondary mb-2" onclick="confirmSwal()">Back</button>
+ 				<?php
+ 			}
+ 			?>
 			<div class="AuditView" style="border-radius: 0;text-align: center;">
 				<strong style="text-align: center;font-size: 15px;"><?= $other_data->fvf_main_form_name; ?></strong>
 				<!-- Audit Dynamic buttons -->
@@ -473,8 +480,38 @@ if ($is_open_url) {
 
 									<?php } ?>
 
-									<?php if ($value->fvf_main_field_type == "Date") { ?>
-										<input type="date" id="dateId<?= $value->fvf_main_field_id; ?>" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" value="" class="form-control" required>
+									<?php if ($value->fvf_main_field_type == "Date") { 
+										$pastDays = $value->past_days;
+										$futureDays = $value->future_days;
+			
+										$currentDate = date('Y-m-d');
+										if ($pastDays == 0 && $futureDays == 0) {
+											$minDate = "";
+											$maxDate = "";
+										} else if ($pastDays == 1 && $futureDays == 1) {
+											$minDate = $currentDate;
+											$maxDate = $currentDate;
+										} else if ($pastDays == 0) {
+											$minDate = "";
+											$maxDate = date('Y-m-d', strtotime("+" . min($futureDays, ($futureDays - 1)) . "days"));
+										} else if ($futureDays == 0) {
+											$minDate = date('Y-m-d', strtotime("-" . min($pastDays, ($pastDays - 1)) . "days"));
+											$maxDate = "";
+										} else {
+											$minDate = date('Y-m-d', strtotime("-" . min($pastDays, ($pastDays - 1)) . "days"));
+											$maxDate = date('Y-m-d', strtotime("+" . min($futureDays, ($futureDays - 1)) . "days"));
+										}
+										?>
+										<input 
+										type="date" 
+										id="dateId<?= $value->fvf_main_field_id; ?>" 
+										name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" 
+										value="" 
+										class="form-control" 
+										required 
+										min="<?= $minDate ?>"
+										max="<?= $maxDate ?>"
+										>
 									<?php } ?>
 
 									<?php if ($value->fvf_main_field_type == "DateTime") { ?>

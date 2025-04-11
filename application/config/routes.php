@@ -2576,6 +2576,8 @@ $route['admin/web/resource/audit/fields/(:any)'] = 'admin/audit/resource_audit/R
 $route['admin/digital-twin-new/users'] = 'admin/digital_twin_new/DigitalTwinNewUserController/digitalTwinUsers';
 $route['admin/digital-twin-new/users-filter'] = 'admin/digital_twin_new/DigitalTwinNewUserController/usersFilter';
 $route['admin/digital-twin-new/users-add'] = 'admin/digital_twin_new/DigitalTwinNewUserController/userAddView';
+$route['admin/digital-twin-new/show-log/(:num)'] = 'admin/digital_twin_new/DigitalTwinNewUserController/showUserLog/$1';//@mitesh@02042025#UserLog
+
 
 //route_added
 $route['admin/digital-twin-new/subusers'] = 'admin/digital_twin_new/DigitalTwinNewUserController/digitalTwinSubUsers';
@@ -3304,6 +3306,7 @@ $route['admin/dabur/production/data/insert'] = "admin/settings/cronJob/IOTDataTr
 //@maulik@22April2024- Module details form creation
 $route['admin/module/details/(:num)'] = 'admin/module/ModuleController/moduleDetails/$1';
 $route['admin/module/details/storeDetails'] = 'admin/module/ModuleController/storeDetails';
+$route['admin/module/details/storeDetails/delete/(:num)'] = 'admin/module/ModuleController/moduleDetailDelete/$1'; //@kiran@01042025#moduledetailnewrow
 //End 
 //activity detail new screen #vipin@12Apr2024
 $route['admin/web/formviaform/main/auditedform/list'] = "admin/form_via_form/webaudit/FormViaFormWebController/auditsListNew";
@@ -3396,6 +3399,9 @@ $route['api/v3/formNameAppend'] = "api/v3/microservices/MicroservicesApiControll
 //@gunjan@24062024 - for approving multiple NC audit with checkbox
 $route['admin/web/formviaform/auditApprove'] = 'admin/form_via_form/webaudit/FormViaFormWebController/formviaformApproveAudit';
 $route['api/v3/formAnswerUpdate'] = "api/v3/microservices/MicroservicesApiController/formAnswerUpdate";
+
+//@maulik@21022025 - api for updating task responsibility id, task_assigned_At
+$route['api/v3/taskResponsibilyUpdate'] = "api/v3/microservices/MicroservicesApiController/updateResponsibilityId";
 
 //@kiran@25062024#ncapprovalweb - NC approval fuctionality in web
 $route['admin/web/formviaform/tasktome/nc-approval-list'] = "admin/form_via_form/webaudit/v3web/FormWebTaskToMeController/ncApprovalList";
@@ -3644,7 +3650,7 @@ $route['admin/grafana/userinfo'] = 'admin/user/grafana/GrafanaLoginController/us
 
 //@gunjan@20062024 - Get api for getting schedule start date with dynamic days addition
 $route['api/v3/scheduleDate'] = "api/v3/microservices/drilldownApi/DrilldownApiController/scheduleStartDate";
-$route['api/v3/scheduleEndDate'] = "api/v3/microservices/drilldownApi/DrilldownApiController/scheduleEndDate";
+$route['api/v3/scheduleEndDate/(:num)'] = "api/v3/microservices/drilldownApi/DrilldownApiController/scheduleEndDate/$1";
 
 //@mitesh@15112024#notificationCountViaAjax
 $route['admin/ttm_notification_count'] = 'admin/DashboardController/getNotificationCount';
@@ -3729,3 +3735,6 @@ $route['api/v3/formStatusUpdate'] = "api/v3/microservices/MicroservicesApiContro
 
 // @maulik@01042024 ## verify auth and user_id ## append user_id and token
 $route['api/v3/checkauth'] = "api/v3/microservices/MicroservicesApiController/checkAuth";
+
+// @udit
+$route['api/v3/updateNcCardColor'] = "api/v3/microservices/MicroservicesApiController/updateNcCardColor";

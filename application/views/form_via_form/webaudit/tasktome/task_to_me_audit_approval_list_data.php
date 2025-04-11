@@ -21,6 +21,23 @@ if ($approvals) {
                                 <strong><?= $data->resource_label ?></strong> <?= $data->resource_name ?><br>
                             <?php } ?>
 
+                            <!-- @mitesh@31032025 DisplayPrefixInBold-->
+                            <?php if($data->answer_json ){
+                                ?>
+                                <p>
+                                    <?php 
+                                    foreach($data->answer_json as $ans)
+                                    {
+                                        ?>
+                                        <b><?=$ans->question_prefix?$ans->question_prefix:$dynamic_labels->app_answer?></b> <?=nl2br($ans->answer)?><br>
+                                        <?php
+                                    }
+                                ?>
+                                </p>
+                                <?php
+                                ?>
+                            <?php } ?>
+
                             <?php if ($data->sku_name) { ?>
                                 <strong> <?= $data->sku_label ?></strong> <?= $data->sku_name ?><br>
                             <?php } ?>

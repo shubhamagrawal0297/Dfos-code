@@ -379,6 +379,11 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 redirect("admin/web/formviaform/main/auditformfields/$fvf_main_form_id?backbtn=$backbtn");
             }
 
+            if($is_open_url)#@mitesh@03042025#Style4OpenURL
+             {
+                 redirect("admin/web/formviaform/main/auditformfields/$fvf_main_form_id?is_open_url=1");
+             }
+
             if (isset($_SERVER['HTTP_REFERER'])) {
                 return redirect($_SERVER['HTTP_REFERER']);
             } else {

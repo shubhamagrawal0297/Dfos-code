@@ -48,6 +48,8 @@ $this->load->view("layout/header");
 
 					<input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
 
+					<input type="hidden" name="company_id" id="company_id_id" value="<?= $company_id; ?>" />
+
 					<?php if(isset($user_id)) { ?>
 						<!-- //@gunjan@16092024 - #vaptreport - Account Takeover via IDOR on Profile Update -->
 						<!-- <input type="hidden" name="user_id" id="user_id_id" value="<?=$user_id;?>"> -->
@@ -119,8 +121,8 @@ $this->load->view("layout/header");
 									</label>
 									<!-- @maulik@26122024 - ## Add employee prefix along with employee id -->
 									<div style="display:flex;width: 100%;">
-										<input class="form-control m-input" style="width: 30% !important;" type="text" name="employee_id_prefix" value="<?= isset($emp_id_prefix) ? $emp_id_prefix : ''; ?>" readonly> <!-- @maulik@06012025 - ## Add name attribute -->
-										<input class="form-control m-input" type="text" value="<?= isset($user_id) ? $edit_data->employee_id : ''; ?>" name="employee_id">
+										<input class="form-control m-input" style="width: 30% !important;" type="text" name="employee_id_prefix" id="emp_id_prefix" value="<?= isset($emp_id_prefix) ? $emp_id_prefix : ''; ?>" readonly> <!-- @maulik@06012025 - ## Add name attribute -->
+										<input class="form-control m-input" type="text" value="<?= isset($user_id) ? $edit_data->employee_id : ''; ?>" name="employee_id" readonly>
 									</div>
 								</div>
 							</div>

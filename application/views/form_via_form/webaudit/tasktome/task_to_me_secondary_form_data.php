@@ -21,8 +21,21 @@ if ($secondary_form_list) {
                                 <strong><?= $dynamic_labels->proxy_date_list ?></strong> <?= $data->proxyDate ?><br>
                             <?php } ?>
 
-                            <?php if ($data->answer) { //nl2br added for new line @mitesh@25032025 ?>
-                                <strong><?= $dynamic_labels->app_answer ?></strong> <?= nl2br($data->answer) ?><br>
+                            <!-- @mitesh@31032025 DisplayPrefixInBold-->
+                            <?php if($data->answer_json ){
+                                ?>
+                                <p>
+                                    <?php 
+                                    foreach($data->answer_json as $ans)
+                                    {
+                                        ?>
+                                        <b><?=$ans->question_prefix?$ans->question_prefix:$dynamic_labels->app_answer?></b> <?=nl2br($ans->answer)?><br>
+                                        <?php
+                                    }
+                                ?>
+                                </p>
+                                <?php
+                                ?>
                             <?php } ?>
 
                             <?php if (isset($dynamic_labels->ticket_no_list)) { ?>

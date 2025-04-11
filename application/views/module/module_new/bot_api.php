@@ -253,11 +253,13 @@ $nameLabel = "BOT";
             
             if (selectedModuleId === '0') {
                 // If "No Module" is selected (value = 0), add the option with value "0" only
-                var optionDisplay = allOptions.filter('[value="12"], [value="14"], [value="15"]');
+                //@kiran@20032025#findnextformidbot - value:18
+                var optionDisplay = allOptions.filter('[value="12"], [value="14"], [value="15"], [value="18"]');
                 $tasktomeLocation.append(optionDisplay);
             } else {
                 // Add all options except the one with value "0"
-                var optionsToShow = allOptions.not('[value="12"], [value="14"], [value="15"]');
+                //@kiran@20032025#findnextformidbot  - value:18
+                var optionsToShow = allOptions.not('[value="12"], [value="14"], [value="15"], [value="18"]');
                 $tasktomeLocation.append(optionsToShow);
             }
 

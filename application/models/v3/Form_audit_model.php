@@ -1194,14 +1194,15 @@ class Form_audit_model extends CI_Model
             ")->row();*///Query commented by @kiran@19032025
 
             //@kiran@19032025 - Feature - Display Serial no. in NC Card
+            //@mitesh@31032025#378599 - DisplayPrefixInBold - <br> added instead of \n and prefix wrapped with <b> tab 
             $this->db->select("
                 GROUP_CONCAT(
                     CONCAT(
-                        IF(q.question_prefix != '', CONCAT(q.question_prefix, ' '), ''), 
+                        IF(q.question_prefix != '', CONCAT('<b>', q.question_prefix, '</b> '), ''),
                         aa.answer
-                    ) 
+                    )    
                     SEPARATOR '\n'
-                ) AS prefixed_answer, 
+                ) AS prefixed_answer,
                 GROUP_CONCAT(aa.answer_image) AS answer_images", false)
                 ->from('form_via_form_main_audit_answers aa')
                 ->join('form_via_form_main_fields q', 'q.fvf_main_field_id = aa.fvf_main_field_id', 'inner')
@@ -1221,8 +1222,6 @@ class Form_audit_model extends CI_Model
                 }
                 //end
             $mainansData = $this->db->get()->row();
-            //End@kiran
-
             // Set the combined answer text
             $question_answer = $mainansData->prefixed_answer ?? $audit->answer;
         endif;
@@ -1232,8 +1231,39 @@ class Form_audit_model extends CI_Model
             "resource_name" => $resource_name,
             "sku_name" => $sku_name,
             "sku_label" => $sku_label ? $sku_label : "SKU",
-            "answer" => $question_answer
+            "answer" => $question_answer,
+            "answer_json" => $this->getAuditAnswerApi($audit) //@mitesh@31032025#378599 - DisplayPrefixInBold
         );
+    }
+
+    //@mitesh@31032025#378599 - DisplayPrefixInBold
+    public function getAuditAnswerApi($audit)
+    {
+        $mainansData = null;
+        if ($audit->fvf_form_main_question) :
+            //@kiran@19032025 - Feature - Display Serial no. in NC Card
+            $this->db->select("q.question_prefix,aa.answer", false)
+                ->from('form_via_form_main_audit_answers aa')
+                ->join('form_via_form_main_fields q', 'q.fvf_main_field_id = aa.fvf_main_field_id', 'inner')
+                ->where('aa.deleted_at', '0000-00-00 00:00:00')
+                ->where_in('aa.fvf_main_field_id', explode(',', $audit->fvf_form_main_question)); // Ensure it’s an array
+                if($audit->screen_name && $audit->screen_name == 'nclist'):
+                $this->db->group_start()
+                    ->where('aa.fvf_main_audit_id', $audit->fvf_main_audit_id)
+                    ->or_where('aa.linked_mainaudit_id', $audit->fvf_main_audit_id)
+                ->group_end();
+                else:
+                    $this->db->where('aa.fvf_main_audit_id', $audit->fvf_main_audit_id);
+                endif;
+                //@kiran@27032025 - Feature - Display Serial no. in NC Card
+                if($audit->answer_id){
+                    $this->db->where('aa.fvf_main_ans_id', $audit->answer_id);
+                }
+                //end
+            $mainansData = $this->db->get()->result_array();
+        endif;
+
+        return $mainansData;
     }
 
     public function getInfraLabels($company_id, $type = null)

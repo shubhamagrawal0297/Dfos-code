@@ -135,7 +135,6 @@ class FormQuestionNewControllerApi extends REST_Controller
             $fvf_main_audit_id = trim($this->input->get("fvf_main_audit_id")); //Passed in case of save draft and Clone
             $fvf_areaqrcode_id = trim($this->input->get("fvf_areaqrcode_id")); // Area level QRcode scan
             $is_clone_icon = trim($this->input->get("is_clone_icon")); //While clone screen
-            $token = $this->session->userdata("is_user_logged_in")['token'];
 
             //@kiran@02082024#saveasdraftapikiran
             $is_draft_audit = trim($this->input->get("is_draft_audit"));
@@ -201,6 +200,11 @@ class FormQuestionNewControllerApi extends REST_Controller
 
             foreach ($sections as $key => $section) {
                 $fvf_section_id = $section->fvf_section_id;
+
+                if ($section->section_image) {
+                    $section_image_url = IMAGES_UPLOAD_DISPLAY_PATH .'form_via_form/section_images/'. $formData->module_id."/".$fvf_main_form_id."/".$fvf_section_id.'/'.$section->section_image;
+                    $section->section_image = file_exists($section_image_url) ?  site_url() . $section_image_url : "";
+                }
 
                 //@kiran@02082024#saveasdraftapikiran - Added array values function to show section-repated data in draft
                 $questions = array_values(array_filter((is_array($formQuestions)?$formQuestions:[]), function ($item) use ($fvf_section_id) {
@@ -358,6 +362,7 @@ class FormQuestionNewControllerApi extends REST_Controller
                     if ($fvf_main_field_type == 'Api' && $question->api_url && $question->api_param_name):
                         $this->load->model('FormViaFormMainModel');
                         // @maulik@01042024 ## append user_id and token
+                        $token = isset($decodedToken->Authorization) ? $decodedToken->Authorization : null;
                         $api_url = $question->api_url;
                         // Check if '?' is already in the URL
                         $separator = strpos($api_url, '?') !== false ? '&' : '?';
@@ -827,6 +832,14 @@ class FormQuestionNewControllerApi extends REST_Controller
 
             $data = [];
             foreach ($sections as $section):
+
+                if ($section->section_image) {
+                    $formData = $this->getFormData($fvf_main_form_id);
+                    if ($formData){
+                        $section_image_url = IMAGES_UPLOAD_DISPLAY_PATH .'form_via_form/section_images/'. $formData->module_id."/".$fvf_main_form_id."/".$section->fvf_section_id.'/'.$section->section_image;
+                        $section->section_image = file_exists($section_image_url) ?  site_url() . $section_image_url : "";
+                    }
+                }
 
                 $section->is_repeat_label = $section->is_repeat_label ?? 'Repeat Questions(s)';
                 $section->fvf_main_audit_id = $fvf_main_audit_id ? $fvf_main_audit_id : '';

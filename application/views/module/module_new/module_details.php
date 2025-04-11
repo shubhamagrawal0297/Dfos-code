@@ -12,20 +12,6 @@ $this->load->view("layout/header");
         background-color: rgb(17, 28, 49);
     }
 
-    #sample_1 thead tr th {
-        width: 100px !important;
-        padding: 10px;
-        font-weight: 600;
-        color: #111c31;
-    }
-
-    #sample_1 thead tr th,
-    #sample_1 tbody tr td {
-        font-size: 14px;
-        padding: 10px;
-        font-family: sans-serif;
-    }
-
     .order-history-div {
         color: black;
         background-color: #f2f3f8;
@@ -48,20 +34,20 @@ $this->load->view("layout/header");
                         <i class="la la-gear"></i>
                     </span>
                     <h3 class="m-portlet__head-text">
-                        Module Details
+                        Module Details - <?= $module_details->module_name ?>
                     </h3>
                 </div>
             </div>
         </div>
         <!-- @maulik@22012025 ## module details changes  -->
         <div class="m-portlet__body">
-            <form id="module_details_form" action="<?= site_url('admin/module/details/storeDetails'); ?>" method="post">
+            <form id="module_details_form" action="<?= site_url('admin/module/details/storeDetails'); ?>" method="post" enctype="multipart/form-data">
                 <input type="hidden" name="module_id" value="<?= $module_id ?>">
                 <input type="hidden" name="module_details_id" value="<?= $module_data->id ?>">
                 <div class="row">
                     <div class="col-md-3 form-group">
-                        <label for="consultant_name">Consultant Name</label>
-                        <input class="form-control form-control-inline" type="text" id="consultant_name" name="consultant_name" value="<?= $module_data->consultant_name ?? '' ?>" placeholder="Enter Name" autocomplete="off" required>
+                        <label for="consultant_email">Consultant Email</label>
+                        <input class="form-control form-control-inline" type="email" id="consultant_email" name="consultant_email" value="<?= $module_data->consultant_name ?? '' ?>" placeholder="Enter Email" autocomplete="off" required>
                     </div>
                     <div class="col-md-3 form-group">
                         <label for="po_number">PO Number</label>
@@ -139,7 +125,7 @@ $this->load->view("layout/header");
                     </div>
                     <div class="col-md-3 mt-3 form-group">
                         <label for="amc_month">AMC Month</label>
-                        <select id="amc_month" name="amc_month" class="form-control form-control-inline">
+                        <select id="amc_month" name="amc_month" class="form-control form-control-inline" required>
                             <option></option>
                             <option <?= ($module_data->amc_month == 'January') ? 'selected' : '' ?>>January</option>
                             <option <?= ($module_data->amc_month == 'February') ? 'selected' : '' ?>>February</option>
@@ -157,21 +143,21 @@ $this->load->view("layout/header");
                     </div>
                     <div class="col-md-3 mt-3 form-group">
                         <label for="amc_amount">AMC Amount</label>
-                        <input class="form-control form-control-inline" type="number" id="amc_amount" name="amc_amount" value="<?= $module_data->amc_amount ?? '' ?>" placeholder="Enter Number" autocomplete="off">
+                        <input class="form-control form-control-inline" type="number" id="amc_amount" name="amc_amount" value="<?= $module_data->amc_amount ?? '' ?>" placeholder="Enter Number" autocomplete="off" required>
                     </div>
                     <div class="col-md-3 mt-3 form-group">
                         <label for="company_spoc_1">Company SPOC 1</label>
-                        <input class="form-control form-control-inline" type="email" id="company_spoc_1" name="company_spoc_1" value="<?= $module_data->company_spoc1 ?? '' ?>" placeholder="Enter Email" autocomplete="off">
+                        <input class="form-control form-control-inline" type="email" id="company_spoc_1" name="company_spoc_1" value="<?= $module_data->company_spoc1 ?? '' ?>" placeholder="Enter Email" autocomplete="off" required>
                     </div>
                     <div class="col-md-3 mt-3 form-group">
                         <label for="company_spoc_2">Created On</label>
-                        <input class="form-control form-control-inline" type="text" id="created_on" name="created_on" value="<?= date('d-m-Y', strtotime($module_details->created_at)) ?? '' ?>" autocomplete="off">
+                        <input class="form-control form-control-inline" type="text" id="created_on" name="created_on" value="<?= date('d-m-Y', strtotime($module_details->created_at)) ?? '' ?>" autocomplete="off" required>
                     </div>
 
                     <!-- @kiran@03092024 -->
                     <div class="col-md-3 mt-3 form-group">
                         <label>Module Type</label>
-                        <select id="amc_module_type" name="amc_module_type" class="form-control form-control-inline">
+                        <select id="amc_module_type" name="amc_module_type" class="form-control form-control-inline" required>
                             <option value=""></option>
                             <option value="Live" <?= ($module_data->amc_module_type == 'Live') ? 'selected' : '' ?>>Live</option>
                             <option value="Extra" <?= ($module_data->amc_module_type == 'Extra') ? 'selected' : '' ?>>Extra</option>
@@ -180,17 +166,121 @@ $this->load->view("layout/header");
                     </div>
                     <div class="col-md-3 mt-3 form-group">
                         <label for="company_spoc_2">Last AMC received on</label>
-                        <input class="form-control form-control-inline" type="date" name="last_amc_date" value="<?= $module_data->last_amc_date ?? '' ?>" placeholder="Enter Last AMC received on">
+                        <input class="form-control form-control-inline" type="date" name="last_amc_date" value="<?= $module_data->last_amc_date ?? '' ?>" placeholder="Enter Last AMC received on" required>
                     </div>
                     <!--End @kiran@03092024 -->
+
+                    <!-- //@kiran@01042025#moduledetailnewrow -->
+                    <div class="col-md-3 mt-3 form-group">
+                        <label>Attachment File</label>
+                        <input type="file" name="attachment_file" class="form-control form-control-inline" value="" <?=!$module_data ? 'required' : '';?> />
+                        <?php
+                        if($module_data && $module_data->attachment_file):
+                            $filePath = site_url().IMAGES_UPLOAD_DISPLAY_PATH.$module_data->attachment_file_path;
+                            echo "<a href='{$filePath}' target='_blank'>View file</a>";
+                        endif;
+                        ?>
+                    </div>
+                    <div class="col-md-3 mt-3 form-group">
+                        <label>Financial Year</label>
+                        <select id="financial_year" name="financial_year" class="form-control form-control-inline" required>
+                            <option value="">Select Financial Year</option>
+                            <?php
+                            $currentYear = date('Y');
+                            $currentMonth = date('m');
+                            $fyStartYear = ($currentMonth < 4) ? $currentYear - 1 : $currentYear;
+                            // Generate last 7 financial years
+                            for ($i = 0; $i < 7; $i++) {
+                                $fyYear = $fyStartYear - $i;
+                                $fyDisplay = $fyYear . '-' . substr($fyYear + 1, 2);
+                                $selected = $module_data && $module_data->financial_year == $fyDisplay ? 'selected' : '';
+                                echo '<option value="' . $fyDisplay . '" '.$selected.'>' . $fyDisplay . '</option>';
+                            }
+                            ?>
+                        </select>
+                    </div>
+                    <!-- end -->
 
                 </div>
                 <div class="col-6 mt-3">
                     <button type="submit" class="btn default btn-success mt-4">Submit</button>
+                    <a href="<?=site_url();?>admin/module/details/<?=$module_id;?>" class="btn default btn-secondary mt-4">Cancel</a>
                 </div>
             </form>
         </div>
     </div>
+    
+    <!-- //@kiran@01042025#moduledetailnewrow -->
+    <div class="m-portlet m-portlet--mobile">
+        <div class="m-portlet__body">
+            <table id="sample_1" class="table-responsive table-bordered display nowrap" style="width:100%">
+                <thead>
+                    <tr>
+                        <th>Action</th>
+                        <th>Consultant Email</th>
+                        <th>PO Number</th>
+                        <th>Project Live Date</th>
+                        <th>Client Name</th>
+                        <th>Location</th>
+                        <th>Tag 1</th>
+                        <th>Tag 2</th>
+                        <th>Project Type</th>
+                        <th>Project Status</th>
+                        <th>Link To Design Document</th>
+                        <th>Display Text</th>
+                        <th>Link Availability</th>
+                        <th>Design Document Status</th>
+                        <th>Communication Log Status</th>
+                        <th>AMC Month</th>
+                        <th>AMC Amount</th>
+                        <th>Company SPOC 1</th>
+                        <th>Company SPOC 2</th>
+                        <th>Module Type</th>
+                        <th>Last AMC received on</th>
+                        <th>Attachment File</th>
+                        <th>Financial Year</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach($list as $row):?>
+                        <tr>
+                            <td>
+                                <a href="<?=site_url();?>admin/module/details/<?=$row->module_id;?>?module_details_id=<?=$row->id;?>">
+                                    <i class="flaticon-edit-1 editIcon"></i>
+                                </a>
+                                <a href="<?=site_url();?>admin/module/details/storeDetails/delete/<?=$row->id;?>" onclick="return confirm('Are you sure want to delete?')">
+                                    <i class="fa fa-trash-o deleteIcon"></i>
+                                </a>
+                            </td>
+                            <td><?=$row->consultant_name;?></td>
+                            <td><?=$row->po_number;?></td>
+                            <td><?=$row->start_date;?></td>
+                            <td><?=$row->client_name;?></td>
+                            <td><?=$row->location;?></td>
+                            <td><?=$row->tag1;?></td>
+                            <td><?=$row->tag2;?></td>
+                            <td><?=$row->project_type;?></td>
+                            <td><?=$row->project_status;?></td>
+                            <td><?=$row->link_design_document;?></td>
+                            <td><?=$row->display_text;?></td>
+                            <td><?=$row->link_availability;?></td>
+                            <td><?=$row->design_document_status;?></td>
+                            <td><?=isset($row->communication_log_status) ? $row->communication_log_status : '';?></td>
+                            <td><?=$row->amc_month;?></td>
+                            <td><?=$row->amc_amount;?></td>
+                            <td><?=$row->company_spoc1;?></td>
+                            <td><?=$row->company_spoc2;?></td>
+                            <td><?=$row->amc_module_type;?></td>
+                            <td><?=$row->last_amc_date;?></td>
+                            <td><?=$row->attachment_file ? '<a href="'.site_url().IMAGES_UPLOAD_DISPLAY_PATH.$row->attachment_file_path.'" target="_blank">View File</a>' : ''?></td>
+                            <td><?=$row->financial_year;?></td>
+                        </tr>
+                    <?php endforeach;?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <!-- end -->
 </div>
 
 <div id="link_design_document" style="display: none;">
@@ -231,7 +321,7 @@ $this->load->view("layout/header");
     });
 
     $('#communication_log_status').select2({
-        placeholder: "Select Project Status",
+        placeholder: "Select Communication Log Status",
         width: '100%'
     });
 
@@ -250,4 +340,20 @@ $this->load->view("layout/header");
     function hello() {
         $('#link_design_document').show();
     }
+</script>
+
+<script type="text/javascript">
+    $('#sample_1').dataTable({
+        dom: 'Bfrtip',
+        order: [],
+        buttons: [
+            {extend: 'excel', text: 'Export to Excel'}  //'excel'
+        ],
+        aoColumnDefs: [
+            {
+                bSortable: false,
+                aTargets: [ -1 ]
+            }
+        ]
+    });
 </script>

@@ -42,6 +42,13 @@ $isEditIconAvailable = $this->UserPersona->getAccessLevelData(array(
     "access_level_slug" => 'workflow_list_edit'
 ));
 
+$remarkDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
+    array(
+        'labelKey' => 'label_clone_remark',
+        'module_id' => $this->module_id
+    )
+);
+
 // end@maulik
 $this->load->view("layout/header");
 ?>
@@ -351,9 +358,9 @@ $this->load->view("layout/header");
                         <th>ID No.</th>
                         <th>Controls</th>
                         <th>Form Name</th>
-                        <th>Workflow Approval</th> <!-- @pravesh@24052024 - Workflow Update status  -->
+                        <th>Workflow Status</th> <!-- @pravesh@24052024 - Workflow Update status  -->
                         <th>Version</th>
-                        <th>Remark</th>
+                        <th><?=$remarkDynamicName->label_name?$remarkDynamicName->label_name:'Clone Remark';?></th>
                         <!-- <th>Sub Forms</th> -->
                         <th>Secondary-Forms</th>
                         <th>Information-Form</th> <!--//@kiran@23052024#informationForm -->
@@ -551,7 +558,7 @@ $this->load->view("layout/header");
                         <!-- End -->
 
                         <div class="remarkFD">
-                            <label class="form-group remark" for="remark"> Remark <span style="color:red;">*</span></label>
+                            <label class="form-group remark" for="remark"> <?=$remarkDynamicName->label_name?$remarkDynamicName->label_name:'Clone Remark';?> <span style="color:red;">*</span></label>
                             <textarea class="form-control" rows="2" name="remark" id="remark"></textarea>
                             <div class="remark_error"></div>
                         </div>
@@ -732,21 +739,21 @@ $this->load->view("layout/header");
                 // Retrieve the current module
                 var currentModule = <?=$currentModuleId?>; // Replace this with your logic to get the module
                 // Retrieve the saved state from the cookie
-                var savedState = getCookie('workflow_listing_datatable_state');
-                if (savedState) {
-                    var stateData = JSON.parse(savedState);
-                    // console.log('stateData',stateData)
-                    // console.log('currentModule',currentModule)
+                // var savedState = getCookie('workflow_listing_datatable_state');
+                // if (savedState) {
+                //     var stateData = JSON.parse(savedState);
+                //     // console.log('stateData',stateData)
+                //     // console.log('currentModule',currentModule)
                     
-                    // Check if the module has changed
-                    if (stateData.module !== currentModule) {
-                        // Module has changed, clear the state
-                        deleteCookie('workflow_listing_datatable_state');
-                        return null; // Return null to reset the DataTable state
-                    }
-                    // If module matches, return the saved state
-                    return stateData;
-                }
+                //     // Check if the module has changed
+                //     if (stateData.module !== currentModule) {
+                //         // Module has changed, clear the state
+                //         deleteCookie('workflow_listing_datatable_state');
+                //         return null; // Return null to reset the DataTable state
+                //     }
+                //     // If module matches, return the saved state
+                //     return stateData;
+                // }
                 return null; // No state saved
                 // // Load the state from the cookie
                 // var data = getCookie('workflow_listing_datatable_state');

@@ -582,6 +582,9 @@ class UserController extends CI_Controller
                 "user_status" => $status1,
             );
 
+            //@mitesh@02042025#UserLog
+            $existingUser = $this->getUserDetails($user_id);
+
             $this->CommonConnectionModel->updateData("users", "user_id", $user_id, $data_up);
             // Prepare log data based on status
             if ($status == 'Enable') {
@@ -591,6 +594,10 @@ class UserController extends CI_Controller
                 $logType = 'user_status_disable';
                 $additionalData = "User disabled with id $user_id";
             }
+
+            //@mitesh@02042025#UserLog
+            $this->addUserLog('user','update', $user_id, $existingUser);
+
             // @maulik@01102024 ##ActivityLog-start
             $logData = [
                 "action" => "Update",
@@ -1079,7 +1086,13 @@ class UserController extends CI_Controller
             $updateUser['user_type'] = $userType;
         }
 
+        //@mitesh@02042025#UserLog
+        $existingUser = $this->getUserDetails($userId);
+
         $id = $this->Sitefunction->updateData('users', 'user_id', $userId, $updateUser);
+
+        //@mitesh@02042025#UserLog
+        $this->addUserLog('user','update', $userId, $existingUser);
 
         if ($departmentId) {
             $this->Sitefunction->deleteData('user_department_locations', 'user_id', $userId);
@@ -1134,13 +1147,26 @@ class UserController extends CI_Controller
         $id = $this->input->post("id");
         $status = $status == 'true' ? 1 : 0;
         if ($id) {
+
+            $saveUserLog = false;
+            //@mitesh@02042025#UserLog
+            $existingUser = $this->getUserDetails($id);
+
             if ($type == "email") {
                 $statusData = array("is_email_notification" => $status);
                 $this->Sitefunction->updateData("users", "user_id", $id, $statusData);
+                $saveUserLog = true;
             }
             if ($type == "push") {
                 $statusData = array("is_push_notification" => $status);
                 $this->Sitefunction->updateData("users", "user_id", $id, $statusData);
+                $saveUserLog = true;
+            }
+
+            //@mitesh@02042025#UserLog
+            if($saveUserLog)
+            {
+                $this->addUserLog('user','update', $id, $existingUser);
             }
         }
     }
@@ -1174,7 +1200,7 @@ class UserController extends CI_Controller
 
         //@end
 
-        if (!$firstname || !$email || !$employee_id) {
+        if (!$firstname) {
             $this->session->set_flashdata('error', 'Please complete all fields.');
             redirect($_SERVER['HTTP_REFERER']);
         }
@@ -1188,8 +1214,8 @@ class UserController extends CI_Controller
         $array_update = array(
             "firstname" => $firstname,
             "lastname" => $lastname,
-            "employee_id" => $employee_id,
-            "email" => $email,
+            //"employee_id" => $employee_id,//@kiran@10042025 - email & emp edit removed profile
+            //"email" => $email, //@kiran@10042025 - email & emp edit removed profile
             "updated_at" => CURRENT_DATETIME
         );
 
@@ -1294,7 +1320,14 @@ class UserController extends CI_Controller
             $this->Sitefunction->deleteData("user_plants", "user_id", $user_id);
         }
 
+        //@mitesh@02042025#UserLog
+        $existingUser = $this->getUserDetails($user_id);
+        
         $this->Sitefunction->updateData("users", "user_id", $user_id, $update_data);
+        
+        //@mitesh@02042025#UserLog
+        $this->addUserLog('user','update', $user_id, $existingUser);
+
         // if(empty($site_id)){
         // }
 
@@ -1454,11 +1487,19 @@ class UserController extends CI_Controller
         $area_ids = is_array($area_ids) ? array_filter($area_ids) : [];
         $line_ids = is_array($line_ids) ? array_filter($line_ids) : [];
 
+        $assigned_data = $this->User->userAssignedPlants($user_id);//@mitesh@02042025#UserLog - Code added and commented same line below
+        $assigneduser_data = $this->User->userAssignedAreas($user_id);//@mitesh@02042025#UserLog - Code added and commented same line below
+        $assignedLine_data = $this->User->userAssignedLines($user_id); //@mitesh@02042025#UserLog - Code added and commented same line below
+
         if (!$plant_ids) {
             $this->Sitefunction->deleteData("user_plants", "user_id", $user_id);
+            $assigned_data->plant_assigned = null;
+            $assigned_data->user_id = null;
         }
         if (!$area_ids) {
             $this->Sitefunction->deleteData("user_areas", "user_id", $user_id);
+            $assigneduser_data->area_assigned = null;
+            $assigneduser_data->user_id = null;
         }
         if (!$line_ids) {
             $this->Sitefunction->deleteData("user_areas", "user_id", $user_id);
@@ -1466,7 +1507,8 @@ class UserController extends CI_Controller
         if (!$plant_ids && !$area_ids && !$area_ids) {
             redirect($_SERVER['HTTP_REFERER']);
         }
-        $assigned_data = $this->User->userAssignedPlants($user_id);
+        
+        //$assigned_data = $this->User->userAssignedPlants($user_id);//@mitesh@02042025#UserLog - Code commented and moved same line above
         $assigned_plants = $assigned_data->plant_assigned ? explode(',', $assigned_data->plant_assigned) : array();
 
         $add_array = array_diff($plant_ids, $assigned_plants);
@@ -1487,13 +1529,16 @@ class UserController extends CI_Controller
             }
         }
 
+        //@mitesh@02042025#UserLog
+        $additionalData['plants'] = $assigned_data->plant_assigned;
+
         if ($remove_array) {
             foreach ($remove_array as $key => $value) {
                 $this->db->query("DELETE FROM user_plants WHERE plant_id = '" . $value . "' AND user_id = '" . $user_id . "'");
             }
         }
 
-        $assigneduser_data = $this->User->userAssignedAreas($user_id);
+        //$assigneduser_data = $this->User->userAssignedAreas($user_id);//@mitesh@02042025#UserLog - Code commented and moved same line above
         $assigned_areas = $assigneduser_data->area_assigned ? explode(',', $assigneduser_data->area_assigned) : array();
 
         $add_area_array = array_diff($area_ids, $assigned_areas);
@@ -1518,8 +1563,10 @@ class UserController extends CI_Controller
             }
         }
 
+        //@mitesh@02042025#UserLog
+        $additionalData['areas'] = $assigneduser_data->area_assigned;
 
-        $assignedLine_data = $this->User->userAssignedLines($user_id);
+        //$assignedLine_data = $this->User->userAssignedLines($user_id);//@mitesh@02042025#UserLog - Code commented and moved same line above
         $assigned_lines = $assignedLine_data->line_assigned ? explode(',', $assignedLine_data->line_assigned) : array();
 
         $add_line_array = array_diff($line_ids, $assigned_lines);
@@ -1544,6 +1591,9 @@ class UserController extends CI_Controller
             }
         }
 
+        //@mitesh@02042025#UserLog
+        $additionalData['lines'] = $assignedLine_data->line_assigned;
+        $this->addUserLog('plant','update', $user_id,null,$additionalData);
 
         redirect($_SERVER['HTTP_REFERER']);
     }
@@ -1554,7 +1604,13 @@ class UserController extends CI_Controller
         $plant_id = $this->input->get("plant_id");
         $user_id = $this->input->get("user_id");
         if ($id > 0) {
+            //@mitesh@02042025#UserLog
+            $assigned_data = $this->User->userAssignedPlants($user_id);
             $this->Sitefunction->deleteData("user_plants", "id", $id);
+
+            //@mitesh@02042025#UserLog
+            $additionalData['plants'] = $assigned_data->plant_assigned;
+            $this->addUserLog('plant','delete', $user_id,null,$additionalData);
         }
         if ($plant_id > 0 && $user_id > 0) {
             $area_list = $this->SitefunctionIot->get_data_by_id("departments", "plant_id", $plant_id);
@@ -3241,6 +3297,10 @@ class UserController extends CI_Controller
             $update_qr = array("user_qrcode" => $qrcode_image);
             $this->Sitefunction->updateData("users", "user_id", $inserted_id, $update_qr);
             $response = array('success' => true, 'message' => 'Created Successfully');
+
+            //@mitesh@02042025#UserLog
+            $this->addUserLog('user','insert', $inserted_id, null);
+
             echo json_encode($response);
             return true;
         }
@@ -3270,7 +3330,14 @@ class UserController extends CI_Controller
         }
         //end
 
-        $inserted_id = $this->Sitefunction->updateData("users", "user_id", $user_id, $insert_array);
+        //@mitesh@02042025#UserLog
+        $existingUser = $this->getUserDetails($user_id);
+        
+        $inserted_id = $this->Sitefunction->updateData("users", "user_id", $user_id, $insert_array);    
+
+        //@mitesh@02042025#UserLog
+        $this->addUserLog('user','update', $user_id, $existingUser);
+
         //@maulik@mixpanel-11/11/2024
         $this->MixPanelModal->trackActivity(
             $this->user_id,
@@ -3387,12 +3454,19 @@ class UserController extends CI_Controller
     public function updateUserMFAStatus()
     {
         $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
-        
+
         $mfa_status = $this->input->post("mfa_status");
         $user_id = $this->input->post("user_id");
         if ($user_id) {
             $statusData = array("enable_mfa" => $mfa_status);
+            
+            //@mitesh@02042025#UserLog
+            $existingUser = $this->getUserDetails($user_id);
+
             $this->Sitefunction->updateData("users", "user_id", $user_id, $statusData);
+
+            //@mitesh@02042025#UserLog
+            $this->addUserLog('user','update', $user_id, $existingUser);
         }
     }
 
@@ -3481,7 +3555,14 @@ class UserController extends CI_Controller
             // Check password status and set dateTime accordingly
             $dateTime = ($password_status == 1) ? date("Y-m-d H:i:s") : null;
             $statusData = array("enable_password" => $password_status, "password_updated_at" => $dateTime);
+
+            //@mitesh@02042025#UserLog
+            $existingUser = $this->getUserDetails($user_id);
+
             $this->Sitefunction->updateData("users", "user_id", $user_id, $statusData);
+
+            //@mitesh@02042025#UserLog
+            $this->addUserLog('user','update', $user_id, $existingUser);
         }
     }
     //@end
@@ -3497,7 +3578,14 @@ class UserController extends CI_Controller
             // Check password status and set dateTime accordingly
             $dateTime = ($password_status == 1) ? date("Y-m-d H:i:s") : null;
             $statusData = array("is_new_password" => $password_status);
+
+            //@mitesh@02042025#UserLog
+            $existingUser = $this->getUserDetails($user_id);
+
             $this->Sitefunction->updateData("users", "user_id", $user_id, $statusData);
+
+            //@mitesh@02042025#UserLog
+            $this->addUserLog('user','update', $user_id, $existingUser);
         }
     }
     //@end
@@ -3527,5 +3615,322 @@ class UserController extends CI_Controller
         }
     }
     //@end
-    
+
+    //@mitesh@01042025#UserLog
+    public function addUserLog($callFrom,$type, $user_id, $existingUser = null,$additionalData=null)
+    {
+        $updatedDetails = $this->Sitefunction->fetchDataSingleRow(
+            "users",
+            array(
+                "user_id" => $user_id
+            )
+        );
+
+        if($callFrom == "plant")
+        {     
+            $existingUser = clone $updatedDetails;  // Create a copy of $updatedDetails
+            $existingUser->plants_assigned = $additionalData['plants'];     
+            $assigned_data = $this->User->userAssignedPlants($user_id);
+            $updatedDetails->plants_assigned = $assigned_data->plant_assigned;    
+
+            $existingUser->area_assigned = $additionalData['areas'];     
+            $assigneduser_data = $this->User->userAssignedAreas($user_id);
+            $updatedDetails->area_assigned = $assigneduser_data->area_assigned;            
+            
+            $existingUser->line_assigned = $additionalData['lines'];     
+            $assignedLine_data = $this->User->userAssignedLines($user_id);
+            $updatedDetails->line_assigned = $assignedLine_data->line_assigned;            
+
+            
+            // echo "<pre>";
+            // print_r($additionalData);
+            // print_r($assigned_data);
+            // print_r($existingUser->plants_id);
+            // echo "<br>";
+            // print_r($updatedDetails->plants_id);die;
+        }
+
+
+        $logData = [
+            'user_id' => $user_id,
+            'operation' => $type,
+            'changed_by' => $this->user_id,
+            'ip_address' => $this->input->ip_address(),
+            'created_at' => CURRENT_DATETIME,
+            'updated_at' => CURRENT_DATETIME
+        ];
+
+        $changeLog = [];
+
+        $excludeColumns = [
+            'updated_at',
+            'deleted_at',
+            'gmail_id',
+            'outlook_id',
+            'apple_id',
+            'password',
+            'device_android',
+            'device_iphone',
+            'Authorization',
+            'unique_id',
+            'user_qrcode',
+            'outlook_token',
+            'web_session_module_id',
+        ];
+
+        $chnageValue = [
+            'user_modules',
+            'user_admin_modules',
+            'user_resources',
+            'group_id',
+            'user_role',
+            'site_id',
+            'plants_assigned',
+            'area_assigned',
+            'line_assigned',
+            'user_status',
+        ];
+
+        foreach ($updatedDetails as $field => $new_value) {
+            // Skip excluded columns
+            if (in_array($field, $excludeColumns)) {
+                continue;
+            }
+
+            $new_value_text = '';
+            $old_value_text = '';
+
+            if (in_array($field, $chnageValue)) {
+                if($field == 'user_modules' || $field == 'user_admin_modules')
+                {
+                    $new_value_text = $new_value?$this->getUserModulesName($new_value):'';
+
+                    if($existingUser && isset($existingUser->$field) && $existingUser->$field)
+                    {
+                        $old_value_text = $existingUser->$field?$this->getUserModulesName($existingUser->$field):'';
+                    }
+                }
+                else if($field == 'user_resources')
+                {
+                    $new_value_text = $new_value?$this->getUserResourceName($new_value):'';
+
+                    if($existingUser && isset($existingUser->$field))
+                    {
+                        $old_value_text = $existingUser->$field?$this->getUserResourceName($existingUser->$field):'';
+                    }
+                }
+                else if($field == 'group_id')
+                {
+                    $new_value_text = $new_value?$this->getUserPersonaName($new_value):'';
+
+                    if($existingUser && isset($existingUser->$field))
+                    {
+                        $old_value_text = $existingUser->$field?$this->getUserPersonaName($existingUser->$field):'';
+                    }
+                }
+                else if($field == 'user_role')
+                {
+                    $new_value_text = $new_value?$this->getUserRoleName($new_value):'';
+
+                    if($existingUser && isset($existingUser->$field))
+                    {
+                        $old_value_text = $existingUser->$field?$this->getUserRoleName($existingUser->$field):'';
+                    }
+                }
+                else if($field == 'site_id')
+                {
+                    $new_value_text = $new_value?$this->getSiteName($new_value):'';
+
+                    if($existingUser && isset($existingUser->$field))
+                    {
+                        $old_value_text = $existingUser->$field?$this->getSiteName($existingUser->$field):'';
+                    }
+                }
+                else if($field == 'plants_assigned')
+                {
+                    $new_value_text = $new_value?$this->getPlantName($new_value):'';
+
+                    if($existingUser && isset($existingUser->$field))
+                    {
+                        $old_value_text = $existingUser->$field?$this->getPlantName($existingUser->$field):'';
+                    }
+                }
+                else if($field == 'area_assigned')
+                {
+                    $new_value_text = $new_value?$this->getAreaName($new_value):'';
+
+                    if($existingUser && isset($existingUser->$field))
+                    {
+                        $old_value_text = $existingUser->$field?$this->getAreaName($existingUser->$field):'';
+                    }
+                }
+                else if($field == 'line_assigned')
+                {
+                    $new_value_text = $new_value?$this->getLineName($new_value):'';
+
+                    if($existingUser && isset($existingUser->$field))
+                    {
+                        $old_value_text = $existingUser->$field?$this->getLineName($existingUser->$field):'';
+                    }
+                }
+                else if($field == 'user_status')
+                {
+                    $statusText = $new_value == 0 ?"Active":"Disabled";
+                    $new_value_text = $statusText;
+
+                    if($existingUser && isset($existingUser->$field))
+                    {
+                        $statusText = $existingUser->$field == 0?"Active":"Disabled";
+                        $old_value_text = $statusText;
+                    }
+                }
+            }
+
+            if ($existingUser) {
+                $old_value = isset($existingUser->$field) ? $existingUser->$field : null;
+                // Only log if the value has actually changed
+                if ($old_value != $new_value) {
+                    $renameLogColumn = $this->renameLogColumn($field);
+                    $changeLog[$renameLogColumn] = [
+                        'old_value' => $old_value_text?$old_value_text:$old_value,
+                        'new_value' => $new_value_text?$new_value_text:$new_value
+                    ];
+                }
+            } else {
+                if ($new_value) {
+                    $renameLogColumn = $this->renameLogColumn($field);
+                    $changeLog[$renameLogColumn] = [
+                        'old_value' => "",
+                        'new_value' => $new_value_text?$new_value_text:$new_value
+                    ];
+                }
+            }
+        }
+
+        if ($changeLog) {
+            $logData['change_log'] = json_encode($changeLog);
+            $inserted_id = $this->Sitefunction->insertData("operational_logs", $logData);
+        }
+    }
+
+    public function renameLogColumn($request)
+    {
+        $renameList = [
+            'is_new_password'=>'mandatory_change_password',
+            'enable_password'=>'90_days_password'
+        ];
+
+        return (isset($renameList[$request])?$renameList[$request]:$request);
+    }
+
+    public function getUserModulesName($module_id)
+    {
+        $listQuery = "SELECT GROUP_CONCAT(module_name) AS user_modules FROM modules WHERE module_id IN ($module_id);";
+        $result = $this->db->query($listQuery)->row();
+        if($result)
+        {
+            return trim($result->user_modules);
+        }
+        return '';
+    }
+
+    public function getSiteName($site_id)
+    {
+        $listQuery = "SELECT GROUP_CONCAT(site_name) AS site_name FROM sites WHERE site_id IN ($site_id);";
+        $result = $this->db->query($listQuery)->row();
+        if($result)
+        {
+            return trim($result->site_name);
+        }
+        return '';
+    }
+
+    public function getPlantName($plant_id)
+    {
+        $listQuery = "SELECT GROUP_CONCAT(plant_name) AS plant_name FROM plants WHERE plant_id IN ($plant_id);";
+        $result = $this->db->query($listQuery)->row();
+        if($result)
+        {
+            return trim($result->plant_name);
+        }
+        return '';
+    }
+
+    public function getAreaName($department_id)
+    {
+        $listQuery = "SELECT GROUP_CONCAT(department_name) AS department_name FROM departments WHERE department_id IN ($department_id);";
+        $result = $this->db->query($listQuery)->row();
+        if($result)
+        {
+            return trim($result->department_name);
+        }
+        return '';
+    }
+
+    public function getLineName($line_id)
+    {
+        $listQuery = "SELECT GROUP_CONCAT(line_name) AS line_name FROM `lines` WHERE line_id IN ($line_id);";
+        $result = $this->db->query($listQuery)->row();
+        if($result)
+        {
+            return trim($result->line_name);
+        }
+        return '';
+    }
+
+    public function getUserResourceName($id)
+    {
+        $listQuery = "SELECT GROUP_CONCAT(location_name) AS location_name  FROM locations WHERE location_id IN ($id);";
+        $result = $this->db->query($listQuery)->row();
+        if($result)
+        {
+            return trim($result->location_name);
+        }
+        return '';
+    }
+
+    public function getUserPersonaName($id)
+    {
+        $listQuery = "SELECT GROUP_CONCAT(name) AS name  FROM user_persona_groups WHERE id IN ($id);";
+        $result = $this->db->query($listQuery)->row();
+        if($result)
+        {
+            return trim($result->name);
+        }
+        return '';
+    }
+
+    public function getUserRoleName($user_roles)
+    {
+        // Original array
+        $roles = [
+            3 => 'User',
+            5 => 'Normal Admin',
+            8 => 'Machine Manager',
+            7 => 'IT Admin',
+        ];
+
+        // Convert the comma-separated list into an array
+        $user_roles_array = explode(',', $user_roles);
+
+        // Filter the roles array based on the user roles
+        $result = array_intersect_key($roles, array_flip($user_roles_array));
+
+        // Get the values
+        $result_values = array_values($result);
+
+        // Output the result as a comma-separated string
+        return implode(',', $result_values);
+    }
+
+    public function getUserDetails($userId)
+    {
+        return $this->Sitefunction->fetchDataSingleRow(
+            "users",
+            array(
+                "user_id" => $userId
+            )
+        );
+    }
+    //End@mitesh@02042025#UserLog
 }

@@ -30,7 +30,7 @@ class FormSecondaryStatusControllerApi extends REST_Controller {
                 $this->response($param_error, 403);
             endif;
 
-            $this->db->select('a.fvf_main_form_id, a.fvf_main_audit_id, a.fvf_main_audit_id, a.is_secondary_audit, a.linked_mainaudit_id,f.linked_main_form,a.nc_id');
+            $this->db->select('a.fvf_main_form_id, a.fvf_main_audit_id, a.fvf_main_audit_id, a.is_secondary_audit, a.linked_mainaudit_id,f.linked_main_form,a.nc_id,f.company_id');
             $this->db->from('form_via_form_main_audits a');
             $this->db->join('form_via_form_main_forms f', 'a.fvf_main_form_id = f.fvf_main_form_id');
             $this->db->where('a.fvf_main_audit_id', $fvf_main_audit_id);
@@ -136,6 +136,8 @@ class FormSecondaryStatusControllerApi extends REST_Controller {
             endif;
             //End
 
+            $next_form_json = []; //@kiran@20032025 - #findnextformidbot - In airflow config, Next form id needs to be sent
+
             foreach($forms as $form){
 
                 $current_formid = $form->typeID;
@@ -183,6 +185,14 @@ class FormSecondaryStatusControllerApi extends REST_Controller {
                     $alreadyData = $this->Sitefunction->fetchData("form_via_form_ifblock_status",array("audit_id"=>$insert_data['audit_id'],"form_id"=>$insert_data['form_id']),"id")[0] ?? "";
                     if(!$alreadyData){
                         $insert_bulkar[] = $insert_data;
+                        //@kiran@20032025 - #findnextformidbot
+                        if($insert_data['is_auditable'] == 1):
+                            $next_form_json[] = (object)array(
+                                "next_form_id"=>$insert_data['form_id'],
+                                "form_users" => $formData->assigned_users
+                            );
+                        endif;
+                        //end
                     }else{
                         $insert_data['id'] = $alreadyData->id;
                         $update_bulkar[] = $insert_data;
@@ -239,6 +249,14 @@ class FormSecondaryStatusControllerApi extends REST_Controller {
                 $alreadyData = $this->Sitefunction->fetchData("form_via_form_ifblock_status",array("audit_id"=>$insert_data['audit_id'],"form_id"=>$insert_data['form_id']),"id")[0] ?? "";
                 if(!$alreadyData){
                     $insert_bulkar[] = $insert_data;
+                    //@kiran@20032025 - #findnextformidbot
+                    if($insert_data['is_auditable'] == 1):
+                        $next_form_json[] = (object)array(
+                            "next_form_id"=>$insert_data['form_id'],
+                            "form_users" =>$insert_data['ifblock_users']
+                        );
+                    endif;
+                    //end
                 }else{
                     $insert_data['id'] = $alreadyData->id;
                     $update_bulkar[] = $insert_data;
@@ -257,6 +275,17 @@ class FormSecondaryStatusControllerApi extends REST_Controller {
             if(!empty($update_bulkar)):
                 $this->db->update_batch('form_via_form_ifblock_status', $update_bulkar, 'id');
             endif;
+
+            //@kiran@20032025#botApiImplementation #findnextformidbot - In airflow config, Next form id needs to be sent
+            $btnlocationID = 18; //Location Name - Find Next-formID (Audit Submit)
+            $findBot = $this->Sitefunction->fetchDataSingleRow("modules_url",["button_url_type"=>'3',"is_button_location"=>$btnlocationID,"company_id"=>$auditData->company_id])?? false;
+            if($findBot):
+                $argb = array("form_id"=>$auditData->fvf_main_form_id,"audit_id"=>$auditData->fvf_main_audit_id,"audit_date"=>CURRENT_DATETIME,"id"=>$findBot->modules_url_id);
+                $argb['next_form_json'] = $next_form_json ? json_encode($next_form_json) : '';
+                $this->load->model("v3/BotModel");
+                $this->BotModel->dynamicButtonBotApi($argb);
+            endif;
+            //End@@kiran@20032025#botApiImplementation #findnextformidbot
 
             $data = $auditData;
             $response = [

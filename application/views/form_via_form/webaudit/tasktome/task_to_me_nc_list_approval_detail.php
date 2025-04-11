@@ -247,8 +247,38 @@ padding-right: 142.8625px !important;
 								<td>
 								<?= $data->question_name ?>
 								</td>
-								<?php if (isset($dynamic_labels->app_answer) && $dynamic_labels->app_answer !== ''  && $data->answer !== '') { ?>
-									<td><?= $data->answer ?></td>
+								
+								<!-- @mitesh@31032025 DisplayPrefixInBold-->
+								<?php if($data->answer_json ){
+								?>
+								<p>
+									<?php 
+									foreach($data->answer_json as $ans)
+									{
+										?>
+										<b><?=$ans->question_prefix?$ans->question_prefix:$dynamic_labels->app_answer?></b> <?=nl2br($ans->answer)?><br>
+										<?php
+									}
+								?>
+								</p>
+								<?php
+								?>
+							<?php } ?>
+
+								<!-- @mitesh@31032025 DisplayPrefixInBold-->
+								<?php if($data->answer_json ) { ?>
+								<p>
+									<?php 
+									foreach($data->answer_json as $ans)
+									{
+										?>
+										<b><?=$ans->question_prefix?$ans->question_prefix:$dynamic_labels->app_answer?></b> <?=nl2br($ans->answer)?><br>
+										<?php
+									}
+								?>
+								</p>
+								<?php
+								?>
 								<?php } ?>
                                 
 								<?php if (isset($dynamic_labels->submitted_by_list) && $dynamic_labels->submitted_by_list !== '') { ?>

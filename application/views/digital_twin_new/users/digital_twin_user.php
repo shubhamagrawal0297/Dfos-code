@@ -64,6 +64,9 @@ $is90DaysPasswordAvailable = $this->UserPersona->getAccessLevelData(array(
     "access_level_slug" => 'man_digital_90password'
 ));
 
+//@mitesh@02042025#UserLog
+$showLogHistoryIcon = $this->user_role == 2?true:false;#2 = Company Admin
+
 // @end@maulik
 
 // $isMandatoryChangePassword = $this->UserPersona->getAccessLevelData(array(
@@ -296,6 +299,9 @@ $(document).ready(function(){
 
                     //end
 
+                    //@mitesh@02042025#UserLog
+                    let showLogHistoryIcon = `<?=$showLogHistoryIcon ? true : false;?>`;
+
                     var deletemsg = "'Are you sure want to delete?'";
                     // @maulik @30082024 ##userpersona
                     if(isEditIconAvailable){
@@ -306,6 +312,10 @@ $(document).ready(function(){
                     }
                     if(isMappingAvailable){
                         html_action += `<i class="fa fa-sitemap mapUser control_icons ml-2" rel="${detail.user_id}" style="font-size: 20px;cursor: pointer;color: black;" title="Machine Map"></i>`;
+                    }
+                    //@mitesh@02042025#UserLog
+                    if(showLogHistoryIcon){
+                        html_action +=  `<a target="_blank" href="<?=site_url('admin/digital-twin-new/show-log/')?>${detail.user_id}"><i class="fa fa-history logHistoryBtn control_icons ml-2" title="Show User Log History" style="font-size: 20px;cursor: pointer;color: black;"></i></a>`;
                     }
                     // end
                     if(detail.user_qrcode && detail.user_qrcode_url){

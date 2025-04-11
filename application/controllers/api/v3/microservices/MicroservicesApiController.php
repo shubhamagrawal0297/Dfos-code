@@ -845,4 +845,123 @@ class MicroservicesApiController extends REST_Controller {
 
     }
 
+    //@maulik@21022025 - api for updating task responsibility id, task_assigned_At
+    public function updateResponsibilityId_post()
+    {
+        try {
+            $user_id = trim($this->input->post("user_id"));
+            $audit_id = $this->input->post("audit_id");
+            $answer_id = $this->input->post("answer_id");
+            $form_id = $this->input->post("form_id");
+            $task_responsibility_id = $this->input->post("task_responsibility_id");
+            $task_assigned_at = $this->input->post("task_assigned_at");
+            $is_nc_marked = $this->input->post("is_nc_marked");
+
+            
+            $param_req = ['answer_id', 'task_responsibility_id', 'audit_id'];
+            $param_error = $this->authorizationcheck->checkRequiredParameters($param_req, 'post');
+            if ($param_error):
+                $this->response($param_error, 403);
+            endif;
+ 
+            if ($audit_id != '' && $answer_id != '' && $audit_id && $user_id) {
+                $headers = $this->input->request_headers();
+                $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
+
+                if (!empty($headers['Authorization'])) 
+                {
+                    $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
+                    if($decodedToken){
+                        $update_data = array(
+                            "task_responsibility_id" => $task_responsibility_id, 
+                            "is_nc_marked" => $is_nc_marked, 
+                            "task_assigned_at" => date("Y-m-d H:i:s",strtotime($task_assigned_at))
+                        );
+        
+                        $this->Sitefunction->updateData("form_via_form_main_audit_answers", "fvf_main_ans_id", $answer_id, $update_data);
+                        $status = "success";
+                        $message = "Updated Sucessfully.";
+                    } else {
+                        $status = "invalid";
+                        $message = SESSION_EXPIRE_MSG;
+                    }
+                } else {
+                    $status = "error";
+                    $message = "header request failed";
+                }
+            } else {
+                $status = "error";
+                $message = "Something went wrong.Try again later";
+            }
+    
+    
+            $this->response(array('status' => $status, 'message' => $message), 200);
+            
+        } catch (Exception $e) {
+            $this->response([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ], 400);
+        }
+    }
+
+    public function updateNcCardColor_post()
+    {
+        try {
+            $user_id = trim($this->input->post("user_id"));
+            $audit_id = $this->input->post("audit_id");
+            $nc_card_color = $this->input->post("nc_card_color");
+            $param_req = ['nc_card_color', 'audit_id'];
+            $param_error = $this->authorizationcheck->checkRequiredParameters($param_req, 'post');
+            if ($param_error):
+                $this->response($param_error, 403);
+            endif;
+ 
+            if ($nc_card_color != '' && $audit_id && $user_id) {
+ 
+                if (!preg_match('/^#[a-fA-F0-9]{3,6}$/', $nc_card_color)) {
+                    $this->response(['status' => 'error', 'message' => 'Invalid color format. It must start with # followed by a valid hex code.'], 400);
+                    return;
+                }
+               
+                $headers = $this->input->request_headers();
+                $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
+ 
+                if (!empty($headers['Authorization']))
+                {
+                    $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
+                   
+                    if($decodedToken){
+                        $update_data = array(
+                            "nc_card_color" => $nc_card_color,
+                            "updated_at" => date("Y-m-d H:i:s")
+                        );
+       
+                        $this->Sitefunction->updateData("form_via_form_main_audits", "fvf_main_audit_id", $audit_id, $update_data);
+                        $status = "success";
+                        $message = "Updated Sucessfully.";
+                    } else {
+                        $status = "invalid";
+                        $message = SESSION_EXPIRE_MSG;
+                    }
+                } else {
+                    $status = "error";
+                    $message = "header request failed";
+                }
+            } else {
+                $status = "error";
+                $message = "Something went wrong.Try again later";
+            }
+   
+   
+            $this->response(array('status' => $status, 'message' => $message), 200);
+           
+        } catch (Exception $e) {
+            $this->response([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ], 400);
+        }
+    }
+
 }

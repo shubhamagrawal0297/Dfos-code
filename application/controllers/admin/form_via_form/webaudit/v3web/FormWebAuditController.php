@@ -5,6 +5,7 @@ class FormWebAuditController extends CI_Controller
     public function __construct()
     {
         parent::__construct();
+        $is_open_url = $this->input->get('is_open_url') ?: $this->input->post('is_open_url');
         if (!isset($this->session->userdata("is_user_logged_in")['USER_ID']) && !$is_open_url) {
             if($this->input->is_ajax_request())#@mitesh@26062025 - To show proper message in case of session expired
             {
@@ -26,7 +27,6 @@ class FormWebAuditController extends CI_Controller
         $this->load->model('FormViaFormSubModel');
 
         //For open url vipin@01Nov2023
-        $is_open_url = $this->input->get('is_open_url') ?: $this->input->post('is_open_url');
         if ($is_open_url) :
             $openURLpass = $this->session->userdata('audit_open_url');
             $this->startOpenURLsession($openURLpass);
@@ -80,9 +80,11 @@ class FormWebAuditController extends CI_Controller
             if ($last_audit_data) {
                 redirect('admin/web/formviaform/main/formaudit/success?is_open_url=1');
             }
-            $openData = $this->startOpenURLsession($fvf_main_form_id);
-            $encode_url = $fvf_main_form_id;
-            $fvf_main_form_id = $openData['fvf_main_form_id'];
+            
+            #@mitesh@03042025#Style4OpenURL - below 3 line commented
+            //$openData = $this->startOpenURLsession($fvf_main_form_id);
+            //$encode_url = $fvf_main_form_id;
+            //$fvf_main_form_id = $openData['fvf_main_form_id'];
         }
         // end
 
@@ -114,7 +116,7 @@ class FormWebAuditController extends CI_Controller
 
         //$url  = site_url() . "api/v2/formviaform/mainform/questions/new/sectionwise?fvf_main_form_id=" . $fvf_main_form_id . "&user_id=" . $this->user_id . "&fvf_section_id=" . $fvf_section_id . "&fvf_main_audit_id=" . $fvf_main_audit_id;
         //@mitesh@02072024-New API to get question list
-        $url  = site_url() . "api/v3/formviaform/questions?fvf_main_form_id=" . $fvf_main_form_id . "&user_id=" . $this->user_id . "&fvf_section_id=" . $fvf_section_id . "&fvf_main_audit_id=" . $fvf_main_audit_id;
+        $url  = site_url() . "api/v3/formviaform/questions?fvf_main_form_id=" . $fvf_main_form_id . "&user_id=" . $this->user_id . "&fvf_section_id=" . $fvf_section_id . "&fvf_main_audit_id=" . $fvf_main_audit_id."&is_open_url=".$is_open_url;#@mitesh@03042025#Style4OpenURL - &is_open_url added
         $apidata = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
 
         // echo "<pre>"; print_r($apidata); die;
@@ -167,7 +169,7 @@ class FormWebAuditController extends CI_Controller
 
         $isValidSubmission = false;
         if ($mainFormlist) {
-            if ($mainFormlist->module_id == $this->module_id && $mainFormlist->company_id == $this->company_id) {
+            if (($mainFormlist->module_id == $this->module_id && $mainFormlist->company_id == $this->company_id) || $is_open_url) { #@mitesh@03042025#Style4OpenURL - OR condition added with $is_open_url {
                 $isValidSubmission = true;
             }
         }
@@ -240,9 +242,11 @@ class FormWebAuditController extends CI_Controller
 
     public function mainFormAuditStore()
     {
+        $is_open_url = $this->input->post('is_open_url');
         $isAjaxCall = $this->input->is_ajax_request(); //@mitesh@08012025
         $ajaxResponse = [
             'status' => false,
+            'is_open_url' => $is_open_url,
             'message' => 'Something went wrong! Please try again',
             'redirection_url' => site_url() . "admin/web/formviaform/main/formlist",
             'csrf_token' => ''
@@ -292,7 +296,6 @@ class FormWebAuditController extends CI_Controller
         // print_r($_POST);
         // die;
         //open url vipin@01Nov2023
-        $is_open_url = $this->input->post('is_open_url');
         $encode_url = $this->input->post('encode_url');
 
         //end
@@ -726,6 +729,12 @@ class FormWebAuditController extends CI_Controller
     //@mitesh@03022025 #Style4Submission-ViaAjax
     public function sendSaveAuditAjaxResponse($ajaxResponse)
     {
+        $openURLRedirection = 'admin/web/formviaform/main/formaudit/success?is_open_url=1';
+        if($ajaxResponse['is_open_url'] == 1)
+        {
+            $ajaxResponse['redirection_url'] = $openURLRedirection;
+        }
+
         if ($ajaxResponse['status'] && $ajaxResponse['message']) {
             $this->session->set_flashdata('success', $ajaxResponse['message']);
         }

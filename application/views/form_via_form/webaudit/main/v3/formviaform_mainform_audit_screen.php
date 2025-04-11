@@ -259,7 +259,22 @@ $this->load->view("form_via_form/webaudit/main/v3/question_form_css");
                                     <!-- Section Name Div -->
                                     <div class="section-name">
                                         <label class="form-label">
-                                            <strong><i class="fa fa-circle"></i>
+                                            <strong>
+                                                <?php
+                                                if($value_sec->section_image)
+                                                {
+                                                    ?>
+                                                    <a title="Click here to preview" class="image-preview-a" href="javascript:void(0)" onclick="showDetails('<?=$value_sec->section_image?>')">
+                                                        <img src="<?=$value_sec->section_image?>" class="cursor-pointer sectionInfoIcon">
+                                                    </a>
+                                                    <?php
+                                                }
+                                                else{
+                                                    ?>
+                                                        <i class="fa fa-circle pl-2"></i>
+                                                    <?php
+                                                }
+                                                ?>
                                                 <span class="ml-1"><?= $value_sec->fvf_section_name; ?></span>
                                             </strong>
                                         </label>
@@ -424,6 +439,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     var validationFields; //@mitesh@16012025 - #Answer_Formula
     //@mitesh@09012025 #isDefaultAnsAccept
     var isDefaultAnsAccept = "<?= $other_data->is_defaultans_accept == 1 ? true : false ?>";
+    var isRepeatSectionCall = false; //@mitesh@07042025#PreventAutoSelectionInRepeatSection
 
     calculateTotalScore();
 
@@ -528,6 +544,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         }
         let repeatSectionNumber = repeatSectionCount[section_id]; //Pass this value to create repeat secion html - to bind [0-0], [1-0] input name
         var nextRepeatSectionNumber = repeatSectionNumber + 1;
+
+        isRepeatSectionCall = true; //@mitesh@07042025#PreventAutoSelectionInRepeatSection
+
         $.ajax({
             url: site_url + "admin/web/formviaform/get_question",
             type: "POST",
@@ -1275,6 +1294,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             var selectedQuestionType = "";
             var inputSelector = "";
             var selectedSectionCloneId = "";
+            //var isRepeatSectionCall = false; //@mitesh@07042025#PreventAutoSelectionInRepeatSection
             if (question_type == 'dropdown') {
                 //inputSelector = "dropdownAnswerType_" + questionSelector;
                 let updatedQuestionSelector = questionSelector;
@@ -1336,6 +1356,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 var uniqueValues = {}; // Initialize the uniqueValues as an object
 
                 $(".drillDown-select").each(function() {
+                    //isRepeatSectionCall = $(this).attr("repeat_section_call"); //@mitesh@07042025#PreventAutoSelectionInRepeatSection
                     var sectionKey = $(this).attr("data-sectionkey");//Repeat Section Count Number
                     var question_id = $(this).attr("data-question-id"); // Get question ID from the select tag
                     var selectedOption = $(this).find("option:selected");
@@ -1376,13 +1397,18 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     success: function(res) {
                         if (res.status == 'success') {
 
-                            //@mitesh@09012025 #isDefaultAnsAccept - Variable is declared and based on it some conditional code added
+                            //@mitesh@09012025 #isDefaultAnsAccept - If draft audit and it user already selected answer previously then it will be auto selected else first option will autoselected in case of isDefaultAnsSelect flag = 1
                             let defaultSelectFirstOption = false;
-                            if (!selectedDrillDown.data("drilldownanswer") && isDefaultAnsAccept) {
+                            if (!selectedDrillDown.data("drilldownanswer") && isDefaultAnsAccept && !isRepeatSectionCall) {
                                 defaultSelectFirstOption = true;
                             }
                             var options = createDrillDownOptions(res.data.records, defaultSelectFirstOption, selectedDrillDownQuestionSelector); //@mitesh@29012025 - selectedDrillDownQuestionSelector added
                             selectedDrillDown.html(options);
+
+                            if(selectedDrillDown.val() && isDefaultAnsAccept && !isRepeatSectionCall)//@mitesh@04042025#isDefaultAnsAccept - Chain question selection, //isRepeatSectionCall == @mitesh@07042025#PreventAutoSelectionInRepeatSection
+                            {
+                                selectedDrillDown.trigger("change");
+                            }
 
                             if (!defaultSelectFirstOption) { //@mitesh@09012025 #isDefaultAnsAccept - If condition added
                                 if(selectedDrillDown.attr("data-drilldownanswer"))

@@ -124,11 +124,14 @@
 				<select class="form-control m-select2" placeholder="Modules" id="user_admin_modules" name="user_admin_modules[]" style="width:100%;" multiple>
 					<?php foreach ($module_list as $key => $value):
 						//if($value->module_type !='form_via_form')continue;//@kiran@23092024- line commented
-						$selected_modules = isset($user_data) && $user_data->user_admin_modules ? explode(',',$user_data->user_admin_modules) : array();
+						$selected_admin_modules = isset($user_data) && $user_data->user_admin_modules ? explode(',',$user_data->user_admin_modules) : array();
 					?>
-						<option value="<?=$value->module_id;?>" data-id="<?=$value->module_type;?>" <?=in_array($value->module_id, $selected_modules) ? "selected" : "";?>><?=$value->module_name;?></option>
+						<option value="<?=$value->module_id;?>" data-id="<?=$value->module_type;?>" <?=in_array($value->module_id, $selected_admin_modules) ? "selected" : "";?>><?=$value->module_name;?></option>
 					<?php endforeach;?>
 				</select>
+				<!-- @kiran@07042025 - 380511 - Select All Option for Modules For Admin Purpose -->
+				<label><input type="checkbox" id="checkAllAdminModules" name="checkAllAdminModules"> Select All</label>
+				<!-- end -->
 			</div>
 		</div>
 		
@@ -332,5 +335,32 @@ $selected_resources = $user_data->user_resources; // PHP array
         $("#user_resources").trigger("change");
     });
 	// end@maulik@01102024
+
+	//@kiran@07042025 - 380511 - Select All Option for Modules For Admin Purpose
+	var initiallySelectedAdminModules = <?php echo json_encode(!empty($selected_admin_modules) ? $selected_admin_modules : []); ?>;
+	$("#checkAllAdminModules").click(function() {
+		var $selectElement = $("#user_admin_modules");
+		var isChecked = $(this).prop('checked');
+		if (isChecked) {
+			// Select all options when "Select All" is checked
+			$selectElement.find("option").prop("selected", true);
+		} else {
+			if (initiallySelectedAdminModules.length === 0) {
+				// If no initial selections, unselect everything
+				$selectElement.find("option").prop("selected", false);
+			} else {
+				// Unselect only non-initially selected options
+				$selectElement.find("option").each(function() {
+					if (!initiallySelectedAdminModules.includes($(this).val())) {
+						$(this).prop("selected", false);
+					}
+				});
+			}
+		}
+		// Trigger Select2 change event to update UI
+		$selectElement.trigger("change");
+	});
+	//end@kiran
+	
 </script>
 <!-- end -->

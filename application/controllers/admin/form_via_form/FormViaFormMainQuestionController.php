@@ -2818,6 +2818,21 @@ class FormViaFormMainQuestionController extends CI_Controller
         // @maulik@25092024 - ##sectionTags
         $section_tags = $this->input->post("section_tags");
 
+        // @maulik@25022025 - ## section name should not repeated
+        $fvf_main_form_id = $this->input->post("fvf_main_form_id");
+
+         // Check if the section already exists (Avoid duplicates)
+        $isAlready = $this->Sitefunction->fetchData(
+            "form_via_form_main_sections",
+            array("fvf_section_name" => $section_name, "fvf_main_form_id" => $fvf_main_form_id,"deleted_at"=>"0000-00-00 00:00:00")
+        )[0] ?? [];
+        if (!empty($isAlready) && $isAlready->fvf_section_id != $section_id) {
+            // Section name already exists, return an error message
+            $this->session->set_flashdata('error', 'Section name already exists.');
+            redirect($_SERVER['HTTP_REFERER']);
+            // return;
+        }
+        // end
 
         $fvf_section_users = $fvf_section_users ? implode(',', $fvf_section_users) : '';
         $sectionData = array(
@@ -2828,6 +2843,49 @@ class FormViaFormMainQuestionController extends CI_Controller
             "assigned_tag_id" => $section_tags ? $section_tags : 0,  // @maulik@25092024 - ##sectionTags
             "is_hide_section" => $is_hide_section ? 1 : 0,
         );
+
+        #@mitesh@09042025#section_image
+        $section_image = false;
+        $delete_existing_image = false;
+        $delete_section_image_flag = $this->input->post("delete_section_image_flag");
+        $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . 'form_via_form/section_images/' . $this->module_id . "/" . $fvf_main_form_id . "/" . $section_id;
+
+        if($delete_section_image_flag)
+        {
+            $delete_existing_image = true;
+            $sectionData['section_image'] = null;
+        }
+
+        if (isset($_FILES['section_image']) && $_FILES['section_image'] && $_FILES['section_image']['tmp_name']) {
+
+            // Check if the uploaded file is an image
+            $image_info = getimagesize($_FILES['section_image']['tmp_name']);
+        
+            if ($image_info !== false) {
+                // It's an image
+                $section_image = $this->ImageUpload->file_upload($upload_path, 'section_image');
+        
+                if ($section_image) {
+                    $delete_existing_image = true;
+                    $sectionData['section_image'] = $section_image;
+                }
+            }
+        }
+
+        if($delete_existing_image)
+        {
+            $existingImage = $this->Sitefunction->fetchDataSingleRow(
+                "form_via_form_main_sections",
+                array("fvf_section_id" => $section_id),
+                "section_image"
+            );
+
+            $old_image_path = $upload_path . '/' . $existingImage->section_image;
+            if (file_exists($old_image_path)) {
+                unlink($old_image_path);
+            }
+        }
+
         $sectionID = $this->Sitefunction->updateData("form_via_form_main_sections", "fvf_section_id", $section_id, $sectionData);
         if ($sectionID) {
             $this->session->set_flashdata('success', 'Settings Updated Successfully.');

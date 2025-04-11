@@ -117,9 +117,7 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
                                         <?php foreach ($module_list as $value) { ?>
                                         <option module-type="<?=$value->module_type?>" value="<?=$value->module_id?>"><?=$value->module_name?></option>    
                                         <?php } ?>
-                                        <?php if($user_role !=7 ) : ?>
-                                            <option value="0">Others</option>
-                                        <?php endif; ?>    
+                                        <option value="0">Others</option>
                                     </select>
                                 </div>
                             </div>

@@ -916,6 +916,7 @@ $this->load->view("layout/header");
 		$('.newCreate').find('.multiUser:last').find('[name^="data_type"]').attr('name', 'data_type['+newNumb+']');
 		$('.newCreate').find('.multiUser:last').find('[name^="plc_address"]').attr('name', 'plc_address['+newNumb+']');
 		$('.newCreate').find('.multiUser:last').find('[name^="tag_classification"]').attr('name', 'tag_classification['+newNumb+']');
+		$('.newCreate').find('.multiUser:last').find('[name^="ip_address"]').attr('name', 'ip_address['+newNumb+']');
 		$('.newCreate').find('.multiUser:last').find('[name^="field_type"]').attr('name', 'field_type['+newNumb+']');
 
 	    $('.newCreate').find('.multiUser:last').find('.showOnCounter').hide();

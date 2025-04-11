@@ -4658,13 +4658,23 @@ class ModuleController extends CI_Controller
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
         
-        // error_reporting(E_ALL);
-        // ini_set('display_errors', '1');
+        //@kiran@01042025#moduledetailnewrow
+        $module_details_id = $this->input->get('module_details_id'); 
+        $this->data['module_data'] = null;
+        //end
+
         $this->data['module_id'] = $module_id;
+
         if ($module_id) {
-            $this->data['module_data'] = $this->Sitefunction->fetchData('module_details', array("module_id" => $module_id))[0] ?? '';
-            $this->data['module_details'] = $this->Sitefunction->fetchData('modules', array("module_id" => $module_id),"created_at")[0] ?? '';
+            if($module_details_id){
+                $this->data['module_data'] = $this->Sitefunction->fetchData('module_details', array("id" => $module_details_id))[0] ?? '';
+            }
+            $this->data['module_details'] = $this->Sitefunction->fetchData('modules', array("module_id" => $module_id),"module_id,module_name,created_at")[0] ?? '';
         }
+
+        //@kiran@01042025#moduledetailnewrow
+        $this->data['list'] = $this->Sitefunction->fetchData('module_details', array("module_id" => $module_id,"deleted_at"=>NULL)) ?? [];
+        //end
 
         // echo '<pre>';print_r($this->data); echo '</pre>';exit;
         $this->load->view("module/module_new/module_details", $this->data);
@@ -4676,7 +4686,7 @@ class ModuleController extends CI_Controller
         //ini_set('display_errors', '1');
         $module_id = $this->input->post('module_id');
         $module_details_id = $this->input->post('module_details_id');
-        $consultant_name = $this->input->post('consultant_name');
+        $consultant_email = $this->input->post('consultant_email');
         $po_number = $this->input->post('po_number');
         $start_date = $this->input->post('start_date');
         $client_name = $this->input->post('client_name');
@@ -4695,13 +4705,22 @@ class ModuleController extends CI_Controller
         $company_spoc_1 = $this->input->post('company_spoc_1');
         // $company_spoc_2 = $this->input->post('company_spoc_2');
 
+        // echo '<pre>';print_r($project_status);exit;
+        
         // @kiran@03092024
         $amc_module_type = $this->input->post('amc_module_type');
         $last_amc_date = $this->input->post('last_amc_date');
         //End
 
-        $array_arg = array("module_id" => $module_id);
-        $alreadyData = $this->Sitefunction->fetchData("module_details", $array_arg);
+        $financial_year = $this->input->post('financial_year');
+        
+        //@kiran@01042025#moduledetailnewrow
+        $alreadyData = null;
+        if($module_details_id){
+            $array_arg = array("id" => $module_details_id);
+            $alreadyData = $this->Sitefunction->fetchData("module_details", $array_arg);
+        }
+        //End
 
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
@@ -4709,7 +4728,7 @@ class ModuleController extends CI_Controller
         if ($alreadyData) {
             $update_module_details_data = array(
                 "module_id" => $module_id ?? 0,
-                "consultant_name" => $consultant_name ?? null,
+                "consultant_name" => $consultant_email ?? null,
                 "po_number" => $po_number ?? null,
                 "start_date" => date('Y-m-d', strtotime($start_date)) ?? null,
                 "client_name" => $client_name ?? null,
@@ -4731,12 +4750,26 @@ class ModuleController extends CI_Controller
                 "last_amc_date" => $last_amc_date ?? null,
                 "updated_at" => CURRENT_DATETIME,
             );
+            
+            //@kiran@01042025#moduledetailnewrow
+            $update_module_details_data['financial_year'] = $financial_year;
+            if (isset($_FILES['attachment_file']) && $_FILES['attachment_file']) {
+                $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/'.$module_id.'/module-attachments/';
+                $argFile = (object)array("fileName" => 'attachment_file',"upload_path" => $upload_path);
+                $payment_temp_file = $this->ImageUpload->imageUploadNew($argFile);
+                if ($payment_temp_file) {
+                    $update_module_details_data['attachment_file'] = $payment_temp_file;
+                    $update_module_details_data['attachment_file_path'] = $this->company_id . '/'.$module_id.'/module-attachments/'.$payment_temp_file;
+                }
+            }
+            //end
+
             $this->Sitefunction->updateData("module_details", "id", $module_details_id, $update_module_details_data);
             $this->session->set_flashdata('success', 'Updated Successfully.');
         } else {
             $insert_data = array(
                 "module_id" => $module_id ?? 0,
-                "consultant_name" => $consultant_name ?? null,
+                "consultant_name" => $consultant_email ?? null,
                 "po_number" => $po_number ?? null,
                 "start_date" => date('Y-m-d', strtotime($start_date)) ?? null,
                 "client_name" => $client_name ?? null,
@@ -4759,13 +4792,43 @@ class ModuleController extends CI_Controller
                 "created_at" => CURRENT_DATETIME,
                 "updated_at" => CURRENT_DATETIME,
             );
+
+            //@kiran@01042025#moduledetailnewrow
+            $insert_data['financial_year'] = $financial_year;
+            if (isset($_FILES['attachment_file']) && $_FILES['attachment_file']) {
+                $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/'.$module_id.'/module-attachments/';
+                $argFile = (object)array("fileName" => 'attachment_file',"upload_path" => $upload_path);
+                $payment_temp_file = $this->ImageUpload->imageUploadNew($argFile);
+                if ($payment_temp_file) {
+                    $insert_data['attachment_file'] = $payment_temp_file;
+                    $insert_data['attachment_file_path'] = $this->company_id . '/'.$module_id.'/module-attachments/'.$payment_temp_file;
+                }
+            }
+            //end
+
             $this->Sitefunction->insertData("module_details", $insert_data);
             $this->session->set_flashdata('success', 'Inserted Successfully.');
         }
-
         // redirect('admin/module/edit/' . $module_id);
-        redirect($_SERVER['HTTP_REFERER']);
+        //redirect($_SERVER['HTTP_REFERER']);
+        redirect("admin/module/details/".$module_id);
     }
+
+    public function moduleDetailDelete($id) {
+        if(!$id){
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+        $moduleData = $this->Sitefunction->fetchDataSingleRow("module_details",["id"=>$id],"id,module_id") ?? false;
+        if(!$moduleData){
+            $this->session->set_flashdata('error', 'Record not found.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+        $deleteData = array("deleted_at"=>CURRENT_DATETIME);
+        $this->Sitefunction->updateData("module_details","id",$id,$deleteData);
+        $this->session->set_flashdata('success', 'Updated Successfully.');
+        redirect("admin/module/details/".$moduleData->module_id);
+    }
+    
     // show machine offline alert details form 
     // @Nilesh@23052024
     public function machineOfflineDataShow()

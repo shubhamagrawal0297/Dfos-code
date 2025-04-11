@@ -1,4 +1,4 @@
-<?php if (! defined('BASEPATH')) exit('No direct script access allowed');
+    <?php if (! defined('BASEPATH')) exit('No direct script access allowed');
 
 class UserLoginController extends CI_Controller
 {
@@ -672,6 +672,9 @@ class UserLoginController extends CI_Controller
             }
 
             if (!empty($user_id)) {
+                if(!is_numeric($user_id)){//@kiran@10042025
+                    $user_id = $this->Sitefunction->decrypt($user_id);//@gunjan@18112024 - Decrypt user id
+                }
                 $this->db->where("user_id !=", $user_id);
             }
 

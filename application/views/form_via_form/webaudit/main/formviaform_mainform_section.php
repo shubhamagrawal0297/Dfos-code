@@ -32,6 +32,16 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 	.AuditView>strong {
 		font-size: 15px;
 	}
+
+	.sectionInfoIcon{
+		width: 16px;
+		border-radius: 8px;
+		border: 1px solid #f4e7e7;
+	}
+
+	.image-preview-a{
+		text-decoration: none!important;
+	}
 </style>
 <div class="m-content" style="height: 500px;overflow-y: scroll;">
 	<div class="row">
@@ -106,7 +116,17 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 			?>
 				<a class="show_loader" style="color: black;text-decoration: none;<?= $disable_click; ?>" href="<?= $url; ?>">
 					<div class="AuditView <?= $value->section_audit_status; ?>">
-						<strong><?= $value->fvf_section_name; ?></strong>
+						<strong>
+						<?php
+						if($value->section_image)
+						{
+							?>
+								<img src="<?=$value->section_image?>" class="cursor-pointer sectionInfoIcon" onclick="showDetails('<?=$value->section_image?>')">
+							<?php
+						}
+						?>
+						<?= $value->fvf_section_name; ?>
+						</strong>
 					</div>
 				</a>
 			<?php
@@ -116,4 +136,14 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 	</div>
 </div>
 
-<?php $this->load->view("layout/footer"); ?>
+<?php 
+$this->load->view("layout/footer");
+$this->load->view("layout/image_preview");
+?>
+
+<script>
+	$(".sectionInfoIcon").click(function(e){
+		e.preventDefault();
+		e.stopImmediatePropagation();
+	});
+</script>

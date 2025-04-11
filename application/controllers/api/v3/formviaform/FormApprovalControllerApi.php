@@ -90,6 +90,7 @@ class FormApprovalControllerApi extends REST_Controller {
                 $audit->sku_name = $auditansData->sku_name;
                 $audit->sku_label = $auditansData->sku_label;
                 $audit->answer = $auditansData->answer;
+                $audit->answer_json = $auditansData->answer_json;//@mitesh@31032025#378599 - DisplayPrefixInBold
                 //End@kiran@03012024
 
                 // @gunjan@02092024 - proxy date based on is_fvf_main_proxydate
@@ -235,6 +236,7 @@ class FormApprovalControllerApi extends REST_Controller {
                 $audit->sku_name = $auditansData->sku_name;
                 $audit->sku_label = $auditansData->sku_label;
                 $audit->answer = $auditansData->answer;
+                $audit->answer_json = $auditansData->answer_json;//@mitesh@31032025#378599 - DisplayPrefixInBold
                 //End@kiran@03012024
 
                 // @gunjan@02092024 - proxy date based on is_fvf_main_proxydate

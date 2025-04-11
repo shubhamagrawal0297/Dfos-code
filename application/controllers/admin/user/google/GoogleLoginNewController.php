@@ -84,13 +84,16 @@ class GoogleLoginNewController extends CI_Controller {
                 'USER_ROLE' => $login_data->user_role,
                 'user_avatar'=>$login_data->user_avatar,
                 "token"=>$login_data->Authorization,
-                "last_password_update" => $login_data->password_updated_at
+                "last_password_update" => $login_data->password_updated_at,
+                'group_id' => $login_data->group_id, //@maulik@29-08-2024 ##userpersona
+                'ipaddress' => $_SERVER['REMOTE_ADDR'],
+                'useragent' => $_SERVER['HTTP_USER_AGENT']
             );
 
             $this->session->set_userdata('is_user_logged_in', $session_data);
 
             $company_data = $this->CommonConnectionModel->getIdWiseData("companies","company_id",$login_data->company_id);
-            $company_session = array("company_id"=>$login_data->company_id,"company_name"=>$company_data->company_name,"company_logo"=>$company_data->company_logo,"super_dashboard_status"=>$company_data->super_dashboard_status);
+            $company_session = array("company_id"=>$login_data->company_id,"company_name"=>$company_data->company_name,"company_logo"=>$company_data->company_logo,"super_dashboard_status"=>$company_data->super_dashboard_status,"theme_color"=>$company_data->theme_color);
             $this->session->set_userdata('company_data' ,$company_session);
             $this->session->set_flashdata('success', 'Login Successfully.'); 
 

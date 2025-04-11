@@ -34,13 +34,10 @@
     <link rel="shortcut icon" href="<?= site_url(); ?>assets/image_used/logo_login.png" />
     <!--end::Base Styles -->
 
-    <link rel="stylesheet" href="<?=site_url();?>assets/js/boldreportviewer/bootstrap-theme/bold.theme.min.css" />
-    <link rel="stylesheet" href="<?=site_url();?>assets/js/boldreportviewer/bold.widgets.core.bootstrap.min.css" />
-    <link rel="stylesheet" href="<?=site_url();?>assets/js/boldreportdesigner/bootstrap-theme/bold.theme.min.css" />
-    <link rel="stylesheet" href="<?=site_url();?>assets/js/boldreportdesigner/bold.widgets.core.bootstrap.min.css" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/codemirror.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/addon/hint/show-hint.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <link href="https://cdn.boldreports.com/8.1.5/content/v2.0/tailwind-light/bold.report-designer.min.css" rel="stylesheet" />
+    <link href="https://cdn.boldreports.com/8.1.5/content/v2.0/tailwind-light/bold.report-viewer.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/codemirror.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/addon/hint/show-hint.min.css" rel="stylesheet" />
 
     <style>
         /* Reset margin and padding for body and html */
@@ -134,8 +131,8 @@
             font-size: 19px !important;
         }
         /* End@kiran@14022025 */
-        
-        /* @kiran@10032025 - Popup view issue bold-report */
+
+        /* @kiran@10032025 - Improvement - Bold Report embedded report popup view should be working. */
         .modal {
             display: none;
             position: fixed;
@@ -215,7 +212,7 @@
     </div>
     <div id="designer" style="width: 100%;height: 950px; display:none;"></div>
 
-    <!-- @kiran@10032025 - Popup view issue bold-report -->
+    <!-- @kiran@10032025 - Improvement - Bold Report embedded report popup view should be working. -->
     <div id="myModal" class="modal">
         <div class="modal-content">
             <div class="title-bar">
@@ -239,35 +236,26 @@
 <!-- kiran@14022025 - Whole file changed to implement designer view functionlity -->
 
 <!-- <script src="https://cdn.boldreports.com/external/jquery-1.10.2.min.js" type="text/javascript"></script> -->
-<script src="https://cdn.boldreports.com/external/jsrender.min.js" type="text/javascript"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
 
-<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/codemirror.min.js"></script> 
-<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/addon/hint/show-hint.min.js"></script>
-<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/addon/hint/sql-hint.min.js"></script> 
-<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/mode/sql/sql.min.js"></script>
-<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/mode/vb/vb.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/codemirror.min.js"
+    type="text/javascript"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/addon/hint/show-hint.min.js"
+    type="text/javascript"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/addon/hint/sql-hint.min.js"
+    type="text/javascript"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/mode/sql/sql.min.js"
+    type="text/javascript"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/mode/vb/vb.min.js"
+    type="text/javascript"></script>
 
-<!--Render the gauge item. Add this script only if your report contains the gauge report item. -->
-<script src="https://cdn.boldreports.com/8.1.3/scripts/common/ej2-base.min.js"></script>
-<script src="https://cdn.boldreports.com/8.1.3/scripts/common/ej2-data.min.js"></script>
-<script src="https://cdn.boldreports.com/8.1.3/scripts/common/ej2-pdf-export.min.js"></script>
-<script src="https://cdn.boldreports.com/8.1.3/scripts/common/ej2-svg-base.min.js"></script>
-<script src="https://cdn.boldreports.com/8.1.3/scripts/data-visualization/ej2-lineargauge.min.js"></script>
-<script src="https://cdn.boldreports.com/8.1.3/scripts/data-visualization/ej2-circulargauge.min.js"></script>
+<!-- Report Designer component dependent scripts -->
+<script src="https://cdn.boldreports.com/8.1.5/scripts/v2.0/common/bold.reports.common.min.js"></script>
+<script src="https://cdn.boldreports.com/8.1.5/scripts/v2.0/common/bold.reports.widgets.min.js"></script>
 
-<!--Render the map item. Add this script only if your report contains the map report item.-->
-<script src="https://cdn.boldreports.com/8.1.3/scripts/data-visualization/ej2-maps.min.js"></script>
-
-<!-- Report Viewer component script-->
-<script src="https://cdn.boldreports.com/8.1.3/scripts/common/bold.reports.common.min.js"></script>
-<script src="https://cdn.boldreports.com/8.1.3/scripts/common/bold.reports.widgets.min.js"></script>
-<script src="https://cdn.boldreports.com/8.1.3/scripts/common/bold.report-designer-widgets.min.js"></script>
-
-<!--Render the chart item. Add this script only if your report contains the chart report item.-->
-<script src="https://cdn.boldreports.com/8.1.3/scripts/data-visualization/ej.chart.min.js"></script>
-<!-- <script src="https://cdn.boldreports.com/8.1.3/scripts/bold.report-viewer.min.js"></script> -->
-<script src="<?=site_url();?>assets/js/boldreportviewer/bold.report-viewer.min.js"></script>
-<script src="https://cdn.boldreports.com/8.1.3/scripts/bold.report-designer.min.js"></script>
+<!-- Report Viewer and Designer component scripts -->
+<script src="https://cdn.boldreports.com/8.1.5/scripts/v2.0/bold.report-viewer.min.js"></script>
+<script src="https://cdn.boldreports.com/8.1.5/scripts/v2.0/bold.report-designer.min.js"></script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/crypto-js.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/hmac-sha256.min.js"></script>
@@ -296,7 +284,7 @@
 
 <script type="text/javascript">
 
-    //@kiran@10032025 - Popup view issue bold-report
+    //@kiran@10032025 - Improvement - Bold Report embedded report popup view should be working.
     const modal = document.getElementById("myModal");
     const drillViewer = document.getElementById("drillViewer");
     const closeBtn = document.getElementById("close");
@@ -414,36 +402,40 @@
 
         return formattedParams;
     }
-    function loadBoldReport(access_token){
+
+
+    function loadBoldReport(access_token) {
         const reportParameters = getFormattedParameters(`<?=$reporturl;?>`);//@kiran@11112024
         $("#viewer").boldReportViewer({
             reportServiceUrl: "https://xreport.dfos.co/reporting/reportservice/api/Viewer",
-            reportServerUrl:"https://xreport.dfos.co/reporting/api/site/site1",
+            reportServerUrl: "https://xreport.dfos.co/reporting/api/site/site1",
             serviceAuthorizationToken: `bearer ${access_token}`,
             reportPath: report_path,
+            toolbarRenderMode: "Classic",
             toolbarSettings: {
                 showToolbar: true,
                 items: ej.ReportViewer.ToolbarItems.All,
                 // customItems: [{
-                //     groupIndex: 5,
+                //     groupIndex: 6,
                 //     index: 5,
                 //     type: 'Default',
                 //     id: 'viewer_edit',
-                //     cssClass: "fa fa-edit",
+                //     prefixIcon: "e-viewer-icons edit",
+                //     cssClass: "e-icon e-edit e-reportviewer-icon ej-webicon",
                 //     style: 'font-size:36px',
                 //     tooltip: { header: 'Edit', content: 'Edit the Report Design' }
-                // }]// @kiran@24022025 - Custom items object commented to hide designer edit view icon
+                // }]
             },
             parameterSettings: {
+                position: "top",
                 hideTooltip: true,
-                hideParameterBlock: true
+                hideParameterBlock: true,
+                enablePopupResize: true
             },
             enableDropDownSearch: true,
-            //parameters: [{ name: 'module_id', labels: ['145'], values: ['145'] }]
-            parameters:reportParameters, //@kiran@11112024
-            toolBarItemClick: ontoolBarItemClick,
-            hyperlink: onHyperlink, //@kiran@10032025 - Popup view issue bold-report
-            drillThrough: onDrillThrough, //@kiran@10032025 - Popup view issue bold-report
+            hyperlink: onHyperlink,
+            drillThrough: onDrillThrough,
+            toolBarItemClick: ontoolBarItemClick
         });
     }
 
@@ -464,38 +456,32 @@
             });
             var designerObj = $("#designer").data("boldReportDesigner");
             designerObj.openReport(args.model.reportPath);
-        }
-    }
-
-    function updateDesignerToolBar(args) 
-    {
-        if (args && args.target && $(args.target).hasClass('e-rptdesigner-toolbarcontainer')) {
-            var toolbarElement = args.target;
-            toolbarElement.find('ul:first').prepend(getToolbarItem('BackToView', 'Back To View', 'e-rptdesigner-toolbar-undo'));
-            toolbarElement.find('ul:first').append(getToolbarItem('Save', 'Save the report', 'e-rptdesigner-toolbar-save'));
 
         }
     }
 
-    function getToolbarItem(itemType, toolTip, className) 
-    {
-        if (itemType) {
-            var liTag = "<li class='e-customtoolbar-li' id='" + 'designer' + "_toolbar_li_" + itemType +
-                "' title='" + toolTip + "'>" +
-                "<span class='e-customtoolbar-span " + className +
-                "' id='" + 'designer' + "_toolbar_" + itemType + "'></span></li>";
-            return liTag;
+    function updateDesignerToolBar(args) {
+        if (args && args.target && $(args.target).hasClass('e-rptdesigner-toolbarcontainer') && args.action === 'beforeCreate') {
+            args.items[0].Items.splice(1, 0, {
+                prefixIcon: 'b-toolbar-item e-rptdesigner-toolbar-icon e-toolbarfonticonbasic e-rptdesigner-toolbar-undo',
+                tooltipText: 'Back to View',
+                id: 'BackToView'
+            });
+            args.items[0].Items.splice(2, 0, {
+                prefixIcon: 'b-toolbar-item e-rptdesigner-toolbar-icon e-toolbarfonticonbasic e-rptdesigner-toolbar-save',
+                tooltipText: 'Save the report',
+                id: 'Save'
+            });
         }
     }
 
-    function designerToolbarClick(args) 
-    {
-        if (args.target.currentTarget.id.includes("Save")) {
+    function designerToolbarClick(args) {
+        if (args.target.prevObject[0].id.includes("Save")) {
             args.cancel = true;
             var designerObj = $("#designer").data("boldReportDesigner");
             designerObj.saveReport();
         }
-        if (args.target.currentTarget.id.includes("BackToView")) {
+        if (args.target.prevObject[0].id.includes("BackToView")) {
             var designer = $('#designer').data('boldReportDesigner');
             if (designer.hasReportChanges()) {
                 alert("Save the Report Changes, Then go back to View");
@@ -511,31 +497,36 @@
                     reportServerUrl: args.model.reportServerUrl,
                     serviceAuthorizationToken: args.model.serviceAuthorizationToken,
                     reportPath: args.model.reportPath,
+                    toolbarRenderMode: "Classic",
                     toolbarSettings: {
                         showToolbar: true,
                         items: ej.ReportViewer.ToolbarItems.All,
                         customItems: [{
-                            groupIndex: 5,
+                            groupIndex: 6,
                             index: 5,
                             type: 'Default',
                             id: 'viewer_edit',
-                            cssClass: "fa fa-edit",
+                            prefixIcon: "e-viewer-icons edit",
+                            cssClass: "e-icon e-edit e-reportviewer-icon ej-webicon",
                             style: 'font-size:36px',
                             tooltip: { header: 'Edit', content: 'Edit the Report Design' }
                         }]
                     },
                     parameterSettings: {
+                        position: "top",
                         hideTooltip: true,
-                        hideParameterBlock: true
+                        hideParameterBlock: true,
+                        enablePopupResize: true
                     },
                     enableDropDownSearch: true,
+                    hyperlink: onHyperlink,
+                    drillThrough: onDrillThrough,
                     toolBarItemClick: ontoolBarItemClick
                 });
             }
         }
     }
 
-    /* @kiran@10032025 - Popup view issue bold-report */
     function onHyperlink(args) {
         args.cancel = true;
 
@@ -596,14 +587,18 @@
                 serviceAuthorizationToken: args.model.serviceAuthorizationToken,
                 reportPath: args.actionInfo.ReportName,
                 parameters: parameters_value,
+                toolbarRenderMode: "Classic",
                 toolbarSettings: {
-                    items: ej.ReportViewer.ToolbarItems.All & ~ej.ReportViewer.ToolbarItems.Analytics
+                    showToolbar: true,
+                    items: ej.ReportViewer.ToolbarItems.All
                 },
                 parameterSettings: {
+                    position: "top",
                     hideTooltip: true,
-                    hideParameterBlock: true
+                    hideParameterBlock: true,
+                    enablePopupResize: true
                 },
-                enableDropDownSearch: true
+                enableDropDownSearch: true,
             });
         }
         else if (TabMode === "new") {
@@ -671,24 +666,29 @@
                 <meta name="viewport" content="width=device-width, initial-scale=1.0">
                 <title>Drill Viewer</title>
                 
-                <link rel="stylesheet" href="<?=site_url();?>assets/js/boldreportviewer/bootstrap-theme/bold.theme.min.css" />
-                <link rel="stylesheet" href="<?=site_url();?>assets/js/boldreportviewer/bold.widgets.core.bootstrap.min.css" />
+                <!-- Report Designer component styles -->
+                <link href="https://cdn.boldreports.com/8.1.5/content/v2.0/tailwind-light/bold.report-designer.min.css" rel="stylesheet" />
+                <link href="https://cdn.boldreports.com/8.1.5/content/v2.0/tailwind-light/bold.report-viewer.min.css" rel="stylesheet" />  
+                <link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/codemirror.min.css" rel="stylesheet" />
+                <link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/addon/hint/show-hint.min.css" rel="stylesheet" />
+                    
 
                 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"><\/script>
-                <script src="https://cdn.boldreports.com/8.1.3/scripts/common/ej2-base.min.js"><\/script>
-                <script src="https://cdn.boldreports.com/8.1.3/scripts/common/ej2-data.min.js"><\/script>
-                <script src="https://cdn.boldreports.com/8.1.3/scripts/common/ej2-pdf-export.min.js"><\/script>
-                <script src="https://cdn.boldreports.com/8.1.3/scripts/common/ej2-svg-base.min.js"><\/script>
-                <script src="https://cdn.boldreports.com/8.1.3/scripts/data-visualization/ej2-lineargauge.min.js"><\/script>
-                <script src="https://cdn.boldreports.com/8.1.3/scripts/data-visualization/ej2-circulargauge.min.js"><\/script>
 
-                <script src="https://cdn.boldreports.com/8.1.3/scripts/data-visualization/ej2-maps.min.js"><\/script>
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/codemirror.min.js" type="text/javascript"><\/script>
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/addon/hint/show-hint.min.js" type="text/javascript"><\/script>
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/addon/hint/sql-hint.min.js" type="text/javascript"><\/script>
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/mode/sql/sql.min.js" type="text/javascript"><\/script>
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/mode/vb/vb.min.js" type="text/javascript"><\/script>
 
-                <script src="https://cdn.boldreports.com/8.1.3/scripts/common/bold.reports.common.min.js"><\/script>
-                <script src="https://cdn.boldreports.com/8.1.3/scripts/common/bold.reports.widgets.min.js"><\/script>
 
-                <script src="https://cdn.boldreports.com/8.1.3/scripts/data-visualization/ej.chart.min.js"><\/script>
-                <script src="https://cdn.boldreports.com/8.1.3/scripts/bold.report-viewer.min.js"><\/script>
+                <!-- Report Designer component dependent scripts -->
+                <script src="https://cdn.boldreports.com/8.1.5/scripts/v2.0/common/bold.reports.common.min.js"><\/script>
+                <script src="https://cdn.boldreports.com/8.1.5/scripts/v2.0/common/bold.reports.widgets.min.js"><\/script>
+
+                <!-- Report Viewer and Designer component scripts -->
+                <script src="https://cdn.boldreports.com/8.1.5/scripts/v2.0/bold.report-viewer.min.js"><\/script>
+                <script src="https://cdn.boldreports.com/8.1.5/scripts/v2.0/bold.report-designer.min.js"><\/script>
 
                 <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/crypto-js.min.js"><\/script>
                 <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/hmac-sha256.min.js"><\/script>
@@ -711,14 +711,18 @@
                                     serviceAuthorizationToken: args.model.serviceAuthorizationToken,
                                     reportPath: args.actionInfo.reportPath,
                                     parameters: parameters_value,
+                                    toolbarRenderMode: "Classic",
                                     toolbarSettings: {
-                                        items: ej.ReportViewer.ToolbarItems.All & ~ej.ReportViewer.ToolbarItems.Analytics
+                                        showToolbar: true,
+                                        items: ej.ReportViewer.ToolbarItems.All
                                     },
                                     parameterSettings: {
+                                        position: "top",
                                         hideTooltip: true,
-                                        hideParameterBlock: true
+                                        hideParameterBlock: true,
+                                        enablePopupResize: true
                                     },
-                                    enableDropDownSearch: true
+                                    enableDropDownSearch: true,
                                 });
                             });
                         } else {

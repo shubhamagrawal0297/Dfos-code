@@ -4,6 +4,7 @@ Task : Popup view for section setting
 -->
 <form class="m-form m-form--fit m-form--label-align-right" method="post" id="sectionSettingForm" action="<?= site_url(); ?>admin/formviaform/main/field/store/section-setting" enctype="multipart/form-data" novalidate>
     <input type="hidden" name="section_id" value="<?= $section->fvf_section_id; ?>">
+    <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
     <div class="row modalBodyContent">
         <div class="col-md-12 mb-3">
             <span>Section Name</span>&nbsp;
@@ -68,6 +69,38 @@ Task : Popup view for section setting
                 <?php } ?>
             </select>
         </div>
+
+        <div class="col-md-12 mt-3">
+        <!-- #@mitesh@09042025#section_image -->
+            <?php
+            $existingImage = $section->section_image ? site_url(IMAGES_UPLOAD_DISPLAY_PATH .'form_via_form/section_images/'. $this->module_id."/".$fvf_main_form_id."/".$section->fvf_section_id.'/'.$section->section_image) : false;
+            ?>
+            <span>Section Image</span>
+            <?php if($existingImage): ?>
+                <?php
+                $existingImage = $section->section_image ? site_url(IMAGES_UPLOAD_DISPLAY_PATH .'form_via_form/section_images/'. $this->module_id."/".$fvf_main_form_id."/".$section->fvf_section_id.'/'.$section->section_image) : false;
+                ?>
+                <?php if($existingImage): ?>
+                    <div style="position: relative; display: inline-block;">
+                        <!-- Delete Icon -->
+                        <a href="javascript:void(0);" class="delete-section-image" title="Remove section image"
+                            style="position: absolute; top: -8px; right: -8px; background: #fff; border-radius: 50%; padding: 0px 6px; color: red; font-weight: bold; text-decoration: none; border: 1px solid #ccc;">
+                            &times;
+                        </a>
+
+                        <!-- Image -->
+                        <a target="_blank" href="<?= $existingImage ?>">
+                            <img class="m-2" width="25px" src="<?= $existingImage ?>" alt="">
+                        </a>
+                    </div>
+                <?php endif; ?>
+                
+                <!-- Hidden flag to track deletion -->
+                <input type="hidden" name="delete_section_image_flag" id="delete_section_image_flag" value="0">
+            <?php endif; ?>
+            <input class="form-control m-input sectionImage" type="file" name="section_image" accept="image/*">
+        </div>
+
     </div>
     <div class="row mt-3">
         <div class="col-10">
@@ -109,4 +142,34 @@ Task : Popup view for section setting
             dropdownParent: $('#sectionSettingsModal'),
         }).next().show();
     });
+</script>
+<script>
+$(document).ready(function () {
+    $('.delete-section-image').on('click', function (e) {
+        e.preventDefault();
+
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "You want to remove this section image!",
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#aaa',
+            confirmButtonText: 'Yes, remove it!'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Set hidden flag to indicate deletion
+                $('#delete_section_image_flag').val('1');
+
+                // Optionally hide the image + delete icon container
+                $(this).closest('div').hide();
+
+                Swal.fire(
+                    'Done!',
+                    'The section image will be removed on submit.',
+                    'success'
+                );
+            }
+        });
+    });
+});
 </script>

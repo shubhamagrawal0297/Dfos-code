@@ -146,7 +146,7 @@ $this->load->view("layout/header");
                                     Counter Value
                                 </label>
 								<span id="alert">*</span>
-                                <input class="form-control" type="text" value="<?=isset($counter_id) ? $edit_data->counter_value : '';?>" id="counter_value" name="counter_value" <?= isset($counter_id) ? ($edit_data->tag ? '' : 'required=""') : 'required=""';?> />
+                               	<input class="form-control" type="text" value="<?=isset($counter_id) ? $edit_data->analog_trigger_name : '';?>" id="counter_value" name="counter_value" <?= isset($counter_id) ? ($edit_data->tag ? '' : 'required=""') : 'required=""';?> />
 								
                             </div>
                         </div>

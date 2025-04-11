@@ -44,7 +44,8 @@ class BotApiAdminController extends CI_Controller
             "13"=>"Send Observation To SAP (BOT)", //@maulik@20092024 - ##sendObservationsBOT add option for send observation
             "14"=>"Model Creation (BOT)", //@maulik@01102024 - ##ModelCreation add option for model creation
             "15"=>"Model Status Change (BOT)", //@maulik@01102024 - ##ModelStatusChange add option for model status change
-            "16"=>"Batch Compatibility Excel (BOT)" //@maulik@16102024 - ##Batch Compatibility Excel
+            "16"=>"Batch Compatibility Excel (BOT)", //@maulik@16102024 - ##Batch Compatibility Excel,
+            "18" => "Find Next-FormID (Audit Submit)" //@kiran@20032025#findnextformidbot - In airflow config, Next form id needs to be sent
         );
 
         

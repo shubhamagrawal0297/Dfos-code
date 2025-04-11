@@ -367,7 +367,7 @@ $this->load->view("layout/header");
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLabel">Workflow Approval of a Form</h5>
+                    <h5 class="modal-title" id="exampleModalLabel">Change workflow status</h5>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
@@ -647,7 +647,7 @@ $this->load->view("layout/header");
             </div>
             <!-- @pravesh @24052024 - Workflow approval functionality to be added -->
             <div class="col-2 controls_btn">   
-                <a href="javascript:void(0);" data-toggle="modal" data-target="#workflowApproval<?= $fvf_main_form_id; ?>" class="btn btn-primary btn-md" title="Workflow Approval"> Workflow Approval</a>
+                <a href="javascript:void(0);" data-toggle="modal" data-target="#workflowApproval<?= $fvf_main_form_id; ?>" class="btn btn-primary btn-md" title="Workflow Approval"> Workflow Status</a>
             </div>
         </div>
     </div>

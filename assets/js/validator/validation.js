@@ -591,23 +591,24 @@
 
 			$("#profileEditForm").validate({
 				rules:{
-	                email: {
-						required: true,
-						email:true,
-						remote: {
-							url: site_url+"admin/user/LoginController/checkEmailAlready",
-							data: { user_id: $('#user_id_id').val() },
-							type: "get"
-						}
-					},
-					employee_id: {
-						required: false,
-						remote: {
-							url: site_url+"admin/user/LoginController/checkEmployeeIdAlready",
-							data: { user_id: $('#user_id_id').val() },
-							type: "get"
-						}
-					}
+	                //@kiran@10042025 - email & emp edit removed profile
+	                // email: {
+					// 	required: true,
+					// 	email:true,
+					// 	remote: {
+					// 		url: site_url+"admin/login/UserLoginController/checkEmailAlready",
+					// 		data: { user_id: $('#user_id_id').val(), company_id: $('#company_id_id').val() },//@kiran@10042025
+					// 		type: "get"
+					// 	}
+					// },
+					// employee_id: {
+					// 	required: false,
+					// 	remote: {
+					// 		url: site_url+"admin/user/LoginController/checkEmployeeIdAlready",
+					// 		data: { user_id: $('#user_id_id').val(), emp_id_prefix: $('#emp_id_prefix').val() }, //@kiran@10042025
+					// 		type: "get"
+					// 	}
+					// }
 				},
 				messages: {
 					email:{

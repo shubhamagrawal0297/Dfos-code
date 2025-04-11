@@ -16,6 +16,12 @@
 	        $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
             $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
 	        $this->Authorization = $this->AuditDashModel->getUserAuthToken($this->user_id);
+
+	        $is_manpower_planning = $this->SitefunctionIot->get_data_by_id('users','user_id',$this->user_id,"is_man_power_planning")[0]->is_man_power_planning ?? 0;
+
+			if($is_manpower_planning != 1){
+				redirect("admin/dashboard?clear=1",'refresh');die();
+			}
 			
 			// check module id session
             if(!isset($this->module_id) || empty($this->module_id)){

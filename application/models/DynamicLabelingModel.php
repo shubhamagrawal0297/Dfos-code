@@ -69,7 +69,8 @@ Class DynamicLabelingModel extends CI_Model
             (object) array("default_label"=>"plant","dynamic_label"=>"Plant","label_type"=>"infra"),
             (object) array("default_label"=>"area","dynamic_label"=>"Area","label_type"=>"infra"),
             (object) array("default_label"=>"resource","dynamic_label"=>"Resource","label_type"=>"infra"),
-            (object) array("default_label"=>"subresource","dynamic_label"=>"Sub Resource","label_type"=>"infra")
+            (object) array("default_label"=>"subresource","dynamic_label"=>"Sub Resource","label_type"=>"infra"),
+            (object) array("default_label"=>"line","dynamic_label"=>"Line","label_type"=>"infra")//@kiran@04042025
         );
         return $default_ar; 
     }

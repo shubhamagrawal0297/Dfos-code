@@ -37,8 +37,21 @@ if ($nc_list) {
                                 <strong><?= $dynamic_labels->app_question ?></strong> <?= $data->question_name ?><br>
                             <?php } ?>
 
-                            <?php if ($data->answer !== NULL && $data->answer !== '') { ?>
-                                <strong><?= $dynamic_labels->app_answer ?></strong> <?= $data->answer ?><br>
+                            <!-- @mitesh@31032025 DisplayPrefixInBold-->
+                            <?php if($data->answer_json ){
+                                ?>
+                                <p>
+                                    <?php 
+                                    foreach($data->answer_json as $ans)
+                                    {
+                                        ?>
+                                        <b><?=$ans->question_prefix?$ans->question_prefix:$dynamic_labels->app_answer?></b> <?=nl2br($ans->answer)?><br>
+                                        <?php
+                                    }
+                                ?>
+                                </p>
+                                <?php
+                                ?>
                             <?php } ?>
 
                             <?php //@kiran@30072024#ncsecondaryclosure

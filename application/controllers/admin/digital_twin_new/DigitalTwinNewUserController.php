@@ -238,6 +238,35 @@ class DigitalTwinNewUserController extends CI_Controller {
         }
         $this->load->view("digital_twin_new/users/subuser_add_new",$data);
     }
+
+    //@mitesh@02042025#UserLog
+    public function showUserLog($user_id)
+    {
+        //Chagne 7 from 2 at below in canAcessDigitalTwin(2) for IT Admin test, Also change following line in file application/views/digital_twin_new/users/digital_twin_user.php
+        //$showLogHistoryIcon = $this->user_role == 7?true:false;#2 = Company Admin
+
+        $this->UrlAccessModel->canAcessDigitalTwin(2); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
+
+        $data['user'] = $this->Sitefunction->fetchDataSingleRow(
+            "users",
+            array(
+                "user_id" => $user_id
+            )
+        );
+        $query = "SELECT ul.*,CONCAT(u.firstname, ' ', u.lastname) AS changed_by_name,u.email as changed_by_email from operational_logs ul
+                    JOIN users u ON u.user_id = ul.changed_by
+                    WHERE ul.user_id={$user_id} 
+                    ORDER BY ul.id desc";
+        $result = $this->db->query($query)->result();
+        
+        // echo "<pre>";
+        // print_r($data);
+        // die;
+
+        $data['log_data'] = $result;
+
+        $this->load->view("digital_twin_new/users/user_log", $data);
+    }
 }
 
 ?>

@@ -203,6 +203,7 @@ class FormTaskControllerApi extends REST_Controller {
                     
                     //$audit->answer = $auditansData->answer;
                     $audit->answer = $auditansData->answer ? $auditansData->answer : $audit->answer;//@kiran@25062024 - Pass answer in nc list;
+                    $audit->answer_json = $auditansData->answer_json;//@mitesh@31032025#378599 - DisplayPrefixInBold
 
                 endif;
                 //End@kiran@03012024
@@ -381,6 +382,7 @@ class FormTaskControllerApi extends REST_Controller {
                 $audit->sku_name = $auditansData->sku_name;
                 $audit->sku_label = $auditansData->sku_label;
                 $audit->answer = $auditansData->answer;
+                $audit->answer_json = $auditansData->answer_json;//@mitesh@31032025#378599 - DisplayPrefixInBold
                 //End@kiran@03012024
                 
                 $data[] = $audit;
@@ -631,6 +633,7 @@ class FormTaskControllerApi extends REST_Controller {
                 $audit->sku_name = $auditansData->sku_name;
                 $audit->sku_label = $auditansData->sku_label;
                 $audit->answer = $auditansData->answer;
+                $audit->answer_json = $auditansData->answer_json;//@mitesh@31032025#378599 - DisplayPrefixInBold
                 //End@kiran@03012024
                 
                 // @gunjan@02092024 - proxy date based on is_fvf_main_proxydate
@@ -891,6 +894,7 @@ class FormTaskControllerApi extends REST_Controller {
                 $audit->sku_name = $auditansData->sku_name;
                 $audit->sku_label = $auditansData->sku_label;
                 $audit->answer = $auditansData->answer;
+                $audit->answer_json = $auditansData->answer_json;//@mitesh@31032025#378599 - DisplayPrefixInBold
                 //End@kiran@03012024
                 
                 // @gunjan@02092024 - proxy date based on is_fvf_main_proxydate

@@ -439,6 +439,7 @@ class SiteFunction extends CI_Model
 
     protected $table_failed_login_attempts = "failed_login_attempts";
 
+    protected $table_operational_logs = "operational_logs";//@mitesh@01042025#UserLog
 
 
     public function __construct()
