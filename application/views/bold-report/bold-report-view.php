@@ -433,6 +433,7 @@
                 enablePopupResize: true
             },
             enableDropDownSearch: true,
+            parameters:reportParameters, //@kiran@11112024//@kiran@12042025
             hyperlink: onHyperlink,
             drillThrough: onDrillThrough,
             toolBarItemClick: ontoolBarItemClick
