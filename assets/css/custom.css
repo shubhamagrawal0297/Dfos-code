@@ -396,3 +396,9 @@ button.dt-button:active:not(.disabled):hover:not(.disabled), button.dt-button.ac
   margin-right: 5px;
   cursor: pointer;
 }
+
+
+/* #@mitesh@14042025#PQCS_Warning_Popup */
+.swal2-icon.swal2-warning{
+  font-size: 15px !important;
+}

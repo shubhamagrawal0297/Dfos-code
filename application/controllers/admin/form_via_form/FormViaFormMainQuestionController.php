@@ -1750,6 +1750,9 @@ class FormViaFormMainQuestionController extends CI_Controller
         // @maulik@25092024 - ##sectionTags
         $data['section_tags'] = $this->fetchSectionTags(array("company_id" => $this->company_id, "module_id" => $this->module_id, "global_tag_type" => "section"));
         //end
+        //@kiran@10042025#sectionAnswerReferenceRequired
+        $data["section_list"] = $this->Sitefunction->fetchData("form_via_form_main_sections",["fvf_main_form_id"=>$fvf_main_form_id,"fvf_section_id !=" => $fvf_section_id,"deleted_at"=>"0000-00-00 00:00:00"],'fvf_section_id,fvf_section_name');
+        //end
         $this->load->view('form_via_form/main/new/form_via_form_sectionSettings', $data);
     }
     // end
@@ -2821,6 +2824,11 @@ class FormViaFormMainQuestionController extends CI_Controller
         // @maulik@25022025 - ## section name should not repeated
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
 
+        //@kiran@10042025#sectionAnswerReferenceRequired
+        $required_section_id = $this->input->post("required_section_id");
+        $is_referenceaudit_filled = $this->input->post("is_referenceaudit_filled");
+        //end
+
          // Check if the section already exists (Avoid duplicates)
         $isAlready = $this->Sitefunction->fetchData(
             "form_via_form_main_sections",
@@ -2842,6 +2850,8 @@ class FormViaFormMainQuestionController extends CI_Controller
             "fvf_section_users" => $fvf_section_users ? $fvf_section_users : null,
             "assigned_tag_id" => $section_tags ? $section_tags : 0,  // @maulik@25092024 - ##sectionTags
             "is_hide_section" => $is_hide_section ? 1 : 0,
+            "required_section_id"=> $required_section_id ? $required_section_id : null,
+            "is_referenceaudit_filled"=> $is_referenceaudit_filled ? $is_referenceaudit_filled : 0
         );
 
         #@mitesh@09042025#section_image
@@ -7261,7 +7271,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         $getAuditId = $this->db->query("SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE fvf_main_form_id='" . $linkedFormID . "'")->result();
 
         //@gunjan@24062024-Get main form audit count to check if questions are uploded or not
-        $getMainFormAuditCount = $this->db->query("SELECT * FROM form_via_form_main_fields WHERE fvf_main_form_id='" . $formId . "'")->num_rows();
+        $getMainFormAuditCount = $this->db->query("SELECT * FROM form_via_form_main_fields WHERE fvf_main_form_id='" . $formId . "' AND deleted_at = '0000-00-00 00:00:00'")->num_rows();//@mitesh@14042025#DeletePQCSWorkFlow - Added deleted_at flag in where condition
 
         $assignPQCS = $this->db->query("SELECT module_department FROM modules WHERE module_id = (SELECT module_id FROM form_via_form_main_forms WHERE fvf_main_form_id = '" . $formId . "' )")->result();
         $modDept = $assignPQCS[0]->module_department;
@@ -8396,7 +8406,7 @@ class FormViaFormMainQuestionController extends CI_Controller
 
     public function processExcel()
     {
-        if ($_SERVER['HTTP_HOST'] == HERO_URL) {
+        //if ($_SERVER['HTTP_HOST'] == HERO_URL) {
 
             $fvf_main_form_id = $this->input->post("fvf_main_form_id");
 
@@ -9077,10 +9087,10 @@ class FormViaFormMainQuestionController extends CI_Controller
             //redirect(site_url().'admin/formviaform/main/field/sections/'.$fvf_main_form_id);
             echo site_url() . 'admin/formviaform/main/field/sections/' . $fvf_main_form_id;
             exit;
-        } else {
-            echo $_SERVER['HTTP_REFERER'];
-            //redirect($_SERVER['HTTP_REFERER']);
-        }
+        // } else {
+        //     echo $_SERVER['HTTP_REFERER'];
+        //     //redirect($_SERVER['HTTP_REFERER']);
+        // }
     }
 
     public function processExcel_Backup12Sep2024()
@@ -12160,4 +12170,78 @@ class FormViaFormMainQuestionController extends CI_Controller
         }
     }
     //@end
+
+    //@mitesh@14042025#DeletePQCSWorkFlow
+    public function deletePqcs($formId)
+    {
+        $status = "error";
+        $message  = "Something went wrong! Please try again";
+
+        if($formId)
+        {
+            $formId = base64_decode($formId);
+            
+            $workflowApproveStatus = $this->db->query("SELECT workflow_approve_status FROM form_via_form_main_forms WHERE fvf_main_form_id = '" . $formId . "'")->row();
+           
+            if($workflowApproveStatus->workflow_approve_status == 10 || $workflowApproveStatus->workflow_approve_status == 3)#3 = Draft, 10 = NPD Draft
+            {
+                $this->db->trans_start(); #StartTransaction
+
+                // -- Step 1: Update form_via_form_main_fields_opt_questions
+                $query = "UPDATE form_via_form_main_fields_opt_questions
+                    SET deleted_at = CURRENT_TIMESTAMP
+                    WHERE option_id IN (
+                        SELECT fvf_main_field_option_id 
+                        FROM form_via_form_main_field_options 
+                        WHERE fvf_main_field_id IN (
+                            SELECT fvf_main_field_id 
+                            FROM form_via_form_main_fields 
+                            WHERE fvf_main_form_id = $formId
+                        )
+                    )
+                ";
+                $this->db->query($query);
+
+                // -- Step 2: Update form_via_form_main_field_options
+                $query = "UPDATE form_via_form_main_field_options
+                    SET deleted_at = CURRENT_TIMESTAMP
+                    WHERE fvf_main_field_id IN (
+                        SELECT fvf_main_field_id 
+                        FROM form_via_form_main_fields 
+                        WHERE fvf_main_form_id = $formId
+                    );
+                ";
+                $this->db->query($query);
+
+                //-- Step 3: Update form_via_form_main_fields
+                $query = "UPDATE form_via_form_main_fields
+                    SET deleted_at = CURRENT_TIMESTAMP
+                    WHERE fvf_main_form_id = $formId
+                ";
+                $this->db->query($query); 
+
+                //-- Step 4: Update form_via_form_main_sections
+                $query = "UPDATE form_via_form_main_sections
+                    SET deleted_at = CURRENT_TIMESTAMP
+                    WHERE fvf_main_form_id = $formId;
+                ";
+                $this->db->query($query); 
+
+                if ($this->db->trans_status() === FALSE) {
+                    $this->db->trans_rollback(); #Rollback
+                } else {
+                    $this->db->trans_complete(); #Commit
+                    $status = "success";
+                    $message = "Deleted successfully";
+                }
+            }
+            else
+            {
+                $message  = "You cannot delete this workflow because its status is not in the desired state.";
+            }
+        }
+
+        $this->session->set_flashdata($status, $message);
+        redirect($_SERVER['HTTP_REFERER']);
+    }
 }

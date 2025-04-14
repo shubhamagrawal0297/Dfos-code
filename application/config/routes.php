@@ -3738,3 +3738,11 @@ $route['api/v3/checkauth'] = "api/v3/microservices/MicroservicesApiController/ch
 
 // @udit
 $route['api/v3/updateNcCardColor'] = "api/v3/microservices/MicroservicesApiController/updateNcCardColor";
+
+//@kiran@03042025#companyselectscreenapp - Feature - Company Listing to be shown if IT Admin mapped with multiple companies - API
+$route['api/v4/user/companies'] = 'api/v4/CompanySelectionControllerApi/userCompaniesList';
+$route['api/v4/user/company-user-data'] = 'api/v4/CompanySelectionControllerApi/companyUserData';
+//End@kiran
+
+#@mitesh@14042025#DeletePQCSWorkFlow
+$route['admin/formviaform/main/pqcs/delete/(:any)'] = "admin/form_via_form/FormViaFormMainQuestionController/deletePqcs/$1";

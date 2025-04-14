@@ -2,6 +2,11 @@
 Created by : Maulik @11072024
 Task : Popup view for section setting 
 -->
+<style>
+    .select2-dropdown{
+        z-index: 1050 !important;
+    }
+</style>
 <form class="m-form m-form--fit m-form--label-align-right" method="post" id="sectionSettingForm" action="<?= site_url(); ?>admin/formviaform/main/field/store/section-setting" enctype="multipart/form-data" novalidate>
     <input type="hidden" name="section_id" value="<?= $section->fvf_section_id; ?>">
     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
@@ -69,6 +74,26 @@ Task : Popup view for section setting
                 <?php } ?>
             </select>
         </div>
+
+        <!-- @kiran@10042025#sectionAnswerReferenceRequired -->
+        <div class="col-md-12 mt-3">
+            <span>Select Required Section <small class="text-muted">(Alert will show if the selected section is not submitted before submitting this section)</small></span>&nbsp;
+            <select class="form-control m-select2 sectionlist_required" id="sectionlist_required" name="required_section_id" style="width:100%;">
+                <?php if($section->required_section_id):?>
+                    <option value="0">No section</option>
+                <?php else:?>
+                    <option value="">Select Section</option>
+                <?php endif; ?>
+                <?php foreach ($section_list as $key => $value) { ?>
+                    <option value="<?= $value->fvf_section_id; ?>" <?=$section && $section->required_section_id == $value->fvf_section_id ? 'selected' : '';?>><?= $value->fvf_section_name; ?></option>
+                <?php } ?>
+            </select>
+        </div>
+        <div class="col-md-12 mt-3 answer_referenceaudit_check" style="display: none;">
+            <input type="checkbox" name="is_referenceaudit_filled" value="1" <?= ($section->is_referenceaudit_filled) ? "checked" : ''; ?> class="checkbox">
+            <span>Verify Answer Reference Audit Submission for Required Section</span>&nbsp;
+        </div>
+        <!-- End@kiran -->
 
         <div class="col-md-12 mt-3">
         <!-- #@mitesh@09042025#section_image -->
@@ -142,6 +167,22 @@ Task : Popup view for section setting
             dropdownParent: $('#sectionSettingsModal'),
         }).next().show();
     });
+
+    //@kiran@10042025#sectionAnswerReferenceRequired
+    $('#sectionlist_required').select2({
+        placeholder:"Select Section"
+    }).next().show();
+    $("#sectionlist_required").on('change',function(e){
+        $(".answer_referenceaudit_check").hide();
+        if($(this).val()){
+            $(".answer_referenceaudit_check").show();
+        }
+        if ($(this).val() == '0') {
+            $(".answer_referenceaudit_check input[type='checkbox']").prop('checked', false);
+        }
+    }).trigger('change');
+    //end@kiran
+
 </script>
 <script>
 $(document).ready(function () {

@@ -70,25 +70,12 @@ class OutlookLoginController extends CI_Controller {
         }
         
         $login_data = $api_response->Root;
-        //@kiran@24032025#ssoMultiEmail
-        if (in_array($login_data->user_role, [2, 7])) {
-            // Find email users
-            $totalEmail = $this->db->from("users u")
-                ->select('u.email')
-                ->join("companies c", "c.company_id = u.company_id", "inner") // Join instead of subquery
-                ->where("u.email", $email)
-                ->where("u.deleted_at", "0000-00-00 00:00:00")
-                ->where("u.user_status", 0)
-                ->where_in("u.user_role", [2, 7])
-                ->where("c.company_status", 0) // Applying company status filter
-                ->where("c.deleted_at", "0000-00-00 00:00:00") // Ensuring company is not deleted
-                ->get()
-                ->result();
-            if (count($totalEmail) > 1) {
-                $this->session->set_userdata('login_email_id', $email);
-                $this->session->set_userdata('accessToken', $accessToken);
-                redirect("admin/user/outlook/OutlookLoginController/selectCompany");
-            }
+        //@kiran@24032025#ssoMultiEmail //@kiran@03042025#companyselectscreenapp - Feature - Company Listing to be shown if IT Admin mapped with multiple companies - API
+        if($login_data->is_companyselect_screen){
+            $this->session->set_userdata('login_email_id', $email);
+            $this->session->set_userdata('login_user_id', $login_data->user_id);
+            $this->session->set_userdata('is_sociallogin', 'outlook');
+            redirect("admin/user/outlook/OutlookLoginController/selectCompany");
         }
         // end
 
@@ -107,6 +94,9 @@ class OutlookLoginController extends CI_Controller {
             'ipaddress' => $_SERVER['REMOTE_ADDR'],
             'useragent' => $_SERVER['HTTP_USER_AGENT']
          );
+        
+        //@kiran@25112024 - VAPT Session fixation issue resolved
+        $this->session->sess_regenerate(TRUE);
 
          $this->session->set_userdata('is_user_logged_in', $session_data);
 
@@ -115,47 +105,76 @@ class OutlookLoginController extends CI_Controller {
          $this->session->set_userdata('company_data' ,$company_session);
          $this->session->set_flashdata('success', 'Login Successfully.'); 
 
-         // if($login_data->user_role == 1){
-         //    redirect("admin/company/list");
-         // }
-         // if($login_data->user_role == 7){
-         //    redirect("admin/digital/twin");
-         // }
+        //  if($login_data->user_role == 1){
+        //     redirect("admin/company/list");
+        //  }
+        //  if($login_data->user_role == 7){
+        //     redirect("admin/digital/twin");
+        //  }
          
          redirect("admin/dashboard");  
     
     }
 
-    //@kiran@24032025#ssoMultiEmail
+    //@kiran@24032025#ssoMultiEmail //@kiran@03042025#companyselectscreenapp - Feature - Company Listing to be shown if IT Admin mapped with multiple companies - API
     public function selectCompany(){
+        
         $login_email_id = $this->session->userdata('login_email_id');
-        if(!$login_email_id){
+        $login_user_id = $this->session->userdata('login_user_id');
+
+        if(!$login_email_id || !$login_user_id){
+            $this->session->set_flashdata('error', 'UserId not found'); 
             redirect('login');
         }
-        $companies = $this->db->from('companies c')
-            ->select('u.user_id,CONCAT(u.firstname," ",u.lastname) as username,c.company_id,c.company_name,u.user_role,c.company_logo')
-            ->join('users u','c.company_id = u.company_id','inner')
-            ->where('u.email',$login_email_id)
-            ->where('u.deleted_at','0000-00-00 00:00:00')
-            ->where('c.deleted_at','0000-00-00 00:00:00')
-            ->where('c.company_status',0)
-            ->where('u.user_status',0)
-            ->get()
-            ->result();
+        
+        $authorization = $this->AuditDashModel->getUserAuthToken($login_user_id);
+        
+        $url  = site_url()."api/v4/user/companies?email=".$login_email_id."&user_id=".$login_user_id;
+        $companies = $this->Sitefunction->callAPI("GET",$url,"",$authorization);
+        if(!$companies){
+            $this->session->set_flashdata('error', 'Companies not found for this user.'); 
+            redirect('login');
+        }
+
         $data = [];
         $data['companies'] = $companies;
         $data['username'] = $companies ? $companies[0]->username : $login_email_id;
         $this->load->view('login/select_company',$data);
     }
 
-    //@kiran@24032025#ssoMultiEmail
+    //@kiran@24032025#ssoMultiEmail //@kiran@03042025#companyselectscreenapp - Feature - Company Listing to be shown if IT Admin mapped with multiple companies - API
     public function selectCompanyStore($company_id,$login_user_id){ 
 
         if(!$company_id || !$login_user_id){
             redirect('login');
         }
 
-        $login_data = $this->Sitefunction->fetchDataSingleRow("users",["user_id"=>$login_user_id]);
+        $authorization = $this->AuditDashModel->getUserAuthToken($login_user_id);
+
+        //@kiran@07042025
+        $is_sociallogin = $this->session->userdata('is_sociallogin');
+        $login_type = !$is_sociallogin ? 'email' : $is_sociallogin;
+
+        $url  = site_url()."api/v4/user/company-user-data?user_id=".$login_user_id."&login_type=".$login_type;
+        $login_data = $this->Sitefunction->callAPI("GET",$url,"",$authorization);
+        if(!$login_data){
+            $this->session->set_flashdata('error', 'Record not found for this user.'); 
+            redirect('login');
+        }
+
+        //@kiran@040402025 - Improvement - Implement Outlook login reference URL redirection functionalit
+        $is_sociallogin = $this->session->userdata('is_sociallogin');
+        if(!$is_sociallogin){
+            $isPassExpiredData = $this->User->checkPasswordExpired($login_data); //Check 90 days password expire policy
+            if($isPassExpiredData){
+                $this->session->set_flashdata(
+                    'error',
+                    'Your password has expired. Please update it to continue accessing your account.'
+                );
+                redirect('user/reset/newpassword/'.$isPassExpiredData);
+            }
+        }
+        //End
 
         $session_data = array(
             'USER_ID' => $login_data->user_id,
@@ -170,23 +189,32 @@ class OutlookLoginController extends CI_Controller {
             'group_id' => $login_data->group_id, //@maulik@29-08-2024 ##userpersona
             'ipaddress' => $_SERVER['REMOTE_ADDR'],
             'useragent' => $_SERVER['HTTP_USER_AGENT']
-         );
+        );
+        //@kiran@25112024 - VAPT Session fixation issue resolved
+        $this->session->sess_regenerate(TRUE);
+        $this->session->set_userdata('is_user_logged_in', $session_data);
 
-         $this->session->set_userdata('is_user_logged_in', $session_data);
-
-         $company_data = $this->CommonConnectionModel->getIdWiseData("companies","company_id",$company_id);
-         $company_session = array("company_id"=>$company_id,"company_name"=>$company_data->company_name,"company_logo"=>$company_data->company_logo,"super_dashboard_status"=>$company_data->super_dashboard_status,"theme_color"=>$company_data->theme_color);
-         $this->session->set_userdata('company_data' ,$company_session);
-         $this->session->set_flashdata('success', 'Login Successfully.'); 
-
-        //@kiran@02042025 - module listing issue
-        $tokenArg = array("user_id" => $login_data->user_id, "email" => $login_data->email, "timestamp" => now(), "company_id" => $login_data->company_id);
-        $token = $this->User->saveGenerateJwtToken($tokenArg);
-        //end
-
-        if($login_data->user_role == 1){
+        $company_data = $login_data;
+        $company_session = array("company_id"=>$company_id,"company_name"=>$company_data->company_name,"company_logo"=>$company_data->company_logo,"super_dashboard_status"=>$company_data->super_dashboard_status,"theme_color"=>$company_data->theme_color);
+        $this->session->set_userdata('company_data' ,$company_session);
+        $this->session->set_flashdata('success', 'Login Successfully.');
+        
+        if($login_data->user_role == 1){ //Super-admin
             redirect("admin/company/list");
         }
+
+        //@kiran@040402025 - Improvement - Implement Outlook login reference URL redirection functionalit
+        $referrer_url = $this->session->userdata('referrer_url');
+        if($referrer_url){
+            $this->User->redirectToRefererUrl(
+                [
+                    "referrer_url"=>$referrer_url,
+                    "user_id"=>$login_user_id,
+                    "login_data"=>$login_data
+                ]
+            );
+        }
+        //End
         
         redirect("admin/dashboard");  
     

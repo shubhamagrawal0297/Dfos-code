@@ -20,11 +20,11 @@ class IOTReportControllerNew extends CI_Controller
 
     // row data report start
 	public function rowReport()
-	{
+    {
         if(!isset($this->module_id) || empty($this->module_id)){
             redirect('admin/dashboard?clear=1','refrsh');
         }
-		$array_arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id);
+        $array_arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id);
         $this->data['machine_list'] = $this->ModuleModel->getModuleResourceListNew($this->module_id);
 
         // echo $this->db->last_query();exit;
@@ -32,39 +32,40 @@ class IOTReportControllerNew extends CI_Controller
         // $this->data['search_data'] = $this->IOTModel->getUserFilterHistory($this->user_id,$this->company_id,$this->module_id,"row");
         if(!empty($this->data['search_data']) && $this->data['search_data']->resources_ids != ''){
             $this->data['tags_list'] = $this->SitefunctionIot->get_data_by_id("ank_tags","resource_id",$this->data['machine_list'][0]->location_id,'tag_id,tag_type',array("deleted_at"=>"0000-00-00 00:00:00"));
-            $this->data['quarter_data'] = $this->SitefunctionIot->get_data_by_id("plc_floattable_table_list","resource_id",$this->data['search_data']->resources_ids,"*",array("table_type"=>"row"),"table_id","asc");
+            // $this->data['quarter_data'] = $this->SitefunctionIot->get_data_by_id("plc_floattable_table_list","resource_id",$this->data['search_data']->resources_ids,"*",array("table_type"=>"row"),"table_id","asc");
         }else{
             $this->data['tags_list'] = $this->SitefunctionIot->get_data_by_id("ank_tags","resource_id",$this->data['machine_list'][0]->location_id,'tag_id,tag_type',array("deleted_at"=>"0000-00-00 00:00:00"));
-        	$this->data['quarter_data'] = $this->SitefunctionIot->get_data_by_id("plc_floattable_table_list","resource_id",$this->data['machine_list'][0]->location_id,"*",array("table_type"=>"row"),"table_id","asc");
+            // $this->data['quarter_data'] = $this->SitefunctionIot->get_data_by_id("plc_floattable_table_list","resource_id",$this->data['machine_list'][0]->location_id,"*",array("table_type"=>"row"),"table_id","asc");
         }
         $this->load->view('computer_vision/iot_report/row_report/row_report',$this->data);
-	}
+    }
 	public function row_data_filter(){
         // Fetch member's records
         $resource_id = $this->input->post('resource_id');
         $selTag = $this->input->post("tag_id");
         $fromdate = $this->input->post("fromdate");
         $todate = $this->input->post("todate");
-        $quarter_table = $this->input->post("quarter_table");
+        // $quarter_table = $this->input->post("quarter_table");
         $today = $this->input->post("today");
-        if(!empty($quarter_table) && $quarter_table != 'current_q'){
-            $table_name = $quarter_table;
-            if(!$this->db->table_exists($table_name)){
-                $table_name = "plc_floattable_".$resource_id;
-            }
-        }else{
-        	$table_name = "plc_floattable_".$resource_id;
-        }
+        // if(!empty($quarter_table) && $quarter_table != 'current_q'){
+        //     $table_name = $quarter_table;
+        //     if(!$this->db->table_exists($table_name)){
+        //         $table_name = "plc_floattable_".$resource_id;
+        //     }
+        // }else{
+        //  $table_name = "plc_floattable_".$resource_id;
+        // }
 
+        $table_name = "plc_floattable_".$resource_id;
         $rowReportColArray = array();
 
         if(!empty($selTag)){
-    		foreach ($selTag as $key => $tid) {
+            foreach ($selTag as $key => $tid) {
                 if ($this->db->field_exists($tid, $table_name)) {
                     $rowReportColArray[] = $tid;
                 }
-    		}
-    	}
+            }
+        }
 
         if(!empty($today) && $today == 'checked'){
             $fromdate = date('Y-m-d');
@@ -110,7 +111,7 @@ class IOTReportControllerNew extends CI_Controller
             $i++;
             $object = array($i, $row->id, $row->created_at);
             foreach ($rowReportColArray as $tag_id) {
-            	$object[] = $row->$tag_id ?? '';
+                $object[] = $row->$tag_id ?? '';
             }
             $result_array[] = $object;
         }
@@ -153,28 +154,29 @@ class IOTReportControllerNew extends CI_Controller
         echo json_encode($data);
     }
     public function get_table_header(){
-    	$tag_id = $this->input->get("tag_id");
-        $quarter_table = $this->input->get("quarter_table");
+        $tag_id = $this->input->get("tag_id");
+        // $quarter_table = $this->input->get("quarter_table");
         $resource_id = $this->input->get("resource_id");
-        $table_name = "";
-        if(!empty($quarter_table) && $quarter_table != 'current_q'){
-            $table_name = $quarter_table;
-            if(!$this->db->table_exists($table_name)){
-                $table_name = "plc_floattable_".$resource_id;
-            }
-        }else{
-        	$table_name = "plc_floattable_".$resource_id;
-        }
-    	if(!empty($tag_id)){
-    		foreach ($tag_id as $key => $id) {
+        $table_name = "plc_floattable_".$resource_id;
+        // $table_name = "";
+        // if(!empty($quarter_table) && $quarter_table != 'current_q'){
+        //     $table_name = $quarter_table;
+        //     if(!$this->db->table_exists($table_name)){
+        //         $table_name = "plc_floattable_".$resource_id;
+        //     }
+        // }else{
+        //  $table_name = "plc_floattable_".$resource_id;
+        // }
+        if(!empty($tag_id)){
+            foreach ($tag_id as $key => $id) {
                 if ($this->db->field_exists($id, $table_name)) {
                     $res_id = substr($id, 3);
                     $tag_data = $this->Sitefunction->getIdWiseData("ank_tags","tag_id",$res_id);
                     $response[] = $tag_data;
                 }
-    		}
-    	}
-    	echo json_encode($response);
+            }
+        }
+        echo json_encode($response);
     }
     // row data report end
 

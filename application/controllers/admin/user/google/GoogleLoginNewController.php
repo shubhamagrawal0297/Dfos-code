@@ -43,7 +43,8 @@ class GoogleLoginNewController extends CI_Controller {
                 redirect('login');
             }
                 
-            $post_data = array("gmail_id"=>$accessToken,"email"=>$email); 
+            $tokenData = json_decode($accessToken);//@kiran@04042025
+            $post_data = array("gmail_id"=>$tokenData->access_token ?? '',"email"=>$email);
             $url = site_url()."api/v1/login/gmail";
             $api_response = $this->Sitefunction->callAPI("POST",$url,$post_data,$this->Authorization,"return_status");
             if($api_response && $api_response->status != "success"){
@@ -52,25 +53,12 @@ class GoogleLoginNewController extends CI_Controller {
             }
 
             $login_data = $api_response->Root;
-            //@kiran@24032025#ssoMultiEmail
-            if (in_array($login_data->user_role, [2, 7])) {
-                // Find email users
-                $totalEmail = $this->db->from("users u")
-                    ->select('u.email')
-                    ->join("companies c", "c.company_id = u.company_id", "inner") // Join instead of subquery
-                    ->where("u.email", $email)
-                    ->where("u.deleted_at", "0000-00-00 00:00:00")
-                    ->where("u.user_status", 0)
-                    ->where_in("u.user_role", [2, 7])
-                    ->where("c.company_status", 0) // Applying company status filter
-                    ->where("c.deleted_at", "0000-00-00 00:00:00") // Ensuring company is not deleted
-                    ->get()
-                    ->result();
-                if (count($totalEmail) > 1) {
-                    $this->session->set_userdata('login_email_id', $email);
-                    $this->session->set_userdata('accessToken', $accessToken);
-                    redirect("admin/user/outlook/OutlookLoginController/selectCompany");
-                }
+            //@kiran@24032025#ssoMultiEmail //@kiran@03042025#companyselectscreenapp - Feature - Company Listing to be shown if IT Admin mapped with multiple companies - API
+            if($login_data->is_companyselect_screen){
+                $this->session->set_userdata('login_email_id', $email);
+                $this->session->set_userdata('login_user_id', $login_data->user_id);
+                $this->session->set_userdata('is_sociallogin', 'google');//@kiran@04042025
+                redirect("admin/user/outlook/OutlookLoginController/selectCompany");
             }
             // end
 
@@ -89,7 +77,8 @@ class GoogleLoginNewController extends CI_Controller {
                 'ipaddress' => $_SERVER['REMOTE_ADDR'],
                 'useragent' => $_SERVER['HTTP_USER_AGENT']
             );
-
+            //@kiran@25112024 - VAPT Session fixation issue resolved
+            $this->session->sess_regenerate(TRUE);
             $this->session->set_userdata('is_user_logged_in', $session_data);
 
             $company_data = $this->CommonConnectionModel->getIdWiseData("companies","company_id",$login_data->company_id);

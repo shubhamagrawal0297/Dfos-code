@@ -72,9 +72,9 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                 <!-- <input type="checkbox" class="checkbox" name="is_display_in_new_tab" <?= $edit_data->is_display_in_new_tab == 1 ? 'checked' : ''; ?> value="1">&nbsp;<span title="This flag used to open report in new tab">Display In New Tab</span> &emsp; -->
                                 
                                 <!-- @kiran@24092024#boldreportindfos - Display bold report in dfos -->
-                                <input type="radio" class="radio checkbox" name="is_display_in_new_tab" <?= ($edit_data->is_display_in_new_tab == 1 || $edit_data->is_display_in_new_tab == 0) ? 'checked' : ''; ?> value="1" <?=!$edit_data ? 'checked' : '';?>>&nbsp;<span title="This flag is used to open report with login.">Open with login</span> &emsp;
+                                <input type="radio" class="radio checkbox" name="is_display_in_new_tab" <?= ($edit_data->is_display_in_new_tab == 1 || $edit_data->is_display_in_new_tab == 0) ? 'checked' : ''; ?> value="1" >&nbsp;<span title="This flag is used to open report with login.">Open with login</span> &emsp;
                                 
-                                <input type="radio" class="radio checkbox" name="is_display_in_new_tab" <?= $edit_data->is_display_in_new_tab == 2 ? 'checked' : ''; ?> value="2">&nbsp;<span title="This flag is used to open the bold report in DFOS. It will open the bold report in the DFOS URL, and for that, the user does not have to log in to the bold report.">Open without login</span> &emsp;
+                                <input type="radio" class="radio checkbox" name="is_display_in_new_tab" <?= $edit_data->is_display_in_new_tab == 2 ? 'checked' : ''; ?> value="2" <?=!$edit_data ? 'checked' : '';?>>&nbsp;<span title="This flag is used to open the bold report in DFOS. It will open the bold report in the DFOS URL, and for that, the user does not have to log in to the bold report.">Open without login</span> &emsp;
                                 <!-- End -->
 
                                 

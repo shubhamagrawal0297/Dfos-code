@@ -1428,4 +1428,100 @@ class User extends CI_Model
         }
     }
     //@end
+
+    //@kiran@03042025#companyselectscreenapp - Feature - Company Listing to be shown if IT Admin mapped with multiple companies - API
+    function isCompanySelectScreenShow($userData){
+        if (in_array($userData->user_role, [2, 7])) {
+            $emailData = $this->db->from("users u")
+                ->select('COUNT(u.email) as total_email')
+                ->join("companies c", "c.company_id = u.company_id", "inner")
+                ->where("u.email", $userData->email)
+                ->where("u.deleted_at", "0000-00-00 00:00:00")
+                ->where("u.user_status", 0)
+                ->where_in("u.user_role", [2, 7])
+                ->where("c.company_status", 0)
+                ->where("c.deleted_at", "0000-00-00 00:00:00")
+                ->get()
+                ->row();
+            if ($emailData && $emailData->total_email > 1) {
+                return 1; //Show company select screen
+            }
+        }
+        return 0; //Skip company select screen
+    }
+    //@kiran@040402025 - Improvement - Implement Outlook login reference URL redirection functionalit
+    function redirectToRefererUrl($arg){
+        $referrer_url = $arg['referrer_url'];
+        $user_id = $arg['user_id'];
+        $login_data = $arg['login_data'];
+        //Set module in session
+        $selectedModuleId = $this->getModuleIdFromReferrerUrl($referrer_url,$user_id);
+        if ($selectedModuleId) {
+            $this->setModuleSessionData($selectedModuleId);
+        }
+        //end
+        if (empty($login_data->type)) {
+            redirect($referrer_url);
+        } else {
+            return site_url($referrer_url);
+        }
+    }
+    private function getModuleIdFromReferrerUrl($referrer_url,$user_id){
+        $urlParts = parse_url($referrer_url);
+        $selectedModuleId = null;
+        $emailLogId = null;
+        if (isset($urlParts['query'])) {
+            parse_str($urlParts['query'], $query);
+            // Check for module_id or session_module_id first
+            if (!empty($query['module_id'])) {
+                $selectedModuleId = $query['module_id'];
+            } elseif (!empty($query['session_module_id'])) {
+                $selectedModuleId = $query['session_module_id'];
+            } elseif (!empty($query['email_log_id'])) {
+                $emailLogId = $query['email_log_id'];
+            }
+        }
+        // If we have email_log_id but no module_id yet
+        if ($emailLogId && !$selectedModuleId) {
+            $emailLogData = $this->EmailModel->getEmailLog($emailLogId);
+            $selectedModuleId = $emailLogData->module_id ?? null;
+        }
+        // Fallback to user's last selected module
+        if (!$selectedModuleId) {
+            $webSessionModuleId = $this->User->getSessionModuleId($user_id);
+            $selectedModuleId = $webSessionModuleId->web_session_module_id ?? null;
+        }
+        return $selectedModuleId;
+    }
+    private function setModuleSessionData($moduleId) {
+        $moduleData = $this->CommonConnectionModel->getIdWiseData("modules", "module_id", $moduleId);
+        if (!$moduleData) return false;
+        $sessionData = $this->session->userdata("is_user_logged_in");
+        $sessionData += [
+            'module_id' => $moduleData->module_id,
+            'module_insert_id' => $moduleData->module_id,
+            'module_name' => $moduleData->module_name,
+            'selected_module' => $moduleData->module_type,
+            'module_type' => $moduleData->module_type,
+            'module_group_id' => $moduleData->module_group_id,
+            'is_plant_asset' => $moduleData->is_plant_asset,
+            'is_aggregator' => $moduleData->is_aggregator,
+            'module_weld_dashboard' => $moduleData->weld_insight_status
+        ];
+        $this->session->set_userdata('is_user_logged_in', $sessionData);
+        return true;
+    }
+    public function checkPasswordExpired($login_data) {
+        // Get relevant timestamp (prefers password_updated_at, falls back to created_at)
+        $checkDate = $user->password_updated_at ?? $user->created_at ?? null;
+        // Calculate days since last update
+        $daysSinceUpdate = (time() - strtotime($checkDate)) / 86400;
+        // Check 90-day policy
+        if ($daysSinceUpdate > 90) {
+            $encrypt_user_id = $this->Sitefunction->encrypt($login_data->user_id);
+            return $encrypt_user_id;
+        }
+        return null;
+    }
+    //end
 }

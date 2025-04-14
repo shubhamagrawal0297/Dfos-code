@@ -518,8 +518,28 @@ $is_aggregator = $user_data['is_aggregator'];
                                 </span>
                             </li>
                             <?php foreach ($external_report as $ekey => $e_row) : ?>
-                                <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
+                                <!-- <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
                                     <a href="<?= site_url('admin/external/report/view/'); ?><?= $e_row->report_id; ?>" class="m-menu__link ">
+                                        <i class="m-menu__link-bullet fa fa-folder-open-o">
+                                            <span></span>
+                                        </i>
+                                        <span class="m-menu__link-text">
+                                            <?= $e_row->report_title; ?>
+                                        </span>
+                                    </a>
+                                </li> --><!-- @kiran@14042025 - code commented and below added -->
+                                <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
+                                <?php
+                                    $target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank"' : '';
+                                    //@kiran@24032025#boldreportindfos
+                                    $boldReportViewURL = $e_row->report_url;
+                                    if ($e_row->is_display_in_new_tab == 2):
+                                        $boldReportViewURL = site_url() . "admin/bold-report/view?reporturl=" . urlencode($e_row->report_url);
+                                        $target = "target='_blank'";
+                                    endif;
+                                    //end
+                                ?>
+                                <a href="<?= $boldReportViewURL; ?>" <?= $target ?> class="m-menu__link ">
                                         <i class="m-menu__link-bullet fa fa-folder-open-o">
                                             <span></span>
                                         </i>

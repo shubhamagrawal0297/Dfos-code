@@ -438,8 +438,24 @@ if ($is_open_url) {
 								<!-- Answer Div -->
 								<div class="question-ans-options">
 
-									<?php if ($value->fvf_main_field_type == "Textbox") { ?>
-										<textarea class="form-control" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" oninput="autoResize(this,<?=$value->fvf_main_field_id?>)" id="Textbox<?= $value->fvf_main_field_id; ?>_#clone_number#" required></textarea>
+									<?php if ($value->fvf_main_field_type == "Textbox") { 
+										$type_settings = $value->type_settings;
+										$convertFunction = ''; // Default 1 as type
+			
+										switch ($type_settings) {
+											case 2:
+												$convertFunction = 'toUpperCase';
+												break;
+											case 3:
+												$convertFunction = 'toLowerCase';
+												break;
+											case 4:
+												$convertFunction = 'toTitleCase';
+												break;
+										}
+
+										?>
+										<textarea class="form-control" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" oninput="autoResize(this,<?=$value->fvf_main_field_id?>);convertText(this, '<?= $convertFunction; ?>')" id="Textbox<?= $value->fvf_main_field_id; ?>_#clone_number#" required></textarea>
 									<?php } ?>
 
 									<?php if ($value->fvf_main_field_type == "Bluetooth") { ?>
@@ -2964,4 +2980,28 @@ if(false)
 				}
 		});
 	}
+
+	function convertText(textarea, conversionType = '') {
+        if (conversionType) {
+            let text = textarea.value;
+            let convertedText;
+            switch (conversionType) {
+                case 'toLowerCase':
+                    convertedText = text.toLowerCase();
+                    break;
+                case 'toUpperCase':
+                    convertedText = text.toUpperCase();
+                    break;
+                case 'toTitleCase':
+                    convertedText = text.replace(/\w\S*/g, function(txt) {
+                        return txt.charAt(0).toUpperCase() + txt
+                            .substr(1).toLowerCase();
+                    });
+                    break;
+                default:
+                    convertedText = text;
+            }
+            textarea.value = convertedText;
+        }
+    }
 </script>

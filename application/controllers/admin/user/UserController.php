@@ -3197,45 +3197,57 @@ class UserController extends CI_Controller
         }
 
 
-        //Check email already exits
-        $condition = array("email" => $email, "deleted_at" => "0000-00-00 00:00:00");
+        /* -------@kiran@14042025 ---*/
+        //Check if email already exists with join to companies table
+        $this->db->select('email');
+        $this->db->from('users u');
+        $this->db->join('companies c','u.company_id = c.company_id','inner');
+        $this->db->where('u.email',$email);
+        $this->db->where('u.deleted_at',"0000-00-00 00:00:00");
+        $this->db->where('c.deleted_at',"0000-00-00 00:00:00");
+        if ($user_role == 7) {
+            $this->db->where('u.company_id',$this->company_id);
+        }
         if ($user_id) {
-            $condition['user_id !='] = $user_id;
+            $this->db->where('u.user_id !=',$user_id);
         }
-        //@kiran@26032025 - Company wise unique email
-        if($user_role == 7){
-            $condition["company_id"] = $this->company_id;
-        }
-        //end
-        $email_already = $this->Sitefunction->fetchData("users", $condition, "user_id,company_id")[0] ?? "";
-        if ($email_already) {
-            $company_data = $this->Sitefunction->fetchData("companies", array("company_id" => $email_already->company_id), "company_name")[0] ?? "";
-            //$response = array('success' => false, 'error' => 'Email already exists with company name ' . $company_data->company_name . ''); //@gunjan@03102024 - code commented by gunjan
-            $response = array('success' => false, 'error' => 'Email already exists.'); //@gunjan @03102024 - Removed company name from the error.
+        $this->db->limit(1);
+        $email_already = $this->db->get();
+        if ($email_already->num_rows() > 0) {
+            $response = array(
+                'success' => false, 
+                'error' => 'Email already exists.'
+            );
             echo json_encode($response);
             return false;
         }
-        //End
-
-        //@maulik@26-07-2024 Check if the employee_id already contains the prefix
+        //End email
+        //Check if employee already exists with join to companies table
         if (strpos($employee_id, $emp_id_prefix) !== 0) {
             $employee_id = $emp_id_prefix . $employee_id;
         }
-        //end@maulik
-        
-        //Check employee already exits //@pravesh@10052024-add employee id prefix  
-        //$condition = array("employee_id" => $emp_id_prefix . $employee_id, "deleted_at" => "0000-00-00 00:00:00", "company_id" => $company_id); //@gunjan@21112024 -  code commented by gunjan
-        $condition = array("employee_id" => $employee_id, "deleted_at" => "0000-00-00 00:00:00", "company_id" => $company_id); //@gunjan@21112024 -  fix employee id duplication
+        $this->db->select('employee_id');
+        $this->db->from('users u');
+        $this->db->join('companies c','u.company_id = c.company_id','inner');
+        $this->db->where('u.employee_id',$employee_id);
+        $this->db->where('u.company_id',$company_id);
+        $this->db->where('u.deleted_at',"0000-00-00 00:00:00");
+        $this->db->where('c.deleted_at',"0000-00-00 00:00:00");
         if ($user_id) {
-            $condition['user_id !='] = $user_id;
-        } //print_r($condition);die;
-        $employe_already = $this->Sitefunction->fetchData("users", $condition, "user_id")[0] ?? "";
-        if ($employe_already) {
-            $response = array('success' => false, 'error' => 'Employee ID already exists.');
+            $this->db->where('u.user_id !=',$user_id);
+        }
+        $this->db->limit(1);
+        $employee_already = $this->db->get();
+        if ($employee_already->num_rows() > 0) {
+            $response = array(
+                'success' => false, 
+                'error' => 'Employee ID already exists.'
+            );
             echo json_encode($response);
             return false;
         }
-        //end
+        //End email
+        /*---------@kiran@end@14042025-------*/
 
         if($password){
             $password_en = $this->Sitefunction->encrypt($password);

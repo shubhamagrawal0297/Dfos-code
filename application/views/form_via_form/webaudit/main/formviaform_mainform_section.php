@@ -112,9 +112,26 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 					$url .= "&reference_answer_id=" . $_GET['reference_answer_id'];
 				}
 
+				#@mitesh@14042025#PQCS_Warning_Popup
+				$showAlert = isset($value->is_section_alert)?$value->is_section_alert:false;
+				$alertMessage = isset($value->section_alert_message)?$value->section_alert_message:false;
+				$dataHrefUrl = $url;
+				if($showAlert)
+				{
+					$url = "javascript:void(0)";
+				}
+				#End@mitesh@14042025#PQCS_Warning_Popup
+
 				set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
 			?>
-				<a class="show_loader" style="color: black;text-decoration: none;<?= $disable_click; ?>" href="<?= $url; ?>">
+				<a 
+				class="show_loader confirm-link" 
+				style="color: black;text-decoration: none;<?= $disable_click; ?>" 
+				href="<?= $url; ?>"
+				data-href="<?=$dataHrefUrl?>"
+				data-showalert="<?=$showAlert?>"
+				data-alert-message="<?=$alertMessage?>"
+				>
 					<div class="AuditView <?= $value->section_audit_status; ?>">
 						<strong>
 						<?php
@@ -146,4 +163,39 @@ $this->load->view("layout/image_preview");
 		e.preventDefault();
 		e.stopImmediatePropagation();
 	});
+
+	// #@mitesh@14042025#PQCS_Warning_Popup
+	$(document).ready(function() {
+		$('.confirm-link').on('click', function(e) {
+			e.preventDefault();
+			$("#loading_ajax").hide();
+
+			var targetUrl = $(this).data('href');
+			var showAlert = $(this).data('showalert');
+
+			if(showAlert)
+			{
+				var alertMessage = $(this).data('alert-message');
+
+				Swal.fire({
+					icon:'warning',
+					title: alertMessage,
+					// text: alertMessage,
+					showCancelButton: true,
+					confirmButtonText: 'OK',
+					cancelButtonText: 'Cancel'
+					}).then((result) => {
+					if (result.isConfirmed) {
+						window.location.href = targetUrl;
+					}
+					// else do nothing
+				});
+			}
+			else
+			{
+				window.location.href = targetUrl;
+			}
+		});
+	});
+	// #End@mitesh@14042025#PQCS_Warning_Popup
 </script>

@@ -968,6 +968,9 @@ class UserController extends REST_Controller
                     $res->selected_module_detail = $this->Sitefunction->fetchData("modules", array("module_id" => $res->selected_module_id, "deleted_at" => "0000-00-00 00:00:00"), "module_id,module_name,module_type")[0] ?? (object)array();
                 }
 
+                //@kiran@03042025#companyselectscreenapp - Feature - Company Listing to be shown if IT Admin mapped with multiple companies - API
+                $res->is_companyselect_screen = $this->User->isCompanySelectScreenShow($res);
+
                 $status = "success";
                 $message = "Login Successfully.";
                 $techfiles = $res;
@@ -1500,6 +1503,9 @@ class UserController extends REST_Controller
                 if ($res->selected_module_id) {
                     $res->selected_module_detail = $this->Sitefunction->fetchData("modules", array("module_id" => $res->selected_module_id, "deleted_at" => "0000-00-00 00:00:00"), "module_id,module_name,module_type")[0] ?? (object)array();
                 }
+
+                //@kiran@03042025#companyselectscreenapp - Feature - Company Listing to be shown if IT Admin mapped with multiple companies - API
+                $res->is_companyselect_screen = $this->User->isCompanySelectScreenShow($res);
 
                 $status = "success";
                 $message = "Login Successfully.";

@@ -1,0 +1,202 @@
+<?php
+//@kiran@03042025#companyselectscreenapp - Feature - Company Listing to be shown if IT Admin mapped with multiple companies - API
+if (! defined('BASEPATH')) exit('No direct script access allowed');
+
+require APPPATH . '/libraries/REST_Controller.php';
+
+class CompanySelectionControllerApi extends REST_Controller
+{
+    public function __construct()
+    {
+        parent::__construct();
+        $this->load->model('Sitefunction');
+        $this->load->library('authorizationcheck'); //@kiran@15102024 - NEW api for signup user
+    }
+    
+    //@kiran@03042025#companyselectscreenapp - Feature - Company Listing to be shown if IT Admin mapped with multiple companies - API
+    public function userCompaniesList_get(){
+        try
+        {
+            $input = $this->input->get();
+            $requiredFields = [
+                'email',
+                'user_id'
+            ];
+            $param_error = $this->authorizationcheck->checkRequiredParameters($requiredFields, 'get');
+            if ($param_error):
+                $this->response($param_error, 403);
+            endif;
+
+            //Validate Header Auth Token
+            $decodedToken = $this->authorizationcheck->checkAuthorization();
+            if (!$decodedToken):
+                $response = [
+                    'status' => 'invalid',
+                    'message' => SESSION_EXPIRE_MSG
+                ];
+                $this->response($response, 403);
+            endif;
+
+            $companies = $this->db->from('companies c')
+                ->select('u.user_id,CONCAT(u.firstname," ",u.lastname) as username,c.company_id,c.company_name,u.user_role,c.company_logo,u.email,u.Authorization')
+                ->join('users u','c.company_id = u.company_id','inner')
+                ->where('u.email',$input['email'])
+                ->where('u.deleted_at','0000-00-00 00:00:00')
+                ->where('c.deleted_at','0000-00-00 00:00:00')
+                ->where('c.company_status',0)
+                ->where('u.user_status',0)
+                ->get()
+                ->result();
+            if(empty($companies)) {
+                $response = [
+                    'status' => 'error',
+                    'message' => 'Companies not found'
+                ];
+                $this->response($response, 404);
+            }
+
+            $data = [];
+            foreach($companies as $company){
+                $company->company_logo_url = site_url() . "assets/image_used/logo_login.png";
+                if ($company->company_logo):
+                    $company_logo_url = IMAGES_UPLOAD_DISPLAY_PATH . "company_logos/" . $company->company_logo;
+                    if (file_exists($company_logo_url)):
+                        $company->company_logo_url = site_url() . $company_logo_url;
+                    endif;
+                endif;
+
+                //Generate Auth Token
+                if (!$company->Authorization):
+                    $tokenArg = array(
+                        "user_id" => $company->user_id, 
+                        "email" => $company->email, 
+                        "timestamp" => now(), 
+                        "company_id" => $company->company_id
+                    );
+                    $token = $this->User->saveGenerateJwtToken($tokenArg);
+                    $company->Authorization = $token;
+                endif;
+                //end
+                
+                $data[] = $company;
+            }
+
+            $response = [
+                'status' => 'success',
+                'message' => 'Company listed successfully',
+                'Root' => $data
+            ];
+            $this->response($response, 200);
+
+        } catch (Exception $e) {
+            $error = [
+                'status' => 'error',
+                'message' => $e->getMessage() //$e->getLine()
+            ];
+            $this->response($error, 500);
+        }
+    }
+
+    //@kiran@03042025#companyselectscreenapp - Feature - Company Listing to be shown if IT Admin mapped with multiple companies - API
+    public function companyUserData_get(){
+        try
+        {
+            $input = $this->input->get();
+            $requiredFields = [
+                'user_id',
+            ];
+            $param_error = $this->authorizationcheck->checkRequiredParameters($requiredFields, 'get');
+            if ($param_error):
+                $this->response($param_error, 403);
+            endif;
+
+            //Validate Header Auth Token
+            $decodedToken = $this->authorizationcheck->checkAuthorization();
+            if (!$decodedToken):
+                $response = [
+                    'status' => 'invalid',
+                    'message' => SESSION_EXPIRE_MSG
+                ];
+                $this->response($response, 403);
+            endif;
+
+            $login_type = $input['login_type']; //@kiran@07042025 - Values : (email, apple, google, outlook)
+
+            $userData = $this->db->from('users u')
+                ->select('u.*,c.company_id,c.company_name,u.user_role,c.company_logo,c.super_dashboard_status,c.theme_color')
+                ->join('companies c','c.company_id = u.company_id','inner')
+                ->where('u.user_id',$input['user_id'])
+                ->where('u.deleted_at','0000-00-00 00:00:00')
+                ->where('c.deleted_at','0000-00-00 00:00:00')
+                ->where('c.company_status',0)
+                ->where('u.user_status',0)
+                ->get()
+                ->row();
+            if(empty($userData)) {
+                $response = [
+                    'status' => 'error',
+                    'message' => 'User not found'
+                ];
+                $this->response($response, 404);
+            }
+            
+            unset($userData->device_android);
+            unset($userData->device_iphone);
+            unset($userData->outlook_token);
+            unset($userData->gmail_id);
+            unset($userData->password);
+
+            //User Profile Pic
+            $userData->user_avatar = $userData->user_avatar != '' ? site_url() . IMAGES_UPLOAD_DISPLAY_PATH . "profile_pic/" . $userData->user_avatar : site_url() . IMAGES_UPLOAD_DISPLAY_PATH . "user_avatar_default.png";
+            
+            //Company Logo URL return
+            $userData->company_logo_url = site_url() . "assets/image_used/logo_login.png";
+            if ($userData->company_logo):
+                $company_logo_url = IMAGES_UPLOAD_DISPLAY_PATH . "company_logos/" . $userData->company_logo;
+                if (file_exists($company_logo_url)):
+                    $userData->company_logo_url = site_url() . $company_logo_url;
+                endif;
+            endif;
+
+            //Generate Auth Token
+            if (!$userData->Authorization):
+                $tokenArg = array(
+                    "user_id" => $userData->user_id, 
+                    "email" => $userData->email, 
+                    "timestamp" => now(), 
+                    "company_id" => $userData->company_id
+                );
+                $token = $this->User->saveGenerateJwtToken($tokenArg);
+                $userData->Authorization = $token;
+            endif;
+            
+            //Return Selected Module Data
+            $userData->selected_module_detail = strtolower($userData->device_type) == 'iphone' ? (object)array() : null; //@mitesh@08022025
+            if ($userData->selected_module_id) {
+                $userData->selected_module_detail = $this->Sitefunction->fetchData("modules", array("module_id" => $userData->selected_module_id, "deleted_at" => "0000-00-00 00:00:00"), "module_id,module_name,module_type,selected_tab_id,selected_page_id,is_plant_asset,is_aggregator,weld_insight_status")[0] ?? (strtolower($userData->device_type) == 'iphone' ? (object)array() : null); //@mitesh@08022025
+            }
+            
+            //@kiran@07042025 - Reset Password and MFA related functionality disable for social login
+            if($login_type && $login_type !='email'){
+                $userData->is_new_password = '0';
+                $userData->enable_mfa = '0';
+                $userData->enable_password = '0';
+            }
+
+            $response = [
+                'status' => 'success',
+                'message' => 'User detail listed',
+                'Root' => $userData
+            ];
+            $this->response($response, 200);
+
+        } catch (Exception $e) {
+            $error = [
+                'status' => 'error',
+                'message' => $e->getMessage() //$e->getLine()
+            ];
+            $this->response($error, 500);
+        }
+    }
+}
+?>

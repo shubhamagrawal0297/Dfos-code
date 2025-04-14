@@ -1392,6 +1392,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         answer: selectedValue,
                         option_id: selectedOptionId,
                         user_id: "<?= $user_id ?>",
+                        fvf_schedule_id: "<?= $fvf_schedule_id ?>",
                         infra_data: JSON.stringify(infraQuestions) // Ensuring infraQuestions is always passed as a JSON string
                     },
                     success: function(res) {
