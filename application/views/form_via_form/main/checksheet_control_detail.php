@@ -593,7 +593,7 @@ if ($mainform_data->is_secondary == '1') {
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                     <div class="m-portlet__body" style="padding-left: 30px;padding-right: 30px;padding-top: 22px;padding-bottom: 36px;">
                         <div class="col-12 row">
-                            <div class="form-group m-form__group col-md-9 mt-2">
+                            <div class="form-group m-form__group col-md-4 mt-2">
                                 <label>Checksheet Tag</label>
                                 <select class="form-control" name="global_tag_id" id="global_tag_id_id">
                                     <option value="">No Tag</option>
@@ -607,6 +607,12 @@ if ($mainform_data->is_secondary == '1') {
                                     ?>
                                 </select>
                             </div>
+                            <!-- //@kiran@15042025#universal_tag_id -->
+                            <div class="form-group m-form__group col-md-4 pt-2">
+                                <label>Universal Tag Id </label>
+                                <input type="number" name="universal_tag_id" value="<?=$mainform_data->universal_tag_id;?>" class="form-control"/>
+                            </div>
+                            <!-- end -->
                             <div class="col-3 mt-4" style="padding-top: 8px;">
                                 <button type="Submit" class="btn btn-success mt-1">Submit
                                 </button>

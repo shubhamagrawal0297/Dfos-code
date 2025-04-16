@@ -1328,6 +1328,17 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                                 $insert_ar['answer_nc_approvers'] = $fieldData->question_nc_approvers;
                             }
                             //End
+                        } else {
+                            //@kiran@15042025 - Bug - NC saved in draft - if we select NC option again then name of previous user selected for NC responsibility comes by default
+                            $insert_ar['task_responsibility_id'] = 0;
+                            $insert_ar['task_target_date'] = '0000-00-00';
+                            $insert_ar['task_status'] = 0;
+                            $insert_ar['task_assigned_at'] = NULL;
+                            $insert_ar['is_nc_hold'] = NULL;
+                            $insert_ar['workflow_type'] = 0;
+                            $insert_ar['workflow_userids'] = NULL;
+                            $insert_ar['workflow_ncform_id'] = NULL;
+                            //end
                         }
 
                         //@mitesh@saveasdraft@08072024

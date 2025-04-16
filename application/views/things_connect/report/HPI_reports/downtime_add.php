@@ -5,6 +5,9 @@
     $cl_station_master = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"station_master");
     $cl_remark = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"remark");
     $cl_action = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"action");
+    $cl_sub_reason = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"sub_reason");
+
+    $is_sub_reason_show = $this->ThingsConnectReportModel->get_sub_reasons_by_company($this->company_id); 
 ?>
 <style type="text/css">
     #sample_2 tbody td{
@@ -52,6 +55,9 @@
                     <?php if($cl_downtime_reason->is_display): ?>
                         <th><?=$cl_downtime_reason->columnName;?></th>
                     <?php endif;?>
+                    <?php if($cl_sub_reason->is_display && $is_sub_reason_show && !$report_type): ?>
+                        <th><?=$cl_sub_reason->columnName;?></th>
+                    <?php endif;?>
                     <?php if($cl_station_master->is_display): ?>
                         <th><?=$cl_station_master->columnName;?></th>
                     <?php endif;?>
@@ -73,7 +79,11 @@
                 </thead>
                 <tbody>
                     <?php if(!empty($dataList)) { ?>
-                    <?php foreach ($dataList as $key => $row) { ?>
+                    <?php foreach ($dataList as $key => $row) { 
+                        
+                        $sub_reason_list = $this->SitefunctionIot->get_data_by_id("tbl_sub_reason","reason_id",$row->rejection_id);
+
+                        ?>
                     <tr>
                         <?php if($cl_downtime_min->is_display): ?>
                             <td>
@@ -84,7 +94,7 @@
                         <?php endif;?>
                         <?php if($cl_downtime_reason->is_display): ?>
                             <td>
-                                <select class="form-control m-input" name="rejection_id[]" required >
+                                <select class="form-control m-input" name="rejection_id[]" onchange="updateSubReason(this,'<?=($key + 1);?>')" required >
                                     <option value="">Select Reason</option>
                                     <?php if(!empty($rejection_list)) : ?>
                                         <?php foreach ($rejection_list as $rkey => $rvalue) : ?>
@@ -95,6 +105,18 @@
                                     <option value="123457"  <?=(!empty($row->rejection_id) && $row->rejection_id == 123457 ? 'selected' : '');?> >Preventive Maintenance</option>
                                     <option value="123458"  <?=(!empty($row->rejection_id) && $row->rejection_id == 123458 ? 'selected' : '');?> >Tool Preventive Maintenance</option>
                                     <option value="123459"  <?=(!empty($row->rejection_id) && $row->rejection_id == 123459 ? 'selected' : '');?> >Other Downtime No Plan</option>
+                                </select>
+                            </td>
+                        <?php endif;?>
+                        <?php if($cl_sub_reason->is_display && $is_sub_reason_show && !$report_type): ?>
+                            <td>
+                                <select class="form-control m-input" id="sub_reason_<?=($key + 1);?>" name="sub_reason_id[]" >
+                                    <option value="">Select SubReason</option>
+                                    <?php if(!empty($sub_reason_list)) : ?>
+                                        <?php foreach ($sub_reason_list as $skey => $svalue) : ?>
+                                            <option value="<?=$svalue->id;?>" <?=(!empty($row->sub_reason_id) && $row->sub_reason_id == $svalue->id ? 'selected' : '');?> ><?=$svalue->reason_name;?></option>
+                                        <?php endforeach; ?>
+                                    <?php endif; ?>
                                 </select>
                             </td>
                         <?php endif;?>
@@ -138,7 +160,7 @@
                         <?php endif;?>
                         <?php if($cl_downtime_reason->is_display): ?>
                             <td>
-                                <select class="form-control m-input" name="rejection_id[]" required >
+                                <select class="form-control m-input"  name="rejection_id[]" onchange="updateSubReason(this,1)" required >
                                     <option value="">Select Reason</option>
                                     <?php if(!empty($rejection_list)) : ?>
                                         <?php foreach ($rejection_list as $rkey => $rvalue) : ?>
@@ -149,6 +171,13 @@
                                     <option value="123457">Preventive Maintenance</option>
                                     <option value="123458">Tool Preventive Maintenance</option>
                                     <option value="123459">Other Downtime No Plan</option>
+                                </select>
+                            </td>
+                        <?php endif;?>
+                        <?php if($cl_sub_reason->is_display && $is_sub_reason_show && !$report_type): ?>
+                            <td>
+                                <select class="form-control m-input" name="sub_reason_id[]" id="sub_reason_1" >
+                                    <option value="">Select SubReason</option>
                                 </select>
                             </td>
                         <?php endif;?>
@@ -217,7 +246,11 @@
         <?php endif;?>
 
         <?php if($cl_downtime_reason->is_display): ?>
-            row_html += '<td><select class="form-control m-input" name="rejection_id[]" required ><option value="">Select Reason</option><?php if(!empty($rejection_list)) : ?><?php foreach ($rejection_list as $rkey => $rvalue) : ?><option value="<?=$rvalue->id;?>"><?=$rvalue->reason;?></option><?php endforeach; ?><?php endif; ?><option value="123456">Planned Downtime</option><option value="123457">Preventive Maintenance</option><option value="123458">Tool Preventive Maintenance</option><option value="123459">Other Downtime No Plan</option></select></td>';
+            row_html += '<td><select class="form-control m-input" name="rejection_id[]" onchange="updateSubReason(this,'+ q_countar +')" required ><option value="">Select Reason</option><?php if(!empty($rejection_list)) : ?><?php foreach ($rejection_list as $rkey => $rvalue) : ?><option value="<?=$rvalue->id;?>"><?=$rvalue->reason;?></option><?php endforeach; ?><?php endif; ?><option value="123456">Planned Downtime</option><option value="123457">Preventive Maintenance</option><option value="123458">Tool Preventive Maintenance</option><option value="123459">Other Downtime No Plan</option></select></td>';
+        <?php endif;?>
+
+        <?php if($cl_sub_reason->is_display && $is_sub_reason_show && !$report_type): ?>
+            row_html += '<td><select class="form-control m-input" name="sub_reason_id[]" id="sub_reason_'+ q_countar +'" ><option value="">Select SubReason</option></select></td>';
         <?php endif;?>
 
         <?php if($cl_station_master->is_display): ?>
@@ -299,4 +332,35 @@
             }
         });
     }
+
+    // @Nilesh@280325##get sub reason list 
+    function updateSubReason(selectElement, key) {
+        var reason_id = selectElement.value; // Get selected rejection_id
+        var subReasonDropdown = document.getElementById("sub_reason_" + key);
+
+        // Clear existing options
+        subReasonDropdown.innerHTML = '<option value="">Select SubReason</option>';
+
+        if (reason_id) {
+            $.ajax({
+                url: "<?= base_url('admin/things_connect/ThingsConnectReportController/get_sub_reasons'); ?>",
+                type: "POST",
+                data: { reason_id: reason_id },
+                dataType: "json",
+                success: function(response) {
+                    if (response.length > 0) {
+                        response.forEach(function(subReason) {
+
+                            console.log(subReason.reason_name);
+
+                            var option = new Option(subReason.reason_name, subReason.id);
+                            subReasonDropdown.add(option);
+                        });
+                    }
+                }
+            });
+        }
+    }
+    
+
 </script>

@@ -783,17 +783,19 @@ if (!$isQuestionCreationAvailable):
                                                             <input id="hidden_past_days_value" class="hidden_past_days" type="hidden" name="past_days[<?= $qvalue->fvf_main_field_id ?>]" value="<?= $qvalue->past_days ?>">
                                                             <input id="hidden_future_days_value" class="hidden_future_days" type="hidden" name="future_days[<?= $qvalue->fvf_main_field_id ?>]" value="<?= $qvalue->future_days ?>">
 
-                                                            <div class="row col-md-12">
-                                                                <span><strong>Note: </strong>Add value 1 to consider current day</span>
+                                                            <div class="col-md-12 mb-3">
+                                                                <div class="col-md-12">
+                                                                    <span><strong>Note: </strong>Add value 1 to consider current day</span>
+                                                                </div>
                                                             </div>
                                                             <div class="col-md-12 mt-2" style="display: flex;">
                                                                 <div class="col-md-4">
                                                                     <label class="form-label">Past Days</label>
                                                                 </div>
                                                                 <div class="col-md-7">
-                                                                    <a class="btn btn-secondary btn-pastDays-plus" style="border-radius: 50%;" data-question="<?= $qvalue->question_id ?>"><i class="fa fa-plus" aria-hidden="true"></i></a>
-                                                                    <span id="pastDaysCount_<?= $qvalue->question_id ?>" class="pastDays_<?= $qvalue->question_id ?> daysCount"><?= $qvalue->past_days ?></span>
                                                                     <a class="btn btn-secondary btn-pastDays-minus" style="border-radius: 50%;" data-question="<?= $qvalue->question_id ?>"><i class="fa fa-minus" aria-hidden="true"></i></a>
+                                                                    <span id="pastDaysCount_<?= $qvalue->question_id ?>" class="pastDays_<?= $qvalue->question_id ?> daysCount"><?= $qvalue->past_days ?></span>
+                                                                    <a class="btn btn-secondary btn-pastDays-plus" style="border-radius: 50%;margin-left:0px;vertical-align: unset;" data-question="<?= $qvalue->question_id ?>"><i class="fa fa-plus" aria-hidden="true"></i></a>
                                                                 </div>
                                                             </div>
                                                             <div class="col-md-12 mt-3" style="display: flex;">
@@ -801,9 +803,9 @@ if (!$isQuestionCreationAvailable):
                                                                     <label class="form-label">Future Days</label>
                                                                 </div>
                                                                 <div class="col-md-7">
-                                                                    <a class="btn btn-secondary btn-futureDays-plus" style="border-radius: 50%;" data-question="<?= $qvalue->question_id ?>"><i class="fa fa-plus" aria-hidden="true"></i></a>
-                                                                    <span id="futureDaysCount" class="futureDays_<?= $qvalue->question_id ?> daysCount" name="future_days[<?= $qvalue->fvf_main_field_id ?>]"><?= $qvalue->future_days ?></span>
                                                                     <a class="btn btn-secondary btn-futureDays-minus" style="border-radius: 50%;" data-question="<?= $qvalue->question_id ?>"><i class="fa fa-minus" aria-hidden="true"></i></a>
+                                                                    <span id="futureDaysCount" class="futureDays_<?= $qvalue->question_id ?> daysCount" name="future_days[<?= $qvalue->fvf_main_field_id ?>]"><?= $qvalue->future_days ?></span>
+                                                                    <a class="btn btn-secondary btn-futureDays-plus" style="border-radius: 50%;margin-left:0px;vertical-align: unset;" data-question="<?= $qvalue->question_id ?>"><i class="fa fa-plus" aria-hidden="true"></i></a>
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -851,6 +853,23 @@ if (!$isQuestionCreationAvailable):
                                                             </div>
                                                         </div>
                                                     <?php endif; ?>
+
+                                                    <!-- @kiran@11042025 - 381899 - In pcro min and max weight of the selected SKU should be always visible while filling the audit. (Bluetooth answer type) - Admin & Api -->
+                                                    <?php if ($qvalue->answer_type == 'Bluetooth') : ?>
+                                                        <div id="BluetoothOption_<?= $qvalue->question_id ?>" class="Bluetooth">
+                                                            <div id="BluetoothDiv" class="row col-md-12 ml-2">
+                                                                <div class="col-md-4">
+                                                                    <label class="form-label">Bluetooth Min Value</label>
+                                                                    <input class="form-control m-input" type="number" placeholder="Enter Min Value" name="bluetooth_min_range[<?= $qvalue->question_id ?>]" value="<?= $qvalue->number_min_range; ?>" step="0.0001">
+                                                                </div>
+                                                                <div class="col-md-4">
+                                                                    <label class="form-label">Bluetooth Max Value</label>
+                                                                    <input class="form-control m-input" type="number" placeholder="Enter Max Value" name="bluetooth_max_range[<?= $qvalue->question_id ?>]" value="<?= $qvalue->number_max_range; ?>" step="0.0001">
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    <?php endif; ?>
+                                                    <!-- End@kiran@11042025 -->
 
                                                     <!--@udit 17022024  attachment add
 
@@ -1999,6 +2018,12 @@ if (!$isQuestionCreationAvailable):
                                                         <span><strong>ID:</strong>&nbsp;<span id='displayID<?= $qvalue->fvf_main_field_id; ?>'><?= $qvalue->fvf_main_field_id; ?></span></span>
                                                     </div>
                                                 </div>
+                                                <!-- //@kiran@15042025#universal_tag_id -->
+                                                <div class="col-md-12 mb-3">
+                                                    <label>Universal Tag Id</label> 
+                                                    <input type="number" name="universal_tag_id[<?= $qvalue->question_id ?>]" value="<?=$qvalue->universal_tag_id;?>" placeholder="Universal Tag Id" class="form-control"/>
+                                                </div>
+                                                <!-- end -->
                                                 <div class="col-md-12 mb-3">
                                                     <span style="padding: 8px;" class="btn btn-primary questionInfo" data-rel="<?= $qvalue->question_id ?>">Information</span>
                                                     <?php if (!$noQuestion) { ?>
@@ -2191,6 +2216,22 @@ if (!$isQuestionCreationAvailable):
                                             </div>
                                         </div>
                                     </div>
+
+                                    <!-- @kiran@11042025 - 381899 - In pcro min and max weight of the selected SKU should be always visible while filling the audit. (Bluetooth answer type) - Admin & Api -->
+                                    <div id="BluetoothOption">
+                                        <div id="BluetoothDiv" class="row col-md-12 ml-2">
+                                            <div class="col-md-4">
+                                                <label class="form-label">Bluetooth Min Value</label>
+                                                <input class="form-control m-input bluetooth_min_range" type="number" placeholder="Enter Min Value" name="bluetooth_min_range[]" value="" step="0.0001">
+                                            </div>
+                                            <div class="col-md-4">
+                                                <label class="form-label">Bluetooth Max Value</label>
+                                                <input class="form-control m-input bluetooth_max_range" type="number" placeholder="Enter Max Value" name="bluetooth_max_range[]" value="" step="0.0001">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!--end -->
+
                                     <!-- @Maulik 30-04-2024 Add multiple image upload limit -->
                                     <div id="MultipleImageOption">
                                         <div id="MultiImageDiv" class="row col-md-12">
@@ -2460,9 +2501,10 @@ if (!$isQuestionCreationAvailable):
                                     </div>
 
                                     <div id="DateOption">
-
-                                        <div class="row col-md-12">
-                                            <span><strong>Note: </strong>Add value 1 to consider current day</span>
+                                        <div class="col-md-12 mb-3">
+                                            <div class="col-md-12">
+                                                <span><strong>Note: </strong>Add value 1 to consider current day</span>
+                                            </div>
                                         </div>
                                         <div id="DateDiv" class="row col-md-12 mt-3">
                                             <input id="hidden_past_days_value_new" class="hidden_past_days_new" type="hidden" name="past_days[]" value="">
@@ -2472,9 +2514,9 @@ if (!$isQuestionCreationAvailable):
                                                     <label class="form-label">Past Days</label>
                                                 </div>
                                                 <div class="col-md-7">
-                                                    <a class="btn btn-secondary btn-pastDays-plus-new" style="border-radius: 50%;"><i class="fa fa-plus" aria-hidden="true"></i></a>
-                                                    <span id="pastDaysCountNew" class="pastDays-new daysCount">0</span>
                                                     <a class="btn btn-secondary btn-pastDays-minus-new" style="border-radius: 50%;"><i class="fa fa-minus" aria-hidden="true"></i></a>
+                                                    <span id="pastDaysCountNew" class="pastDays-new daysCount">0</span>
+                                                    <a class="btn btn-secondary btn-pastDays-plus-new" style="border-radius: 50%;margin-left:0px;vertical-align: unset;"><i class="fa fa-plus" aria-hidden="true"></i></a>
                                                 </div>
                                             </div>
                                             <div class="col-md-12 mt-3" style="display: flex;">
@@ -2482,9 +2524,9 @@ if (!$isQuestionCreationAvailable):
                                                     <label class="form-label">Future Days</label>
                                                 </div>
                                                 <div class="col-md-7">
-                                                    <a class="btn btn-secondary btn-futureDays-plus-new" style="border-radius: 50%;"><i class="fa fa-plus" aria-hidden="true"></i></a>
-                                                    <span id="futureDaysCountNew" class="futureDays-new daysCount">0</span>
                                                     <a class="btn btn-secondary btn-futureDays-minus-new" style="border-radius: 50%;"><i class="fa fa-minus" aria-hidden="true"></i></a>
+                                                    <span id="futureDaysCountNew" class="futureDays-new daysCount">0</span>
+                                                    <a class="btn btn-secondary btn-futureDays-plus-new" style="border-radius: 50%;margin-left:0px;vertical-align: unset;"><i class="fa fa-plus" aria-hidden="true"></i></a>
                                                 </div>
                                             </div>
                                         </div>
@@ -3184,6 +3226,12 @@ if (!$isQuestionCreationAvailable):
                             <div class="col-md-4">
                             </div>
                         </div>
+                        <!-- //@kiran@15042025#universal_tag_id -->
+                        <div class="col-md-12 mb-3">
+                            <label>Universal Tag Id</label> 
+                            <input type="number" name="universal_tag_id[1]" value="" placeholder="Universal Tag Id" class="form-control"/>
+                        </div>
+                        <!-- end -->
                         <div class="col-md-12">
                             <span class="btn btn-primary questionInfo" data-rel="1">Information</span>
                             <!-- <span class="btn btn-primary cloneQuestion" data-rel="1"><i class="fa fa-clone"></i> Clone</span> -->
@@ -3734,6 +3782,12 @@ if (!$isQuestionCreationAvailable):
                             <div class="col-md-4">
                             </div>
                         </div>
+                        <!-- //@kiran@15042025#universal_tag_id -->
+                        <div class="col-md-12 mb-3">
+                            <label>Universal Tag Id</label> 
+                            <input type="number" name="universal_tag_id[1]" value="" placeholder="Universal Tag Id" class="form-control"/>
+                        </div>
+                        <!-- end -->
                         <div class="col-md-12">
                             <span class="btn btn-primary questionInfo" data-rel="1">Information</span>
                             <!-- <span class="btn btn-primary cloneQuestion" data-rel="1"><i class="fa fa-clone"></i> Clone</span> -->
@@ -4027,9 +4081,9 @@ if (!$isQuestionCreationAvailable):
             if (inputType != 'Date') {
                 $('#' + eleID).find('.hiddenTypes1 .modal').show();
             } else {
-                $('#' + eleID).find('.hiddenTypes1').hide();
-                $('.days_model_view').html($('#DateOption_' + question_id).html());
-                $('#daysModel').modal('toggle');
+                //$('#' + eleID).find('.hiddenTypes1').hide();//@kiran@15042025-line commented - Date answer type popup issue
+                //$('.days_model_view').html($('#DateOption_' + question_id).html());//@kiran@15042025-line commented
+                //$('#daysModel').modal('toggle');//@kiran@15042025-line commented
             }
 
             // // @maulik 23-04-2024
@@ -4220,6 +4274,14 @@ if (!$isQuestionCreationAvailable):
                 html.find('[name="is_remark_outrange[]"]').attr('name', 'is_remark_outrange[' + id_split[1] + ']');
             }
 
+            //@kiran@11042025 - 381899 - In pcro min and max weight of the selected SKU should be always visible while filling the audit. (Bluetooth answer type) - Admin & Api
+            if (inputType == 'Bluetooth') {
+                html = $('#QuestionOptions #BluetoothOption').clone();
+                html.find('[name="bluetooth_min_range[]"]').attr('name', 'bluetooth_min_range[' + id_split[1] + ']');
+                html.find('[name="bluetooth_max_range[]"]').attr('name', 'bluetooth_max_range[' + id_split[1] + ']');
+            }
+            //end
+
             // @maulik 30-04-2024 
 
             if (inputType == 'MultipleImage' || inputType == 'Attachment') {
@@ -4285,12 +4347,12 @@ if (!$isQuestionCreationAvailable):
             }*/
 
             if (inputType == 'Date') {
-                // var html = '';   
-                // html = $('#QuestionOptions #DateOption').clone();
-                // html.find('.pastDays').attr('name', 'past_days[' + id_split[1] + ']');
-                // html.find('.futureDays').attr('name', 'future_days[' + id_split[1] + ']');
-                $('.days_model_view').html($('#QuestionOptions #DateOption').html());
-                $('#daysModel').modal('toggle');
+                var html = '';   
+                html = $('#QuestionOptions #DateOption').clone();//@kiran@15042025-line un-commented
+                html.find('[name="past_days[]"]').attr('name', 'past_days[' + id_split[1] + ']');//@kiran@15042025-line added
+                html.find('[name="future_days[]"]').attr('name', 'future_days[' + id_split[1] + ']');//@kiran@15042025-line added
+                //$('.days_model_view').html($('#QuestionOptions #DateOption').html());//@kiran@15042025-line un-commented
+                //$('#daysModel').modal('toggle');//@kiran@15042025-line un-commented
             }
 
             // if(inputType == 'DateTime'){
@@ -4619,6 +4681,7 @@ if (!$isQuestionCreationAvailable):
         answerTypes.find('input[type=radio]').prop('checked', false);
         answerTypes.find('input[type=text]').val('');
         answerTypes.find('.questionName').attr('name', 'question_name_edit[' + newEle + ']');
+        answerTypes.find('.universal_tag_id').attr('name', 'universal_tag_id[' + newEle + ']');//@kiran@15042025#universal_tag_id
         answerTypes.find('#answer_type').attr({
             name: 'answer_type_edit[' + newEle + ']',
             onchange: 'showDataPopUp(' + newEle + ')',

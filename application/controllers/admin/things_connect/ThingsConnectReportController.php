@@ -438,6 +438,7 @@
 
             $report_type = $this->input->post("report_type");
             $production_loss_reason = $this->input->post("production_loss_reason");
+            $sub_reason_id = $this->input->post("sub_reason_id");
             // $shift_hour_data = $this->Sitefunction->getIdWiseData("tbl_shift_hours","id",$hour_id);
             $starthour = !empty($hours_start) ? $hours_start : '00:00:00';
             $endhour = !empty($hours_end) ? $hours_end : '00:00:00';
@@ -451,6 +452,7 @@
                         "resource_id" => $resource_id,
                         "hour_id" => 0,
                         "rejection_id" => !empty($rejection_id[$key]) ? $rejection_id[$key] : 0,
+                        "sub_reason_id" => !empty($sub_reason_id[$key]) ? $sub_reason_id[$key] : 0,
                         "station_master_id" => !empty($station_master_id[$key]) ? $station_master_id[$key] : 0,
                         "rejection_date" => date('Y-m-d',strtotime($fromdate)),
                         "shift_hours_start" => $starthour,
@@ -1212,5 +1214,14 @@
         }
         
         // end
+
+        // @Nilesh@280325##sub reason list get
+        public function get_sub_reasons() {
+            $reason_id = $this->input->post('reason_id'); // Get rejection_id from AJAX
+            $subReasonList = $this->SitefunctionIot->get_data_by_id("tbl_sub_reason","reason_id",$reason_id);
+            echo json_encode($subReasonList); // Return data as JSON
+        }
+    
+
     }
 ?>

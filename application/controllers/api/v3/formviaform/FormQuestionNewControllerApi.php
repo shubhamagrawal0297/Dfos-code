@@ -135,6 +135,7 @@ class FormQuestionNewControllerApi extends REST_Controller
             $fvf_main_audit_id = trim($this->input->get("fvf_main_audit_id")); //Passed in case of save draft and Clone
             $fvf_areaqrcode_id = trim($this->input->get("fvf_areaqrcode_id")); // Area level QRcode scan
             $is_clone_icon = trim($this->input->get("is_clone_icon")); //While clone screen
+            $linked_mainaudit_id = trim($this->input->get("linked_mainaudit_id")); // @maulik@15042025 - ##linked_mainaudit_id
 
             //@kiran@02082024#saveasdraftapikiran
             $is_draft_audit = trim($this->input->get("is_draft_audit"));
@@ -192,7 +193,7 @@ class FormQuestionNewControllerApi extends REST_Controller
                 $answersArray = $this->Sitefunction->fetchData("form_via_form_main_audit_answers", ["fvf_main_audit_id" => $fvf_main_audit_id], "fvf_main_field_id,answer,is_value,answer_remark,task_responsibility_id,nc_remark,task_target_date,answer_image,fvf_main_field_type,is_nc_marked,fvf_main_ans_id,fvf_main_field_option_id,is_improvement,is_rnc,answer_number_value,is_nc_hold,created_at,is_na,workflow_type,workflow_userids,workflow_ncform_id,location_latlong,answer_attachment,section_repeat_id");
             endif;
             if ($fvf_main_audit_id):
-                $auditData = $this->Sitefunction->fetchData("form_via_form_main_audits", array("fvf_main_audit_id" => $fvf_main_audit_id), "site_id,plant_id,area_id,line_id,sku_id,resource_id,resource_question,fvf_main_audit_id,subresource_id,subresource_question,proxy_date,proxydate_question,form_unique_number")[0] ?? null;
+                $auditData = $this->Sitefunction->fetchData("form_via_form_main_audits", array("fvf_main_audit_id" => $fvf_main_audit_id), "site_id,plant_id,area_id,line_id,sku_id,resource_id,resource_question,fvf_main_audit_id,subresource_id,subresource_question,proxy_date,proxydate_question,form_unique_number,linked_mainaudit_id")[0] ?? null;
                 $form_unique_number = $auditData->form_unique_number; //@kiran@11072023 - Section wise audit Watermark pass form-unique-number
             endif;
 
@@ -370,6 +371,8 @@ class FormQuestionNewControllerApi extends REST_Controller
                         $api_url .= $separator . 'user_id=' . $user_id;
                         // Append token dynamically
                         $api_url .= '&token=' . $token;
+                        $api_url .= '&linked_mainaudit_id=' . (isset($auditData) && isset($auditData->linked_mainaudit_id) && $auditData->linked_mainaudit_id ? $auditData->linked_mainaudit_id : $linked_mainaudit_id); // @maulik@15042025 - ##linked_mainaudit_id
+                        $api_url .= '&fvf_main_audit_id=' . $fvf_main_audit_id; // @maulik@15042025 - ##linked_mainaudit_id
                         $apiArg = array("api_url" => $api_url, "api_param_name" => $question->api_param_name, "api_parameters" => $question->api_parameters, "company_id" => $decodedToken->company_id);
                         // end
                         // $apiArg = array("api_url" => $question->api_url, "api_param_name" => $question->api_param_name, "api_parameters" => $question->api_parameters, "company_id" => $decodedToken->company_id);

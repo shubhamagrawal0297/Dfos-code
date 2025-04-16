@@ -163,7 +163,7 @@ class ReasonMasterController extends CI_Controller
         if(!empty($reason_id) && $reason_id > 0){
             $this->data['edit_data'] = $this->Sitefunction->getIdWiseData("tbl_reason_master","id",$reason_id);
             if(!empty($this->data['edit_data']->module_id)){
-                $this->data['location_list'] = $this->ModuleModel->getModuleResourceList($this->data['edit_data']->module_id);
+                $this->data['location_list'] = $this->ModuleModel->getModuleResourceList($this->data['edit_data']->module_id,$this->company_id);
             }else{
                 $this->data['location_list'] = $this->SitefunctionIot->get_data_by_id("locations","company_id",$this->company_id,"location_id,location_name",array("location_status"=>"1","compatibility_status"=>"1","deleted_at"=>"0000-00-00 00:00:00","planning_required_status"=>1));
             }
@@ -186,6 +186,7 @@ class ReasonMasterController extends CI_Controller
         $reason_type = $this->input->post("reason_type");
         $resource_id = $this->input->post("resource_id");
         $module_id = $this->input->post("module_id");
+        $planned_reason = $this->input->post("planned_reason");
         if(!empty($reason_type) && $reason_type == 'rejection'){
             $url = "admin/reason/master";
         }else{
@@ -198,6 +199,7 @@ class ReasonMasterController extends CI_Controller
                     "module_id" => $module_id[$key] ?? 0,
                     "user_id" => $this->user_id,
                     "reason" => !empty($reason) ? $reason : '',
+                    "planned_reason" => isset($planned_reason[$key]) ? $planned_reason[$key] : 0,
                     "resource_ids" => !empty($resource_id[$key]) ? implode(",",$resource_id[$key]) : "",
                     "reason_type" => !empty($reason_type) ? $reason_type : "rejection",
                     "updated_at" => CURRENT_DATETIME,
@@ -242,7 +244,7 @@ class ReasonMasterController extends CI_Controller
         if(!empty($reason_id) && $reason_id > 0){
             $this->data['edit_data'] = $this->Sitefunction->getIdWiseData("tbl_reason_master","id",$reason_id);
             if(!empty($this->data['edit_data']->module_id)){
-                $this->data['location_list'] = $this->ModuleModel->getModuleResourceList($this->data['edit_data']->module_id);
+                $this->data['location_list'] = $this->ModuleModel->getModuleResourceList($this->data['edit_data']->module_id,$this->company_id);
             }else{
                 $this->data['location_list'] = $this->SitefunctionIot->get_data_by_id("locations","company_id",$this->company_id,"location_id,location_name",array("location_status"=>"1","compatibility_status"=>"1","deleted_at"=>"0000-00-00 00:00:00","planning_required_status"=>1));
             }
@@ -1177,6 +1179,7 @@ class ReasonMasterController extends CI_Controller
             $rejection_reason = addslashes($data[0]) ?? '';
             $module_id = addslashes($data[1]) ?? '';
             $resource_id = addslashes($data[2]) ?? '';
+            $planned_reason = addslashes($data[3]) ?? '';
 
             if (!$rejection_reason || !$module_id || !$resource_id) {
                 continue;
@@ -1200,6 +1203,7 @@ class ReasonMasterController extends CI_Controller
                 "reason" => !empty($rejection_reason) ? $rejection_reason : '',
                 "resource_ids" => $resource_ids,
                 "reason_type" => "rejection",
+                "planned_reason" => isset($planned_reason) && $planned_reason == 1 ? 1 : 0,
                 "updated_at" => CURRENT_DATETIME,
                 "created_at" => CURRENT_DATETIME
             );
@@ -1263,6 +1267,7 @@ class ReasonMasterController extends CI_Controller
             $rejection_reason = addslashes($data[0]) ?? '';
             $module_id = addslashes($data[1]) ?? '';
             $resource_id = addslashes($data[2]) ?? '';
+            $planned_reason = addslashes($data[3]) ?? '';
 
             if (!$rejection_reason || !$module_id || !$resource_id) {
                 continue;
@@ -1291,6 +1296,7 @@ class ReasonMasterController extends CI_Controller
                 "reason" => !empty($rejection_reason) ? $rejection_reason : '',
                 "resource_ids" => $resource_ids,
                 "reason_type" => "downtime",
+                "planned_reason" => isset($planned_reason) && $planned_reason == 1 ? 1 : 0,
                 "updated_at" => CURRENT_DATETIME,
                 "created_at" => CURRENT_DATETIME
             );
@@ -1335,6 +1341,66 @@ class ReasonMasterController extends CI_Controller
             $this->db->update('tbl_reason_master', ['deleted_at' => CURRENT_DATETIME]);
             $this->session->set_flashdata('success', 'Deleted succesfully.');
             // $this->Sitefunction->deleteData("tbl_mould_planning","mould_id",$id);
+        }
+        redirect($_SERVER['HTTP_REFERER'],'refresh');
+    }
+
+    // @Nilesh@280325##-sub reason add/show 
+    public function subReasonAdd($reason_id){
+        if($reason_id){
+            $id = $this->input->get('id');
+            $this->data['reason_master'] = $this->SitefunctionIot->get_data_by_id("tbl_reason_master","id",$reason_id)[0];
+            $this->data['reason_id'] = $reason_id;
+            $this->data['sub_reason'] = $this->ThingsConnectModel->get_sub_reasons($reason_id);
+            if(!empty($id) && $id > 0){
+                $this->data['edit_data'] = $this->SitefunctionIot->get_data_by_id("tbl_sub_reason","id",$id)[0];
+                // echo "<pre>";print_r($this->data);exit;
+            }
+            $this->data['id'] = $id;
+            $this->load->view("reason_master/sub_reason_add",$this->data);
+            
+            
+        }else{
+            redirect($_SERVER['HTTP_REFERER'],'refresh');
+        }
+    }
+
+    // @Nilesh@280325 Sub Reason store 
+    public function subReasonStore(){
+        $id = $this->input->post("id");
+        $reason_name = $this->input->post("reason_name");
+        $reason_id = $this->input->post("reason_id");
+      
+        if(!empty(reason_id) && !empty($reason_name) && count($reason_name) > 0){
+            foreach ($reason_name as $key => $reason) {
+                $dataArray = array(
+                    "reason_id" => $reason_id,
+                    "reason_name" => $reason ?? "",
+                    "updated_at" => CURRENT_DATETIME,
+                );
+                if(!empty($id[$key]) && $id[$key] > 0){
+                    $this->SitefunctionIot->updateData("tbl_sub_reason","id",$id[$key],$dataArray);
+                    $this->session->set_flashdata('success', 'Updated succesfully.');                    
+                }else{
+                    $dataArray['created_at'] = CURRENT_DATETIME;
+                    $this->SitefunctionIot->insertData("tbl_sub_reason",$dataArray);
+                    $this->session->set_flashdata('success', 'Inserted succesfully.');
+                }
+            }
+        }else{
+            $this->session->set_flashdata('error', 'please complete all fields.');
+        }
+        $url = site_url() . "admin/reason/master/downtime-sub-reason/add/".$reason_id;
+        redirect($url,'refresh');
+    }
+
+
+    // @Nilesh@280325##delete sub reason 
+    public function deletedSubReason(){
+        $id = $this->input->get('id');
+        if(!empty($id) && $id > 0){
+            $this->SitefunctionIot->deleteData("tbl_sub_reason","id",$id);
+            $this->session->set_flashdata('success', 'Deleted succesfully.');
         }
         redirect($_SERVER['HTTP_REFERER'],'refresh');
     }

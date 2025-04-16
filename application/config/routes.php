@@ -3723,6 +3723,7 @@ $route['api/v3/closedServiceTicket'] = "api/v3/microservices/MicroservicesApiCon
 
 // @Nilesh@190325##-delete plan data 
 $route['admin/things-connect/machine/plan/delete/(:num)'] = 'admin/things_connect/ThingsConnectDashboardController/deletePlan/$1';
+$route['admin/reason/master/downtime-sub-reason/add/(:num)'] = 'admin/reason_master/ReasonMasterController/subReasonAdd/$1';
 // end
 
 // @Nilesh@250325## fin press downtime & production loss report
@@ -3743,6 +3744,13 @@ $route['api/v3/updateNcCardColor'] = "api/v3/microservices/MicroservicesApiContr
 $route['api/v4/user/companies'] = 'api/v4/CompanySelectionControllerApi/userCompaniesList';
 $route['api/v4/user/company-user-data'] = 'api/v4/CompanySelectionControllerApi/companyUserData';
 //End@kiran
+
+#@mitesh@14042025#DeletePQCSWorkFlow
+$route['admin/formviaform/main/pqcs/delete/(:any)/(:any)'] = "admin/form_via_form/FormViaFormMainQuestionController/deletePqcs/$1/$2";
+
+//@gunjan@04042025# PQCS2 for NPD 
+$route['admin/formviaform/main/field/process-excel-npd'] = 'admin/form_via_form/FormViaFormMainQuestionController/processExcelNPD';
+//End@gunjan
 
 #@mitesh@14042025#DeletePQCSWorkFlow
 $route['admin/formviaform/main/pqcs/delete/(:any)'] = "admin/form_via_form/FormViaFormMainQuestionController/deletePqcs/$1";

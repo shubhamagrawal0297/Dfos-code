@@ -948,9 +948,20 @@ class UserController extends REST_Controller
                 }
 
                 // Save Token
-                $tokenArg = array("user_id" => $res->user_id, "email" => $res->email, "timestamp" => now(), "company_id" => $res->company_id);
-                $token = $this->User->saveGenerateJwtToken($tokenArg);
-                $res->Authorization = $token;
+                // $tokenArg = array("user_id" => $res->user_id, "email" => $res->email, "timestamp" => now(), "company_id" => $res->company_id);
+                // $token = $this->User->saveGenerateJwtToken($tokenArg);
+                // $res->Authorization = $token;
+
+                //@kiran@15042025 - User must not log out from the app if they log in to the web
+                $headers = $this->input->request_headers();
+                $platform_type = $headers['platform_type'];//1 as web
+                $is_updatetoken = ($platform_type == 1 && $res->Authorization) ? false : true;
+                if ($is_updatetoken):
+                    $tokenArg = array("user_id" => $res->user_id, "email" => $res->email, "timestamp" => now(), "company_id" => $res->company_id);
+                    $token = $this->User->saveGenerateJwtToken($tokenArg);
+                    $res->Authorization = $token;
+                endif;
+                //end
 
                 $this->save_device_token($res->user_id, $device_type, $device_token);
 
@@ -1359,9 +1370,20 @@ class UserController extends REST_Controller
         }
 
         // Save Token
-        $tokenArg = array("user_id" => $res->user_id, "email" => $res->email, "timestamp" => now(), "company_id" => $res->company_id);
-        $token = $this->User->saveGenerateJwtToken($tokenArg);
-        $res->Authorization = $token;
+        // $tokenArg = array("user_id" => $res->user_id, "email" => $res->email, "timestamp" => now(), "company_id" => $res->company_id);
+        // $token = $this->User->saveGenerateJwtToken($tokenArg);
+        // $res->Authorization = $token;
+
+        //@kiran@15042025 - User must not log out from the app if they log in to the web
+        $headers = $this->input->request_headers();
+        $platform_type = $headers['platform_type'];//1 as web
+        $is_updatetoken = ($platform_type == 1 && $res->Authorization) ? false : true;
+        if ($is_updatetoken):
+            $tokenArg = array("user_id" => $res->user_id, "email" => $res->email, "timestamp" => now(), "company_id" => $res->company_id);
+            $token = $this->User->saveGenerateJwtToken($tokenArg);
+            $res->Authorization = $token;
+        endif;
+        //end
 
         $this->save_device_token($res->user_id, $device_type, $device_token);
 
@@ -1478,9 +1500,20 @@ class UserController extends REST_Controller
                 }
 
                 // Save Token
-                $tokenArg = array("user_id" => $res->user_id, "email" => $res->email, "timestamp" => now(), "company_id" => $res->company_id);
-                $token = $this->User->saveGenerateJwtToken($tokenArg);
-                $res->Authorization = $token;
+                // $tokenArg = array("user_id" => $res->user_id, "email" => $res->email, "timestamp" => now(), "company_id" => $res->company_id);
+                // $token = $this->User->saveGenerateJwtToken($tokenArg);
+                // $res->Authorization = $token;
+
+                //@kiran@15042025 - User must not log out from the app if they log in to the web
+                $headers = $this->input->request_headers();
+                $platform_type = $headers['platform_type'];//1 as web
+                $is_updatetoken = ($platform_type == 1 && $res->Authorization) ? false : true;
+                if ($is_updatetoken):
+                    $tokenArg = array("user_id" => $res->user_id, "email" => $res->email, "timestamp" => now(), "company_id" => $res->company_id);
+                    $token = $this->User->saveGenerateJwtToken($tokenArg);
+                    $res->Authorization = $token;
+                endif;
+                //end
 
                 $this->save_device_token($res->user_id, $device_type, $device_token);
 

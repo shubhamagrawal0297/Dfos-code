@@ -331,6 +331,12 @@
                                 $minDate = date('Y-m-d', strtotime("-" . min($pastDays, ($pastDays - 1)) . "days"));
                                 $maxDate = date('Y-m-d', strtotime("+" . min($futureDays, ($futureDays - 1)) . "days"));
                             }
+
+                            $showDefaultSelectedDate = isset($value->is_defaultdate_selected)? $value->is_defaultdate_selected :true;
+                            if(!$showDefaultSelectedDate)
+                            {
+                                $currentDate = "";
+                            }
                         ?>
                             <input
                                 type="date"

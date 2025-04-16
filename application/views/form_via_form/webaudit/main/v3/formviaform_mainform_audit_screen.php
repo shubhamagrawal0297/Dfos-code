@@ -554,7 +554,11 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 'form_id': form_id,
                 'section_id': section_id,
                 'repeat_section_count': nextRepeatSectionNumber,
-                'is_open_url': isOpenUrl
+                'is_open_url': isOpenUrl, //@mitesh@16042025#RepeatSectionApiCall - New parameter passed from view page - ajax call - repeat section time 
+                'fvf_main_audit_id': '<?=$fvf_main_audit_id?>', //@mitesh@16042025#RepeatSectionApiCall - New parameter passed from view page - ajax call - repeat section time 
+                'is_clone_icon': '<?=$is_clone_icon?>', //@mitesh@16042025#RepeatSectionApiCall - New parameter passed from view page - ajax call - repeat section time 
+                'is_draft_audit': '<?=$is_draft_audit?>', //@mitesh@16042025#RepeatSectionApiCall - New parameter passed from view page - ajax call - repeat section time 
+                'linked_mainaudit_id': '<?=$linked_mainaudit_id?>', //@mitesh@16042025#RepeatSectionApiCall - New parameter passed from view page - ajax call - repeat section time
             },
             dataType: 'json',
             success: function(res) {

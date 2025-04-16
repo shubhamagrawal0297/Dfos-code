@@ -59,6 +59,12 @@
 		margin: 5px; /* Add some spacing */
 	}
 
+	@media (min-width: 992px) {
+		.modal-lg {
+			max-width: 1000px !important;
+		}
+	}
+
 </style>
 <div class="m-content">
 	<div class="m-portlet m-portlet--mobile">

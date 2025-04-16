@@ -291,10 +291,10 @@ $login_logo = $logo_data['login_logo'];
 															<span class="m-card-user__name m--font-weight-500">
 																<?= $user_name; ?>
 															</span>
-															<a href="" class="m-card-user__email m--font-weight-300 m-link" style="color: white">
+															<span class="m-card-user__email m--font-weight-300" style="color: white">
 																<?= $email; ?>
-															</a>
-															<a href="" class="m-card-user__email m--font-weight-300 m-link" style="color: white;display: block;">
+															</span>
+															<span href="" class="m-card-user__email m--font-weight-300" style="color: white;display: block;">
 																<?php
 																switch ($user_role) {
 																	case 1:
@@ -327,7 +327,7 @@ $login_logo = $logo_data['login_logo'];
 																}
 																?>
 																<!-- end@maulik -->
-															</a>
+															</span>
 														</div>
 													</div>
 												</div>

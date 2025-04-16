@@ -43,6 +43,18 @@ if ($mainform_data->is_secondary == 1) {
     <!-- @maulik@23092024- ##backURL -->
     <a href="<?= $redirect_url ? urldecode($redirect_url) : site_url().'admin/formviaform/main/field/sections/'.$fvf_main_form_id; ?>" class="btn btn-secondary mb-2 ml-0">BACK</a>
 
+    <?php
+    if(($_SERVER['HTTP_HOST'] == HERO_URL || $_SERVER['HTTP_HOST'] == 'qa.dfos.co') && ($workflowApproveStatus == 10 || $workflowApproveStatus == 3) && ($auditCount>0 || $mainFormAuditCount>0))#3 = Draft, 10 = NPD Draft
+    {
+    ?>
+        <!-- @mitesh@14042025#DeletePQCSWorkFlow -->
+        <a onclick="showSweetAlert('<?=site_url('admin/formviaform/main/pqcs/delete/'.base64_encode($fvf_main_form_id))?>')" href="javascript:void(0)" class="btn btn-danger float-right delete-pqcs" style="display: none;">
+            Delete
+        </a>
+    <?php
+    }
+    ?>
+
     <!--  create section -->
     <!-- <div class="row" style="padding-top: 19px;display:<?php if($_SERVER['HTTP_HOST'] == 'dfos.azurewebsites.net' && ($modDept=='2')){ echo "none";} else{ echo "block"; } ?>"> -->
     
@@ -99,7 +111,7 @@ if ($mainform_data->is_secondary == 1) {
         <div class="row" style="padding-top: 19px;display:block">
             <div class="col-md-12">
                 <div class="m-portlet m-portlet--tab">
-                <form id="pqcs2" class="m-form m-form--fit m-form--label-align-right" method="post" enctype="multipart/form-data" style="display:<?php if($mainFormAuditCount=='0'){ echo "block";} else{ echo "none"; } ?>">
+                <form id="npdpqcs2" class="m-form m-form--fit m-form--label-align-right" method="post" enctype="multipart/form-data" style="display:<?php if($mainFormAuditCount=='0'){ echo "block";} else{ echo "none"; } ?>">
                     <!-- <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/process-excel" enctype="multipart/form-data" style="display:<?php if($mainFormAuditCount=='0'){ echo "block";} else{ echo "none"; } ?>"> -->
                         <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                         <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
@@ -204,7 +216,7 @@ if ($mainform_data->is_secondary == 1) {
                                 
                                 <a href="https://dfos.azurewebsites.net/dfos/admin/bold-report/view?reporturl=https://xreport.dfos.co/reporting/site/site1/reports/2557e4d9-9635-439d-a4db-1c9c860e825f/Hero_moto_corp/hero_pqcs1_sample?audit_id_pcqs_1=<?=$auditId;  ?>" target="_blank" class="btn btn-success" >
                                     Report
-                                </a>
+                                </a> 
                             </div>
                         </div>
                     </div>
@@ -247,7 +259,7 @@ if ($mainform_data->is_secondary == 1) {
                                 <label for="PQCS2 Excel Upload">PQCS2</label><br>
                                 <a href="https://dfos.azurewebsites.net/dfos/admin/bold-report/view?reporturl=https://xreport.dfos.co/reporting/site/site1/reports/72c90106-ccaa-4ef4-bb09-8f0646f8845e/Hero_moto_corp/PQCS_2_Satyam_Auto?detail=<?=$fvf_main_form_id;  ?>" target="_blank" class="btn btn-success" >
                                     Report
-                                </a>
+                                </a> 
                             </div>
                         </div>
                     </div>
@@ -535,6 +547,38 @@ if ($mainform_data->is_secondary == 1) {
                         return xhr;
                     },
                     url: '<?php echo site_url().'admin/formviaform/main/field/ndp-excel'; ?>',
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success:function(data) {
+                       window.location.href = data;
+                        //alert(data); // Show any response from the server
+                    }
+                });
+            });
+        });
+    </script>
+
+<script>
+        $(document).ready(function() {
+            $('#npdpqcs2').on('submit', function(e) {
+                e.preventDefault();
+                var formData = new FormData(this);
+                $('#progressPqcs2npd').show();
+                $.ajax({
+                    xhr: function() {
+                        var xhr = new window.XMLHttpRequest();
+                        xhr.upload.addEventListener("progressPqcs2npd", function(evt) {
+                            if (evt.lengthComputable) {
+                                var percentComplete = evt.loaded / evt.total * 100;
+                                $('#progressPqcs2npd').css('width', percentComplete + '%');
+                                $('#progressPqcs2npd').html(percentComplete.toFixed(0) + '%');
+                            }
+                        }, false);
+                        return xhr;
+                    },
+                    url: '<?php echo site_url().'admin/formviaform/main/field/process-excel-npd'; ?>',
                     type: 'POST',
                     data: formData,
                     processData: false,

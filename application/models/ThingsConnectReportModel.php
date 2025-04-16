@@ -847,5 +847,22 @@ Class ThingsConnectReportModel extends CI_Model
         return $query->result(); // Returns an array of results
     }
 
+    // @Nilesh@280325## get sub reason company wise 
+    public function get_sub_reasons_by_company($company_id) {
+        $this->db->select('sr.id, sr.reason_name, rm.reason AS master_reason, rm.resource_ids');
+        $this->db->from('tbl_sub_reason sr');
+        $this->db->join('tbl_reason_master rm', 'rm.id = sr.reason_id');
+        $this->db->where('rm.company_id', $company_id);
+        $this->db->where('sr.deleted_at', '0000-00-00 00:00:00'); // Ensure it's not soft-deleted
+        $query = $this->db->get();
+
+        if($query->num_rows() > 0){
+            return true;
+        }else{
+            return false;
+        }
+        // return $query->result(); // Returns an associative array of results
+    }
+
 }
 ?>

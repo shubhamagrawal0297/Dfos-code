@@ -3385,9 +3385,17 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $sectionId = $this->input->post('section_id');
         $repeatSectionCount = $this->input->post('repeat_section_count');
 
+        // @mitesh@16042025#RepeatSectionApiCall - New parameter passed from view page - ajax call - repeat section time 
+        $fvf_main_audit_id = $this->input->post('fvf_main_audit_id');
+        $is_clone_icon = $this->input->post('is_clone_icon');
+        $is_draft_audit = $this->input->post('is_draft_audit');
+        $linked_mainaudit_id = $this->input->post('linked_mainaudit_id');
+
         if ($formId && $sectionId) {
 
-            $url = site_url() . "api/v3/formviaform/questions?fvf_main_form_id=" . $formId . "&user_id=" . $this->user_id . "&fvf_section_id=" . $sectionId;
+            //$url = site_url() . "api/v3/formviaform/questions?fvf_main_form_id=" . $formId . "&user_id=" . $this->user_id . "&fvf_section_id=" . $sectionId;#This line commented by@mitesh@16042025#RepeatSectionApiCall - To call same api during repeat section as same as page loading 
+            $url = site_url() . "api/v3/formviaform/questions?fvf_main_form_id=" . $formId . "&user_id=" . $this->user_id . "&fvf_section_id=" . $sectionId . "&fvf_main_audit_id=" . $fvf_main_audit_id . "&is_clone_icon=" . $is_clone_icon . "&is_draft_audit=$is_draft_audit&linked_mainaudit_id=$linked_mainaudit_id&is_open_url=$is_open_url"; //@mitesh@saveasdraft@30072024 -- added lined_main_audit_id to check if linked main audit id draft exist or not - to show draft popup 
+            
             $apiData = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
             if ($apiData && isset($apiData->section_data) && isset($apiData->section_data[0])) {
                 $other_data = $apiData->other_data; #@mitesh@16012025 - #Answer_Formula

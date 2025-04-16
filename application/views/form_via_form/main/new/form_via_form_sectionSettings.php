@@ -126,6 +126,13 @@ Task : Popup view for section setting
             <input class="form-control m-input sectionImage" type="file" name="section_image" accept="image/*">
         </div>
 
+        <!-- //@kiran@15042025#universal_tag_id  -->
+        <div class="col-md-12 mt-3">
+            <label>Universal Tag Id </label>
+            <input type="number" name="universal_tag_id" value="<?=$section->universal_tag_id;?>" class="form-control"/>
+        </div>
+        <!-- end -->
+
     </div>
     <div class="row mt-3">
         <div class="col-10">

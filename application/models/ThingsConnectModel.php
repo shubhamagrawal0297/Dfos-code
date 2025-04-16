@@ -2364,4 +2364,16 @@ Class ThingsConnectModel extends CI_Model
     	$res = $this->db->get();
     	return $res->num_rows() > 0 ? $res->result() : false;
     }
+
+    // @Nilesh@280325## get sub reason list reason id wise
+	public function get_sub_reasons($reason_id) {
+        $this->db->select('sr.id, sr.reason_name, rm.reason AS master_reason, rm.resource_ids');
+        $this->db->from('tbl_sub_reason sr');
+        $this->db->join('tbl_reason_master rm', 'rm.id = sr.reason_id');
+        $this->db->where('sr.reason_id', $reason_id);
+        $this->db->where('sr.deleted_at', '0000-00-00 00:00:00');
+		$this->db->order_by('sr.id','desc');
+        $query = $this->db->get();
+        return $query->result(); // Returns the result as an associative array
+    }
 }
