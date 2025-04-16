@@ -402,3 +402,10 @@ button.dt-button:active:not(.disabled):hover:not(.disabled), button.dt-button.ac
 .swal2-icon.swal2-warning{
   font-size: 15px !important;
 }
+
+/* #@mitesh@16042025#DateInput=DatePicker */
+.datepicker table tr td.disabled, .datepicker table tr td.disabled:hover,
+.datepicker table tr td span.disabled, .datepicker table tr td span.disabled:hover
+{
+  background: #0a00011f !important;
+}

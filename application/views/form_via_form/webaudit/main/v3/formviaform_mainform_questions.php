@@ -332,6 +332,7 @@
                                 $maxDate = date('Y-m-d', strtotime("+" . min($futureDays, ($futureDays - 1)) . "days"));
                             }
 
+                            #@mitesh@16042025#DateInput=DatePicker
                             $showDefaultSelectedDate = isset($value->is_defaultdate_selected)? $value->is_defaultdate_selected :true;
                             if(!$showDefaultSelectedDate)
                             {
@@ -339,14 +340,15 @@
                             }
                         ?>
                             <input
-                                type="date"
+                                type="text"
                                 name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
                                 value="<?= $queAnswer ? $queAnswer : $currentDate ?>"
-                                class="required_input form-control question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
+                                data-start-date="<?= $minDate ?>" 
+                                data-end-date="<?= $maxDate ?>"
+                                placeholder="yyyy-mm-dd"
+                                class="required_input form-control m_datetimepicker_date question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                 required
-                                min="<?= $minDate ?>"
-                                max="<?= $maxDate ?>"
-                                placeholder="">
+                                readonly>
                         <?php
                         } else if ($value->fvf_main_field_type == "Time") { ?>
                             <input

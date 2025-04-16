@@ -754,7 +754,8 @@ class DigitaltwinController extends CI_Controller {
                     $model_id = 0;
                     if(!empty($model_data)){
                         $old_machine_ids = (!empty($model_data->resource_ids) && is_array($model_data->resource_ids)) ? explode(",",$model_data->resource_ids) : array();
-                        $old_lines = (!empty($model_data->line_id) && is_array($model_data->line_id)) ? explode(",",$model_data->line_id) : array();
+                        // $old_lines = (!empty($model_data->line_id) && is_array($model_data->line_id)) ? explode(",",$model_data->line_id) : array();
+                        $old_lines = !empty($model_data->line_id) ? explode(",",$model_data->line_id) : array();
                         $model_id_new = !empty($id[$key]) && $id[$key] == $model_data->mould_id ? $id[$key] : $model_data->mould_id;
                     }
                     $new_array_ids =  array_unique(array_merge($resources_arr , $old_machine_ids));

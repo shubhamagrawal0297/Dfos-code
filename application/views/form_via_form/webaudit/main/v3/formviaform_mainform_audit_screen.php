@@ -1396,6 +1396,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         answer: selectedValue,
                         option_id: selectedOptionId,
                         user_id: "<?= $user_id ?>",
+                        token: "<?= $this->Authorization ?>",
                         fvf_schedule_id: "<?= $fvf_schedule_id ?>",
                         infra_data: JSON.stringify(infraQuestions) // Ensuring infraQuestions is always passed as a JSON string
                     },
@@ -1871,12 +1872,24 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             })
         });
 
-        //Date Only
+        //Date Only #@mitesh@16042025#DateInput=DatePicker
         $(document).on('focus', '.m_datetimepicker_date', function() {
-            $(this).datepicker({
+            var $this = $(this);
+
+            if ($this.data('datepicker')) {
+                return; // already initialized
+            }
+
+            var startDate = $this.attr('data-start-date');
+            var endDate = $this.attr('data-end-date');
+
+            $this.datepicker({
+                format: 'yyyy-mm-dd',
                 todayHighlight: true,
-                autoclose: true
-            })
+                autoclose: true,
+                startDate: startDate,
+                endDate: endDate
+            });
         });
 
         //Timepicker

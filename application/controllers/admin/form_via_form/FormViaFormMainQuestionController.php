@@ -3114,6 +3114,9 @@ class FormViaFormMainQuestionController extends CI_Controller
         //@kiran@15042025#universal_tag_id
         $universal_tag_id = $this->input->post("universal_tag_id");
 
+        //@kiran@16042025- Date Auto select based on flag
+        $is_defaultdate_selected = $this->input->post("is_defaultdate_selected");
+
         //  echo '<pre>';
         // print_r($_POST);
         // die;
@@ -3391,6 +3394,13 @@ class FormViaFormMainQuestionController extends CI_Controller
 
             //@kiran@15042025#universal_tag_id
             $insert_question['universal_tag_id'] = $universal_tag_id[$qkey] !=='' ? $universal_tag_id[$qkey] : NULL;
+            //end
+
+            //@kiran@16042025- Date Auto select based on flag
+            $insert_question['is_defaultdate_selected'] = 0;
+            if($ans_type == 'Date'){
+                $insert_question['is_defaultdate_selected'] = $is_defaultdate_selected[$qkey] ? $is_defaultdate_selected[$qkey] : 0;
+            }
             //end
 
             $chkArr = array('fvf_main_field_id' => $qkey, 'fvf_section_id' => $section_id, 'fvf_main_form_id' => $fvf_main_form_id, 'deleted_at' => '0000-00-00 00:00:00');
@@ -5988,7 +5998,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             $auditID = $this->Sitefunction->insertData("form_via_form_main_audits", $insert_section);
             //}
             //Get Audit Id
-            $auditIDDetails = $this->Sitefunction->fetchData("form_via_form_main_audits", array("fvf_main_form_id" => $linkedFormID));
+            $auditIDDetails = $this->Sitefunction->fetchData("form_via_form_main_audits", array("fvf_main_form_id" => $linkedFormID,"deleted_at"=>"0000-00-00 00:00:00"));
             $auditID = $auditIDDetails['0']->fvf_main_audit_id;
             // Get Questions for PQCS in reference of linked form
             $linkedFormResult = $this->db->query("SELECT f.*, s.fvf_section_name,s.is_repeat_section

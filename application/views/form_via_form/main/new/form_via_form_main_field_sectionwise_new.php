@@ -1440,6 +1440,16 @@ if (!$isQuestionCreationAvailable):
                                                                                     <?php } ?>
                                                                                     <!-- @end-shraddha code -->
 
+                                                                                    <!-- @kiran@16042025- Date Auto select based on flag-->
+                                                                                    <div class="col-md-3" id="is_defaultdate_selected_<?= $qvalue->question_id ?>" style="<?= ($qvalue->answer_type != 'Date') ? 'display: none' : ''; ?>;">
+                                                                                        <label class="round-switch">
+                                                                                            <input type="checkbox" name="is_defaultdate_selected[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_defaultdate_selected == 1) ? "checked" : ''; ?>>
+                                                                                            <span class="round-slider"></span>
+                                                                                        </label>
+                                                                                        &nbsp; Default Date Auto-Selected
+                                                                                    </div>
+                                                                                    <!-- end@kiran -->
+
 
                                                                             </div>
                                                                             <!-- Show this while external view is enable -->
@@ -2711,6 +2721,16 @@ if (!$isQuestionCreationAvailable):
                                                                 &nbsp; Autofill Answer
                                                             </div>
 
+                                                            <!-- @kiran@16042025- Date Auto select based on flag-->
+                                                            <div class="col-md-3" id="is_defaultdate_selected">
+                                                                <label class="round-switch">
+                                                                    <input type="checkbox" name="is_defaultdate_selected" value="1">
+                                                                    <span class="round-slider"></span>
+                                                                </label>
+                                                                &nbsp;Default Date Auto-Selected
+                                                            </div>
+                                                            <!-- end@kiran -->
+
                                                             <span class="mandatory_image col-md-4" style="display: none;">
 
                                                                 <label class="round-switch">
@@ -3408,6 +3428,16 @@ if (!$isQuestionCreationAvailable):
                                                                 </label>
                                                                 &nbsp; Autofill Answer
                                                             </div>
+
+                                                            <!-- @kiran@16042025- Date Auto select based on flag-->
+                                                            <div class="col-md-3" id="is_defaultdate_selected">
+                                                                <label class="round-switch">
+                                                                    <input type="checkbox" name="is_defaultdate_selected" value="1">
+                                                                    <span class="round-slider"></span>
+                                                                </label>
+                                                                &nbsp;Default Date Auto-Selected
+                                                            </div>
+                                                            <!-- end@kiran -->
 
                                                             <span class="mandatory_image col-md-4" style="display: none;">
 
@@ -4875,6 +4905,10 @@ if (!$isQuestionCreationAvailable):
             placeholder: "Select NC Approvers"
         });
         //end@kiran
+
+        //@kiran@16042025- Date Auto select based on flag
+        answerTypes.find('.questionInformationPopup').find('input[name="is_defaultdate_selected"]').attr('name', 'is_defaultdate_selected[' + newEle + ']');
+        //end
 
     });
 
