@@ -44,7 +44,7 @@ if ($mainform_data->is_secondary == 1) {
     <a href="<?= $redirect_url ? urldecode($redirect_url) : site_url().'admin/formviaform/main/field/sections/'.$fvf_main_form_id; ?>" class="btn btn-secondary mb-2 ml-0">BACK</a>
 
     <?php
-    if(($_SERVER['HTTP_HOST'] == HERO_URL || $_SERVER['HTTP_HOST'] == 'qa.dfos.co') && ($workflowApproveStatus == 10 || $workflowApproveStatus == 3) && ($auditCount>0 || $mainFormAuditCount>0))#3 = Draft, 10 = NPD Draft
+    if((($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [13])) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array($modDept, [70,71]))) && ($workflowApproveStatus == 10 || $workflowApproveStatus == 3) && ($auditCount>0 || $mainFormAuditCount>0))#3 = Draft, 10 = NPD Draft,70 and 71 for QA and 13 for Hero = NPD PQCS Vendor only
     {
     ?>
         <!-- @mitesh@14042025#DeletePQCSWorkFlow -->
@@ -59,7 +59,7 @@ if ($mainform_data->is_secondary == 1) {
     <!-- <div class="row" style="padding-top: 19px;display:<?php if($_SERVER['HTTP_HOST'] == 'dfos.azurewebsites.net' && ($modDept=='2')){ echo "none";} else{ echo "block"; } ?>"> -->
     
     <?php
-    if(($_SERVER['HTTP_HOST'] == HERO_URL || $_SERVER['HTTP_HOST'] == 'qa.dfos.co') && in_array($modDept, [70, 71, 13])) // 70 and 71 for QA and 2 for Hero url
+    if((($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [13])) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array($modDept, [70, 71])))) // 70 and 71 for QA and 13 for Hero url
     {
     ?>
     <!-- ndp pqcs show-->
@@ -92,7 +92,7 @@ if ($mainform_data->is_secondary == 1) {
                     <div class="m-portlet__body row" style="padding: 21px 0px 21px 35px; display:<?php if($auditCount>0){ echo "block";} else{ echo "none"; } ?>"> 
                     <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
                             <div class="form-group m-form__group col-md-7">
-                                <label for="NDP PQCS Excel Upload">NDP PQCS1</label><br>
+                                <label for="NDP PQCS Excel Upload">NPD PQCS1</label><br>
                                 
                                 <a href="https://dfos.azurewebsites.net/dfos/admin/bold-report/view?reporturl=https://xreport.dfos.co/reporting/site/site1/reports/2557e4d9-9635-439d-a4db-1c9c860e825f/Hero_moto_corp/hero_pqcs1_sample?audit_id_pcqs_1=<?=$auditId;  ?>" target="_blank" class="btn btn-success" >
                                     Report
@@ -150,7 +150,7 @@ if ($mainform_data->is_secondary == 1) {
     <!-- @maulik@07102024 -- Add if else condition -->
     <!-- @maulik@22102024 -- ## add in_array -->
     <?php
-    } else if(($_SERVER['HTTP_HOST'] == HERO_URL || $_SERVER['HTTP_HOST'] == 'qa.dfos.co') && in_array($modDept, [70, 71, 2])) // 70 and 71 for QA and 2 for Hero url
+    } else if((($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [2])) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array($modDept, [70, 71])))) // 70 and 71 for QA and 2 for Hero url
     {
     ?>
         <!-- standard excel hide -->
@@ -313,7 +313,7 @@ if ($mainform_data->is_secondary == 1) {
         </div>
 
     <?php
-        } else if (($_SERVER['HTTP_HOST'] == HERO_URL || $_SERVER['HTTP_HOST'] == 'qa.dfos.co') && !in_array($modDept, [70, 71, 2])) {
+        } else if ((($_SERVER['HTTP_HOST'] == HERO_URL && !in_array($modDept, [2])) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && !in_array($modDept, [70, 71])))) {
     ?>
         <!-- standard excel show -->
         <div class="row" style="padding-top: 19px;display:block">

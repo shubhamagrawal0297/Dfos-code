@@ -3279,7 +3279,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 "drilldown_relational_qn_id" => $drillDownRelationQuestionID[$qkey] ? $drillDownRelationQuestionID[$qkey] : null,
                 "is_answer_reference_audit" => $is_answer_reference_audit[$qkey] ? $is_answer_reference_audit[$qkey] : 0, //@kiran@17102024#answerreferenceaudit
                 "drilldown_exclude_same_option" => $drilldown_exclude_same_option[$qkey] ? $drilldown_exclude_same_option[$qkey] : 0, //@mitesh@19032025#DrillDownExcludeRepeatSelection
-                "created_at" => CURRENT_DATETIME,
+                //"created_at" => CURRENT_DATETIME,//@kiran@17042025
                 "is_question_json" => $jsonData, //@gunjan@13072024 - Add is_question_json column to get text color and checkbox flag for question informationa nd specification
                 "question_prefix" => $question_prefix[$qkey] ? $question_prefix[$qkey] : '', //@maulik@12-11-2024 ##-question-prefix
                 "question_nc_approvers" => isset($question_nc_approvers[$qkey]) && is_array($question_nc_approvers[$qkey]) ? implode(',',$question_nc_approvers[$qkey]) : null , //@kiran@10012025#questionncapprovers
@@ -3595,6 +3595,18 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $this->Sitefunction->deleteData("form_via_form_main_field_options", "fvf_main_field_id ", $ques_insert_id);
             }
         }
+
+        //@kiran@17042025
+        $logData = [
+            "action" => "update",
+            "table_name" => "form_via_form_main_fields",
+            "table_id" => $fvf_main_form_id,
+            "log_type" => "question_configuration_change",
+            "additional_data" =>  "FVF forms question inserted or updated",
+            "existing_entry" => null
+        ];
+        $this->ActivityLogModel->log_activity($logData);
+        //end@kiran@17042025
 
         if ($this->db->trans_status() === FALSE) {
             $this->db->trans_rollback(); #Rollback
@@ -5427,8 +5439,8 @@ class FormViaFormMainQuestionController extends CI_Controller
             $auditID = $this->Sitefunction->insertData("form_via_form_main_audits", $insert_section);
 
             //Get Audit Id
-            $auditIDDetails = $this->Sitefunction->fetchData("form_via_form_main_audits", array("fvf_main_form_id" => $linkedFormID));
-            $auditID = $auditIDDetails['0']->fvf_main_audit_id;
+            // $auditIDDetails = $this->Sitefunction->fetchData("form_via_form_main_audits", array("fvf_main_form_id" => $linkedFormID));
+            // $auditID = $auditIDDetails['0']->fvf_main_audit_id;
             // Get Questions for PQCS in reference of linked form
             $linkedFormResult = $this->db->query("SELECT f.*, s.fvf_section_name,s.is_repeat_section
                                                     FROM form_via_form_main_fields f
@@ -5899,7 +5911,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $i++;
             }
             //die;
-            $auditIDDetails = $this->Sitefunction->fetchData("form_via_form_main_audits", array("fvf_main_form_id" => $linkedFormID));
+            $auditIDDetails = $this->Sitefunction->fetchData("form_via_form_main_audits", array("fvf_main_form_id" => $linkedFormID,"deleted_at"=>"0000-00-00 00:00:00"));
             $auditID = $auditIDDetails['0']->fvf_main_audit_id;
             $this->session->set_flashdata('success', 'Excel Imported Successfully'); //echo "last555";
             //redirect(site_url().'admin/web/formviaform/main/draft/section/list/'.$linkedFormID.'/'.$auditID.'?is_informationform=1&redirect=workflow_list');exit;
@@ -5998,7 +6010,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             $auditID = $this->Sitefunction->insertData("form_via_form_main_audits", $insert_section);
             //}
             //Get Audit Id
-            $auditIDDetails = $this->Sitefunction->fetchData("form_via_form_main_audits", array("fvf_main_form_id" => $linkedFormID,"deleted_at"=>"0000-00-00 00:00:00"));
+            $auditIDDetails = $this->Sitefunction->fetchData("form_via_form_main_audits", array("fvf_main_form_id" => $linkedFormID));
             $auditID = $auditIDDetails['0']->fvf_main_audit_id;
             // Get Questions for PQCS in reference of linked form
             $linkedFormResult = $this->db->query("SELECT f.*, s.fvf_section_name,s.is_repeat_section
@@ -8439,7 +8451,7 @@ class FormViaFormMainQuestionController extends CI_Controller
 
     public function processExcel()
     {
-        //if ($_SERVER['HTTP_HOST'] == HERO_URL) {
+        if ($_SERVER['HTTP_HOST'] == HERO_URL || $_SERVER['HTTP_HOST'] == 'qa.dfos.co') {
 
             $fvf_main_form_id = $this->input->post("fvf_main_form_id");
 
@@ -9120,16 +9132,16 @@ class FormViaFormMainQuestionController extends CI_Controller
             //redirect(site_url().'admin/formviaform/main/field/sections/'.$fvf_main_form_id);
             echo site_url() . 'admin/formviaform/main/field/sections/' . $fvf_main_form_id;
             exit;
-        // } else {
-        //     echo $_SERVER['HTTP_REFERER'];
-        //     //redirect($_SERVER['HTTP_REFERER']);
-        // }
+        } else {
+            echo $_SERVER['HTTP_REFERER'];
+            //redirect($_SERVER['HTTP_REFERER']);
+        }
     }
 
     //@gunjan@04042025 - PQCS2 upload for NPD
     public function processExcelNPD()
     {
-        if ($_SERVER['HTTP_HOST'] == HERO_URL) {
+        if ($_SERVER['HTTP_HOST'] == HERO_URL || $_SERVER['HTTP_HOST'] == 'qa.dfos.co') {
 
             $fvf_main_form_id = $this->input->post("fvf_main_form_id");
 
@@ -12152,7 +12164,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         $linkedFormID = $linkedFormResult[0]->fvf_main_form_id;
 
         // Check entry in audit table for linked form
-        $getAuditCount = $this->db->query("SELECT * FROM form_via_form_main_audits WHERE fvf_main_form_id='" . $linkedFormID . "'")->num_rows();
+        $getAuditCount = $this->db->query("SELECT * FROM form_via_form_main_audits WHERE deleted_at='0000-00-00 00:00:00' AND  fvf_main_form_id='" . $linkedFormID . "'")->num_rows();
 
         // uploaded File name
         $path = $_FILES["ndp_excel_file"]["tmp_name"];
@@ -12474,8 +12486,8 @@ class FormViaFormMainQuestionController extends CI_Controller
             $auditID = $this->Sitefunction->insertData("form_via_form_main_audits", $insert_section);
 
             //Get Audit Id
-            $auditIDDetails = $this->Sitefunction->fetchData("form_via_form_main_audits", array("fvf_main_form_id" => $linkedFormID));
-            $auditID = $auditIDDetails['0']->fvf_main_audit_id;
+            // $auditIDDetails = $this->Sitefunction->fetchData("form_via_form_main_audits", array("fvf_main_form_id" => $linkedFormID));
+            // $auditID = $auditIDDetails['0']->fvf_main_audit_id;
             // Get Questions for PQCS in reference of linked form
             $linkedFormResult = $this->db->query("SELECT f.*, s.fvf_section_name,s.is_repeat_section
                                                     FROM form_via_form_main_fields f
@@ -12955,7 +12967,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $i++;
             }
             //die;
-            $auditIDDetails = $this->Sitefunction->fetchData("form_via_form_main_audits", array("fvf_main_form_id" => $linkedFormID));
+            $auditIDDetails = $this->Sitefunction->fetchData("form_via_form_main_audits", array("fvf_main_form_id" => $linkedFormID,"deleted_at"=>"0000-00-00 00:00:00"));#NPD_PQCS_DELETE_AND_REUPLOAD
             $auditID = $auditIDDetails['0']->fvf_main_audit_id;
             $this->session->set_flashdata('success', 'Excel Imported Successfully'); //echo "last555";
             //redirect(site_url().'admin/web/formviaform/main/draft/section/list/'.$linkedFormID.'/'.$auditID.'?is_informationform=1&redirect=workflow_list');exit;

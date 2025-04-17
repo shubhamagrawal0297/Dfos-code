@@ -1,4 +1,5 @@
 <?php
+ob_start(); // Start output buffering// Rest of the CI index.php code
 /**
  * CodeIgniter
  *

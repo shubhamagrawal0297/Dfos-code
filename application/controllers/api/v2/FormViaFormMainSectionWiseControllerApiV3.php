@@ -1170,6 +1170,8 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                         endif;
                         if($value->is_na):
                             $value->answer = "";
+                            $value->answer_remark = ""; //@kiran@17032025 - Bug - In NPD, Questions/Fields in the database and report shows the remark but in attachment it shows NA in report and blank in db. However while auditing if NA is selected remark and attachment are removed.
+                            $value->audit_temp_image = ""; //@kiran@17032025 - Bug - In NPD, Questions/Fields in the database and report shows the remark but in attachment it shows NA in report and blank in db. However while auditing if NA is selected remark and attachment are removed.
                         endif;
 
                         if($value->fvf_main_field_type == 'MultipleImage' && $value->answer):
