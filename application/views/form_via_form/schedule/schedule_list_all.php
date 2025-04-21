@@ -21,8 +21,21 @@ $this->load->view("layout/header");
         position: relative;
         left: 18rem;
     }
+
+    .btn-skip-schedule:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        pointer-events: none; /* Optional: prevents any interaction */
+        transition: opacity 0.2s ease;
+    }
+    /* //@mitesh@17042025#MultipleSkipSchedule */
+    .datepicker {
+        z-index: 1060 !important;
+    }
 </style>
 <div class="m-content">
+    <!-- //@mitesh@17042025#MultipleSkipSchedule -->
+    <?php $this->load->view("layout/flash_messages"); ?>
     <a href="<?= site_url(); ?>admin/formviaform/gui/flow" class="btn btn-secondary mb-2 ml-0">BACK</a>
     <div class="m-portlet m-portlet--mobile">
         <div class="m-portlet__head">
@@ -99,7 +112,47 @@ $this->load->view("layout/header");
     </div>
 </div>
 <!-- end  -->
-
+<!-- end  -->
+<div class="modal fade" id="schedule-skip" tabindex="-1"
+    role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    Skip Schedule
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">
+                        &times;
+                    </span>
+                </button>
+            </div>
+            <div class="modal-body pt-0">
+                <form method="post" action="<?= site_url(); ?>admin/schedule/skip-schedule/multiple">
+                    <input type="hidden" name="fvf_schedule_id" value="">
+                    <div class="row mt-2">
+                        <div class="col-md-6">
+                            <div class="form-group m-form__group">
+                                <label>From-Date</label>
+                                <input type="text" readonly autocomplete="off" class="form-control" name="skip_fromdate" value="" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group m-form__group">
+                                <label>To-Date</label>
+                                <input type="text" readonly autocomplete="off" class="form-control" name="skip_todate" value="" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 modal-footer pb-0">
+                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-success">Submit</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
 
@@ -107,7 +160,58 @@ $this->load->view("layout/header");
     var user_role = '<?=$user_role;?>';
     $(document).ready(function(){
         ajaxTableLoad();
+
+         //start@mitesh@17042025#MultipleSkipSchedule
+        $('.btn-skip-schedule').prop('disabled', true);
+
+        const fromInput = $('input[name="skip_fromdate"]');
+        const toInput = $('input[name="skip_todate"]');
+
+        fromInput.datepicker({
+            format: 'yyyy-mm-dd',
+            autoclose: true
+        }).on('changeDate', function (e) {
+            const selectedDate = e.date;
+
+            // Set minimum selectable date
+            toInput.datepicker('setStartDate', selectedDate);
+
+            // Set default view to same month/year as selected in from date
+            toInput.datepicker('destroy').datepicker({
+                format: 'yyyy-mm-dd',
+                autoclose: true,
+                startDate: selectedDate,
+                defaultViewDate: {
+                    year: selectedDate.getFullYear(),
+                    month: selectedDate.getMonth(),
+                    day: selectedDate.getDate()
+                }
+            });
+
+            toInput.val(''); //clear to-date
+        });
+
+        // Initialize toInput with basic settings on page load
+        toInput.datepicker({
+            format: 'yyyy-mm-dd',
+            autoclose: true
+        });
+
+        $('#schedule-skip').on('hidden.bs.modal', function () {
+            const modal = $(this);
+            const titleEl = modal.find('.modal-title');
+            titleEl.html("Skip Schedule"); // Revert to original title
+            modal.find("input[name=fvf_schedule_id]").val("");
+        });
+        //end@mitesh@17042025#MultipleSkipSchedule
     });
+
+    // Listen for checkbox changes //@mitesh@17042025#MultipleSkipSchedule
+    $(document).on('change', 'input[name="select_schedule"]', function () {
+        let anyChecked = $('input[name="select_schedule"]:checked').length > 0;
+        $('.btn-skip-schedule').prop('disabled', !anyChecked);
+    });
+
     function ajaxTableLoad(is_filter=null){
         var frequency = $('#frequency').find("option:selected").val(); // @maulik@28012025 ## frequency_filter
         $('#sample_1').DataTable().destroy();
@@ -116,7 +220,29 @@ $this->load->view("layout/header");
             dom: 'lBfrtip',
             scrollX: true,
             buttons: [
-                'excel'
+                'excel',
+                {
+                    text: 'Skip Schedule', //@mitesh@17042025#MultipleSkipSchedule
+                    className: 'btn-skip-schedule',
+                    action: function (e, dt, node, config) {
+                        let selectedIds = [];
+
+                        $('input[name="select_schedule"]:checked').each(function () {
+                            selectedIds.push($(this).val());
+                        });
+
+                        if (selectedIds.length === 0) {
+                            Swal.fire({
+                                icon: 'warning',
+                                title: 'No Schedule Selected',
+                                text: 'Please select at least one schedule to skip.',
+                                confirmButtonText: 'OK'
+                            });
+                        } else {
+                            skipSchedules(selectedIds);
+                        }
+                    }
+                }
             ],
             pageLength: 20,
             "lengthMenu": [ 10, 50 , 100 , 200 , 500 , 1000 ],
@@ -137,6 +263,8 @@ $this->load->view("layout/header");
                     data:'',
                     render: function (data, type, detail, meta) {
                         var html_action = '';
+                        html_action+=`<input class='mr-3' type='checkbox' name='select_schedule' value='${detail.fvf_schedule_id}'>`; //@mitesh@17042025#MultipleSkipSchedule
+                        
                         html_action +=  `<i rel="${detail.fvf_schedule_id}" class="flaticon-edit-1 editSchedule control_icons"></i>`;
                         if(user_role != 5){
                             var deletemsg = "'Are you sure want to delete?'";
@@ -169,6 +297,19 @@ $this->load->view("layout/header");
                 { data: 'fvf_schedule_type_name' },
             ]
         });
+    }
+
+    //@mitesh@17042025#MultipleSkipSchedule
+    function skipSchedules(scheduleIds)
+    {
+        const modal =  $("#schedule-skip").modal({
+            backdrop: false,
+            keyboard: false // optional: allow ESC to close
+        });
+
+        const titleEl = modal.find('.modal-title');
+        modal.find("input[name=fvf_schedule_id]").val(scheduleIds.join(","));
+        titleEl.html("Skip Schedule"+"<br><h6>(Selected Schedule ID = "+scheduleIds.join(", ")+")</h6>"); // Change modal title
     }
 
     $("#sample_1").on("click", ".editSchedule", function(e){

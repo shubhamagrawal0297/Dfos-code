@@ -545,6 +545,51 @@ class FormViaFormScheduleController extends CI_Controller
         redirect($_SERVER['HTTP_REFERER']);
     }
 
+    //@mitesh@17042025#MultipleSkipSchedule
+    public function scheduleSkipMultiple()
+    {
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
+        //@kiran@26112024#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
+        $skip_fromdate = $this->input->post('skip_fromdate');
+        $skip_todate = $this->input->post('skip_todate');
+        $fvf_schedule_id = $this->input->post('fvf_schedule_id');
+
+        if (!$fvf_schedule_id || !$skip_fromdate || !$skip_todate) {
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+
+        $schedulesToSkip = $this->db->query("SELECT * FROM form_via_form_schedules WHERE fvf_schedule_id IN (" . $fvf_schedule_id . ") AND ( ( fvf_schedule_startdate <= '" . $skip_fromdate."') AND ( fvf_schedule_enddate >= '" . $skip_todate . "') )");
+        $schedulesToSkip = $schedulesToSkip->result();
+    
+        $status = 'error';
+        $message = "No schedule matched from selected date range";
+
+        $scheduleUpdated = [];
+        foreach($schedulesToSkip as $schedules)
+        {
+            $status = 'success';
+            $scheduleUpdated[] = $schedules->fvf_schedule_id;
+            $update_data = array(
+                "skip_fromdate" => $skip_fromdate,
+                "skip_todate" => $skip_todate
+            );
+            $this->Sitefunction->updateData("form_via_form_schedules", "fvf_schedule_id", $schedules->fvf_schedule_id, $update_data);
+            $this->db->query("UPDATE form_via_form_schedule_intervals SET is_skip = 1 WHERE fvf_schedule_id = " . $schedules->fvf_schedule_id . " AND ( ( startdate BETWEEN '" . $skip_fromdate . "' AND '" . $skip_todate . "') OR ( enddate BETWEEN '" . $skip_fromdate . "' AND '" . $skip_todate . "') )");
+        }
+
+        if($scheduleUpdated)
+        {
+            $message = "Updated schedule ID = ".implode(", ", $scheduleUpdated)."";
+        }
+
+        $this->session->set_flashdata($status, $message);
+        redirect($_SERVER['HTTP_REFERER']);
+    }
+
     /*@kiran@13092023 - Schedule Bulk-upload*/
     public function scheduleBulkUploadView()
     { //@kiran@22112023
