@@ -1373,6 +1373,18 @@ class ReasonMasterController extends CI_Controller
       
         if(!empty(reason_id) && !empty($reason_name) && count($reason_name) > 0){
             foreach ($reason_name as $key => $reason) {
+
+                // @Nilesh@180425##-sub reason already exists check added
+                $arg_array = array("table"=>"tbl_sub_reason","fieldname"=>"reason_id","id"=>$reason_id,"fieldname2"=>"reason_name","id2"=>$reason,"fieldnotequal"=>"id","fieldnotid"=>$id[$key]);
+                $checkAlready = $this->SitefunctionIot->checkAlreadyExitsName($arg_array);
+
+                if(!empty($checkAlready)){
+                    $error = "<strong>". $reason."</strong> sub reason already exists. Please enter a unique value.";
+                    $this->session->set_flashdata('error', $error);
+                    continue;
+                }
+                // end
+
                 $dataArray = array(
                     "reason_id" => $reason_id,
                     "reason_name" => $reason ?? "",

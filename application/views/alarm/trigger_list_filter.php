@@ -111,7 +111,7 @@
           <?php if($value->closure_form_id):
             set_audit_previous_url_cookie(current_url().'?'.$_SERVER['QUERY_STRING']);
             ?>
-            <a href="<?=site_url();?>admin/web/formviaform/main/formfields/<?=$value->closure_form_id;?>?closure_module_id=<?=$value->closure_module_id;?>&alarm_notification_id=<?=$value->id;?>&alarm_type=alarm_audit" class="btn btn-primary">Alarm Closure</a>
+            <a href="<?=site_url();?>admin/web/formviaform/main/formfields/<?=$value->closure_form_id;?>?closure_module_id=<?=$value->closure_module_id;?>&alarm_notification_id=<?=$value->id;?>&alarm_type=alarm_audit&alarm_id=<?=$alarm_id;?>" class="btn btn-primary">Alarm Closure</a>
           <?php else: ?>
             <button type="button" name="alarmClosure" class="btn btn-blueButton" data-toggle="modal" data-target="#alarmClosureModal<?=$value->id?>">Alarm Closure</button>
           <?php endif;?>  

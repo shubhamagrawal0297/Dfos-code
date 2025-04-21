@@ -2876,6 +2876,8 @@ $route['admin/checksheet/audit/qrcode/scanner/(:num)'] = 'admin/form_via_form/Fo
 
 /* Schedule skip store*/
 $route['admin/schedule/skip-schedule/store'] = "admin/form_via_form/FormViaFormScheduleController/scheduleSkipStore";
+$route['admin/schedule/skip-schedule/multiple'] = "admin/form_via_form/FormViaFormScheduleController/scheduleSkipMultiple";//@mitesh@17042025#MultipleSkipSchedule
+
 /* end */
 // RM Entry Custom Report 
 $route['admin/formviaform/report/rm-entry'] = 'admin/form_via_form/FormViaFormReportController/rmEntryReport';

@@ -92,6 +92,17 @@ $is_aggregator = $user_data['is_aggregator'];
             top: 0 !important;
             bottom: -10px;
         }
+
+        /* @kiran@18042025 */
+        .process-cls-reports{
+            width: 530px !important;
+            display: inline-block !important;
+            position: absolute;
+            bottom: 10px;
+            min-height: 180px !important;
+            height: 180px !important;
+        }
+        /* end@kiran */
     }
 
     .fvfreport_subm {
@@ -789,7 +800,7 @@ $is_aggregator = $user_data['is_aggregator'];
                                 </a>
                                 <div class="m-menu__submenu m-menu__submenu--up">
                                     <span class="m-menu__arrow"></span>
-                                    <ul class="m-menu__subnav" style="width: 600px;">
+                                    <ul class="m-menu__subnav process-cls-reports" style="width: 600px;">
                                         <style type="text/css">
                                             .fvfreport_subm {
                                                 width: 50%;
@@ -1296,7 +1307,7 @@ $is_aggregator = $user_data['is_aggregator'];
                         </a>
                         <div class="m-menu__submenu m-menu__submenu--up">
                             <span class="m-menu__arrow"></span>
-                            <ul class="m-menu__subnav" style="width: 530px;display: table;">
+                            <ul class="m-menu__subnav process-cls-reports" style="width: 530px;display: table;">
                                 <li class="m-menu__item  m-menu__item--parent" aria-haspopup="true">
                                     <span class="m-menu__link">
                                         <span class="m-menu__item-here"></span>

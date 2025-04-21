@@ -48,7 +48,7 @@ if ($mainform_data->is_secondary == 1) {
     {
     ?>
         <!-- @mitesh@14042025#DeletePQCSWorkFlow -->
-        <a onclick="showSweetAlert('<?=site_url('admin/formviaform/main/pqcs/delete/'.base64_encode($fvf_main_form_id))?>')" href="javascript:void(0)" class="btn btn-danger float-right delete-pqcs" style="display: none;">
+        <a onclick="showSweetAlert('<?=site_url('admin/formviaform/main/pqcs/delete/'.base64_encode($fvf_main_form_id))?>')" href="javascript:void(0)" class="btn btn-danger float-right delete-pqcs">
             Delete
         </a>
     <?php

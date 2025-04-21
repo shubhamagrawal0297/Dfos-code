@@ -451,6 +451,7 @@ class AlarmController extends CI_Controller {
             $fromdate = "";
             $todate = "";
         }
+        $data['alarm_id'] = $alarm_id;
         $post = array("fromdate"=>$fromdate,"todate"=>$todate);
 		$data['trigger_list_filter'] = $this->AlarmModel->triggerListMailDataFilter($this->module_id,$this->company_id,$alarm_id,$post);
 		$this->load->view('alarm/trigger_list_filter',$data);

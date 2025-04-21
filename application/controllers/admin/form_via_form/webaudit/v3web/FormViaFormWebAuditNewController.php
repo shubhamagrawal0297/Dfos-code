@@ -277,6 +277,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $encode_url = '';
         $redirect_url = '';
 
+        $alarm_id = $this->input->get("alarm_id"); //@Nilesh@180425## alarm id for back-button
+
         // openurl vipin@01Nov2023
         $is_open_url = $this->input->get('is_open_url');
         //vipin@11Apr2024
@@ -604,6 +606,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         //Generate Custom Csrf Token //@mitesh@25102024
         $token = generate_csrf_token("custom_csrf_token_fvf_web_audit_controller");
         $data['csrf'] = $token;
+        $data['alarm_id'] = $alarm_id;
 
         $this->load->view('form_via_form/webaudit/main/v3/formviaform_mainform_audit_screen', $data);
     }

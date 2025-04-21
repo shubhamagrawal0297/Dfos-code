@@ -3183,7 +3183,18 @@ class ComputerVisionController extends CI_Controller
                             Message : " . $messageNotification . " <br>
                             <br>
                             Thanks ! <br>";
-                            $this->EmailModel->sendEmail($email, null, $subject, $message);
+
+                            // @Nilesh@17042025##-email content showing bug resolved.
+                            $arg = (object)array(
+                                "email"=>$email,
+                                "subject"=>$subject,
+                                "message"=>$message,
+                                "cc"=> null
+                            );
+                            $res = $this->EmailModel->sendMailNew($arg);
+                            // end
+
+                            // $this->EmailModel->sendEmail($email, null, $subject, $message);
                             $res = 1;
                             if ($res) {
                                 $alarm_id = $get_table->alarm_id;

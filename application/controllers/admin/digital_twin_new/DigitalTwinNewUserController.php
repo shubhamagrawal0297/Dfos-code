@@ -70,7 +70,7 @@ class DigitalTwinNewUserController extends CI_Controller {
 
 
     public function SubUsersFilter(){
-        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
+        $this->UrlAccessModel->canAcessDigitalTwin(array(1, 2, 5, 7)); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
         $postData = $this->input->post();
 
         ## Read value

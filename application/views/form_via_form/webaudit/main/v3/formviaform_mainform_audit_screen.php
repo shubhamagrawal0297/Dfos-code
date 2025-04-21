@@ -66,6 +66,9 @@ $this->load->view("form_via_form/webaudit/main/v3/question_form_css");
                     if (!$backUrl) {
                         $backUrl = site_url() . 'admin/web/formviaform/main/formlist';
                     }
+                    if(isset($alarm_id) && $alarm_id > 0){
+                        $backUrl = site_url('admin/alarmMail/details/').$alarm_id;
+                    }
                 ?>
                     <button data-backurl="<?= $backUrl ?>"
                         class="btn btn-secondary mb-2 ml-0 open_url_back_btn">BACK</button>
@@ -375,7 +378,12 @@ $this->load->view("form_via_form/webaudit/main/v3/question_form_css");
                                                 } else {
                                                     $back_url = site_url() . 'admin/web/formviaform/main/formlist';
                                                 }
-                                            } ?>
+                                            } 
+
+                                            if(isset($alarm_id) && $alarm_id > 0){
+                                                $back_url = site_url('admin/alarmMail/details/').$alarm_id;
+                                            }
+                                            ?>
                                             <a href="<?= $back_url; ?>"
                                                 class="btn m-btn--pill btn-secondary btn-lg m-btn m-btn--custom m-btn--label-accent">Cancel</a>
 

@@ -144,15 +144,28 @@
             </div>
             <div class="col-md-6">
                 <div class="form-group">
-                    <label class="form-label" style="width:100%;">Employee ID <span id="alert">*</span></label>
+                    <label class="form-label" style="width:100%;">Employee ID <span id="alert">*</span> (<small>No need to add prefix in employee ID field</small>)</label>
                     <div style="display:flex;width: 100%;">
                         <!-- @maulik@23-07-2024 add condition of emp id prefix -->
                         <?php if ($emp_id_prefix) : ?> 
                             <input type="text" class="form-control" name="emp_id_prefix" id="emp_id_prefix" value="<?= $emp_id_prefix; ?>" readonly>
                         <?php endif; ?>
+                        <?php 
+                        $employee_id_new = $user_data ? $user_data->employee_id : '';
+                        if ($user_data->employee_id && strpos($user_data->employee_id, $emp_id_prefix) === 0) {
+                            $employee_id_new = substr($employee_id_new, strlen($emp_id_prefix));
+                        }
+                        ?>
                         <!-- end@maulik -->
-                        <input class="form-control m-input" type="text" value="<?= $user_data->employee_id ?? ''; ?>" name="employee_id" placeholder="Employee Id *" required title="Employee ID" >
+                        <input class="form-control m-input" type="text" value="<?= $employee_id_new ?? ''; ?>" name="employee_id" placeholder="Employee Id *" required title="Employee ID" >
                     </div>
+                    <!-- @kiran@21042025 -->
+                    <?php if($user_data->employee_id):?>
+                    <div class="mt-1">
+                        <span>Your Employee ID - <?=$user_data->employee_id;?></span>
+                    </div>
+                    <?php endif;?>
+                    <!-- end -->
                 </div>
             </div>
         </div>
