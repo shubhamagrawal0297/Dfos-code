@@ -163,6 +163,30 @@
 			}
 		});
 
+		// Start@mitesh@22042024#scoring_in_hidden_question
+		$(".number-input").keypress(function (e)
+		{
+			if ((event.which != 46 || $(this).val().indexOf('.') != -1) && (event.which < 48 || event.which > 57))
+			{
+				event.preventDefault();
+			}
+		});
+
+		$('.number-only-input').on('input', function() {
+			$(this).val($(this).val().replace(/[^0-9]/g, ''));
+		});
+
+		$(".number-input").bind('paste', function ()
+		{
+			var self = this;
+			setTimeout(function ()
+			{
+				if (!/^\d*(\.\d{1,3})+$/.test($(self).val()))
+					$(self).val('');
+			}, 0);
+		});
+		// End@mitesh@22042024#scoring_in_hidden_question
+
 		//@mitesh@15112024#notificationCountViaAjax
 		//@maulik@27112024#setTimeout
 		setTimeout(function () {

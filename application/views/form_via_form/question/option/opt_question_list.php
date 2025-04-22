@@ -18,6 +18,10 @@ $this->load->view("layout/header");
         width: 300px !important;
         resize: none;
     }
+    /* @mitesh@22042024#scoring_in_hidden_question */
+    .select2-container--default{
+        width:100% !important;
+    }
 </style>
 
 <div class="m-content">
@@ -226,19 +230,21 @@ $this->load->view("layout/header");
                                             </div>
                                         </div>
                                     </div>
+                                    <!-- @mitesh@22042024#scoring_in_hidden_question -->
                                     <div id="ScoringOption" style="<?=isset($edit_data) && $edit_data->answer_type == "Scoring" ? '' : 'display: none;';?>">
                                         <div id="ScoringDiv" class="row col-md-12 ml-2">
                                             <div class="col-md-4">
                                                 <label class="form-label">Min Score<span id="alert">*</span></label>
-                                                <input class="form-control m-input" type="text" placeholder="Enter Min Score" name="scoring_min_range" value="<?=isset($edit_data) ? $edit_data->scoring_min_range : '';?>" required="">
+                                                <input class="form-control m-input number-only-input" type="text" placeholder="Enter Min Score" name="scoring_min_range" value="<?=isset($edit_data) ? $edit_data->scoring_min_range : '';?>" required="">
                                             </div>
                                             <div class="col-md-4"> 
                                                 <label class="form-label">Max Score<span id="alert">*</span></label>
-                                                <input class="form-control m-input" type="text" placeholder="Enter Max Score" name="scoring_max_range" value="<?=isset($edit_data) ? $edit_data->scoring_max_range : '';?>" required="">
+                                                <input class="form-control m-input number-only-input" type="text" placeholder="Enter Max Score" name="scoring_max_range" value="<?=isset($edit_data) ? $edit_data->scoring_max_range : '';?>" required="">
                                             </div>
+                                            <!-- // @mitesh@22042024#scoring_in_hidden_question -->
                                             <div class="col-md-4">
                                                 <label class="form-label">Step Range<span id="alert">*</span></label>
-                                                <input class="form-control m-input" type="text" placeholder="Enter Max Score" name="scoring_step_range" value="<?=isset($edit_data) ? $edit_data->scoring_step_range : '';?>" required="">
+                                                <input class="form-control m-input number-only-input" type="text" placeholder="Enter Step Range" name="scoring_step_range" value="<?=isset($edit_data) ? $edit_data->scoring_step_range : '';?>" required="">
                                             </div>
                                         </div>
                                     </div>

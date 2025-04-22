@@ -1558,6 +1558,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                                 placeholder: "--- Select Value ---"
                             });
                         }
+                        // @mitesh@22042024#scoring_in_hidden_question
+                        bindSliderJs();
                     } else {
                         hiddenQuestionSelector.html("");
                     }
@@ -1936,6 +1938,19 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         errorMessage.hide();
                     }
                 });
+
+                for (var sliderId in sliderInteracted) {
+                    var id_v = sliderId.replace(/vrange_slider_/g, '');
+                    if (!sliderInteracted.hasOwnProperty(sliderId)) {
+                        continue;
+                    }
+                    if (!sliderInteracted[sliderId]) {
+                        $(".error_" + id_v).show();
+                        hasError = true;
+                    } else {
+                        $(".error_" + id_v).hide();
+                    }
+                }
 
                 if (hasError) {
                     event.preventDefault();

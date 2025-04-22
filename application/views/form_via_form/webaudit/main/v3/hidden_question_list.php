@@ -150,15 +150,38 @@
 
                 <?php
                 if ($value_opqn_qn->answer_type == 'Scoring') {
+                    // @mitesh@22042024#scoring_in_hidden_question
                 ?>
                     <div class="mt-3">
                         <div class="border-top-0">
                             <div class="range_sliderdiv">
-                                <input class="ex5 hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>" data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>" type="text" name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" data-slider-min="<?= $value_opqn_qn->scoring_min_range; ?>" data-slider-max="<?= $value_opqn_qn->scoring_max_range; ?>" data-slider-step="<?= $value_opqn_qn->scoring_step_range; ?>" data-slider-value="" />
-                                <div class="hidden_question_error error-<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>">Please select a range</div>
+                                <input 
+                                class="ex5 hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>" 
+                                data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>" 
+                                type="text" name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" 
+                                data-slider-min="<?= $value_opqn_qn->scoring_min_range; ?>" 
+                                data-slider-max="<?= $value_opqn_qn->scoring_max_range; ?>" 
+                                data-slider-step="<?= $value_opqn_qn->scoring_step_range; ?>" 
+                                data-slider-value="<?= $optQueAns ? $optQueAns : 0 ?>" 
+                                id="vrange_slider_<?= $value_opqn_qn->question_id; ?>_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>"
+                                />
+                                <div 
+                                class="hidden_question_error error_<?= $value_opqn_qn->question_id; ?>_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>"
+                                >Please select a range</div>
                             </div>
                         </div>
                     </div>
+                    <?php
+                    if ($optQueAns) {
+                    ?>
+                        <script>
+                            document.addEventListener('DOMContentLoaded', function() {
+                                callRangeslidervalue("#vrange_slider_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>");
+                            });
+                        </script>
+                    <?php
+                    }
+                    ?>
                 <?php } ?>
 
                 <?php if ($value_opqn_qn->answer_type == "Material") { ?>
