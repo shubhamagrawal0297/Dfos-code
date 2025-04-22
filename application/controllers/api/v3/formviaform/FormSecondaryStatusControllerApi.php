@@ -94,6 +94,7 @@ class FormSecondaryStatusControllerApi extends REST_Controller {
                 $this->db->select("id,left_form_id,right_form_id,left_form_type,question_id,answer_value,operator,unique_id,if_block_users");
                 $this->db->where_in("right_form_id",$deviationFormIds);
                 $this->db->where("right_form_type",3);
+                $this->db->order_by("id","desc");//@kiran@22042025 - Bug Fix: Clone Issue with Multiple IfBlock Conditions Affecting IfBlock Status for Users
                 $res = $this->db->get("form_via_form_if_blocks");
                 $form_conditions = $res->result();
 
