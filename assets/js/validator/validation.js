@@ -170,7 +170,11 @@
 						email:true,
 						remote: {
 							url: site_url+"admin/login/UserLoginController/checkEmailAlready",
-							data: { user_id: $('#user_id_id').val() , company_id : typeof $('[name="company_id"]').val() !='undefined' ? $('[name="company_id"]').val() : 0 }, //@kiran@26032025 - Company wise unique email
+							data: { 
+ 								user_id: $('#user_id_id').val() , 
+ 								company_id : typeof $('[name="company_id"]').val() !='undefined' ? $('[name="company_id"]').val() : 0,
+ 								register_admin : typeof $('[name="register_admin"]').val() !='undefined' ? $('[name="register_admin"]').val() : 0 //@kiran@24042025-Improvement - New registration for company can use same email id also Admin
+ 							}, //@kiran@26032025 - Company wise unique email
 							type: "get"
 						}
 					}

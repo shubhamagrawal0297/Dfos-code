@@ -181,6 +181,18 @@ $this->load->view("layout/header");
                         endif;
                         ?>
                     </div>
+                    <!-- @kiran@24042025 - Improvement - Allow Multiple attachment 2 upload in module details -->
+                    <div class="col-md-3 mt-3 form-group">
+                        <label>Attachment File 2</label>
+                        <input type="file" name="attachment_file2" class="form-control form-control-inline" value=""/>
+                        <?php
+                        if($module_data && $module_data->attachment_file2):
+                            $filePath = site_url().IMAGES_UPLOAD_DISPLAY_PATH.$module_data->attachment_file2_path;
+                            echo "<a href='{$filePath}' target='_blank'>View file</a>";
+                        endif;
+                        ?>
+                    </div>
+                    <!-- end -->
                     <div class="col-md-3 mt-3 form-group">
                         <label>Financial Year</label>
                         <select id="financial_year" name="financial_year" class="form-control form-control-inline" required>
@@ -238,6 +250,7 @@ $this->load->view("layout/header");
                         <th>Module Type</th>
                         <th>Last AMC received on</th>
                         <th>Attachment File</th>
+                        <th>Attachment File 2</th>
                         <th>Financial Year</th>
                     </tr>
                 </thead>
@@ -273,6 +286,7 @@ $this->load->view("layout/header");
                             <td><?=$row->amc_module_type;?></td>
                             <td><?=$row->last_amc_date;?></td>
                             <td><?=$row->attachment_file ? '<a href="'.site_url().IMAGES_UPLOAD_DISPLAY_PATH.$row->attachment_file_path.'" target="_blank">View File</a>' : ''?></td>
+                            <td><?=$row->attachment_file2 ? '<a href="'.site_url().IMAGES_UPLOAD_DISPLAY_PATH.$row->attachment_file2_path.'" target="_blank">View File</a>' : ''?></td>
                             <td><?=$row->financial_year;?></td>
                         </tr>
                     <?php endforeach;?>

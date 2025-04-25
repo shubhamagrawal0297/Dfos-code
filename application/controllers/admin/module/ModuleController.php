@@ -4750,6 +4750,18 @@ class ModuleController extends CI_Controller
                 "last_amc_date" => $last_amc_date ?? null,
                 "updated_at" => CURRENT_DATETIME,
             );
+
+            //@kiran@24042025 - Improvement - Allow Multiple attachment 2 upload in module details
+            if (isset($_FILES['attachment_file2']) && !empty($_FILES['attachment_file2']['name'])) {
+                $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/'.$module_id.'/module-attachments/';
+                $argFile = (object)array("fileName" => 'attachment_file2',"upload_path" => $upload_path);
+                $payment_temp_file = $this->ImageUpload->imageUploadNew($argFile);
+                if ($payment_temp_file) {
+                    $update_module_details_data['attachment_file2'] = $payment_temp_file;
+                    $update_module_details_data['attachment_file2_path'] = $this->company_id . '/'.$module_id.'/module-attachments/'.$payment_temp_file;
+                }
+            }
+            //end
             
             //@kiran@01042025#moduledetailnewrow
             $update_module_details_data['financial_year'] = $financial_year;
@@ -4792,6 +4804,18 @@ class ModuleController extends CI_Controller
                 "created_at" => CURRENT_DATETIME,
                 "updated_at" => CURRENT_DATETIME,
             );
+
+            //@kiran@24042025 - Improvement - Allow Multiple attachment 2 upload in module details
+            if (isset($_FILES['attachment_file2']) && $_FILES['attachment_file2']) {
+                $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/'.$module_id.'/module-attachments/';
+                $argFile = (object)array("fileName" => 'attachment_file2',"upload_path" => $upload_path);
+                $payment_temp_file = $this->ImageUpload->imageUploadNew($argFile);
+                if ($payment_temp_file) {
+                    $insert_data['attachment_file2'] = $payment_temp_file;
+                    $insert_data['attachment_file2_path'] = $this->company_id . '/'.$module_id.'/module-attachments/'.$payment_temp_file;
+                }
+            }
+            //end
 
             //@kiran@01042025#moduledetailnewrow
             $insert_data['financial_year'] = $financial_year;

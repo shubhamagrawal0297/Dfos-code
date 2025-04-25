@@ -9,6 +9,7 @@ $user_role = $user_data['USER_ROLE'];
 $user_name = $user_data['USER_NAME'];
 $company_name = $company_data['company_name'];
 $theme_color = $company_data['theme_color'];
+$font_color = $company_data['font_color'] ?? '#ffffff';//@kiran@23042025-Improvement - Welcome text color set option for either white or black
 $module_name = $user_data['module_name'];
 $email = isset($user_data['USER_EMAIL']) ? $user_data['USER_EMAIL'] : '';
 $module_id = $user_data['module_id'];
@@ -183,7 +184,7 @@ $login_logo = $logo_data['login_logo'];
 							<ul class="m-menu__nav  m-menu__nav--submenu-arrow ">
 								<li class="m-menu__item  m-menu__item--submenu m-menu__item--rel" data-menu-submenu-toggle="click" aria-haspopup="true">
 									<a class="m-menu__link m-menu__toggle">
-										<span class="m-menu__link-text" style="font-weight:  bold;font-size: 19px;">
+										<span class="m-menu__link-text" style="font-weight:  bold;font-size: 19px;color:<?=$font_color;?> !important;">
 											Welcome <?= $company_name; ?> <span id="module_name_text"><?= $selected_module != '' ? "- " . $module_name : ""; ?></span>
 										</span>
 									</a>

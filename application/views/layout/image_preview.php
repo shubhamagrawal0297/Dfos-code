@@ -1,3 +1,8 @@
+<style>
+    #imagePreviewModal{
+        z-index: 9999;
+    }
+</style>
 <div class="modal fade" id="imagePreviewModal">
     <div class="modal-dialog modal-md">
         <div class="modal-content">

@@ -2858,48 +2858,6 @@ class FormViaFormMainQuestionController extends CI_Controller
             "universal_tag_id" => $universal_tag_id !== '' ? $universal_tag_id : null
         );
 
-        #@mitesh@09042025#section_image
-        $section_image = false;
-        $delete_existing_image = false;
-        $delete_section_image_flag = $this->input->post("delete_section_image_flag");
-        $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . 'form_via_form/section_images/' . $this->module_id . "/" . $fvf_main_form_id . "/" . $section_id;
-
-        if($delete_section_image_flag)
-        {
-            $delete_existing_image = true;
-            $sectionData['section_image'] = null;
-        }
-
-        if (isset($_FILES['section_image']) && $_FILES['section_image'] && $_FILES['section_image']['tmp_name']) {
-
-            // Check if the uploaded file is an image
-            $image_info = getimagesize($_FILES['section_image']['tmp_name']);
-        
-            if ($image_info !== false) {
-                // It's an image
-                $section_image = $this->ImageUpload->file_upload($upload_path, 'section_image');
-        
-                if ($section_image) {
-                    $delete_existing_image = true;
-                    $sectionData['section_image'] = $section_image;
-                }
-            }
-        }
-
-        if($delete_existing_image)
-        {
-            $existingImage = $this->Sitefunction->fetchDataSingleRow(
-                "form_via_form_main_sections",
-                array("fvf_section_id" => $section_id),
-                "section_image"
-            );
-
-            $old_image_path = $upload_path . '/' . $existingImage->section_image;
-            if (file_exists($old_image_path)) {
-                unlink($old_image_path);
-            }
-        }
-
         $sectionID = $this->Sitefunction->updateData("form_via_form_main_sections", "fvf_section_id", $section_id, $sectionData);
         if ($sectionID) {
             $this->session->set_flashdata('success', 'Settings Updated Successfully.');
@@ -3116,6 +3074,9 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         //@kiran@16042025- Date Auto select based on flag
         $is_defaultdate_selected = $this->input->post("is_defaultdate_selected");
+
+        //@kiran@23042025 - Feature - 382621 - Need a check to hide and show the NC task responsibility option in the number answer type - API
+        $is_outrange_nc_enabled = $this->input->post("is_outrange_nc_enabled");
 
         //  echo '<pre>';
         // print_r($_POST);
@@ -3401,6 +3362,10 @@ class FormViaFormMainQuestionController extends CI_Controller
             if($ans_type == 'Date'){
                 $insert_question['is_defaultdate_selected'] = $is_defaultdate_selected[$qkey] ? $is_defaultdate_selected[$qkey] : 0;
             }
+            //end
+
+            //@kiran@23042025 - Feature - 382621 - Need a check to hide and show the NC task responsibility option in the number answer type - API
+            $insert_question['is_outrange_nc_enabled'] = $is_outrange_nc_enabled[$qkey] ? $is_outrange_nc_enabled[$qkey] : 0;
             //end
 
             $chkArr = array('fvf_main_field_id' => $qkey, 'fvf_section_id' => $section_id, 'fvf_main_form_id' => $fvf_main_form_id, 'deleted_at' => '0000-00-00 00:00:00');
@@ -13058,5 +13023,107 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         $this->session->set_flashdata($status, $message);
         redirect($_SERVER['HTTP_REFERER']);
+    }
+
+    // @mitesh@23042025#SaveSectionImageNew
+    function saveSectionImage()
+    {
+        $status = false;
+        $message = "Something went wrong! Please try again";
+
+        $section_id = $this->input->post('section_id');
+        $fvf_main_form_id = $this->input->post('form_id');
+        
+        $section_image = false;
+        $delete_existing_image = false;
+        $delete_section_image_flag = $this->input->post("delete_section_image_flag");
+        $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . 'form_via_form/section_images/' . $this->module_id . "/" . $fvf_main_form_id . "/" . $section_id;
+
+        $sectionData = [];
+        if($delete_section_image_flag)
+        {
+            $delete_existing_image = true;
+            $sectionData['section_image'] = null;
+        }
+
+        if (isset($_FILES['section_image']) && $_FILES['section_image'] && $_FILES['section_image']['tmp_name']) {
+
+            // Check if the uploaded file is an image
+            $image_info = getimagesize($_FILES['section_image']['tmp_name']);
+        
+            if ($image_info !== false) {
+                // It's an image
+                $section_image = $this->ImageUpload->file_upload($upload_path, 'section_image');
+        
+                if ($section_image) {
+                    $delete_existing_image = true;
+                    $sectionData['section_image'] = $section_image;
+                }
+            }
+        }
+
+        if($delete_existing_image)
+        {
+            $existingImage = $this->Sitefunction->fetchDataSingleRow(
+                "form_via_form_main_sections",
+                array("fvf_section_id" => $section_id),
+                "section_image"
+            );
+
+            $old_image_path = $upload_path . '/' . $existingImage->section_image;
+            if (file_exists($old_image_path)) {
+                unlink($old_image_path);
+            }
+        }
+        
+        if($sectionData)
+        {
+            $sectionID = $this->Sitefunction->updateData("form_via_form_main_sections", "fvf_section_id", $section_id, $sectionData);
+            if ($sectionID) {
+                $status = true;
+                $message = "Section image uploaded successfully.";
+            }
+        }
+        else
+        {
+            $status = false;
+            $message = "No image data found to be upload";
+        }
+
+        echo json_encode(['success' => $status, 'message' => $message]);
+    }
+
+    // @mitesh@23042025#SaveSectionImageNew
+    function deleteSectionImage()
+    {
+        $status = false;
+        $message = "Something went wrong! Please try again";
+
+        $section_id = $this->input->post('section_id');
+        $fvf_main_form_id = $this->input->post('form_id');
+        $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . 'form_via_form/section_images/' . $this->module_id . "/" . $fvf_main_form_id . "/" . $section_id;
+        $sectionData['section_image'] = null;
+      
+        $existingImage = $this->Sitefunction->fetchDataSingleRow(
+            "form_via_form_main_sections",
+            array("fvf_section_id" => $section_id),
+            "section_image"
+        );
+
+        if($existingImage)
+        {
+            $old_image_path = $upload_path . '/' . $existingImage->section_image;
+            if (file_exists($old_image_path)) {
+                unlink($old_image_path);
+            }
+        }
+        
+        $sectionID = $this->Sitefunction->updateData("form_via_form_main_sections", "fvf_section_id", $section_id, $sectionData);
+        if ($sectionID) {
+            $status = true;
+            $message = "Section image deleted successfully.";
+        }
+        
+        echo json_encode(['success' => $status, 'message' => $message]);
     }
 }

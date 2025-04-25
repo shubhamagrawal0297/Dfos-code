@@ -177,8 +177,13 @@
                 <?php } ?>
                 <?php if ($audit_data->fvf_main_field_type == "Number") { ?>
                     <!-- <input type="number" name="answer" value="<?php echo $audit_data->answer; ?>" class="form-control" step="any" required onkeyup="return checkNCworkflow(<?= $audit_data->fvf_main_field_id; ?>)"> -->
+
+                    <!-- @mitesh@25042025#is_outrange_nc_enabled = is_outrange_nc_enabled attribute added -->
                     <input type="number" name="answer" value="<?php echo $audit_data->answer; ?>" class="form-control"
                         step="any" required
+                        id="numberidv_<?= $audit_data->fvf_main_field_id; ?>"
+                        is_outrange_nc_enabled="<?= $audit_data->is_outrange_nc_enabled ?>"
+                        is_remark_outrange="<?= $audit_data->is_remark_outrange ?>"
                         onkeyup="return changeNumberAns(this,{is_number_range:<?= $audit_data->is_number_range; ?>,number_min_range:<?= $audit_data->number_min_range; ?>,number_max_range:<?= $audit_data->number_max_range; ?>,question_id:<?= $audit_data->fvf_main_field_id; ?>,is_targetdate_required:<?= $audit_data->is_targetdate_required; ?>})">
                 <?php } ?>
 
@@ -387,9 +392,18 @@
                         $maxDate = date('Y-m-d', strtotime("+" . min($futureDays, ($futureDays - 1)) . "days"));
                     }
                 ?>
-                    <input type="date" id="dateId<?= $value->fvf_main_field_id; ?>" name="answer"
-                        value="<?= $audit_data->answer; ?>" class="form-control" required min="<?= $minDate ?>"
-                        max="<?= $maxDate ?>" placeholder="">
+                    <!-- //@mitesh@23042025#DateAndSliderInAuditEdit -->
+                    <input type="text" 
+                        class="form-control m_datetimepicker_date"
+                        id="dateId<?= $value->fvf_main_field_id; ?>" 
+                        name="answer"
+                        data-start-date="<?= $minDate ?>" 
+                        data-end-date="<?= $maxDate ?>"
+                        value="<?= $audit_data->answer; ?>" class="form-control" 
+                        required 
+                        placeholder="yyyy-mm-dd"
+                        readonly
+                        >
                 <?php } ?>
 
                 <?php if ($audit_data->fvf_main_field_type == "DateTime") { ?>
@@ -942,7 +956,8 @@
     </form>
 </div>
 
-<?php if ($audit_data->fvf_main_field_type == 'Scoring') : ?>
+<!-- //@mitesh@23042025#DateAndSliderInAuditEdit -->
+<?php if ($audit_data->fvf_main_field_type == 'Scoring' || $audit_data->fvf_main_field_type == 'Dropdown') : ?>
     <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/externaljscss/jquery/bootstrap-slider.css">
     <script type="text/javascript" src="<?= site_url(); ?>assets/externaljscss/jquery/bootstrap-slider.js"></script>
 <?php endif; ?>
@@ -1053,11 +1068,34 @@
         secondStep: 1, //@kiran@31052024
         showSeconds: true, //@kiran@31052024
     });
+    //@mitesh@23042025#DateAndSliderInAuditEdit
     <?php if ($is_range == '1') { ?>
-        $(".ex5").slider({
-            tooltip: 'always'
-        });
+        bindSliderJs();
     <?php } ?>
+
+    //@mitesh@23042025#DateAndSliderInAuditEdit
+    function bindSliderJs() {
+        //Loop of each slider to get its min max and step value and bind individually
+        $(".ex5").each(function() {
+            var sliderInput = $(this);
+            var min = parseFloat(sliderInput.attr("data-slider-min"));
+            var max = parseFloat(sliderInput.attr("data-slider-max"));
+            var step = parseFloat(sliderInput.attr("data-slider-step"));
+            var sliderValue = parseFloat(sliderInput.attr("data-slider-value")); //Check for draft answer first
+            if (!sliderValue) //If not draft answer then check for changed slider value
+            {
+                sliderValue = parseFloat(sliderInput.attr("data-value"));
+            }
+
+            sliderInput.slider({
+                tooltip: 'always',
+                min: min,
+                max: max,
+                step: step,
+                value: sliderValue
+            });
+        });
+    }
 </script>
 
 <script type="text/javascript">
@@ -1685,6 +1723,18 @@
     // Maulik @01-05-2024 show selected color in dropdown and responsibility div if notok flag is enabled
     $(document).ready(function() {
 
+        var numberRange = document.querySelector('#numberidv_<?= $audit_data->fvf_main_field_id; ?>');
+        if (numberRange) {
+            changeNumberAns(numberRange, 
+            {
+                is_number_range:<?= $audit_data->is_number_range; ?>,
+                number_min_range:<?= $audit_data->number_min_range; ?>,
+                number_max_range:<?= $audit_data->number_max_range; ?>,
+                question_id:<?= $audit_data->fvf_main_field_id; ?>,
+                is_targetdate_required:<?= $audit_data->is_targetdate_required; ?>
+            });
+        }
+
         $('.edit-file').click(function() {
             // Find the closest parent with the class .col-md-8 and show the .upload-image input
             $(this).hide().closest('.col-md-8').find('.upload-image').show();
@@ -1807,6 +1857,8 @@
                     } else {
                         hiddenQuestionSelector.html("");
                     }
+                    //@mitesh@23042025#DateAndSliderInAuditEdit
+                    bindSliderJs();
                 },
                 error: function(jqXHR, exception) {
                     hiddenQuestionSelector.html("");
@@ -1941,6 +1993,22 @@
     function changeNumberAns(thiselement, json_object) {
         var question_id = json_object.question_id;
         var current_val = $(thiselement).val();
+
+        // @mitesh@25042025#is_outrange_nc_enabled
+        var is_outrange_nc_enabled = $(thiselement).attr('is_outrange_nc_enabled');
+        var is_remark_outrange = $(thiselement).attr('is_remark_outrange');
+
+        if(is_remark_outrange == 1)
+        {
+            $("#AnswerRemarkDiv").show();
+            $("#answerRemark").attr("required",true);
+        }
+        else
+        {
+            $("#AnswerRemarkDiv").hide();
+            $("#answerRemark").removeAttr("required");
+        }
+        
         $(thiselement).attr('style', 'border-color:lightgray !important');
         $('.responsbility-div-normal').hide();
         $('select[name="task_responsibility_id"]').attr("required", false);
@@ -1951,12 +2019,17 @@
         if (json_object.is_number_range && (current_val < json_object.number_min_range || current_val > json_object
                 .number_max_range)) {
             $(thiselement).attr('style', 'border-color:red !important');
-            $('#is_nc_marked').val('1');
-            $('.responsbility-div-normal').show();
-            $('select[name="task_responsibility_id"]').attr("required", true);
 
-            if (json_object.is_targetdate_required == '1') {
-                $('.targetdate').show();
+            // @mitesh@25042025#is_outrange_nc_enabled = is_outrange_nc_enabled == 1 condition added
+            if(is_outrange_nc_enabled == 1)
+            {
+                $('#is_nc_marked').val('1');
+                $('.responsbility-div-normal').show();
+                $('select[name="task_responsibility_id"]').attr("required", true);
+
+                if (json_object.is_targetdate_required == '1') {
+                    $('.targetdate').show();
+                }
             }
         }
 

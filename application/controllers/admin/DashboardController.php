@@ -405,6 +405,8 @@ class DashboardController extends CI_Controller
         $search_data = trim(urlencode($this->input->post('search_data')));
         $isFilterCall = $this->input->post('filter');
 
+        $clear = 1; //@kiran@24042025 - Remove Module session in module listing screen
+
         if ($clear) {
             $module_session = $this->session->userdata("is_user_logged_in");
             $module_session['selected_module'] = "";

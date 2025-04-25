@@ -362,7 +362,7 @@ class FormQuestionNewControllerApi extends REST_Controller
                     endif;
                     if ($fvf_main_field_type == 'Api' && $question->api_url && $question->api_param_name):
                         $this->load->model('FormViaFormMainModel');
-                        // @maulik@01042024 ## append user_id and token
+                        // @maulik@01042024 ## append user_id and token and site_url
                         $token = isset($decodedToken->Authorization) ? $decodedToken->Authorization : null;
                         $api_url = $question->api_url;
                         // Check if '?' is already in the URL
@@ -371,6 +371,7 @@ class FormQuestionNewControllerApi extends REST_Controller
                         $api_url .= $separator . 'user_id=' . $user_id;
                         // Append token dynamically
                         $api_url .= '&token=' . $token;
+                        $api_url .= '&url=' . site_url();
                         $api_url .= '&linked_mainaudit_id=' . (isset($auditData) && isset($auditData->linked_mainaudit_id) && $auditData->linked_mainaudit_id ? $auditData->linked_mainaudit_id : $linked_mainaudit_id); // @maulik@15042025 - ##linked_mainaudit_id
                         $api_url .= '&fvf_main_audit_id=' . $fvf_main_audit_id; // @maulik@15042025 - ##linked_mainaudit_id
                         $apiArg = array("api_url" => $api_url, "api_param_name" => $question->api_param_name, "api_parameters" => $question->api_parameters, "company_id" => $decodedToken->company_id);

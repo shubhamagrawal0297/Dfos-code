@@ -848,6 +848,11 @@ if (!$isQuestionCreationAvailable):
                                                                         <span>
                                                                             <input type="checkbox" name="is_remark_outrange[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->is_remark_outrange == 1) ? "checked" : ''; ?>> Is Remark Mandatory of Outrange
                                                                         </span>
+                                                                        <!-- @kiran@23042025 - Feature - 382621 - Need a check to hide and show the NC task responsibility option in the number answer type - API -->
+                                                                        <span>
+                                                                            <input type="checkbox" name="is_outrange_nc_enabled[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->is_outrange_nc_enabled == 1) ? "checked" : ''; ?>> Is Outrange NC enabled
+                                                                        </span>
+                                                                        <!-- end -->
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -2222,6 +2227,11 @@ if (!$isQuestionCreationAvailable):
                                                     <span>
                                                         <input type="checkbox" name="is_remark_outrange[]" value="1"> Is Remark Mandatory of Outrange
                                                     </span>
+                                                    <!-- @kiran@23042025 - Feature - 382621 - Need a check to hide and show the NC task responsibility option in the number answer type - API -->
+                                                    <span>
+                                                        <input type="checkbox" name="is_outrange_nc_enabled[]" value="1"> Is Outrange NC enabled
+                                                    </span>
+                                                    <!-- end -->
                                                 </div>
                                             </div>
                                         </div>
@@ -4302,6 +4312,7 @@ if (!$isQuestionCreationAvailable):
                 html.find('[name="number_min_range[]"]').attr('name', 'number_min_range[' + id_split[1] + ']');
                 html.find('[name="number_max_range[]"]').attr('name', 'number_max_range[' + id_split[1] + ']');
                 html.find('[name="is_remark_outrange[]"]').attr('name', 'is_remark_outrange[' + id_split[1] + ']');
+                html.find('[name="is_outrange_nc_enabled[]"]').attr('name', 'is_outrange_nc_enabled[' + id_split[1] + ']'); //@kiran@23042025 - Feature - 382621
             }
 
             //@kiran@11042025 - 381899 - In pcro min and max weight of the selected SKU should be always visible while filling the audit. (Bluetooth answer type) - Admin & Api

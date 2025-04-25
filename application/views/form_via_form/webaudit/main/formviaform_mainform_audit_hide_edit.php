@@ -5,6 +5,10 @@
 	.select2-container--open {
 	    z-index: 9999999
 	}
+	/* //@mitesh@23042025#DateAndSliderInAuditEdit */
+	.datepicker {
+        z-index: 1060 !important;
+    }
 </style>
 <div class="edit_view">
 	<div class="detail_view">
@@ -35,9 +39,13 @@
 			<input type="number" name="answer" value="<?=$audit_data->answer;?>" class="form-control" step="any" required>
 		<?php } ?>
 
-		<?php if($audit_data->answer_type == "Date") { ?>
-			<input type="date" name="answer" value="<?=$audit_data->answer;?>" class="form-control" required>
-		<?php } ?>
+		<?php if($audit_data->answer_type == "Date") {
+		//@mitesh@23042025#DateAndSliderInAuditEdit
+		?>
+			<input type="text" name="answer" value="<?=$audit_data->answer;?>" class="form-control m_datetimepicker_date test" required readonly>
+		<?php 
+			}
+		?>
 
 		<?php if($audit_data->answer_type == "DateTime") { ?>
 			<input type="text" name="answer" value="<?=$audit_data->answer;?>" class="form-control m_datetimepicker_datetime" required>
@@ -148,6 +156,21 @@
         })
     });
 	$(".m_datetimepicker_datetime").datetimepicker();
+
+	//@mitesh@23042025#DateAndSliderInAuditEdit
+    $(document).on('focus', '.m_datetimepicker_date', function() {
+        var $this = $(this);
+
+        if ($this.data('datepicker')) {
+            return; // already initialized
+        }
+
+        $this.datepicker({
+            format: 'yyyy-mm-dd',
+            todayHighlight: true,
+            autoclose: true
+        });
+    });
 </script>
 
 <script type="text/javascript">

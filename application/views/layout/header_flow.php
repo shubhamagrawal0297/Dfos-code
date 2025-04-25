@@ -4,6 +4,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
 $user_name = $this->session->userdata("is_user_logged_in")['USER_NAME'];
 $company_name = $this->session->userdata("company_data")['company_name'];
 $theme_color = $this->session->userdata("company_data")['theme_color'];
+$font_color = $this->session->userdata("company_data")['font_color'] ?? '#ffffff';//@kiran@23042025-Improvement - Welcome text color set option for either white or black
 $module_name = $this->session->userdata("is_user_logged_in")['module_name'];
 $email = isset($this->session->userdata("is_user_logged_in")['USER_EMAIL']) ? $this->session->userdata("is_user_logged_in")['USER_EMAIL'] : ''; 
 $module_id = $this->session->userdata("is_user_logged_in")['module_id'];
@@ -148,7 +149,7 @@ $login_logo = $logo_data['login_logo'];
 								<ul class="m-menu__nav  m-menu__nav--submenu-arrow ">
 									<li class="m-menu__item  m-menu__item--submenu m-menu__item--rel"  data-menu-submenu-toggle="click" aria-haspopup="true">
 										<a  class="m-menu__link m-menu__toggle">
-											<span class="m-menu__link-text" style="font-weight:  bold;font-size: 19px;">
+											<span class="m-menu__link-text" style="font-weight:  bold;font-size: 19px;color:<?=$font_color;?> !important;">
 											<?=$company_name;?> <?=$selected_module !='' ? "- ".$module_name : "";?>
 											</span>
 										</a>

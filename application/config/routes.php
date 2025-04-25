@@ -3456,6 +3456,11 @@ $route['admin/minda/press-shop/plan-data-transfer/cron'] = "admin/settings/cronJ
 $route['admin/formviaform/main/field/store/section-setting'] = 'admin/form_via_form/FormViaFormMainQuestionController/formViaFormMainSectionSettingsStore';
 //end
 
+//@mitesh@23042025#SaveSectionImageNew
+$route['admin/formviaform/main/section/upload-section-image'] = 'admin/form_via_form/FormViaFormMainQuestionController/saveSectionImage';
+$route['admin/formviaform/main/section/delete-section-image'] = 'admin/form_via_form/FormViaFormMainQuestionController/deleteSectionImage';
+//end
+
 //@gunjan@16072024 - Api for multiple appove and reject NCS form NC Audit Approve Tab
 $route['api/v3/formviaform/task-to-me/nc-sentforapproval'] = 'api/v3/formviaform/FormTaskAuditApprovalControllerApi/formviaformApproveAudit';
 //end

@@ -790,11 +790,11 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                     
                     // @maulik@01042024 ## append user_id and token
                     $token = isset($headers['Authorization']) ? trim($headers['Authorization']) : null;
-
+                    $url = site_url(); // @maulik@24042024 ## append site_url
                     // Append user_id & token to the API URL
-                    if ($user_id && $token) {
+                    if ($user_id && $token && $url) {
                         $separator = strpos($external_api_url, '?') !== false ? '&' : '?';
-                        $external_api_url .= $separator . "user_id=$user_id&token=$token";
+                        $external_api_url .= $separator . "user_id=$user_id&token=$token&url=$url";
                     }
                     // end
 

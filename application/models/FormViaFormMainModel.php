@@ -1292,7 +1292,7 @@ Class FormViaFormMainModel extends CI_Model
     public function mainformSections1($fvf_main_form_id){
         //add is_repeat_label #vipin@15Apr2023
         //add fvf_section_users #vipin@27Apr2023
-        $this->db->select("s.fvf_section_id,s.fvf_section_id as section_id,s.fvf_section_name,s.fvf_section_name as section_name,s.is_repeat_section,s.is_repeat_label,s.is_hide_section,s.order_sequence,s.fvf_main_form_id,s.openurl_qr_code,s.open_url_status,s.nc_form_open_url,s.fvf_section_users");
+        $this->db->select("s.fvf_section_id,s.fvf_section_id as section_id,s.fvf_section_name,s.fvf_section_name as section_name,s.is_repeat_section,s.is_repeat_label,s.is_hide_section,s.order_sequence,s.fvf_main_form_id,s.openurl_qr_code,s.open_url_status,s.nc_form_open_url,s.fvf_section_users,s.section_image"); // @mitesh@23042025#SaveSectionImageNew - section_image added in select
         $this->db->from('form_via_form_main_sections as s');
         $this->db->join('form_via_form_main_sections as s2','s.fvf_section_id = s2.fvf_section_id');
         $this->db->where("s.fvf_main_form_id",$fvf_main_form_id);
@@ -1876,6 +1876,11 @@ Class FormViaFormMainModel extends CI_Model
         $data->is_attachment_mandatory_required = $question_data->is_attachment_mandatory_required;
         $data->image_attachment_mandatory = $question_data->image_attachment_mandatory;
         //end@kiran
+
+        //@kiran@23042025 - @kiran@23042025 - Feature - 382621 - Need a check to hide and show the NC task responsibility option in the number answer type - API
+        $data->is_outrange_nc_enabled = $question_data->is_outrange_nc_enabled;
+        $data->is_remark_outrange = $question_data->is_remark_outrange;
+        //end
 
         //@kiran@21032025 - Bug :- in the question id 482, and in audit ID - 7061, from the activity page, the user is not able to edit the "range" Question, when he does, a pop appears where he cant enter any text except Numbers
         $data->fvf_main_field_type = $question_data->fvf_main_field_type;

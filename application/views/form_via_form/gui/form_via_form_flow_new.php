@@ -489,7 +489,7 @@ $this->load->view("layout/header");
                 </div>
                 <div class="modal-body">
                     <input type="hidden" name="form_id">
-                    <p class="clone-text">Clone the complete workflow including all the nodes of flowy?</p>
+                    <p class="clone-text">Cloning of the complete workflow</p>
                     <div class="mt-4">
                         <div class="container form-check create_new_version">
                             <input class="form-check-input creation" onClick="_create_version_copy()" type="radio" name="clone_type" id="create_new_type_version" value="create_new_type_version" checked>
@@ -1429,7 +1429,7 @@ $this->load->view("layout/header");
         }
     }
 
-    function openChecksheetModal(formId, formName, workflowApproveStatus) {
+    function openChecksheetModal_kiran22042024(formId, formName, workflowApproveStatus) {
         var host = "<?php echo $_SERVER['HTTP_HOST']; ?>"; // @maulik@07032025 - ## host name
         // Reset modal content before applying conditions
         $("#clone_chesheet_modal .clonning_checksheet_name").text('Clone - ' + formName);
@@ -1833,3 +1833,159 @@ $(document).on("click", '.users_mainform_model', function(){
     });
     //@end@kiran
 </script>
+
+<!-- @kiran@22042025 - Improvement: Information is not relevant for client want to hide the information, also preselected information be store in back end-->
+<script type="text/javascript">
+    /**
+     * Opens the checksheet cloning modal with appropriate options based on workflow approval status
+     * @param {string} formId - The ID of the form to clone
+     * @param {string} formName - The name of the form to clone
+     * @param {string} workflowApproveStatus - The workflow approval status of the form
+     */
+    function openChecksheetModal(formId, formName, workflowApproveStatus) {
+        const host = "<?php echo $_SERVER['HTTP_HOST']; ?>";
+        const modal = $("#clone_chesheet_modal");
+        const clone_form = $("#versionCopy");
+        const cloneTypeRadios = $('input[type=radio][name=clone_type]');
+        const selectOptionDropdown = $('#select_option');
+        const heroUrl = '<?=HERO_URL;?>';
+        
+        /*
+            Pending = 0
+            Accepted = 1
+            Reject = 2
+            Draft = 3
+            Sent for Acceptance = 4
+            Pending at Approver 2 = 6
+            Master File = 7
+            Hidden = 8
+            NPD Master = 9
+            NPD Draft = 10
+            NPD QAV = 11
+        */
+
+        // Initialize modal with default state
+        resetModalState();
+        
+        // Set common values
+        modal.find(".clonning_checksheet_name").text(`Clone - ${formName}`);
+        modal.find("input[name=form_id]").val(formId);
+        
+        // Handle different workflow approval status cases
+        if (workflowApproveStatus === '7' || workflowApproveStatus === '9') {
+            handleNpdDraftAndMasterFileStatus();
+            
+            if (workflowApproveStatus === '9') {
+                handleNpdMasterSpecificCases();
+            }
+
+            if(host == heroUrl){
+                handleSingleOptionCases();
+            }
+        } 
+        else if (isHeroWithSpecificStatuses(host, workflowApproveStatus)) {
+            handleHeroSpecificCases();
+        } 
+        else {
+            handleDefaultCase();
+        }
+        
+        // Show the modal
+        modal.modal("show");
+
+        // Helper functions
+        function resetModalState() {
+            // Reset UI elements to default state
+            cloneTypeRadios.parent().show();
+            cloneTypeRadios.prop("checked", false);
+            $('.destination_dd').hide();
+            modal.find(".create_new_version").show();
+            selectOptionDropdown.find('option').show();
+        }
+
+        function handleNpdDraftAndMasterFileStatus() {
+            // Hide "without question" option and show "create a copy"
+            $('input[type=radio][name=clone_type][value="create_a_copy"]')
+                .prop("checked", true)
+                .trigger('click');
+            modal.find(".create_new_version").hide();
+        }
+        
+        function handleNpdMasterSpecificCases() {
+            // NDP Master specific handling
+            selectOptionDropdown.find('option[value="with_question"]').hide();
+            selectOptionDropdown.find('option[value="without_question"]').prop('selected', true);
+        }
+
+        function isHeroWithSpecificStatuses(host, status) {
+            return host == heroUrl && ['1', '2', '10'].includes(status);
+        }
+
+        function handleHeroSpecificCases() {
+            // DFOS specific handling for certain statuses
+            $('input[type=radio][name=clone_type][value="without_question"]').parent().hide();
+            selectOptionDropdown.find('option[value="with_question"]').hide();
+            
+            $('input[type=radio][name=clone_type][value="create_new_type_version"]')
+                .prop("checked", true)
+                .trigger('click');
+                
+            modal.find(".create_copy").hide();
+            selectOptionDropdown.find('option[value="without_question"]').prop('selected', true);
+
+            // Hide UI elements and set hidden values when only one option exists
+            handleSingleOptionCases();
+        }
+
+        function handleDefaultCase() {
+            // Default case handling
+            $('#versionCopy').trigger("reset");
+            _create_version_copy();
+            
+            $('#clone_destination').val('<?= $currentModuleId ?>').trigger('change');
+            
+            unbindSelect2();
+            bindSelect2();
+            $('.destination_dd').show();
+            
+            $('input[type=radio][name=clone_type][value="with_question"]')
+                .prop("checked", true)
+                .trigger('click');
+        }
+        
+        function handleSingleOptionCases() {
+            
+            $('#hidden_clone_type').remove();
+            $('#hidden_select_option').remove();
+
+            // Handle clone_type radio buttons
+            const availableCloneTypes = $('input[type=radio][name=clone_type]').filter(function() {
+                return $(this).closest('.form-check').css('display') !== 'none';
+            });
+            if (availableCloneTypes.length === 1) {
+                const selectedValue = availableCloneTypes.val();
+                const containerDiv = availableCloneTypes.closest('.form-check');
+                // Hide the entire container div
+                containerDiv.hide();
+                // Add hidden input with the selected value
+                clone_form.append(`<input type="hidden" id="hidden_clone_type" name="clone_type" value="${selectedValue}" />`);
+            }
+            
+            // Handle select_option dropdown
+            const selectOptionContainer = $('.selectOptionFD');
+            const visibleOptions = $('#select_option option').filter(function() {
+                return $(this).css('display') !== 'none' && $(this).val() !== '0';
+            });
+            if (visibleOptions.length === 1) {
+                const selectedValue = visibleOptions.val();
+                // Hide the entire container div
+                selectOptionContainer.hide();
+                // Add hidden input with the selected value
+                clone_form.append(`<input type="hidden" id="hidden_select_option" name="select_option" value="${selectedValue}" />`);
+                // Also hide the label if it exists separately
+                $('label.select_option').hide();
+            }
+        }
+    }
+</script>
+<!-- @end@kiran -->

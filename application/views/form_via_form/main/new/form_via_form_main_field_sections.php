@@ -224,6 +224,11 @@ if ($mainform_data->is_informationform == 1) {
     .select-text-type {
         padding: 5px 8px 1px 12px;
     } */
+
+    /* @mitesh@23042025#SaveSectionImageNew - section_image added in select */
+    .fa-image{
+        color:gray;
+    }
 </style>
 
 
@@ -249,26 +254,29 @@ if ($mainform_data->is_informationform == 1) {
 
 <div class="m-content">
     <div>
-        <!-- @maulik @02092024 ##userpersona -->
-        <!-- @maulik@18102024 - add condition for secondary form and information form when click on flowy button it should pass linked_mainform id -->
-        <?php if ($isEditIconAvailable) : ?>
-            <?php if ($is_show == 0 || $is_information_show == 0) : ?>
-            <!-- // @maulik@09092024 - pass screen parameter in url so that i can again redirect back to previous url -->
-                <a style="float: right;" href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=<?= $mainform_data->linked_main_form; ?>&screen=section_list" class="btn btn-primary mb-2 ml-0">Flowy</a>
-            <?php else : ?>
-                <a style="float: right;" href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=<?= $fvf_main_form_id; ?>&screen=section_list" class="btn btn-primary mb-2 ml-0">Flowy</a>
-            <?php endif; ?>
-        <?php endif; ?>
+        
+        <div class="col-md-12 d-flex flex-column flex-md-row align-items-center justify-content-between">
+            <!-- BACK Button (left) -->
+            <a href="<?= site_url(); ?>admin/formviaform/gui/flow" class="btn btn-secondary mb-2 mb-md-0">BACK</a>
 
-        <?php if ($isViewControlsAvailable) : ?>
-            <!-- // @maulik@09092024 - pass screen parameter in url so that i can again redirect back to previous url -->
-            <a style="float: right; margin-right: 5px;" href="<?= site_url(); ?>admin/formviaform/gui/flow-new/view-controls/<?= $fvf_main_form_id ?>?screen=section_list" class="btn btn-primary mb-2 ml-0">View Controls</a>
-        <?php endif; ?>
-        <!-- end@maulik -->
-        <div>
-            <h4 style="/* text-align: center; */color: darkblue;float: right;margin-right: 450px;"><?= $mainform_data->fvf_main_form_name; ?></h4>
+            <!-- Section Name (center) -->
+            <h4 class="mx-auto mb-2 mb-md-0" style="color: darkblue;"><?= $mainform_data->fvf_main_form_name; ?></h4>
+
+            <!-- Flowy and View Controls Buttons (right) -->
+            <div class="d-flex flex-column flex-md-row align-items-center justify-content-between">
+                <?php if ($isEditIconAvailable) : ?>
+                    <?php if ($is_show == 0 || $is_information_show == 0) : ?>
+                    <a href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=<?= $mainform_data->linked_main_form; ?>&screen=section_list" class="btn btn-primary mb-2 mb-md-0">Flowy</a>
+                    <?php else : ?>
+                    <a href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=<?= $fvf_main_form_id; ?>&screen=section_list" class="btn btn-primary mb-2 mb-md-0">Flowy</a>
+                    <?php endif; ?>
+                <?php endif; ?>
+
+                <?php if ($isViewControlsAvailable) : ?>
+                    <a href="<?= site_url(); ?>admin/formviaform/gui/flow-new/view-controls/<?= $fvf_main_form_id ?>?screen=section_list" class="btn btn-primary ml-2 mb-md-0">View Controls</a>
+                <?php endif; ?>
+            </div>
         </div>
-        <a href="<?= site_url(); ?>admin/formviaform/gui/flow" class="btn btn-secondary mb-2 ml-0">BACK</a>
 
         <div>
 
@@ -708,6 +716,41 @@ if ($mainform_data->is_informationform == 1) {
                                             <i class="fa fa-regular fa-clone" style="scale: 1.2;margin-top:11px;"></i>
                                         </a>
                                     <?php endif; ?>
+
+                                    <?php
+                                    // start@mitesh@23042025#SaveSectionImageNew
+                                    $showSectionImageUploadOption = true;
+                                    if ($showSectionImageUploadOption) :
+                                    $existingImage = $section->section_image ? site_url(IMAGES_UPLOAD_DISPLAY_PATH .'form_via_form/section_images/'. $this->module_id."/".$fvf_main_form_id."/".$section->fvf_section_id.'/'.$section->section_image) : false;                                        
+                                    ?>
+                                            <?php
+                                            if($existingImage)
+                                            {
+                                                ?>
+                                                <div style="position: relative; display: inline-block;margin-left:5px">
+                                                    <!-- Delete Icon -->
+                                                    <a href="javascript:void(0);" class="delete-section-image" title="Remove section image" data-section-id="<?= $section->fvf_section_id ?>" data-form-id="<?= $mainform_data->fvf_main_form_id ?>"
+                                                        style="position: absolute; top: -6px; right: -8px; background: #fff; border-radius: 50%; padding: 0px 4px; color: red; font-weight: bold; text-decoration: none; border: 1px solid #ccc;">
+                                                        &times;
+                                                    </a>
+
+                                                    <!-- Image -->
+                                                    <img title="Click here to preview" onclick="showDetails('<?= $existingImage; ?>')"  class="m-2 ml-3" style="cursor:pointer" width="20px" src="<?= $existingImage ?>" alt="">
+                                                </div>
+                                                <?php
+                                            }
+                                            else
+                                            {
+                                                ?>
+                                                    <button type="button" class="uploadImageButton ml-2" data-section-id="<?= $section->fvf_section_id ?>" data-form-id="<?= $mainform_data->fvf_main_form_id ?>" style="background: none; border: none;">
+                                                    <i class="fa fa-image ml-2" style="scale: 1.3;margin-bottom:11px;cursor:pointer"></i>
+                                                <?php
+                                            }                                            
+                                            ?> 
+                                        </button>
+                                        <input type="file" class="imageUploadInput" id="imageUploadInput_<?= $section->fvf_section_id ?>" data-section-id="<?= $section->fvf_section_id ?>" data-form-id="<?= $mainform_data->fvf_main_form_id ?>" style="display:none;" accept="image/*">
+                                    <?php endif; //end@mitesh@23042025#SaveSectionImageNew?>
+
                                     <!-- end@maulik -->
                                     <!-- <a href="javascript:void(0);" data-toggle="modal" data-target="#config_model<?= $mainform_data->fvf_main_form_id; ?>_<?= $section->fvf_section_id; ?>" class="ml-2" style="font-size: 19px;color: black;cursor: pointer;" title="Create Open Url" ><i class="fa fa-cog mt-2" style="font-size: 1.6rem;" aria-hidden="true"></i></a> -->
                                 </div>
@@ -830,7 +873,10 @@ if ($mainform_data->is_informationform == 1) {
         </div>
 
     </div>
-    <?php $this->load->view("layout/footer"); ?>
+    <?php 
+    $this->load->view("layout/footer"); 
+    $this->load->view("layout/image_preview"); //@mitesh@23042025#SaveSectionImageNew
+    ?>
     <?php $this->load->view("layout/DatatableJsCss"); ?>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.css" integrity="sha512-3pIirOrwegjM6erE5gPSwkUzO+3cTjpnV9lexlNZqvupR64iZBnOOTiiLPb9M36zpMScbmUNIcHUqKD47M719g==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
@@ -1091,6 +1137,121 @@ if ($mainform_data->is_informationform == 1) {
                 $('#cloneConfirmationModal').modal('hide'); // Hide the modal
                 $('#loading_ajax').show(); // Show the loading indicator
                 window.location.href = cloneUrl; // Proceed with the cloning
+            });
+
+            // Trigger file input click when button is clicked -- @mitesh@23042025#SaveSectionImageNew
+            $('.uploadImageButton').on('click', function () {
+                var sectionId = $(this).data('section-id');
+                $('#imageUploadInput_' + sectionId).click();
+            });
+
+            // Handle file input change and do AJAX upload -- @mitesh@23042025#SaveSectionImageNew
+            $('.imageUploadInput').on('change', function () {
+                var sectionId = $(this).data('section-id');
+                var formId = $(this).data('form-id');
+                var file = this.files[0];
+
+                if (file) {
+                    var formData = new FormData();
+                    formData.append('section_image', file);
+                    formData.append('section_id', sectionId);
+                    formData.append('form_id', formId);
+
+                    $.ajax({
+                        url: "<?= site_url(); ?>admin/formviaform/main/section/upload-section-image",
+                        type: "POST",
+                        data: formData,
+                        processData: false,
+                        contentType: false,
+                        success: function (response) {
+                            try {
+                                var data = JSON.parse(response);
+                                if (data.success) {
+                                    Swal.fire({
+                                        icon: 'success',
+                                        title: 'Success',
+                                        text: data.message,
+                                        allowOutsideClick: false,
+                                        allowEscapeKey: false
+                                    }).then((result) => {
+                                        if (result.isConfirmed) {
+                                            window.location.reload();
+                                        }
+                                    });
+
+                                    // Optionally update UI or image preview here
+                                } else {
+                                    swal.fire(data.message)
+                                }
+                            } catch (e) {
+                                swal.fire('Invalid response from server.');
+                            }
+                        },
+                        error: function (xhr, status, error) {
+                            console.error(error);
+                            swal.fire('An error occurred while uploading the image.');
+                        }
+                    });
+                }
+            });
+
+            // @mitesh@23042025#SaveSectionImageNew
+            $('.delete-section-image').on('click', function (e) {
+                e.preventDefault();
+
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: "You want to remove this section image!",
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#aaa',
+                    confirmButtonText: 'Yes, remove it!'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        
+                        var sectionId = $(this).data('section-id');
+                        var formId = $(this).data('form-id');
+
+                        var formData = new FormData();
+                        formData.append('section_id', sectionId);
+                        formData.append('form_id', formId);
+
+                        $.ajax({
+                            url: "<?= site_url(); ?>admin/formviaform/main/section/delete-section-image",
+                            type: "POST",
+                            data: formData,
+                            processData: false,
+                            contentType: false,
+                            success: function (response) {
+                                try {
+                                    var data = JSON.parse(response);
+                                    if (data.success) {
+                                        Swal.fire({
+                                            icon: 'success',
+                                            title: 'Success',
+                                            text: data.message,
+                                            allowOutsideClick: false,
+                                            allowEscapeKey: false
+                                        }).then((result) => {
+                                            if (result.isConfirmed) {
+                                                window.location.reload();
+                                            }
+                                        });
+
+                                    } else {
+                                        swal.fire(data.message)
+                                    }
+                                } catch (e) {
+                                    swal.fire('Invalid response from server.');
+                                }
+                            },
+                            error: function (xhr, status, error) {
+                                console.error(error);
+                                swal.fire('An error occurred while uploading the image.');
+                            }
+                        });
+                    }
+                });
             });
         });
 

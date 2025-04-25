@@ -1045,8 +1045,8 @@ class User extends CI_Model
         $this->session->set_userdata('is_user_logged_in', $session_data);
 
         $company_data = $this->CommonConnectionModel->getIdWiseData("companies", "company_id", $login_data->company_id);
-        //@gunjan@11062024-Add theme-color in company data session
-        $company_session = array("company_id" => $login_data->company_id, "company_name" => $company_data->company_name, "company_logo" => $company_data->company_logo, "super_dashboard_status" => $company_data->super_dashboard_status, "theme_color" => $company_data->theme_color);
+        //@gunjan@11062024-Add theme-color in company data session//@kiran@23042025-Improvement - Welcome text color set option for either white or black
+        $company_session = array("company_id" => $login_data->company_id, "company_name" => $company_data->company_name, "company_logo" => $company_data->company_logo, "super_dashboard_status" => $company_data->super_dashboard_status, "theme_color" => $company_data->theme_color,"font_color"=>$company_data->font_color);
         $this->session->set_userdata('company_data', $company_session);
 
         $this->session->set_flashdata('success', 'Login Successfully.');

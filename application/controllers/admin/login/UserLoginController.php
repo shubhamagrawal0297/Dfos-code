@@ -660,6 +660,14 @@ class UserLoginController extends CI_Controller
         $email = $this->input->get("email");
         $user_id = $this->input->get("user_id");
         $company_id = $this->input->get("company_id");
+ 
+        //@kiran@24042025-Improvement - New registration for company can use same email id also Admin
+        $register_admin = $this->input->get("register_admin");
+        if($register_admin == 'yes' && !$company_id){
+            echo 'true';
+            return;
+        }
+        //end@kiran
 
         if ($email) {
             $this->db->select("email");

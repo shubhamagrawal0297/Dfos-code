@@ -420,6 +420,9 @@ class CompanyController extends CI_Controller {
         //@gunjan@11062024-Add theme color
         $theme_color = trim($this->input->post('theme_color'));
 
+        //@kiran@23042025-Improvement - Welcome text color set option for either white or black
+        $font_color = trim($this->input->post('font_color'));
+
         // if(!$company_name || !$industry_id || !$firstname || !$email || !$company_base_url){
         if(!$company_name || !$industry_id || !$firstname || !$email){
             $this->session->set_flashdata('error', 'Please fill all field.');
@@ -456,7 +459,8 @@ class CompanyController extends CI_Controller {
             "production_planning_type"=>$production_planning_type !=null ? $production_planning_type : "quantity",
             "emp_id_prefix"=>$emp_id_prefix ?? NULL,
             //@gunjan@11062024-Add theme color
-            "theme_color"=>$theme_color ?? NULL
+            "theme_color"=>$theme_color ?? NULL,
+            "font_color" => $font_color ?? NULL //@kiran@23042025
         ); //print_r($insert_company);die;
         if($_FILES['company_logo'] && $_FILES['company_logo']['tmp_name']){
             //vipin@21062023

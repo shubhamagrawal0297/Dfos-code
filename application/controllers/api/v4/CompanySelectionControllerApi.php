@@ -123,7 +123,7 @@ class CompanySelectionControllerApi extends REST_Controller
             $login_type = $input['login_type']; //@kiran@07042025 - Values : (email, apple, google, outlook)
 
             $userData = $this->db->from('users u')
-                ->select('u.*,c.company_id,c.company_name,u.user_role,c.company_logo,c.super_dashboard_status,c.theme_color')
+                ->select('u.*,c.company_id,c.company_name,u.user_role,c.company_logo,c.super_dashboard_status,c.theme_color,c.font_color')
                 ->join('companies c','c.company_id = u.company_id','inner')
                 ->where('u.user_id',$input['user_id'])
                 ->where('u.deleted_at','0000-00-00 00:00:00')

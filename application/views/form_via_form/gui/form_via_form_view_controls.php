@@ -508,11 +508,11 @@ $this->load->view("layout/header");
             </div>
             <?php endif;?>
             
-            <div class="col-2 controls_btn">
+            <!-- @kiran@23042025 <div class="col-2 controls_btn">
                 <a href="<?= site_url(); ?>admin/formviaform/qrcode/list/<?= $fvf_main_form_id; ?>?form_type=main" class="btn" title="Resource Material Mapping"><img src="<?= site_url(); ?>assets/image_used/material_mapping.svg" alt="no img" />
                     <h5>Material Mapping</h5>
                 </a>
-            </div>
+            </div> -->
             <!-- <?php if ($fvf_main_qrcode) : ?> -->
             <?php if (file_exists('uploads/form_via_form/qrcodes/' . $fvf_main_qrcode)) : ?>
                 <div class="col-2 controls_btn">
@@ -547,7 +547,7 @@ $this->load->view("layout/header");
                 </a>
             </div>
 
-            <div class="col-2 controls_btn">
+            <!-- @kiran@23042025  <div class="col-2 controls_btn">
                 <a class="btn notification_setting" rel="<?= $fvf_main_form_id; ?>" title="Email Notification Setting"><img src="<?= site_url(); ?>assets/image_used/setting_icon.png" alt="no img" />
                     <h5>Email Notification</h5>
                 </a>
@@ -556,7 +556,7 @@ $this->load->view("layout/header");
                 <a class="btn feature_mqtt_setting" rel="<?= $fvf_main_form_id; ?>" title="Mqtt Setting"><img src="<?= site_url(); ?>assets/image_used/mqtt_setting.svg" alt="no img" />
                     <h5>MQTT Setting</h5>
                 </a>
-            </div>
+            </div> -->
             <div class="col-2 controls_btn">
                 <input data-switch="true" class="form_only_access_qrcode make-switch" rel="<?= $fvf_main_form_id; ?>" type="checkbox" data-on-text="Enable" data-off-text="Disable" <?php if (isset($is_fvfmain_only_access_qrcode) && $is_fvfmain_only_access_qrcode == 1) { ?> checked="checked" <?php } ?> data-on-color="brand">
                 <h5>Access Via Qr Code</h5>

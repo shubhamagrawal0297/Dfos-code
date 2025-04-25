@@ -90,6 +90,12 @@ class Form_audit_model extends CI_Model
                             ( a.module_id IN (" . implode(',', $adminModules) . ") OR a.user_id = {$arg->user_id} )
                     END
                 ");
+            else:
+                //@kiran@24042025 - Normal admins should only see their own audits.
+                if($_SERVER['HTTP_HOST'] == HERO_URL):
+                    $this->db->where("a.user_id",$arg->user_id);
+                endif;
+                //end
             endif;
         // Else, show all module audits to the Normal Admin.
         endif;

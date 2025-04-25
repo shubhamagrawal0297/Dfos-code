@@ -1195,6 +1195,10 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         var current_val = $(thiselement).val();
         var thisnc = $('.ncmarked_' + questionSelector);
         var nc_value = $('#is_nc_marked_id_' + questionSelector).val();
+
+        // @mitesh@25042025#is_outrange_nc_enabled
+        var is_outrange_nc_enabled = $(thiselement).attr('is_outrange_nc_enabled');
+
         // if (nc_value == 1 && callFrom == '') {
         //     markAsNCchecked(thisnc, question_id, cloneId, '', 'AA', true);
         // }
@@ -1225,7 +1229,12 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             if (showRemark) {
                 $("#answer_remark_div_" + questionSelector).css('display', 'block'); //#Pending need to check useful or not
             }
-            markAsNCchecked(thisnc, question_id, cloneId, false, 'BB', true); //NC trigger if out range
+
+            // @mitesh@25042025#is_outrange_nc_enabled
+            if(is_outrange_nc_enabled == 1)
+            {
+                markAsNCchecked(thisnc, question_id, cloneId, false, 'BB', true); //NC trigger if out range
+            }
         } else {
             $(thiselement).attr('style', 'border-color:lightgray !important');
             markAsNCchecked(thisnc, question_id, cloneId, '', 'CC', false);
@@ -1405,6 +1414,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         option_id: selectedOptionId,
                         user_id: "<?= $user_id ?>",
                         token: "<?= $this->Authorization ?>",
+                        url: "<?= site_url() ?>", //@maulik@24042025 - ## apend site_url()
                         fvf_schedule_id: "<?= $fvf_schedule_id ?>",
                         infra_data: JSON.stringify(infraQuestions) // Ensuring infraQuestions is always passed as a JSON string
                     },
