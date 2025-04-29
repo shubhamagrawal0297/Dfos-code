@@ -662,12 +662,17 @@ $this->load->view("layout/header");
             //@pravesh@06062024 - Remark to be mandatory
             remark_value = $("#remark").val();
 
+            //@kiran@29042025 - select option error on submit
+            var $selectOption = $("#select_option"); // Get the jQuery object for visibility check// Check if select_option is visible before validatingvar 
+            isSelectVisible = $selectOption.is(":visible") && $selectOption.css("display") !== "none";
+            //end
+
             _selectOPT = $("#select_option").val();
             if (cloneType == 'create_new_type_version') {
-                if (_selectOPT == 0 && jQuery.trim(remark_value).length == 0) {
+                if (isSelectVisible && _selectOPT == 0 && jQuery.trim(remark_value).length == 0) {
                     $(".remark_error").html('Select the option and fill the remark');
                     return false;
-                } else if (_selectOPT == 0) {
+                } else if (isSelectVisible && _selectOPT == 0) {
                     $(".remark_error").html('Select the option');
                     return false;
                 } else if (jQuery.trim(remark_value).length == 0) {
@@ -676,10 +681,10 @@ $this->load->view("layout/header");
                 }
             } else if (cloneType == 'create_a_copy') {
                 //@pravesh@06062024 - Add Indicator in Check sheet clone
-                if (_selectOPT == 0 && jQuery.trim(remark_value).length == 0) {
+                if (isSelectVisible && _selectOPT == 0 && jQuery.trim(remark_value).length == 0) {
                     $(".remark_error").html('Select the option and fill the remark');
                     return false;
-                } else if (_selectOPT == 0) {
+                } else if (isSelectVisible && _selectOPT == 0) {
                     $(".remark_error").html('Select the option');
                     return false;
                 } else if (jQuery.trim(remark_value).length == 0) {

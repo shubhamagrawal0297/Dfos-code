@@ -1062,6 +1062,27 @@
         autoclose: true,
         format: 'yyyy-mm-dd hh:ii:ss', //@kiran@31052024
     });
+
+    //Date Only #@mitesh@16042025#DateInput=DatePicker
+    $(document).on('focus', '.m_datetimepicker_date', function() {
+        var $this = $(this);
+
+        if ($this.data('datepicker')) {
+            return; // already initialized
+        }
+
+        var startDate = $this.attr('data-start-date');
+        var endDate = $this.attr('data-end-date');
+
+        $this.datepicker({
+            format: 'yyyy-mm-dd',
+            todayHighlight: true,
+            autoclose: true,
+            startDate: startDate,
+            endDate: endDate
+        });
+    });
+
     $(".m_datetimepicker_time").timepicker({
         showMeridian: false,
         minuteStep: 1,

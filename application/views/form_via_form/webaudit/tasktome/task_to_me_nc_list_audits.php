@@ -10,6 +10,32 @@
 					</h3>
 				</div>
 				<div class="float-right mt-3">
+					<!-- start@mitesh@28042025#filter_btn_ttm -->
+					<?php
+					$filterBtnClass = "filter-btn-selected";
+					$isAll = true;
+					$isPending = false;
+					$isCompleted = false;
+					if(isset($_GET["filter_status"]))
+					{
+						if($_GET["filter_status"] == "2")
+						{
+							$isPending = false;
+							$isCompleted = true;
+							$isAll = false;
+						}
+						else if($_GET["filter_status"] == "1")
+						{
+							$isPending = true;
+							$isCompleted = false;
+							$isAll = false;
+						}
+					}
+					?>
+					<button type="button" data-value="4" class="filter-btn btn btn-info <?=$isAll?$filterBtnClass:''?>">All</button>
+					<button type="button" data-value="1" class="filter-btn btn btn-warning <?=$isPending?$filterBtnClass:''?>">Pending</button>
+					<button type="button" data-value="2" class="filter-btn btn btn-success <?=$isCompleted?$filterBtnClass:''?>">Completed</button>
+					<!-- end@mitesh@28042025#filter_btn_ttm -->
 					<button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">Filter</button>
 					<a href="<?=site_url()?>admin/web/formviaform/tasktome/nc-audit-list" type="button" class="btn btn-primary" id="clear_filter" style="display: none;">Clear Filter</a>
 				</div>
@@ -32,12 +58,13 @@
     </div>
 </div>
 
+<?php $this->load->view("layout/footer"); ?>
+
 <!-- Filter Modal -->
 <!-- //@kiran@30072024#ncsecondaryclosure - is_allfilter passed for all filter -->
 <?php $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal',['showAnserFilter'=>false,'showResourceFilter'=>false,"is_allfilter"=>1]); ?>
 <!-- /.Filter Modal -->
 
-<?php $this->load->view("layout/footer"); ?>
 <script>
 	$(function(){
 		<?php
@@ -92,6 +119,11 @@
 			url: site_url+'admin/form_via_form/webaudit/v3web/FormWebTaskToMeController/ncTaskAuditListFilter',
 			data:{offset:offset,filter:formDataObject,newUrl:newUrl},   
 			success:function(data){
+
+				// start@mitesh@28042025#filter_btn_ttm
+				makeFilterBtnActive();
+				// end@mitesh@28042025#filter_btn_ttm
+
 				// console.log(filter_status);
 				data = JSON.parse(data);
 				document.querySelector('.nc_list').insertAdjacentHTML('beforeend',data.view);//@mitesh-24062024-Bind view that came from api so no need to redneer via javascript
@@ -109,6 +141,9 @@
 					$('#clear_filter').show();
 				}
 				$('#exampleModal').modal('hide');
+
+				// @mitesh@28042025#filter_btn_ttm
+				hideClearButton(formDataArray);
 			}
 		});
 

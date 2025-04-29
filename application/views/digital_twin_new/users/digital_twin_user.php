@@ -448,9 +448,9 @@ $(document).ready(function(){
                     data: '',
                     visible: <?= $user_role == 2 ? 'true' : 'false'; ?>,
                     render: function(data, type, detail, meta) {
-                        if(detail.user_role != "7"){
-                            return '';
-                        }
+                        // if(detail.user_role != "7"){//line commented @kiran@28042025-Improvement - Allow normal user SSO option : Admin
+                        //     return '';
+                        // }
                         let is_checked = detail.enable_sso == 1 ? 'checked' : '';
                         return `
                             <input data-switch="true" 

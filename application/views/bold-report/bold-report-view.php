@@ -202,6 +202,15 @@
             width: 100% !important;
         }
         /* @kiran@10032025 - End  */
+
+        /* @kiran@25042025 */
+        @media (max-width: 768px) {
+            .m-footer{
+                 display:none;
+            }
+        }
+        /* end */
+
     </style>
     
 </head>
@@ -351,6 +360,7 @@
                 }
             },
             error: function (xhr, status, errorThrown) {
+                Swal.fire('Error!', errorThrown, 'error');//@kiran@28042025 - Show error on unauthorized access
                 console.error("Error occurred:", errorThrown);
             }
         });

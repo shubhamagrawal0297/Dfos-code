@@ -79,7 +79,9 @@
                           <label for="control-limit-3" class="form-label">
                             Upload Image
                           </label>
-                          <img src="<?=site_url();?>uploads/alarmClosure/<?= $chkClosure->image?>" alt="" style="object-fit: contain; width: 150px; margin-top: 10px;" />
+                          <a href="<?= site_url(); ?>uploads/alarmClosure/<?= $chkClosure->image ?>" target="_blank">
+                            <img src="<?=site_url();?>uploads/alarmClosure/<?= $chkClosure->image?>" alt="" style="object-fit: contain; width: 150px; margin-top: 10px;" />
+                          </a>
                         </div>
                                   </div>
                     </div>

@@ -3111,6 +3111,7 @@ $route['api/v3/formviaform/task-to-me/nc-form-audits'] = 'api/v3/formviaform/For
 
 /* Vipin@28Oct2023 - Dynamic Label*/
 $route['api/v3/common/dynamiclabel/label-list'] = 'api/v3/common/DynamicLabelControllerApi/labelList';
+$route['api/v3/update_data'] = "api/v3/microservices/MicroservicesApiController/updateData";
 
 /* @Maulik@23102023 - Workflow ajax pagination*/
 $route['admin/formviaform/gui/flow'] = 'admin/form_via_form/FormViaFormGuiNewController/formViaFormGuiFlowNew'; //Working
@@ -3761,3 +3762,6 @@ $route['admin/formviaform/main/field/process-excel-npd'] = 'admin/form_via_form/
 
 #@mitesh@14042025#DeletePQCSWorkFlow
 $route['admin/formviaform/main/pqcs/delete/(:any)'] = "admin/form_via_form/FormViaFormMainQuestionController/deletePqcs/$1";
+
+//@kiran@25042025 - Feature - 382122 - Route card view button in DFOS phone app - API
+$route['api/v4/external-reports/list'] = 'api/v4/ExternalReportApiController/listReport';

@@ -964,4 +964,52 @@ class MicroservicesApiController extends REST_Controller {
         }
     }
 
+    
+    public function updateData_get()
+    {
+            try {
+            $table     = $_GET['table']     ?? null;
+            $field     = $_GET['field']     ?? null;
+            $value     = $_GET['value']     ?? null;
+            $condField = $_GET['condField'] ?? null;
+            $condValue = $_GET['condValue'] ?? null;
+
+            // Validate required inputs
+            if (!$table || !$field || !$value || !$condField || !$condValue) {
+                http_response_code(400);
+                echo json_encode(['status' => 'error', 'message' => 'Missing required parameters.']);
+                exit;
+            }
+
+            if (isset($this->session->userdata("is_user_logged_in")['USER_ID'])) {
+                    $update_data = array(
+                        $field => $value,
+                    );
+                        $this->Sitefunction->updateData($table, $condField, $condValue, $update_data);
+                    echo  $this->db->last_query();
+                        echo json_encode([
+                            'status' => 'success',
+                            'message' => "$field updated successfully.",
+                        ]);
+                        die;
+                } else {
+                    $status = "invalid";
+                    $message = SESSION_EXPIRE_MSG;
+                }  
+        
+
+            $this->response(array('status' => $status, 'message' => $message), 200);
+
+            
+        } catch (Exception $e) {
+            http_response_code(500);
+            echo json_encode([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ]);
+        }
+            
+ 
+    }
+
 }

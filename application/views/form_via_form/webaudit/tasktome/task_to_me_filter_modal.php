@@ -111,3 +111,54 @@
     </div>
   </div>
 </div>
+
+<!-- // start@mitesh@28042025#filter_btn_ttm -->
+<script>
+	$(function(){
+		$(".filter-btn").click(function(){
+			$("#filter [name='filter_status']").val($(this).data('value'));
+			$("#loading_ajax").show();
+			searchFilter();
+		});
+	});
+
+	function makeFilterBtnActive()
+	{
+		let filterStatusValue = $("#filter [name='filter_status']").val();
+		$(".filter-btn").removeClass('filter-btn-selected');
+		$(`.filter-btn[data-value='${filterStatusValue}']`).addClass('filter-btn-selected');
+	}
+
+	function hideClearButton(formDataArray)
+	{
+		// List of field names to ignore (like hidden fields)
+		var ignoreFields = ['clearfilter'];
+
+		// Filter out empty values and hidden fields
+		var filledFields = formDataArray.filter(function(item) {
+			return item.value !== '' && !ignoreFields.includes(item.name);
+		});
+
+		console.log(filledFields[0].name);
+		// Check if only 'filter_status' has a value
+		if (
+			filledFields.length === 1 &&
+			filledFields[0].name === 'filter_status'
+		) {
+			$('#clear_filter').hide();
+			
+			// Step 1: Get the current query string from the URL
+			var queryParams = new URLSearchParams(window.location.search);
+
+			// Step 2: Set or update 'clearfilter' to 0
+			queryParams.set('clearfilter', '0');
+
+			// Step 3: Build the new URL
+			var newUrl = window.location.origin + window.location.pathname + '?' + queryParams.toString();
+
+			// Step 4: Push the updated URL to the browser history
+			window.history.pushState({ path: newUrl }, '', newUrl);
+		}
+	}
+</script>
+<!-- // end@mitesh@28042025#filter_btn_ttm -->

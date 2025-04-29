@@ -68,10 +68,10 @@ $this->load->view("layout/header");
 											if(file_exists($user_avatar)){
 												$user_avatar = site_url().IMAGES_UPLOAD_DISPLAY_PATH."profile_pic/".$edit_data->user_avatar;
 											} else {
-												$user_avatar = site_url().'assets/app/media/img/no_image1.png';
+												$user_avatar = site_url().'assets/app/media/img/default_user.png';
 											}
 										}else{
-											$user_avatar = site_url().'assets/app/media/img/no_image1.png';
+											$user_avatar = site_url().'assets/app/media/img/default_user.png';
 										}
 									?>
 									<img id="imagepreview" class="userAvatarImage" src="<?=$user_avatar;?>" alt="" />

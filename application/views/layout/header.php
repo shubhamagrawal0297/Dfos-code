@@ -262,7 +262,7 @@ $login_logo = $logo_data['login_logo'];
 										<a href="#" class="m-nav__link m-dropdown__toggle">
 											<?php //print_r($this->session->userdata("is_user_logged_in"));
 											$user_avatar = isset($this->session->userdata("is_user_logged_in")['user_avatar']) ? $this->session->userdata("is_user_logged_in")['user_avatar'] : '';
-											$profile_pic = site_url() . "assets/app/media/img/no_image1.png";
+											$profile_pic = site_url() . "assets/app/media/img/default_user.png";
 											if ($user_avatar) {
 												$img_name_arr = explode('/', $user_avatar);
 												$img_name = $img_name_arr[count($img_name_arr) - 1];

@@ -10,6 +10,33 @@
 					</h3>
 				</div>
 				<div class="float-right mt-3">
+					<!-- start@mitesh@28042025#filter_btn_ttm -->
+					<?php
+					$filterBtnClass = "filter-btn-selected";
+					$isRejected = false;
+					$isPending = true;
+					$isCompleted = false;
+					if(isset($_GET["filter_status"]))
+					{
+						if($_GET["filter_status"] == "2")
+						{
+							$isPending = false;
+							$isCompleted = true;
+							$isRejected = false;
+						}
+						else if($_GET["filter_status"] == "3")
+						{
+							$isPending = false;
+							$isCompleted = false;
+							$isRejected = true;
+						}
+					}
+					?>
+					<button type="button" data-value="1" class="filter-btn btn btn-warning <?=$isPending?$filterBtnClass:''?>">Pending</button>
+					<button type="button" data-value="2" class="filter-btn btn btn-success <?=$isCompleted?$filterBtnClass:''?>">Approved</button>
+					<button type="button" data-value="3" class="filter-btn btn btn-danger <?=$$isRejected?$filterBtnClass:''?>">Rejected</button>
+
+					<!-- end@mitesh@28042025#filter_btn_ttm -->
 					<button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">Filter</button>
 					<a href="<?= site_url() ?>admin/web/formviaform/tasktome/approval/audit-list" type="button" class="btn btn-primary" id="clear_filter" style="display: none;">Clear Filter</a>
 				</div>
@@ -32,11 +59,12 @@
 	</div>
 </div>
 
+<?php $this->load->view("layout/footer"); ?>
+
 <!-- Filter Modal -->
 <?php $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', ['showAnserFilter' => false, 'showResourceFilter' => true, 'showAuditStatus' => true]); ?>
 <!-- /.Filter Modal -->
 
-<?php $this->load->view("layout/footer"); ?>
 <script>
 	$(function() {
 		<?php
@@ -99,6 +127,11 @@
 				newUrl: newUrl
 			},
 			success: function(data) {
+
+				// start@mitesh@28042025#filter_btn_ttm
+				makeFilterBtnActive();
+				// end@mitesh@28042025#filter_btn_ttm
+
 				data = JSON.parse(data);
 				document.querySelector('.audit_approval_list').insertAdjacentHTML('beforeend',data.view);//@mitesh-24062024-Bind view that came from api so no need to redneer via javascript
 				
@@ -112,6 +145,9 @@
 					$('#clear_filter').show();
 				}
 				$('#exampleModal').modal('hide');
+
+				// @mitesh@28042025#filter_btn_ttm
+				hideClearButton(formDataArray);
 			}
 		});
 	}

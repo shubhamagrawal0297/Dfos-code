@@ -408,3 +408,9 @@ button.dt-button:active:not(.disabled):hover:not(.disabled), button.dt-button.ac
 {
   background: #0a00011f !important;
 }
+
+/* @mitesh@28042025#filter_btn_ttm */
+.filter-btn-selected
+{
+    border:1.5px solid black;
+}
