@@ -8,9 +8,11 @@ class BoldReportController extends CI_Controller{
         $this->appLoginEmail = null;
         if (!isset($this->session->userdata("is_user_logged_in")['USER_ID'])) {
             //@kiran@25042025 - Feature - 382122 - Route card view button in DFOS phone app - API
-            $loginEmail = $this->input->get('login-email');
-            if($loginEmail){
-                $this->appLoginEmail = $this->Sitefunction->decrypt($loginEmail);
+            $loginUserid = $this->input->get('login-userid');
+            if($loginUserid){
+                $loginUserid = $this->Sitefunction->decrypt($loginUserid);
+                $loginData = $this->Sitefunction->fetchDataSingleRow("users",["user_id"=>$loginUserid],"email");
+                $this->appLoginEmail = $loginData ? $loginData->email : '';
             }else{
                 redirect("login", 'refresh');
                 die();

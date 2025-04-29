@@ -52,7 +52,8 @@ class ExternalReportApiController extends REST_Controller
             }
 
             $data = [];
-            $email_encrypted = $this->Sitefunction->encrypt($decodedToken->email);
+
+            $user_id_encrypted = $this->Sitefunction->encrypt($input['user_id']);
 
             foreach($external_reports as $row)
             {   
@@ -62,7 +63,7 @@ class ExternalReportApiController extends REST_Controller
 
                 // Check if '?' is already in the URL
                 $separator = strpos($row->report_url, '?') !== false ? '&' : '?';
-                $row->report_url .= $separator . 'login-email=' . $email_encrypted;
+                $row->report_url .= $separator . 'login-userid=' . $user_id_encrypted;
                 //end
                 
                 $data[] = $row;
