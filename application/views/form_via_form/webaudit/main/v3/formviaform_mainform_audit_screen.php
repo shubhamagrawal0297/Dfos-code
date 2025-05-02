@@ -1363,6 +1363,29 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     selectedOptionId = (selectedQuestionType).attr('data-optionid');
                 }
             }
+            else if (question_type == 'drilldown') { //@mitesh@02052024#NewCodeForDrillDownAnsTypeAdded
+                let updatedQuestionSelector = questionSelector;
+                if (callFrom == "6") { //6 = Repeat Section in case of different section drill down //@mitesh@10032025#DrillDownWithDifferentSection
+                    let parts = questionSelector.split("_");
+                    updatedQuestionSelector = parts[0] + "_0";
+                    //alert(callFrom+"-- "+updatedQuestionSelector);
+                    //alert("Inside = dropdownAnswerType_" + updatedQuestionSelector);
+                }
+                inputSelector = "drillDownAnswertype_" + updatedQuestionSelector;
+                //alert("inputSelector = "+inputSelector);
+                if (thiselement) {
+                    selectedQuestionType = $(thiselement);
+                    selectedValue = $(thiselement).val();
+                    selectedOptionId = $(thiselement).find("option:selected").data('optionid');
+                    selectedSectionCloneId = thiselement.getAttribute('data-sectionkey');
+                } else {
+                    selectedQuestionType = $("#" + inputSelector);
+                    selectedValue = (selectedQuestionType).val();
+                    selectedOptionId = (selectedQuestionType).find("option:selected").data("optionid");
+                    selectedSectionCloneId = selectedQuestionType.attr('data-sectionkey');
+                }
+                //alert(callFrom+" -- "+selectedValue);
+            }
 
             if ((question_id == $(this).data('drilldownqueid')) && selectedValue) {
                 let infraQuestions = {};

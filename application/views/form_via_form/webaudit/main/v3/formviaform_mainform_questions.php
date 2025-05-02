@@ -689,7 +689,8 @@
                             <!-- @mitesh-12062024 -->
                             <!-- @maulik@20032025 ## use htmlspecialchars function in api url -->
                             <select
-                                class="required_input form-control drillDown-select DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> drillDown-select-<?= $uniqueSectionCount ?> dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> dd_relational_<?= $value->drilldown_relational_qn_id; ?>"
+                                data-fieldtype='drilldown'
+                                class="required_input form-control drillDown-select DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> drillDown-select-<?= $uniqueSectionCount ?> dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> dd_relational_<?= $value->drilldown_relational_qn_id; ?> question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                 data-sectionkey="<?= $uniqueSectionCount ?>"
                                 data-section-id="<?= $value_sec->fvf_section_id; ?>"
                                 data-question-type="drilldown"
