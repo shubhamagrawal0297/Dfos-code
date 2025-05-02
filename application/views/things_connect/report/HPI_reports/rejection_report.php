@@ -69,7 +69,16 @@
         </div>
 		<div class="m-portlet__body">
 			<div class="datefilter row mb-3">
-                <div class="col-md-2"></div>
+                <div class="col-md-2">
+					<div class="form-group">
+						<label>Planning Type</label>
+						<select class="form-control m-input" name="planning_type" id="planning_type" >
+							<option value="">All</option>
+							<option value="1">Planning Active</option>
+							<option value="2">Planning InActive</option>
+						</select>
+					</div>
+				</div>
 				<div class="col-md-3">
 					<label>Date</label>
 					<input class="form-control form-control-inline" size="16" type="hidden" name="fromdate" id="fromdate" value="" />
@@ -109,7 +118,7 @@
 					</div>
 				</div>
 			</div>
-			<div class="m-portlet__body pt-0">
+			<div class=" pt-0">
 				<?php $this->load->view("layout/flash_messages"); ?>
 				<div class="table-responsive">
 					<table id="sample_1" class="table-bordered display nowrap" style="width:100%">
@@ -246,6 +255,7 @@
 		var todate = $('input[name=todate').val();
 		var resource_id = $("#resource_id").val();
 		var shift = $("#shift").find("option:selected").val();
+		var planning_type = $("#planning_type").find("option:selected").val();
         $('#sample_1').DataTable().destroy();
         $('#sample_1').dataTable({
             scrollY: '500px', /* Adjust as needed */
@@ -259,7 +269,7 @@
             ],
             pageLength: 50,
 			paging: true,     // Enable pagination
-            "lengthMenu": [50, 100, 200],
+            "lengthMenu": [50, 100, 200, 500],
             // pageLength: -1,
             // paging: false,
             "drawCallback": function(settings) {
@@ -279,7 +289,8 @@
                     data.fromdate = fromdate,
 					data.todate = todate,
 					data.resource_id = resource_id,
-					data.shift = shift
+					data.shift = shift,
+					data.planning_type = planning_type
                 }
             },
             'columns': [

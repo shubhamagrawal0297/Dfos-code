@@ -3111,7 +3111,7 @@ $route['api/v3/formviaform/task-to-me/nc-form-audits'] = 'api/v3/formviaform/For
 
 /* Vipin@28Oct2023 - Dynamic Label*/
 $route['api/v3/common/dynamiclabel/label-list'] = 'api/v3/common/DynamicLabelControllerApi/labelList';
-$route['api/v3/update_data'] = "api/v3/microservices/MicroservicesApiController/updateData";
+
 
 /* @Maulik@23102023 - Workflow ajax pagination*/
 $route['admin/formviaform/gui/flow'] = 'admin/form_via_form/FormViaFormGuiNewController/formViaFormGuiFlowNew'; //Working
@@ -3744,6 +3744,10 @@ $route['api/v3/formStatusUpdate'] = "api/v3/microservices/MicroservicesApiContro
 
 // @maulik@01042024 ## verify auth and user_id ## append user_id and token
 $route['api/v3/checkauth'] = "api/v3/microservices/MicroservicesApiController/checkAuth";
+
+//@udit@29042025 - a dynamic Api to update any field using dynamic condition    
+$route['api/v3/update_data'] = "api/v3/microservices/MicroservicesApiController/updateData";
+
 
 // @udit
 $route['api/v3/updateNcCardColor'] = "api/v3/microservices/MicroservicesApiController/updateNcCardColor";

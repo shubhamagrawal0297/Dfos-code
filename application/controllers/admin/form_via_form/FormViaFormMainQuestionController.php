@@ -848,9 +848,10 @@ class FormViaFormMainQuestionController extends CI_Controller
         $apiurl = $this->input->get("apiurl");
         $user_id = $this->session->userdata("is_user_logged_in")['USER_ID'] ?? false;
         $token = $this->session->userdata("is_user_logged_in")['token'] ?? false;
-        // @maulik@01042024 ## append user_id and token
-        if ($user_id && $token) {
-            $apiurl .= (strpos($apiurl, '?') !== false) ? "&user_id=$user_id&token=$token" : "?user_id=$user_id&token=$token";
+        $url = site_url();
+        // @maulik@01042024 ## append user_id and token and site_url
+        if ($user_id) {
+            $apiurl .= (strpos($apiurl, '?') !== false) ? "&user_id=$user_id&token=$token&url=$url" : "?user_id=$user_id&token=$token&url=$url";
         }
         // end@maulik
         if ($apiurl) {

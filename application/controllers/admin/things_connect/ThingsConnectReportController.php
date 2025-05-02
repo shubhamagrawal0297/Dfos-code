@@ -316,6 +316,7 @@
             $todate = $postData['todate'];
             $resource_id = $postData['resource_id'];
             $shift = $postData['shift'];
+            $planning_type = $postData['planning_type'];
 			## Read value
 			$draw = $postData['draw'];
 			$start = $postData['start'];
@@ -352,10 +353,10 @@
             }
     
 
-			$arg_total = array("company_id"=>$this->company_id,"site_id"=>$this->site_id,"user_role"=>$this->user_role,"user_id"=>$this->user_id,"is_total"=>1,"fromdate"=>$fromdate,"todate"=>$todate,"resource_id"=>$resource_id,"shift"=>$shift,"tablename"=>$tablename);
+			$arg_total = array("company_id"=>$this->company_id,"site_id"=>$this->site_id,"user_role"=>$this->user_role,"user_id"=>$this->user_id,"is_total"=>1,"fromdate"=>$fromdate,"todate"=>$todate,"resource_id"=>$resource_id,"shift"=>$shift,"tablename"=>$tablename,"planning_type"=>$planning_type);
 			$totalRecords = $this->ThingsConnectReportModel->downtimeReportData($arg_total);
 		
-			$arg = array("company_id"=>$this->company_id, "user_id"=>$this->user_id,"fromdate"=>$fromdate,"todate"=>$todate,"searchValue"=>$searchValue,"is_limit"=>1,"rowperpage"=>$rowperpage,"start"=>$start,"user_role"=>$this->user_role,"resource_id"=>$resource_id,"shift"=>$shift,"tablename"=>$tablename);  //@preamshankar@13062024 - To add user_id in arg
+			$arg = array("company_id"=>$this->company_id, "user_id"=>$this->user_id,"fromdate"=>$fromdate,"todate"=>$todate,"searchValue"=>$searchValue,"is_limit"=>1,"rowperpage"=>$rowperpage,"start"=>$start,"user_role"=>$this->user_role,"resource_id"=>$resource_id,"shift"=>$shift,"tablename"=>$tablename,"planning_type"=>$planning_type);  //@preamshankar@13062024 - To add user_id in arg
 			$records = $this->ThingsConnectReportModel->downtimeReportData($arg);
 			// echo $this->db->last_query();exit;
 			$arg['is_limit'] = 0;
@@ -606,6 +607,7 @@
             $todate = $postData['todate'];
             $resource_id = $postData['resource_id'];
             $shift = $postData['shift'];
+            $planning_type = $postData['planning_type'];
 			## Read value
 			$draw = $postData['draw'];
 			$start = $postData['start'];
@@ -645,10 +647,10 @@
     
 
 
-			$arg_total = array("company_id"=>$this->company_id,"site_id"=>$this->site_id,"user_role"=>$this->user_role,"user_id"=>$this->user_id,"is_total"=>1,"fromdate"=>$fromdate,"todate"=>$todate,"resource_id"=>$resource_id,"shift"=>$shift,"tablename"=>$tablename);
+			$arg_total = array("company_id"=>$this->company_id,"site_id"=>$this->site_id,"user_role"=>$this->user_role,"user_id"=>$this->user_id,"is_total"=>1,"fromdate"=>$fromdate,"todate"=>$todate,"resource_id"=>$resource_id,"shift"=>$shift,"tablename"=>$tablename,"planning_type"=>$planning_type);
 			$totalRecords = $this->ThingsConnectReportModel->rejectionReportData($arg_total);
 		
-			$arg = array("company_id"=>$this->company_id, "user_id"=>$this->user_id,"fromdate"=>$fromdate,"todate"=>$todate,"searchValue"=>$searchValue,"is_limit"=>1,"rowperpage"=>$rowperpage,"start"=>$start,"user_role"=>$this->user_role,"resource_id"=>$resource_id,"shift"=>$shift,"tablename"=>$tablename);  //@preamshankar@13062024 - To add user_id in arg
+			$arg = array("company_id"=>$this->company_id, "user_id"=>$this->user_id,"fromdate"=>$fromdate,"todate"=>$todate,"searchValue"=>$searchValue,"is_limit"=>1,"rowperpage"=>$rowperpage,"start"=>$start,"user_role"=>$this->user_role,"resource_id"=>$resource_id,"shift"=>$shift,"tablename"=>$tablename,"planning_type"=>$planning_type);  //@preamshankar@13062024 - To add user_id in arg
 
 			$records = $this->ThingsConnectReportModel->rejectionReportData($arg);
 			// echo $this->db->last_query();exit;

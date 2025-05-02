@@ -1383,6 +1383,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     var selectedOption = $(this).find("option:selected");
                     var answer = selectedOption.text().trim(); // Get selected option text (answer)
                     var option_id = selectedOption.attr("data-optionid"); // Get option ID
+                    var option_value = selectedOption.attr("data-optionvalue"); // Get option Value
 
                     if (question_id && option_id && answer) {
 
@@ -1396,7 +1397,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                             uniqueValues[sectionKey].push({
                                 "question_id": question_id,
                                 "answer": answer,
-                                "option_id": option_id
+                                "option_id": option_id,
+                                "option_value": option_value //@mitesh@02052025#DrilldownOptionValue = Pass option value in drilldown api = selected_values
                             });
                         }
                     }
@@ -1485,9 +1487,10 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
     //@mitesh@09012025 #isDefaultAnsAccept - Second parameter i.e defaultSelectFirstOption added with default value 
     function createDrillDownOptions(data, defaultSelectFirstOption = false, questionSelector = false) {
-        let optionHtml = "<option data-optionid='' value='' selected>--- Select Answer ---</option>";
+        let optionHtml = "<option data-optionid='' data-optionvalue='' value='' selected>--- Select Answer ---</option>";
         data.forEach((value, key) => {
-            optionHtml += "<option data-optionid='" + value.fvf_main_field_option_id + "' value='" + value.fvf_main_field_option_name + "'";
+            //@mitesh@02052025#DrilldownOptionValue = Passed data-optionvalue 
+            optionHtml += "<option data-optionid='" + value.fvf_main_field_option_id + "' data-optionvalue='" + value.fvf_main_field_option_value + "' value='" + value.fvf_main_field_option_name + "'";
             //@mitesh@09012025 #isDefaultAnsAccept Add `selected` attribute for the first option
             if (key === 0 && defaultSelectFirstOption) {
                 optionHtml += " selected";

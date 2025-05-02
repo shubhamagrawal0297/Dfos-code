@@ -823,7 +823,7 @@
                 }
                 ?>
                 <!-- <br> -->
-                <div id="AnswerRemarkDiv" style="<?= $is_answer_remark ?>">
+                <div id="AnswerRemarkDiv" style="<?= $is_answer_remark ?>" class="mt-2">
                     <label>Remark</label>
                     <input type="text" name="answer_remark" id="answerRemark"
                         value="<?php echo $audit_data->answer_remark; ?>" class="form-control" <?= $required ?>>
@@ -2019,7 +2019,10 @@
         var is_outrange_nc_enabled = $(thiselement).attr('is_outrange_nc_enabled');
         var is_remark_outrange = $(thiselement).attr('is_remark_outrange');
 
-        if(is_remark_outrange == 1)
+        //@mitesh@02052025#ShowRemarkBugInAuditEdit
+        var showRemark = "<?=$is_answer_remark?>";
+
+        if(is_remark_outrange == 1 || showRemark == "") //@mitesh@02052025#ShowRemarkBugInAuditEdit
         {
             $("#AnswerRemarkDiv").show();
             $("#answerRemark").attr("required",true);

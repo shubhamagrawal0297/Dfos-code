@@ -73,6 +73,21 @@ $this->load->view("layout/header");
     .fm_select_all_user {
         margin-left: 20px;
     }
+
+    /* start@mitesh@01052025#input_date_number_text */
+     .control-btn{
+         width: 35px; 
+         height: 35px; 
+         border-radius: 50%; 
+         background-color: #bababa61!important;
+     }
+ 
+     .control-input{
+         max-width: 80px; 
+         margin-right: 8px; 
+         margin-left: 8px;
+     }
+     /* end@mitesh@01052025#input_date_number_text */
 </style>
 
 <style type="text/css">
@@ -780,34 +795,65 @@ if (!$isQuestionCreationAvailable):
                                                     <?php if ($qvalue->answer_type == 'Date') : ?>
 
                                                         <div id="DateOption_<?= $qvalue->question_id ?>" class="Date">
-                                                            <input id="hidden_past_days_value" class="hidden_past_days" type="hidden" name="past_days[<?= $qvalue->fvf_main_field_id ?>]" value="<?= $qvalue->past_days ?>">
-                                                            <input id="hidden_future_days_value" class="hidden_future_days" type="hidden" name="future_days[<?= $qvalue->fvf_main_field_id ?>]" value="<?= $qvalue->future_days ?>">
-
                                                             <div class="col-md-12 mb-3">
                                                                 <div class="col-md-12">
                                                                     <span><strong>Note: </strong>Add value 1 to consider current day</span>
                                                                 </div>
                                                             </div>
-                                                            <div class="col-md-12 mt-2" style="display: flex;">
+                                                            <div class="col-md-12 mt-2" style="display: flex; align-items: center;">
                                                                 <div class="col-md-4">
                                                                     <label class="form-label">Past Days</label>
                                                                 </div>
-                                                                <div class="col-md-7">
-                                                                    <a class="btn btn-secondary btn-pastDays-minus" style="border-radius: 50%;" data-question="<?= $qvalue->question_id ?>"><i class="fa fa-minus" aria-hidden="true"></i></a>
-                                                                    <span id="pastDaysCount_<?= $qvalue->question_id ?>" class="pastDays_<?= $qvalue->question_id ?> daysCount"><?= $qvalue->past_days ?></span>
-                                                                    <a class="btn btn-secondary btn-pastDays-plus" style="border-radius: 50%;margin-left:0px;vertical-align: unset;" data-question="<?= $qvalue->question_id ?>"><i class="fa fa-plus" aria-hidden="true"></i></a>
+                                                                <div class="col-md-7 d-flex align-items-center">
+                                                                    <button 
+                                                                        type="button" 
+                                                                        class="btn btn-secondary btn-pastDays-minus d-flex justify-content-center align-items-center control-btn"
+                                                                        data-question="<?= $qvalue->question_id ?>">
+                                                                        <i class="fa fa-minus" aria-hidden="true"></i>
+                                                                    </button>
+
+                                                                    <input type="text" 
+                                                                        name="past_days[<?= $qvalue->fvf_main_field_id ?>]" value="<?= $qvalue->past_days ?>"
+                                                                        id="pastDaysCount_<?= $qvalue->question_id ?>" 
+                                                                        data-question="<?= $qvalue->question_id ?>"
+                                                                        class="hidden_past_days form-control text-center pastDays_<?= $qvalue->question_id ?> daysCount number-only-input control-input past-day-input" 
+                                                                        value="<?= $qvalue->past_days ?>" 
+                                                                    >
+                                                                    
+                                                                    <button 
+                                                                        type="button" 
+                                                                        class="btn btn-secondary btn-pastDays-plus control-btn d-flex justify-content-center align-items-center" 
+                                                                        data-question="<?= $qvalue->question_id ?>"
+                                                                    >
+                                                                        <i class="fa fa-plus" aria-hidden="true"></i>
+                                                                    </button>
                                                                 </div>
                                                             </div>
-                                                            <div class="col-md-12 mt-3" style="display: flex;">
+
+                                                            <div class="col-md-12 mt-3" style="display: flex; align-items: center;">
                                                                 <div class="col-md-4">
                                                                     <label class="form-label">Future Days</label>
                                                                 </div>
-                                                                <div class="col-md-7">
-                                                                    <a class="btn btn-secondary btn-futureDays-minus" style="border-radius: 50%;" data-question="<?= $qvalue->question_id ?>"><i class="fa fa-minus" aria-hidden="true"></i></a>
-                                                                    <span id="futureDaysCount" class="futureDays_<?= $qvalue->question_id ?> daysCount" name="future_days[<?= $qvalue->fvf_main_field_id ?>]"><?= $qvalue->future_days ?></span>
-                                                                    <a class="btn btn-secondary btn-futureDays-plus" style="border-radius: 50%;margin-left:0px;vertical-align: unset;" data-question="<?= $qvalue->question_id ?>"><i class="fa fa-plus" aria-hidden="true"></i></a>
+                                                                <div class="col-md-7 d-flex align-items-center">
+                                                                    <button type="button" class="btn btn-secondary btn-futureDays-minus me-2 d-flex justify-content-center align-items-center control-btn" data-question="<?= $qvalue->question_id ?>">
+                                                                        <i class="fa fa-minus" aria-hidden="true"></i>
+                                                                    </button>
+
+                                                                    <input id="hidden_future_days_value" class="hidden_future_days" type="hidden" name="future_days[<?= $qvalue->fvf_main_field_id ?>]" value="<?= $qvalue->future_days ?>">
+
+                                                                    <input type="text"
+                                                                        id="hidden_future_days_value"
+                                                                        name="future_days[<?= $qvalue->fvf_main_field_id ?>]" 
+                                                                        value="<?= $qvalue->future_days ?>"
+                                                                        class="hidden_future_days form-control text-center futureDays_<?= $qvalue->question_id ?> daysCount number-only-input control-input"
+                                                                        >
+
+                                                                    <butotn type="button" class="btn btn-secondary btn-futureDays-plus d-flex justify-content-center align-items-center control-btn" data-question="<?= $qvalue->question_id ?>">
+                                                                        <i class="fa fa-plus" aria-hidden="true"></i>
+                                                                    </button>
                                                                 </div>
                                                             </div>
+
                                                         </div>
 
                                                     <?php endif; ?>
@@ -2526,27 +2572,56 @@ if (!$isQuestionCreationAvailable):
                                                 <span><strong>Note: </strong>Add value 1 to consider current day</span>
                                             </div>
                                         </div>
-                                        <div id="DateDiv" class="row col-md-12 mt-3">
-                                            <input id="hidden_past_days_value_new" class="hidden_past_days_new" type="hidden" name="past_days[]" value="">
-                                            <input id="hidden_future_days_value_new" class="hidden_future_days_new" type="hidden" name="future_days[]" value="">
-                                            <div class="col-md-12" style="display: flex;">
-                                                <div class="col-md-5">
+                                        <!-- @mitesh@01052025#input_date_number_text -->
+                                        <div id="DateDiv" class="row col-md-12 mt-3">                                            
+                                            <div class="col-md-12 mt-2" style="display: flex; align-items: center;">
+                                                <div class="col-md-4">
                                                     <label class="form-label">Past Days</label>
                                                 </div>
-                                                <div class="col-md-7">
-                                                    <a class="btn btn-secondary btn-pastDays-minus-new" style="border-radius: 50%;"><i class="fa fa-minus" aria-hidden="true"></i></a>
-                                                    <span id="pastDaysCountNew" class="pastDays-new daysCount">0</span>
-                                                    <a class="btn btn-secondary btn-pastDays-plus-new" style="border-radius: 50%;margin-left:0px;vertical-align: unset;"><i class="fa fa-plus" aria-hidden="true"></i></a>
+                                                <div class="col-md-7 d-flex align-items-center">
+                                                    <button 
+                                                        type="button" 
+                                                        class="btn btn-secondary btn-pastDays-minus-new d-flex justify-content-center align-items-center control-btn">
+                                                        <i class="fa fa-minus" aria-hidden="true"></i>
+                                                    </button>
+
+                                                    <input type="text" 
+                                                        name="past_days[]"
+                                                        id="pastDaysCountNew" 
+                                                        class="form-control text-center daysCount number-only-input control-input pastDays-new"
+                                                        value="0"
+                                                        oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                                                    >
+                                                    
+                                                    <button 
+                                                        type="button" 
+                                                        class="btn btn-secondary btn-pastDays-plus-new control-btn d-flex justify-content-center align-items-center" 
+                                                    >
+                                                        <i class="fa fa-plus" aria-hidden="true"></i>
+                                                    </button>
                                                 </div>
                                             </div>
-                                            <div class="col-md-12 mt-3" style="display: flex;">
-                                                <div class="col-md-5">
+                                            
+                                            <div class="col-md-12 mt-3" style="display: flex; align-items: center;">
+                                                <div class="col-md-4">
                                                     <label class="form-label">Future Days</label>
                                                 </div>
-                                                <div class="col-md-7">
-                                                    <a class="btn btn-secondary btn-futureDays-minus-new" style="border-radius: 50%;"><i class="fa fa-minus" aria-hidden="true"></i></a>
-                                                    <span id="futureDaysCountNew" class="futureDays-new daysCount">0</span>
-                                                    <a class="btn btn-secondary btn-futureDays-plus-new" style="border-radius: 50%;margin-left:0px;vertical-align: unset;"><i class="fa fa-plus" aria-hidden="true"></i></a>
+                                                <div class="col-md-7 d-flex align-items-center">
+                                                    <button type="button" class="btn btn-secondary btn-futureDays-minus-new me-2 d-flex justify-content-center align-items-center control-btn">
+                                                        <i class="fa fa-minus" aria-hidden="true"></i>
+                                                    </button>
+
+                                                    <input type="text"
+                                                        id="futureDaysCountNew"
+                                                        name="future_days[]" 
+                                                        value="0"
+                                                        class="futureDays-new form-control text-center daysCount number-only-input control-input"
+                                                        oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                                                        >
+
+                                                    <butotn type="button" class="btn btn-secondary btn-futureDays-plus-new d-flex justify-content-center align-items-center control-btn">
+                                                        <i class="fa fa-plus" aria-hidden="true"></i>
+                                                    </button>
                                                 </div>
                                             </div>
                                         </div>
@@ -6090,43 +6165,65 @@ if (!$isQuestionCreationAvailable):
         }
     });
 
-    // past days plus button click
+    // past days plus button click /* @mitesh@01052025#input_date_number_text */
     $(document).on('click', '.btn-pastDays-plus', function() {
         var questionId = $(this).attr('data-question');
-        var pastDaysCount = parseInt($('.pastDays_' + questionId).eq(0).text());
-        $('.pastDays_' + questionId).text(pastDaysCount + 1);
-        $('input[name="past_days[' + questionId + ']"]').val(pastDaysCount + 1);
+        var pastDaysCount = parseInt($('.pastDays_' + questionId).eq(0).val()); //@mitesh@01052025#input_date_number_text
+        if (isNaN(pastDaysCount)) {
+            pastDaysCount = 0;
+        }
+        $('.pastDays_' + questionId).val(pastDaysCount + 1);
+        $('input[name="past_days[' + questionId + ']"]').val(pastDaysCount + 1); //@mitesh@01052025#input_date_number_text
     });
 
+    /* @mitesh@01052025#input_date_number_text */
+    function updatePastDays(questionId, delta) {
+        var input = $('.pastDays_' + questionId).eq(0);
+        var currentVal = parseInt(input.val());
+        if (isNaN(currentVal)) {
+            currentVal = 0;
+            $('input[name="past_days[' + questionId + ']"]').val(currentVal);
+        }
+        var newVal = currentVal + delta;
 
-    // past days minus button click
-    $(document).on('click', '.btn-pastDays-minus', function() {
-        var questionId = $(this).attr('data-question');
-        var pastDaysCount = parseInt($('.pastDays_' + questionId).eq(0).text());
-        if (pastDaysCount <= 0) {
+        if (newVal < 0) {
             Swal.fire({
                 title: "Negative number",
-                text: "Must be greater then or equal to 0",
+                text: "Must be greater than or equal to 0",
                 icon: "error"
             });
-            return false;
+            return;
         }
-        $('.pastDays_' + questionId).text(pastDaysCount - 1);
-        $('input[name="past_days[' + questionId + ']"]').val(pastDaysCount - 1);
+
+        input.val(newVal);
+        $('input[name="past_days[' + questionId + ']"]').val(newVal); // optional if needed elsewhere
+    }
+
+    // past days minus button click 
+    $(document).on('click', '.btn-pastDays-minus', function () {
+        var questionId = $(this).attr('data-question');
+        updatePastDays(questionId, -1); // decrease by 1 //@mitesh@01052025#input_date_number_text
     });
 
     // future days plus button click
     $(document).on('click', '.btn-futureDays-plus', function() {
         var questionId = $(this).attr('data-question');
-        var futureDaysCount = parseInt($('.futureDays_' + questionId).eq(0).text());
-        $('.futureDays_' + questionId).text(futureDaysCount + 1);
-        $('input[name="future_days[' + questionId + ']"]').val(futureDaysCount + 1);
+        var futureDaysCount = parseInt($('.futureDays_' + questionId).eq(0).val()); //@mitesh@01052025#input_date_number_text
+        if (isNaN(futureDaysCount)) { //@mitesh@01052025#input_date_number_text
+            futureDaysCount = 0;
+        }
+        $('.futureDays_' + questionId).val(futureDaysCount + 1);
+        $('input[name="future_days[' + questionId + ']"]').val(futureDaysCount + 1); //@mitesh@01052025#input_date_number_text
     });
 
     // future days minus button click
     $(document).on('click', '.btn-futureDays-minus', function() {
         var questionId = $(this).attr('data-question');
-        var futureDaysCount = parseInt($('.futureDays_' + questionId).eq(0).text());
+        var futureDaysCount = parseInt($('.futureDays_' + questionId).eq(0).val()); //@mitesh@01052025#input_date_number_text
+        if (isNaN(futureDaysCount)) { //@mitesh@01052025#input_date_number_text
+            futureDaysCount = 0;
+            $('.futureDays_' + questionId).val(futureDaysCount);
+        }
         if (futureDaysCount <= 0) {
             Swal.fire({
                 title: "Negative number",
@@ -6135,26 +6232,30 @@ if (!$isQuestionCreationAvailable):
             });
             return false;
         }
-        $('.futureDays_' + questionId).text(futureDaysCount - 1);
+        $('.futureDays_' + questionId).val(futureDaysCount - 1); //@mitesh@01052025#input_date_number_text
         $('input[name="future_days[' + questionId + ']"]').val(futureDaysCount - 1);
     });
-
-
-
-
 
     // New
 
     // past days plus button click
     $(document).on('click', '.btn-pastDays-plus-new', function() {
-        var pastDaysCount = parseInt($('#pastDaysCountNew').text()); // Get the current count
-        $('.pastDays-new').text(pastDaysCount + 1);
-        $('.hidden_past_days_new').val(pastDaysCount + 1);
+        var pastDaysCount = parseInt($('#pastDaysCountNew').val()); // Get the current count
+        if(isNaN(pastDaysCount))
+        {
+            pastDaysCount = 0;
+        }
+        $('.pastDays-new').val(pastDaysCount + 1);
     });
 
     // past days minus button click
     $(document).on('click', '.btn-pastDays-minus-new', function() {
-        var pastDaysCount = parseInt($('#pastDaysCountNew').text()); // Get the current count
+        var pastDaysCount = parseInt($('#pastDaysCountNew').val()); // Get the current count
+        if(isNaN(pastDaysCount))
+        {
+            pastDaysCount = 0;
+            $('.pastDays-new').val(pastDaysCount);
+        }
         if ((pastDaysCount - 1) < 0) {
             Swal.fire({
                 title: "Negative number",
@@ -6163,20 +6264,27 @@ if (!$isQuestionCreationAvailable):
             });
             return false;
         }
-        $('.pastDays-new').text(pastDaysCount - 1);
-        $('.hidden_past_days_new').val(pastDaysCount - 1);
+        $('.pastDays-new').val(pastDaysCount - 1);
     });
 
     // future days plus button click
     $(document).on('click', '.btn-futureDays-plus-new', function() {
-        var futureDaysCount = parseInt($('#futureDaysCountNew').text()); // Get the current count
-        $('.futureDays-new').text(futureDaysCount + 1);
-        $('.hidden_future_days_new').val(futureDaysCount + 1);
+        var futureDaysCount = parseInt($('#futureDaysCountNew').val()); // Get the current count
+        if(isNaN(futureDaysCount))
+        {
+            futureDaysCount = 0;
+        }
+        $('.futureDays-new').val(futureDaysCount + 1);
     });
 
     // future days minus button click
     $(document).on('click', '.btn-futureDays-minus-new', function() {
-        var futureDaysCount = parseInt($('#futureDaysCountNew').text()); // Get the current count
+        var futureDaysCount = parseInt($('#futureDaysCountNew').val()); // Get the current count
+        if(isNaN(futureDaysCount))
+        {
+            futureDaysCount = 0;
+            $('.futureDays-new').val(futureDaysCount);
+        }
         if ((futureDaysCount - 1) < 0) {
             Swal.fire({
                 title: "Negative number",
@@ -6185,8 +6293,7 @@ if (!$isQuestionCreationAvailable):
             });
             return false;
         }
-        $('.futureDays-new').text(futureDaysCount - 1);
-        $('.hidden_future_days_new').val(futureDaysCount - 1);
+        $('.futureDays-new').val(futureDaysCount - 1);
     });
 
 

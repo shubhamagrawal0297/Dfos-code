@@ -624,6 +624,7 @@ class FormQuestionNewControllerApi extends REST_Controller
         if (in_array($answer_type, ['Dropdown', 'Radio', 'Checkbox'])) {
             $this->db->select("fvf_main_field_option_id,fvf_main_field_type,fvf_main_field_option_name,IFNULL(fvf_main_field_option_value,0) as fvf_main_field_option_value,fvfmain_optionworkflow_users,IFNULL(is_notok_flag,0) as is_notok_flag,IFNULL(fvf_main_field_option_image,'') as fvf_main_field_option_image,is_option_remark_required,enable_color_code_flag,is_color_flag,ifnull(is_process_termination,0) as is_process_termination");
             $this->db->where("fvf_main_field_id", $question_id);
+            $this->db->where("deleted_at", '0000-00-00 00:00:00');//@kiran@02052025
             $res = $this->db->get("form_via_form_main_field_options");
         }
         if ($answer_type == 'Material') {

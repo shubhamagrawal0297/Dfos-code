@@ -1913,6 +1913,8 @@ $(document).on("click", '.users_mainform_model', function(){
             $('input[type=radio][name=clone_type][value="create_a_copy"]')
                 .prop("checked", true)
                 .trigger('click');
+            unbindSelect2();//@kiran@29042025 - module search filter issue resolved
+            bindSelect2();//@kiran@29042025 - module search filter issue resolved
             modal.find(".create_new_version").hide();
         }
         

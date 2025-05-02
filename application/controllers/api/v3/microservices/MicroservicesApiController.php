@@ -349,8 +349,14 @@ class MicroservicesApiController extends REST_Controller {
             WHERE audit_id = ? AND form_id = ?";
 
             $this->db->query($query, array($userId, $linked_mainaudit_id, $fvf_form_id));
-            $status = "success";
-            $message = "Users Updated Sucessfully.";
+
+            if ($this->db->affected_rows() > 0) {
+                $status = "success";
+                $message = "Users Updated Successfully.";
+            } else {
+                $status = "error";
+                $message = "Update failed. No matching record found or data is unchanged.";
+            }
         }
 
         else{
@@ -965,6 +971,7 @@ class MicroservicesApiController extends REST_Controller {
     }
 
     
+    //@udit@29042025 - a dynamic Api to update any field using dynamic condition   
     public function updateData_get()
     {
             try {
@@ -973,20 +980,32 @@ class MicroservicesApiController extends REST_Controller {
             $value     = $_GET['value']     ?? null;
             $condField = $_GET['condField'] ?? null;
             $condValue = $_GET['condValue'] ?? null;
+            $user_id =  $_GET['user_id']; 
+
 
             // Validate required inputs
-            if (!$table || !$field || !$value || !$condField || !$condValue) {
+            if (!$table || !$field || !isset($value) || !$condField || !$condValue) {
                 http_response_code(400);
                 echo json_encode(['status' => 'error', 'message' => 'Missing required parameters.']);
                 exit;
             }
 
-            if (isset($this->session->userdata("is_user_logged_in")['USER_ID'])) {
+            $headers = $this->input->request_headers();
+            //$headers = getallheaders(); print_r($headers);
+            $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
+
+            
+
+            if (!empty($headers['Authorization'])) 
+            {
+                $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
+                if($decodedToken){
+
                     $update_data = array(
                         $field => $value,
                     );
                         $this->Sitefunction->updateData($table, $condField, $condValue, $update_data);
-                    echo  $this->db->last_query();
+                        // echo  $this->db->last_query();
                         echo json_encode([
                             'status' => 'success',
                             'message' => "$field updated successfully.",
@@ -996,6 +1015,13 @@ class MicroservicesApiController extends REST_Controller {
                     $status = "invalid";
                     $message = SESSION_EXPIRE_MSG;
                 }  
+
+            }
+            else
+            {
+               $status = "invalid";
+                    $message = SESSION_EXPIRE_MSG;   
+            }
         
 
             $this->response(array('status' => $status, 'message' => $message), 200);
@@ -1011,5 +1037,6 @@ class MicroservicesApiController extends REST_Controller {
             
  
     }
+
 
 }
