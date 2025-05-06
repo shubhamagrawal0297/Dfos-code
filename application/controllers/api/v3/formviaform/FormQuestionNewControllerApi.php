@@ -199,6 +199,33 @@ class FormQuestionNewControllerApi extends REST_Controller
 
             $data = [];
 
+            //@kiran@30042025 - 383562 - Min/Max values of a Bluetooth answer type to be auto fetched & displayed while auditing.
+            $skuData = null;
+            if($formData->enable_auto_apply_sku_ranges == 1 && $linked_mainaudit_id){
+                $findSkuAnswerID = $this->db->select('fvf_main_field_option_id')
+                    ->from('form_via_form_main_audit_answers ans')
+                    ->join('form_via_form_main_fields qn','qn.fvf_main_field_id = ans.fvf_main_field_id')
+                    ->where('fvf_main_audit_id',$linked_mainaudit_id)
+                    ->where('qn.fvf_main_form_id',$formData->linked_main_form)
+                    ->where('qn.is_sku_reference_field',1)
+                    ->limit(1)
+                    ->get()
+                    ->row();
+                if($findSkuAnswerID){
+                    $answerData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_audit_answers",["fvf_main_ans_id"=>$findSkuAnswerID->fvf_main_field_option_id],"fvf_main_field_option_id");
+                    if($answerData && $answerData->fvf_main_field_option_id){
+                        $skuData = $this->db->from('material_types')
+                            ->select("materialtype_id,material_type,COALESCE(NULLIF(min_weight, ''), 0) as sku_min_range,COALESCE(NULLIF(max_weight, ''), 0) as sku_max_range")
+                            ->where('materialtype_id',$answerData->fvf_main_field_option_id)
+                            ->where("deleted_at", '0000-00-00 00:00:00')
+                            ->limit(1)
+                            ->get()
+                            ->row();
+                    }
+                }
+            }
+            //end@kiran@30042025
+
             foreach ($sections as $key => $section) {
                 $fvf_section_id = $section->fvf_section_id;
 
@@ -267,7 +294,8 @@ class FormQuestionNewControllerApi extends REST_Controller
                         $field_options = $this->getQuestionOptions($question);
                     endif;
                     if ($fvf_main_field_type == 'Linked'):
-                        if ($question->is_min_max_sku == 1 && $question->is_min_max_avg):
+                        //if ($question->is_min_max_sku == 1 && $question->is_min_max_avg)://@kiran@30042025 - SKU range validation issue resolved
+                        if ($formData->is_min_max_sku == 1 && $formData->is_min_max_avg):
                             $question->is_sku = '1';
                         endif;
                         if ($question->linked_question_id && $question->linked_range_type):
@@ -397,6 +425,30 @@ class FormQuestionNewControllerApi extends REST_Controller
                     //RNC Hide based on last audit NC //NC label Rename //Plan min , max , value
 
                     $question->field_options = $field_options;
+
+                    // @kiran@30042025 - 383562 - Min/Max values of a Bluetooth answer type to be auto fetched & displayed while auditing.
+                    if ($skuData) {
+                        // Handle Linked field type with SKU reference
+                        if ($question->fvf_main_field_type == 'Linked' && $question->is_info_display_view == 1 && $question->is_sku_reference_field == 1) {
+                            $question->fvf_main_field_info = 'Min Range: ' . $skuData->sku_min_range;
+                            $question->fvf_main_field_info2 = 'Max Range: ' . $skuData->sku_max_range;
+                        }
+
+                        // Handle Bluetooth field type
+                        if ($question->fvf_main_field_type == 'Bluetooth' && $question->is_info_display_view == 1) {
+                            $question->fvf_main_field_info = 'Min Range: ' . $skuData->sku_min_range;
+                            $question->fvf_main_field_info2 = 'Max Range: ' . $skuData->sku_max_range;
+                            $question->number_min_range = $skuData->sku_min_range;
+                            $question->number_max_range = $skuData->sku_max_range;
+                        }
+
+                        // Exclude non-SKU-reference Linked questions from validation
+                        if ($question->fvf_main_field_type == 'Linked' && $question->is_sku_reference_field != 1) {
+                            $question->is_sku = '0'; // Flag to skip validation for non-SKU-reference Linked questions
+                        }
+                    }
+                    // @kiran@30042025
+                    
                     $questionArray[] = $question;
                 }
                 $section->question_data = $questionArray;

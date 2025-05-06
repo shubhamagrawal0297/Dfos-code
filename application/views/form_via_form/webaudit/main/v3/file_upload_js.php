@@ -308,6 +308,8 @@
                         // Append the created element to the div with class 'imagepreviewdiv_<questionSelector>'
                         if (callFrom == "MultipleImage") {
                             $(imgPreviewDiv + questionSelector).append(previewHtml).show();
+                        } else if (callFrom == "image_attachment") {
+                            $(imgPreviewDiv + questionSelector).append(previewHtml).show();
                         } else {
                             $(imgPreviewDiv + questionSelector).html(previewHtml).show();
                         }
@@ -364,7 +366,7 @@
                         var image_name_div = $(auditTempImageSelector + questionSelector);
                         var image_file_name_div = $(auditTempImageIdSelector + questionSelector).val();
 
-                        var old_names = (callFrom == "MultipleImage") ? (image_name_div.val()) : ''; //If call from Multiple image then get old image name and append new uploaded image as comma seperated else pass old name as blank;
+                        var old_names = (callFrom == "MultipleImage" || callFrom == "image_attachment") ? (image_name_div.val()) : ''; //If call from Multiple image then get old image name and append new uploaded image as comma seperated else pass old name as blank;
                         list = old_names.split(',')
 
                         if (callFrom != "MultipleImage") {
@@ -372,7 +374,7 @@
                         }
 
                         if (index == 0 &&
-                            old_names
+                            old_names && callFrom != "image_attachment"
                         ) {
                             image_file_name_div_array = image_file_name_div ? image_file_name_div.split(',') : '';
 
@@ -403,7 +405,11 @@
 
                             $(auditTempImageSelector + questionSelector).val(new_names);
                             if (index == 0) { //for multiimage #vipin@24Apr2024
-                                image_file_name_div_new = data.audit_temp_image;
+                                if (callFrom == 'image_attachment' && image_file_name_div!='') {
+                                    image_file_name_div_new = image_file_name_div + ',' + data.audit_temp_image;
+                                } else {
+                                    image_file_name_div_new = data.audit_temp_image;
+                                }
                                 $(auditTempImageIdSelector + questionSelector).val(data.audit_temp_image);
                             } else {
                                 image_file_name_div_new = image_file_name_div + ',' + data.audit_temp_image;

@@ -192,6 +192,14 @@ if ($mainform_data->is_secondary == '1') {
                                 <input type="checkbox" class="checkbox" <?= $mainform_data->is_disable_sno == '1' ? 'checked' : ''; ?> name="is_disable_sno">&nbsp;<span title="This flag is used to disable serial no of questions in audit screen.">Disable S.No</span> &emsp;
                             </div>
 
+                            <!-- //@kiran@30042025 - 383562 - Min/Max values of a Bluetooth answer type to be auto fetched & displayed while auditing. -->
+                            <?php if($mainform_data->is_secondary == 1):?>
+                            <div class="form-group m-form__group col-md-3" style="padding-top: 15px;">
+                                <input type="checkbox" class="checkbox" <?= $mainform_data->enable_auto_apply_sku_ranges == '1' ? 'checked' : ''; ?> name="enable_auto_apply_sku_ranges">&nbsp;<span title="When TRUE, Bluetooth questions range replaced with SKU min/max ranges" value="1">Enable Auto Apply SKU ranges</span> &emsp;
+                            </div>
+                            <?php endif;?>
+                            <!-- end -->
+
                         </div>
                         <div class="col-12 row mt-3" style="<?= $display; ?>">
                             <div class="form-group m-form__group col-md-12">

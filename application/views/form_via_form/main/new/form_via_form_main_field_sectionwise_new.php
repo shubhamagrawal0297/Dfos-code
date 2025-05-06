@@ -1242,6 +1242,15 @@ if (!$isQuestionCreationAvailable):
                                                                         <option value="latest" <?= $qvalue->linked_range_type == 'latest' ? 'selected' : ''; ?>>Latest</option>
                                                                     </select>
                                                                 </div>
+
+                                                                <!-- //@kiran@30042025 - 383562 - Min/Max values of a Bluetooth answer type to be auto fetched & displayed while auditing. -->
+                                                                <div class="col-md-4 mt-5">
+                                                                    <span>
+                                                                        <input type="checkbox" name="is_sku_reference_field[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->is_sku_reference_field == 1) ? "checked" : ''; ?>> Is SKU reference Question
+                                                                    </span>
+                                                                </div>
+                                                                <!-- end -->
+
                                                             </div>
                                                         </div>
                                                     <?php endif; ?>
@@ -2533,6 +2542,15 @@ if (!$isQuestionCreationAvailable):
                                                     <option value="latest">Latest</option>
                                                 </select>
                                             </div>
+
+                                            <!-- //@kiran@30042025 - 383562 - Min/Max values of a Bluetooth answer type to be auto fetched & displayed while auditing. -->
+                                            <div class="col-md-4 mt-5">
+                                                <span>
+                                                    <input type="checkbox" name="is_sku_reference_field[]" value="1"> Is SKU reference Question
+                                                </span>
+                                            </div>
+                                            <!-- end -->
+
                                         </div>
                                     </div>
 
@@ -4557,6 +4575,8 @@ if (!$isQuestionCreationAvailable):
                 html.find('[name="linked_checksheet_id[]"]').attr('name', 'linked_checksheet_id[' + id_split[1] + ']');
                 html.find('[name="linked_question_id[]"]').attr('name', 'linked_question_id[' + id_split[1] + '][]');
                 html.find('[name="linked_range_type[]"]').attr('name', 'linked_range_type[' + id_split[1] + ']');
+                //@kiran@30042025 - 383562 - Min/Max values of a Bluetooth answer type to be auto fetched & displayed while auditing.
+                html.find('[name="is_sku_reference_field[]"]').attr('name', 'is_sku_reference_field[' + id_split[1] + ']');
             }
 
             if (inputType == 'SpecialBarcode') {

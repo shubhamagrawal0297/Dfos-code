@@ -1,6 +1,7 @@
 <?php 
 $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
 $company_id = $this->session->userdata('company_data')['company_id'];
+$login_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
 $process_flow_type = $this->input->get('type');
 $this->load->view("layout/header");
 ?>
@@ -239,11 +240,15 @@ $this->load->view("layout/header");
                                                 <tr>
                                                     <th id="maxCol" >Controls</th>
                                                     <th id="maxCol" >Alarm Name</th>
+                                                    <th>Status</th>
                                                     <th>Parameter</th>
                                                     <th>Parameter Type</th>
                                                     <th>Resource</th>
                                                     <th>Users</th>
                                                     <th>Approver</th>
+                                                    <?php if($user_role == 2) : ?>
+                                                        <th>Send To Master</th>
+                                                    <?php endif; ?>
                                                     <th>Created</th>
                                                 </tr>
                                             </thead>
@@ -277,7 +282,9 @@ $this->load->view("layout/header");
                                                         <?php }else if($value->parameter_type == 'analog'){ ?>
                                                                 <a class="btn action_btn" href="<?=site_url();?>admin/temperatureList/<?=$value->parameter_id;?>?alarm_id=<?=$value->alarm_id;?>" title="Trigger"><i class="fa fa-clock-o deleteIcon" style="color:#000"></i></a>
                                                         <?php } ?>
-                                                        <a class="btn action_btn" href="<?=site_url();?>admin/process/flow/create/<?=$new_url;?>?alarm_id=<?=$value->alarm_id;?>"><i class="fa fa-eye" title="View"></i></a>
+                                                        <!-- <a class="btn action_btn" href="<?=site_url();?>admin/process/flow/create/<?=$new_url;?>?alarm_id=<?=$value->alarm_id;?>"><i class="fa fa-eye" title="View"></i></a> -->
+
+                                                        <a class="btn action_btn config-btn " rel="<?=$value->alarm_id;?>" data-id="<?=$value->alarm_process_status;?>" href="javascript:void(0)" title="Status Config" ><i class="fa fa-cog batch_setting deleteIcon control_icons ml-2"></i></a>
 
                                                         <a class="btn btn-primary addClosureForm" rel="<?=$value->alarm_id;?>" data-rel="<?=$value->alarm_name;?>" style="color:white;">Closure form</a>
 
@@ -293,11 +300,38 @@ $this->load->view("layout/header");
                                                             <span><?=$value->alarm_name ?></span>
                                                         <?php } ?>
                                                     </td>
+                                                    <td>
+                                                        <?php if($value->alarm_process_status == 0) : ?>
+                                                            <a href="javascript:void(0)" class="btn m-btn--pill m-btn--air  btn-warning">Draft</a>
+                                                        <?php endif;?>
+                                                        <?php if($value->alarm_process_status == 1) : ?>
+                                                            <a href="javascript:void(0)" class="btn m-btn--pill m-btn--air btn-success">Accepted</a>
+                                                        <?php endif;?>
+                                                        <?php if($value->alarm_process_status == 2) : ?>
+                                                            <a href="javascript:void(0)" class="btn m-btn--pill m-btn--air btn-danger">Rejected</a>
+                                                        <?php endif;?>
+                                                        <?php if($value->alarm_process_status == 3) : ?>
+                                                            <a href="javascript:void(0)" class="btn m-btn--pill m-btn--air">Cloned from Library</a>
+                                                        <?php endif;?>
+                                                    </td>
                                                     <td><?=$value->parameter_name;?></td>
                                                     <td><?=strtoupper($value->parameter_type);?></td>
                                                     <td><?=$value->resource_name;?></td>
                                                     <td><?=$value->user_name;?></td>
                                                     <td><?=$alarm_approvers;?></td>
+                                                    <?php if($user_role == 2) : ?>
+                                                        <?php if($value->is_sendtomaster == 0){?>
+                                                        <td>
+                                                            <a href="" style="color white;" class="btn btn-primary font-weight-bold send-to-master" data-alaram-id="<?=$value->alarm_id;?>" data-user-id="<?=$login_id;?>" data-base-url="<?=base_url();?>" >Send To Library</a>
+                                                        </td>
+                                                        <?php }else{ ?>
+                                                            <td>
+                                                            <a href="" style="color white;" class="btn btn-danger font-weight-bold send-to-master" data-alaram-id="<?=$value->alarm_id;?>" data-user-id="<?=$login_id;?>" data-base-url="<?=base_url();?>" >Re-Send To Library</a>
+                                                        </td>
+
+                                                        <?php } ?>
+                                                    <?php endif; ?>
+
                                                     <td><?=date('d-m-Y H:i:s',strtotime($value->created_at));?></td>
                                                 </tr>
                                                 <?php
@@ -388,6 +422,65 @@ $this->load->view("layout/header");
 
 </div>
 
+<!-- @Nilesh@23042025 workflow status change model -->
+<div class="modal fade" id="workflowApproval" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Change workflow status</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body pb-0"> 
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group m-form__group ">
+                            <span>How do you want to proceed with this workflow?</span> 
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group m-form__group" style="margin-left: 15px;">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="workflow_status" id="pending" value="0"  >
+                                <label class="form-check-label" for="pending">
+                                    Draft
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="workflow_status" id="approve" value="1" >
+                                <label class="form-check-label" for="approve">
+                                    Accepted
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="workflow_status" id="reject" value="2" >
+                                <label class="form-check-label" for="reject">
+                                    Rejected
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="workflow_status" id="Cloned_from_library" value="3" >
+                                <label class="form-check-label" for="Cloned_from_library">
+                                    Cloned from Library
+                                </label>
+                            </div>
+                            <!-- end -->
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-12 modal-footer">
+                        <button type="button" class="btn m-btn--pill m-btn--air btn-primary" style="border-radius:0px;" onClick="submitWorkflowStatus(<?=$value->alarm_id; ?>)">Submit</button>
+                    </div>
+                </div> 
+            </div>
+        </div>
+    </div>
+</div>
+<!-- end -->
 
 <!-- Map Form model -->
 <div class="modal fade" id="mapForm" tabindex="-1" role="dialog" aria-hidden="true">
@@ -590,4 +683,108 @@ $this->load->view("layout/header");
     //     }
     // });
 
+</script>
+
+<script>
+     $("#sample_2").on('click', '.send-to-master', function(e) {
+        e.preventDefault();
+
+        // Get data attributes from the button
+        var $button = $(this);
+        var alaramId = $button.data('alaram-id');
+
+        // API endpoint and parameters
+        var apiUrl = site_url + 'admin/audit/ChecksheetController/sendToMaster';
+        var postData = {
+            alaram_id: alaramId,
+        };
+
+        Swal.fire({
+            title: 'Are you sure?',
+            text: "Are you sure want to send this workflow to master?",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            cancelButtonText: 'Cancel',
+            confirmButtonText: 'Yes',
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Make the API call
+                $.ajax({
+                    url: apiUrl,
+                    method: 'POST',
+                    data: postData,
+                    dataType: 'json', // Ensure the response is parsed as JSON
+                    success: function(response) {
+                        if (response.success) {
+                            // Swal.fire("Success!", response.message, "success");
+                            Swal.fire({
+                                title: "Success!",
+                                text: response.message,
+                                icon: "success"
+                            }).then(() => {
+                                location.reload();
+                                // $('#sample_1').DataTable().draw();
+                            });
+                            $button.closest('td').html('');
+                        } else {
+                            Swal.fire("Error!", response.message, "error");
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        Swal.fire("Error!", error, "error");
+                    }
+                });
+            } else {
+                // User cancelled the change, revert the checkbox to its previous state
+                Swal.fire("Error!", "No changes were made.", "error");
+            }
+        });
+
+    });
+</script>
+<!-- @nilesh@23042025 workflow approval submmit button click function -->
+<script>
+
+    $("#sample_2").on('click', '.config-btn', function () {
+        var alarmId = $(this).attr('rel');              // Get the alarm_id from rel
+        var status = $(this).data('id');                // Get the current alarm_process_status
+
+        // Uncheck all radio buttons first
+        $('input[name="workflow_status"]').prop('checked', false);
+
+        // Check the radio button that matches the current status
+        $('input[name="workflow_status"][value="' + status + '"]').prop('checked', true);
+
+        // Update the onClick for the submit button (optional if dynamic is needed)
+        $('.modal-footer button').attr('onClick', 'submitWorkflowStatus(' + alarmId + ')');
+
+        // Show the modal
+        $('#workflowApproval').modal('show');
+    });
+
+    function submitWorkflowStatus(alarm_id) {
+        var selectedStatus = $('input[name="workflow_status"]:checked').val();
+        if (selectedStatus) {
+            workflowStatus(selectedStatus, alarm_id);
+        } else {
+            alert('Please select a status.');
+        }
+    }
+    function workflowStatus(status,alarm_id){ 
+        // alert("alaram_id : "+ fvf_main_form_id + " Status : " + status);
+        $.ajax({
+            type: 'get',
+            url: site_url + 'admin/audit/ChecksheetController/updateAlarmStatus',
+            data: {
+                status: status,
+                alarm_id: alarm_id 
+            },
+            success: function(response) {
+                console.log(response);
+                location.reload();
+            }
+        });
+    }
 </script>

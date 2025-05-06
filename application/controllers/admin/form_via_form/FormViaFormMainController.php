@@ -544,6 +544,9 @@ class FormViaFormMainController extends CI_Controller
         //@kiran@10042024#shifttimecheck
         $is_section_shift_timecheck = $this->input->post("is_section_shift_timecheck");
 
+        //@kiran@30042025 - 383562 - Min/Max values of a Bluetooth answer type to be auto fetched & displayed while auditing.
+        $enable_auto_apply_sku_ranges = $this->input->post("enable_auto_apply_sku_ranges");
+
 
         if ($is_enable_deep_link == 'on' && !(empty($android_package) && empty($ios_package) && empty($web_package) && empty($android_screen_package))) {
             $array_up['is_enable_deep_link'] = 1;
@@ -606,6 +609,9 @@ class FormViaFormMainController extends CI_Controller
 
             //@kiran@10042024#shifttimecheck
             $array_up['is_section_shift_timecheck'] = $is_section_shift_audit == 'on' && $is_section_shift_timecheck == 'on' ? 1 : 0;
+
+            //@kiran@30042025 - 383562 - Min/Max values of a Bluetooth answer type to be auto fetched & displayed while auditing.
+            $array_up['enable_auto_apply_sku_ranges'] = $enable_auto_apply_sku_ranges ? 1 : 0;
 
             //@kiran@16-5-23 Form logo for open url audit
             if ($_FILES['form_logo']['name']) {

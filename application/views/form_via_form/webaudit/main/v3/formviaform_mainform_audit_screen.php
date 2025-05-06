@@ -2001,6 +2001,40 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     }
 
     $(function() {
+
+        //start@mitesh@01052025#DropDownAutoOpenTAB
+        // Capture the Tab key press to open the Select2 dropdown 
+        $(document).on('keyup', function (e) {
+            if (e.key === 'Tab') {
+                const $focusedElement = $(document.activeElement);
+
+                // Check if the focused element is a Select2 selection (or the original select element)
+                if ($focusedElement.hasClass('select2-selection') || $focusedElement.is('select.DynamicSelect')) {
+                    const $select = $focusedElement.hasClass('select2-selection')
+                        ? $focusedElement.closest('.select2-container').prev('.DynamicSelect')
+                        : $focusedElement;
+
+                    // Open the dropdown if it's not already open
+                    if (!$select.data('select2').isOpen()) {
+                        $select.select2('open');
+                    }
+                }
+            }
+        });
+
+        // Close the dropdown after an option is selected
+        $('.DynamicSelect').on('select2:select', function () {
+            const $select = $(this);
+            const $selection = $select.next('.select2-container').find('.select2-selection');
+
+            // Close the dropdown after selection
+            setTimeout(function () {
+                $selection.blur(); // Close dropdown
+            }, 0);
+        });
+
+        //end@mitesh@01052025#DropDownAutoOpenTAB
+
         $('.allow_numbers_only').on('input', function() {
             $(this).val($(this).val().replace(/[^0-9]/g, ''));
         });

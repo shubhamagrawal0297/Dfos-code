@@ -1854,6 +1854,7 @@ $(document).on("click", '.users_mainform_model', function(){
         const cloneTypeRadios = $('input[type=radio][name=clone_type]');
         const selectOptionDropdown = $('#select_option');
         const heroUrl = '<?=HERO_URL;?>';
+        let userRole = `<?=$user_role;?>`;
         
         /*
             Pending = 0
@@ -1888,7 +1889,7 @@ $(document).on("click", '.users_mainform_model', function(){
                 handleSingleOptionCases();
             }
         } 
-        else if (isHeroWithSpecificStatuses(host, workflowApproveStatus)) {
+        else if (isHeroWithSpecificStatuses(host, workflowApproveStatus) && userRole != 2) {
             handleHeroSpecificCases();
         } 
         else {

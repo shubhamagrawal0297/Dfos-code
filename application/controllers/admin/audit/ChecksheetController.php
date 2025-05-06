@@ -17,6 +17,9 @@ class ChecksheetController extends CI_Controller {
         $this->Authorization = $this->AuditDashModel->getUserAuthToken($this->user_id);
         $this->company_id = $this->session->userdata('company_data')['company_id'];
         $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
+
+        // echo $this->user_id;echo "<br>";echo $this->Authorization;exit;
+        // echo base_url();exit;
     }
 
     public function checksheetDelete($id)
@@ -276,7 +279,7 @@ class ChecksheetController extends CI_Controller {
         $data['checksheet_list'] = $this->ChecksheetModel->CheckSheetListFlowNew($this->company_id);
         $data['alarm_list'] = $this->AlarmModel->alarmListFlowNew($this->company_id);
         $data['alarm_list_new'] = $this->AlarmModel->alarmListFlowNew($this->company_id,"1");
-        // echo "<pre>";print_r($data['alarm_list_new']);exit();
+        // echo "<pre>";print_r($data);exit();
         $data['flowview'] = $fvfflowview;
 
         $this->load->view('audit/checksheet/checksheet_flow/process_flow_view',$data);
@@ -496,6 +499,71 @@ class ChecksheetController extends CI_Controller {
         );
         $this->Sitefunction->updateData("alarms","alarm_id",$alarm_id,$update);
         redirect($_SERVER['HTTP_REFERER']);
+    }
+     // @Maulik@18122024 -##issendtomaster
+    public function sendToMaster()
+    {
+        $alaram_id = $this->input->post('alaram_id');
+        $baseUrl = site_url();
+        $user_id = $this->user_id;
+
+        $arg['baseUrl'] = $baseUrl;
+
+        $data["alaram_id"] = $alaram_id;
+        $data["baseUrl"] = $baseUrl;
+        $data["user_id"] = $user_id;
+        $data["token"] = $this->generateJWTtoken($arg);
+        // echo '<pre>';print_r($data);exit;
+        if ($alaram_id) {
+            $url = "https://qa.dfos.co/dfos-master/api/v1/alaram/workflow/sendToMaster";
+            $api_response = $this->Sitefunction->callAPI("POST", $url, $data, $this->Authorization, "return_status");
+            
+            if (isset($api_response->status) && $api_response->status === "success") {
+                // Success scenario
+                $update_clm = array("is_sendtomaster" => 1);
+                $this->Sitefunction->updateData("alarms", "alarm_id", $alaram_id, $update_clm);
+                echo json_encode([
+                    'success' => true,
+                    'message' => $api_response->message
+                ]);
+            } else {
+                // Error scenario
+                echo json_encode([
+                    'success' => false,
+                    'message' => isset($api_response->message) ? $api_response->message : 'An error occurred'
+                ]);
+            }
+            exit;
+        } else {
+            echo json_encode([
+                'success' => false,
+                'message' => "Alarm id not found"
+            ]);
+        }
+    } 
+    // @Nilesh@10042025 ## function to generate token
+    public function generateJWTtoken($arg)
+    {
+        $payload = [
+            'iss' => rtrim($arg['baseUrl'], '/'), // Issuer
+            'aud' => rtrim($arg['baseUrl'], '/'), // Audience
+            'iat' => time(),           // Issued at (current time)
+            'exp' => time() + 3600,    // Expiration time (1 hour from now)
+            'user_id' => $this->user_id,          // Custom claim: User ID
+            'role' => 'admin'          // Custom claim: Role
+        ];
+        $secretkey = "fd4f3233001a4a9cb4d2c284ac2690ba040460543baa6580b30bbffba6092de9";
+        $jwt = JWT::encode($payload, $secretkey, 'HS256');
+        return $jwt;
+    }
+
+     //@Nilesh@23042025 - Workflow Update status
+    public function updateAlarmStatus(){ 
+        $alarm_id = $this->input->get("alarm_id"); 
+        $status = $this->input->get("status");
+        $data = array('alarm_process_status'=>$status);
+
+        return $this->Sitefunction->updateData("alarms","alarm_id",$alarm_id,$data);
     }
 }
 
