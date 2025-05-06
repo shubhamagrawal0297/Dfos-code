@@ -241,6 +241,14 @@ class FormQuestionNewControllerApi extends REST_Controller
 
                 $questionArray = [];
                 foreach ($questions as $keyqn => $question) {
+
+                    //@kiran@06052025 - Bluetooth range issue
+                    if($question->number_max_range <= 0){
+                        $question->number_min_range = '0';
+                        $question->number_max_range = '0';
+                    }
+                    //end@kiran
+                    
                     //Default parameters
                     $question->module_id = $formData->module_id; //@kiran@09072024 - Shift answer type
                     $question->is_sku = '0'; //Used to identify is Sku Question

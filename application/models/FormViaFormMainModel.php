@@ -1891,6 +1891,13 @@ Class FormViaFormMainModel extends CI_Model
         //@kiran@05072024 - Feature - Number Value to be Added in Edit Option
         $data->is_number_value = $question_data->is_number_value;
         $data->number_value_label = $question_data->number_value_label;
+
+        //@kiran@06052025 - Bluetooth range issue
+        if($data->number_max_range <= 0){
+            $data->number_min_range = '0';
+            $data->number_max_range = '0';
+        }
+        //end@kiran
         
         $data->planned_value = $this->FormViaFormMainModel->getQuestionPlannedValueApi($data->fvf_main_field_id);
         //@kiran@12072023 - Watermark
