@@ -728,15 +728,25 @@
                             <div class="mt-3 external_apidata_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>">
                             </div>
                         <?php
-                        } else if ($value->fvf_main_field_type == "Api") { ?>
+                        } else if ($value->fvf_main_field_type == "Api") { 
+
+                            /*
+                                @mitesh@09052025#Drilldown_API_Additional_Param - class=api_answer_type
+                                data-sectionkey = section repeat number
+                                data-question-id = question id added                        
+                            */
+                            ?>
                             <select
-                                class="required_input form-control DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> api_answer_type_<?= $value->fvf_main_field_id; ?> question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
+                                class="api_answer_type required_input form-control DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> api_answer_type_<?= $value->fvf_main_field_id; ?> question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                 data-fieldtype='api'
                                 data-section-id="<?= $value_sec->fvf_section_id; ?>"
                                 id="api_answer_type_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                 name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
                                 onchange="return apiDropdownChange(this,'<?= $value->fvf_main_field_id; ?>','<?= $uniqueSectionCount ?>')"
-                                required>
+                                required
+                                data-sectionkey="<?= $uniqueSectionCount ?>"
+                                data-question-id="<?= $value->fvf_main_field_id; ?>"
+                                >
                                 <option value="">--- Select Value ---</option>
                                 <?php
                                 foreach ($value->field_options as $key_op => $value_op) {

@@ -248,7 +248,8 @@ class MicroservicesApiController extends REST_Controller {
         $moduleName = substr($modName, 0, 6); // Get first 6 letter of Module name
         // Get information forms of module
         $informationFormResult = $this->db->query("SELECT f.fvf_main_form_id,f.linked_main_form FROM form_via_form_main_forms as f 
-        Join form_via_form_main_audits as a on f.fvf_main_form_id = a.fvf_main_form_id  WHERE f.module_id = '".$moduleId."' and f.is_informationform='1'")->result();//die;
+        Join form_via_form_main_audits as a on f.fvf_main_form_id = a.fvf_main_form_id  WHERE f.module_id = '".$moduleId."' and f.is_informationform='1' 
+        and f.gn_api_flg = '0' ")->result(); //@gunjan@24022025 - add gn_api_flg column to fetch only those forms gn_api_flg is 0
         if($informationFormResult)
         {   
             $form_ids = array_column($informationFormResult, "fvf_main_form_id"); //Get form id in array
@@ -293,7 +294,8 @@ class MicroservicesApiController extends REST_Controller {
                     // If no rows are found, proceed to update the form name
                     if ($rowCount == 0) {
                         // Updated linked form name with created new form name
-                        $moduleupdate = array("fvf_main_form_name"=>$formName);
+                        $moduleupdate = array("fvf_main_form_name"=>$formName,
+                                                "gn_api_flg" => 1); //@gunjan@24022025 - add gn_api_flg=1 when forms names are appended sucessfully
                         $this->Sitefunction->updateData("form_via_form_main_forms","fvf_main_form_id",$info->linked_main_form,$moduleupdate);
                     }
                     else{ 
@@ -447,7 +449,8 @@ class MicroservicesApiController extends REST_Controller {
             
             // Get information forms of module
             $informationFormResult = $this->db->query("SELECT f.fvf_main_form_id,f.linked_main_form FROM form_via_form_main_forms as f 
-            Join form_via_form_main_audits as a on f.fvf_main_form_id = a.fvf_main_form_id  WHERE f.module_id = '".$moduleId."' and f.is_informationform='1'")->result();//die;
+            Join form_via_form_main_audits as a on f.fvf_main_form_id = a.fvf_main_form_id  WHERE f.module_id = '".$moduleId."' and f.is_informationform='1' 
+            and f.gn_api_flg = '0' ")->result(); //@gunjan@24022025 - add gn_api_flg column to fetch only those forms gn_api_flg is 0
             if($informationFormResult)
             {   
                 $form_ids = array_column($informationFormResult, "fvf_main_form_id"); //Get form id in array
@@ -503,7 +506,8 @@ class MicroservicesApiController extends REST_Controller {
                         // If no rows are found, proceed to update the form name
                         if ($rowCount == 0) {
                             // Updated linked form name with created new form name
-                            $moduleupdate = array("fvf_main_form_name"=>$formName);
+                            $moduleupdate = array("fvf_main_form_name"=>$formName,
+                                                    "gn_api_flg" => 1); //@gunjan@24022025 - add gn_api_flg=1 when forms names are appended sucessfully
                             $this->Sitefunction->updateData("form_via_form_main_forms","fvf_main_form_id",$info->linked_main_form,$moduleupdate);
                         }
                         else{ 

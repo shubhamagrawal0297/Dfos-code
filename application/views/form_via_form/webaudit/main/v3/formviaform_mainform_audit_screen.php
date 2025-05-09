@@ -1418,6 +1418,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         // If question_id exists but with a different answer, allow a new entry
                         if (!existingEntry) {
                             uniqueValues[sectionKey].push({
+                                "question_type": "drilldown",//@mitesh@09052025#Drilldown_API_Additional_Param
                                 "question_id": question_id,
                                 "answer": answer,
                                 "option_id": option_id,
@@ -1426,6 +1427,35 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         }
                     }
                 });
+
+                //start@mitesh@09052025#Drilldown_API_Additional_Param
+                $(".api_answer_type").each(function(){
+                    var sectionKey = $(this).attr("data-sectionkey");//Repeat Section Count Number
+                    var question_id = $(this).attr("data-question-id"); // Get question ID from the select tag
+                    var selectedOption = $(this).find("option:selected");
+                    var answer = selectedOption.text().trim(); // Get selected option text (answer)
+                    var option_id = selectedOption.attr("data-optionid"); // Get option ID
+                    var option_value = option_id; // Get option Value
+                    
+                    if (question_id && option_id && answer) {
+
+                        if (!uniqueValues[sectionKey]) {
+                            uniqueValues[sectionKey] = []; // Initialize an empty array for this sectionKey if it doesn't exist
+                        }
+                        var existingEntry = uniqueValues[sectionKey].find(item => item.question_id === question_id && item.answer === answer);
+
+                        // If question_id exists but with a different answer, allow a new entry
+                        if (!existingEntry) {
+                            uniqueValues[sectionKey].push({
+                                "question_type": "api",
+                                "question_id": question_id,
+                                "answer": answer,
+                                "option_id": option_id,
+                                "option_value": option_value //@mitesh@02052025#DrilldownOptionValue = Pass option value in drilldown api = selected_values
+                            });
+                        }
+                    }
+                }); //end@mitesh@09052025#Drilldown_API_Additional_Param
 
                 //End--@mitesh@17032025#PassSelectedValuesInDrillDown
 
