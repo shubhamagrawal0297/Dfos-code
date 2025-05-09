@@ -440,6 +440,16 @@ class FormQuestionNewControllerApi extends REST_Controller
                         if ($question->fvf_main_field_type == 'Linked' && $question->is_info_display_view == 1 && $question->is_sku_reference_field == 1) {
                             $question->fvf_main_field_info = 'Min Range: ' . $skuData->sku_min_range;
                             $question->fvf_main_field_info2 = 'Max Range: ' . $skuData->sku_max_range;
+
+                            //@kiran@07052025
+                            if (!empty($field_options) && $skuData->sku_min_range && $skuData->sku_max_range) {
+                                $field_options = array_map(function($fieldop) use ($skuData) {
+                                    $fieldop->sku_min_range = $skuData->sku_min_range ?? '0';
+                                    $fieldop->sku_max_range = $skuData->sku_max_range ?? '0';
+                                    return $fieldop;
+                                }, $field_options);
+                            }
+                            //end@kiran
                         }
 
                         // Handle Bluetooth field type

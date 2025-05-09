@@ -59,7 +59,7 @@
             <!-- <div class="col-md-6">
                 <div class="form-group">
                     <label class="form-label">Password <span id="alert">*</span></label>
-                    <input class="form-control m-input" type="text" id="password" value="<?= $user_data->password_de ?? ''; ?>" name="password" placeholder="Password *" title="Password">
+                    <input class="form-control m-input" type="text" id="password" value="" name="password" placeholder="Password *" title="Password">
                     //@maulik@01102024 - remove user role condition to show checkbox to normal admin and it admin also
                     <input class="form-check-input form-control" type="checkbox" name="is_new_password" <?=($user_data->is_new_password == '1' ? 'checked':''); ?> value="1" id="flexCheckDefault">
                     <span class="_checkbox_span"> Change Password on Login</span> 

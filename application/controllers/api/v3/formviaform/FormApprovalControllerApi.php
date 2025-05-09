@@ -434,6 +434,7 @@ class FormApprovalControllerApi extends REST_Controller {
             $approve_status = $this->input->post("approve_status");// 1 : approved,2 : rejected
             $approver_remark = $this->input->post("approver_remark");
             $fvf_main_audit_id = $this->input->post("fvf_main_audit_id");
+            $isBotMendatory = $this->input->post("isBotMendatory"); // 1 // @maulik@07052025 #isBotMendatory  add new parameter
 
             $param_req = ['fvf_main_audit_id', 'user_id','approve_status'];
             $param_error = $this->authorizationcheck->checkRequiredParameters($param_req,'post');
@@ -502,16 +503,19 @@ class FormApprovalControllerApi extends REST_Controller {
                 );
                 $up_res = $this->Sitefunction->updateData("form_via_form_main_audits","fvf_main_audit_id",$fvf_main_audit_id,$audit_approve);
             }
-
-            //@kiran@11072024#botforbuttonNew - Button BOT on Audit approval
-            $this->load->model("v3/BotModel");
-            $btnlocationID = $approve_status == 1 ? 6 : 7; // 8 as Approved Bot , 9 : Rejected bot
-            $findBot = $this->Sitefunction->fetchData("modules_url",["module_id"=>$auditdata->module_id,"button_url_type"=>'3',"is_button_location"=>$btnlocationID])[0] ?? false;
-            if($findBot):
-                $argb = array("form_id"=>$auditdata->fvf_main_form_id,"audit_id"=>$fvf_main_audit_id,"audit_date"=>CURRENT_DATETIME,"id"=>$findBot->modules_url_id);
-                $this->BotModel->dynamicButtonBotApi($argb);
-            endif;
-            //End
+            // @maulik@07052025 #isBotMendatory if found empty then bot will call else not call
+            if (empty($isBotMendatory)) {
+                //@kiran@11072024#botforbuttonNew - Button BOT on Audit approval
+                $this->load->model("v3/BotModel");
+                $btnlocationID = $approve_status == 1 ? 6 : 7; // 8 as Approved Bot , 9 : Rejected bot
+                $findBot = $this->Sitefunction->fetchData("modules_url",["module_id"=>$auditdata->module_id,"button_url_type"=>'3',"is_button_location"=>$btnlocationID])[0] ?? false;
+                if($findBot):
+                    $argb = array("form_id"=>$auditdata->fvf_main_form_id,"audit_id"=>$fvf_main_audit_id,"audit_date"=>CURRENT_DATETIME,"id"=>$findBot->modules_url_id);
+                    $this->BotModel->dynamicButtonBotApi($argb);
+                endif;
+                //End
+            }
+            // end
             
             $approve_status_name  = $approve_status == 1 ? "Approved" : "Rejected";
             $response = [

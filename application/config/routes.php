@@ -3769,3 +3769,6 @@ $route['admin/formviaform/main/pqcs/delete/(:any)'] = "admin/form_via_form/FormV
 
 //@kiran@25042025 - Feature - 382122 - Route card view button in DFOS phone app - API
 $route['api/v4/external-reports/list'] = 'api/v4/ExternalReportApiController/listReport';
+
+#Nilesh@01022025##external api for downtime store
+$route['api/v3/downtime/store'] = "api/v3/things_connect/ThingsConnectReportController/downtimeStore";

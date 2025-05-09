@@ -365,5 +365,108 @@ class ThingsConnectReportController extends REST_Controller {
             $this->response($response, 400);
         }
     }
+
+     // @Nilesh@010525#downtime storeapi
+    public function downtimeStore_post(){
+        try {
+
+            $json = file_get_contents('php://input');
+            $data_array = json_decode($json, true); // decode to array
+
+            if (empty($data_array)) :
+                $response = [
+                    'status' => 'error',
+                    'message' => 'No record found'
+                ];
+                $this->response($response, 404);
+            endif;
+
+            $_POST['user_id'] = $data_array[0]['user_id'] ?? "";
+
+            $user_id = $this->input->post("user_id");
+            $param_req = ['user_id'];
+            $param_error = $this->authorizationcheck->checkRequiredParameters($param_req,'post');
+            if ($param_error) :
+                $this->response($param_error, 403);
+            endif;
+
+            $decodedToken = $this->authorizationcheck->checkAuthorization();
+            if (!$decodedToken) :
+                $response = [
+                    'status' => 'invalid',
+                    'message' => SESSION_EXPIRE_MSG
+                ];
+                $this->response($response, 403);
+            endif;
+            foreach ($data_array as $key => $value) {
+                $user_id = $value['user_id'] ?? 0;
+                $machine_id = $value['machine_id'] ?? 0;
+                $date = $value['date'] ? date('Y-m-d',strtotime($value['date'])) : "";
+                $hours = $value['hours'] ?? "";
+                $downtime_reason_id = $value['downtime_reason_id'] ?? 0;
+
+                $checkTableExists = $this->db->query("SELECT la.location_id,la.location_name,md.module_id,md.company_id,CONCAT('tbl_oee_partitioned_',md.module_id) AS partitioned_table FROM machine_maps m JOIN modules AS md ON md.module_id = m.module_id JOIN locations AS la ON m.location_id = la.location_id WHERE m.location_id = ".$machine_id." AND md.module_status = 0 AND md.module_type = 'things_connect_performance' AND m.deleted_at = '0000-00-00 00:00:00'  ORDER BY m.machine_order ASC")->result() ?? "";
+                if(!empty($checkTableExists)){
+                    $partitioned_table = "";
+                    $company_id = 0;
+                    foreach ($checkTableExists as $tkey => $tvalue) {
+                        if($this->db->table_exists($tvalue->partitioned_table)){
+                            $partitioned_table = $tvalue->partitioned_table;
+                            $company_id = $tvalue->company_id;
+                            break;
+                        }
+                    }
+                    if($partitioned_table != ''){
+                        if($machine_id > 0 && $downtime_reason_id > 0 && $date != '' && $hours != ''){
+                            $hours_arr = explode("-",$hours);
+        
+                            $hours_start = trim($hours_arr[0]) ?? "00:00:00";
+                            $hours_end = trim($hours_arr[1]) ?? "00:00:00";
+        
+                            $total_downtime_count = $this->db->query("SELECT ROUND(SUM(downtime) - SUM(npa)) AS downtime FROM ".$partitioned_table." WHERE shift_date = '".$date."' AND machine_id = ".$machine_id." AND TIME(starttime_working) = '".$hours_start."' AND TIME(endtime_working) = '".$hours_end."' GROUP BY starttime_working,machine_id ORDER BY starttime_working ASC")->row()->downtime ?? 0;
+        
+                            $already_added_downtime_count =  $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$machine_id,"SUM(downtime_minutes) AS downtime_minutes",array("DATE(rejection_date)"=>$date,"shift_hours_start"=>$hours_start,"shift_hours_end"=>$hours_end))[0]->downtime_minutes ?? 0;
+        
+                            $actual_downtime = ($total_downtime_count - $already_added_downtime_count) ?? 0;
+        
+                            if(!empty($actual_downtime) && $actual_downtime >= 1){
+                                $dataArray = array(
+                                    "company_id" => $company_id,
+                                    "user_id" => $user_id,
+                                    "resource_id" => $machine_id,
+                                    "hour_id" => 0,
+                                    "rejection_id" => $downtime_reason_id,
+                                    "sub_reason_id" =>  0,
+                                    "station_master_id" => 0,
+                                    "rejection_date" => $date,
+                                    "shift_hours_start" => $hours_start,
+                                    "shift_hours_end" => $hours_end,
+                                    "downtime_minutes" => $actual_downtime,
+                                    "remark" => "",
+                                    "production_loss_reason" => "",
+                                    "updated_at" => CURRENT_DATETIME,
+                                    "created_at" => CURRENT_DATETIME
+                                );
+
+                                $this->SitefunctionIot->insertData("tbl_hourly_downtime_reason",$dataArray);
+                            }
+                        }
+                    }
+                }
+            }
+            $response = [
+                'status' => 'success',
+                'message' => 'Downtime added successfully',
+                'Root' => []
+            ];
+            $this->response($response, 200);
+        } catch (Exception $e) {
+            $response = [
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ];
+            $this->response($response, 400);
+        }
+    }
 }
 ?>

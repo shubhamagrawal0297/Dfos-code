@@ -310,6 +310,12 @@ class Form_audit_model extends CI_Model
                     $value->is_edit_icon = "0";
                 }
 
+                //@kiran@07052025 - Remove edit icon on NC close
+                if($value->is_nc_marked == '1' && $value->task_status == 2){
+                    $value->is_edit_icon = "0";
+                }
+                //end
+
                 /*Option-audit-data*/
                 $edit_arr = ["Textbox", "Number", "Dropdown", "Checkbox", "Radio", "Date", "DateTime", "Image"];
                 $option_audit_data = [];

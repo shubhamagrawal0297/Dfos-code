@@ -823,7 +823,25 @@ class FormViaFormMainQuestionController extends CI_Controller
     {
         $id = $this->input->get("ans_option_id");
         if ($id) {
-            $this->Sitefunction->deleteData("form_via_form_main_field_options", "fvf_main_field_option_id", $id);
+            //$this->Sitefunction->deleteData("form_via_form_main_field_options", "fvf_main_field_option_id", $id);//@kiran@07052025 - line commented
+            //@kiran@07052025 - Question option delete hard delete removed
+            $optionData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_field_options",["fvf_main_field_option_id"=>$id]);
+            if($optionData){
+                $updateOp = array("deleted_at"=>CURRENT_DATETIME);
+                $this->Sitefunction->updateData("form_via_form_main_field_options","fvf_main_field_option_id",$id,$updateOp);
+                #ActivityLog-start
+                $logData = [
+                    "action" => "Delete",
+                    "table_name" => "form_via_form_main_field_options",
+                    "table_id" => $id,
+                    "log_type" => 'question_option_delete',
+                    "additional_data" => "question_option_delete old data ".json_encode($optionData)."",
+                    "existing_entry" => null
+                ];
+                $this->ActivityLogModel->log_activity($logData);
+                #ActivityLog-end
+            }
+            //end@kiran
         }
     }
     public function QuestionDeleteBasedOnSection()
