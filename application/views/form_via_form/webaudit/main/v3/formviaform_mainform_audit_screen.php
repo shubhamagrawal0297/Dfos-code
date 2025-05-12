@@ -2452,51 +2452,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             $("form#fvfAuditForm input[name=is_draft]").val("");
         });
 
-        $('form :input').on('change keyup', function(event) {
-            inputValues = [];
-            $('[id*="vrange_slider_"]').each(function() {
-                if ($(this).hasClass('slide_changed')) {
-                    inputValues.push(parseInt($(this).val()));
-                }
-            });
-            $('[id*="numberidv_"]').each(function() {
-                var num = $(this).val();
-                if (!isNaN(parseInt(num)) && parseInt(num) == num) {
-                    inputValues.push(parseInt(num));
-                }
-            });
-
-            $('[id*="bluetooth_"]').each(function() {
-                var num = $(this).val();
-                if (!isNaN(parseInt(num)) && parseInt(num) == num) {
-                    inputValues.push(parseInt(num));
-                }
-            });
-
-            $('[id*="radio_answer_type_"]').each(function() {
-                if ($(this).prop('checked')) {
-                    var num = $(this).attr('radiovalue');
-                    if (!isNaN(parseInt(num)) && parseInt(num) == num) {
-                        inputValues.push(parseInt(num));
-                    }
-                }
-            });
-
-            minValue = 0;
-            maxValue = 0;
-            avgValue = 0;
-
-            if (inputValues.length > 0) {
-                var minValue = Math.min.apply(null, inputValues);
-                var maxValue = Math.max.apply(null, inputValues);
-                var sum = inputValues.reduce((acc, val) => acc + val, 0);
-                var avgValue = sum / inputValues.length;
-                avgValue = Number.isInteger(avgValue) ? avgValue : avgValue.toFixed(2);
-            }
-
-            $('#minValue').html(minValue);
-            $('#maxValue').html(maxValue);
-            $('#avgValue').html(avgValue);
+        calculateMinMaxAvg();
+        $('form :input,form select').on('change keyup', function(event) {
+            calculateMinMaxAvg();
         });
 
         //@mitesh@24072024-To show draft message alert if draft exist
@@ -2520,6 +2478,60 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         ?>
         //end@mitesh@24072024-To show draft message alert if draft exist
     });
+
+    function calculateMinMaxAvg()
+    {
+        inputValues = [];
+        $('[id*="dropdownAnswerType_"]').each(function() {
+            var num = $(this).val();
+            if (!isNaN(parseInt(num)) && parseInt(num) == num && num) {
+                inputValues.push(parseInt(num));
+            }
+        });
+        $('[id*="vrange_slider_"]').each(function() {
+            if ($(this).hasClass('slide_changed')) {
+                inputValues.push(parseInt($(this).val()));
+            }
+        });
+        $('[id*="numberidv_"]').each(function() {
+            var num = $(this).val();
+            if (!isNaN(parseInt(num)) && parseInt(num) == num) {
+                inputValues.push(parseInt(num));
+            }
+        });
+
+        $('[id*="bluetooth_"]').each(function() {
+            var num = $(this).val();
+            if (!isNaN(parseInt(num)) && parseInt(num) == num) {
+                inputValues.push(parseInt(num));
+            }
+        });
+
+        $('[id*="radio_answer_type_"]').each(function() {
+            if ($(this).prop('checked')) {
+                var num = $(this).attr('radiovalue');
+                if (!isNaN(parseInt(num)) && parseInt(num) == num) {
+                    inputValues.push(parseInt(num));
+                }
+            }
+        });
+
+        minValue = 0;
+        maxValue = 0;
+        avgValue = 0;
+
+        if (inputValues.length > 0) {
+            var minValue = Math.min.apply(null, inputValues);
+            var maxValue = Math.max.apply(null, inputValues);
+            var sum = inputValues.reduce((acc, val) => acc + val, 0);
+            var avgValue = sum / inputValues.length;
+            avgValue = Number.isInteger(avgValue) ? avgValue : avgValue.toFixed(2);
+        }
+
+        $('#minValue').html(minValue);
+        $('#maxValue').html(maxValue);
+        $('#avgValue').html(avgValue);
+    }
 </script>
 <!-- #Maulik@18062024 - dynamic variable -->
 <script type="text/javascript" src="<?= site_url(); ?>assets/externaljscss/dynamic-variable.js"></script>

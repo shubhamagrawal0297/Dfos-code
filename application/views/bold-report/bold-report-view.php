@@ -1,38 +1,38 @@
 <!-- //@kiran@10072024#boldreportdfos -->
 <head>
-	<meta charset="utf-8" />
-	<title>
-		<?= APP_TITLE; ?> | Dashboard
-	</title>
-	<script type="text/javascript">
-		window.onbeforeunload = function() {
-			var data = window.confirm("Did you save your stuff?");
-		}
-	</script>
-	<meta name="description" content="Latest updates and statistic charts">
-	<meta http-equiv="X-UA-Compatible" content="IE=edge">
-	<meta http-equiv="Cache-Control" content="no-cache" />
-	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-	<!--begin::Web font -->
-	<script src="<?= site_url(); ?>assets/externaljscss/jquery/webfont.js"></script>
-	<script>
-		WebFont.load({
-			google: {
-				"families": ["Montserrat:300,400,500,600,700", "Roboto:300,400,500,600,700"]
-				// "families": ["Noto+Sans+Devanagari:400,700"]
-			},
-			active: function() {
-				sessionStorage.fonts = true;
-			}
-		});
-	</script>
-	<!--end::Web font -->
-	
+    <meta charset="utf-8" />
+    <title>
+        <?= APP_TITLE; ?> | Dashboard
+    </title>
+    <script type="text/javascript">
+        window.onbeforeunload = function() {
+            var data = window.confirm("Did you save your stuff?");
+        }
+    </script>
+    <meta name="description" content="Latest updates and statistic charts">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta http-equiv="Cache-Control" content="no-cache" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <!--begin::Web font -->
+    <script src="<?= site_url(); ?>assets/externaljscss/jquery/webfont.js"></script>
+    <script>
+        WebFont.load({
+            google: {
+                "families": ["Montserrat:300,400,500,600,700", "Roboto:300,400,500,600,700"]
+                // "families": ["Noto+Sans+Devanagari:400,700"]
+            },
+            active: function() {
+                sessionStorage.fonts = true;
+            }
+        });
+    </script>
+    <!--end::Web font -->
+    
     <!--begin::Base Styles -->
-	<link href="<?= site_url(); ?>assets/vendors/base/vendors.bundle.css" rel="stylesheet" type="text/css" />
-	<link href="<?= site_url(); ?>assets/demo/demo3/base/style.bundle.css" rel="stylesheet" type="text/css" />
-	<link rel="shortcut icon" href="<?= site_url(); ?>assets/image_used/logo_login.png" />
-	<!--end::Base Styles -->
+    <link href="<?= site_url(); ?>assets/vendors/base/vendors.bundle.css" rel="stylesheet" type="text/css" />
+    <link href="<?= site_url(); ?>assets/demo/demo3/base/style.bundle.css" rel="stylesheet" type="text/css" />
+    <link rel="shortcut icon" href="<?= site_url(); ?>assets/image_used/logo_login.png" />
+    <!--end::Base Styles -->
 
     <link href="https://cdn.boldreports.com/8.1.5/content/v2.0/tailwind-light/bold.report-designer.min.css" rel="stylesheet" />
     <link href="https://cdn.boldreports.com/8.1.5/content/v2.0/tailwind-light/bold.report-viewer.min.css" rel="stylesheet" />
@@ -402,15 +402,51 @@
         });
 
         // Convert the parameters into the desired format
-        const formattedParams = Object.keys(params).map(key => ({
+        /*const formattedParams = Object.keys(params).map(key => ({
             name: key,
             labels: params[key],
             values: params[key]
+        }));*///Code commented @kiran@12052025
+
+
+        //@kiran@12052025 - BUG - embeded xreport url mulitple paramter not working // Merge with existing params (if any)
+        const urlParams = getUrlParams();
+        const mergedParams = { ...params, ...urlParams };
+        //Convert the parameters into the desired format
+        const formattedParams = Object.keys(mergedParams).map(key => ({
+            name: key,
+            labels: Array.isArray(mergedParams[key]) ? mergedParams[key] : [mergedParams[key]],
+            values: Array.isArray(mergedParams[key]) ? mergedParams[key] : [mergedParams[key]],
         }));
+        //end@kiran
 
         return formattedParams;
     }
 
+    //@kiran@12052025 - BUG - embeded xreport url mulitple paramter not working
+    function getUrlParams() {
+        var params = {};
+        $.each(window.location.search.substring(1).split('&'), function() {
+            var pair = this.split('=');
+            if (pair[0]) {
+                var key = decodeURIComponent(pair[0]);
+                var value = decodeURIComponent(pair[1] || '');
+                // Skip 'reporturl'
+                if (key == 'reporturl') {
+                    return true; // equivalent to 'continue'
+                }
+                if (key in params) {
+                    if (!Array.isArray(params[key])) {
+                        params[key] = [params[key]];
+                    }
+                    params[key].push(value);
+                } else {
+                    params[key] = value;
+                }
+            }
+        });
+        return params;
+    }
 
     function loadBoldReport(access_token) {
         const reportParameters = getFormattedParameters(`<?=$reporturl;?>`);//@kiran@11112024
