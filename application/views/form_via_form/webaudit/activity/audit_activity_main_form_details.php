@@ -61,6 +61,13 @@
 </style>
 
 <?php
+
+$autoOpen = true;
+if(isset($call_from) && $call_from == "audit_screen")
+{
+    $autoOpen = false;
+}
+
 if (!empty($main_form)) {
 ?>
     <div class="m-accordion__item lineno-78 main_form_accordian">
@@ -321,6 +328,10 @@ if (!empty($secondary_forms)) {
 ?>
 
 <script>
+    <?php
+    if($autoOpen)
+    {
+    ?>
     //start@mitesh@08052025#DefaultFirstSectionOpen
     document.addEventListener('DOMContentLoaded', function() {
         const firstMainAccordionHead = document.querySelector('.m-accordion__item .m-accordion__item-head');
@@ -331,6 +342,9 @@ if (!empty($secondary_forms)) {
         }
     });
     //end@mitesh@08052025#DefaultFirstSectionOpen
+    <?php
+    }
+    ?>
     
     //@mitesh@27062024-Prevent click event on click of plus icon inside accordian
     document.querySelectorAll('.fa.fa-plus-circle.no-expand').forEach(function(element) {
