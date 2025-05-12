@@ -3749,6 +3749,10 @@ $route['admin/things-connect/fin-press-downtime/production-loss-report-filter'] 
 // @maulik@01042024 ## verify auth and user_id ## append user_id and token
 $route['api/v3/checkauth'] = "api/v3/microservices/MicroservicesApiController/checkAuth";
 
+//@udit@29042025 - a dynamic Api to update any field using dynamic condition    
+$route['api/v3/update_data'] = "api/v3/microservices/MicroservicesApiController/updateData";
+
+
 //@kiran@03042025#companyselectscreenapp - Feature - Company Listing to be shown if IT Admin mapped with multiple companies - API
 $route['api/v4/user/companies'] = 'api/v4/CompanySelectionControllerApi/userCompaniesList';
 $route['api/v4/user/company-user-data'] = 'api/v4/CompanySelectionControllerApi/companyUserData';

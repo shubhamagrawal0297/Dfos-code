@@ -549,7 +549,7 @@ class MicroservicesApiController extends REST_Controller
                 $answer = $_POST['answer'] ?? null;
             }
 
-            if (empty($audit_id) || empty($form_id) || empty($field_ids) || empty($answer)) {
+            if (empty($audit_id) || empty($form_id) || empty($field_ids) || !isset($answer)) {
                 $this->response([
                     'status' => 'Error',
                     'message' => 'Please enter all required fields'
@@ -888,4 +888,73 @@ class MicroservicesApiController extends REST_Controller
        
  
     }
+
+   //@udit@29042025 - a dynamic Api to update any field using dynamic condition   
+    public function updateData_get()
+    {
+            try {
+            $table     = $_GET['table']     ?? null;
+            $field     = $_GET['field']     ?? null;
+            $value     = $_GET['value']     ?? null;
+            $condField = $_GET['condField'] ?? null;
+            $condValue = $_GET['condValue'] ?? null;
+            $user_id =  $_GET['user_id']; 
+
+
+            // Validate required inputs
+            if (!$table || !$field || !$value || !$condField || !$condValue) {
+                http_response_code(400);
+                echo json_encode(['status' => 'error', 'message' => 'Missing required parameters.']);
+                exit;
+            }
+
+            $headers = $this->input->request_headers();
+            //$headers = getallheaders(); print_r($headers);
+            $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
+
+            
+
+            if (!empty($headers['Authorization'])) 
+            {
+                $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
+                if($decodedToken){
+
+                    $update_data = array(
+                        $field => $value,
+                    );
+                        $this->Sitefunction->updateData($table, $condField, $condValue, $update_data);
+                        // echo  $this->db->last_query();
+                        echo json_encode([
+                            'status' => 'success',
+                            'message' => "$field updated successfully.",
+                        ]);
+                        die;
+                } else {
+                    $status = "invalid";
+                    $message = SESSION_EXPIRE_MSG;
+                }  
+
+            }
+            else
+            {
+               $status = "invalid";
+                    $message = SESSION_EXPIRE_MSG;   
+            }
+        
+
+            $this->response(array('status' => $status, 'message' => $message), 200);
+
+            
+        } catch (Exception $e) {
+            http_response_code(500);
+            echo json_encode([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ]);
+        }
+            
+ 
+    }
+
+    
 }
