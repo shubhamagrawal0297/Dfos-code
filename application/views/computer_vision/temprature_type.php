@@ -28,8 +28,8 @@ $this->load->view("layout/header");
 		border-radius: 20px !important;
 	}
 	.back-btn {
-   	 	float: right;
-    	margin-top: -48px;
+        float: right;
+        margin-top: -48px;
     }
 </style>
 <div class="m-content">
@@ -72,7 +72,7 @@ $this->load->view("layout/header");
                             </h3>
                            <!--  <a href="<?=site_url()?>admin/process/flow/create?alarm_id=<?=(!empty($flow_id) ? $flow_id : '');?>" style="margin-top: 15px;" class=" float-right"><button type="button" class="btn btn-blueButton">Back To Workflow</button></a> -->
                         </div>
-                        <!-- @nilesh@220425 - back button -->
+						<!-- @nilesh@220425 - back button -->
 						<div>
 							<?php 
 								$list_id = $_GET['list_id'];

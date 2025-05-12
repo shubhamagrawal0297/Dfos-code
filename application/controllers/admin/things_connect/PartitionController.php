@@ -77,7 +77,6 @@
             }
 
 
-
             $arg_total = array("company_id"=>$this->company_id,"module_id" => $this->module_id,"is_total"=>1,"fromdate"=>$fromdate,"todate"=>$todate,"resource_id"=>$resource_id,"shift"=>$shift,"tablename"=>$tablename);
             $totalRecords = $this->PartitionModel->partition_report_filter($arg_total);
         

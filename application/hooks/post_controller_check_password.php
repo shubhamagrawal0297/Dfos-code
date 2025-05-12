@@ -16,7 +16,9 @@ class Post_controller_check_password
             $request_method = $_SERVER['REQUEST_METHOD']; 
             if ($request_method === 'GET') {
 
-                if($data->is_new_password == '1'){
+                $is_sociallogin = $CI->session->userdata('is_sociallogin'); //@kiran@08052025 #socialloginenable
+
+                if($data->is_new_password == '1' && !$is_sociallogin){ #socialloginenable
                     $Authorization = $data->Authorization;
                     if($current_uri != 'login'){
                         if(empty($Authorization)){

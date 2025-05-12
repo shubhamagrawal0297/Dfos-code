@@ -35,6 +35,10 @@ if ($nc_list) {
                                 <strong><?= $dynamic_labels->app_question ?></strong> <?= $data->question_name ?><br>
                             <?php } ?>
 
+                            <?php if ($data->answer && false) { //nl2br added for new line @mitesh@25032025 ?>
+                                <strong><?= $dynamic_labels->app_answer ?></strong> <?= nl2br($data->answer) ?><br>
+                            <?php } ?>
+
                             <!-- @mitesh@31032025 DisplayPrefixInBold-->
                             <?php if($data->answer_json ){
                                 ?>

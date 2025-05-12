@@ -36,7 +36,7 @@ $this->load->view("layout/header");
 <div class="m-content">
     <?php $this->load->view("layout/flash_messages"); ?>
     <!--@maulik@02092024 - ##userpersona-  add backurl so that if i open view controls from listing then backurl is listing page and if i open view controls page form section listing then backurl is section listing page -->
-    <?php $screen = isset($_GET['screen']) ? $_GET['screen'] : '';
+    <?php 
         $screen = isset($_GET['screen']) ? $_GET['screen'] : '';
         $referenceId = isset($_GET['reference_form_id'])?$_GET['reference_form_id']:false;
         if($screen == 'section_list'){
@@ -647,7 +647,7 @@ $this->load->view("layout/header");
             </div>
             <!-- @pravesh @24052024 - Workflow approval functionality to be added -->
             <div class="col-2 controls_btn">   
-                <a href="javascript:void(0);" data-toggle="modal" data-target="#workflowApproval<?= $fvf_main_form_id; ?>" class="btn btn-primary btn-md" title="Workflow Approval"> Workflow Status</a>
+                <a href="javascript:void(0);" data-toggle="modal" data-target="#workflowApproval<?= $fvf_main_form_id; ?>" class="btn btn-primary btn-md" title="Workflow Status"> Workflow Status</a>
             </div>
         </div>
     </div>

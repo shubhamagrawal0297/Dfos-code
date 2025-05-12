@@ -80,7 +80,7 @@ class FormWebAuditController extends CI_Controller
             if ($last_audit_data) {
                 redirect('admin/web/formviaform/main/formaudit/success?is_open_url=1');
             }
-            
+
             #@mitesh@03042025#Style4OpenURL - below 3 line commented
             //$openData = $this->startOpenURLsession($fvf_main_form_id);
             //$encode_url = $fvf_main_form_id;
@@ -169,7 +169,7 @@ class FormWebAuditController extends CI_Controller
 
         $isValidSubmission = false;
         if ($mainFormlist) {
-            if (($mainFormlist->module_id == $this->module_id && $mainFormlist->company_id == $this->company_id) || $is_open_url) { #@mitesh@03042025#Style4OpenURL - OR condition added with $is_open_url {
+            if (($mainFormlist->module_id == $this->module_id && $mainFormlist->company_id == $this->company_id) || $is_open_url) { #@mitesh@03042025#Style4OpenURL - OR condition added with $is_open_url
                 $isValidSubmission = true;
             }
         }
@@ -734,7 +734,6 @@ class FormWebAuditController extends CI_Controller
         {
             $ajaxResponse['redirection_url'] = $openURLRedirection;
         }
-
         if ($ajaxResponse['status'] && $ajaxResponse['message']) {
             $this->session->set_flashdata('success', $ajaxResponse['message']);
         }

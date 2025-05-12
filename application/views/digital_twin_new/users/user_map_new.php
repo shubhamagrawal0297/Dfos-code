@@ -130,7 +130,10 @@
 					<?php endforeach;?>
 				</select>
 				<!-- @kiran@07042025 - 380511 - Select All Option for Modules For Admin Purpose -->
-				<label><input type="checkbox" id="checkAllAdminModules" name="checkAllAdminModules"> Select All</label>
+				<label class="mt-2"><input type="checkbox" class="checkbox" id="checkAllAdminModules" name="checkAllAdminModules"> Select All</label>
+				<!-- end -->
+				 <!-- @kiran@05052025 - Improvement - Add option to select NA in admin for module purpose -->
+				<label class="mt-2 ml-2"><input type="checkbox" class="checkbox" id="moduleMarkNA" name="module_marked_na" value="1" <?=$user_data->user_admin_modules == '00000' ? 'checked' : '';?>> Marked as NA</label>
 				<!-- end -->
 			</div>
 		</div>
@@ -138,7 +141,7 @@
 		<div class="col-md-12 aggrigrationmodule" style="display: <?=$user_data->user_role == "5" ? 'block' : 'none';?>;" >
 			<div class="form-group m-form__group row col-md-12">
 				<div class="">
-				  	<input class="form-check-input checkbox" name="user_aggregator_status" type="checkbox" value="1" id="flexCheckDefault" <?=($user_data->user_aggregator_status == '1' ? 'checked' : '');?> >
+				  	<input class="form-check-input checkbox" style="margin-left: -1.25rem !important;" name="user_aggregator_status" type="checkbox" value="1" id="flexCheckDefault" <?=($user_data->user_aggregator_status == '1' ? 'checked' : '');?> >
 				  	<label class="form-check-label" for="flexCheckDefault">Enable Aggregate Dashboard</label>
 				</div>
 			</div>
@@ -361,6 +364,34 @@ $selected_resources = $user_data->user_resources; // PHP array
 		$selectElement.trigger("change");
 	});
 	//end@kiran
-	
+
 </script>
 <!-- end -->
+
+<!-- @kiran@05052025 - Improvement - Add option to select NA in admin for module purpose -->
+<script type="text/javascript">
+$(document).ready(function() {
+    // Single change handler for user_admin_modules
+    $("#user_admin_modules").change(function(e) {
+        if ($(this).val() && $(this).val().length > 0) {
+            $("#moduleMarkNA").prop('checked', false);
+        }
+    });
+
+    // When "Select All" is checked, uncheck "Mark as NA"
+    $("#checkAllAdminModules").change(function(e) {
+        if ($(this).prop('checked')) {
+            $("#moduleMarkNA").prop('checked', false);
+        }
+    });
+
+    // When "Mark as NA" is checked
+    $("#moduleMarkNA").change(function(e) {
+        if ($(this).prop('checked')) {
+            $("#user_admin_modules").val(null).trigger('change');
+            $("#checkAllAdminModules").prop('checked', false);
+        }
+    });
+});
+</script>
+<!-- end@kiran@05052025 - Improvement - Add option to select NA in admin for module purpose -->

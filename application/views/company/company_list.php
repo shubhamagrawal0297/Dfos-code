@@ -40,7 +40,6 @@ $this->load->view("layout/header");
                 </div>
 				<?php $this->load->view("layout/flash_messages"); ?>
 				<div class="m-portlet__body">
-					<!-- @kiran@26032025 -->
 					<div class="form-group row col-md-3">
 						<label>Status</label>
 						<select class="form-control companyStatusFilter">
@@ -388,7 +387,6 @@ $this->load->view("layout/header");
 	});
 	// end
 </script>
-<!-- @kiran@26032025 -->
 <script>
 	$(document).ready(function() {
 		$(".companyStatusFilter").change(function() {

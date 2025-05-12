@@ -1,38 +1,38 @@
 <!-- //@kiran@10072024#boldreportdfos -->
 <head>
-    <meta charset="utf-8" />
-    <title>
-        <?= APP_TITLE; ?> | Dashboard
-    </title>
-    <script type="text/javascript">
-        window.onbeforeunload = function() {
-            var data = window.confirm("Did you save your stuff?");
-        }
-    </script>
-    <meta name="description" content="Latest updates and statistic charts">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta http-equiv="Cache-Control" content="no-cache" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <!--begin::Web font -->
-    <script src="<?= site_url(); ?>assets/externaljscss/jquery/webfont.js"></script>
-    <script>
-        WebFont.load({
-            google: {
-                "families": ["Montserrat:300,400,500,600,700", "Roboto:300,400,500,600,700"]
-                // "families": ["Noto+Sans+Devanagari:400,700"]
-            },
-            active: function() {
-                sessionStorage.fonts = true;
-            }
-        });
-    </script>
-    <!--end::Web font -->
-    
+	<meta charset="utf-8" />
+	<title>
+		<?= APP_TITLE; ?> | Dashboard
+	</title>
+	<script type="text/javascript">
+		window.onbeforeunload = function() {
+			var data = window.confirm("Did you save your stuff?");
+		}
+	</script>
+	<meta name="description" content="Latest updates and statistic charts">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta http-equiv="Cache-Control" content="no-cache" />
+	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+	<!--begin::Web font -->
+	<script src="<?= site_url(); ?>assets/externaljscss/jquery/webfont.js"></script>
+	<script>
+		WebFont.load({
+			google: {
+				"families": ["Montserrat:300,400,500,600,700", "Roboto:300,400,500,600,700"]
+				// "families": ["Noto+Sans+Devanagari:400,700"]
+			},
+			active: function() {
+				sessionStorage.fonts = true;
+			}
+		});
+	</script>
+	<!--end::Web font -->
+	
     <!--begin::Base Styles -->
-    <link href="<?= site_url(); ?>assets/vendors/base/vendors.bundle.css" rel="stylesheet" type="text/css" />
-    <link href="<?= site_url(); ?>assets/demo/demo3/base/style.bundle.css" rel="stylesheet" type="text/css" />
-    <link rel="shortcut icon" href="<?= site_url(); ?>assets/image_used/logo_login.png" />
-    <!--end::Base Styles -->
+	<link href="<?= site_url(); ?>assets/vendors/base/vendors.bundle.css" rel="stylesheet" type="text/css" />
+	<link href="<?= site_url(); ?>assets/demo/demo3/base/style.bundle.css" rel="stylesheet" type="text/css" />
+	<link rel="shortcut icon" href="<?= site_url(); ?>assets/image_used/logo_login.png" />
+	<!--end::Base Styles -->
 
     <link href="https://cdn.boldreports.com/8.1.5/content/v2.0/tailwind-light/bold.report-designer.min.css" rel="stylesheet" />
     <link href="https://cdn.boldreports.com/8.1.5/content/v2.0/tailwind-light/bold.report-viewer.min.css" rel="stylesheet" />
@@ -202,15 +202,13 @@
             width: 100% !important;
         }
         /* @kiran@10032025 - End  */
-
         /* @kiran@25042025 */
         @media (max-width: 768px) {
             .m-footer{
-                 display:none;
+                display:none;
             }
         }
         /* end */
-
     </style>
     
 </head>

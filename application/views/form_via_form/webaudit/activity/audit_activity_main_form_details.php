@@ -321,6 +321,17 @@ if (!empty($secondary_forms)) {
 ?>
 
 <script>
+    //start@mitesh@08052025#DefaultFirstSectionOpen
+    document.addEventListener('DOMContentLoaded', function() {
+        const firstMainAccordionHead = document.querySelector('.m-accordion__item .m-accordion__item-head');
+
+        if (firstMainAccordionHead) {
+            // Click to open the first accordion item
+            firstMainAccordionHead.click();
+        }
+    });
+    //end@mitesh@08052025#DefaultFirstSectionOpen
+    
     //@mitesh@27062024-Prevent click event on click of plus icon inside accordian
     document.querySelectorAll('.fa.fa-plus-circle.no-expand').forEach(function(element) {
         element.addEventListener('click', function(event) {
@@ -349,7 +360,15 @@ if (!empty($secondary_forms)) {
                         return;
                     }
                     $('#m_accordion_5_item_' + form_id + '_' + audit_id + '_body').html(data);
-                    // $('#m_accordion_5_item_' + form_id + '_' + audit_id + '_head').toggle();
+                    
+                    //start@mitesh@08052025#DefaultFirstSectionOpen
+                    const firstMainAccordionItem = $('#m_accordion_5_item_' + form_id + '_' + audit_id + '_body').closest('.m-accordion__item');
+                    const firstNestedAccordionHead = firstMainAccordionItem.find('.m-accordion__item-body .m-accordion .m-accordion__item-head').first();
+
+                    if (firstNestedAccordionHead.length) {
+                        firstNestedAccordionHead.click();
+                    }
+                    //end@mitesh@08052025#DefaultFirstSectionOpen
                 }
             });
         }

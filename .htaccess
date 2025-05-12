@@ -1,3 +1,4 @@
+
 <IfModule mod_headers.c>
     Header set Access-Control-Allow-Origin "*"
 </IfModule>
@@ -8,7 +9,7 @@
 <IfModule mod_php5.c>
 #php_value post_max_size 200M
 #php_value upload_max_filesize 200M
-#php_value memory_limit 300M
+#php_value memory_limit 1024M
 #php_value max_execution_time 259200
 #php_value max_input_time 259200
 #php_value session.gc_maxlifetime 1200
@@ -44,8 +45,10 @@ RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
    php_value max_execution_time 2500
    php_value max_input_time 25252
    php_flag display_errors Off
-   php_value max_input_vars 10000
+   php_value max_input_vars 5000
    php_value memory_limit 1024M
+   php_value upload_max_filesize 500M
+   php_value post_max_size 150M
    php_value session.gc_maxlifetime 1440
    php_value session.save_path "/var/cpanel/php/sessions/ea-php70"
    php_flag zlib.output_compression Off
@@ -54,10 +57,13 @@ RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
    php_value max_execution_time 2500
    php_value max_input_time 25252
    php_flag display_errors Off
-   php_value max_input_vars 10000
+   php_value max_input_vars 5000
    php_value memory_limit 1024M
+   php_value post_max_size 150M
+   php_value upload_max_filesize 500M
    php_value session.gc_maxlifetime 1440
    php_value session.save_path "/var/cpanel/php/sessions/ea-php70"
    php_flag zlib.output_compression Off
 </IfModule>
 # END cPanel-generated php ini directives, do not edit
+

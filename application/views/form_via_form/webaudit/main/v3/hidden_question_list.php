@@ -38,7 +38,7 @@
                 <?php } ?>
 
                 <?php if ($value_opqn_qn->answer_type == "Date") { ?>
-                    <input type="text" name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" value="<?= $optQueAns; ?>" class="required_input form-control m_datetimepicker_date hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>" data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>" required>
+                    <input type="text" name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" value="<?= $optQueAns; ?>" class="required_input form-control m_datetimepicker_date hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>" data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>" required readonly>
                     <div class="hidden_question_error error-<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>">Please select date</div>
                 <?php } ?>
 
@@ -62,13 +62,14 @@
                         required>
                         <option value="">--- Select Answer ---</option>
                         <?php
+                        $optionCount = count($value_opqn_qn->option_question_options);#@mitesh@03032025-If only one option in hidden then it should be autoselected
                         foreach ($value_opqn_qn->option_question_options as $key_oqqnop => $value_oqqnop) {
                         ?>
                             <option
                                 data-ans_opt_question_id="<?= $value_oqqnop->ans_opt_question_id; ?>"
                                 data-ans_opt_question_value="<?= $value_oqqnop->ans_opt_question_value; ?>"
                                 value="<?= $value_oqqnop->ans_opt_question_name; ?>"
-                                <?= $value_oqqnop->ans_opt_question_name == $optQueAns ? 'selected' : '' ?>>
+                                <?= ($value_oqqnop->ans_opt_question_name == $optQueAns || $optionCount==1) ? 'selected' : '' ?>>
                                 <?= $value_oqqnop->ans_opt_question_name; ?>
                             </option>
                         <?php

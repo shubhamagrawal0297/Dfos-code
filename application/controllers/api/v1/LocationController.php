@@ -75,28 +75,38 @@ class LocationController extends REST_Controller {
     // location list module wise 
     public function locationListModuleWise_get()
     {
-        // $user_id = trim($this->input->get("user_id"));
+        $user_id = trim($this->input->get("user_id"));
         $module_id = trim($this->input->get("module_id"));
 
-        if($module_id)
+        if($module_id && $user_id)
         {
             $headers = $this->input->request_headers();
 
             if (array_key_exists('Authorization', $headers) && !empty($headers['Authorization'])) 
             {
-                $location_data = $this->ModuleModel->getModuleResourceList($module_id);
-                if(isset($location_data) && $location_data !='false' && !empty($location_data))
-                {
-                    $data = $location_data;
-                    $status = "success";
-                    $message = "Record found Successfully.";
-                    $techfiles = $data;
+
+                $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
+                if($decodedToken != false) 
+                { 
+                    $location_data = $this->ModuleModel->getModuleResourceList($module_id,$decodedToken->company_id);
+                    if(isset($location_data) && $location_data !='false' && !empty($location_data))
+                    {
+                        $data = $location_data;
+                        $status = "success";
+                        $message = "Record found Successfully.";
+                        $techfiles = $data;
+                    }
+                    else
+                    {
+                        $status = EMPTY_STATUS;
+                        $message = "Record not found.";
+                        $techfiles = array(); 
+                    }
                 }
-                else
-                {
-                    $status = EMPTY_STATUS;
-                    $message = "Record not found.";
-                    $techfiles = array(); 
+                else{
+                    $status = "invalid";
+                    $message = SESSION_EXPIRE_MSG;
+                    $techfiles = array();
                 }
             }
             else

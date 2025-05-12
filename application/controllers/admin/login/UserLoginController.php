@@ -1,4 +1,4 @@
-    <?php if (! defined('BASEPATH')) exit('No direct script access allowed');
+<?php if (! defined('BASEPATH')) exit('No direct script access allowed');
 
 class UserLoginController extends CI_Controller
 {
@@ -294,7 +294,8 @@ class UserLoginController extends CI_Controller
         if ($api_response && $api_response->status != "success") {
             $this->session->set_flashdata('error', $api_response->message);
             $this->session->set_flashdata('email', $email); // @maulik@17072024 - store email in session if email and password not metched and show in email text box
-            redirect('login', 'refresh');
+            //redirect($_SERVER['HTTP_REFERER']);
+            redirect('login');
         }
 
         $login_data = $api_response->Root;
@@ -312,6 +313,15 @@ class UserLoginController extends CI_Controller
         );
 
         $login_data->type = '';
+
+        //@kiran@08052025 - Feature - Company Listing to be shown if IT Admin mapped with multiple companies - API
+        if($login_data->is_companyselect_screen == 1){
+            $this->session->set_userdata('login_email_id', $login_data->email);
+            $this->session->set_userdata('login_user_id', $login_data->user_id);
+            $this->session->set_userdata('is_sociallogin', false);
+            redirect("admin/user/outlook/OutlookLoginController/selectCompany");
+        }
+        //end
 
         //@gunjan@29102024 - check 90 Days Password Update
         if ($login_data->enable_password == 1) {
@@ -660,7 +670,7 @@ class UserLoginController extends CI_Controller
         $email = $this->input->get("email");
         $user_id = $this->input->get("user_id");
         $company_id = $this->input->get("company_id");
- 
+        
         //@kiran@24042025-Improvement - New registration for company can use same email id also Admin
         $register_admin = $this->input->get("register_admin");
         if($register_admin == 'yes' && !$company_id){
@@ -689,6 +699,8 @@ class UserLoginController extends CI_Controller
             $query = $this->db->get();
             $data = $query->row(); // Fetch single row instead of unnecessary full result set
 
+            log_message("debug",$this->db->last_query());
+
             echo $data ? 'false' : 'true';
             
             return; // Exit to prevent extra processing
@@ -696,6 +708,7 @@ class UserLoginController extends CI_Controller
 
         echo 'true'; // Default to true if no email provided
     }
+
 
     public function checkCompanyAlready()
     {
@@ -760,14 +773,14 @@ class UserLoginController extends CI_Controller
         //Validate CSRF token
         //validateCsrf("custom_csrf_token_forgot_password");
         $email = $this->input->post("email");
-        
+
         //@mitesh@170320255#ResetPasswordChanges
         $type = $this->input->post("type");
         $type = $type?$type:"send_reset_link";
         $description = "";
         if($type == "contact_admin")
         {
-             $description = $this->input->post('description');
+            $description = $this->input->post('description');
         }
 
         $post_data = array(

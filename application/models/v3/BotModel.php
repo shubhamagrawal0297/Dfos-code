@@ -159,7 +159,7 @@ class BotModel extends CI_Model{
                 $param_conf->conf = $arg['next_form_json'];
             }
             //End
-
+            
             $data = (object) array(
                 "dag_run_id" => (string) strtotime(CURRENT_DATETIME),
                 "data_interval_start" => $audit_date_utc_interval,
@@ -172,6 +172,7 @@ class BotModel extends CI_Model{
                 $data->conf = $param_conf;
             endif;
             $dataJson = json_encode($data);
+            log_message("debug","bot-data".$dataJson);
             $ch = curl_init($apiUrl);
             curl_setopt($ch, CURLOPT_RETURNTRANSFER ,true);
             curl_setopt($ch, CURLOPT_ENCODING ,'');

@@ -27,8 +27,8 @@ class CompanySelectionControllerApi extends REST_Controller
                 $this->response($param_error, 403);
             endif;
 
-            //Validate Header Auth Token
-            $decodedToken = $this->authorizationcheck->checkAuthorization();
+            //Validate Header Auth Token //@kiran@08052025 - Skip new password validation by passing is_screen=1 for company selection list api #socialloginenable
+            $decodedToken = $this->authorizationcheck->checkAuthorization(1);
             if (!$decodedToken):
                 $response = [
                     'status' => 'invalid',
@@ -37,16 +37,25 @@ class CompanySelectionControllerApi extends REST_Controller
                 $this->response($response, 403);
             endif;
 
-            $companies = $this->db->from('companies c')
+            $headers = $this->input->request_headers();
+            $platform_type = $headers['platform_type'];
+
+            $this->db->from('companies c')
                 ->select('u.user_id,CONCAT(u.firstname," ",u.lastname) as username,c.company_id,c.company_name,u.user_role,c.company_logo,u.email,u.Authorization')
                 ->join('users u','c.company_id = u.company_id','inner')
                 ->where('u.email',$input['email'])
                 ->where('u.deleted_at','0000-00-00 00:00:00')
                 ->where('c.deleted_at','0000-00-00 00:00:00')
                 ->where('c.company_status',0)
-                ->where('u.user_status',0)
-                ->get()
-                ->result();
+                ->where('u.user_status',0);
+                //@kiran@08052025 - Company admin login disabled for App team #socialloginenable
+                if($platform_type != 1){//App
+                    $this->db->where_in("u.user_role", [7]);
+                }else{
+                    $this->db->where_in("u.user_role", [2, 7]);
+                }
+                //end
+            $companies = $this->db->get()->result();
             if(empty($companies)) {
                 $response = [
                     'status' => 'error',
@@ -110,8 +119,8 @@ class CompanySelectionControllerApi extends REST_Controller
                 $this->response($param_error, 403);
             endif;
 
-            //Validate Header Auth Token
-            $decodedToken = $this->authorizationcheck->checkAuthorization();
+            //Validate Header Auth Token //@kiran@08052025 - Skip new password validation by passing is_screen=1 for company selection list api #socialloginenable
+            $decodedToken = $this->authorizationcheck->checkAuthorization(1);
             if (!$decodedToken):
                 $response = [
                     'status' => 'invalid',
@@ -183,6 +192,11 @@ class CompanySelectionControllerApi extends REST_Controller
                 $userData->enable_password = '0';
             }
 
+            //@kiran@08052025 - Send OTP to email if MFA enabled #socialloginenable
+            if($login_type && $login_type == 'email' && $userData->enable_mfa == 1){
+                $this->sendOTP($userData);
+            }
+
             $response = [
                 'status' => 'success',
                 'message' => 'User detail listed',
@@ -196,6 +210,23 @@ class CompanySelectionControllerApi extends REST_Controller
                 'message' => $e->getMessage() //$e->getLine()
             ];
             $this->response($error, 500);
+        }
+    }
+    
+    //@kiran@08052025 - send OTP to user for selected company #socialloginenable
+    private function sendOTP($userData){
+        try{
+            $key = '07df08a974f8abf0ee3d9b0b067e719bfb9457feee73563f4197281676dcb42e';
+            $iv = openssl_random_pseudo_bytes(openssl_cipher_iv_length('aes-256-cbc'));
+            $emailToEncrypt = $userData->email;
+            $encryptedEmail = openssl_encrypt($emailToEncrypt, 'aes-256-cbc', $key, 0, $iv);
+            $encryptedEmailPayload = base64_encode($encryptedEmail . '::' . $iv);
+            $userData->email_encrypted = $encryptedEmailPayload;
+            $params = array("user_id" => $userData->user_id, 'email' => $encryptedEmailPayload);
+            $url  = site_url() . "api/v4/send_otp";
+            $api_response = $this->Sitefunction->callAPI("POST", $url, $userData, $userData->Authorization, 'response');
+        }catch(Exception $e){
+            return false;
         }
     }
 }

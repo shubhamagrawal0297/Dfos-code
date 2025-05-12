@@ -315,7 +315,7 @@ $route['admin/device/delete/(:any)'] = 'admin/DeviceController/deviceDelete/$1';
 /* Api Start (15-02-2019) */
 
 
-$route['api/v1/forgotpassword'] = "api/v1/UserController/forgotpasswordNew"; //logout ////@kiran@17032025 - Feature - Forgot password add contact admin & send reset link option - API
+$route['api/v1/forgotpassword'] = "api/v1/UserController/forgotpasswordNew"; //logout
 
 $route['api/v1/user/editprofile'] = "api/v1/UserController/editprofile"; //logout
 
@@ -1953,7 +1953,6 @@ $route['admin/iot/tex/production/multi/resource/report'] = 'admin/computervision
 $route['admin/plan/production/mis/report'] = 'admin/computervision/ThingsConnectReportController/plan_production';
 $route['admin/iot/production/sku/report'] = 'admin/computervision/ThingsConnectReportController/skuPlanProductionReport';
 $route['admin/iot/tex/production/sku/report'] = 'admin/computervision/ThingsConnectReportController/texSKUReport';
-
 /*end*/
 
 /* Form area qrcodes */
@@ -1973,8 +1972,6 @@ $route['admin/settings/reportcolumndynamic/columndefault/store'] = "admin/settin
 $route['admin/dynamiclabelnew'] = 'admin/settings/dynamicLabeling/NewDynamicLabelingController/LabelAdd';
 $route['admin/dynamiclabelnew/store'] = 'admin/settings/dynamicLabeling/NewDynamicLabelingController/LabelStore';
 $route['admin/dynamiclabelnew/dynamiclabelstore'] = 'admin/settings/dynamicLabeling/NewDynamicLabelingController/LabelDynamicStore';
-
-
 /* END */
 
 /* Form via form count query*/
@@ -2578,7 +2575,6 @@ $route['admin/digital-twin-new/users-filter'] = 'admin/digital_twin_new/DigitalT
 $route['admin/digital-twin-new/users-add'] = 'admin/digital_twin_new/DigitalTwinNewUserController/userAddView';
 $route['admin/digital-twin-new/show-log/(:num)'] = 'admin/digital_twin_new/DigitalTwinNewUserController/showUserLog/$1';//@mitesh@02042025#UserLog
 
-
 //route_added
 $route['admin/digital-twin-new/subusers'] = 'admin/digital_twin_new/DigitalTwinNewUserController/digitalTwinSubUsers';
 $route['admin/digital-twin-new/subusers-filter'] = 'admin/digital_twin_new/DigitalTwinNewUserController/SubUsersFilter';
@@ -2877,7 +2873,6 @@ $route['admin/checksheet/audit/qrcode/scanner/(:num)'] = 'admin/form_via_form/Fo
 /* Schedule skip store*/
 $route['admin/schedule/skip-schedule/store'] = "admin/form_via_form/FormViaFormScheduleController/scheduleSkipStore";
 $route['admin/schedule/skip-schedule/multiple'] = "admin/form_via_form/FormViaFormScheduleController/scheduleSkipMultiple";//@mitesh@17042025#MultipleSkipSchedule
-
 /* end */
 // RM Entry Custom Report 
 $route['admin/formviaform/report/rm-entry'] = 'admin/form_via_form/FormViaFormReportController/rmEntryReport';
@@ -3111,7 +3106,6 @@ $route['api/v3/formviaform/task-to-me/nc-form-audits'] = 'api/v3/formviaform/For
 
 /* Vipin@28Oct2023 - Dynamic Label*/
 $route['api/v3/common/dynamiclabel/label-list'] = 'api/v3/common/DynamicLabelControllerApi/labelList';
-
 
 /* @Maulik@23102023 - Workflow ajax pagination*/
 $route['admin/formviaform/gui/flow'] = 'admin/form_via_form/FormViaFormGuiNewController/formViaFormGuiFlowNew'; //Working
@@ -3399,12 +3393,14 @@ $route['api/v3/workflow'] = "api/v3/microservices/MicroservicesApiController/wor
 $route['api/v3/auditApprove'] = "api/v3/microservices/MicroservicesApiController/auditApprove";
 //@gunjan@20062024 - api for approving audit
 $route['api/v3/formNameAppend'] = "api/v3/microservices/MicroservicesApiController/formNameAppend";
-//@gunjan@24062024 - for approving multiple NC audit with checkbox
-$route['admin/web/formviaform/auditApprove'] = 'admin/form_via_form/webaudit/FormViaFormWebController/formviaformApproveAudit';
+
 $route['api/v3/formAnswerUpdate'] = "api/v3/microservices/MicroservicesApiController/formAnswerUpdate";
 
 //@maulik@21022025 - api for updating task responsibility id, task_assigned_At
 $route['api/v3/taskResponsibilyUpdate'] = "api/v3/microservices/MicroservicesApiController/updateResponsibilityId";
+
+//@gunjan@24062024 - for approving multiple NC audit with checkbox
+$route['admin/web/formviaform/auditApprove'] = 'admin/form_via_form/webaudit/FormViaFormWebController/formviaformApproveAudit';
 
 //@kiran@25062024#ncapprovalweb - NC approval fuctionality in web
 $route['admin/web/formviaform/tasktome/nc-approval-list'] = "admin/form_via_form/webaudit/v3web/FormWebTaskToMeController/ncApprovalList";
@@ -3658,7 +3654,7 @@ $route['admin/grafana/userinfo'] = 'admin/user/grafana/GrafanaLoginController/us
 
 //@gunjan@20062024 - Get api for getting schedule start date with dynamic days addition
 $route['api/v3/scheduleDate'] = "api/v3/microservices/drilldownApi/DrilldownApiController/scheduleStartDate";
-$route['api/v3/scheduleEndDate/(:num)'] = "api/v3/microservices/drilldownApi/DrilldownApiController/scheduleEndDate/$1";
+$route['api/v3/scheduleEndDate'] = "api/v3/microservices/drilldownApi/DrilldownApiController/scheduleEndDate";
 
 //@mitesh@15112024#notificationCountViaAjax
 $route['admin/ttm_notification_count'] = 'admin/DashboardController/getNotificationCount';
@@ -3707,10 +3703,23 @@ $route['admin/things/connect/manpower-planning-report'] = 'admin/things_connect/
 $route['admin/things_connect/machine-oee-show'] = 'admin/OpenUrlController/machine_oee_data';
 // end
 
+//@bhavesh - React implementation
+$route['admin/user-profile'] = 'Welcome/userProfile';
+$route['admin/session'] = 'Welcome/getSessionData';
+$route['admin/bot-editor'] = 'Welcome/botEditor';
+ 
+//CodeIgniter routing file to direct all unmatched routes to a specific controller or view.
+//you can use a wildcard route to capture everything and pass it to the React app:
+// $route['(:any)'] = 'Welcome/reactTest'; // React catch-all
+$route['api/v4/save-bot-url'] = 'api/v4/BotApiController/saveBotUrl'; // @mitesh@08022025
+
 // @Nilesh@17022025##-partitioned data report 
 $route['admin/things-connect/partition-data-report'] = "admin/things_connect/PartitionController/partitionReport";
 $route['admin/things-connect/partition-data-report-filter'] = "admin/things_connect/PartitionController/partitionReportFilter";
 // end
+
+//@gunjan@27012025 - Form status update api
+$route['api/v3/formStatusUpdate'] = "api/v3/microservices/MicroservicesApiController/formStatusUpdate";
 
 
 // @Nilesh@18022025##- production planning report for machine manager 
@@ -3727,8 +3736,6 @@ $route['admin/things-connect/on-change-downtime-report-filter'] = "admin/things_
 
 //@gunjan@12032025 - Api to update closed_at,updated_at,bau_username,closed_remark in service_tickets table to close raise ticket with bot
 $route['api/v3/closedServiceTicket'] = "api/v3/microservices/MicroservicesApiController/closedServiceTicket";
-
-
 // @Nilesh@190325##-delete plan data 
 $route['admin/things-connect/machine/plan/delete/(:num)'] = 'admin/things_connect/ThingsConnectDashboardController/deletePlan/$1';
 $route['admin/reason/master/downtime-sub-reason/add/(:num)'] = 'admin/reason_master/ReasonMasterController/subReasonAdd/$1';
@@ -3739,26 +3746,13 @@ $route['admin/things-connect/fin-press-downtime/production-loss-report'] = 'admi
 $route['admin/things-connect/fin-press-downtime/production-loss-report-filter'] = 'admin/things_connect/ThingsConnectReportController/finPressDowntimeReportFilter';
 // end
 
-//@gunjan@27012025 - Form status update api
-$route['api/v3/formStatusUpdate'] = "api/v3/microservices/MicroservicesApiController/formStatusUpdate";
-
 // @maulik@01042024 ## verify auth and user_id ## append user_id and token
 $route['api/v3/checkauth'] = "api/v3/microservices/MicroservicesApiController/checkAuth";
-
-//@udit@29042025 - a dynamic Api to update any field using dynamic condition    
-$route['api/v3/update_data'] = "api/v3/microservices/MicroservicesApiController/updateData";
-
-
-// @udit
-$route['api/v3/updateNcCardColor'] = "api/v3/microservices/MicroservicesApiController/updateNcCardColor";
 
 //@kiran@03042025#companyselectscreenapp - Feature - Company Listing to be shown if IT Admin mapped with multiple companies - API
 $route['api/v4/user/companies'] = 'api/v4/CompanySelectionControllerApi/userCompaniesList';
 $route['api/v4/user/company-user-data'] = 'api/v4/CompanySelectionControllerApi/companyUserData';
 //End@kiran
-
-#@mitesh@14042025#DeletePQCSWorkFlow
-$route['admin/formviaform/main/pqcs/delete/(:any)/(:any)'] = "admin/form_via_form/FormViaFormMainQuestionController/deletePqcs/$1/$2";
 
 //@gunjan@04042025# PQCS2 for NPD 
 $route['admin/formviaform/main/field/process-excel-npd'] = 'admin/form_via_form/FormViaFormMainQuestionController/processExcelNPD';

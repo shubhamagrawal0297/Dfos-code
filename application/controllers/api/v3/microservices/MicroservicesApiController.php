@@ -1,12 +1,13 @@
 <?php
-if ( ! defined('BASEPATH')) exit('No direct script access allowed');
+if (! defined('BASEPATH')) exit('No direct script access allowed');
 
 require APPPATH . '/libraries/REST_Controller.php';
 
-class MicroservicesApiController extends REST_Controller {
+class MicroservicesApiController extends REST_Controller
+{
 
     public function __construct()
-    {  
+    {
         parent::__construct();
         $this->load->library('authorizationcheck');
         $this->load->model('FormViaFormScheduleModel');
@@ -17,12 +18,12 @@ class MicroservicesApiController extends REST_Controller {
 
     //@gunjan@20062024-function to create schedule.
     public function scheduleStores_post()
-    {   
+    {
         $json = file_get_contents('php://input');
-        
+
         // Decode the JSON data into a PHP array
         $data = json_decode($json, true);
-        
+
         $fvf_schedule_by = $data['schedule_by'];
         $fvf_main_form_id = $data['FORM_ID'];
         $fvf_schedule_type = '0';
@@ -43,133 +44,128 @@ class MicroservicesApiController extends REST_Controller {
         $area_id = 0;
         $plant_id = 0;
         $site_id = 0;
-        $shift_id =0;
+        $shift_id = 0;
         $resource_id = 0;
         $subresource_id = 0;
         $reference_audit_id = $data['reference_audit_id']; //@gunjan@19112024 - added reference_audit_id column to store reference_audit_id
         $schedule_json_data = $data['schedule_json_data']; //@gunjan@28112024 - added schedule_json_data column to store schedule json data
 
         $is_schedule = $this->FormViaFormScheduleModel->checkScheduleEnabled($company_id);
-            if(!$is_schedule):
-                $status = "error";
-                    $message = "Schedule feature is not enabled for your company.";
-                    $techfiles = $fvf_schedule_enddate;
-            endif;
+        if (!$is_schedule):
+            $status = "error";
+            $message = "Schedule feature is not enabled for your company.";
+            $techfiles = $fvf_schedule_enddate;
+        endif;
 
-            $fvf_schedule_startdate = $fvf_schedule_startdate ? date("Y-m-d",strtotime($fvf_schedule_startdate)) : date("Y-m-d");
-            $fvf_schedule_enddate = $fvf_schedule_enddate ? date("Y-m-d",strtotime($fvf_schedule_enddate)) : $fvf_schedule_startdate;
+        $fvf_schedule_startdate = $fvf_schedule_startdate ? date("Y-m-d", strtotime($fvf_schedule_startdate)) : date("Y-m-d");
+        $fvf_schedule_enddate = $fvf_schedule_enddate ? date("Y-m-d", strtotime($fvf_schedule_enddate)) : $fvf_schedule_startdate;
 
-            $array_insert = array(
-                "fvf_schedule_scheduled_by"=>$fvf_schedule_by,
-                "module_id"=>$module_id,
-                "company_id"=>$company_id,
-                "fvf_main_form_id"=>$fvf_main_form_id,
-                "fvf_schedule_type"=>$fvf_schedule_type,
-                "fvf_schedule_users"=>$fvf_schedule_users,
-                "fvf_overdue_reminder_users"=>$fvf_overdue_reminder_users,
-                "fvf_schedule_frequency"=>$fvf_schedule_frequency,
-                "fvf_schedule_startdate"=>$fvf_schedule_startdate,
-                "fvf_schedule_enddate"=>$fvf_schedule_enddate,
-                "fvf_schedule_frequency_days"=>$fvf_schedule_frequency_days,
-                "is_allow_once"=>$is_allow_once ? 1 : 0,
-                "is_not_planned"=>$is_not_planned ? 1 : 0,
-                "is_overdue_reminder"=>$is_overdue_reminder ? 1 : 0,
-                "site_id"=>$site_id ?? null,
-                "plant_id"=>$plant_id ?? null,
-                "area_id"=>$area_id ? $area_id : 0,
-                "shift_id"=>$shift_id ?? 0,
-                "resource_id"=>$resource_id ? $resource_id : 0,
-                "subresource_id"=>$subresource_id ? $subresource_id : 0,
-                "fvf_schedule_frequency_daily"=>$fvf_schedule_frequency_daily ?? 1,
-                "schedule_description"=>$fvf_schedule_description,
-                "reference_audit_id"=>$reference_audit_id, //@gunjan@19112024 - added reference_audit_id column to store reference_audit_id
-                "schedule_json_data" => $schedule_json_data //@gunjan@28112024 - added schedule_json_data column to store schedule json data
-            );
-            
-                $array_insert['created_at'] = CURRENT_DATETIME;
-                $inserted_id = $this->Sitefunction->insertData("form_via_form_schedules",$array_insert);
-        
-            if($fvf_schedule_users):
-                $scheduledata = $this->Sitefunction->fetchData("form_via_form_schedules",array("fvf_schedule_id"=>$inserted_id))[0] ?? "";
-                $date_intervals = $this->FormViaFormScheduleModel->createScheduleIntervals($scheduledata);
-            endif;
+        $array_insert = array(
+            "fvf_schedule_scheduled_by" => $fvf_schedule_by,
+            "module_id" => $module_id,
+            "company_id" => $company_id,
+            "fvf_main_form_id" => $fvf_main_form_id,
+            "fvf_schedule_type" => $fvf_schedule_type,
+            "fvf_schedule_users" => $fvf_schedule_users,
+            "fvf_overdue_reminder_users" => $fvf_overdue_reminder_users,
+            "fvf_schedule_frequency" => $fvf_schedule_frequency,
+            "fvf_schedule_startdate" => $fvf_schedule_startdate,
+            "fvf_schedule_enddate" => $fvf_schedule_enddate,
+            "fvf_schedule_frequency_days" => $fvf_schedule_frequency_days,
+            "is_allow_once" => $is_allow_once ? 1 : 0,
+            "is_not_planned" => $is_not_planned ? 1 : 0,
+            "is_overdue_reminder" => $is_overdue_reminder ? 1 : 0,
+            "site_id" => $site_id ?? null,
+            "plant_id" => $plant_id ?? null,
+            "area_id" => $area_id ? $area_id : 0,
+            "shift_id" => $shift_id ?? 0,
+            "resource_id" => $resource_id ? $resource_id : 0,
+            "subresource_id" => $subresource_id ? $subresource_id : 0,
+            "fvf_schedule_frequency_daily" => $fvf_schedule_frequency_daily ?? 1,
+            "schedule_description" => $fvf_schedule_description,
+            "reference_audit_id" => $reference_audit_id, //@gunjan@19112024 - added reference_audit_id column to store reference_audit_id
+            "schedule_json_data" => $schedule_json_data //@gunjan@28112024 - added schedule_json_data column to store schedule json data
+        );
 
-            if(!$inserted_id){
-                $status = "error";
-                $message = "Assign error"; 
-            }
+        $array_insert['created_at'] = CURRENT_DATETIME;
+        $inserted_id = $this->Sitefunction->insertData("form_via_form_schedules", $array_insert);
 
-            if($fvf_schedule_users && $fvf_main_form_id){
-                $array_noti = array("user_id"=>$this->user_id,"schedule_user"=>$fvf_schedule_users,"module_id"=>$this->module_id,"fvf_main_form_id"=>$fvf_main_form_id,"fvf_schedule_id"=>$inserted_id);
-                $this->NotificationModel->sendProcessScheduleUserNotification($array_noti);
-                $status = "success";
-                $message = "Successfully assigned.";
-            }
-            
-       $this->response(array('status'=>$status,'message'=>$message), 200);
+        if ($fvf_schedule_users):
+            $scheduledata = $this->Sitefunction->fetchData("form_via_form_schedules", array("fvf_schedule_id" => $inserted_id))[0] ?? "";
+            $date_intervals = $this->FormViaFormScheduleModel->createScheduleIntervals($scheduledata);
+        endif;
+
+        if (!$inserted_id) {
+            $status = "error";
+            $message = "Assign error";
+        }
+
+        if ($fvf_schedule_users && $fvf_main_form_id) {
+            $array_noti = array("user_id" => $this->user_id, "schedule_user" => $fvf_schedule_users, "module_id" => $this->module_id, "fvf_main_form_id" => $fvf_main_form_id, "fvf_schedule_id" => $inserted_id);
+            $this->NotificationModel->sendProcessScheduleUserNotification($array_noti);
+            $status = "success";
+            $message = "Successfully assigned.";
+        }
+
+        $this->response(array('status' => $status, 'message' => $message), 200);
     }
 
     //@gunjan@20062024-function to update workflow status on basis of main form id.
     public function workFlowStatus_post()
-    {   
+    {
         $json = file_get_contents('php://input');
-        
+
         // Decode the JSON data into a PHP array
         $data = json_decode($json, true);
-        
+
         $fvf_form_id = $data['formId'];
         $workflowStatus = $data['status'];
 
-        if($fvf_form_id!='' && $workflowStatus!='')
-        {
+        if ($fvf_form_id != '' && $workflowStatus != '') {
             $update_workflow = array("workflow_approve_status" => $workflowStatus);
-            $this->Sitefunction->updateData("form_via_form_main_forms","fvf_main_form_id",$fvf_form_id,$update_workflow);
+            $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_form_id, $update_workflow);
             $status = "success";
             $message = "Status Updated Sucessfully.";
-        }
-
-        else{
+        } else {
             $status = "error";
             $message = "Something went wrong.Try again later";
         }
-        
-            
-       $this->response(array('status'=>$status,'message'=>$message), 200);
+
+
+        $this->response(array('status' => $status, 'message' => $message), 200);
     }
 
     //@gunjan@21062024-function to approve audit on basis of audit id.
     public function auditApprove_post()
-    {   
+    {
         $json = file_get_contents('php://input');
-        
+
         // Decode the JSON data into a PHP array
         $data = json_decode($json, true);
-        
+
         $fvf_main_audit_id = $data['auditId'];
         $approve_status = $data['approve_status'];
         $approver_id = $data['approver_id'];
         $approved_at = CURRENT_DATETIME;
 
-        if($fvf_main_audit_id!='' && $approver_id!='' && $approve_status)
-        {
-            $updateAuditStatus = array("approve_status" => $approve_status,"approver_id" => $approver_id, "approved_at" => $approved_at);
-            $this->Sitefunction->updateData("form_via_form_main_audits","fvf_main_audit_id",$fvf_main_audit_id,$updateAuditStatus);
+        if ($fvf_main_audit_id != '' && $approver_id != '' && $approve_status) {
+            $updateAuditStatus = array("approve_status" => $approve_status, "approver_id" => $approver_id, "approved_at" => $approved_at);
+            $this->Sitefunction->updateData("form_via_form_main_audits", "fvf_main_audit_id", $fvf_main_audit_id, $updateAuditStatus);
             $status = "success";
             $message = "Status Updated Sucessfully.";
-        }
-        else{
+        } else {
             $status = "error";
             $message = "Something went wrong.Try again later";
         }
-        
-            
-       $this->response(array('status'=>$status,'message'=>$message), 200);
+
+
+        $this->response(array('status' => $status, 'message' => $message), 200);
     }
 
     //@gunjan@20062024-function for creating form name on basis of appending audit answers.
     public function formNameAppendBackup_18Sep2024_get()
     {
-        $moduleId= $_GET['module_id'];
+        $moduleId = $_GET['module_id'];
         $informationNodeForms = $this->db->query("
             SELECT DISTINCT 
                 audit.fvf_main_audit_id as auditId
@@ -181,177 +177,163 @@ class MicroservicesApiController extends REST_Controller {
                 f.fvf_main_form_id = audit.fvf_main_form_id 
             
             WHERE 
-                f.is_information_node_qn = 1 and audit.module_id='".$moduleId."'
+                f.is_information_node_qn = 1 and audit.module_id='" . $moduleId . "'
         ")->result();
-    if($informationNodeForms)
-    {
-        foreach ($informationNodeForms as $info) {
-        //Get main form ID
-        
-            $formId = $this->db->query("
+        if ($informationNodeForms) {
+            foreach ($informationNodeForms as $info) {
+                //Get main form ID
+
+                $formId = $this->db->query("
                 SELECT fvf_main_form_id 
                 FROM form_via_form_main_audits WHERE fvf_main_audit_id = $info->auditId ")->result();
-            //Get Answers as per audit ID with is_information_node_qn=1
-            $answers = $this->db->query("
+                //Get Answers as per audit ID with is_information_node_qn=1
+                $answers = $this->db->query("
                 SELECT ans.answer, ans.fvf_main_field_name, ans.fvf_main_field_id, ans.fvf_main_audit_id ,f.global_tag_id
                 FROM form_via_form_main_audit_answers as ans JOIN form_via_form_main_fields as f on f.fvf_main_field_id = ans.fvf_main_field_id
                 WHERE ans.fvf_main_audit_id = $info->auditId  and f.is_information_node_qn='1'
             ")->result();
-            
-            $arr = array();
-            $concat = "";
-            foreach ($answers as $answer) {
-                //if ($answer->global_tag_id == '570' || $answer->global_tag_id == '571') {
+
+                $arr = array();
+                $concat = "";
+                foreach ($answers as $answer) {
+                    //if ($answer->global_tag_id == '570' || $answer->global_tag_id == '571') {
                     $concat .= $answer->answer . "-";
-                //}
-                
+                    //}
+
+                }
+                // Append $concat to $arr if $concat is not empty
+                if (!empty($concat)) {
+                    array_push($arr, rtrim($concat, "-")); // Remove trailing "-" before pushing
+                }
+                // Remove duplicates from $arr
+                $arr = array_unique($arr);
+                $getModuleName = $this->Sitefunction->fetchData("modules", array("module_id" => $moduleId))[0] ?? "";
+
+                $modName = $getModuleName->module_name;
+                $moduleName = substr($modName, 0, 6);
+                if ($arr[0] != '') {
+                    $formName = 'P-' . $moduleName . '-' . $arr[0] . '<br>';
+
+                    $linkedFormResult = $this->db->query("SELECT linked_main_form FROM form_via_form_main_forms WHERE fvf_main_form_id = '" . $formId[0]->fvf_main_form_id . "' and is_informationform='1'")->result();
+                    $moduleupdate = array("fvf_main_form_name" => $formName);
+                    $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $linkedFormResult[0]->linked_main_form, $moduleupdate);
+                }
             }
-            // Append $concat to $arr if $concat is not empty
-            if (!empty($concat)) {
-                array_push($arr, rtrim($concat, "-")); // Remove trailing "-" before pushing
-            } 
-            // Remove duplicates from $arr
-            $arr = array_unique($arr);
-            $getModuleName = $this->Sitefunction->fetchData("modules",array("module_id"=>$moduleId))[0] ?? "";
-            
-            $modName = $getModuleName->module_name;
-            $moduleName = substr($modName, 0, 6);
-            if($arr[0]!='')
-            {
-                $formName = 'P-'.$moduleName.'-'.$arr[0].'<br>';
-                
-                $linkedFormResult = $this->db->query("SELECT linked_main_form FROM form_via_form_main_forms WHERE fvf_main_form_id = '".$formId[0]->fvf_main_form_id."' and is_informationform='1'")->result();
-                $moduleupdate = array("fvf_main_form_name"=>$formName);
-                $this->Sitefunction->updateData("form_via_form_main_forms","fvf_main_form_id",$linkedFormResult[0]->linked_main_form,$moduleupdate);
-            }  
-            
-        }
             $status = "Sucess";
             $message = "Form Name Appended Sucessfully";
-        }
-        else
-        {
+        } else {
             $status = "Error";
             $message = "Nothing Found!!";
         }
-            
-            $this->response(array('status'=>$status,'message'=>$message), 200);
+
+        $this->response(array('status' => $status, 'message' => $message), 200);
     }
 
     //@gunjan@18092024-function for creating form name on basis of appending audit answers.
     public function formNameAppend_get()
     {
         ini_set('display_errors', 1);
-        $moduleId= $_GET['module_id']; //Get module Id
-        $getModuleName = $this->Sitefunction->fetchData("modules",array("module_id"=>$moduleId))[0] ?? "";
+        $moduleId = $_GET['module_id']; //Get module Id
+        $getModuleName = $this->Sitefunction->fetchData("modules", array("module_id" => $moduleId))[0] ?? "";
         $modName = $getModuleName->module_name; //Get module name
         $moduleName = substr($modName, 0, 6); // Get first 6 letter of Module name
         // Get information forms of module
         $informationFormResult = $this->db->query("SELECT f.fvf_main_form_id,f.linked_main_form FROM form_via_form_main_forms as f 
-        Join form_via_form_main_audits as a on f.fvf_main_form_id = a.fvf_main_form_id  WHERE f.module_id = '".$moduleId."' and f.is_informationform='1' 
+        Join form_via_form_main_audits as a on f.fvf_main_form_id = a.fvf_main_form_id  WHERE f.module_id = '" . $moduleId . "' and f.is_informationform='1' 
         and f.gn_api_flg = '0' ")->result(); //@gunjan@24022025 - add gn_api_flg column to fetch only those forms gn_api_flg is 0
-        if($informationFormResult)
-        {   
+        if ($informationFormResult) {
             $form_ids = array_column($informationFormResult, "fvf_main_form_id"); //Get form id in array
-            if($form_ids)
-            {
+            if ($form_ids) {
                 $formIds = implode(',', $form_ids); // implode form ids
                 //Query to get answers of information node audit and is_info_node_qn flag enabled : concat function of mysql used here to get is_info_node_qn=1 answers
                 $FormResult = $this->db->query("SELECT GROUP_CONCAT(ans.answer SEPARATOR '-') AS new_form_name,qn.fvf_main_form_id
                                             FROM form_via_form_main_audit_answers ans
                                             JOIN form_via_form_main_fields qn ON ans.fvf_main_field_id = qn.fvf_main_field_id
                                             WHERE ans.fvf_main_form_id IN ($formIds) AND qn.is_information_node_qn = 1 and qn.deleted_at='0000-00-00 00:00:00' and ans.deleted_at='0000-00-00 00:00:00' GROUP BY qn.fvf_main_form_id")->result();
-            $repeatName = 0;                                
-            foreach ($informationFormResult as $info) { 
-                
-                $formId = $info->fvf_main_form_id;
-                $answerData = array_reduce($FormResult, function ($carry, $item) use ($formId) {
-                    if ($item->fvf_main_form_id == $formId) {
-                        $carry = $item;
-                    }
-                    return $carry;
-                });
-                
-                if($answerData->new_form_name)
-                {
-                    //Concate audit answsers with module first 6 letters and with static P letter in statrting.
-                    $formName = 'P-'.$moduleName.'-'.$answerData->new_form_name;
+                $repeatName = 0;
+                foreach ($informationFormResult as $info) {
 
-                    //@gunjan@18122024 - Remove special characters from $formName
-                    $formName = preg_replace('/[^A-Za-z0-9\-]/', '', $formName); // Keeps letters, numbers, and dashes
-                    
-                    //@gunjan@03102024 - Improvement - Duplicate main form name should not be able to create in same module 
-                    // Fetch data to check if form name already exists
-                    $checkFormName = $this->Sitefunction->fetchData(
-                        "form_via_form_main_forms",
-                        array("fvf_main_form_name" => $formName, "module_id" => $moduleId, "deleted_at" => "0000-00-00 00:00:00"), //@gunjan@23102024 - added deleted at flag condition while updating form name in flowy
-                        "fvf_main_form_name"
-                    );
-                    
-                    // Count rows found
-                    $rowCount = count($checkFormName);
-                    
-                    // If no rows are found, proceed to update the form name
-                    if ($rowCount == 0) {
-                        // Updated linked form name with created new form name
-                        $moduleupdate = array("fvf_main_form_name"=>$formName,
-                                                "gn_api_flg" => 1); //@gunjan@24022025 - add gn_api_flg=1 when forms names are appended sucessfully
-                        $this->Sitefunction->updateData("form_via_form_main_forms","fvf_main_form_id",$info->linked_main_form,$moduleupdate);
-                    }
-                    else{ 
-                        $repeatName++;
+                    $formId = $info->fvf_main_form_id;
+                    $answerData = array_reduce($FormResult, function ($carry, $item) use ($formId) {
+                        if ($item->fvf_main_form_id == $formId) {
+                            $carry = $item;
+                        }
+                        return $carry;
+                    });
+
+                    if ($answerData->new_form_name) {
+                        //Concate audit answsers with module first 6 letters and with static P letter in statrting.
+                        $formName = 'P-' . $moduleName . '-' . $answerData->new_form_name;
+
+                        //@gunjan@18122024 - Remove special characters from $formName
+                        $formName = preg_replace('/[^A-Za-z0-9\-]/', '', $formName); // Keeps letters, numbers, and dashes
+
+                        //@gunjan@03102024 - Improvement - Duplicate main form name should not be able to create in same module 
+                        // Fetch data to check if form name already exists
+                        $checkFormName = $this->Sitefunction->fetchData(
+                            "form_via_form_main_forms",
+                            array("fvf_main_form_name" => $formName, "module_id" => $moduleId, "deleted_at" => "0000-00-00 00:00:00"), //@gunjan@23102024 - added deleted at flag condition while updating form name in flowy
+                            "fvf_main_form_name"
+                        );
+
+                        // Count rows found
+                        $rowCount = count($checkFormName);
+
+                        // If no rows are found, proceed to update the form name
+                        if ($rowCount == 0) {
+                            // Updated linked form name with created new form name
+                            $moduleupdate = array("fvf_main_form_name" => $formName,
+                                                    "gn_api_flg" => 1); //@gunjan@24022025 - add gn_api_flg=1 when forms names are appended sucessfully
+                            $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $info->linked_main_form, $moduleupdate);
+                        } else {
+                            $repeatName++;
+                        }
                     }
                 }
+                //echo 'rr==>'.$repeatName;
+                if ($repeatName > 0) {
+                    $showMessage = "Some form name are appended sucessfully and some are not updated as duplicate form names are not allowed";
+                } else {
+                    $showMessage = "Form Name Appended Sucessfully";
+                }
+                $status = "Success";
+                $message = $showMessage;
+                $this->response(array('status' => $status, 'message' => $message), 200);
+                die;
+                //@end
+            }
 
-            }
-            //echo 'rr==>'.$repeatName;
-            if($repeatName>0)
-            {
-                $showMessage = "Some form name are appended sucessfully and some are not updated as duplicate form names are not allowed";
-            }
-            else{
-                $showMessage = "Form Name Appended Sucessfully";
-            }
-            $status = "Success";
-            $message = $showMessage;
-            $this->response(array('status'=>$status,'message'=>$message), 200);die;
-            //@end
-        }
-        
             $status = "Error";
             $message = "No Result Found!!";
-            $this->response(array('status'=>$status,'message'=>$message), 200);die;
-        }
-        else
-        {
+            $this->response(array('status' => $status, 'message' => $message), 200);
+            die;
+        } else {
             $status = "Error";
             $message = "Nothing Found!!";
-            $this->response(array('status'=>$status,'message'=>$message), 200);die;
+            $this->response(array('status' => $status, 'message' => $message), 200);
+            die;
         }
-            
-            
     }
 
     //@gunjan@02072024-function to update secondary form status in form_via_form_ifblock_status table on basis of form id and audit_id.
     public function secondaryAuditable_post()
-    {   
+    {
         $json = file_get_contents('php://input');
-        
+
         // Decode the JSON data into a PHP array
         $data = json_decode($json, true);
-        
+
         $linked_mainaudit_id = $data['linked_mainaudit_id'];
         $fvf_form_id = $data['formId'];
         $userId = $data['user_ids'];
 
-        if($fvf_form_id!='' && $userId!='' && $linked_mainaudit_id!='')
-        {
+        if ($fvf_form_id != '' && $userId != '' && $linked_mainaudit_id != '') {
             $query = "UPDATE form_via_form_ifblock_status 
             SET ifblock_users = ? 
             WHERE audit_id = ? AND form_id = ?";
 
             $this->db->query($query, array($userId, $linked_mainaudit_id, $fvf_form_id));
-
+            
             if ($this->db->affected_rows() > 0) {
                 $status = "success";
                 $message = "Users Updated Successfully.";
@@ -359,62 +341,63 @@ class MicroservicesApiController extends REST_Controller {
                 $status = "error";
                 $message = "Update failed. No matching record found or data is unchanged.";
             }
-        }
-
-        else{
+            
+        } else {
             $status = "error";
             $message = "Kindly fill all details.";
         }
-        
-            
-       $this->response(array('status'=>$status,'message'=>$message), 200);
+
+
+        $this->response(array('status' => $status, 'message' => $message), 200);
     }
 
 
     //@gunjan@24082024-function to update tag_serial_id on basis of audit id.
     public function updateTagSerialID_post()
-    {   
+    {
         $result = [];
         $code = 200; //success
-        
-	try { 
-        
+
+        try {
+
             $audit_id = $this->input->post("audit_id"); // Audit Id
             $tag_serial_id = $this->input->post("tag_serial_id"); // Tag Serial Id
-            
-            if ($audit_id!='' && $tag_serial_id!='') {   
-				
-				//$areaName= $con->query("update form_via_form_main_audits set tag_serial_id='".$tag_serial_id."' where fvf_main_audit_id = $audit_id ");
+
+            if ($audit_id != '' && $tag_serial_id != '') {
+
+                //$areaName= $con->query("update form_via_form_main_audits set tag_serial_id='".$tag_serial_id."' where fvf_main_audit_id = $audit_id ");
                 $query = "UPDATE form_via_form_main_audits 
                 SET tag_serial_id = ? 
                 WHERE fvf_main_audit_id = ?";
 
                 $this->db->query($query, array($tag_serial_id, $audit_id));
-				$response = [
-					'status' => 'success',
-					'message' => "Data updated sucessfully",
-					
-				];
-				 
-				http_response_code(200); //success
-				echo json_encode($response);die;
-			}else{
-				$response = [
-					'status' => 'error',
-					'message' => "Invalid Parameter",
-					'data' => ['records' => []]
-				]; 
-				http_response_code(400); //Method not allowed
-				echo json_encode($response);die;
-			}
-        
-        }catch (Exception $e){ 
+                $response = [
+                    'status' => 'success',
+                    'message' => "Data updated sucessfully",
+
+                ];
+
+                http_response_code(200); //success
+                echo json_encode($response);
+                die;
+            } else {
+                $response = [
+                    'status' => 'error',
+                    'message' => "Invalid Parameter",
+                    'data' => ['records' => []]
+                ];
+                http_response_code(400); //Method not allowed
+                echo json_encode($response);
+                die;
+            }
+        } catch (Exception $e) {
             $response = [
                 'status' => 'error',
                 'message' => $e->getMessage()
-            ]; 
+            ];
             http_response_code(400); //error
-            echo json_encode($response);die;
+            echo json_encode($response);
+            die;
         }
     }
 
@@ -422,7 +405,7 @@ class MicroservicesApiController extends REST_Controller {
     //@gunjan@27012025-function for creating NPD form name on basis of appending audit answers.
     public function formNameAppendNpd_get()
     {
-        try{
+        try {
 
             $param_req = ['module_id'];
             $param_error = $this->authorizationcheck->checkRequiredParameters($param_req);
@@ -441,104 +424,98 @@ class MicroservicesApiController extends REST_Controller {
 
 
             ini_set('display_errors', 1);
-            $moduleId= $_GET['module_id']; //Get module Id
-            $getModuleName = $this->Sitefunction->fetchData("modules",array("module_id"=>$moduleId))[0] ?? "";
+            $moduleId = $_GET['module_id']; //Get module Id
+            $getModuleName = $this->Sitefunction->fetchData("modules", array("module_id" => $moduleId))[0] ?? "";
             $modName = $getModuleName->module_name; //Get module name
-            
+
             $moduleName = substr($modName, 0, 6); // Get first 6 letter of Module name
-            
+
             // Get information forms of module
             $informationFormResult = $this->db->query("SELECT f.fvf_main_form_id,f.linked_main_form FROM form_via_form_main_forms as f 
-            Join form_via_form_main_audits as a on f.fvf_main_form_id = a.fvf_main_form_id  WHERE f.module_id = '".$moduleId."' and f.is_informationform='1' 
+            Join form_via_form_main_audits as a on f.fvf_main_form_id = a.fvf_main_form_id  WHERE f.module_id = '" . $moduleId . "' and f.is_informationform='1'
             and f.gn_api_flg = '0' ")->result(); //@gunjan@24022025 - add gn_api_flg column to fetch only those forms gn_api_flg is 0
-            if($informationFormResult)
-            {   
+            if ($informationFormResult) {
                 $form_ids = array_column($informationFormResult, "fvf_main_form_id"); //Get form id in array
-                if($form_ids)
-                {
+                if ($form_ids) {
                     $formIds = implode(',', $form_ids); // implode form ids
                     //Query to get answers of information node audit and is_info_node_qn flag enabled : concat function of mysql used here to get is_info_node_qn=1 answers
                     $FormResult = $this->db->query("SELECT GROUP_CONCAT(ans.answer SEPARATOR '-') AS new_form_name,qn.fvf_main_form_id
                                                 FROM form_via_form_main_audit_answers ans
                                                 JOIN form_via_form_main_fields qn ON ans.fvf_main_field_id = qn.fvf_main_field_id
                                                 WHERE ans.fvf_main_form_id IN ($formIds) AND qn.is_information_node_qn = 1 and qn.deleted_at='0000-00-00 00:00:00' and ans.deleted_at='0000-00-00 00:00:00' GROUP BY qn.fvf_main_form_id")->result();
-                $repeatName = 0;                                
-                foreach ($informationFormResult as $info) { 
-                    
-                    $formId = $info->fvf_main_form_id;
-                    $answerData = array_reduce($FormResult, function ($carry, $item) use ($formId) {
-                        if ($item->fvf_main_form_id == $formId) {
-                            $carry = $item;
-                        }
-                        return $carry;
-                    });
-                    
-                    // Step 1: Split the string into parts using the hyphen as delimiter
-                    $parts = explode("-", $answerData->new_form_name);
+                    $repeatName = 0;
+                    foreach ($informationFormResult as $info) {
 
-                    // Step 2: Rearrange parts by moving the last part (L30) to the front
-                    $l30 = array_pop($parts); // Removes and stores the last part (L30)
-                    array_unshift($parts, $l30); // Adds L30 to the front
+                        $formId = $info->fvf_main_form_id;
+                        $answerData = array_reduce($FormResult, function ($carry, $item) use ($formId) {
+                            if ($item->fvf_main_form_id == $formId) {
+                                $carry = $item;
+                            }
+                            return $carry;
+                        });
 
-                    // Step 3: Join the parts back into a string
-                    $reorderedFormName = implode("-", $parts);
+                        // Step 1: Split the string into parts using the hyphen as delimiter
+                        $parts = explode("-", $answerData->new_form_name);
 
-                    //if($answerData->new_form_name)
-                    if($reorderedFormName)
-                    {
-                        //Concate audit answsers with module first 6 letters and with static P letter in statrting.
-                        $formName = 'N-'.$moduleName.'-QAV-'.$reorderedFormName;
+                        // Step 2: Rearrange parts by moving the last part (L30) to the front
+                        $l30 = array_pop($parts); // Removes and stores the last part (L30)
+                        array_unshift($parts, $l30); // Adds L30 to the front
 
-                        //@gunjan@18122024 - Remove special characters from $formName
-                        $formName = preg_replace('/[^A-Za-z0-9\-]/', '', $formName); // Keeps letters, numbers, and dashes
-                        
-                        //@gunjan@03102024 - Improvement - Duplicate main form name should not be able to create in same module 
-                        // Fetch data to check if form name already exists
-                        $checkFormName = $this->Sitefunction->fetchData(
-                            "form_via_form_main_forms",
-                            array("fvf_main_form_name" => $formName, "module_id" => $moduleId, "deleted_at" => "0000-00-00 00:00:00"), //@gunjan@23102024 - added deleted at flag condition while updating form name in flowy
-                            "fvf_main_form_name"
-                        );
-                        
-                        // Count rows found
-                        $rowCount = count($checkFormName);
-                        
-                        // If no rows are found, proceed to update the form name
-                        if ($rowCount == 0) {
-                            // Updated linked form name with created new form name
-                            $moduleupdate = array("fvf_main_form_name"=>$formName,
-                                                    "gn_api_flg" => 1); //@gunjan@24022025 - add gn_api_flg=1 when forms names are appended sucessfully
-                            $this->Sitefunction->updateData("form_via_form_main_forms","fvf_main_form_id",$info->linked_main_form,$moduleupdate);
-                        }
-                        else{ 
-                            $repeatName++;
+                        // Step 3: Join the parts back into a string
+                        $reorderedFormName = implode("-", $parts);
+
+                        //if($answerData->new_form_name)
+                        if ($reorderedFormName) {
+                            //Concate audit answsers with module first 6 letters and with static P letter in statrting.
+                            $formName = 'N-' . $moduleName . '-QAV-' . $reorderedFormName;
+
+                            //@gunjan@18122024 - Remove special characters from $formName
+                            $formName = preg_replace('/[^A-Za-z0-9\-]/', '', $formName); // Keeps letters, numbers, and dashes
+
+                            //@gunjan@03102024 - Improvement - Duplicate main form name should not be able to create in same module 
+                            // Fetch data to check if form name already exists
+                            $checkFormName = $this->Sitefunction->fetchData(
+                                "form_via_form_main_forms",
+                                array("fvf_main_form_name" => $formName, "module_id" => $moduleId, "deleted_at" => "0000-00-00 00:00:00"), //@gunjan@23102024 - added deleted at flag condition while updating form name in flowy
+                                "fvf_main_form_name"
+                            );
+
+                            // Count rows found
+                            $rowCount = count($checkFormName);
+
+                            // If no rows are found, proceed to update the form name
+                            if ($rowCount == 0) {
+                                // Updated linked form name with created new form name
+                                $moduleupdate = array("fvf_main_form_name" => $formName,
+                                                        "gn_api_flg" => 1); //@gunjan@24022025 - add gn_api_flg=1 when forms names are appended sucessfully
+                                $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $info->linked_main_form, $moduleupdate);
+                            } else {
+                                $repeatName++;
+                            }
                         }
                     }
+                    //echo 'rr==>'.$repeatName;
+                    if ($repeatName > 0) {
+                        $showMessage = "Some form name are appended sucessfully and some are not updated as duplicate form names are not allowed";
+                    } else {
+                        $showMessage = "Form Name Appended Sucessfully";
+                    }
+                    $status = "Success";
+                    $message = $showMessage;
+                    $this->response(array('status' => $status, 'message' => $message), 200);
+                    die;
+                    //@end
+                }
 
-                }
-                //echo 'rr==>'.$repeatName;
-                if($repeatName>0)
-                {
-                    $showMessage = "Some form name are appended sucessfully and some are not updated as duplicate form names are not allowed";
-                }
-                else{
-                    $showMessage = "Form Name Appended Sucessfully";
-                }
-                $status = "Success";
-                $message = $showMessage;
-                $this->response(array('status'=>$status,'message'=>$message), 200);die;
-                //@end
-            }
-            
                 $status = "Error";
                 $message = "No Result Found!!";
-                $this->response(array('status'=>$status,'message'=>$message), 200);die;
-            }
-            else
-            {
+                $this->response(array('status' => $status, 'message' => $message), 200);
+                die;
+            } else {
                 $status = "Error";
                 $message = "Nothing Found!!";
-                $this->response(array('status'=>$status,'message'=>$message), 200);die;
+                $this->response(array('status' => $status, 'message' => $message), 200);
+                die;
             }
         } catch (Exception $e) {
             $response = [
@@ -547,122 +524,121 @@ class MicroservicesApiController extends REST_Controller {
             ];
             $this->response($response, 400);
         }
-    
-            
-            
     }
 
 
 
-       //@uditPrajapati@10022025.
-       public function formAnswerUpdate_post()
-       {
-           try {
-               ini_set('display_errors', 1);
-               $json = file_get_contents('php://input');
-               $data = json_decode($json, true);
-   
-               // Ensure JSON data is received properly
-               if (is_array($data)) {
-                   $audit_id = $data['audit_id'] ?? null;
-                   $form_id = $data['form_id'] ?? null;
-                   $field_ids = $data['field_id'] ?? null;
-                   $answer = $data['answer'] ?? null;
-               } else {
-                   $audit_id = $_POST['audit_id'] ?? null;
-                   $form_id = $_POST['form_id'] ?? null;
-                   $field_ids = $_POST['field_id'] ?? null;
-                   $answer = $_POST['answer'] ?? null;
-               }
-   
-               if (empty($audit_id) || empty($form_id) || empty($field_ids) || empty($answer)) {
-                   $this->response([
-                       'status' => 'Error',
-                       'message' => 'Please enter all required fields'
-                   ], 200);
-                   die;
-               }
-   
-               $field_ids = explode(',', $field_ids);
-               $answer = explode(',', $answer);
+    //@uditPrajapati@10022025.
+    public function formAnswerUpdate_post()
+    {
+        try {
+            ini_set('display_errors', 1);
+            $json = file_get_contents('php://input');
+            $data = json_decode($json, true);
 
-               if (count($field_ids) !== count($answer)) {
+            // Ensure JSON data is received properly
+            if (is_array($data)) {
+                $audit_id = $data['audit_id'] ?? null;
+                $form_id = $data['form_id'] ?? null;
+                $field_ids = $data['field_id'] ?? null;
+                $answer = $data['answer'] ?? null;
+            } else {
+                $audit_id = $_POST['audit_id'] ?? null;
+                $form_id = $_POST['form_id'] ?? null;
+                $field_ids = $_POST['field_id'] ?? null;
+                $answer = $_POST['answer'] ?? null;
+            }
+
+            if (empty($audit_id) || empty($form_id) || empty($field_ids) || empty($answer)) {
+                $this->response([
+                    'status' => 'Error',
+                    'message' => 'Please enter all required fields'
+                ], 200);
+                die;
+            }
+
+            $field_ids = explode(',', $field_ids);
+            $answer = explode(',', $answer);
+
+            if (count($field_ids) !== count($answer)) {
                 $this->response([
                     'status' => 'Error',
                     'message' => 'The number of answers must match the number of field IDs.'
                 ], 200);
                 die;
-                 }
-               $updated_fields = [];
-               $not_updated_fields = [];
-   
-               foreach ($field_ids as $key => $field_id) {
-                   $where = [
-                       "fvf_main_audit_id" => $audit_id,
-                       "fvf_main_form_id" => $form_id,
-                       "fvf_main_field_id" => $field_id
-                   ];
-   
-                   // Check if entry exists
-                   $isEntryFound = $this->Sitefunction->fetchData("form_via_form_main_audit_answers", $where)[0] ?? null;
-   
-                   
-                   if ($isEntryFound) {
-                       $update = ["answer" => $answer[$key]];
-                       $status = $this->Sitefunction->update_data("form_via_form_main_audit_answers", $where, $update);
-   
-                       if ($status) {
-                           $updated_fields[] = $field_id;
-                       } else {
-                           $not_updated_fields[] = $field_id;
-                       }
-                   } else {
-                       $not_updated_fields[] = $field_id;
-                   }
-               }
-   
-               if (!empty($updated_fields)) {
-                   $status = "Success";
-                   $message = "Updated fields: " . implode(', ', $updated_fields);
-               } else {
-                   $status = "Error";
-                   $message = "Nothing updated!";
-               }
-   
-               if (!empty($not_updated_fields)) {
-                   $message .= " | Not updated fields: " . implode(', ', $not_updated_fields);
-               }
-   
-               $this->response([
-                   'status' => $status,
-                   'message' => $message
-               ], 200);
-           } catch (Exception $e) {
-               $this->response([
-                   'status' => 'error',
-                   'message' => $e->getMessage()
-               ], 400);
-           }
-       }
+            }
+            $updated_fields = [];
+            $not_updated_fields = [];
 
-    //@gunjan@12032025 - Api to update closed_at,updated_at,bau_username,closed_remark in service_tickets table to close raise ticket with bot
-    public function closedServiceTicket_post()
+            foreach ($field_ids as $key => $field_id) {
+                $where = [
+                    "fvf_main_audit_id" => $audit_id,
+                    "fvf_main_form_id" => $form_id,
+                    "fvf_main_field_id" => $field_id
+                ];
+
+                // Check if entry exists
+                $isEntryFound = $this->Sitefunction->fetchData("form_via_form_main_audit_answers", $where)[0] ?? null;
+
+                
+                if ($isEntryFound) {
+                    $update = ["answer" => $answer[$key]];
+                    $status = $this->Sitefunction->update_data("form_via_form_main_audit_answers", $where, $update);
+
+                    if ($status) {
+                        $updated_fields[] = $field_id;
+                    } else {
+                        $not_updated_fields[] = $field_id;
+                    }
+                } else {
+                    $not_updated_fields[] = $field_id;
+                }
+            }
+
+            if (!empty($updated_fields)) {
+                $status = "Success";
+                $message = "Updated fields: " . implode(', ', $updated_fields);
+            } else {
+                $status = "Error";
+                $message = "Nothing updated!";
+            }
+
+            if (!empty($not_updated_fields)) {
+                $message .= " | Not updated fields: " . implode(', ', $not_updated_fields);
+            }
+
+            $this->response([
+                'status' => $status,
+                'message' => $message
+            ], 200);
+        } catch (Exception $e) {
+            $this->response([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ], 400);
+        }
+    }
+
+    //@maulik@21022025 - api for updating task responsibility id, task_assigned_At
+    public function updateResponsibilityId_post()
     {
         try {
-            $closed_remark = trim($this->input->post("closed_remark"));
-            $closed_at = $this->input->post("closed_at");
-            $updated_at = $this->input->post("updated_at");
-            $bau_username = $this->input->post("bau_username");
-            $service_id = $this->input->post("service_id");
-            $user_id = $this->input->post("user_id");
+            $user_id = trim($this->input->post("user_id"));
+            $audit_id = $this->input->post("audit_id");
+            $answer_id = $this->input->post("answer_id");
+            $form_id = $this->input->post("form_id");
+            $task_responsibility_id = $this->input->post("task_responsibility_id");
+            $task_assigned_at = $this->input->post("task_assigned_at");
+            $is_nc_marked = $this->input->post("is_nc_marked");
+
             
-            $param_req = ['closed_remark', 'closed_at', 'updated_at','bau_username','service_id','user_id'];
+            $param_req = ['answer_id', 'task_responsibility_id', 'audit_id'];
             $param_error = $this->authorizationcheck->checkRequiredParameters($param_req, 'post');
             if ($param_error):
                 $this->response($param_error, 403);
             endif;
  
-            if ($service_id != '' && $user_id!='' ) {
+            if ($audit_id != '' && $answer_id != '' && $audit_id && $user_id) {
                 $headers = $this->input->request_headers();
                 $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
 
@@ -671,14 +647,12 @@ class MicroservicesApiController extends REST_Controller {
                     $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
                     if($decodedToken){
                         $update_data = array(
-                            "status" => 2,
-                            "closed_remark" => $closed_remark, 
-                            "bau_username" => $bau_username, 
-                            "closed_at" => date("Y-m-d H:i:s",strtotime($closed_at)),
-                            "updated_at" => date("Y-m-d H:i:s",strtotime($updated_at))
+                            "task_responsibility_id" => $task_responsibility_id, 
+                            "is_nc_marked" => $is_nc_marked, 
+                            "task_assigned_at" => date("Y-m-d H:i:s",strtotime($task_assigned_at))
                         );
         
-                        $this->Sitefunction->updateData("service_tickets", "service_ticket_no", $service_id, $update_data);
+                        $this->Sitefunction->updateData("form_via_form_main_audit_answers", "fvf_main_ans_id", $answer_id, $update_data);
                         $status = "success";
                         $message = "Updated Sucessfully.";
                     } else {
@@ -703,8 +677,8 @@ class MicroservicesApiController extends REST_Controller {
                 'message' => $e->getMessage()
             ], 400);
         }
-    } 
-    
+    }
+
     //@gunjan@20022025 - Api to update form status  in main form table
     public function formStatusUpdate_post()
     {
@@ -816,32 +790,92 @@ class MicroservicesApiController extends REST_Controller {
         }
     }
 
+    //@gunjan@12032025 - Api to update closed_at,updated_at,bau_username,closed_remark in service_tickets table to close raise ticket with bot
+    public function closedServiceTicket_post()
+    {
+        try {
+            $closed_remark = trim($this->input->post("closed_remark"));
+            $closed_at = $this->input->post("closed_at");
+            $updated_at = $this->input->post("updated_at");
+            $bau_username = $this->input->post("bau_username");
+            $service_id = $this->input->post("service_id");
+            $user_id = $this->input->post("user_id");
+            
+            $param_req = ['closed_remark', 'closed_at', 'updated_at','bau_username','service_id','user_id'];
+            $param_error = $this->authorizationcheck->checkRequiredParameters($param_req, 'post');
+            if ($param_error):
+                $this->response($param_error, 403);
+            endif;
+ 
+            if ($service_id != '' && $user_id!='' ) {
+                $headers = $this->input->request_headers();
+                $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
+
+                if (!empty($headers['Authorization'])) 
+                {
+                    $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
+                    if($decodedToken){
+                        $update_data = array(
+                            "status" => 2,
+                            "closed_remark" => $closed_remark, 
+                            "bau_username" => $bau_username, 
+                            "closed_at" => date("Y-m-d H:i:s",strtotime($closed_at)),
+                            "updated_at" => date("Y-m-d H:i:s",strtotime($updated_at))
+                        );
+        
+                        $this->Sitefunction->updateData("service_tickets", "service_ticket_no", $service_id, $update_data);
+                        $status = "success";
+                        $message = "Updated Sucessfully.";
+                    } else {
+                        $status = "invalid";
+                        $message = SESSION_EXPIRE_MSG;
+                    }
+                } else {
+                    $status = "error";
+                    $message = "header request failed";
+                }
+            } else {
+                $status = "error";
+                $message = "Something went wrong.Try again later";
+            }
+    
+    
+            $this->response(array('status' => $status, 'message' => $message), 200);
+            
+        } catch (Exception $e) {
+            $this->response([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ], 400);
+        }
+    }
+
     public function checkAuth_post()
     {
         $inputJSON = file_get_contents('php://input');
         $input = json_decode($inputJSON, true);
-
+ 
         // Retrieve values from the decoded JSON
         $user_id = isset($input['user_id']) ? trim($input['user_id']) : null;
         $token = isset($input['token']) ? $input['token'] : null;
-
+ 
         $data =[];
-
+ 
         if (!isset($user_id) || !isset($token)) {
             $status = 'error';
             $message = 'Missing required parameters: token or user_id';
-
+   
         }
         else
         {
-
+   
             $decodedToken = $this->Sitefunction->validateHeaderToken($token,$user_id);
             if($decodedToken){
-
+ 
                 $status = "success";
                 $message = "Updated Sucessfully.";
                 $data= $decodedToken;
-
+           
             }
             else
             {
@@ -851,196 +885,7 @@ class MicroservicesApiController extends REST_Controller {
             }
         }
         $this->response(array('status' => $status, 'message' => $message, 'data' => $data), 200);
-
-
-    }
-
-    //@maulik@21022025 - api for updating task responsibility id, task_assigned_At
-    public function updateResponsibilityId_post()
-    {
-        try {
-            $user_id = trim($this->input->post("user_id"));
-            $audit_id = $this->input->post("audit_id");
-            $answer_id = $this->input->post("answer_id");
-            $form_id = $this->input->post("form_id");
-            $task_responsibility_id = $this->input->post("task_responsibility_id");
-            $task_assigned_at = $this->input->post("task_assigned_at");
-            $is_nc_marked = $this->input->post("is_nc_marked");
-
-            
-            $param_req = ['answer_id', 'task_responsibility_id', 'audit_id'];
-            $param_error = $this->authorizationcheck->checkRequiredParameters($param_req, 'post');
-            if ($param_error):
-                $this->response($param_error, 403);
-            endif;
- 
-            if ($audit_id != '' && $answer_id != '' && $audit_id && $user_id) {
-                $headers = $this->input->request_headers();
-                $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
-
-                if (!empty($headers['Authorization'])) 
-                {
-                    $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
-                    if($decodedToken){
-                        $update_data = array(
-                            "task_responsibility_id" => $task_responsibility_id, 
-                            "is_nc_marked" => $is_nc_marked, 
-                            "task_assigned_at" => date("Y-m-d H:i:s",strtotime($task_assigned_at))
-                        );
-        
-                        $this->Sitefunction->updateData("form_via_form_main_audit_answers", "fvf_main_ans_id", $answer_id, $update_data);
-                        $status = "success";
-                        $message = "Updated Sucessfully.";
-                    } else {
-                        $status = "invalid";
-                        $message = SESSION_EXPIRE_MSG;
-                    }
-                } else {
-                    $status = "error";
-                    $message = "header request failed";
-                }
-            } else {
-                $status = "error";
-                $message = "Something went wrong.Try again later";
-            }
-    
-    
-            $this->response(array('status' => $status, 'message' => $message), 200);
-            
-        } catch (Exception $e) {
-            $this->response([
-                'status' => 'error',
-                'message' => $e->getMessage()
-            ], 400);
-        }
-    }
-
-    public function updateNcCardColor_post()
-    {
-        try {
-            $user_id = trim($this->input->post("user_id"));
-            $audit_id = $this->input->post("audit_id");
-            $nc_card_color = $this->input->post("nc_card_color");
-            $param_req = ['nc_card_color', 'audit_id'];
-            $param_error = $this->authorizationcheck->checkRequiredParameters($param_req, 'post');
-            if ($param_error):
-                $this->response($param_error, 403);
-            endif;
- 
-            if ($nc_card_color != '' && $audit_id && $user_id) {
- 
-                if (!preg_match('/^#[a-fA-F0-9]{3,6}$/', $nc_card_color)) {
-                    $this->response(['status' => 'error', 'message' => 'Invalid color format. It must start with # followed by a valid hex code.'], 400);
-                    return;
-                }
-               
-                $headers = $this->input->request_headers();
-                $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
- 
-                if (!empty($headers['Authorization']))
-                {
-                    $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
-                   
-                    if($decodedToken){
-                        $update_data = array(
-                            "nc_card_color" => $nc_card_color,
-                            "updated_at" => date("Y-m-d H:i:s")
-                        );
        
-                        $this->Sitefunction->updateData("form_via_form_main_audits", "fvf_main_audit_id", $audit_id, $update_data);
-                        $status = "success";
-                        $message = "Updated Sucessfully.";
-                    } else {
-                        $status = "invalid";
-                        $message = SESSION_EXPIRE_MSG;
-                    }
-                } else {
-                    $status = "error";
-                    $message = "header request failed";
-                }
-            } else {
-                $status = "error";
-                $message = "Something went wrong.Try again later";
-            }
-   
-   
-            $this->response(array('status' => $status, 'message' => $message), 200);
-           
-        } catch (Exception $e) {
-            $this->response([
-                'status' => 'error',
-                'message' => $e->getMessage()
-            ], 400);
-        }
-    }
-
-    
-    //@udit@29042025 - a dynamic Api to update any field using dynamic condition   
-    public function updateData_get()
-    {
-            try {
-            $table     = $_GET['table']     ?? null;
-            $field     = $_GET['field']     ?? null;
-            $value     = $_GET['value']     ?? null;
-            $condField = $_GET['condField'] ?? null;
-            $condValue = $_GET['condValue'] ?? null;
-            $user_id =  $_GET['user_id']; 
-
-
-            // Validate required inputs
-            if (!$table || !$field || !isset($value) || !$condField || !$condValue) {
-                http_response_code(400);
-                echo json_encode(['status' => 'error', 'message' => 'Missing required parameters.']);
-                exit;
-            }
-
-            $headers = $this->input->request_headers();
-            //$headers = getallheaders(); print_r($headers);
-            $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
-
-            
-
-            if (!empty($headers['Authorization'])) 
-            {
-                $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
-                if($decodedToken){
-
-                    $update_data = array(
-                        $field => $value,
-                    );
-                        $this->Sitefunction->updateData($table, $condField, $condValue, $update_data);
-                        // echo  $this->db->last_query();
-                        echo json_encode([
-                            'status' => 'success',
-                            'message' => "$field updated successfully.",
-                        ]);
-                        die;
-                } else {
-                    $status = "invalid";
-                    $message = SESSION_EXPIRE_MSG;
-                }  
-
-            }
-            else
-            {
-               $status = "invalid";
-                    $message = SESSION_EXPIRE_MSG;   
-            }
-        
-
-            $this->response(array('status' => $status, 'message' => $message), 200);
-
-            
-        } catch (Exception $e) {
-            http_response_code(500);
-            echo json_encode([
-                'status' => 'error',
-                'message' => $e->getMessage()
-            ]);
-        }
-            
  
     }
-
-
 }

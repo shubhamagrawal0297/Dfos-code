@@ -817,7 +817,7 @@ Class Form_task_model extends CI_Model {
         $this->db->where("a.nc_id", NULL);//@kiran@12062024#ncClosureworkflow - NC closure form workflow trigger commented line//@kiran@05092024#showsecondarycount - This line uncommented because NC closure form workflow secondary closure option added in NC detail
         $this->db->where("a.is_draft_save",0);
         $this->db->where('sf.fvf_main_form_status',0);
-
+        
         //$this->db->like('sf.assigned_users', $arg->user_id, 'both');//@kiran@22042025-line commmented
         //@kiran@22042025 - Bug :- Unauthorized approval is being triggered to the end user. Checked the platform configuration, seems to be okay but the approval flow is not working as expected. Refer details: Ticket Number- 98953 //fixes the issue with LIKE matching for user IDs (e.g., matching both 330 and 2330):
         $this->db->where("FIND_IN_SET('".$arg->user_id."',sf.assigned_users) !=", 0);
@@ -872,7 +872,7 @@ Class Form_task_model extends CI_Model {
 
         if($arg->filter_status == 2):
             $this->db->where("sa.fvf_main_audit_id !=",null);
-            $this->db->where("sts.is_auditable",1); //@kiran@14042025
+            $this->db->where("sts.is_auditable",1); //@kiran@14042025-Wrong NC card visible to all secondary form users in task to me completed filter
 
             //@kiran@10032025 - Improvement - In the 'Task to Me' section of the secondary audit list, only assigned audits should be shown to the user in the completed filter.
             $this->db->group_start();
@@ -941,7 +941,8 @@ Class Form_task_model extends CI_Model {
             a.proxy_date,
             f.is_fvf_main_proxydate,
             CONCAT(ur.firstname, ' ', ur.lastname) AS audited_by,
-            '1' AS type_flag
+            '1' AS type_flag,
+            a.nc_card_color
         ");
         
         $this->db->from('form_via_form_main_audit_answers ans');
@@ -1184,7 +1185,6 @@ Class Form_task_model extends CI_Model {
         $this->db->where("a.nc_id", NULL);
         $this->db->where("a.is_draft_save",0);
         $this->db->where('sf.fvf_main_form_status',0);
-        
         //$this->db->like('sf.assigned_users', $arg->user_id, 'both');//@kiran@22042025-line commented
         //@kiran@22042025 - Bug :- Unauthorized approval is being triggered to the end user. Checked the platform configuration, seems to be okay but the approval flow is not working as expected. Refer details: Ticket Number- 98953
         $this->db->where("FIND_IN_SET('".$arg->user_id."',sf.assigned_users) !=", 0);

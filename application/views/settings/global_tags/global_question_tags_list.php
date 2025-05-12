@@ -114,9 +114,9 @@
                         if($gtags_list !=''){
                             foreach ($gtags_list as $key => $value) {
                                 if($value->module_id != null){ //@pravesh@10062024 - Multiple selection
-                                    $module_ids = rtrim($value->module_id, ','); //@gunjan@15032025 - removed , from the end 
+                                    $module_ids = rtrim($value->module_id, ',');
                                     $module_data = $this->db->query("SELECT group_concat(module_name) as moduleName FROM modules where module_id IN ($module_ids) ")->row_array(); 
-                                    //$module_data = $this->db->query("SELECT group_concat(module_name) as moduleName FROM modules where module_id IN ($value->module_id) ")->row_array();  //@gunjan@15032025 - code commented by gunjan 
+                                    //$module_data = $this->db->query("SELECT group_concat(module_name) as moduleName FROM modules where module_id IN ($value->module_id) ")->row_array();  
                                 }else{$module_data = [];}
                                
                         ?>

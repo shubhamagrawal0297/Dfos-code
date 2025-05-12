@@ -40,7 +40,7 @@ class UserController extends REST_Controller
                 if ($res->company_id != 0) {
                     $company_data = $this->Sitefunction->getIdWiseData("companies", "company_id", $res->company_id);
                     if ($company_data != '' && $company_data->company_status == 1) {
-                        $message = "Your Company Disabled by our admin";
+                        $message = "Your company account has been disabled by the administrator. Please contact support for further assistance.";
                         $status = "error";
                         $techfiles = array();
                         $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
@@ -133,7 +133,7 @@ class UserController extends REST_Controller
                 if ($res->company_id != 0) {
                     $company_data = $this->Sitefunction->getIdWiseData("companies", "company_id", $res->company_id);
                     if ($company_data != '' && $company_data->company_status == 1) {
-                        $message = "Your Company Disabled by our admin";
+                        $message = "Your company account has been disabled by the administrator. Please contact support for further assistance.";
                         $status = "error";
                         $techfiles = array();
                         $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
@@ -376,14 +376,14 @@ class UserController extends REST_Controller
                     if ($company_data != '' && $res->user_role > 1 && $company_data->company_status == 1) {
                         $message = "Your company account has been disabled by the administrator. Please contact support for further assistance.";
                         $status = "error";
-                        $techfiles = strtolower($device_type) == 'iphone' ? array() :null;//@mitesh@12022025
+                        $techfiles = strtolower($device_type) == 'iphone' ? array() : null; //@mitesh@12022025
                         $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
                     }
                     if ($company_data != '' && $company_data->valid_till != '0000-00-00') {
                         if (strtotime(date('Y-m-d')) > strtotime($company_data->valid_till)) {
                             $message = "Validity Expired, Please Contact Admin for Renewal.";
                             $status = "error";
-                            $techfiles = strtolower($device_type) == 'iphone' ? array() :null;//@mitesh@12022025
+                            $techfiles = strtolower($device_type) == 'iphone' ? array() : null; //@mitesh@12022025
                             $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
                         }
                     }
@@ -424,7 +424,7 @@ class UserController extends REST_Controller
                             $remaining_time = ($lockout_duration - ($current_time - $lockout_time)) / 60;
                             $message = 'Too many failed login attempts. Try again in ' . ceil($remaining_time) . ' minutes.';
                             // $response_pass = (object)array();
-                            $response_pass = strtolower($device_type) == 'iphone' ? array() :null;//@mitesh@12022025
+                            $response_pass = strtolower($device_type) == 'iphone' ? array() : null; //@mitesh@12022025
                             $this->response(array('status' => 'error', 'message' => $message, 'Root' => $response_pass), 200);
                             return;
                         } else {
@@ -458,14 +458,16 @@ class UserController extends REST_Controller
 
                 unset($res->password);
 
-                $res->selected_module_detail = strtolower($device_type) == 'iphone' ? (object)array() :null;//@mitesh@08022025
+                $res->selected_module_detail = strtolower($device_type) == 'iphone' ? (object)array() : null; //@mitesh@08022025
                 if ($res->selected_module_id) {
-                    $res->selected_module_detail = $this->Sitefunction->fetchData("modules", array("module_id" => $res->selected_module_id, "deleted_at" => "0000-00-00 00:00:00"), "module_id,module_name,module_type,selected_tab_id,selected_page_id")[0] ?? (strtolower($device_type) == 'iphone' ? (object)array() :null); //@mitesh@08022025
-                    if($res->selected_module_detail) 
-                    {
+                    $res->selected_module_detail = $this->Sitefunction->fetchData("modules", array("module_id" => $res->selected_module_id, "deleted_at" => "0000-00-00 00:00:00"), "module_id,module_name,module_type,selected_tab_id,selected_page_id")[0] ?? (strtolower($device_type) == 'iphone' ? (object)array() : null); //@mitesh@08022025
+                    if ($res->selected_module_detail) {
                         $res->selected_module_detail->app_labels = $this->ModuleModel->getModuleLabel($res->selected_module_id);
                     }
                 }
+
+                //@kiran@03042025#companyselectscreenapp - Feature - Company Listing to be shown if IT Admin mapped with multiple companies - API
+                $res->is_companyselect_screen = $this->User->isCompanySelectScreenShow($res);
 
                 // @gunjan@30092024 -  reset failed_attempts and last_failed_login column while login is successfull after 10 min or before 3 unsuccessfull attempt
                 //$this->User->reset_failed_attempts($res->user_id);
@@ -481,7 +483,7 @@ class UserController extends REST_Controller
 
                 //@gunjan@14102024 - MFA feature
                 //if ($res->enable_mfa == 1 && !$device_type) {
-                if ($res->enable_mfa == 1) {
+                if ($res->enable_mfa == 1 && !$res->is_companyselect_screen) { #socialloginenable
 
                     //@gunjan@29102024 - check 90 Days Password Update
                     if ($res->enable_password == 1) {
@@ -520,7 +522,7 @@ class UserController extends REST_Controller
                     //@mitesh@23122024 Convert object into string as it creating issue in call api curl function 
                     $postData = clone $res;
                     $postData->selected_module_detail = '';
-                    $postData =(array)$postData;
+                    $postData = (array)$postData;
 
                     //@mitesh@23122024 Convert object into string as it creating issue in call api curl function 
                     $postData = $res;
@@ -663,7 +665,7 @@ class UserController extends REST_Controller
                 if ($res->company_id != 0) {
                     $company_data = $this->Sitefunction->getIdWiseData("companies", "company_id", $res->company_id);
                     if ($company_data != '' && $company_data->company_status == 1) {
-                        $message = "Your Company Disabled by our admin";
+                        $message = "Your company account has been disabled by the administrator. Please contact support for further assistance.";
                         $status = "error";
                         $techfiles = array();
                         $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
@@ -928,20 +930,13 @@ class UserController extends REST_Controller
         if (isset($email) && $email != '' && $gmail_id != '') {
             //$res = $this->User->checkEmailRegistered($email);
             //@kiran@02042025-Feature - 380432 - Sign in With Google SSG (same as outlook)
-            $res = $this->db->select('u.*') // Explicitly select needed columns
-                ->from('users u')
-                ->join('companies c', 'u.company_id = c.company_id', 'left')
-                ->where('u.email', $email)
-                ->where('c.deleted_at', '0000-00-00 00:00:00')
-                ->where('u.deleted_at', '0000-00-00 00:00:00')
-                ->get()
-                ->row();
+            $res = $this->User->getSocialUserDataApi($email); #socialloginenable
             //End@kiran
             if ($res) {
                 if ($res->company_id != 0) {
                     $company_data = $this->Sitefunction->getIdWiseData("companies", "company_id", $res->company_id);
                     if ($company_data != '' && $company_data->company_status == 1) {
-                        $message = "Your Company Disabled by our admin";
+                        $message = "Your company account has been disabled by the administrator. Please contact support for further assistance.";
                         $status = "error";
                         $techfiles = array();
                         $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
@@ -1352,7 +1347,11 @@ class UserController extends REST_Controller
             $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
         }
 
-        $res = $this->User->checkEmailRegistered($email);
+        //$res = $this->User->checkEmailRegistered($email);
+
+        //@kiran@02042025-Feature - 380432 - Sign in With Google SSG (same as outlook)
+        $res = $this->User->getSocialUserDataApi($email); #socialloginenable
+        //End@kiran
 
         if (!$res) {
             $status = 'invalid';
@@ -1364,7 +1363,7 @@ class UserController extends REST_Controller
         if ($res->company_id != 0) {
             $company_data = $this->Sitefunction->getIdWiseData("companies", "company_id", $res->company_id);
             if ($company_data && $company_data->company_status == 1) {
-                $message = "Your Company Disabled by our admin";
+                $message = "Your company account has been disabled by the administrator. Please contact support for further assistance.";
                 $status = "error";
                 $techfiles = array();
                 $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
@@ -1400,6 +1399,9 @@ class UserController extends REST_Controller
 
         $update_id = array("apple_id" => $apple_id);
         $this->Sitefunction->updateData("users", "user_id", $res->user_id, $update_id);
+
+        //@kiran@03042025#companyselectscreenapp - Feature - Company Listing to be shown if IT Admin mapped with multiple companies - API
+        $res->is_companyselect_screen = $this->User->isCompanySelectScreenShow($res);
 
         $status = "success";
         $message = "Login Successfully.";
@@ -1479,15 +1481,8 @@ class UserController extends REST_Controller
 
         if (isset($email) && $email != '' && $outlook_token != '') {
             //$res = $this->User->checkEmailRegistered($email);
-            //@kiran@01042025
-            $res = $this->db->select('u.*') // Explicitly select needed columns
-                ->from('users u')
-                ->join('companies c', 'u.company_id = c.company_id', 'left')
-                ->where('u.email', $email)
-                ->where('c.deleted_at', '0000-00-00 00:00:00')
-                ->where('u.deleted_at', '0000-00-00 00:00:00')
-                ->get()
-                ->row();
+            //@kiran@02042025-Feature - 380432 - Sign in With Google SSG (same as outlook)
+            $res = $this->User->getSocialUserDataApi($email); #socialloginenable
             //End@kiran
             if ($res) {
                 if ($res->company_id != 0) {
@@ -1508,7 +1503,7 @@ class UserController extends REST_Controller
 
                 //@kiran@15042025 - User must not log out from the app if they log in to the web
                 $headers = $this->input->request_headers();
-                $platform_type = $headers['platform_type'];//1 as web
+                $platform_type = $headers['platform_type']; // 1 as web
                 $is_updatetoken = ($platform_type == 1 && $res->Authorization) ? false : true;
                 if ($is_updatetoken):
                     $tokenArg = array("user_id" => $res->user_id, "email" => $res->email, "timestamp" => now(), "company_id" => $res->company_id);
@@ -1563,7 +1558,6 @@ class UserController extends REST_Controller
 
         $this->response(array('status' => $status, 'message' => $message, 'Root' => $techfiles), 200);
     }
-
 
     //Update notification of user #vipin@27mar2023
     public function notificationUpdate_post()
@@ -1626,7 +1620,6 @@ class UserController extends REST_Controller
     //fetch notification of user #vipin@27mar2023
     public function notificationStatus_get()
     {
-
         $user_id = $this->input->get('user_id');
         if (!$user_id) {
             $status = 'incomplete';
@@ -1791,4 +1784,5 @@ class UserController extends REST_Controller
         }
     }
     //end
+    
 }

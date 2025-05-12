@@ -32,7 +32,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 	.AuditView>strong {
 		font-size: 15px;
 	}
-
+	
 	.sectionInfoIcon{
 		width: 16px;
 		border-radius: 8px;
@@ -42,6 +42,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 	.image-preview-a{
 		text-decoration: none!important;
 	}
+
 </style>
 <div class="m-content" style="height: 500px;overflow-y: scroll;">
 	<div class="row">
@@ -152,9 +153,8 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 		</div>
 	</div>
 </div>
-
 <?php 
-$this->load->view("layout/footer");
+$this->load->view("layout/footer"); 
 $this->load->view("layout/image_preview");
 ?>
 

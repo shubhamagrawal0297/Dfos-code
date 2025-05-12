@@ -306,6 +306,7 @@ $this->load->view("layout/header");
 											<?php endif; ?>
 										<?php endif; ?>
 									<?php endif; ?>
+								
 									<!-- @Nilesh@03042025##-plan status stopped delete button shows  -->
 									<?php if($row->planned_status == 'Stopped' && $row->production_status != 1) : ?>
 										<a href="<?=site_url('admin/things-connect/machine/plan/delete/');?><?=$row->id;?>?location_id=<?=$location_id;?>" title="Delete Plan" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon control_icons"></i></a>

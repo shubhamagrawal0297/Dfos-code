@@ -16,10 +16,10 @@ $this->load->view("layout/header");
         position: relative;
         top: 35px !important;
         left: 13rem !important; */
-        width: 30%;
+        width: 25%;
         top: 36px;
         position: relative;
-        left: 18rem;
+        left: 45%;
     }
 
     .btn-skip-schedule:disabled {
@@ -48,7 +48,7 @@ $this->load->view("layout/header");
             </div>
             <div style="margin-top: -3rem !important;">
                 <!-- @maulik@28012025 ## frequency_filter -->
-                    <label style="position: relative;top:70px !important; left:7rem;">Schedule Frequency : &nbsp;&nbsp;</label>
+                    <label style="position: relative;top:70px !important; left:4rem;">Schedule Frequency : &nbsp;&nbsp;</label>
                     <select class="form-control frequency" id="frequency" name="frequency">
                         <option value="">All</option>
                         <option value="1">Daily</option>
@@ -112,7 +112,6 @@ $this->load->view("layout/header");
     </div>
 </div>
 <!-- end  -->
-<!-- end  -->
 <div class="modal fade" id="schedule-skip" tabindex="-1"
     role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
@@ -158,10 +157,11 @@ $this->load->view("layout/header");
 
 <script type="text/javascript">
     var user_role = '<?=$user_role;?>';
+
     $(document).ready(function(){
         ajaxTableLoad();
 
-         //start@mitesh@17042025#MultipleSkipSchedule
+        //start@mitesh@17042025#MultipleSkipSchedule
         $('.btn-skip-schedule').prop('disabled', true);
 
         const fromInput = $('input[name="skip_fromdate"]');
@@ -264,12 +264,12 @@ $this->load->view("layout/header");
                     render: function (data, type, detail, meta) {
                         var html_action = '';
                         html_action+=`<input class='mr-3' type='checkbox' name='select_schedule' value='${detail.fvf_schedule_id}'>`; //@mitesh@17042025#MultipleSkipSchedule
-                        
                         html_action +=  `<i rel="${detail.fvf_schedule_id}" class="flaticon-edit-1 editSchedule control_icons"></i>`;
                         if(user_role != 5){
                             var deletemsg = "'Are you sure want to delete?'";
                             html_action +=  `<i class="fa fa-trash-o deleteIcon control_icons" onclick="deleteSchedule(${detail.fvf_schedule_id})"></i>`;
                         }
+                        
                         return html_action;
                     },
                 },

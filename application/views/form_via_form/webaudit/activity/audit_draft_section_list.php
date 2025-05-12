@@ -2,6 +2,7 @@
 $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
 $SITE_ID = $this->session->userdata("is_user_logged_in")['SITE_ID'];
 $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
+$allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 ?>
 <?php $this->load->view("layout/header");?>
 
@@ -63,10 +64,20 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 			</div>
 			<?php
 				foreach ($section_list as $key => $value) {
+					#start@mitesh@05042025#FeatureAuditEdit
+					$url = site_url().'admin/web/formviaform/main/formfields/'.$value->fvf_main_form_id."?fvf_section_id=".$value->fvf_section_id."&fvf_main_audit_id=".$fvf_main_audit_id."&is_draft_audit=1";
+
+					if($allowEditAudit)
+					{ //in case of audit edit ... The form will open as draft saved form with previous answers
+						$value->section_audit_status = "Draft";
+						$url .= "&is_audit_edit=1";
+					}
+					#end@mitesh@05042025#FeatureAuditEdit
+
 					if($value->section_audit_status_new == 4){ //@mitesh@29072024 - 4=section saved as draft 
 						$value->section_audit_status = 'Draft';
 					}
-					$url = site_url().'admin/web/formviaform/main/formfields/'.$value->fvf_main_form_id."?fvf_section_id=".$value->fvf_section_id."&fvf_main_audit_id=".$fvf_main_audit_id."&is_draft_audit=1";
+
 					if($form_unique_number){
 						$url .= "&form_unique_number=".$form_unique_number;
 					}

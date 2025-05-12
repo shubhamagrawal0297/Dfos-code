@@ -53,7 +53,7 @@
             <div class="col-md-6">
                 <div class="form-group">
                     <label class="form-label">Email <span id="alert">*</span></label>
-                    <input class="form-control m-input" type="email" id="Email" value="<?= $user_data->email ?? ''; ?>" name="email" required="" placeholder="Email *" title="Email"> <!-- @maulik@24012025 ## disabled email edit //@kiran@04032025 - Edit email enabled -->
+                    <input class="form-control m-input" type="email" id="Email" value="<?= $user_data->email ?? ''; ?>" name="email" required="" placeholder="Email *" title="Email"> <!-- @maulik@24012025 ## disabled email edit //@kiran@04032025 - Improvement - User EMail to be editable -->
                 </div>
             </div>
             <!-- <div class="col-md-6">
@@ -113,7 +113,7 @@
             <div class="col-md-6">
                 <div class="form-group">
                     <label class="form-label">Designation</label>
-                    <input id="user_designation" class="form-control m-input" type="text" value="<?= $user_data->user_designation ?? ''; ?>" name="user_designation" placeholder="Designation" title="Designation" autocomplete="false">
+                    <input id="user_designation" class="form-control m-input" type="text" value="<?= $user_data->user_designation ?? ''; ?>" name="user_designation" placeholder="Designation" title="Designation" autocomplete="off">
                 </div>
             </div>
 

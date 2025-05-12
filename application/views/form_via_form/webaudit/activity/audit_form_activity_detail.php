@@ -215,7 +215,7 @@ $audit_detail = $activity_details->audit_detail;
                                 <p><strong>Remark : </strong><?= $value->answer_remark; ?></p>
                             <?php endif; ?>
                             <?php if ($value->answer_number_value) : ?>
-                                <p><strong>Number Value : </strong><?= $value->answer_number_value; ?></p>
+                                <p><strong><?=$value->number_value_label?$value->number_value_label:'Number Value'?> : </strong><?= $value->answer_number_value; ?></p>
                             <?php endif; ?>
                             <!-- @Maulik@24-06-2024 - show attachment -->
                             <?php if ($value->answer_attachment && $value->answer_attachment_fileurl) : ?>
@@ -456,8 +456,8 @@ $this->load->view("layout/image_preview");
     }
 
     $(`.audit_edit_btn<?= $other_data->fvf_main_audit_id; ?>`).off('click').on('click', function(e) {
-    //@kiran@02052024 - screen freeze on edit icon click issue resolved by adding fvf_main_audit_id in click and content model
-    //$(document).on('click', `.audit_edit_btn<?= $other_data->fvf_main_audit_id; ?>`, function(e) { //@mitesh@27022224 - As its called twice so comment this and added .off and click event above
+        //@kiran@02052024 - screen freeze on edit icon click issue resolved by adding fvf_main_audit_id in click and content model
+        //$(document).on('click', `.audit_edit_btn<?= $other_data->fvf_main_audit_id; ?>`, function(e) { //@mitesh@27022224 - As its called twice so comment this and added .off and click event above
         e.stopPropagation();
         var fvf_main_ans_id = $(this).attr("rel");
         var fvf_section_id = $(this).attr("sectionID"); //@shraddha@24052024

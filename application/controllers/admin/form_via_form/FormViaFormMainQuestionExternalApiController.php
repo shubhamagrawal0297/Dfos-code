@@ -192,6 +192,7 @@ class FormViaFormMainQuestionExternalApiController extends CI_Controller {
 
         $this->db->delete('form_via_form_main_field_configurations',array('question_id'=>$fvf_main_field_id));
         $this->db->insert_batch('form_via_form_main_field_configurations',$insertData);
+
         $url = $_SERVER['HTTP_REFERER'];
         redirect($url);
     }

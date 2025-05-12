@@ -627,7 +627,7 @@ class CompanyController extends CI_Controller {
             $company_name = $member->company_id.' - '.$company_data->company_name;
             // $created_at = date( 'jS M Y', strtotime($member->created_at));
             // $status = ($member->success_flag == 1)?'Success':'Failed';
-
+            
             //@kiran@25032025#ssoMultiEmail
             $company_mapping = "";
             if(in_array($member->user_role,[2,7])):
@@ -635,7 +635,7 @@ class CompanyController extends CI_Controller {
             endif;
             $member->user_role_name = $this->Sitefunction->fetchDataSingleRow("user_role",["role_id"=>$member->user_role],"role_name")->role_name ?? "";
             //end
-            
+
             $data[] = array($i, $member->user_id, $company_name, $member->firstname, $member->lastname,$member->email,$member->user_type,$member->user_role_name,$member->gender,$member->created_at,$company_mapping);
             // $member->mobile_number
             // $member->user_status
@@ -1461,7 +1461,7 @@ class CompanyController extends CI_Controller {
         // echo $this->db->last_query();exit();
         $this->load->view('company/add_new_company', $data);
     }
-
+    
     //@kiran@25032025#ssoMultiEmail
     public function mapCompanyView(){
         $id = $this->input->get('id');
@@ -1536,6 +1536,7 @@ class CompanyController extends CI_Controller {
         redirect($_SERVER['HTTP_REFERER']);
     }
     // end@kiran
+
 }
 
 ?>

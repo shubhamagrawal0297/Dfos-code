@@ -53,6 +53,7 @@ class Form_audit_model extends CI_Model
             f.is_fvf_main_proxydate, 
             la.location_name as resource_name,
             a.process_cate_auditcolor,
+            f.enable_edit_auditing,
             CONCAT(ur.firstname," ",ur.lastname) as audited_by', false);
 
         $this->db->from('form_via_form_main_audits a');
@@ -180,10 +181,11 @@ class Form_audit_model extends CI_Model
 
         $this->db->order_by("a.created_at", "desc");
 
+        
         if ($arg->offset !== '') {
             $this->db->limit($arg->pagelimit, $arg->offset);
         }
-
+        
         $res = $this->db->get();
 
         if (!$res->num_rows() > 0) {
@@ -252,10 +254,6 @@ class Form_audit_model extends CI_Model
 
             foreach ($question_answers as $value) {
 
-                // if ($value->fvf_main_field_type == "Attachment") :
-                //     $value->answer = $value->answer ?  site_url() . MAIN_UPLOAD_PATH . "uploads/form_via_form/answertype_attachment/" . $value->answer : "";
-                // endif;
-
                 if ($value->answer_image) :
                     $answer_image_ex = explode(',', $value->answer_image);
                     $answer_multi = array();
@@ -297,7 +295,7 @@ class Form_audit_model extends CI_Model
                 $value->is_edit_icon = $is_edit_icon_new;
                 // add Bluetooth @kiran@29012024
                 //@kiran@03052024 - Edit icon auditor condition based on answers table user_id
-                $edit_arr = array("Textbox", "Number", "Dropdown", "Checkbox", "Radio", "User", "Resource", "Date", "DateTime", "Scoring", "no_answer_type", "Time", "Bluetooth","MultipleImage","Attachment"); //@kiran@19022025 - Edit enabled for Attachment
+                $edit_arr = array("Textbox", "Number", "Dropdown", "Checkbox", "Radio", "User", "Resource", "Date", "DateTime", "Scoring", "no_answer_type", "Time", "Bluetooth","MultipleImage", "Attachment");//@mitesh@17022025 - MultipleImage added in edit list //@kiran@19022025 - Edit enabled for Attachment
                 if ($arg->user_id != $value->user_id && !$arg->is_supplier_report) :
                     $value->is_edit_icon = "0";
                 endif;
@@ -311,7 +309,7 @@ class Form_audit_model extends CI_Model
                 }
 
                 //@kiran@07052025 - Remove edit icon on NC close
-                if($value->is_nc_marked == '1' && $value->task_status == 2){
+                if($value->is_nc_marked == 1 && $value->task_status == 2){
                     $value->is_edit_icon = "0";
                 }
                 //end
@@ -531,7 +529,7 @@ class Form_audit_model extends CI_Model
     function getAuditedQuestions($audit_id, $section_id, $section_repeat_id = null, $arg = null)
     {
         //@kiran@17102024#answerreferenceaudit - Two column added in select is_answer_reference_audit,reference_audit_id
-        $this->db->select('a.fvf_main_ans_id,a.fvf_main_field_id,a.fvf_main_field_name,a.fvf_main_field_type,a.answer,a.answer_image,a.answer_remark,a.answer_number_value,a.is_value,a.is_nc_marked,a.is_na,qn.scoring_max_range,qn.number_min_range,qn.number_max_range,a.fvf_main_field_option_id,qn.qrcode_type,a.is_nc_hold,a.user_id,a.task_status,a.answer_attachment,qn.is_displayIn_QR,qn.is_answer_reference_audit,a.reference_audit_id');
+        $this->db->select('a.fvf_main_ans_id,a.fvf_main_field_id,a.fvf_main_field_name,a.fvf_main_field_type,a.answer,a.answer_image,a.answer_remark,a.answer_number_value,a.is_value,a.is_nc_marked,a.is_na,qn.scoring_max_range,qn.number_min_range,qn.number_max_range,a.fvf_main_field_option_id,qn.qrcode_type,a.is_nc_hold,a.user_id,a.task_status,a.answer_attachment,qn.is_displayIn_QR,qn.is_answer_reference_audit,a.reference_audit_id,qn.number_value_label'); //@Mitesh02052025#feature_question_remark - qn.number_value_label Two param added to get dynamic label value
         $this->db->from('form_via_form_main_audit_answers a');
         $this->db->join('form_via_form_main_fields qn', 'qn.fvf_main_field_id = a.fvf_main_field_id');
         $this->db->where([
@@ -1164,6 +1162,7 @@ class Form_audit_model extends CI_Model
         $question_answer = "";
         $sku_label = $audit->sku_label;
         $resource_label = $audit->resource_label;
+        $answer_json = [];
 
         if ($audit->is_display_resource && $audit->resource_id) :
             //@kiran@28032024 - Resource from audit list function
@@ -1204,8 +1203,9 @@ class Form_audit_model extends CI_Model
                 WHERE aa.fvf_main_audit_id = {$audit->fvf_main_audit_id}
                   AND aa.fvf_main_field_id IN ({$audit->fvf_form_main_question})
             ")->row();*///Query commented by @kiran@19032025
-
+            
             //@kiran@19032025 - Feature - Display Serial no. in NC Card
+
             //@mitesh@31032025#378599 - DisplayPrefixInBold - <br> added instead of \n and prefix wrapped with <b> tab 
             $this->db->select("
                 GROUP_CONCAT(

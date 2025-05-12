@@ -273,7 +273,6 @@ class FormViaFormWebAuditNewController extends CI_Controller
 
     public function mainFormFields($fvf_main_form_id)
     {
-
         $encode_url = '';
         $redirect_url = '';
 
@@ -382,9 +381,9 @@ class FormViaFormWebAuditNewController extends CI_Controller
             }
 
             if($is_open_url)#@mitesh@03042025#Style4OpenURL
-             {
-                 redirect("admin/web/formviaform/main/auditformfields/$fvf_main_form_id?is_open_url=1");
-             }
+            {
+                redirect("admin/web/formviaform/main/auditformfields/$fvf_main_form_id?is_open_url=1");
+            }
 
             if (isset($_SERVER['HTTP_REFERER'])) {
                 return redirect($_SERVER['HTTP_REFERER']);
@@ -418,6 +417,10 @@ class FormViaFormWebAuditNewController extends CI_Controller
 
         $data['is_draft_audit'] = $is_draft_audit;
         $data['is_clone_icon'] = $is_clone_icon;
+
+        $is_audit_edit = $this->input->get('is_audit_edit'); //@Mitesh05052025#FeatureAuditEdit
+        $is_audit_edit = $is_audit_edit ? 1 : 0; //@Mitesh05052025#FeatureAuditEdit
+        $data['is_audit_edit'] = $is_audit_edit;//@Mitesh05052025#FeatureAuditEdit
 
         $url = site_url() . "api/v3/formviaform/questions?fvf_main_form_id=" . $fvf_main_form_id . "&user_id=" . $this->user_id . "&fvf_section_id=" . $fvf_section_id . "&fvf_main_audit_id=" . $fvf_main_audit_id . "&is_clone_icon=" . $is_clone_icon . "&is_draft_audit=$is_draft_audit&linked_mainaudit_id=$linked_mainaudit_id&is_open_url=$is_open_url"; //@mitesh@saveasdraft@30072024 -- added lined_main_audit_id to check if linked main audit id draft exist or not - to show draft popup 
         $apidata = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
@@ -489,6 +492,16 @@ class FormViaFormWebAuditNewController extends CI_Controller
         if ($linked_mainaudit_id || $nc_id) {
             $data['show_save_as_draft'] = false; //@mitesh@30072024 - hide save as draft button in case of secondary form and closure form
         }
+
+        // start@Mitesh05052025#FeatureAuditEdit
+        $data['show_clear_btn'] = true;
+        if($is_audit_edit == 1)
+        {
+            $data['show_save_as_draft'] = false;//To Hide save as draft btn in case of audit edit
+            $data['show_clear_btn'] = false;//To hide clear btn in case of audit edit
+        }
+        // end@Mitesh05052025#FeatureAuditEdit
+
         $data['user_id'] = $this->user_id; //@mitesh@30072024 - To pass user_id in drilldown api
         $data['fvf_main_form_id'] = $fvf_main_form_id;
         $data['sectionlist'] = $apidata->section_data;   //echo "<pre>"; print_r($apidata->section_data);die();
@@ -1254,8 +1267,15 @@ class FormViaFormWebAuditNewController extends CI_Controller
         if ($audit_duration) {
             $post_data['audit_duration'] = time() - $audit_duration;
         }
-        // echo "<pre>";
-        // print_r($post_data['form_answer_json']);die;
+
+        // start@mitesh07052025#FeatureAuditEdit
+        $deleted_answer_ids = $this->input->post('deleted_answer_ids');
+        if ($deleted_answer_ids) {
+            $post_data['deleted_answer_ids'] = json_encode(explode(',', $deleted_answer_ids));
+        }
+        // end@mitesh07052025#FeatureAuditEdit
+
+
         $url = site_url() . "api/v3/formviaform/mainform/audit/insert/repeatsection";
         $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization, "return_status");
 
@@ -2295,6 +2315,18 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $url  = site_url() . "api/v2/formviaform/schedule/list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&date=" . $date . "&offset=" . $offset;
         $schedulelist = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
         print_r(json_encode($schedulelist));
+    }
+
+    #@mitesh@24012025 - #ScheduleCalenderDots - Show Dots for day wise event
+    public function formViaFormGetScheduleMonthly()
+    {
+        $month = $this->input->post("month");
+        $year = $this->input->post("year");
+
+        $month = $month+1;
+        $url  = site_url() . "api/v3/formviaform/schedule/daywiseevents?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&month=" . $month . "&year=" . $year;
+        $scheduleEventsMonthly = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization,true);
+        echo (json_encode($scheduleEventsMonthly));
     }
 
     /* BY EXCEL*/
@@ -3394,11 +3426,13 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $is_draft_audit = $this->input->post('is_draft_audit');
         $linked_mainaudit_id = $this->input->post('linked_mainaudit_id');
 
+        $is_open_url = $this->input->post('is_open_url');
+
         if ($formId && $sectionId) {
 
             //$url = site_url() . "api/v3/formviaform/questions?fvf_main_form_id=" . $formId . "&user_id=" . $this->user_id . "&fvf_section_id=" . $sectionId;#This line commented by@mitesh@16042025#RepeatSectionApiCall - To call same api during repeat section as same as page loading 
             $url = site_url() . "api/v3/formviaform/questions?fvf_main_form_id=" . $formId . "&user_id=" . $this->user_id . "&fvf_section_id=" . $sectionId . "&fvf_main_audit_id=" . $fvf_main_audit_id . "&is_clone_icon=" . $is_clone_icon . "&is_draft_audit=$is_draft_audit&linked_mainaudit_id=$linked_mainaudit_id&is_open_url=$is_open_url"; //@mitesh@saveasdraft@30072024 -- added lined_main_audit_id to check if linked main audit id draft exist or not - to show draft popup 
-            
+
             $apiData = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
             if ($apiData && isset($apiData->section_data) && isset($apiData->section_data[0])) {
                 $other_data = $apiData->other_data; #@mitesh@16012025 - #Answer_Formula

@@ -174,6 +174,9 @@
     .drawflow_content_node{
         z-index: 9;
     }
+    .gray-bg{
+        background: #dfdfdf !important;
+    }
 </style>
 
 <style type="text/css">
@@ -1600,11 +1603,13 @@
         var modelCnt = modelNode.split('-');
         $('#node-'+modelCnt[1]).find(".modal").show();
     });
+    
     $(document).on('click','.botShow',function(){
         var modelNode = $(this).parents('.drawflow-node').attr('id');
         var modelCnt = modelNode.split('-');
         $('#node-'+modelCnt[1]).find(".modal").show();
     });
+
     $(document).on('click','.notifyShow',function(){
         var modelNode = $(this).parents('.drawflow-node').attr('id');
         var modelCnt = modelNode.split('-');
@@ -3105,7 +3110,7 @@
                     <?php endforeach; ?>
                     selectedUserElement.trigger('change');
                     //EndOcCode#mitesh@13032025#
-                    
+
                     $('#node-<?=$nvalue->node2?>').find('.dnotify_model').attr('data-rel','<?=$nvalue->node2?>');
                     $('#node-<?=$nvalue->node2?>').find('.dnotify_model').attr('id','model_dnotify_<?=$nvalue->node2?>');
                     $('#node-<?=$nvalue->node2?>').find('.dnotifyShowText').attr('data-rel','<?=$nvalue->node2?>');
@@ -3160,7 +3165,6 @@
                     $('form#createFlow').append('<input type="hidden" name="delayFrequency[<?=$nvalue->node2?>]" id="delayFrequency_<?=$nvalue->node2?>" value="<?=$nvalue->notification_frequency?>">');
                     $('#model_dnotify_<?=$nvalue->node2?>').find('[name="delayTiming[]"]').attr('value',"<?=$nvalue->notification_timing?>");
                     $('#model_dnotify_<?=$nvalue->node2?>').find('[name="delayFrequency[]"]').attr('value',"<?=$nvalue->notification_frequency?>");
-
                     var tblName = '';
                     var tblCl = '';
                     var tblFld = '';
@@ -3242,7 +3246,6 @@
                     //@kiran@01072024#botApiImplementation
                     $botExitsData = $this->Sitefunction->fetchData("bot_configurations",array("form_id"=>$nvalue->left_node_id,"modules_url_id"=>null,"deleted_at"=>null))[0] ?? false;
                     //End
-
                 ?>
                     //@kiran@01072024#botApiImplementation
                     $('form#createFlow').append('<input type="hidden" name="bot[<?=$nvalue->node2?>]" id="bot_<?=$nvalue->node2?>" value="<?=$botExitsData->bot_name?>">');

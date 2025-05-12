@@ -438,9 +438,7 @@ class SiteFunction extends CI_Model
     protected $table_grafana_tokens = "grafana_tokens";
 
     protected $table_failed_login_attempts = "failed_login_attempts";
-
     protected $table_operational_logs = "operational_logs";//@mitesh@01042025#UserLog
-
 
     public function __construct()
     {
@@ -710,18 +708,24 @@ class SiteFunction extends CI_Model
         }
     }
 
-    public function validateHeaderToken($token, $user_id, $screenName=null)
+    public function validateHeaderToken($token, $user_id, $screenName = null)
     {
+        //@kiran@08052025 - Pass login type in all every 1 : social login , 0 : normal login #socialloginenable
+        $headers = $this->input->request_headers();
+        $login_method = $headers['login_method'] ? $headers['login_method'] : 0;
+        //end@kiran
 
         //@kiran@01102024 - Logout user from app in case of delete or disable user from admin
         $this->db->where("user_status", 0);
         $this->db->where("deleted_at", '0000-00-00 00:00:00');
 
         $this->db->where("Authorization", $token);
-        if($screenName==null)
-        {
+
+        //@kiran@08052025 - Pass login type in all every 1 : social login , 0 : normal login #socialloginenable
+        if ($screenName == null && !$login_method) {
             $this->db->where("is_new_password", 0); //@gunjan@10122024 - Mandatory password validation
         }
+        
         $this->db->where("user_id", $user_id);
         $this->db->select('*');
         $token_list = $this->db->get($this->table_users);
@@ -930,7 +934,7 @@ class SiteFunction extends CI_Model
         if ($fields) {
             $this->db->select($fields);
         }
-
+        
         if ($orderByKey && $orderByValue) {
             $this->db->order_by($orderByKey, $orderByValue);
         }
@@ -1054,17 +1058,20 @@ class SiteFunction extends CI_Model
             return $data = (object) array("dlabel_id" => "0", "area_label" => "Area", "resource_label" => "Resource");
         }
     }
-    
+
     function callAPI($method, $url, $data, $token, $return_status = null, $header = null)
     {
         $curl = curl_init();
 
-        $curlHeader = array(
-            'Authorization:' . $token,
+        $is_sociallogin = $this->session->userdata('is_sociallogin');//@kiran@08052025
+
+        $curlHeader = [
+            'Authorization: ' . $token,
             'Content-Type: multipart/form-data',
-            'platform_type: 1',
-            'api_version: 7', //@kiran@26122024 - External api validation not working webapp
-        );
+            'platform_type: 1',  // 1 indicates web platform
+            'api_version: 7',    // Required for external API validation
+            'login_method: ' . ($is_sociallogin ? 1 : 0)  // 1 for social login, 0 for regular #socialloginenable
+        ];
 
         if ($header && isset($header['filter_json'])) {
             $curlHeader[] = 'filter_json: ' . $header['filter_json'];
@@ -1098,8 +1105,8 @@ class SiteFunction extends CI_Model
         $result = curl_exec($curl);
 
         if ($url == 'https://apache.dfos.co/app2/api/v3/formviaform/audit-detail-nc/86464?user_id=8841&module_id=1793&fvf_main_ans_id=1342532&screen_name=nc_closure') {
-           // print_r($result);
-           // die();
+            // print_r($result);
+            // die();
         }
         curl_close($curl);
 
@@ -1154,12 +1161,19 @@ class SiteFunction extends CI_Model
         }
         // OPTIONS:
         curl_setopt($curl, CURLOPT_URL, $url);
-        curl_setopt($curl, CURLOPT_HTTPHEADER, array(
-            'api_version: 7', //@kiran@05082024#saveasdraftapikiran change from 5 to 7
-            'Authorization:' . $token,
+
+        $is_sociallogin = $this->session->userdata('is_sociallogin');//@kiran@08052025
+
+        #socialloginenable
+        $curlHeader = [
+            'Authorization: ' . $token,
             'Content-Type: multipart/form-data',
-            'platform_type: 1'
-        ));
+            'platform_type: 1',  // 1 indicates web platform
+            'api_version: 7',    // Required for external API validation
+            'login_method: ' . ($is_sociallogin ? 1 : 0)  // 1 for social login, 0 for regular #socialloginenable
+        ];
+
+        curl_setopt($curl, CURLOPT_HTTPHEADER, $curlHeader);
         curl_setopt($curl, CURLOPT_RETURNTRANSFER, 1);
         curl_setopt($curl, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
         curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, false);   //@gunjan@20012025 - Disable SSL verification #sslverifyfalse
@@ -1457,8 +1471,7 @@ class SiteFunction extends CI_Model
         $this->db->select('' . $colname . ' as tag_data, created_at'); //$colname." as tag_data", created_at
         $data = $this->db->order_by($id, $order);
         $data = $this->db->limit(1, 0);
-        $data = $this->db->get($tablename);
-        ;
+        $data = $this->db->get($tablename);;
         //echo $this->db->last_query();
         if ($data->num_rows() > 0) {
             return $data->result();
@@ -1476,8 +1489,7 @@ class SiteFunction extends CI_Model
         $data = $this->db->where($condition);
         $data = $this->db->order_by($id, $order);
         $data = $this->db->limit(1, 0);
-        $data = $this->db->get($tablename);
-        ;
+        $data = $this->db->get($tablename);;
         //echo $this->db->last_query();
         if ($data->num_rows() > 0) {
             return $data->result();
@@ -1860,7 +1872,7 @@ class SiteFunction extends CI_Model
 
     public function infraLabels($arg)
     {
-       
+
         $label_result = $this->DynamicLabelingModel->getDynamicLabelCompany(array("company_id" => $arg['company_id'], "label_type" => $arg['label_type']));
         $infra_object = array();
         foreach ($label_result as $value) {
@@ -2262,6 +2274,7 @@ class SiteFunction extends CI_Model
         $cache_key = $this->getLabelCacheKey($module_id, $company_id);
         $this->deleteCache($cache_key);
     }
+
 
     public function update_data($table, $where_conditions, $data1)
     {

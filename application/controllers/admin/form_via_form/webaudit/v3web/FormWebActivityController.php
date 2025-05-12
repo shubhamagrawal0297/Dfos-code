@@ -88,6 +88,10 @@ class FormWebActivityController extends CI_Controller{
         $post_data = array("user_id" => $this->user_id, "module_id" => $this->module_id, "offset" => 0, 'activity_type' => $activity_type);
         $url = site_url() . "api/v3/formviaform/audits-new";
         $data = $this->Sitefunction->callAPIv5("POST", $url, $post_data, $this->Authorization,'return');
+        // echo $this->Authorization;
+        // echo "<pre>";
+        // print_r($data);
+        // die;
         $this->load->view('form_via_form/webaudit/activity/audit_activity_list',['activity_list' => $data->Root,'offset' => $data->offset,'is_more_data' => $data->is_more_data,'activebtn' => $activebtn,'dynamic_labels'=>$dynamic_labels,'activity_type' => $activity_type]);
     }
     
@@ -214,8 +218,48 @@ class FormWebActivityController extends CI_Controller{
         $url  = site_url() . "api/v3/formviaform/sections?user_id=" . $this->user_id . "&fvf_main_form_id=" . $form_id . "&fvf_main_audit_id=" . $audit_id; //@mitesh@05082024 - Section list new api binded
         $data = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
         $dynamic_labels = $this->getDynamicLabel();
+
+        #start@mitesh@05042025#FeatureAuditEdit
+        $allowEditAudit = $this->input->get("is_audit_edit");
+        $allowEditAudit = $allowEditAudit?1:0;
+
+        if($allowEditAudit)
+        {
+            /* @mitesh@05042025#FeatureAuditEdit
+            Aim : Get form data form form_id and check if enable_edit_auditing=1 or 0
+            Purpose : If someone direct add is_audit_edit=1 in URL then in case it not enabled from admin so double check with form data
+            */
+            $formData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_forms",array("fvf_main_form_id"=>$form_id));
+            if($formData && isset($formData->enable_edit_auditing) && $formData->enable_edit_auditing==0)
+            {
+                $allowEditAudit = 0;
+            }
+            else if($formData && isset($formData->enable_edit_auditing) && $formData->enable_edit_auditing==1)
+            {
+                /* @mitesh@05042025#FeatureAuditEdit
+                Purpose : If someone direct add is_audit_edit=1 in URL then in case its enabled from admin then check the audit was submitted by logged user only
+                */
+                $auditData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_audits",array("user_id"=>$this->user_id,"fvf_main_audit_id"=>$audit_id));
+                if(!$auditData)
+                {
+                    $allowEditAudit = 0;
+                }
+            }
+        }
+        #end@mitesh@05042025#FeatureAuditEdit
+
         //@kiran@07052024 - added fvf_main_audit_id section wise submission issue
-        $this->load->view('form_via_form/webaudit/activity/audit_draft_section_list',['section_list' => $data->section_list,'audit_id'=>$audit_id,'dynamic_labels'=>$dynamic_labels,"fvf_main_audit_id"=>$audit_id,"form_unique_number"=>$form_unique_number,"linked_mainaudit_id"=>$linked_mainaudit_id,"is_informationform"=>$is_informationform,"redirect"=>$redirect]);
+        $this->load->view('form_via_form/webaudit/activity/audit_draft_section_list',[
+            'section_list' => $data->section_list,
+            'audit_id'=>$audit_id,
+            'dynamic_labels'=>$dynamic_labels,
+            "fvf_main_audit_id"=>$audit_id,
+            "form_unique_number"=>$form_unique_number,
+            "linked_mainaudit_id"=>$linked_mainaudit_id,
+            "is_informationform"=>$is_informationform,
+            "redirect"=>$redirect,
+            "allowEditAudit"=>$allowEditAudit
+        ]);
     }
 
     public function getDynamicLabel(){

@@ -73,7 +73,7 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
                                     </select>
                                 </td>
                                 <td>
-                                    <input type="text" class="form-control m-input" value="<?= $row->report_name; ?>" name="report_name[]" required>
+                                    <input type="text" class="form-control m-input" value="<?= $row->report_name; ?>" name="report_name[]" required pattern="^(?!0$).+"  >
                                 </td>
                                 <td id="status">
                                     <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="<?= $row->id; ?>" data-rel="checkboxOptionTable"></i>
@@ -100,7 +100,7 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
                                 </select>
                             </td>
                             <td>
-                                <input type="text" class="form-control m-input" value="" name="report_name[]" required>
+                                <input type="text" class="form-control m-input" value="" name="report_name[]" required pattern="^(?!0$).+"  >
                             </td>
                             <td id="status">
                                 <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="" data-rel="checkboxOptionTable"></i>
@@ -134,7 +134,7 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
     $(".addNewRow").click(function() {
 
         // <td><input type="number" class="form-control m-input" value="0" name="sku_quantity[]" required ></td>
-        var row_html = ' <tr><td id="status"><input type="hidden" name="id[]" value=""><div class="form-group" style="display:inline-flex;"><input type="checkbox" name="report_status[' + q_countar + ']" style="margin-top: 12px;" ></div></td><td><select class="form-control m-input" name="report_id[]" required ><option value="">Select Report</option><?php if (!empty($report_list)) : ?><?php foreach ($report_list as $rkey => $rvalue) : ?><option value="<?= $rvalue->id; ?>"><?= $rvalue->report_name; ?> (<?= $rvalue->module_type; ?>)</option><?php endforeach; ?><?php endif; ?></select></td><td><input type="text" class="form-control m-input" value="" name="report_name[]" required ></td><td id="status"><i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="" data-rel="checkboxOptionTable"></i></td></tr>';
+        var row_html = ' <tr><td id="status"><input type="hidden" name="id[]" value=""><div class="form-group" style="display:inline-flex;"><input type="checkbox" name="report_status[' + q_countar + ']" style="margin-top: 12px;" ></div></td><td><select class="form-control m-input" name="report_id[]" required ><option value="">Select Report</option><?php if (!empty($report_list)) : ?><?php foreach ($report_list as $rkey => $rvalue) : ?><option value="<?= $rvalue->id; ?>"><?= $rvalue->report_name; ?> (<?= $rvalue->module_type; ?>)</option><?php endforeach; ?><?php endif; ?></select></td><td><input type="text" class="form-control m-input" value="" name="report_name[]" required pattern="^(?!0$).+"  ></td><td id="status"><i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="" data-rel="checkboxOptionTable"></i></td></tr>';
         q_countar++;
         $("#sample_22").append(row_html);
     });

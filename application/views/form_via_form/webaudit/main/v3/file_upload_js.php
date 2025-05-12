@@ -2,7 +2,7 @@
     var video_data = {};
     var canvas;
     var answer_type_img;
-
+    
     function fnStartCamera(question_id, cloneId, callFrom) {
         let questionSelector = question_id + "_" + cloneId;
 
@@ -73,7 +73,7 @@
         uploadFileCamera(image_asfile).done(function(value, callFrom) {
             var data_return = JSON.parse(value);
             var old_names = image_name_div.val();
-            var new_names = old_names != '' ? old_names + "," + data_return.audit_temp_image : data_return.audit_temp_image;
+            var new_names = old_names != '' ? old_names + "," + data_return.audit_temp_image : data_return.audit_temp_image;            
             image_name_div.val(new_names);
 
             var image_html = `<div class="image-container">

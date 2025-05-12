@@ -36,7 +36,7 @@ class IOTReportController extends CI_Controller
 		$table_name = "plc_floattable_119";
 
 		//$this->data['location_list'] = $this->IOTModel->getLocationList($this->company_id);
-		$this->data['location_list'] = $this->ModuleModel->getModuleResourceList($this->module_id);
+		$this->data['location_list'] = $this->ModuleModel->getModuleResourceList($this->module_id,$this->company_id);
 		$location_id = !empty($this->data['location_list']) ? $this->data['location_list'][0]->location_id : 0;
 		if($location_id > 0){
 			$table_name = "plc_floattable_".$location_id."_dashboard";

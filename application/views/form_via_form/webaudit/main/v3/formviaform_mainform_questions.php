@@ -1,5 +1,7 @@
 <!-- Section Question Div -->
-<div class="sectionQuestions row <?= $value_sec->is_repeat_section ? 'repeatSecBorder' : ''; ?>" id="sectionQuestions_<?= $value_sec->fvf_section_id; ?>_<?= $uniqueSectionCount ?>">
+
+<!-- @mitesh07052025#FeatureAuditEdit - section_div_{section_id} class added, -->
+<div class="sectionQuestions row <?= $value_sec->is_repeat_section ? 'repeatSecBorder' : ''; ?> section_div_<?= $value_sec->fvf_section_id; ?>" id="sectionQuestions_<?= $value_sec->fvf_section_id; ?>_<?= $uniqueSectionCount ?>">
     <!-- KT_req for below hidden input - is_repeat_section (Remove it if its not required-->
     <input type="hidden" name="is_repeat_section[<?= $value_sec->fvf_section_id; ?>]" value="<?= $value_sec->is_repeat_section ?>">
 
@@ -14,9 +16,23 @@
         ?>
 
         <?php
-        if ($uniqueSectionCount > 0 && !$is_draft_audit) { //Delete button will only visible when user click on repeat section button, and will not shown to already Saved/Drafted sections
+        /*
+            #@mitesh07052025#FeatureAuditEdit - Delete button will visible if
+            1. Repeat section and same section has more than 1 repeat
+            2. Draft section and same section has more than  1 repeat
+            3. and will hide in case of only 1 section left of same section id
+        */
+
+        if ($uniqueSectionCount > 0 || ($is_draft_audit==1)) { //Delete button will only visible when user click on repeat section button
         ?>
-            <button title="Delete Section" type="button" class="btn btn-danger ml-auto section-delete-btn" id="#sectionQuestions_<?= $value_sec->fvf_section_id; ?>_<?= $uniqueSectionCount ?>" onclick="deleteSection(this.id, this,'<?= $value_sec->fvf_section_id; ?>');">X </button>
+            <button 
+                title="Delete Section" 
+                type="button" 
+                data-unique-section-number="<?= $uniqueSectionCount ?>"
+                class="btn btn-danger ml-auto section-delete-btn section_delete_div_<?= $value_sec->fvf_section_id; ?>" 
+                id="#sectionQuestions_<?= $value_sec->fvf_section_id; ?>_<?= $uniqueSectionCount ?>" 
+                onclick="deleteSection(this.id, this,'<?= $value_sec->fvf_section_id; ?>');">X 
+            </button>
         <?php
         }
         ?>
@@ -121,7 +137,8 @@
         <input type="hidden" name="fvf_main_field_option_jsonobject[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]" id='fvf_main_field_option_jsonobject_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>' value=''>
         <input type="hidden" name="fvf_main_field_option_value[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]" id='fvf_main_field_option_value_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>' value=''>
         <?php
-        if (isset($show_save_as_draft) && $show_save_as_draft) { //@mitesh@26072027 - if question list open for draft then bind hidden answer id else not (While audit clone time)...
+        // @mitesh@05042025#FeatureAuditEdit -- added is_audit_edit condition in OR part
+        if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit) && $is_audit_edit ==  1)) { //@mitesh@26072027 - if question list open for draft then bind hidden answer id else not (While audit clone time)...
         ?>
             <input type="hidden" name="fvf_main_ans_id[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]" value='<?= $queAnswerId ?>'>
         <?php
@@ -331,7 +348,7 @@
                                 $minDate = date('Y-m-d', strtotime("-" . min($pastDays, ($pastDays - 1)) . "days"));
                                 $maxDate = date('Y-m-d', strtotime("+" . min($futureDays, ($futureDays - 1)) . "days"));
                             }
-
+                            
                             #@mitesh@16042025#DateInput=DatePicker
                             $showDefaultSelectedDate = isset($value->is_defaultdate_selected)? $value->is_defaultdate_selected :true;
                             if(!$showDefaultSelectedDate)
@@ -688,6 +705,8 @@
                         ?>
                             <!-- @mitesh-12062024 -->
                             <!-- @maulik@20032025 ## use htmlspecialchars function in api url -->
+
+                            <!-- //@mitesh@07042025#PreventAutoSelectionInRepeatSection -- repeat_section_call attributed added with default false -->
                             <select
                                 data-fieldtype='drilldown'
                                 class="required_input form-control drillDown-select DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> drillDown-select-<?= $uniqueSectionCount ?> dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> dd_relational_<?= $value->drilldown_relational_qn_id; ?> question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
@@ -729,7 +748,6 @@
                             </div>
                         <?php
                         } else if ($value->fvf_main_field_type == "Api") { 
-
                             /*
                                 @mitesh@09052025#Drilldown_API_Additional_Param - class=api_answer_type
                                 data-sectionkey = section repeat number

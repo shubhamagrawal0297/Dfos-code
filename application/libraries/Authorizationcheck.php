@@ -9,7 +9,7 @@ class Authorizationcheck {
         $this->CI = &get_instance();
     }
 
-    public function checkAuthorization() {
+    public function checkAuthorization($is_screen=null) { #socialloginenable - is_screen
         
         $user_id = $this->CI->input->get('user_id') ?: $this->CI->input->post('user_id');
         $headers = $this->CI->input->request_headers();
@@ -30,7 +30,7 @@ class Authorizationcheck {
             return false; // Authorization header missing
         }
         
-        $tokenData = $this->CI->Sitefunction->validateHeaderToken($authorizationHeader, $user_id);
+        $tokenData = $this->CI->Sitefunction->validateHeaderToken($authorizationHeader, $user_id, $is_screen);//@kiran@08052025 - Skip new password validation by passing is_screen=1 for company selection list api #socialloginenable
         if(!$tokenData):
             return false;
         endif;

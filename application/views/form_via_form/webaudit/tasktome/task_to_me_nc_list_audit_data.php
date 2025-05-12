@@ -18,7 +18,11 @@ if ($nc_list) {
         <div class="col-md-6 mt-2 ">
             <a href="<?= $redirectionUrl; ?>" class="card-link">
                 <div class="card">
-                    <div class="card-body <?= $statusClass ?>" style='<?= ($data->process_cate_auditcolor != "" ? "background-color:$data->process_cate_auditcolor;" : "") ?>'>
+                    <?php
+                    //@mitesh@06022025
+                    $cardBGColor = $cardBGColor = $data->process_cate_auditcolor ? $data->process_cate_auditcolor : '';
+                    ?>
+                    <div class="card-body <?= $statusClass ?>" style='<?= ($cardBGColor != "" ? "background-color:$cardBGColor;" : "") ?>'>
                         <h4 class="card-title"><?= $data->form_name ?></h4>
                         <p class="card-text">
                             <?php if ($data->resource_name) { ?>
@@ -62,6 +66,21 @@ if ($nc_list) {
                             <?php if (isset($dynamic_labels->audit_date_list)) { ?>
                                 <strong><?= $dynamic_labels->audit_date_list ?></strong> <?= (new DateTime($data->audit_date))->format('d F Y \a\t h:i a') ?>
                             <?php } ?>
+
+                            <?php
+                            if ($data->nc_card_color) {
+                            ?>
+                                <a href="javascript:void(0)" class="btn btn-sm mt-5" 
+                                    style="
+                                        float: right;
+                                        background-color: <?=$data->nc_card_color?>;
+                                        border-radius: 25px;
+                                        font-size: 13px">
+                                    <i class="fa fa-check-circle"></i>
+                                </a>
+                            <?php
+                            }
+                            ?>
                         </p>
                     </div>
                 </div>

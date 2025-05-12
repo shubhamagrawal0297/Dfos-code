@@ -2629,7 +2629,7 @@ class FormViaFormReportController extends CI_Controller
 
         //@kiran@18032025 - Bug :- Normal adnin is unable to delete audit
         
-        if (in_array($this->user_role, array(2, 7 , 5)) && $fvf_main_audit_id) {
+        if (in_array($this->user_role, array(2, 7, 5)) && $fvf_main_audit_id) {
             $delete_audit = array("deleted_at" => CURRENT_DATETIME);
 
             for ($i = 0; $i < count($fvf_main_audit_id); $i++) {

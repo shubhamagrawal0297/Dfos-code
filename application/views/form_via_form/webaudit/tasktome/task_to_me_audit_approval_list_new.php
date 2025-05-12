@@ -62,6 +62,7 @@
 <?php $this->load->view("layout/footer"); ?>
 
 <!-- Filter Modal -->
+<!-- @mitesh@28042025#filter_btn_ttm - Add modal view below footer  -->
 <?php $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', ['showAnserFilter' => false, 'showResourceFilter' => true, 'showAuditStatus' => true]); ?>
 <!-- /.Filter Modal -->
 
@@ -127,7 +128,6 @@
 				newUrl: newUrl
 			},
 			success: function(data) {
-
 				// start@mitesh@28042025#filter_btn_ttm
 				makeFilterBtnActive();
 				// end@mitesh@28042025#filter_btn_ttm

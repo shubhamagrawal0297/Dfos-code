@@ -116,7 +116,7 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
                                         <option value="">Select Module</option>    
                                         <?php foreach ($module_list as $value) { ?>
                                         <option module-type="<?=$value->module_type?>" value="<?=$value->module_id?>"><?=$value->module_name?></option>    
-                                        <?php } ?>
+                                        <?php } ?>                                        
                                         <option value="0">Others</option>
                                     </select>
                                 </div>
@@ -199,6 +199,21 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
 
     <div class="m-portlet m-portlet--mobile">
         <div class="m-portlet__body">
+            <div class="datefilter row mb-3">
+                <div class="col-md-8"></div>
+                <div class="col-md-3">
+					<label>Date</label>
+					<input class="form-control form-control-inline" size="16" type="hidden" name="fromdate" id="fromdate" value="<?=(!empty($search_data->formdate) && $search_data->formdate != '' ? date('d-m-Y',strtotime($search_data->formdate)) : '');?>" />
+					<input class="form-control form-control-inline" size="16" type="hidden" name="todate" id="todate" value="<?=(!empty($search_data) && $search_data->todate != '' ? date('d-m-Y',strtotime($search_data->todate)) : '');?>"  />
+					<div id="datepicker_todate" style="background: #fff; cursor: pointer; padding: 5px 10px; border: 1px solid #ccc; width: 100%">
+					    <i class="fa fa-calendar"></i>&nbsp;
+					    <span></span> <i class="fa fa-caret-down"></i>
+					</div>
+				</div>
+                <div class="col-md-1 mt-4">
+					<button class="btn btn-primary applydatefilter mt-2">Apply</button>
+				</div>
+            </div>
             <table id="sample_1" class="table-responsive table-bordered display nowrap" style="width:100%">
                 <thead>
                     <tr>
@@ -214,8 +229,8 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
                         <th>STATUS</th>
                         <th>CLOSURE REMARK</th><!-- // @maulik@25-11-2024 - ## raise ticket ui changes -->
                         <th>CLOSURE ATTACHMENT</th><!-- // @maulik@25-11-2024 - ## raise ticket ui changes -->
-                        <th>CLOSE</th>
-                        <th>CREATED AT</th>
+                        <th>RAISED ON</th>
+                        <th>CLOSED ON</th>
                         <?php if ($isActionAvailable) : ?><!--@maulik@02122024 ##userpersona -->
                             <!-- @maulik@17122024 - Hide actiion column if user role 8:Machine Manager -->
                             <th class="action-column" style="<?=$user_role == 8 ? 'display:none' : ''?>">ACTION</th>
@@ -248,8 +263,43 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
         $("input[type=hidden][name=module_type]").val($(this).find("option:selected").attr("module-type"));
     });
 
-    $('#sample_1').dataTable({
-        order: [],
+    var start = moment().subtract(29, 'days');
+    var end = moment().set('hour', 23);
+
+    function cb(start, end) {
+        $('#datepicker_todate span').html(start.format('DD-MM-YYYY') + ' - ' + end.format('DD-MM-YYYY'));
+        $('#fromdate').attr('value', start.format('MM/DD/YYYY'));
+        $('#todate').attr('value', end.format('MM/DD/YYYY'));
+    }
+    var today = new Date();
+	var startNew = moment(today, "DD-MM-YYYY");
+
+	$('#datepicker_todate').daterangepicker({
+        autoUpdateInput: false,
+        startDate: start,
+        endDate: end,
+        alwaysShowCalendars: true,
+        locale: {
+            format: 'DD-MM-YYYY',
+            cancelLabel: 'Clear'
+        }
+    }, cb);
+    cb(start, end);
+
+    $('#datepicker_todate span').html(start.format('DD-MM-YYYY') + ' - ' + end.format('DD-MM-YYYY'));
+    $('#fromdate').attr('value', start.format('MM/DD/YYYY'));
+    $('#todate').attr('value', end.format('MM/DD/YYYY'));
+    
+    functionReportDrow();
+
+    $('.applydatefilter').click(function(){
+        functionReportDrow();
+    });
+
+    function functionReportDrow(){
+        $('#sample_1').DataTable().clear().destroy();
+        $('#sample_1').dataTable({
+            order: [],
             dom: 'lBfrtip',
             buttons: [
                 'excel'
@@ -266,7 +316,10 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
             'serverMethod': 'post',
             'ajax': {
                 'url': site_url + 'admin/TicketController/listFilter',
-                'data': function(data) {},
+                'data': function(data) {
+                    data.fromdate = $('input[name=fromdate').val();
+                    data.todate = $('input[name=todate]').val();
+                },
 
             },
             'deferRender': true,
@@ -306,8 +359,8 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
                         return '';
                     },
                 },
-                { data: 'closed_at'},
                 { data: 'created_at'},
+                { data: 'closed_at'},
                 {
                     data: null, 
                     title: 'ACTION',
@@ -332,7 +385,8 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
             "drawCallback": function(settings) {
         
             },
-    });
+        });
+    }
 </script>
 <script>
 function resetForm() {

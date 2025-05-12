@@ -107,7 +107,6 @@ $this->load->view("layout/header");
 									</div>
 								</div>
 								<input type="text" class="form-control" name="apiURL" value="<?=$extapiData['url'][0]['parameter_value']?>" aria-label="Text input with checkbox" required>
-
 							</div>
 
 							<ul class="nav nav-tabs" id="myTab" role="tablist">
@@ -328,6 +327,12 @@ $this->load->view("layout/header");
 var form;
 var table;
 var firstRow;
+
+$(function(){
+	$('#api_url_dd').select2({
+        placeholder: "Select API"
+    });
+});
 
 function changeForm(arg){
 	form = document.querySelector("#"+arg);

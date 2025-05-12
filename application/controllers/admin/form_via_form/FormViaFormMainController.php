@@ -546,7 +546,8 @@ class FormViaFormMainController extends CI_Controller
 
         //@kiran@30042025 - 383562 - Min/Max values of a Bluetooth answer type to be auto fetched & displayed while auditing.
         $enable_auto_apply_sku_ranges = $this->input->post("enable_auto_apply_sku_ranges");
-
+        //@kiran@05052025 - Feature - Repeat Section to work in Audit Editing and allow multiple submission - API
+        $enable_edit_auditing = $this->input->post("enable_edit_auditing");
 
         if ($is_enable_deep_link == 'on' && !(empty($android_package) && empty($ios_package) && empty($web_package) && empty($android_screen_package))) {
             $array_up['is_enable_deep_link'] = 1;
@@ -612,6 +613,9 @@ class FormViaFormMainController extends CI_Controller
 
             //@kiran@30042025 - 383562 - Min/Max values of a Bluetooth answer type to be auto fetched & displayed while auditing.
             $array_up['enable_auto_apply_sku_ranges'] = $enable_auto_apply_sku_ranges ? 1 : 0;
+           
+            //@kiran@05052025 - Feature - Repeat Section to work in Audit Editing and allow multiple submission - API
+            $array_up['enable_edit_auditing'] = $enable_edit_auditing ? 1 : 0;
 
             //@kiran@16-5-23 Form logo for open url audit
             if ($_FILES['form_logo']['name']) {
@@ -1077,8 +1081,6 @@ class FormViaFormMainController extends CI_Controller
         /* SKU #vipin@27june2023 */
         $array_arg = array("company_id" => $this->company_id, "module_id" => $this->module_id);
         $data['sku_list'] = $this->MaterialModel->getAssignedSKUDropdown($array_arg);
-        
-       
         // echo $this->db->last_query();exit();
         /* end */
 
@@ -1210,8 +1212,8 @@ class FormViaFormMainController extends CI_Controller
         $this->UrlAccessModel->validateModuleAccess();
 
         $global_tag_id = $this->input->post("global_tag_id");
-        $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         $universal_tag_id = $this->input->post("universal_tag_id");
+        $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         if (!$fvf_main_form_id) {
             redirect($_SERVER['HTTP_REFERER']);
         }

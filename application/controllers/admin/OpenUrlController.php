@@ -787,5 +787,162 @@ class OpenUrlController extends CI_Controller {
         }
 
     }
+
+    // @nilesh@10022025##machine oee data api
+    public function machine_oee_data(){
+        $this->load->model("ThingsConnectReportModel");
+        // header('Access-Control-Allow-Origin: *');
+        $resource_id = $this->input->get('resource_id');
+
+        $is_counter = $this->input->get('is_counter');
+        $locaiton_data = $this->SitefunctionIot->get_data_by_id("locations","location_id",$resource_id,"location_id,location_name,company_id",array("deleted_at"=>"0000-00-00 00:00:00"))[0] ?? "";
+        $company_id = $locaiton_data->company_id ?? 0;
+        $location_id = $locaiton_data->location_id ?? 0;
+        $today_date = date('Y-m-d');
+        $shiftdays = $this->SitefunctionIot->get_id_wise_shift($company_id,"asc");
+        $startTimett = !empty($shiftdays->start_time) ? $shiftdays->start_time : '00:00:00';
+        $shiftstarttime = $today_date.' '.$startTimett;
+        $checkToday = strtotime(CURRENT_DATETIME);
+        if(strtotime($shiftstarttime) <= $checkToday){
+            $fromdate = date('Y-m-d');
+        }else{
+            $fromdate = date('Y-m-d',strtotime('-1 day'));
+        }
+        
+        $total_hours = $this->SitefunctionIot->get_data_by_id("tbl_shift","company_id",$company_id,"SUM(total_hours) as total_hours",array(),"","","","row");
+        $working_hor = !empty($total_hours) && !empty($total_hours->total_hours) ? $total_hours->total_hours : 0;
+        $end_date = date("Y-m-d H:i:s", strtotime('+'.$working_hor.' hours', strtotime($fromdate.' '.$startTimett)));
+        
+        $starttimedate  = $fromdate.' '.$startTimett;
+        
+        // echo $starttimedate;exit;
+
+        $machine_data = $this->ThingsConnectReportModel->machineoee_data($location_id,$fromdate,1357);
+
+        echo "<pre>";print_r($machine_data);exit;
+
+       
+        $tag_id = !empty($tag_data) ? 'tag'.$tag_data->tag_id : ''; 
+        $machine_status = $this->IOTModel->shopDashboardSatsu($location_id,$tag_id);
+
+        // add running and not running dot #vipin@22Aug2023
+        $running_symbol = '<span class="button button5" style="background-color:#04AA6D ;">&nbsp;&nbsp;&nbsp;&nbsp;</span>';
+        $not_running_symbol = '<span class="button button5" style="background-color:#EF0107 ;">&nbsp;&nbsp;&nbsp;&nbsp;</span>';
+        echo "<style>
+            .button {
+              border: none;
+              color: white;
+              padding: 2px;
+              text-align: center;
+              text-decoration: none;
+              display: inline-block;
+              font-size: 10px;
+              margin: 4px 2px;
+            }
+
+            .button5 {border-radius: 50%;} </style>";
+
+        $prod_tg = $detec_tag = $rejec_tag = "";
+        if($resource_id == 137){
+            $prod_tg = "tag1006";
+            $detec_tag = "tag1323";
+            $rejec_tag = "tag1007";
+        }
+        if($resource_id == 136){
+            $prod_tg = "tag1001";
+            $detec_tag = "tag1316";
+            $rejec_tag = "tag1002";
+        }
+        if($resource_id == 135){
+            $prod_tg = "tag996";
+            $detec_tag = "tag1309";
+            $rejec_tag = "tag997";
+        }
+        if($resource_id == 134){
+            $prod_tg = "tag991";
+            $detec_tag = "tag1302";
+            $rejec_tag = "tag992";
+        }
+        if($resource_id == 133){
+            $prod_tg = "tag986";
+            $detec_tag = "tag1295";
+            $rejec_tag = "tag987";
+        }
+        if($resource_id == 127){
+            $prod_tg = "tag950";
+            $detec_tag = "tag1288";
+            $rejec_tag = "tag1031";
+        }
+
+        echo "<p>".(!empty($machine_status) ? $running_symbol : $not_running_symbol)."Resource Name : ".($locaiton_data->location_name ?? '') ."</p>";
+        echo "<p>OEE% : ".($machine_data['today_oee'] ?? 0) ."</p>";
+
+        if($prod_tg != '' && $rejec_tag != ''){
+            $res = $this->db->query("SELECT SUM(".$prod_tg.") AS production,SUM(".$rejec_tag.") AS rejection FROM plc_floattable_".$resource_id." WHERE created_at BETWEEN '".$starttimedate."' AND '".$end_date."'");
+            $machindata = $res->num_rows() > 0 ? $res->row() : array();
+            echo "<p>Production Count : ".(!empty($machindata->production) ? $machindata->production : 0) ."</p>";
+            echo "<p>Rejection Count : ".(!empty($machindata->rejection) ? $machindata->rejection : 0) ."</p>";
+
+        }
+        if($detec_tag != ""){
+            $res = $this->db->query("SELECT ".$detec_tag." AS detection FROM plc_floattable_".$resource_id." WHERE DATE(created_at) = '".$fromdate."' ORDER BY id DESC LIMIT 1");
+            $machindata = $res->num_rows() > 0 ? $res->row() : array();
+            echo "<p>Detection : ".(!empty($machindata->detection) ? $machindata->detection : '') ."</p>";
+        }
+
+        $sku_data = $this->SitefunctionIot->get_data_by_id("tbl_production_planning_data","resource_id",$resource_id,"mould_name",array("production_status"=>"0","starttime_working <="=>CURRENT_DATETIME,"endtime_working >="=>CURRENT_DATETIME))[0] ?? "";
+        if(!empty($sku_data)){
+            echo "<p>SKU : ".(!empty($sku_data->mould_name) ? $sku_data->mould_name : '') ."</p>";
+        }
+
+        //for counter code #vipin@03022024
+        if($is_counter){
+            $counter_tg = 0;
+            if($resource_id == 256){
+                $counter_tg = "tag1665";
+            }
+            if($resource_id == 274){
+                $counter_tg = "tag1750";
+            }
+            if($resource_id == 271){
+                $counter_tg = "tag1738";
+            }
+            if($resource_id == 272){
+                $counter_tg = "tag1742";
+            }
+            if($resource_id == 277){
+                $counter_tg = "tag1762";
+            }
+
+            if($counter_tg){
+                $current_hour = date('G');
+                if($current_hour < 6){
+                    $counter_start_time = date('Y-m-d',strtotime('-1 day')).' 06:00:00';
+                    $counter_end_time = date('Y-m-d').' 05:59:59';
+                }
+                else
+                {
+                    $counter_start_time = date('Y-m-d').' 06:00:00';
+                    $counter_end_time = date('Y-m-d',strtotime('+1 day')).' 05:59:59';
+                }
+
+                $resCounter = $this->db->query("SELECT ".$counter_tg." AS counter FROM plc_floattable_".$resource_id." WHERE created_at >= '".$counter_start_time."' AND created_at <= '".$counter_end_time."'  ORDER BY id DESC LIMIT 1");
+                $counterData = $resCounter->num_rows() > 0 ? $resCounter->row_array() : array('counter' => 0);
+                echo "<p>Counter : ".(!empty($counterData['counter']) ? $counterData['counter'] : '0') ."</p>";
+            }
+        }
+        //end for counter code
+        // echo $this->db->last_query();
+        // echo "<pre>";print_r($sku_data);exit();
+
+        //echo "<p>Machine Status : ".(!empty($machine_status) ? 'Running'.$running_symbol : 'Not Running'.$not_running_symbol) ."</p>";
+        // echo "<p>Trigger Count : ".(!empty($alarm_data) ? count($alarm_data) : 0)."</p>";
+        // $data['todate'] = $end_date.' '.$endTimett;
+        // echo json_encode($data);
+        exit(); 
+        // $this->load->view('things_connect/dashboard/machine_open_show',$this->data);
+        // echo "<pre>";print_r($this->data);exit();
+    }
+    // end
 }
 ?>

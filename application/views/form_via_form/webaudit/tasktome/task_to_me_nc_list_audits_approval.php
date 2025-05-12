@@ -32,7 +32,7 @@
 					<button type="button" data-value="1" class="filter-btn btn btn-warning <?=$isPending?$filterBtnClass:''?>">Pending</button>
 					<button type="button" data-value="2" class="filter-btn btn btn-success <?=$isCompleted?$filterBtnClass:''?>">Completed</button>
 					<!-- end@mitesh@28042025#filter_btn_ttm -->
-
+					 
 					<button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">Filter</button>
 					<a href="<?=site_url()?>admin/web/formviaform/tasktome/nc-audit-approval-list" type="button" class="btn btn-primary" id="clear_filter" style="display: none;">Clear Filter</a>
 				</div>
@@ -115,7 +115,6 @@
 			url: site_url+'admin/form_via_form/webaudit/v3web/FormWebNcAuditApprovalController/ncTaskAuditListFilter',
 			data:{offset:offset,filter:formDataObject,newUrl:newUrl},   
 			success:function(data){
-
 				// start@mitesh@28042025#filter_btn_ttm
 				makeFilterBtnActive();
 				// end@mitesh@28042025#filter_btn_ttm

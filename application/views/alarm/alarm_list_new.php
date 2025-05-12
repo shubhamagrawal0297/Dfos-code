@@ -174,7 +174,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 																			Upload Image
 																		</label>
 																		<a href="<?= site_url(); ?>uploads/alarmClosure/<?= $chkClosure->image ?>" target="_blank">
-																			<img src="<?= site_url(); ?>uploads/alarmClosure/<?= $chkClosure->image ?>" alt="" style="object-fit: contain; width: 150px; margin-top: 10px;" />
+																		<img src="<?= site_url(); ?>uploads/alarmClosure/<?= $chkClosure->image ?>" alt="" style="object-fit: contain; width: 150px; margin-top: 10px;" />
 																		</a>
 																	</div>
 																</div>

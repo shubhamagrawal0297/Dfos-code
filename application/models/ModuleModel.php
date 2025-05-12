@@ -91,10 +91,10 @@ Class ModuleModel extends CI_Model
         // if($platform_type != 1) {
         //     $sql .= " AND module_status=0";
         // }
-
-        $sql .= " AND module_status=0";
-        
         // end@maulik
+        
+        $sql .= " AND module_status=0"; //@kiran@25022025
+
         if(isset($array_arg['module_type']) && $array_arg['module_type'] != ''){
             $sql .= " AND module_type = '".$array_arg['module_type']."'";
         }
@@ -266,6 +266,212 @@ Class ModuleModel extends CI_Model
             return array();
         }
     }
+
+    // backup @maulik@05022025
+    // public function getAssignedModule($array_arg)
+    // {
+    //     $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
+    //     $user_role = $array_arg['user_role'] ?? $user_role;
+
+    //     if($user_role != 2 && !$array_arg['user_modules']){
+    //         return array();//return blank if no modules assigned expect companyadmin
+    //     }
+
+    //     // @maulik@02092024 - IT admin should get only those modules which is assigned for admin purpose
+    //     if($user_role == 7 && $array_arg['user_admin_modules'])
+    //     {
+    //         $array_arg['user_modules'] = $array_arg['user_admin_modules'] ? $array_arg['user_admin_modules'] : '';
+    //     }
+    //     // end@maulik
+    //     if($array_arg['user_modules'] && is_string($array_arg['user_modules'])){
+    //         $array_arg['user_modules'] = implode(',',array_filter(explode(',',$array_arg['user_modules'])));
+    //     }
+
+    //     $is_module_category = 0;
+    //     if($array_arg['company_id']){
+    //         $moduledepartment_list = $this->SitefunctionIot->get_data_by_id("tbl_department_master","company_id",$array_arg['company_id'],"*",array("deleted_at"=>"0000-00-00 00:00:00"));
+    //         if($moduledepartment_list){
+    //             $is_module_category = 1;
+    //         }
+
+    //     }
+    //     $path = site_url()."uploads/module_image/";
+        
+    //     $sql = "SELECT *, IFNULL(module_bgcolor,'') as module_bgcolor, CASE WHEN module_image !='' THEN CONCAT('".$path."','',module_image) ELSE '' END as module_image 
+    //         ,CASE WHEN module_department ='0' THEN 'Others' ELSE (select master_name from tbl_department_master where id = modules.module_department) END as module_category,'".$is_module_category."' as is_module_category,module_department as module_category_id
+
+    //         FROM modules WHERE deleted_at = '0000-00-00 00:00:00' AND module_status = 0";
+    //     if(isset($array_arg['module_type']) && $array_arg['module_type'] != ''){
+    //         $sql .= " AND module_type = '".$array_arg['module_type']."'";
+    //     }
+
+    //     if(isset($array_arg['module_department']) && $array_arg['module_department'] != ''){
+    //         $sql .= " AND module_department = '".$array_arg['module_department']."'";
+    //     }
+
+    //     if(isset($array_arg['company_id']) && $array_arg['company_id']){
+    //         $sql .= " AND company_id = '".$array_arg['company_id']."'";
+    //     }else{
+    //         $sql .= " AND module_group_id = '".$array_arg['module_group_id']."'";
+    //     }
+
+    //     if(!empty($array_arg['search_data'])){
+    //         $sql .= " AND module_name LIKE '%".$array_arg['search_data']."%'";
+    //     }
+        
+    //     if(isset($array_arg['user_modules']) && $array_arg['user_modules'] && $user_role !=2){
+    //         $user_modules = $array_arg['user_modules'];
+    //         if($user_modules){
+    //             $sql .= " AND module_id IN (".$user_modules.")"; 
+    //         }
+    //     }
+        
+    //     if(isset($array_arg['module_type']) && $array_arg['module_type']){
+    //         $sql .= " AND module_type = '".$array_arg['module_type']."'"; 
+    //     }
+    //     $sql .= " ORDER BY module_sort ASC";
+
+    //     // echo $sql;exit();
+    //     $res = $this->db->query($sql);
+
+    //     if ($res->num_rows() > 0)
+    //     {
+    //         $result = $res->result();
+    //         $data = array();
+    //         foreach ($result as $key => $value) {
+
+    //             //@mitesh@31072024 - Assign module category name when not assigned from admin.
+    //             if ($value->is_module_category == "0") {
+    //                 $value->is_module_category = "1";
+    //                 if($user_role == 2) {
+    //                     $value = $this->attachDepartmentCompanyAdmin($value);
+    //                 }
+    //                 else {
+    //                     $value = $this->attachDepartmentNormalUser($value);
+    //                 }
+    //             }
+    //             /* Dynamic Labels*/
+    //             $value->area_label = "Area";
+    //             $value->resource_label = "Resource";
+    //             /* end */
+
+    //             $value->app_labels = $this->getModuleLabel($value->module_id);
+
+    //           $image_url = $value->module_image;
+    //             $exp_img = explode('uploads/module_image/', $image_url);
+    //             if($exp_img){
+    //                 //$path = "uploads/module_image/".$exp_img[1];
+    //                 //@gunjan@11062024-Module image upload path updation for dashboard module images
+    //                 $path = IMAGES_UPLOAD_DISPLAY_PATH . $array_arg['company_id'] . '/module-images/'.$exp_img[1];//die;
+    //                 if (!file_exists($path)) {
+    //                    $value->module_image = site_url()."assets/image_used/module_icons/".$exp_img[1];
+    //                 }
+    //                 else{
+    //                     $value->module_image = site_url().IMAGES_UPLOAD_DISPLAY_PATH . $array_arg['company_id']. '/module-images/'.$exp_img[1];
+    //                 }
+    //                 //@end
+    //             }
+
+    //             $value->task_pending = "0";
+    //             $value->task_pending_count = "0";
+    //             //code commented by @kiran@24052024-9:57 PM - loading issue
+    //             /*if(isset($array_arg['is_api']) && $value->module_type == "form_via_form"){
+    //                 $this->load->model('FormViaFormTaskModel');
+    //                 $pend_arg = (object) array("module_id"=>$value->module_id,"user_id"=>$array_arg['user_id'],"filter_status"=>1);
+    //                 $pend_arg->is_totaltask = 1;
+    //                 $formvia_taskcount_main = $this->FormViaFormTaskModel->getMainformTaskListApi($pend_arg);
+    //                 $formvia_taskcount_main = empty($formvia_taskcount_main) ? '0':$formvia_taskcount_main;
+    //                 $formvia_taskcount_sub = $this->FormViaFormTaskModel->getSubformTaskListApi($pend_arg);
+    //                 $formvia_taskcount_sub = empty($formvia_taskcount_sub) ? '0':$formvia_taskcount_sub;
+    //                 $value->task_pending = (string)($formvia_taskcount_main + $formvia_taskcount_sub);
+
+    //                 // @maulik @09-05-2024 get count of subaudit secondary audit and approval audit+nc  
+    //                 $value->task_pending_count = (string)$this->Sitefunction->getPendingTasksCount($pend_arg);
+                    
+    //                 // $formvia_taskcount_secondary = $this->FormViaFormTaskModel->getSecondaryTaskListAPI($pend_arg);
+    //                 // $formvia_taskcount_secondary = empty($formvia_taskcount_secondary) ? '0' : $formvia_taskcount_secondary;
+
+    //                 // $formvia_taskcount_subTask = $this->FormViaFormTaskModel->getSubTaskListApi($pend_arg);
+    //                 // $formvia_taskcount_subTask = empty($formvia_taskcount_subTask) ? '0' : $formvia_taskcount_subTask;
+                    
+    //                 // $formvia_taskcount_approval_audit = $this->FormViaFormTaskModel->auditsTaskApprovalList($pend_arg);
+    //                 // $formvia_taskcount_approval_audit = empty($formvia_taskcount_approval_audit) ? '0' : $formvia_taskcount_approval_audit;
+
+    //                 // $formvia_taskcount_ncApprovals = $this->FormViaFormTaskModel->ncAuditApprovalList($pend_arg);
+    //                 // $formvia_taskcount_ncApprovals = empty($formvia_taskcount_ncApprovals) ? '0' : $formvia_taskcount_ncApprovals;
+    //                 // $value->task_pending_count = (string)(
+    //                 //     $formvia_taskcount_main +
+    //                 //     $formvia_taskcount_sub +
+    //                 //     $formvia_taskcount_secondary +
+    //                 //     $formvia_taskcount_subTask +
+    //                 //     $formvia_taskcount_approval_audit +
+    //                 //     $formvia_taskcount_ncApprovals
+    //                 // );
+                    
+    //                 // end
+
+    //                 // $arg_count = array("user_id"=>$array_arg['user_id'],"module_id"=>$value->module_id,"is_admin"=>0,"task_type"=>"open","taskto"=>"tome");
+    //                 // $value->task_pending = $this->FormViaFormDashboardModel->countApiTask($arg_count);
+    //                 // $value->task_pending = (string)$value->task_pending;
+    //             }*/
+    //             // for module expiry date #vipin@19Feb2024
+    //             $value->is_module_expire = '0';
+    //             // $value->module_expire_msg = '';
+    //             // add isset() in of condition #Maulik@29Mar2024
+    //             if(!empty($value->expiry_date) && (isset($array_arg['is_api']) ?? $array_arg['is_api'] || $user_role > 2)){
+    //                 // commented by maulik#29-03-2024
+    //                 // $is_expire = $this->Sitefunction->CheckExpireDate($value->expiry_date);
+    //                 // if($is_expire){
+    //                 //     $value->is_module_expire = '1';
+    //                 //     $value->module_expire_msg = 'Subscription of this module is expired';
+    //                 // }
+                    
+    //             }
+
+
+    //             //#Maulik#29Mar2024 Module expiry related api change
+    //             $value->expire_status = 0;
+    //             $value->expire_label = '';
+    //             $value->module_expire_msg = '';
+    //             if(!empty($value->expiry_date) && $array_arg['is_api']):
+    //                 $expireData = $this->checkModuleExpiry($value->expiry_date);
+    //                 if($expireData):
+    //                     $value->expire_label = $expireData['status_label'];
+    //                     $value->expire_status = $expireData['expire_status'];
+    //                     if($expireData['expire_status'] === 2)://Deactivated
+    //                         $value->module_expire_msg = $expireData['module_expire_msg'];
+    //                     endif;
+    //                 endif;
+    //             endif;
+    //             //#end
+
+    //             if(isset($array_arg['is_observation']) && $array_arg['is_observation']){
+
+    //                 $is_observation = $array_arg['is_observation'];
+
+    //                 $observation_module = array();
+
+    //                 if($is_observation == "obseravation" || $is_observation == "yes"){
+    //                     $observation_module = array("audit","records","question_audit","tags","mom","form_via_form");
+    //                 }else if($is_observation == "taskbyme" || $is_observation == "tasktome"){
+    //                     $observation_module = array("form_via_form");
+    //                 }
+                    
+    //                 if(!empty($observation_module) && is_array($observation_module) &&  in_array($value->module_type, $observation_module) ) {
+    //                     $data[] = $value;
+    //                 }
+
+    //             }else{
+    //                 $data[] = $value;
+    //             }
+    //         }
+    //         return $data;
+    //     }
+    //     else
+    //     {
+    //         return array();
+    //     }
+    // }
 
     function attachDepartmentCompanyAdmin($value)
     {
@@ -772,7 +978,7 @@ Class ModuleModel extends CI_Model
 
     public function getUserListModules($company_id){
         // @maulik@10022025 - add user_status = 0 check so that only active user will be show in list
-        $res = $this->db->query("SELECT CONCAT(firstname,' ',lastname) as name,user_id,user_type,user_modules FROM users where company_id = '".$company_id."' AND (user_role > 2 AND user_role !=4)  AND user_status = 0 AND deleted_at = '0000-00-00 00:00:00'");
+        $res = $this->db->query("SELECT CONCAT(firstname,' ',lastname) as name,user_id,user_type,user_modules FROM users where company_id = '".$company_id."' AND (user_role > 2 AND user_role !=4) AND user_status = 0 AND deleted_at = '0000-00-00 00:00:00'");
         if($res->num_rows() > 0){
             return $res->result();
         }else{
@@ -1085,8 +1291,8 @@ Class ModuleModel extends CI_Model
         }   
     }
 
-    public function getModuleResourceList($module_id) {
-        $res = $this->db->query("SELECT la.*, m.module_id FROM machine_maps m left join locations as la on m.location_id = la.location_id where m.module_id = ".$module_id." and la.location_status = '1' and la.compatibility_status = '1' and m.deleted_at = '0000-00-00 00:00:00' and la.deleted_at = '0000-00-00 00:00:00' order by la.created_at asc ");
+    public function getModuleResourceList($module_id,$company_id) {
+        $res = $this->db->query("SELECT la.*, m.module_id FROM machine_maps m left join locations as la on m.location_id = la.location_id where m.module_id = ".$module_id." AND la.company_id = ".$company_id." and la.location_status = '1' and la.compatibility_status = '1' AND la.planning_required_status = 1 and m.deleted_at = '0000-00-00 00:00:00' and la.deleted_at = '0000-00-00 00:00:00' order by la.created_at asc ");
         // echo $this->db->last_query();exit();
         if ($res->num_rows() > 0)
         {

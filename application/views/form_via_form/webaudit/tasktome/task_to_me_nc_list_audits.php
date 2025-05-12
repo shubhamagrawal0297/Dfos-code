@@ -57,11 +57,11 @@
         </div>
     </div>
 </div>
-
 <?php $this->load->view("layout/footer"); ?>
 
 <!-- Filter Modal -->
 <!-- //@kiran@30072024#ncsecondaryclosure - is_allfilter passed for all filter -->
+<!-- @mitesh@28042025#filter_btn_ttm - Add modal view below footer  -->
 <?php $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal',['showAnserFilter'=>false,'showResourceFilter'=>false,"is_allfilter"=>1]); ?>
 <!-- /.Filter Modal -->
 

@@ -132,9 +132,8 @@ $showLogHistoryIcon = $this->user_role == 2?true:false;#2 = Company Admin
                         <th>Date of Joining (DD/MM/YYYY)</th> <!-- @maulik@13122024 ## add doj field -->
                         <th>Employee ID</th>
                         <th <?= $isStatusAvailable ? '' : 'style="background-color: lightgrey;"'?>>Status</th>
-                        <th <?= $isNotificationAvailable ? '' : 'style="background-color: lightgrey;"'?>>Email Notification</th>
-                        <th <?= $isNotificationAvailable ? '' : 'style="background-color: lightgrey;"'?>>Push Notification</th>
-                        <!-- <th <?= $isMandatoryChangePassword ? '' : 'style="background-color: lightgrey;"'?>>Mandatory Change Password</th>@gunjan@0312024 ##enable Mandatory Change Password -->
+                        <th class="text-center" <?= $isNotificationAvailable ? '' : 'style="background-color: lightgrey;"'?>>Email Notification</th>
+                        <th class="text-center" <?= $isNotificationAvailable ? '' : 'style="background-color: lightgrey;"'?>>Push Notification</th>
                         <th>Mandatory Change Password</th><!--@gunjan@0312024 ##enable Mandatory Change Password -->
                         <!-- // @maulik @05112024 ##userpersona -->
                         <th <?= $isMFAAvailable ? '' : 'style="background-color: lightgrey;"' ?>>MFA</th> <!--@maulik@27092024 ##MFA-->
@@ -145,7 +144,7 @@ $showLogHistoryIcon = $this->user_role == 2?true:false;#2 = Company Admin
                         <?php endif;?>
                         <!-- End -->
                     </tr>
-                </thead>
+                </head>
             </table>
         </div>
     </div>
@@ -254,7 +253,7 @@ $(document).ready(function(){
     $('#sample_1').DataTable().destroy();
     var table = $('#sample_1').DataTable({
         order: [],
-        dom: 'lBfrtip',
+        dom: 'Blfrtip',
         scrollX: true,
         buttons: [
             'excel'
@@ -301,7 +300,7 @@ $(document).ready(function(){
 
                     //@mitesh@02042025#UserLog
                     let showLogHistoryIcon = `<?=$showLogHistoryIcon ? true : false;?>`;
-
+                    
                     var deletemsg = "'Are you sure want to delete?'";
                     // @maulik @30082024 ##userpersona
                     if(isEditIconAvailable){
@@ -319,8 +318,9 @@ $(document).ready(function(){
                     }
                     // end
                     if(detail.user_qrcode && detail.user_qrcode_url){
-                        html_action += `<a href="${detail.user_qrcode_url}" class=" ml-2" target="_blank" style="padding: 15px 10px 12px 10px;"><img src="${detail.user_qrcode_url}" width="30"></a>`;
+                        html_action += `<a href="${detail.user_qrcode_url}" class=" ml-2" target="_blank" style="padding: 15px 10px 12px 0px;"><img src="${detail.user_qrcode_url}" width="39" style="margin-bottom:3%"></a>`;
                     }
+
                     
                     html_action += `<div class='mt-3'>`;
                     if(isAssignSiteAvailable){
@@ -383,6 +383,7 @@ $(document).ready(function(){
             },
             {
                 data:'',
+                class:'text-center',
                 render: function (data, type, detail, meta) {
                     var is_checkd = detail.is_email_notification == 1 ? 'checked' : '';
                     // @maulik @30082024 ##userpersona
@@ -395,6 +396,7 @@ $(document).ready(function(){
             },
             {
                 data:'',
+                class:'text-center',
                 render: function (data, type, detail, meta) {
                     var is_checkd = detail.is_push_notification == 1 ? 'checked' : '';
                     // @maulik @30082024 ##userpersona
@@ -465,15 +467,17 @@ $(document).ready(function(){
                     },
                 }
                 //End@kiran
+
+
             ]
-    });
-    
+        });
+
     //@bhavesh24032025 - module filter apply button.
     $(document).on('click', '#btnFilterModule', function(){
         table.draw();
     });
 
-//}
+// }
 
  
 /*$('#sample_1').on('switchChange.bootstrapSwitch', '.user_notification_email', function(e, state) {*/

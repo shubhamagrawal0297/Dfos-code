@@ -155,23 +155,23 @@ $this->load->view("layout/header");
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">
-                    Are you sure want to <span id="stText"></span> ?
+					Are you sure want to <span id="stText"></span> ?
                 </h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span>
                 </button>
             </div>
             <div class="modal-body">
-                <form method="get" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/updatePlanStatus');?>">
-                    <input type="hidden" id="plan_id_input" name="planned_id" value="" >
-                    <input type="hidden" id="status_input" name="status" value="" >
-                    <div class="form-group">
-                        <label for="remark">Add a remark:</label>
-                        <input class="form-control m-input" type="text" name="remark" id="remark" required />       
-                    </div>
-                    <div class="form-group text-right">
-                        <input type="submit" class="btn btn-primary" name="Update" value="Update" />
-                    </div>
-                </form>             
+				<form method="get" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/updatePlanStatus');?>">
+					<input type="hidden" id="plan_id_input" name="planned_id" value="" >
+					<input type="hidden" id="status_input" name="status" value="" >
+					<div class="form-group">
+						<label for="remark">Add a remark:</label>
+						<input class="form-control m-input" type="text" name="remark" id="remark" required />		
+					</div>
+					<div class="form-group text-right">
+                		<input type="submit" class="btn btn-primary" name="Update" value="Update" />
+                	</div>
+				</form>				
             </div>
         </div>
     </div>
@@ -184,9 +184,9 @@ $this->load->view("layout/header");
 <script type="text/javascript">
 
     $('#datefilter').datepicker({
-        format: 'dd-mm-yyyy',
-        todayBtn: "linked",
-        clearBtn: true,
+    	format: 'dd-mm-yyyy',
+    	todayBtn: "linked",
+    	clearBtn: true,
         todayHighlight: true,
         orientation: "bottom left",
         templates: {
@@ -196,14 +196,14 @@ $this->load->view("layout/header");
     });
     // @maulik@24022025 ## commented
     // $('.applydatefilter').on('click',function(e){
-    //  e.preventDefault();
-    //      ajaxTableLoad();
-    // });
+	// 	e.preventDefault();
+	// 	    ajaxTableLoad();
+	// });
 
     // @maulik@21012025 ## filter data on change event
     $('#status').on('change',function(e){
         e.preventDefault();
-        ajaxTableLoad();
+		ajaxTableLoad();
     });
     // end@maulik
     var user_role = '<?= $user_role; ?>';
@@ -347,14 +347,14 @@ $this->load->view("layout/header");
         });
     }
     $("#sample_1").on("click", ".status_btn", function(e, state){
-        var status = e.target.checked;
-        var planned_id = $(this).attr('rel');
-        status = status == true ? 'Active' : 'InActive';
-        $("#stText").text(status);
-        $("#plan_id_input").val(planned_id);
-        $("#status_input").val(status);
-        $('#planned-status-model').modal('toggle');
-        return false;
+    	var status = e.target.checked;
+    	var planned_id = $(this).attr('rel');
+    	status = status == true ? 'Active' : 'InActive';
+		$("#stText").text(status);
+		$("#plan_id_input").val(planned_id);
+		$("#status_input").val(status);
+		$('#planned-status-model').modal('toggle');
+		return false;
     });
     $("#sample_1").on("click", ".plan_info", function() {
         var machine_id = $(this).attr('rel');

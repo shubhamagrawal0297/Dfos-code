@@ -310,13 +310,13 @@ if ($is_open_url) {
 	<div class="row">
 		<div class="col-md-12">
 			<?php
- 			if(!$is_open_url)
- 			{ #@mitesh@03042025#Style4OpenURL - Hide back button in case of open url 
- 			?>
- 				<button class="btn btn-secondary mb-2" onclick="confirmSwal()">Back</button>
- 				<?php
- 			}
- 			?>
+			if(!$is_open_url)
+			{ #@mitesh@03042025#Style4OpenURL - Hide back button in case of open url 
+			?>
+				<button class="btn btn-secondary mb-2" onclick="confirmSwal()">Back</button>
+				<?php
+			}
+			?>
 			<div class="AuditView" style="border-radius: 0;text-align: center;">
 				<strong style="text-align: center;font-size: 15px;"><?= $other_data->fvf_main_form_name; ?></strong>
 				<!-- Audit Dynamic buttons -->
@@ -453,7 +453,6 @@ if ($is_open_url) {
 												$convertFunction = 'toTitleCase';
 												break;
 										}
-
 										?>
 										<textarea class="form-control" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" oninput="autoResize(this,<?=$value->fvf_main_field_id?>);convertText(this, '<?= $convertFunction; ?>')" id="Textbox<?= $value->fvf_main_field_id; ?>_#clone_number#" required></textarea>
 									<?php } ?>
@@ -1348,7 +1347,10 @@ if ($is_open_url) {
                         type: "POST",
                         data: {
                             answer: selectedValue,
-                            option_id: selectedOptionId
+                            option_id: selectedOptionId,
+							user_id: "<?= $this->user_id ?>",
+							token: "<?= $this->Authorization ?>",
+							fvf_schedule_id: "<?= $fvf_schedule_id ?>",
                         },
                         success: function(res) {
                             if(res.status == 'success')

@@ -1345,7 +1345,6 @@ class ComputerVisionController extends CI_Controller
             $alarm_id = $_GET['alarm_id'];
         }
 
-
         //$list_id = $this->uri->segment(3);
         $boolean_id = $this->uri->segment(4);
         if ($boolean_id != '') {
@@ -1354,6 +1353,7 @@ class ComputerVisionController extends CI_Controller
         }
         $alaram_data = $this->Sitefunction->getIdWiseData("alarms", "alarm_id", $alarm_id);
         $location_id = $alaram_data->resource_id ?? 0;
+        // echo  $location_id;exit;
         $data['tag_list'] = $this->SitefunctionIot->get_data_by_id("ank_tags", "resource_id", $location_id, "*", array("deleted_at" => "0000-00-00 00:00:00"));
 
         // echo "<pre>";print_r($data['edit_data']);exit();
@@ -1384,6 +1384,7 @@ class ComputerVisionController extends CI_Controller
         $data['tag_list'] = $this->SitefunctionIot->get_data_by_id("ank_tags", "resource_id", $location_id, "*", array("deleted_at" => "0000-00-00 00:00:00"));
 
         $data['counter_list'] = $this->Sitefunction->getCounterListData($this->company_id, $this->user_id, $list_id, $alarm_id);
+        
         $this->load->view('computer_vision/counter_type', $data);
     }
 
@@ -2407,6 +2408,10 @@ class ComputerVisionController extends CI_Controller
         if (!empty($static_module_id)) {
             $this->module_id = $static_module_id;
         }
+
+        if(!isset($this->module_id) || empty($this->module_id)){
+            redirect('admin/dashboard?clear=1','refrsh');
+        }
         $resource_id = $this->input->get("resource_id") ?? $this->input->get("location_id");
         $fromdate = $this->input->get("fromdate");
         $tag_id = $this->input->get("tag_id");
@@ -3130,89 +3135,93 @@ class ComputerVisionController extends CI_Controller
             //    echo "<pre>";print_r($get_table);exit();
             if (!empty($get_table)) {
                 $table_name = 'plc_floattable_' . $get_table->resource_id;
-                $resultData = $this->Sitefunction->getTablePlc($colname, 'id', 'desc', $table_name);
 
-                if ($resultData) {
-                    //echo "<pre>";print_r($resultData);exit();
+                if($this->db->field_exists($colname, $table_name)){
+                    $resultData = $this->Sitefunction->getTablePlc($colname, 'id', 'desc', $table_name);
+                    if ($resultData) {
+                        //echo "<pre>";print_r($resultData);exit();
 
-                    $response  = '<table border="0" width="100%">';
-                    $response .=    '<thead>';
-                    $response .=    '<tr>';
-                    $response .=    '<th title="Field #2">';
-                    $response .=    'Value';
-                    $response .=    '</th>';
-                    // $response .= '<th title="Field #2">';
-                    // $response .= 'Parameter Name';
-                    // $response .= '</th>';
-                    $response .=    '<th title="Field #2">';
-                    $response .=    'Created at';
-                    $response .=    '</th>';
-                    $response .=    '</tr>';
-                    $response .=    '</thead>';
-                    $response .=    '<tbody>';
+                        $response  = '<table border="0" width="100%">';
+                        $response .=    '<thead>';
+                        $response .=    '<tr>';
+                        $response .=    '<th title="Field #2">';
+                        $response .=    'Value';
+                        $response .=    '</th>';
+                        // $response .= '<th title="Field #2">';
+                        // $response .= 'Parameter Name';
+                        // $response .= '</th>';
+                        $response .=    '<th title="Field #2">';
+                        $response .=    'Created at';
+                        $response .=    '</th>';
+                        $response .=    '</tr>';
+                        $response .=    '</thead>';
+                        $response .=    '<tbody>';
 
-                    foreach ($resultData as $result) {
-                        $response .= '<tr>';
-                        $response .= '<td>' . $result->tag_data . '</td>';
-                        //$response .= '<td>'.$result->tag_id.'</td>';
-                        $response .= '<td>' . $result->created_at . '</td>';
-                        $response .= '</tr>';
-                    }
-
-                    $response .= '</tbody>';
-                    $response .= '</table>';
-
-
-                    if ($get_table->alarm_users) {
-                        $userArr = explode(',', $get_table->alarm_users);
-                        $UserID = array();
-                        foreach ($userArr as $uKey => $uValue) {
-                            $userData = $this->CommonConnectionModel->fetchSingleData('users', array('user_id' => $uValue));
-
-                            $email = ($userData) ? $userData->email : '';
-                            $created_at = $resultData[0]->created_at;
-                            $tag_data = $resultData[0]->tag_data;
-                            //$date->parameter_id;
-
-                            $cc = 'er.chandrama@gmail.com';
-                            $subject = $get_table->alarm_name . ' On ' . $get_table->location_name;
-                            $messageNotification  = $get_table->message . ' On ' . $get_table->location_name . ', ' . $tag_data . ' at ' . $created_at;
-                            $message = "Dear Sir/Ma'am, <br><br> Pls find the Parameter Details Below, <br><br>
-                            Alarm Name : " . $get_table->alarm_name . " <br>
-                            Parameter Name : " . $get_table->tag_type . " <br>
-                            Message : " . $messageNotification . " <br>
-                            <br>
-                            Thanks ! <br>";
-
-                            // @Nilesh@17042025##-email content showing bug resolved.
-                            $arg = (object)array(
-                                "email"=>$email,
-                                "subject"=>$subject,
-                                "message"=>$message,
-                                "cc"=> null
-                            );
-                            $res = $this->EmailModel->sendMailNew($arg);
-                            // end
-
-                            // $this->EmailModel->sendEmail($email, null, $subject, $message);
-                            $res = 1;
-                            if ($res) {
-                                $alarm_id = $get_table->alarm_id;
-                                $module_id = $get_table->module_id;
-                                $whereArray = array('module_id' => $get_table->module_id, 'user_id' => $uValue, 'message' => $messageNotification, 'subject' => $subject);
-                                $this->NotificationModel->sendNotificationinfoModelPopup($whereArray);
-                                $UserID[] = $uValue;
-                            }
+                        foreach ($resultData as $result) {
+                            $response .= '<tr>';
+                            $response .= '<td>' . $result->tag_data . '</td>';
+                            //$response .= '<td>'.$result->tag_id.'</td>';
+                            $response .= '<td>' . $result->created_at . '</td>';
+                            $response .= '</tr>';
                         }
-                        $user_imp = implode(',', $UserID);
-                        $insertData = array("user_id" => $user_imp, "title" => $subject, "description" => $messageNotification, "alarm_id" => $alarm_id, "module_id" => $module_id, "tag_value" => $tag_data, "notification_type" => "manual");
-                        $insertData['created_at'] = CURRENT_DATETIME;
-                        $data_insert_id = $this->Sitefunction->insertData("ank_trigger_push_notification", $insertData);
 
-                        echo $response;
+                        $response .= '</tbody>';
+                        $response .= '</table>';
+
+
+                        if ($get_table->alarm_users) {
+                            $userArr = explode(',', $get_table->alarm_users);
+                            $UserID = array();
+                            foreach ($userArr as $uKey => $uValue) {
+                                $userData = $this->CommonConnectionModel->fetchSingleData('users', array('user_id' => $uValue));
+
+                                $email = ($userData) ? $userData->email : '';
+                                $created_at = $resultData[0]->created_at;
+                                $tag_data = $resultData[0]->tag_data;
+                                //$date->parameter_id;
+
+                                $cc = 'er.chandrama@gmail.com';
+                                $subject = $get_table->alarm_name . ' On ' . $get_table->location_name;
+                                $messageNotification  = $get_table->message . ' On ' . $get_table->location_name . ', ' . $tag_data . ' at ' . $created_at;
+                                $message = "Dear Sir/Ma'am, <br><br> Pls find the Parameter Details Below, <br><br>
+                                Alarm Name : " . $get_table->alarm_name . " <br>
+                                Parameter Name : " . $get_table->tag_type . " <br>
+                                Message : " . $messageNotification . " <br>
+                                <br>
+                                Thanks ! <br>";
+
+                                // @Nilesh@17042025##-email content showing bug resolved.
+                                $arg = (object)array(
+                                    "email"=>$email,
+                                    "subject"=>$subject,
+                                    "message"=>$message,
+                                    "cc"=> null
+                                );
+                                $res = $this->EmailModel->sendMailNew($arg);
+                                // end
+                                
+                                // $this->EmailModel->sendEmailNew($email, null, $subject, $message);
+                                $res = 1;
+                                if ($res) {
+                                    $alarm_id = $get_table->alarm_id;
+                                    $module_id = $get_table->module_id;
+                                    $whereArray = array('module_id' => $get_table->module_id, 'user_id' => $uValue, 'message' => $messageNotification, 'subject' => $subject);
+                                    $this->NotificationModel->sendNotificationinfoModelPopup($whereArray);
+                                    $UserID[] = $uValue;
+                                }
+                            }
+                            $user_imp = implode(',', $UserID);
+                            $insertData = array("user_id" => $user_imp, "title" => $subject, "description" => $messageNotification, "alarm_id" => $alarm_id, "module_id" => $module_id, "tag_value" => $tag_data, "notification_type" => "manual");
+                            $insertData['created_at'] = CURRENT_DATETIME;
+                            $data_insert_id = $this->Sitefunction->insertData("ank_trigger_push_notification", $insertData);
+
+                            echo $response;
+                        }
+                    } else {
+                        echo "No record found for trigger";
                     }
-                } else {
-                    echo "No record found for trigger";
+                }else{
+                    echo 'Tag ID('. $colname . ') has been deleted from the raw table('.$table_name.')';
                 }
             }
         }

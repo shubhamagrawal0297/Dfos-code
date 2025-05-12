@@ -2114,8 +2114,6 @@ class FormViaFormWebController extends CI_Controller
         if ($fvf_main_ans_id) {
             $url  = site_url() . "api/v2/formviaform/mainform/answer-data-view?user_id=" . $this->user_id . "&fvf_main_ans_id=" . $fvf_main_ans_id;
             $audit_data = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
-            // echo '<pre>'; print_r($audit_data);
-            // exit;
             $data['audit_data'] = $audit_data;
             $url_responsbility  = site_url() . "api/v1/checksheet/audit/task/responsibility_list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&form_id=" . $fvf_main_form_id;
             $data['apidata_responsbility'] = $this->Sitefunction->callAPI("GET", $url_responsbility, "", $this->Authorization);
@@ -2131,7 +2129,7 @@ class FormViaFormWebController extends CI_Controller
             $data['form_id'] = $this->input->get("formID"); //@shraddha23052024
             $data['fvf_section_id'] = $this->input->get("fvf_section_id"); //@shraddha24052024
 
-            // echo '<pre>'//This Data will be shown on modal @mitesh04072024; 
+            // echo '<pre>';//This Data will be shown on modal @mitesh04072024; 
             // print_r($data);
             // echo '</pre>'; 
             // exit;
@@ -2141,6 +2139,8 @@ class FormViaFormWebController extends CI_Controller
     
     public function auditEditStore()
     {
+        // echo "<pre>";
+        // print_r($_POST);die;
         $fvf_main_ans_id = $this->input->post("fvf_main_ans_id");
         $formID = $this->input->post("fvf_main_form_id"); //@shraddha@23052024
         $fvf_section_id = $this->input->post("fvf_section_id"); //@shraddha@24052024

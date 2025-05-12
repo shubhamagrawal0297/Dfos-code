@@ -177,14 +177,15 @@
                 <?php } ?>
                 <?php if ($audit_data->fvf_main_field_type == "Number") { ?>
                     <!-- <input type="number" name="answer" value="<?php echo $audit_data->answer; ?>" class="form-control" step="any" required onkeyup="return checkNCworkflow(<?= $audit_data->fvf_main_field_id; ?>)"> -->
-
-                    <!-- @mitesh@25042025#is_outrange_nc_enabled = is_outrange_nc_enabled attribute added -->
+                    
+                    <!-- @mitesh@25042025#is_outrange_nc_enabled = is_outrange_nc_enabled attribute added, id added, is_remark_outrange added  -->
                     <input type="number" name="answer" value="<?php echo $audit_data->answer; ?>" class="form-control"
                         step="any" required
                         id="numberidv_<?= $audit_data->fvf_main_field_id; ?>"
                         is_outrange_nc_enabled="<?= $audit_data->is_outrange_nc_enabled ?>"
                         is_remark_outrange="<?= $audit_data->is_remark_outrange ?>"
-                        onkeyup="return changeNumberAns(this,{is_number_range:<?= $audit_data->is_number_range; ?>,number_min_range:<?= $audit_data->number_min_range; ?>,number_max_range:<?= $audit_data->number_max_range; ?>,question_id:<?= $audit_data->fvf_main_field_id; ?>,is_targetdate_required:<?= $audit_data->is_targetdate_required; ?>})">
+                        onkeyup="return changeNumberAns(this,{is_number_range:<?= $audit_data->is_number_range; ?>,number_min_range:<?= $audit_data->number_min_range; ?>,number_max_range:<?= $audit_data->number_max_range; ?>,question_id:<?= $audit_data->fvf_main_field_id; ?>,is_targetdate_required:<?= $audit_data->is_targetdate_required; ?>})"
+                        >
                 <?php } ?>
 
                 <?php
@@ -824,9 +825,9 @@
                 ?>
                 <!-- <br> -->
                 <div id="AnswerRemarkDiv" style="<?= $is_answer_remark ?>" class="mt-2">
-                    <label>Remark</label>
+                <label class="form-label">Remark</label>
                     <input type="text" name="answer_remark" id="answerRemark"
-                        value="<?php echo $audit_data->answer_remark; ?>" class="form-control" <?= $required ?>>
+                     value="<?php echo $audit_data->answer_remark; ?>" class="form-control" <?= $required ?>>
                 </div>
 
                 <?php //if($audit_data->answer_image): 
@@ -1089,6 +1090,7 @@
         secondStep: 1, //@kiran@31052024
         showSeconds: true, //@kiran@31052024
     });
+
     //@mitesh@23042025#DateAndSliderInAuditEdit
     <?php if ($is_range == '1') { ?>
         bindSliderJs();
@@ -1744,6 +1746,7 @@
     // Maulik @01-05-2024 show selected color in dropdown and responsibility div if notok flag is enabled
     $(document).ready(function() {
 
+        // @mitesh@25042025#is_outrange_nc_enabled
         var numberRange = document.querySelector('#numberidv_<?= $audit_data->fvf_main_field_id; ?>');
         if (numberRange) {
             changeNumberAns(numberRange, 
@@ -1755,6 +1758,7 @@
                 is_targetdate_required:<?= $audit_data->is_targetdate_required; ?>
             });
         }
+        // end@mitesh@25042025#is_outrange_nc_enabled
 
         $('.edit-file').click(function() {
             // Find the closest parent with the class .col-md-8 and show the .upload-image input
@@ -2014,7 +2018,7 @@
     function changeNumberAns(thiselement, json_object) {
         var question_id = json_object.question_id;
         var current_val = $(thiselement).val();
-
+        
         // @mitesh@25042025#is_outrange_nc_enabled
         var is_outrange_nc_enabled = $(thiselement).attr('is_outrange_nc_enabled');
         var is_remark_outrange = $(thiselement).attr('is_remark_outrange');
@@ -2032,6 +2036,7 @@
             $("#AnswerRemarkDiv").hide();
             $("#answerRemark").removeAttr("required");
         }
+        // end@mitesh@25042025#is_outrange_nc_enabled
         
         $(thiselement).attr('style', 'border-color:lightgray !important');
         $('.responsbility-div-normal').hide();
@@ -2043,7 +2048,7 @@
         if (json_object.is_number_range && (current_val < json_object.number_min_range || current_val > json_object
                 .number_max_range)) {
             $(thiselement).attr('style', 'border-color:red !important');
-
+            
             // @mitesh@25042025#is_outrange_nc_enabled = is_outrange_nc_enabled == 1 condition added
             if(is_outrange_nc_enabled == 1)
             {

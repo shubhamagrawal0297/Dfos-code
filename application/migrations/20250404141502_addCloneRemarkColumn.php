@@ -1,6 +1,7 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
+//@mitesh@04042025#RemarkDynamicLabel
 class Migration_AddCloneRemarkColumn extends CI_Migration {
 
     public function up() {

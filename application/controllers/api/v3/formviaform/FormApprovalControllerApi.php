@@ -516,7 +516,7 @@ class FormApprovalControllerApi extends REST_Controller {
                 //End
             }
             // end
-            
+
             $approve_status_name  = $approve_status == 1 ? "Approved" : "Rejected";
             $response = [
                 'status' => 'success',
@@ -533,6 +533,110 @@ class FormApprovalControllerApi extends REST_Controller {
             $this->response($response, 400);
         }
     }
+
+    //@kiran@05032024#sequenceapproval- New api for audit approval store
+    // public function approvalSubmitNew_post(){
+        
+    //     try {
+    //         $user_id = $this->input->post("user_id");
+    //         $approve_status = $this->input->post("approve_status");// 1 : approved,2 : rejected
+    //         $approver_remark = $this->input->post("approver_remark");
+    //         $fvf_main_audit_id = $this->input->post("fvf_main_audit_id");
+
+    //         $param_req = ['fvf_main_audit_id', 'user_id','approve_status'];
+    //         $param_error = $this->authorizationcheck->checkRequiredParameters($param_req,'post');
+    //         if ($param_error):
+    //             $this->response($param_error, 403);
+    //         endif;
+
+    //         $decodedToken = $this->authorizationcheck->checkAuthorization();
+    //         if (!$decodedToken):
+    //             $response = [
+    //                 'status' => 'invalid',
+    //                 'message' => SESSION_EXPIRE_MSG
+    //             ];
+    //             $this->response($response, 403);
+    //         endif;
+
+    //         $auditdata = $this->Sitefunction->fetchData("form_via_form_main_audits",["fvf_main_audit_id" => $fvf_main_audit_id], 'fvf_main_form_id,module_id,approval_type')[0] ?? false;
+    //         if($auditdata->approval_type == 3){//Sequencial approval
+    //             $sequenceApprove = array(
+    //                 "audit_id"=>$fvf_main_audit_id,
+    //                 "approve_status"=>$approve_status,
+    //                 "approver_remark"=>$approver_remark,
+    //                 "approver_id"=>$user_id,
+    //                 "created_at"=>CURRENT_DATETIME,
+    //                 "updated_at"=>CURRENT_DATETIME
+    //             );
+    //             $this->Sitefunction->insertData("form_via_form_main_audit_approvers",$sequenceApprove);
+
+    //             //@kiran@05032024-Match count of approval if it match then store final approval in audit table
+    //             $is_approvestore = 0;
+    //             $approveCheckQuery = "
+    //                 SELECT COUNT(id) AS approval_count FROM form_via_form_main_approvers 
+    //                 WHERE form_id = ? AND deleted_at = '0000-00-00 00:00:00'
+    //                 UNION ALL 
+    //                 SELECT COUNT(id) AS approval_count FROM form_via_form_main_audit_approvers 
+    //                 WHERE audit_id = ?
+    //             ";
+    //             $approveCheck = $this->db->query($approveCheckQuery, [$auditdata->fvf_main_form_id, $fvf_main_audit_id])->result();
+    //             if (!empty($approveCheck) && isset($approveCheck[0]->approval_count, $approveCheck[1]->approval_count) &&
+    //                 $approveCheck[0]->approval_count == $approveCheck[1]->approval_count) {
+    //                 $is_approvestore = 1;
+    //             }
+                
+    //             //@kiran@12032024#sequenceapproval - Consider audit status as rejected if rejected by any level of approver
+    //             if($approve_status == 2):
+    //                 $is_approvestore = 1;//Audit Rejected
+    //             endif;
+    //             //End
+
+    //             if($is_approvestore):
+    //                 $audit_approve = array(
+    //                     "approve_status" => $approve_status,
+    //                     "approver_remark" => $approver_remark,
+    //                     "approver_id" => $user_id,
+    //                     "approved_at" => CURRENT_DATETIME
+    //                 );
+    //                 $up_res = $this->Sitefunction->updateData("form_via_form_main_audits", "fvf_main_audit_id", $fvf_main_audit_id, $audit_approve);
+    //             endif;
+    //             //End
+    //         }else{
+    //             $audit_approve = array(
+    //                 "approve_status"=>$approve_status,
+    //                 "approver_remark"=>$approver_remark,
+    //                 "approver_id"=>$user_id,
+    //                 "approved_at"=>CURRENT_DATETIME
+    //             );
+    //             $up_res = $this->Sitefunction->updateData("form_via_form_main_audits","fvf_main_audit_id",$fvf_main_audit_id,$audit_approve);
+    //         }
+
+    //         //@kiran@11072024#botforbuttonNew - Button BOT on Audit approval
+    //         $this->load->model("v3/BotModel");
+    //         $btnlocationID = $approve_status == 1 ? 6 : 7; // 8 as Approved Bot , 9 : Rejected bot
+    //         $findBot = $this->Sitefunction->fetchData("modules_url",["module_id"=>$auditdata->module_id,"button_url_type"=>'3',"is_button_location"=>$btnlocationID])[0] ?? false;
+    //         if($findBot):
+    //             $argb = array("form_id"=>$auditdata->fvf_main_form_id,"audit_id"=>$fvf_main_audit_id,"audit_date"=>CURRENT_DATETIME,"id"=>$findBot->modules_url_id);
+    //             $this->BotModel->dynamicButtonBotApi($argb);
+    //         endif;
+    //         //End
+            
+    //         $approve_status_name  = $approve_status == 1 ? "Approved" : "Rejected";
+    //         $response = [
+    //             'status' => 'success',
+    //             'message' => 'Audit '.$approve_status_name.' successfully',
+    //             'Root'=> (object)array()
+    //         ];
+    //         $this->response($response, 200);
+
+    //     }catch (Exception $e) {
+    //         $response = [
+    //             'status' => 'error',
+    //             'message' => $e->getMessage()
+    //         ];
+    //         $this->response($response, 400);
+    //     }
+    // }
     
 }
 ?>

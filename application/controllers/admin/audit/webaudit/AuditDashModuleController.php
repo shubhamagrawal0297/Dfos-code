@@ -22,7 +22,7 @@ class AuditDashModuleController extends CI_Controller {
     public function auditMyChecksheet()
     {
         $url_chk  = site_url()."api/v1/checksheet/list?user_id=".$this->user_id."&module_id=".$this->module_id;
-        $data['checksheet_list'] = $this->callAPI("GET",$url_chk,"",$this->Authorization);
+        $data['checksheet_list'] = $this->Sitefunction->callAPI("GET",$url_chk,"",$this->Authorization);
         
         $prefix_data = $this->Sitefunction->getIdWiseData("module_prefix","module_id",$this->module_id);
         $data['module_prefix'] = $prefix_data->prefix;  
@@ -33,7 +33,7 @@ class AuditDashModuleController extends CI_Controller {
     public function auditDepartment()
     {
         $url  = site_url()."api/v1/department/list?user_id=".$this->user_id;
-        $data['department_list'] = $this->callAPI("GET",$url,"",$this->Authorization);
+        $data['department_list'] = $this->Sitefunction->callAPI("GET",$url,"",$this->Authorization);
         $this->load->view('audit/webaudit/audit_department_list',$data);
     }
 
@@ -42,7 +42,7 @@ class AuditDashModuleController extends CI_Controller {
         $department_id = $this->input->get("department_id");
         $url  = site_url()."api/v1/location/list?user_id=".$this->user_id."&department_id=".$department_id."&module_type=audit&module_id=".$this->module_id;
         $data['department_id'] = $department_id;
-        $data['location_list'] = $this->callAPI("GET",$url,"",$this->Authorization);
+        $data['location_list'] = $this->Sitefunction->callAPI("GET",$url,"",$this->Authorization);
         $this->load->view('audit/webaudit/audit_location_list',$data);
     }
     
@@ -51,7 +51,7 @@ class AuditDashModuleController extends CI_Controller {
         $location_id = $this->input->get("location_id");
         $department_id = $this->input->get("department_id");
         $url  = site_url()."api/v1/checksheet/list?user_id=".$this->user_id."&location_id=".$location_id."&module_id=".$this->module_id;
-        $data['checksheet_list'] = $this->callAPI("GET",$url,"",$this->Authorization);
+        $data['checksheet_list'] = $this->Sitefunction->callAPI("GET",$url,"",$this->Authorization);
         $data['location_id'] = $location_id;
         $data['department_id'] = $department_id;
 
@@ -63,7 +63,7 @@ class AuditDashModuleController extends CI_Controller {
         $location_id = $this->input->get("location_id");
         $department_id = $this->input->get("department_id");
         $url  = site_url()."api/v1/checksheet/list?user_id=".$this->user_id."&location_id=".$location_id."&module_id=".$this->module_id;
-        $data['checksheet_list'] = $this->callAPI("GET",$url,"",$this->Authorization);
+        $data['checksheet_list'] = $this->Sitefunction->callAPI("GET",$url,"",$this->Authorization);
         $data['location_id'] = $location_id;
         $location_name = $this->Sitefunction->getIdWiseData("locations","location_id",$location_id);
         $data['location_name'] = $location_name->location_name;
@@ -97,9 +97,9 @@ class AuditDashModuleController extends CI_Controller {
             $data['is_section_wise_audit'] = 1;
         }
 
-        $data['question_list'] = $this->callAPI("GET",$url,"",$this->Authorization);
+        $data['question_list'] = $this->Sitefunction->callAPI("GET",$url,"",$this->Authorization);
         $url  = site_url()."api/v1/checksheet/audit/task/responsibility_list?user_id=".$this->user_id;
-        $data['responsibility_list'] = $this->callAPI("GET",$url,"",$this->Authorization);
+        $data['responsibility_list'] = $this->Sitefunction->callAPI("GET",$url,"",$this->Authorization);
 
         $this->load->view('audit/webaudit/audit_question_list',$data);
     }
@@ -142,7 +142,7 @@ class AuditDashModuleController extends CI_Controller {
 
         $url  = site_url()."api/v1/section/list?user_id=".$this->user_id."&checksheet_id=".$checksheet_id."&audit_unique_id=".$audit_unique_id;
 
-        $data['section_list'] = $this->callAPI("GET",$url,"",$this->Authorization);
+        $data['section_list'] = $this->Sitefunction->callAPI("GET",$url,"",$this->Authorization);
         $this->load->view('audit/webaudit/audit_sectionwise_list',$data);
     }
 
@@ -292,7 +292,7 @@ class AuditDashModuleController extends CI_Controller {
         
         $post_data = array("module_id"=>$this->module_id,"checksheet_id"=>$checksheet_id,"user_id"=>$this->user_id,"department_id"=>$department_id,"location_id"=>$location_id,"schedule_id"=>$schedule_id,"schedule_date"=>$schedule_date,"question_answer_json"=>json_encode($question_answer_json),"draft_save"=>$draft_save,"audit_unique_id"=>$audit_unique_id,"audit_image"=>$audit_image,"total_score"=>$total_score,"is_section_wise_audit"=>$is_section_wise_audit,"audit_duration"=>$audit_duration,"auditor_signature_base64"=>$auditor_signature);
 
-        $api_response = $this->callAPI("POST",$url,$post_data,$this->Authorization);
+        $api_response = $this->Sitefunction->callAPI("POST",$url,$post_data,$this->Authorization);
         if(!$api_response){
             $this->session->set_flashdata('error', 'Something went wrong.');
             redirect($_SERVER['HTTP_REFERER']);die();
@@ -338,11 +338,11 @@ class AuditDashModuleController extends CI_Controller {
     public function MyAudits()
     {   
         $url  = site_url()."api/v1/checksheet/audit/list?user_id=".$this->user_id."&module_id=".$this->module_id;
-        $data['myaudit_list'] = $this->callAPI("GET",$url,"",$this->Authorization);
+        $data['myaudit_list'] = $this->Sitefunction->callAPI("GET",$url,"",$this->Authorization);
 
         // $rurl  = site_url()."api/v1/iot/resource/list?user_id=".$this->user_id."&company_id=".$this->company_id."&view_type=dashboard";
         $rurl  = site_url()."api/v1/iot/resource/list?user_id=".$this->user_id."&company_id=".$this->company_id."&module_id=".$this->module_id."&view_type=dashboard";
-        $data['iotResource_list'] = $this->callAPI("GET",$rurl,"",$this->Authorization);
+        $data['iotResource_list'] = $this->Sitefunction->callAPI("GET",$rurl,"",$this->Authorization);
         // echo "<pre>";print_r($data['iotResource_list']);exit();
 
         $this->load->view('audit/webaudit/audit_myaudit_list',$data);
@@ -351,7 +351,7 @@ class AuditDashModuleController extends CI_Controller {
     public function MyAuditsView($audit_unique_id)
     {   
         $url  = site_url()."api/v1/checksheet/audit/view/".$audit_unique_id."?user_id=".$this->user_id;
-        $data['myaudit_view'] = $this->callAPI("GET",$url,"",$this->Authorization);
+        $data['myaudit_view'] = $this->Sitefunction->callAPI("GET",$url,"",$this->Authorization);
         $data['audit_unique_id'] = $audit_unique_id;
         $this->load->view('audit/webaudit/audit_myaudit_view',$data);
     }
@@ -372,7 +372,7 @@ class AuditDashModuleController extends CI_Controller {
             
             $url = site_url()."api/v2/checksheet/audit/tempimageupload";
             $post_data = array("checksheet_id"=>$checksheet_id,"user_id"=>$this->user_id,"question_id"=>$question_id,"audit_temp_image"=>$answer_image);
-            $api_response = $this->callAPI("POST",$url,$post_data,$this->Authorization);
+            $api_response = $this->Sitefunction->callAPI("POST",$url,$post_data,$this->Authorization);
             print_r(json_encode($api_response));die();
         } 
     }
@@ -383,7 +383,7 @@ class AuditDashModuleController extends CI_Controller {
         $map_assets_id = $this->input->get("map_assets_id");
 
         $url  = site_url()."api/v1/audit/fetchdata?user_id=".$this->user_id."&question_id=".$question_id."&map_assets_id=".$map_assets_id;
-        $data = $this->callAPI("GET",$url,"",$this->Authorization);
+        $data = $this->Sitefunction->callAPI("GET",$url,"",$this->Authorization);
 
         if($data !=''){
             print_r($data->counter);
@@ -404,10 +404,10 @@ class AuditDashModuleController extends CI_Controller {
         $data['checksheet_id'] = $checksheet_id;
         $data['department_id'] = $department_id;
         $data['location_id'] = $location_id;
-        $data['question_list'] = $this->callAPI("GET",$url,"",$this->Authorization);
+        $data['question_list'] = $this->Sitefunction->callAPI("GET",$url,"",$this->Authorization);
 
         $url  = site_url()."api/v1/checksheet/audit/task/responsibility_list?user_id=".$this->user_id;
-        $data['responsibility_list'] = $this->callAPI("GET",$url,"",$this->Authorization);
+        $data['responsibility_list'] = $this->Sitefunction->callAPI("GET",$url,"",$this->Authorization);
         
         $this->load->view('audit/webaudit/audit_update_view/audit_update_view',$data);
     }

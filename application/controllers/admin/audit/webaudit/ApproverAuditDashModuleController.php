@@ -21,7 +21,7 @@ class ApproverAuditDashModuleController extends CI_Controller {
     public function approverList()
     {   
         $url  = site_url()."api/v1/checksheet/audit/approve/list?user_id=".$this->user_id."&module_id=".$this->module_id;
-        $data['approval_audit_list'] = $this->callAPI("GET",$url,"",$this->Authorization);
+        $data['approval_audit_list'] = $this->Sitefunction->callAPI("GET",$url,"",$this->Authorization);
         $this->load->view('audit/webaudit/approver/audit_approver_list',$data);
     }
 
@@ -29,7 +29,7 @@ class ApproverAuditDashModuleController extends CI_Controller {
     {
         $url  = site_url()."api/v1/checksheet/audit/approve/view/".$audit_unique_id."?user_id=".$this->user_id;
         $data['audit_unique_id'] = $audit_unique_id;
-        $data['approver_view'] = $this->callAPI("GET",$url,"",$this->Authorization);
+        $data['approver_view'] = $this->Sitefunction->callAPI("GET",$url,"",$this->Authorization);
         $this->load->view('audit/webaudit/approver/audit_approver_view',$data);
     }
 
@@ -46,7 +46,7 @@ class ApproverAuditDashModuleController extends CI_Controller {
         
         $post_data = array("audit_unique_id"=>$audit_unique_id,"user_id"=>$this->user_id,"approve_status"=>$approve_status);
         $url  = site_url()."api/v1/checksheet/audit/approve/insert";
-        $api_response = $this->callAPI("POST",$url,$post_data,$this->Authorization);
+        $api_response = $this->Sitefunction->callAPI("POST",$url,$post_data,$this->Authorization);
 
         if($api_response !=''){
             $this->session->set_flashdata('success', 'Approval Successfully');

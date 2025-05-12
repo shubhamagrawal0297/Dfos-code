@@ -187,6 +187,14 @@ class FormViaFormGuiController extends CI_Controller
         //@kiran@19-4-23 form shifting from other module issue
         $data['module_id'] = $this->module_id;
 
+        // $botAPIData = $this->db->query("SELECT * FROM modules_url m WHERE (m.module_id={$this->module_id} OR m.module_id IS NULL) AND m.is_button_location IN (6,7,8,9,10,11,12,13,14,15,16,17) ORDER BY m.modules_url_id DESC");
+        // $botAPIData = $this->db->query("SELECT * FROM modules_url m WHERE (m.module_id={$this->module_id} OR m.module_id IS NULL) AND m.is_button_location IN (17) ORDER BY m.modules_url_id DESC");
+        $botAPIData = $this->db->query("SELECT DISTINCT(m.modules_url_id),m.title,m.url,b.bot_conf,b.bot_note FROM modules_url m JOIN bot_configurations b ON b.modules_url_id = m.modules_url_id WHERE (m.module_id={$this->module_id} OR m.module_id IS NULL) AND m.company_id={$this->company_id} AND m.is_button_location IN (17) AND b.bot_url!='' ORDER BY m.modules_url_id DESC");
+        $botAPIData = $botAPIData->num_rows() > 0 ? $botAPIData->result() : false;
+
+        $data['bot_api_data'] = $botAPIData;
+        // echo "<pre>";
+        // print_r($data);die;
         if ($fvf_main_form_id) {
             $data['edit_data'] = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id, 'deleted_at' => '0000-00-00 00:00:00'))[0] ?? "";
 

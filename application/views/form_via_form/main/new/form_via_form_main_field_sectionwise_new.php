@@ -75,19 +75,20 @@ $this->load->view("layout/header");
     }
 
     /* start@mitesh@01052025#input_date_number_text */
-     .control-btn{
-         width: 35px; 
-         height: 35px; 
-         border-radius: 50%; 
-         background-color: #bababa61!important;
-     }
- 
-     .control-input{
-         max-width: 80px; 
-         margin-right: 8px; 
-         margin-left: 8px;
-     }
-     /* end@mitesh@01052025#input_date_number_text */
+    .control-btn{
+        width: 35px; 
+        height: 35px; 
+        border-radius: 50%; 
+        background-color: #bababa61!important;
+    }
+
+    .control-input{
+        max-width: 80px; 
+        margin-right: 8px; 
+        margin-left: 8px;
+    }
+    /* end@mitesh@01052025#input_date_number_text */
+
 </style>
 
 <style type="text/css">
@@ -839,8 +840,6 @@ if (!$isQuestionCreationAvailable):
                                                                         <i class="fa fa-minus" aria-hidden="true"></i>
                                                                     </button>
 
-                                                                    <input id="hidden_future_days_value" class="hidden_future_days" type="hidden" name="future_days[<?= $qvalue->fvf_main_field_id ?>]" value="<?= $qvalue->future_days ?>">
-
                                                                     <input type="text"
                                                                         id="hidden_future_days_value"
                                                                         name="future_days[<?= $qvalue->fvf_main_field_id ?>]" 
@@ -872,7 +871,7 @@ if (!$isQuestionCreationAvailable):
                                                                 </div>
                                                                 <div class="col-md-4">
                                                                     <label class="form-label">Step Range<span id="alert">*</span></label>
-                                                                    <input class="form-control m-input" type="number" placeholder="Enter Max Score" name="scoring_step_range[<?= $qvalue->question_id ?>]" value="<?= $qvalue->scoring_step_range; ?>" required="">
+                                                                    <input class="form-control m-input" type="number" placeholder="Enter Step Range" name="scoring_step_range[<?= $qvalue->question_id ?>]" value="<?= $qvalue->scoring_step_range; ?>" required="">
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -904,7 +903,7 @@ if (!$isQuestionCreationAvailable):
                                                             </div>
                                                         </div>
                                                     <?php endif; ?>
-
+                                                    
                                                     <!-- @kiran@11042025 - 381899 - In pcro min and max weight of the selected SKU should be always visible while filling the audit. (Bluetooth answer type) - Admin & Api -->
                                                     <?php if ($qvalue->answer_type == 'Bluetooth') : ?>
                                                         <div id="BluetoothOption_<?= $qvalue->question_id ?>" class="Bluetooth">
@@ -1153,8 +1152,7 @@ if (!$isQuestionCreationAvailable):
                                                             <div class="row col-md-12">
                                                                 <div class="col-md-12">
                                                                     <label class="form-label">Api URL<span id="alert">*</span></label>
-                                                                    <!-- <input class="form-control m-input" type="text" placeholder="" name="api_url[<?= $qvalue->question_id ?>]" value="<?= $qvalue->api_url; ?>" required=""> -->
-                                                                     <!-- @maulik@20032025 ## use htmlspecialchars function in api url -->
+                                                                    <!-- @maulik@20032025 ## use htmlspecialchars function in api url -->
                                                                     <input class="form-control m-input" type="text" placeholder="" name="api_url[<?= $qvalue->question_id ?>]" value="<?php echo htmlspecialchars($qvalue->api_url, ENT_QUOTES, 'UTF-8'); ?>" required="">
                                                                     <button type="button" class="btn btn-success mt-2 mb-3" onclick="return fetchApiData(this)">Fetch Data</button>
                                                                 </div>
@@ -1242,7 +1240,7 @@ if (!$isQuestionCreationAvailable):
                                                                         <option value="latest" <?= $qvalue->linked_range_type == 'latest' ? 'selected' : ''; ?>>Latest</option>
                                                                     </select>
                                                                 </div>
-
+                                                                
                                                                 <!-- //@kiran@30042025 - 383562 - Min/Max values of a Bluetooth answer type to be auto fetched & displayed while auditing. -->
                                                                 <div class="col-md-4 mt-5">
                                                                     <span>
@@ -1499,7 +1497,7 @@ if (!$isQuestionCreationAvailable):
                                                                                         </div>
                                                                                     <?php } ?>
                                                                                     <!-- @end-shraddha code -->
-
+                                                                                    
                                                                                     <!-- @kiran@16042025- Date Auto select based on flag-->
                                                                                     <div class="col-md-3" id="is_defaultdate_selected_<?= $qvalue->question_id ?>" style="<?= ($qvalue->answer_type != 'Date') ? 'display: none' : ''; ?>;">
                                                                                         <label class="round-switch">
@@ -1509,7 +1507,6 @@ if (!$isQuestionCreationAvailable):
                                                                                         &nbsp; Default Date Auto-Selected
                                                                                     </div>
                                                                                     <!-- end@kiran -->
-
 
                                                                             </div>
                                                                             <!-- Show this while external view is enable -->
@@ -1722,7 +1719,8 @@ if (!$isQuestionCreationAvailable):
                                                                             <!-- @shraddha@15062024 - add new field Number Value --->
                                                                             <div class="form-group m-form__group row">
                                                                                 <label for="example-email-input" class="form-label">
-                                                                                    Number Value</label>
+                                                                                    Number Value
+                                                                                </label>
                                                                                 <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->number_value_label : ''; ?>" name="number_value_label[<?= $qvalue->question_id ?>]">
                                                                             </div>
                                                                             <!-- end shraddha code --->
@@ -2004,8 +2002,7 @@ if (!$isQuestionCreationAvailable):
                                                                                     <label for="example-email-input" class="form-label">
                                                                                         Add API URL
                                                                                     </label>
-                                                                                    <!-- <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->drilldown_api : ''; ?>" name="drilldown_api[<?= $qvalue->question_id ?>]"> -->
-                                                                                     <!-- @maulik@20032025 ## use htmlspecialchars function in api url -->
+                                                                                    <!-- @maulik@20032025 ## use htmlspecialchars function in api url -->
                                                                                     <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? htmlspecialchars($qvalue->drilldown_api, ENT_QUOTES, 'UTF-8') : ''; ?>" name="drilldown_api[<?= $qvalue->question_id ?>]">
                                                                                 </div>
                                                                                 <div class="col-md-6 mb-3">
@@ -2262,7 +2259,7 @@ if (!$isQuestionCreationAvailable):
                                             </div>
                                             <div class="col-md-4">
                                                 <label class="form-label">Step Range<span id="alert">*</span></label>
-                                                <input class="form-control m-input" type="number" placeholder="Enter Max Score" name="scoring_step_range[]" value="">
+                                                <input class="form-control m-input" type="number" placeholder="Enter Step Range" name="scoring_step_range[]" value="">
                                             </div>
                                         </div>
                                     </div>
@@ -2291,7 +2288,7 @@ if (!$isQuestionCreationAvailable):
                                             </div>
                                         </div>
                                     </div>
-
+                                    
                                     <!-- @kiran@11042025 - 381899 - In pcro min and max weight of the selected SKU should be always visible while filling the audit. (Bluetooth answer type) - Admin & Api -->
                                     <div id="BluetoothOption">
                                         <div id="BluetoothDiv" class="row col-md-12 ml-2">
@@ -2542,7 +2539,6 @@ if (!$isQuestionCreationAvailable):
                                                     <option value="latest">Latest</option>
                                                 </select>
                                             </div>
-
                                             <!-- //@kiran@30042025 - 383562 - Min/Max values of a Bluetooth answer type to be auto fetched & displayed while auditing. -->
                                             <div class="col-md-4 mt-5">
                                                 <span>
@@ -2550,7 +2546,6 @@ if (!$isQuestionCreationAvailable):
                                                 </span>
                                             </div>
                                             <!-- end -->
-
                                         </div>
                                     </div>
 
@@ -2607,13 +2602,13 @@ if (!$isQuestionCreationAvailable):
                                                         name="past_days[]"
                                                         id="pastDaysCountNew" 
                                                         class="form-control text-center daysCount number-only-input control-input pastDays-new"
-                                                        value="0"
                                                         oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                                                        value="0"
                                                     >
                                                     
                                                     <button 
                                                         type="button" 
-                                                        class="btn btn-secondary btn-pastDays-plus-new control-btn d-flex justify-content-center align-items-center" 
+                                                        class="btn btn-secondary btn-pastDays-plus-new control-btn d-flex justify-content-center align-items-center"
                                                     >
                                                         <i class="fa fa-plus" aria-hidden="true"></i>
                                                     </button>
@@ -4180,13 +4175,6 @@ if (!$isQuestionCreationAvailable):
 
         var sec_ques = '_' + question_id;
         var inputType = $('#answer_type' + sec_ques).val();
-        // @mitesh-14062024-To hide show API Data tab in information modal based on Answertype
-
-        if (inputType == 'DrillDown') {
-            $(".nav-link[href='#nav-drilldown" + question_id + "']").show();
-        } else {
-            $(".nav-link[href='#nav-drilldown" + question_id + "']").hide();
-        }
 
         if (inputType === 'Linked') {
             var module_id = "<?= $qvalue->linked_module_id; ?>";
@@ -4207,6 +4195,16 @@ if (!$isQuestionCreationAvailable):
             edit_data = false;
         } else {
             edit_data = true;
+        }
+
+        // @mitesh-14062024-To hide show API Data tab in information modal based on Answertype
+        if (inputType == 'DrillDown') {
+            $(".nav-link[href='#nav-drilldown" + question_id + "']").show();
+            $('#' + eleID).find('.modalBodyContent').find('.drilldown_url_dd').select2({
+                placeholder: 'Select API'
+            });
+        } else {
+            $(".nav-link[href='#nav-drilldown" + question_id + "']").hide();
         }
 
         if ($('#' + eleID).find('.hiddenTypes1 .modalBodyContent > div').hasClass(inputType) && edit_data == true) {
@@ -4299,6 +4297,9 @@ if (!$isQuestionCreationAvailable):
             if (inputType == 'Api') {
                 $('#' + eleID).find('.hiddenTypes1 .modalBodyContent').find('#api_param_name').select2({
                     placeholder: 'Select Parameter'
+                });
+                $('#' + eleID).find('.hiddenTypes1 .modalBodyContent').find('#api_url_dd').select2({
+                    placeholder: 'Select API'
                 });
                 $('#' + eleID).find('.hiddenTypes1 .modalBodyContent').find('#api_parameters').select2({
                     placeholder: 'Select Parameters'
@@ -4616,6 +4617,9 @@ if (!$isQuestionCreationAvailable):
                     $('#innerElements_' + id_split[1]).find('.modalBodyContent').find('#api_param_name').select2({
                         placeholder: 'Select Parameter'
                     });
+                    $('#innerElements_' + id_split[1]).find('.modalBodyContent').find('#api_url_dd').select2({
+                        placeholder: 'Select API'
+                    });
                     $('#innerElements_' + id_split[1]).find('.modalBodyContent').find('#api_parameters').select2({
                         placeholder: 'Select Parameters'
                     });
@@ -4880,7 +4884,7 @@ if (!$isQuestionCreationAvailable):
         answerTypes.find('.questionInformationPopup').find('input[name="is_local_directory"]').attr('name', 'is_local_directory[' + newEle + ']');
 
         //@mitesh@13062024-dynamic name for drilldown fields
-        answerTypes.find('.questionInformationPopup').find('input[name="drilldown_api"]').attr('name', 'drilldown_api[' + newEle + ']');
+        answerTypes.find('.questionInformationPopup').find('[name="drilldown_api"]').attr('name', 'drilldown_api[' + newEle + ']');
         answerTypes.find('.questionInformationPopup').find('select[name="drilldown_relational_qn_id"]').attr('name', 'drilldown_relational_qn_id[' + newEle + ']');
         //@mitesh@13062024-for drilldown fields
         //@kiran@17102024#answerreferenceaudit
@@ -5489,7 +5493,13 @@ if (!$isQuestionCreationAvailable):
     $('#api_param_name').select2({
         placeholder: "Select Parameter"
     });
-
+    $('#api_url_dd').select2({
+        placeholder: "Select API"
+    });
+    $('.drilldown_url_dd').select2({
+        placeholder: "Select API"
+    });
+    
     $('#section_users').select2({
         placeholder: "Select Users",
         dropdownParent: $('#exampleModal'),
@@ -5722,6 +5732,10 @@ if (!$isQuestionCreationAvailable):
 <script type="text/javascript">
     function fetchApiData(thiselement) {
         var apiurl = $(thiselement).parent().find("input").val();
+        if(!apiurl)
+        {
+            apiurl = $(thiselement).parent().find("select").val();
+        }
         if (apiurl) {
             $.ajax({
                 type: 'get',
@@ -5732,13 +5746,27 @@ if (!$isQuestionCreationAvailable):
                 success: function(response) {
                     var selectbox_param = $(thiselement).parent().parent().find("#api_parameters");
                     var selectbox_params = $(thiselement).parent().parent().find("#api_param_name");
-                    var data = JSON.parse(response);
-                    for (var i = 0; i < data.length; i++) {
-                        selectbox_param.append('<option value="' + data[i] + '">' + data[i] + '</option>');
-                        selectbox_params.append('<option value="' + data[i] + '">' + data[i] + '</option>');
+
+                    if(response && response.trim() !== "")
+                    {
+                        var data = JSON.parse(response);
+                        for (var i = 0; i < data.length; i++) {
+                            selectbox_param.append('<option value="' + data[i] + '">' + data[i] + '</option>');
+                            selectbox_params.append('<option value="' + data[i] + '">' + data[i] + '</option>');
+                        }
                     }
-                    selectbox_param.select2();
-                    selectbox_params.select2();
+                    else
+                    {
+                        selectbox_param.html('<option></option>');
+                        selectbox_params.html('<option></option>');
+                    }
+                    
+                    selectbox_param.select2({
+                        placeholder: 'Select Parameters'
+                    });
+                    selectbox_params.select2({
+                        placeholder: 'Select Parameter'
+                    });
                 }
             });
         }
@@ -5978,7 +6006,7 @@ if (!$isQuestionCreationAvailable):
 
         reader.readAsDataURL(file);
     }
-    //vipin@02june2023/maulik@19062024
+    //vipin@02june2023/maulik@19062024#
     function removeVideo(fileName, question_id) {
         let isdelete_c = confirm('Are you sure to remove video?');
         if (!isdelete_c) {
@@ -6063,7 +6091,7 @@ if (!$isQuestionCreationAvailable):
 
         reader.readAsDataURL(file);
     }
-    //vipin@02june2023/@maulik@19062024
+    //vipin@02june2023/@maulik@19062024#
     function removePDF(fileName, question_id) {
         let isdelete_c = confirm('Are you sure to remove pdf?');
         if (!isdelete_c) {
@@ -6124,7 +6152,7 @@ if (!$isQuestionCreationAvailable):
 
     }
 
-    //vipin@02june2023/@maulik@19062024
+    //vipin@02june2023/@maulik@19062024#
     function removeImage(fileName, question_id) {
         let isdelete_c = confirm('Are you sure to remove image?');
         if (!isdelete_c) {

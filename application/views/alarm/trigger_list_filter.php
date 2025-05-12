@@ -75,7 +75,7 @@
                               </span>
                             </div>
                         </div>
-                        <div class="form-group col-md-12">
+                        < class="form-group col-md-12">
                           <label for="control-limit-3" class="form-label">
                             Upload Image
                           </label>

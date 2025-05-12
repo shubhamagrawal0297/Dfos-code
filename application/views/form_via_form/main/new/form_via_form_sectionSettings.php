@@ -4,8 +4,8 @@ Task : Popup view for section setting
 -->
 <style>
     .select2-dropdown{
-        z-index: 1050 !important;
-    }
+		z-index: 1050 !important;
+	}
 </style>
 <form class="m-form m-form--fit m-form--label-align-right" method="post" id="sectionSettingForm" action="<?= site_url(); ?>admin/formviaform/main/field/store/section-setting" enctype="multipart/form-data" novalidate>
     <input type="hidden" name="section_id" value="<?= $section->fvf_section_id; ?>">
@@ -101,8 +101,10 @@ Task : Popup view for section setting
             <input type="number" name="universal_tag_id" value="<?=$section->universal_tag_id;?>" class="form-control"/>
         </div>
         <!-- end -->
+    </div>
 
     </div>
+
     <div class="row mt-3">
         <div class="col-10">
             <button type="Submit" class="btn btn-success" fdprocessedid="0b6ty">

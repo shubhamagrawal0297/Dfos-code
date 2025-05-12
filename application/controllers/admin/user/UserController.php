@@ -518,7 +518,7 @@ class UserController extends CI_Controller
             $data['csrf'] = $token;
 
             // @maulik@26122024 - ## pass company prefix
-            $data['emp_id_prefix'] = $this->Sitefunction->fetchData("companies",array("company_id"=>$this->company_id),"emp_id_prefix")[0]->emp_id_prefix ?? "";
+            $data['emp_id_prefix'] = $this->Sitefunction->fetchData("companies", array("company_id" => $this->company_id), "emp_id_prefix")[0]->emp_id_prefix ?? "";
             $this->load->view('user/user_profile', $data);
         } else {
             redirect("login", 'refresh');
@@ -568,7 +568,7 @@ class UserController extends CI_Controller
     }
 
     public function userStatusChange()
-    {   
+    {
         $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
 
         $status = $this->input->post("status");
@@ -1058,6 +1058,13 @@ class UserController extends CI_Controller
         $userModules = $userModules ? implode(',', $userModules) : '';
         $userResources = $userResources ? implode(',', $userResources) : '';
 
+        //@kiran@05052025 - Improvement - Add option to select NA in admin for module purpose
+        $module_marked_na = $postData['module_marked_na'] ? 1 : 0;
+        if($module_marked_na == 1){
+            $adminModules = ['00000'];
+        }
+        //end
+
         //@maulik20062024 Validate mobile number length
         if ($mobileNumber !== '' && strlen($mobileNumber) !== 10) {
             $response = array('success' => false, 'error' => 'Mobile number must be 10 digits only.');
@@ -1090,10 +1097,10 @@ class UserController extends CI_Controller
         $existingUser = $this->getUserDetails($userId);
 
         $id = $this->Sitefunction->updateData('users', 'user_id', $userId, $updateUser);
-
+        
         //@mitesh@02042025#UserLog
         $this->addUserLog('user','update', $userId, $existingUser);
-
+        
         if ($departmentId) {
             $this->Sitefunction->deleteData('user_department_locations', 'user_id', $userId);
             $departmentId = is_array($departmentId) ? array_filter($departmentId) : [];
@@ -1157,12 +1164,12 @@ class UserController extends CI_Controller
                 $this->Sitefunction->updateData("users", "user_id", $id, $statusData);
                 $saveUserLog = true;
             }
-            if ($type == "push") {
+            else if($type == "push") {
                 $statusData = array("is_push_notification" => $status);
                 $this->Sitefunction->updateData("users", "user_id", $id, $statusData);
                 $saveUserLog = true;
             }
-
+            
             //@mitesh@02042025#UserLog
             if($saveUserLog)
             {
@@ -1322,9 +1329,9 @@ class UserController extends CI_Controller
 
         //@mitesh@02042025#UserLog
         $existingUser = $this->getUserDetails($user_id);
-        
+
         $this->Sitefunction->updateData("users", "user_id", $user_id, $update_data);
-        
+         
         //@mitesh@02042025#UserLog
         $this->addUserLog('user','update', $user_id, $existingUser);
 
@@ -2477,7 +2484,7 @@ class UserController extends CI_Controller
 
     public function mapAreasToUser($plant_id, $area_ids, $inserted_id)
     {
-        $area_ids = array_filter((is_array($area_ids)?$area_ids:[]), function ($value) {
+        $area_ids = array_filter((is_array($area_ids) ? $area_ids : []), function ($value) {
             return !empty($value);
         });
 
@@ -2504,7 +2511,7 @@ class UserController extends CI_Controller
     public function mapLinesToUser($area_ids, $line_ids, $inserted_id)
     {
         // Filter out empty values from the area_ids array
-        $line_ids = array_filter((is_array($line_ids)?$line_ids:[]), function ($value) {
+        $line_ids = array_filter((is_array($line_ids) ? $line_ids : []), function ($value) {
             return !empty($value);
         });
 
@@ -3149,7 +3156,6 @@ class UserController extends CI_Controller
         $date_of_joining = $this->input->post("date_of_joining");
 
         header('Content-Type: application/json');
-        
         if (!$email || (!$password && !$user_id) || !$firstname || !$employee_id) {
             $response = array('success' => false, 'error' => 'Please complete all fields.');
             echo json_encode($response);
@@ -3195,7 +3201,6 @@ class UserController extends CI_Controller
                 return false;
             }
         }
-
 
         /* -------@kiran@14042025 ---*/
         //Check if email already exists with join to companies table
@@ -3249,13 +3254,12 @@ class UserController extends CI_Controller
         //End email
         /*---------@kiran@end@14042025-------*/
 
-        if($password){
+        if ($password) {
             $password_en = $this->Sitefunction->encrypt($password);
         }
-
         $user_modules = $user_modules ? implode(',', $user_modules) : "";
 
-        
+
 
         //@maulik@1102024##AddLogsWhenPasswordChanged Fetch existing user data for password comparison
         $existing_user = $this->Sitefunction->fetchData("users", array("user_id" => $user_id), "password")[0] ?? "";
@@ -3279,7 +3283,7 @@ class UserController extends CI_Controller
             // 'role_type' => strtolower($role_type) ?? null,
             'role_type' => isset($role_type) ? $role_type : null,
             'date_of_joining' => !empty($date_of_joining) ? date('Y-m-d', strtotime($date_of_joining)) : null
-        ); 
+        );
         if ($this->user_role == 5) {
             $insert_array['site_id'] = $this->site_id;
         }
@@ -3344,8 +3348,8 @@ class UserController extends CI_Controller
 
         //@mitesh@02042025#UserLog
         $existingUser = $this->getUserDetails($user_id);
-        
-        $inserted_id = $this->Sitefunction->updateData("users", "user_id", $user_id, $insert_array);    
+
+        $inserted_id = $this->Sitefunction->updateData("users", "user_id", $user_id, $insert_array);
 
         //@mitesh@02042025#UserLog
         $this->addUserLog('user','update', $user_id, $existingUser);
@@ -3357,7 +3361,7 @@ class UserController extends CI_Controller
             array(
                 "Company ID" =>  $this->company_id,
                 'User Id' => $user_id,
-                'User Name' => $firstname.' '.$lastname,
+                'User Name' => $firstname . ' ' . $lastname,
             )
         );
 
@@ -3366,267 +3370,6 @@ class UserController extends CI_Controller
         return true;
     }
     /*end*/
-
-    /*@Nilesh @11/12/2023*/
-    /*Inactive users*/
-    public function inactiveAccount($user_id)
-    {
-        if (!empty($user_id) && $user_id > 0) {
-            $params = array("user_id" => $user_id);
-            $url  = site_url() . "api/v1/user/delete-account";
-            $api_response = $this->Sitefunction->callAPI("POST", $url, $params, $this->Authorization, 'response');
-            if ($api_response->status == 'success') {
-                $this->session->set_flashdata('success', $api_response->message);
-                redirect('logout', 'refresh');
-            } else {
-                $this->session->set_flashdata('error', $api_response->message);
-            }
-        }
-        redirect($_SERVER['HTTP_REFERER'], "refresh");
-    }
-    /*end*/
-
-    
-    //change password mandatory on requestion from admin #vipin@23Apr2024
-    public function mandatoryNewPassword($encrypt_user_id)
-    {
-        $user_id = $this->Sitefunction->decrypt($encrypt_user_id);
-        if (!empty($user_id)) {
-            $data['user_id'] = $user_id;
-
-            //Generate Custom Csrf Token
-            $token = generate_csrf_token("custom_csrf_token_user_controller");
-            $data['csrf'] = $token;
-
-            // $this->load->view('user/mandatory_password', $data); //Old UI - @mitesh@12112024
-            $this->load->view('login/mandatory_password', $data); //New UI - @mitesh@12112024
-        }
-    }
-
-    public function mandatoryNewPasswordStore()
-    {
-        //Validate CSRF token
-        validateCsrf("custom_csrf_token_user_controller");
-
-        // print_r($this->input->post());
-        $user_id = $this->input->post("user_id");
-        $password = $this->input->post("password");
-        $old_password = $this->input->post("old_password");
-        // exit;
-
-        // @gunjan@30092024 - Call the custom helper function to validate the password
-        $validation = validate_password($password);
-        if ($validation !== true) {
-            $this->session->set_flashdata('error', $validation);
-            redirect($_SERVER['HTTP_REFERER']);
-        }
-        //@end
-
-        if ($user_id && $password && $old_password) {
-            $matchdata = $this->db->query("SELECT password FROM users WHERE user_id = " . $user_id);
-            if ($matchdata->num_rows() > 0) {
-                $currentPassword = $matchdata->row()->password; //@mitesh@28102024
-                $newPassword = $this->Sitefunction->encrypt($password);
-                if ($currentPassword != $newPassword) //@mitesh@28102024
-                {
-                    $this->load->model('AuditDashModel');
-                    $this->Authorization = $this->AuditDashModel->getUserAuthToken($user_id);
-                    $params = array("user_id" => $user_id, 'oldpassword' => $old_password, 'password' => $password);
-                    $url  = site_url() . "api/v1/user/changepass";
-                    $api_response = $this->Sitefunction->callAPI("POST", $url, $params, $this->Authorization, 'response');
-                    if ($api_response->status == 'success') {
-                        $this->session->set_flashdata('success', $api_response->message);
-                        redirect("/login");
-                    } else {
-                        $this->session->set_flashdata('error', $api_response->message);
-                        redirect($_SERVER['HTTP_REFERER']);
-                    }
-                } else {
-                    //@mitesh@28102024
-                    $this->session->set_flashdata('error', 'The new password cannot be the same as your old password. Please try a different one.');
-                    redirect($_SERVER['HTTP_REFERER']);
-                }
-            }
-            else
-            {
-                //@mitesh@28102024
-                $this->session->set_flashdata('error', 'User not found');
-                redirect($_SERVER['HTTP_REFERER']);
-            }
-            // print_r($api_response);
-            // exit;
-        } else {
-            $this->session->set_flashdata('error', 'Something Went Wrong.');
-            redirect($_SERVER['HTTP_REFERER']);
-        }
-    }
-
-
-    // @maulik@27092024 - ##MFA
-    public function updateUserMFAStatus()
-    {
-        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
-
-        $mfa_status = $this->input->post("mfa_status");
-        $user_id = $this->input->post("user_id");
-        if ($user_id) {
-            $statusData = array("enable_mfa" => $mfa_status);
-            
-            //@mitesh@02042025#UserLog
-            $existingUser = $this->getUserDetails($user_id);
-
-            $this->Sitefunction->updateData("users", "user_id", $user_id, $statusData);
-
-            //@mitesh@02042025#UserLog
-            $this->addUserLog('user','update', $user_id, $existingUser);
-        }
-    }
-
-    // @maulik@30092024 ##changePasswordNewForm
-    public function changePassword()
-    {
-        if (isset($this->session->userdata("is_user_logged_in")['USER_ID'])) {
-            $user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
-
-            $data['user_id'] = $user_id;
-
-            $token = generate_csrf_token("custom_csrf_token_user_controller");
-            $data['csrf'] = $token;
-
-            $this->load->view("user/change_password", $data);
-        }
-    }
-
-    public function changePasswordStore()
-    {
-        //Validate CSRF token
-        validateCsrf("custom_csrf_token_user_controller");
-
-        $new_password = $this->input->post("new_password");
-        $confirm_password = $this->input->post("confirm_password");
-        $old_password = $this->input->post("old_password");
-        $user_id = $this->input->post("user_id");
-
-        // @gunjan@03102024 - Call the custom helper function to validate the password
-        if ($new_password) {
-            $validation = validate_password($new_password);
-            if ($validation !== true) {
-                $this->session->set_flashdata('error', $validation);
-                redirect($_SERVER['HTTP_REFERER']);
-            }
-        }
-        //@end
-
-        if ($new_password && $old_password && $confirm_password) {
-            $old_password_encrypt = $this->Sitefunction->encrypt($old_password);
-            $matchdata = $this->db->query("SELECT user_id FROM users WHERE user_id = " . $user_id . " AND password = '" . $old_password_encrypt . "'");
-            if ($matchdata->num_rows() > 0) {
-                $newPasswordEncrypt = $this->Sitefunction->encrypt($new_password); //@mitesh@28102024
-                if ($old_password_encrypt != $newPasswordEncrypt) //@mitesh@28102024
-                {
-                    $array_update['password'] = $newPasswordEncrypt;
-                    $array_update['password_updated_at'] = CURRENT_DATETIME;
-                    $upd = $this->CommonConnectionModel->updateData("users", "user_id", $user_id, $array_update);
-                    $this->session->set_flashdata('success', 'Password Changed Successfully.');
-                    //@maulik@01102024 - ##ActivityLog-start
-                    $logData = [
-                        "action" => "Update",
-                        "table_name" => "users",
-                        "table_id" => $user_id,
-                        "log_type" => 'user_password_change',
-                        "additional_data" => "Password has been changed, User id is $user_id",
-                        "existing_entry" => null
-                    ];
-                    $this->ActivityLogModel->log_activity($logData);
-                    //@maulik@01102024 ##ActivityLog-end
-                    redirect($_SERVER['HTTP_REFERER']);
-                } else {
-                    //@mitesh@28102024
-                    $this->session->set_flashdata('error', 'The new password cannot be the same as your old password. Please try a different one.');
-                    redirect($_SERVER['HTTP_REFERER']);
-                }
-            } else {
-                $this->session->set_flashdata('error', 'Old password does not match.');
-                redirect($_SERVER['HTTP_REFERER']);
-            }
-        } else {
-            $this->session->set_flashdata('error', 'Please fill all the fields');
-            redirect($_SERVER['HTTP_REFERER']);
-        }
-    }
-    // end
-
-    // @gunjan@29102024 - ##90 days password
-    public function updateUserPasswordStatus()
-    {
-        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
-
-        $password_status = $this->input->post("password_status");
-        $user_id = $this->input->post("user_id");
-        if ($user_id) {
-            // Check password status and set dateTime accordingly
-            $dateTime = ($password_status == 1) ? date("Y-m-d H:i:s") : null;
-            $statusData = array("enable_password" => $password_status, "password_updated_at" => $dateTime);
-
-            //@mitesh@02042025#UserLog
-            $existingUser = $this->getUserDetails($user_id);
-
-            $this->Sitefunction->updateData("users", "user_id", $user_id, $statusData);
-
-            //@mitesh@02042025#UserLog
-            $this->addUserLog('user','update', $user_id, $existingUser);
-        }
-    }
-    //@end
-
-    // @gunjan@29102024 - ##mandatory change password
-    public function updateUserMandatoryChangePasswordStatus()
-    {
-        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
-
-        $password_status = $this->input->post("password_status");
-        $user_id = $this->input->post("user_id");
-        if ($user_id) {
-            // Check password status and set dateTime accordingly
-            $dateTime = ($password_status == 1) ? date("Y-m-d H:i:s") : null;
-            $statusData = array("is_new_password" => $password_status);
-
-            //@mitesh@02042025#UserLog
-            $existingUser = $this->getUserDetails($user_id);
-
-            $this->Sitefunction->updateData("users", "user_id", $user_id, $statusData);
-
-            //@mitesh@02042025#UserLog
-            $this->addUserLog('user','update', $user_id, $existingUser);
-        }
-    }
-    //@end
-
-    //@gunjan@11122024 - Mandatory password alert view page
-    public function mandatoryPasswordAlert()
-    { 
-        //$user_id = $this->Sitefunction->decrypt($encrypt_user_id);
-        //$user_id = $encrypt_user_id;
-        $user_id = $this->Sitefunction->encrypt($this->session->userdata("is_user_logged_in")['USER_ID']);
-        if (!empty($user_id)) {
-            $data['user_id'] = $user_id;
-
-            $this->load->view('user/mandatoryPasswordAlert', $data);die; //New UI - @mitesh@12112024
-        } 
-    }
-    //@end
-
-    //@kiran@25032025#ssoMultiEmail
-    public function updateSSOloginFlag(){
-        $this->UrlAccessModel->canAcessDigitalTwin();
-        $enable_sso = $this->input->post("enable_sso");
-        $user_id = $this->input->post("user_id");
-        if ($user_id) {
-            $statusData = array("enable_sso" => $enable_sso);
-            $this->Sitefunction->updateData("users", "user_id", $user_id, $statusData);
-        }
-    }
-    //@end
 
     //@mitesh@01042025#UserLog
     public function addUserLog($callFrom,$type, $user_id, $existingUser = null,$additionalData=null)
@@ -3845,7 +3588,6 @@ class UserController extends CI_Controller
         }
         return '';
     }
-
     public function getSiteName($site_id)
     {
         $listQuery = "SELECT GROUP_CONCAT(site_name) AS site_name FROM sites WHERE site_id IN ($site_id);";
@@ -3856,7 +3598,6 @@ class UserController extends CI_Controller
         }
         return '';
     }
-
     public function getPlantName($plant_id)
     {
         $listQuery = "SELECT GROUP_CONCAT(plant_name) AS plant_name FROM plants WHERE plant_id IN ($plant_id);";
@@ -3867,7 +3608,6 @@ class UserController extends CI_Controller
         }
         return '';
     }
-
     public function getAreaName($department_id)
     {
         $listQuery = "SELECT GROUP_CONCAT(department_name) AS department_name FROM departments WHERE department_id IN ($department_id);";
@@ -3878,7 +3618,6 @@ class UserController extends CI_Controller
         }
         return '';
     }
-
     public function getLineName($line_id)
     {
         $listQuery = "SELECT GROUP_CONCAT(line_name) AS line_name FROM `lines` WHERE line_id IN ($line_id);";
@@ -3889,7 +3628,6 @@ class UserController extends CI_Controller
         }
         return '';
     }
-
     public function getUserResourceName($id)
     {
         $listQuery = "SELECT GROUP_CONCAT(location_name) AS location_name  FROM locations WHERE location_id IN ($id);";
@@ -3900,7 +3638,6 @@ class UserController extends CI_Controller
         }
         return '';
     }
-
     public function getUserPersonaName($id)
     {
         $listQuery = "SELECT GROUP_CONCAT(name) AS name  FROM user_persona_groups WHERE id IN ($id);";
@@ -3911,7 +3648,6 @@ class UserController extends CI_Controller
         }
         return '';
     }
-
     public function getUserRoleName($user_roles)
     {
         // Original array
@@ -3934,7 +3670,6 @@ class UserController extends CI_Controller
         // Output the result as a comma-separated string
         return implode(',', $result_values);
     }
-
     public function getUserDetails($userId)
     {
         return $this->Sitefunction->fetchDataSingleRow(
@@ -3945,4 +3680,264 @@ class UserController extends CI_Controller
         );
     }
     //End@mitesh@02042025#UserLog
+
+    /*@Nilesh @11/12/2023*/
+    /*Inactive users*/
+    public function inactiveAccount($user_id)
+    {
+        if (!empty($user_id) && $user_id > 0) {
+            $params = array("user_id" => $user_id);
+            $url  = site_url() . "api/v1/user/delete-account";
+            $api_response = $this->Sitefunction->callAPI("POST", $url, $params, $this->Authorization, 'response');
+            if ($api_response->status == 'success') {
+                $this->session->set_flashdata('success', $api_response->message);
+                redirect('logout', 'refresh');
+            } else {
+                $this->session->set_flashdata('error', $api_response->message);
+            }
+        }
+        redirect($_SERVER['HTTP_REFERER'], "refresh");
+    }
+    /*end*/
+
+
+    //change password mandatory on requestion from admin #vipin@23Apr2024
+    public function mandatoryNewPassword($encrypt_user_id)
+    {
+        $user_id = $this->Sitefunction->decrypt($encrypt_user_id);
+        if (!empty($user_id)) {
+            $data['user_id'] = $user_id;
+
+            //Generate Custom Csrf Token
+            $token = generate_csrf_token("custom_csrf_token_user_controller");
+            $data['csrf'] = $token;
+
+            // $this->load->view('user/mandatory_password', $data); //Old UI - @mitesh@12112024
+            $this->load->view('login/mandatory_password', $data); //New UI - @mitesh@12112024
+        }
+    }
+
+    public function mandatoryNewPasswordStore()
+    {
+        //Validate CSRF token
+        validateCsrf("custom_csrf_token_user_controller");
+
+        // print_r($this->input->post());
+        $user_id = $this->input->post("user_id");
+        $password = $this->input->post("password");
+        $old_password = $this->input->post("old_password");
+        // exit;
+
+        // @gunjan@30092024 - Call the custom helper function to validate the password
+        $validation = validate_password($password);
+        if ($validation !== true) {
+            $this->session->set_flashdata('error', $validation);
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+        //@end
+
+        if ($user_id && $password && $old_password) {
+            $matchdata = $this->db->query("SELECT password FROM users WHERE user_id = " . $user_id);
+            if ($matchdata->num_rows() > 0) {
+                $currentPassword = $matchdata->row()->password; //@mitesh@28102024
+                $newPassword = $this->Sitefunction->encrypt($password);
+                if ($currentPassword != $newPassword) //@mitesh@28102024
+                {
+                    $this->load->model('AuditDashModel');
+                    $this->Authorization = $this->AuditDashModel->getUserAuthToken($user_id);
+                    $params = array("user_id" => $user_id, 'oldpassword' => $old_password, 'password' => $password);
+                    $url  = site_url() . "api/v1/user/changepass";
+                    $api_response = $this->Sitefunction->callAPI("POST", $url, $params, $this->Authorization, 'response');
+                    if ($api_response->status == 'success') {
+                        $this->session->set_flashdata('success', $api_response->message);
+                        redirect("/login");
+                    } else {
+                        $this->session->set_flashdata('error', $api_response->message);
+                        redirect($_SERVER['HTTP_REFERER']);
+                    }
+                } else {
+                    //@mitesh@28102024
+                    $this->session->set_flashdata('error', 'The new password cannot be the same as your old password. Please try a different one.');
+                    redirect($_SERVER['HTTP_REFERER']);
+                }
+            } else {
+                //@mitesh@28102024
+                $this->session->set_flashdata('error', 'User not found');
+                redirect($_SERVER['HTTP_REFERER']);
+            }
+            // print_r($api_response);
+            // exit;
+        } else {
+            $this->session->set_flashdata('error', 'Something Went Wrong.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+    }
+
+
+    // @maulik@27092024 - ##MFA
+    public function updateUserMFAStatus()
+    {
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
+
+        $mfa_status = $this->input->post("mfa_status");
+        $user_id = $this->input->post("user_id");
+        if ($user_id) {
+            $statusData = array("enable_mfa" => $mfa_status);
+            
+            //@mitesh@02042025#UserLog
+            $existingUser = $this->getUserDetails($user_id);
+
+            $this->Sitefunction->updateData("users", "user_id", $user_id, $statusData);
+
+            //@mitesh@02042025#UserLog
+            $this->addUserLog('user','update', $user_id, $existingUser);
+        }
+    }
+
+    // @maulik@30092024 ##changePasswordNewForm
+    public function changePassword()
+    {
+        if (isset($this->session->userdata("is_user_logged_in")['USER_ID'])) {
+            $user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
+
+            $data['user_id'] = $user_id;
+
+            $token = generate_csrf_token("custom_csrf_token_user_controller");
+            $data['csrf'] = $token;
+
+            $this->load->view("user/change_password", $data);
+        }
+    }
+
+    public function changePasswordStore()
+    {
+        //Validate CSRF token
+        validateCsrf("custom_csrf_token_user_controller");
+
+        $new_password = $this->input->post("new_password");
+        $confirm_password = $this->input->post("confirm_password");
+        $old_password = $this->input->post("old_password");
+        $user_id = $this->input->post("user_id");
+
+        // @gunjan@03102024 - Call the custom helper function to validate the password
+        if ($new_password) {
+            $validation = validate_password($new_password);
+            if ($validation !== true) {
+                $this->session->set_flashdata('error', $validation);
+                redirect($_SERVER['HTTP_REFERER']);
+            }
+        }
+        //@end
+
+        if ($new_password && $old_password && $confirm_password) {
+            $old_password_encrypt = $this->Sitefunction->encrypt($old_password);
+            $matchdata = $this->db->query("SELECT user_id FROM users WHERE user_id = " . $user_id . " AND password = '" . $old_password_encrypt . "'");
+            if ($matchdata->num_rows() > 0) {
+                $newPasswordEncrypt = $this->Sitefunction->encrypt($new_password); //@mitesh@28102024
+                if ($old_password_encrypt != $newPasswordEncrypt) //@mitesh@28102024
+                {
+                    $array_update['password'] = $newPasswordEncrypt;
+                    $array_update['password_updated_at'] = CURRENT_DATETIME;
+                    $upd = $this->CommonConnectionModel->updateData("users", "user_id", $user_id, $array_update);
+                    $this->session->set_flashdata('success', 'Password Changed Successfully.');
+                    //@maulik@01102024 - ##ActivityLog-start
+                    $logData = [
+                        "action" => "Update",
+                        "table_name" => "users",
+                        "table_id" => $user_id,
+                        "log_type" => 'user_password_change',
+                        "additional_data" => "Password has been changed, User id is $user_id",
+                        "existing_entry" => null
+                    ];
+                    $this->ActivityLogModel->log_activity($logData);
+                    //@maulik@01102024 ##ActivityLog-end
+                    redirect($_SERVER['HTTP_REFERER']);
+                } else {
+                    //@mitesh@28102024
+                    $this->session->set_flashdata('error', 'The new password cannot be the same as your old password. Please try a different one.');
+                    redirect($_SERVER['HTTP_REFERER']);
+                }
+            } else {
+                $this->session->set_flashdata('error', 'Old password does not match.');
+                redirect($_SERVER['HTTP_REFERER']);
+            }
+        } else {
+            $this->session->set_flashdata('error', 'Please fill all the fields');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+    }
+    // end
+
+    // @gunjan@29102024 - ##90 days password
+    public function updateUserPasswordStatus()
+    {
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
+
+        $password_status = $this->input->post("password_status");
+        $user_id = $this->input->post("user_id");
+        if ($user_id) {
+            // Check password status and set dateTime accordingly
+            $dateTime = ($password_status == 1) ? date("Y-m-d H:i:s") : null;
+            $statusData = array("enable_password" => $password_status, "password_updated_at" => $dateTime);
+
+            //@mitesh@02042025#UserLog
+            $existingUser = $this->getUserDetails($user_id);
+
+            $this->Sitefunction->updateData("users", "user_id", $user_id, $statusData);
+
+            //@mitesh@02042025#UserLog
+            $this->addUserLog('user','update', $user_id, $existingUser);
+        }
+    }
+    //@end
+
+    // @gunjan@29102024 - ##mandatory change password
+    public function updateUserMandatoryChangePasswordStatus()
+    {
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
+
+        $password_status = $this->input->post("password_status");
+        $user_id = $this->input->post("user_id");
+        if ($user_id) {
+            // Check password status and set dateTime accordingly
+            $dateTime = ($password_status == 1) ? date("Y-m-d H:i:s") : null;
+            $statusData = array("is_new_password" => $password_status);
+
+            //@mitesh@02042025#UserLog
+            $existingUser = $this->getUserDetails($user_id);
+
+            $this->Sitefunction->updateData("users", "user_id", $user_id, $statusData);
+
+            //@mitesh@02042025#UserLog
+            $this->addUserLog('user','update', $user_id, $existingUser);
+        }
+    }
+    //@end
+
+    //@gunjan@11122024 - Mandatory password alert view page
+    public function mandatoryPasswordAlert()
+    { 
+        //$user_id = $this->Sitefunction->decrypt($encrypt_user_id);
+        //$user_id = $encrypt_user_id;
+        $user_id = $this->Sitefunction->encrypt($this->session->userdata("is_user_logged_in")['USER_ID']);
+        if (!empty($user_id)) {
+            $data['user_id'] = $user_id;
+
+            $this->load->view('user/mandatoryPasswordAlert', $data);die; //New UI - @mitesh@12112024
+        } 
+    }
+    //@end
+
+    //@kiran@25032025#ssoMultiEmail
+    public function updateSSOloginFlag(){
+        $this->UrlAccessModel->canAcessDigitalTwin();
+        $enable_sso = $this->input->post("enable_sso");
+        $user_id = $this->input->post("user_id");
+        if ($user_id) {
+            $statusData = array("enable_sso" => $enable_sso);
+            $this->Sitefunction->updateData("users", "user_id", $user_id, $statusData);
+        }
+    }
+    //@end
+    
 }

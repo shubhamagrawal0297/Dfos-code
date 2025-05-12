@@ -42,13 +42,14 @@ $isEditIconAvailable = $this->UserPersona->getAccessLevelData(array(
     "access_level_slug" => 'workflow_list_edit'
 ));
 
+//@mitesh@04042025#RemarkDynamicLabel
 $remarkDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
     array(
         'labelKey' => 'label_clone_remark',
         'module_id' => $this->module_id
     )
 );
-
+                            
 // end@maulik
 $this->load->view("layout/header");
 ?>
@@ -297,13 +298,13 @@ $this->load->view("layout/header");
 
 <div class="m-content">
     <div class="mb-4">
-        <?php if (isset($_GET['reference_form_id']) > 0) {
-            $refvar = 1; ?>
-                <a href="<?= site_url('admin/formviaform/gui/flow'); ?>" class="btn btn-success">Back</a>
-        <?php } 
-            else {
-            $refvar = 0;
-        } ?>
+    	<?php if (isset($_GET['reference_form_id']) > 0) {
+        	$refvar = 1; ?>
+            	<a href="<?= site_url('admin/formviaform/gui/flow'); ?>" class="btn btn-success">Back</a>
+    	<?php } 
+        	else {
+        	$refvar = 0;
+    	} ?>
 
         <?php if ($fvfflowview) { ?>
             <!-- <a href="<?= site_url('admin/formviaform/gui/flow'); ?>" class="btn btn-success">OLD FLOW DATA</a> -->
@@ -556,7 +557,6 @@ $this->load->view("layout/header");
                             </div>
                         </div>
                         <!-- End -->
-
                         <div class="remarkFD">
                             <label class="form-group remark" for="remark"> <?=$remarkDynamicName->label_name?$remarkDynamicName->label_name:'Clone Remark';?> <span style="color:red;">*</span></label>
                             <textarea class="form-control" rows="2" name="remark" id="remark"></textarea>
@@ -692,7 +692,7 @@ $this->load->view("layout/header");
                     return false;
                 }
 
-                //@kiran@22012025#checksheetclonenewkiran - set users required
+                //@kiran@22012025#checksheetclonenewkiran - set users required //@kiran@28022025- clone_assigned_users is non-mandatory
                 // let current_module_id = `<?=$currentModuleId;?>`;
                 // if($("#clone_destination").val() != current_module_id && $("#clone_assigned_users").val() == ''){
                 //     $(".assignuser_error").html('Please select users');
@@ -708,7 +708,7 @@ $this->load->view("layout/header");
         });
         $(".subform_enabledisable").bootstrapSwitch();
 
-        //$('#sample_1').DataTable().destroy();
+        //$('#sample_1').DataTable().destroy();//@kiraan@12032025 - code commented
         // @kiran@12032025 - showing processing on IT admin account worklow listing - Destroy DataTable only if it is already initialized
         if ($.fn.DataTable.isDataTable('#sample_1')) {
             $('#sample_1').DataTable().destroy();
@@ -1012,14 +1012,14 @@ $this->load->view("layout/header");
                         if (data == 0) {
                             return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air  btn-warning">Pending</a>';
                         } else if (data == 1) {
-                           // return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air btn-success">Approved</a>'; // @gunjan@2502025 - Code commented by gunjan
-                           return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air btn-success">Accepted</a>';// @gunjan@2502025 - Changed status Approve to Accepted
+                            //return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air btn-success">Approved</a>'; // @gunjan@2502025 - Code commented by gunjan
+                            return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air btn-success">Accepted</a>';// @gunjan@2502025 - Changed status Approve to Accepted
                         } else if (data == 2) {
                             return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air btn-danger">Reject</a>';
                         } else if (data == 3) { // @maulik@17062024 - add 'draft' status type
                             return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air btn btn-dark">Draft</a>';
                         } else if (data == 4) { // maulik@17062024 - add 'send for approval' status type
-                            //return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air btn btn-info">Sent For Approval</a>'; // @gunjan@2502025 - Code commented by gunjan
+                            //return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air btn btn-info">Sent For Approval</a>';// @gunjan@2502025 - Code commented by gunjan
                             return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air btn btn-info">Sent for Acceptance</a>'; // @gunjan@2502025 - Sent for Approval to Sent for Acceptance
                         } else if (data == 5) { // maulik@20062024 - add 'Pending at Approver 1' status type
                             return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: cadetblue;color: white;">Pending at Approver 1</a>';
@@ -1471,10 +1471,15 @@ $this->load->view("layout/header");
             
             // Hide the "Without Questions" option in the select dropdown
             $('#select_option option[value="with_question"]').hide();
+
+            //@kiran@18042025-Improvement: Information is not relevant for client want to hide the information, also preselected information be store in back end
+            $('#select_option option[value="without_question"]').prop('selected', true);
+            //end
         }
         //@end
         //@maulik@07032025 - added condition to hide create copy radio button if workflow approval status is 1,2 and 10 1:accept, 2:reject, 10:npd draft
         else if(host == 'dfos.azurewebsites.net' && (workflowApproveStatus == '1' || workflowApproveStatus == '2' || workflowApproveStatus == '10')){
+        // else if(workflowApproveStatus == '1' || workflowApproveStatus == '2' || workflowApproveStatus == '10'){
              // Hide the first radio button
             $("#clone_chesheet_modal input[name=form_id]").val(formId);
             $('input[type=radio][name=clone_type][value="without_question"]').parent().hide();
@@ -1485,6 +1490,10 @@ $this->load->view("layout/header");
 
             // Hide the "create new version" option
             $("#clone_chesheet_modal .create_copy").hide();
+
+            //@kiran@18042025-Improvement: Information is not relevant for client want to hide the information, also preselected information be store in back end
+            $('#select_option option[value="without_question"]').prop('selected', true);
+            //end
         }
         // end@maulik
         else {

@@ -39,6 +39,7 @@
 			<input type="number" name="answer" value="<?=$audit_data->answer;?>" class="form-control" step="any" required>
 		<?php } ?>
 
+
 		<?php if($audit_data->answer_type == "Date") {
 		//@mitesh@23042025#DateAndSliderInAuditEdit
 		?>

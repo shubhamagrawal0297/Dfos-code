@@ -125,6 +125,11 @@ Class ServiceTicketModel extends CI_Model
 		$this->db->where("st.deleted_at",NULL);
 		//$this->db->where("DATE(st.created_at) BETWEEN DATE_SUB(NOW(), INTERVAL 60 DAY) AND NOW()");
 
+		// @Nilesh@210325##date-range filter parameter apply
+		if(!empty($arg['fromdate']) && !empty($arg['todate'])){
+			$this->db->where("DATE(st.created_at) BETWEEN '".$arg['fromdate']."' AND '".$arg['todate']."'");
+		}
+
 		//Apply search filter
 		if (!empty($arg['search'])) {
 			$this->db->group_start();
@@ -225,8 +230,6 @@ Class ServiceTicketModel extends CI_Model
 		}else{
 			return $data;
 		}
-
-		
 	}
 
 	public function getServiceTicketsApi20122024($arg){

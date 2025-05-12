@@ -27,8 +27,8 @@ $this->load->view("layout/header");
 		border-radius: 20px !important;
 	}
 	.back-btn {
-   	 	float: right;
-    	margin-top: -48px;
+        float: right;
+        margin-top: -48px;
     }
 </style>
 <div class="m-content">
@@ -75,7 +75,7 @@ $this->load->view("layout/header");
                                 
                             </h3>
                         </div>
-                        <!-- @nilesh@220425 - back button -->
+						<!-- @nilesh@220425 - back button -->
 						<div>
 							<?php 
 								$list_id = $_GET['list_id'];
@@ -160,7 +160,7 @@ $this->load->view("layout/header");
                                     Counter Value
                                 </label>
 								<span id="alert">*</span>
-                               	<input class="form-control" type="text" value="<?=isset($counter_id) ? $edit_data->analog_trigger_name : '';?>" id="counter_value" name="counter_value" <?= isset($counter_id) ? ($edit_data->tag ? '' : 'required=""') : 'required=""';?> />
+                                <input class="form-control" type="text" value="<?=isset($counter_id) ? $edit_data->analog_trigger_name : '';?>" id="counter_value" name="counter_value" <?= isset($counter_id) ? ($edit_data->tag ? '' : 'required=""') : 'required=""';?> />
 								
                             </div>
                         </div>

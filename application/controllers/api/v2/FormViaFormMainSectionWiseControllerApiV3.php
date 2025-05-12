@@ -687,6 +687,10 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             //@kiran@27022025 - Improvement: Modify the local draft API to clear local data upon audit completion using the Audit ID or Linked Audit ID.
             $is_local_sync = $this->input->post('is_local_sync');
 
+            //@kiran@06052025 - Feature - Repeat Section to work in Audit Editing and allow multiple submission - API //Improvement - Repeat section option to delete
+            $deleted_answer_ids = $this->input->post('deleted_answer_ids');//Expecting array of fvf_main_ans_id 
+            //end
+
             if(!$user_id || !$fvf_main_form_id || !$form_answer_json)
             {
                 $status = 'incomplete';
@@ -787,7 +791,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                         $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
                     }
                     $external_api_url  = $external_api_conf_url->parameter_value;
-                    
+
                     // @maulik@01042024 ## append user_id and token
                     $token = isset($headers['Authorization']) ? trim($headers['Authorization']) : null;
                     $url = site_url(); // @maulik@24042024 ## append site_url
@@ -797,7 +801,6 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                         $external_api_url .= $separator . "user_id=$user_id&token=$token&url=$url";
                     }
                     // end
-
                     $api_response = $this->Sitefunction->callAPI("POST", $external_api_url, $this->input->post(), '', "return_status");
     
                     if($api_response->status == 'error'){
@@ -1143,6 +1146,18 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             }
             */
 
+            //@kiran@06052025 - Feature - Repeat Section to work in Audit Editing and allow multiple submission - API (Delete answers) //Improvement - Repeat section option to delete
+            if($fvf_main_audit_id && !empty($deleted_answer_ids)) {
+                $deleted_answer_ids_ar = is_array($deleted_answer_ids) ? $deleted_answer_ids : json_decode($deleted_answer_ids);
+                if(!empty($deleted_answer_ids_ar)) {
+                    $deleteAnswer = array('deleted_at' => CURRENT_DATETIME);
+                    $this->db->where_in('fvf_main_ans_id', $deleted_answer_ids_ar);
+                    $this->db->where('fvf_main_audit_id', $fvf_main_audit_id);
+                    $this->db->update('form_via_form_main_audit_answers', $deleteAnswer);
+                }
+            }
+            //end@kiran
+
             //@kiran@16082024#processcategoryaudit - Process categorization to be inserted audits level
             $processCategorizationColorValue = false;
             $processCategorizationAuditData = false;
@@ -1171,7 +1186,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                         if($value->is_na):
                             $value->answer = "";
                             $value->answer_remark = ""; //@kiran@17032025 - Bug - In NPD, Questions/Fields in the database and report shows the remark but in attachment it shows NA in report and blank in db. However while auditing if NA is selected remark and attachment are removed.
-                            $value->audit_temp_image = ""; //@kiran@17032025 - Bug - In NPD, Questions/Fields in the database and report shows the remark but in attachment it shows NA in report and blank in db. However while auditing if NA is selected remark and attachment are removed.
+                            $value->audit_temp_image = "";
                         endif;
 
                         if($value->fvf_main_field_type == 'MultipleImage' && $value->answer):
@@ -1551,6 +1566,52 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 $this->insertModelPlanningData(array("sku_id"=>$sku_id,"resource_id"=>$resource_id));
             endif;
             //End
+
+            // @kiran@02052025 - 378256 - Insert "Hide Question Field" row during form auditing and set the default answer to N/A
+            if ($isFreshAudit == 1) 
+            {
+                $this->db->from("form_via_form_main_fields fq")
+                ->join('form_via_form_main_sections fs', 'fs.fvf_section_id = fq.fvf_section_id')
+                ->select('
+                    fq.fvf_main_field_id,
+                    fq.fvf_section_id,
+                    fq.fvf_main_form_id,
+                    fq.fvf_main_field_name,
+                    fq.fvf_main_field_type,
+                    fs.fvf_section_name
+                ')
+                ->where('fq.fvf_main_form_id', $fvf_main_form_id)
+                ->where('fq.is_hide_question', 1)
+                ->where('fq.deleted_at', '0000-00-00 00:00:00')
+                ->where('fs.deleted_at', '0000-00-00 00:00:00');
+                if (!empty($fvf_section_id)) {
+                    $this->db->where('fq.fvf_section_id', $fvf_section_id);
+                }
+                $hideQuestions = $this->db->get()->result();
+                if (!empty($hideQuestions)) {
+                    $insertHideQn = [];
+                    foreach ($hideQuestions as $hideQn) {
+                        $insertHideQn[] = [
+                            "user_id" => $user_id,
+                            "fvf_main_audit_id" => $fvf_main_audit_id,
+                            "fvf_main_form_id" => $hideQn->fvf_main_form_id,
+                            "fvf_main_field_id" => $hideQn->fvf_main_field_id,
+                            "fvf_main_field_name" => $hideQn->fvf_main_field_name,
+                            "fvf_main_field_type" => $hideQn->fvf_main_field_type,
+                            "answer" => "NA",
+                            "fvf_section_id" => $hideQn->fvf_section_id,
+                            "fvf_section_name" => $hideQn->fvf_section_name ?: "",
+                            "linked_mainaudit_id" => $linked_mainaudit_id ?: 0,
+                            "is_secondary_audit" => $is_secondary_audit ?: 0,
+                            "monthyear" => $requireYearMonth ?? null,
+                            "section_repeat_id" => 0,
+                            "created_at" => CURRENT_DATETIME
+                        ];
+                    }
+                    $this->db->insert_batch('form_via_form_main_audit_answers', $insertHideQn);
+                }
+            }
+            // end@kiran@02052025
 
             if($isDraft)
             {

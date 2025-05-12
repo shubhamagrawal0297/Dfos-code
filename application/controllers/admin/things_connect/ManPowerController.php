@@ -17,7 +17,7 @@
             $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
 	        $this->Authorization = $this->AuditDashModel->getUserAuthToken($this->user_id);
 
-	        $is_manpower_planning = $this->SitefunctionIot->get_data_by_id('users','user_id',$this->user_id,"is_man_power_planning")[0]->is_man_power_planning ?? 0;
+			$is_manpower_planning = $this->SitefunctionIot->get_data_by_id('users','user_id',$this->user_id,"is_man_power_planning")[0]->is_man_power_planning ?? 0;
 
 			if($is_manpower_planning != 1){
 				redirect("admin/dashboard?clear=1",'refresh');die();
@@ -260,7 +260,7 @@
 			// Prepare data for the `machine operator` table
 			if (!empty($id) && !empty($manpower_id) && !empty($machine_id) && !empty($oldUserendtime) && !empty($endtime)) 
 			{
-				$machine_operator_data[] = [
+				$machine_operator_data = array(
 					'manpower_id' => $manpower_id,
 					'machine_id' => $machine_id,
 					'machine_operator' => $operator_id,
@@ -270,13 +270,16 @@
 					'shift_end' => $endtime,
 					"updated_at" => CURRENT_DATETIME,
 					"created_at" => CURRENT_DATETIME
-				];
+				);
 				// echo "<pre>";print_r($machine_operator_data);exit;
 				// Batch insert into `line_list` table
-				$this->db->insert_batch('tbl_manpower_planning_machine_operator',$machine_operator_data);
+				$last_insert_id = $this->SitefunctionIot->insertData("tbl_manpower_planning_machine_operator",$machine_operator_data);
+				// $last_insert_id = $this->db->insert_batch('tbl_manpower_planning_machine_operator',$machine_operator_data);
 
 				$updated_data = array("shift_end" => $oldUserendtime,"updated_at" => CURRENT_DATETIME);
 				$this->SitefunctionIot->updateData("tbl_manpower_planning_machine_operator","id",$id,$updated_data);
+
+				// echo $last_insert_id.' : old ID :  '.$id;exit;
 
 				$this->session->set_flashdata('success', 'ManPower Planning Inserted Successfully.');
 				$url = "admin/things/connect/manpower-planning";

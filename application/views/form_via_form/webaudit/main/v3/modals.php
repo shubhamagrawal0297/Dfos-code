@@ -21,4 +21,3 @@
         </div>
     </div>
 </div>
-<!-- /.Question info view model -->

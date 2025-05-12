@@ -1,5 +1,4 @@
 <?php
-
 if ($is_open_url) {
     $this->load->view("layout/header_open_url");
 } else {
@@ -66,9 +65,11 @@ $this->load->view("form_via_form/webaudit/main/v3/question_form_css");
                     if (!$backUrl) {
                         $backUrl = site_url() . 'admin/web/formviaform/main/formlist';
                     }
+
                     if(isset($alarm_id) && $alarm_id > 0){
                         $backUrl = site_url('admin/alarmMail/details/').$alarm_id;
                     }
+
                 ?>
                     <button data-backurl="<?= $backUrl ?>"
                         class="btn btn-secondary mb-2 ml-0 open_url_back_btn">BACK</button>
@@ -153,6 +154,17 @@ $this->load->view("form_via_form/webaudit/main/v3/question_form_css");
                     <input type="hidden" name="audit_duration" value="<?= time(); ?>">
                     <input type="hidden" name="form_unique_number" value="<?= $form_unique_number; ?>">
 
+                    <?php
+                    // start@mitesh07052025#FeatureAuditEdit
+                    if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit) && $is_audit_edit ==  1)) 
+                    {
+                    ?>
+                        <input type="hidden" name="deleted_answer_ids" value="">
+                    <?php
+                    }
+                    // end@mitesh07052025#FeatureAuditEdit
+
+                    ?>
                     <!-- m-portlet__body -->
                     <div class="m-portlet__body pt-0">
                         <?php
@@ -258,8 +270,27 @@ $this->load->view("form_via_form/webaudit/main/v3/question_form_css");
                                 }
                             ?>
                                 <!-- Section Loop Div Start -->
-                                <div class="section-div">
+
+                                <?php
+                                if(($is_draft_audit || $is_clone_icon) && $sectionLoop == 1) 
+                                { #@mitesh07052025#FeatureAuditEdit #Do not start section Loop Div again in case of draft audit and repeat section part, and start it in first loop only
+                                ?>    
+                                <div class="section-div <?=($is_draft_audit && $sectionLoop>1)?'pt-1':'' #@mitesh07052025#FeatureAuditEdit?>">
+                                <?php
+                                }
+                                else if(!$is_draft_audit && !$is_clone_icon)
+                                {
+                                    #@mitesh07052025#FeatureAuditEdit #start section Loop div in normal flow without draft audit and without repeat section
+                                ?>
+                                <div class="section-div <?=($is_draft_audit && $sectionLoop>1)?'pt-1':'' #@mitesh07052025#FeatureAuditEdit?>">
+                                <?php
+                                }
+                                ?>
                                     <!-- Section Name Div -->
+                                    <?php
+                                    if((!$is_draft_audit && !$is_clone_icon) || $sectionLoop==1) #@mitesh07052025#FeatureAuditEdit - in repeat section there was multiple time section name shown - so prevented by adding this condition
+                                    {
+                                    ?>
                                     <div class="section-name">
                                         <label class="form-label">
                                             <strong>
@@ -282,6 +313,9 @@ $this->load->view("form_via_form/webaudit/main/v3/question_form_css");
                                             </strong>
                                         </label>
                                     </div>
+                                    <?php
+                                    } #@mitesh07052025#FeatureAuditEdit
+                                    ?>
                                     <!-- /.Section Name Div -->
 
                                     <input type="hidden" name="fvf_section_name[<?= $value_sec->fvf_section_id; ?>]"
@@ -328,7 +362,21 @@ $this->load->view("form_via_form/webaudit/main/v3/question_form_css");
                                     <?php
                                     }
                                     ?>
+
+                                <?php
+                                if(($is_draft_audit || $is_clone_icon) && $sectionLoop == $totalSections) 
+                                { #@mitesh07052025#FeatureAuditEdit - Do not end section Loop Div in case of draft audit and repeat section part, and end it in last loop only
+                                ?>    
                                 </div>
+                                <?php
+                                }
+                                else if(!$is_draft_audit && !$is_clone_icon) #@mitesh07052025#FeatureAuditEdit - end section Loop Div in case of normal flow without draft audit and without repeat section
+                                {
+                                    ?>
+                                    </div>
+                                    <?php
+                                }
+                                ?>
                                 <!-- /.Section Loop Div -->
                             <?php
                             } // Section for loop ends
@@ -379,16 +427,25 @@ $this->load->view("form_via_form/webaudit/main/v3/question_form_css");
                                                     $back_url = site_url() . 'admin/web/formviaform/main/formlist';
                                                 }
                                             } 
-
+                                            
                                             if(isset($alarm_id) && $alarm_id > 0){
                                                 $back_url = site_url('admin/alarmMail/details/').$alarm_id;
                                             }
+
                                             ?>
                                             <a href="<?= $back_url; ?>"
                                                 class="btn m-btn--pill btn-secondary btn-lg m-btn m-btn--custom m-btn--label-accent">Cancel</a>
 
-                                            <a href="javascript:void(0)" onclick="clearForm()"
+                                            <?php
+                                            if($show_clear_btn)
+                                            { 
+                                                // @mitesh@05042025#FeatureAuditEdit - Make clear button conditional for audit edit part
+                                            ?>
+                                                <a href="javascript:void(0)" onclick="clearForm()"
                                                 class="btn float-right m-btn--pill btn-dark btn-lg m-btn m-btn--custom m-btn--label-accent">Clear</a>
+                                            <?php
+                                            }
+                                            ?>
                                         </div>
                                     </div>
                                 </div>
@@ -554,7 +611,6 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         var nextRepeatSectionNumber = repeatSectionNumber + 1;
 
         isRepeatSectionCall = true; //@mitesh@07042025#PreventAutoSelectionInRepeatSection
-
         $.ajax({
             url: site_url + "admin/web/formviaform/get_question",
             type: "POST",
@@ -565,8 +621,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 'is_open_url': isOpenUrl, //@mitesh@16042025#RepeatSectionApiCall - New parameter passed from view page - ajax call - repeat section time 
                 'fvf_main_audit_id': '<?=$fvf_main_audit_id?>', //@mitesh@16042025#RepeatSectionApiCall - New parameter passed from view page - ajax call - repeat section time 
                 'is_clone_icon': '<?=$is_clone_icon?>', //@mitesh@16042025#RepeatSectionApiCall - New parameter passed from view page - ajax call - repeat section time 
-                'is_draft_audit': '<?=$is_draft_audit?>', //@mitesh@16042025#RepeatSectionApiCall - New parameter passed from view page - ajax call - repeat section time 
-                'linked_mainaudit_id': '<?=$linked_mainaudit_id?>', //@mitesh@16042025#RepeatSectionApiCall - New parameter passed from view page - ajax call - repeat section time
+                'is_draft_audit': '0', //@mitesh@16042025#RepeatSectionApiCall - New parameter passed from view page - ajax call - repeat section time  @mitesh07052025#FeatureAuditEdit -- Passed 0 manually as it featch previous section's answers
+                'linked_mainaudit_id': '<?=$linked_mainaudit_id?>', //@mitesh@16042025#RepeatSectionApiCall - New parameter passed from view page - ajax call - repeat section time 
             },
             dataType: 'json',
             success: function(res) {
@@ -601,7 +657,15 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                                 getDrillDownSelect("6", drillDownQuestionId, fieldType, null, nextRepeatSectionNumber, parentSectionId,parentQuestion);
                             }
                         }
-                    })
+                    });
+
+                    // start@mitesh07052025#FeatureAuditEdit - Hide delete button if only 1 section left of same section id in repeat
+                    let sameSectionCount = $(".section_div_"+section_id).length;
+                    if(sameSectionCount > 1)
+                    {
+                        $(".section_delete_div_"+section_id).show();
+                    }
+                    // end@mitesh07052025#FeatureAuditEdit - Hide delete button if only 1 section left of same section id in repeat
                 }
             }
         });
@@ -626,8 +690,44 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             cancelButtonText: 'No, cancel!',
             allowOutsideClick: false, // This prevents closing the modal on outside click
         }).then((result) => {
-            if (result.isConfirmed) {
+            if (result.isConfirmed) {                
+                // start@mitesh07052025#FeatureAuditEdit - Get deleted section answer ids to pass in api
+                const matchedValues = [];
+                let uniqueSectionNumber = $(thiselement).data('unique-section-number');
+                
+                let prefix = `fvf_main_ans_id[${section_id}][0-${uniqueSectionNumber}]`;
+                
+                $(`input[name^='${prefix}'`).each(function () {
+                    matchedValues.push($(this).val());
+                });
+
+                // Update the hidden input
+                let $deletedInput = $("input[name='deleted_answer_ids']");
+                let existingValues = $deletedInput.val();
+
+                // Merge or assign values
+                if (existingValues) {
+                    let existingArray = existingValues.split(',').filter(Boolean);
+                    let mergedArray = existingArray.concat(matchedValues);
+                    // Remove duplicates if needed
+                    let uniqueArray = [...new Set(mergedArray)];
+                    $deletedInput.val(uniqueArray.join(','));
+                } else {
+                    $deletedInput.val(matchedValues.join(','));
+                }
+
+                // end@mitesh07052025#FeatureAuditEdit - Get deleted section answer ids to pass in api
+
                 $(thiselement).closest(id).remove();
+
+                // start@mitesh07052025#FeatureAuditEdit - Hide delete button if only 1 section left of same section id in repeat
+                let sameSectionCount = $(".section_div_"+section_id).length;
+                if(sameSectionCount == 1)
+                {
+                    $(".section_delete_div_"+section_id).hide();
+                }
+                // end@mitesh07052025#FeatureAuditEdit - Hide delete button if only 1 section left of same section id in repeat
+
                 repeatSectionNumberBinding(section_id);
                 calculateTotalScore();
             }
@@ -1315,7 +1415,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             var selectedQuestionType = "";
             var inputSelector = "";
             var selectedSectionCloneId = "";
-            //var isRepeatSectionCall = false; //@mitesh@07042025#PreventAutoSelectionInRepeatSection
+
             if (question_type == 'dropdown') {
                 //inputSelector = "dropdownAnswerType_" + questionSelector;
                 let updatedQuestionSelector = questionSelector;
@@ -1407,7 +1507,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     var answer = selectedOption.text().trim(); // Get selected option text (answer)
                     var option_id = selectedOption.attr("data-optionid"); // Get option ID
                     var option_value = selectedOption.attr("data-optionvalue"); // Get option Value
-
+                    
                     if (question_id && option_id && answer) {
 
                         if (!uniqueValues[sectionKey]) {
@@ -1625,7 +1725,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                             });
                         }
                         // @mitesh@22042024#scoring_in_hidden_question
-                        bindSliderJs();
+                        bindSliderJs(); 
                     } else {
                         hiddenQuestionSelector.html("");
                     }
@@ -2032,6 +2132,22 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
     $(function() {
 
+        <?php
+        if($is_draft_audit) #start@mitesh07052025#FeatureAuditEdit
+        {
+        ?>
+            let sameSectionCount = $(".section_div_"+<?=$fvf_section_id_audit?>).length;
+            if(sameSectionCount == 1)
+            {
+                $(".section_delete_div_"+<?=$fvf_section_id_audit?>).hide();
+            }
+
+            repeatSectionCount[<?=$fvf_section_id_audit?>] = (sameSectionCount - 1);
+        <?php
+        }
+        #end@mitesh07052025#FeatureAuditEdit
+        ?>
+
         //start@mitesh@01052025#DropDownAutoOpenTAB
         // Capture the Tab key press to open the Select2 dropdown 
         $(document).on('keyup', function (e) {
@@ -2064,7 +2180,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         });
 
         //end@mitesh@01052025#DropDownAutoOpenTAB
-
+        
         $('.allow_numbers_only').on('input', function() {
             $(this).val($(this).val().replace(/[^0-9]/g, ''));
         });
@@ -2212,6 +2328,13 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         // Get the form action URL dynamically
                         var actionUrl = $("#fvfAuditForm").attr('action');
                         // Perform the AJAX request
+
+                        // Just a safety double-check
+                        if (!$("#fvfAuditForm").valid()) {
+                            event.preventDefault();
+                            return false;
+                        }
+
                         $.ajax({
                             url: actionUrl, // Replace with your server endpoint URL
                             type: 'POST', // HTTP method (POST or GET)

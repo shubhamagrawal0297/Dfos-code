@@ -89,6 +89,20 @@
                     <br>
                     <a href="javascript:void(0)" title="Delete Draft" class="btn btn-sm btn-danger mt-5 delete-draft-btn" data-audit-id="<?=$data->fvf_main_audit_id?>"><i class="fa fa-trash"></i></a>
                     <?php } ?>
+
+                    <?php
+                    #start@mitesh@05042025#FeatureAuditEdit
+                    if(($data->enable_edit_auditing == 1) && ($activity_type == 1 || $activity_type == 3) )
+                    {
+                        $url = site_url()."admin/web/formviaform/main/draft/section/list/".$data->fvf_main_form_id."/".$data->fvf_main_audit_id."?is_audit_edit=1";
+                    ?>
+                        <a target="_blank" href="<?=$url?>" title="Edit Audit" class="btn btn-sm btn-primary mt-5 clone-icon-btn">
+                            <i class="fa fa-edit"></i>
+                        </a>
+                    <?php
+                    }
+                    #end@mitesh@05042025#FeatureAuditEdit
+                    ?>
                 </p>
             </div>
         </div>

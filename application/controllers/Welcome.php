@@ -29,6 +29,7 @@ class Welcome extends CI_Controller {
         //Testing by Kiran-designx
         
         $this->load->model('EmailModel');
+        $this->load->helper('react');
     }
 
 
@@ -167,5 +168,27 @@ class Welcome extends CI_Controller {
         $password = $this->input->get("password");
         $password_en = $this->Sitefunction->decrypt($password);
         echo $password_en;exit;
+    }
+
+    public function reactTest() {
+        //echo 'test';die();
+        $this->load->view('welcome');
+    }
+ 
+    public function userProfile() {
+        $this->load->view('react-app/user-profile');
+    }
+ 
+    public function botEditor() {
+        $this->load->view('react-app/bot-editor');
+    }
+    public function getSessionData() {
+        $userID = $this->session->userdata("is_user_logged_in")['USER_ID'];
+        $token = $this->session->userdata("is_user_logged_in")['token'];
+        //echo '<pre>'; print_r($userID); echo '<br/>';  print_r($token); die();
+        echo json_encode([
+            'user_id' => $userID,
+            'token' => $token,
+        ]);
     }
 }

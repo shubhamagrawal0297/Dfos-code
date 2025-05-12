@@ -150,7 +150,7 @@ class CentralDBApiController extends REST_Controller {
             $data = array(
                 "email" => $input['email'],
                 "employee_id" => $input['employee_id'],
-                "company_base_url" => $input['company_base_url'],
+                "company_base_url" => $input['company_base_url'].'/',
                 "reference_company_id" => $input['reference_company_id'], // Reference Company ID
                 "created_at" => CURRENT_DATETIME,
                 "updated_at" => CURRENT_DATETIME,
@@ -213,7 +213,7 @@ class CentralDBApiController extends REST_Controller {
             
             //Update Email deleted_at
             $this->centraldb->where('email',$input['email']);
-            $this->centraldb->where('company_base_url',$input['company_base_url']);
+            $this->centraldb->where("TRIM(TRAILING '/' FROM company_base_url) =", $input['company_base_url']);
             $isupdated = $this->centraldb->update($this->usertablename,array('deleted_at'=>CURRENT_DATETIME));
             
             if(!$isupdated){
@@ -274,7 +274,7 @@ class CentralDBApiController extends REST_Controller {
                 $this->response($response, 404);
             }
 
-            $this->db->trans_start();
+            $this->centraldb->trans_start();
 
             $chunks = array_chunk($companyUsers, 10);
             foreach ($chunks as $chunk) {
@@ -293,7 +293,7 @@ class CentralDBApiController extends REST_Controller {
                     $userInsertAr[] = array(
                         "email" => $user->email,
                         "employee_id" => $user->employee_id,
-                        "company_base_url" => $input['company_base_url'],
+                        "company_base_url" => $input['company_base_url'].'/',
                         "reference_company_id" => $input['reference_company_id'], // Reference Company ID
                         "created_at" => CURRENT_DATETIME,
                         "updated_at" => CURRENT_DATETIME,
@@ -305,7 +305,7 @@ class CentralDBApiController extends REST_Controller {
                     $this->centraldb->insert_batch($this->usertablename, $userInsertAr);
                     $last_id = $this->centraldb->insert_id();
                     if(!$last_id){
-                        $this->db->trans_rollback();
+                        $this->centraldb->trans_rollback();
                         $response = [
                             'status' => 'error', 
                             'message' => 'Something went wrong with user import.',
@@ -315,7 +315,7 @@ class CentralDBApiController extends REST_Controller {
                 }
             }
 
-            $this->db->trans_commit();
+            $this->centraldb->trans_commit();
 
             $response = [
                 'status' => 'success', 

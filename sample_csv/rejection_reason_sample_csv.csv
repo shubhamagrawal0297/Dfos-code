@@ -1,3 +1,3 @@
-﻿Rejection Reason,Module Id,Resource Id
-Test Rejection Reason 1,14,13879##13880
-Test Rejection Reason 2,17,13799
+﻿Rejection Reason,Module Id,Resource Id,is_planned_rejection(1 AS planned 0 AS unplanned)
+Test Rejection Reason 1,14,13879##13880,1
+Test Rejection Reason 2,17,16205##16206,0

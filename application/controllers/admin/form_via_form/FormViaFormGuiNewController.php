@@ -93,7 +93,7 @@ class FormViaFormGuiNewController extends CI_Controller {
             return;
         }
         else{
-             $this->session->set_flashdata('error', "The workflow name already exists in the current module.");
+             $this->session->set_flashdata('error', "The workflow name already exists in the current module");
              return;
         }
         //@end
@@ -233,7 +233,7 @@ class FormViaFormGuiNewController extends CI_Controller {
 
             //@kiran@23052024#informationForm
             $informationForm = $this->Sitefunction->fetchData("form_via_form_main_forms",array("linked_main_form"=>$value->fvf_main_form_id,"is_informationform"=>1),"fvf_main_form_id,fvf_main_form_name,is_section_wise_audit,is_section_show")[0] ?? false;
-            $checkAudited = $this->Sitefunction->fetchData("form_via_form_main_audits",array("fvf_main_form_id"=>$informationForm->fvf_main_form_id,'deleted_at'=>'0000-00-00 00:00:00'),"fvf_main_audit_id,is_draft_save")[0] ?? false;
+            $checkAudited = $this->Sitefunction->fetchData("form_via_form_main_audits",array("fvf_main_form_id"=>$informationForm->fvf_main_form_id,'deleted_at'=>'0000-00-00 00:00:00'),"fvf_main_audit_id,is_draft_save")[0] ?? false; //@mitesh@14042025#DeletePQCSWorkFlow - Added deleted_at flag in where condition
             $info_audit_url = site_url()."admin/web/formviaform/main/formfields/".$informationForm->fvf_main_form_id."?redirect=workflow_list";//New Audit
             $information_audit_status = 0;
             if($checkAudited->is_draft_save == 1){//Draft

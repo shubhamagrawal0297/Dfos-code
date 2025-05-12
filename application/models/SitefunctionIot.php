@@ -367,12 +367,12 @@ class SitefunctionIot extends CI_Model
             return false;
         }
     }
-    public function get_reason_list($reason_ids=  array()){
+    public function get_reason_list($reason_ids =  array()){
         if(!empty($reason_ids)){
             $this->db->select("*");
             $this->db->from("tbl_reason_master");
             $this->db->where_in("id",$reason_ids);
-            $this->db->where("deleted_at","0000-00-00 00:00:00");
+            // $this->db->where("deleted_at","0000-00-00 00:00:00");
             $res = $this->db->get();
             if($res->num_rows() > 0){
                 $data = $res->result();
@@ -543,7 +543,7 @@ class SitefunctionIot extends CI_Model
         $this->db->select("user_id,CONCAT(firstname,' ',lastname) AS username,user_role");
         $this->db->from("users");
         // $this->db->where("company_id",$company_id);
-        $this->db->where("(user_role = '3' || user_role = '5' || user_role = '8')");
+        $this->db->where("(user_role = '3' || user_role = '5' || user_role = '8' || user_role = '7')");
         // $this->db->where("is_email_notification","1");
         $this->db->where("FIND_IN_SET('".$module_id."',user_modules) !=", 0);
         $this->db->where("deleted_at","0000-00-00 00:00:00");
@@ -1071,7 +1071,6 @@ class SitefunctionIot extends CI_Model
         return $this->db->get()->row()->location_id ?? "";
         
     }
-
     // @Nilesh@@260325##-module base report data
     public function get_module_report_data($module_id,$report_type){
         $this->db->select("lb.id, lb.report_name");

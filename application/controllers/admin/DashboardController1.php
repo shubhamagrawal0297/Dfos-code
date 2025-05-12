@@ -432,7 +432,7 @@ class DashboardController extends CI_Controller {
         $data['selectedModule'] = $this->Sitefunction->getIdWiseData('modules','module_id',$this->module_id);
 
         //$data['location_list'] = $this->IOTModel->getLocationList($this->company_id);
-        $data['location_list'] = $this->ModuleModel->getModuleResourceList($this->module_id);
+        $data['location_list'] = $this->ModuleModel->getModuleResourceList($this->module_id,$this->company_id);
         $this->load->view('dashboard/dashboard_iot_design',$data);
     }
 
@@ -5502,7 +5502,7 @@ class DashboardController extends CI_Controller {
         $url  = site_url()."api/v2/formviaform/mainform/audit/list?user_id=".$this->user_id."&module_id=".$this->module_id;
         $data['audit_list'] = $this->Sitefunction->callAPI("GET",$url,"",$this->Authorization);
         $data['selectedModule'] = $this->Sitefunction->getIdWiseData('modules','module_id',$this->module_id);
-        $data['location_list'] = $this->ModuleModel->getModuleResourceList($this->module_id);
+        $data['location_list'] = $this->ModuleModel->getModuleResourceList($this->module_id,$this->company_id);
         $this->load->view('dashboard/dashboard_design_filter',$data,false);
     }
     public function spcDashboard(){

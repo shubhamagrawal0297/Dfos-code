@@ -24,9 +24,6 @@
             return $a->module_id <=> $b->module_id;
         });
 
-        // echo "<pre>";
-        // print_r($mrow[0]);
-        // echo "</pre>";
         $moduleCategoryName = $mrow[0]->module_category;
         if(!$moduleCategoryName)
         {
@@ -41,7 +38,6 @@
                 <div class="col-md-12 row" style="margin-top: 2%;">
                     <?php
                     $module_data = $mrow;
-
                     foreach ($module_data as $key => $value) {
                         if (!$value->company_id) {
                             continue;
@@ -59,7 +55,7 @@
                             $pend_arg = (object) array("module_id" => $value->module_id, "user_id" => $this->user_id, "filter_status" => 1, "is_totaltask" => 1);
                             $totalCount = $this->Sitefunction->getPendingTasksCount($pend_arg);
                         }
-
+                        if($value->module_status == 0){
                     ?>
                         <div class="col-md-2 col-sm-12" style="margin-bottom: 10px;">
                             <div class="relative mb1 mx-auto" style="width: 82px; height: 82px;">
@@ -178,7 +174,7 @@
                             </div>
                             <div class="big line-height-4 center truncate-block overflow-hidden break-word no-user-select text-black" style="height: 4.5em;font-size: 14px;margin-top: 10px; "><?= $value->module_name; ?></div>
                         </div>
-                    <?php
+                    <?php }
                     }
                     ?>
                     <!-- @maulik@09012025 ## if Add module checkbox is checked in user persona then Add module icon is only show to IT admin only -->

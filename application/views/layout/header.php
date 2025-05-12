@@ -21,6 +21,9 @@ $array_logo = array("name_logo" => "yes", "login_logo" => "yes");
 $logo_data = $this->Sitefunction->logoUrlsDynamic($array_logo);
 $name_logo = $logo_data['name_logo'];
 $login_logo = $logo_data['login_logo'];
+
+
+// echo '<pre>';print_r($liveModuleStatusData);exit;
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -120,7 +123,6 @@ $login_logo = $logo_data['login_logo'];
 			/* height: 32px; */
 			width: 43px !important;
 		}
-
 		@media (max-width: 992px) {
 			.img-h {
 				height: 27px;
@@ -130,6 +132,11 @@ $login_logo = $logo_data['login_logo'];
 		/* calender was hidden in nav bar #vipin@01May2023 */
 		.datepicker {
 			z-index: 101 !important;
+		}
+
+		/* @mitesh@03042025 - Excel button in datatable */
+		.buttons-excel {
+			margin-left: 10px;
 		}
 	</style>
 
@@ -215,6 +222,7 @@ $login_logo = $logo_data['login_logo'];
 						<div id="m_header_topbar" class="m-topbar  m-stack m-stack--ver m-stack--general">
 							<div class="m-stack__item m-topbar__nav-wrapper">
 								<ul class="m-topbar__nav m-nav m-nav--inline">
+									
 									<!-- @maulik@09102024 - ##hide icons: cart,setting,modules icon -->
 									<li class="m-nav__item m-topbar__quick-actions m-topbar__quick-actions--img">
 										<a href="<?= site_url(); ?>admin/dashboard?clear=1" class="m-nav__link">
@@ -292,10 +300,10 @@ $login_logo = $logo_data['login_logo'];
 															<span class="m-card-user__name m--font-weight-500">
 																<?= $user_name; ?>
 															</span>
-															<span class="m-card-user__email m--font-weight-300" style="color: white">
+															<a href="" class="m-card-user__email m--font-weight-300 m-link" style="color: white">
 																<?= $email; ?>
-															</span>
-															<span href="" class="m-card-user__email m--font-weight-300" style="color: white;display: block;">
+															</a>
+															<a href="" class="m-card-user__email m--font-weight-300 m-link" style="color: white;display: block;">
 																<?php
 																switch ($user_role) {
 																	case 1:
@@ -328,7 +336,7 @@ $login_logo = $logo_data['login_logo'];
 																}
 																?>
 																<!-- end@maulik -->
-															</span>
+															</a>
 														</div>
 													</div>
 												</div>

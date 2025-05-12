@@ -43,6 +43,7 @@ Class CompanyModel extends CI_Model
         // Return results if available
         return ($res->num_rows() > 0) ? $res->result() : false;
     }
+    
 
     public function getCompanyAdminDetail($company_id){
         $this->db->where("company_id",$company_id);

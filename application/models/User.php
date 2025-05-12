@@ -558,17 +558,15 @@ class User extends CI_Model
         // }
         // @maulik@08112024 - ## add user_id field also when search user with their id
         $this->db->where("deleted_at", "0000-00-00 00:00:00");
-
         //@bhavesh24032025 - module filter
         if ($arg['module'] && !empty($arg['module'])) {
             $mid = implode(',', $arg['module']);
             $this->db->where("CONCAT(',', users.user_modules, ',') REGEXP CONCAT(',(', REPLACE('".$mid."', ',', '|'), '),')");
         }
-
         if ($arg['searchValue']) {
             // @maulik@13122024 ## add user_designation and role type for search
             //$this->db->having("(user_id LIKE '%" . $arg['searchValue'] . "%' OR firstname LIKE '%" . $arg['searchValue'] . "%' OR lastname LIKE '%" . $arg['searchValue'] . "%' OR CONCAT(firstname,' ',lastname) LIKE '%" . $arg['searchValue'] . "%' OR email LIKE '%" . $arg['searchValue'] . "%' OR employee_id LIKE '%" . $arg['searchValue'] . "%' OR user_modules_name LIKE '%" . $arg['searchValue'] . "%' OR user_type LIKE '%" . $arg['searchValue'] . "%' OR user_role.role_name LIKE '%" . $arg['searchValue'] . "%' OR user_designation LIKE '%" . $arg['searchValue'] . "%'  OR role_type LIKE '%" . $arg['searchValue'] . "%')");
-
+            
             //@bhavesh@24032025 - not passing module search but making it seperate filter for module //@kiran@29032025 - replaced having with where
             $this->db->where("(user_id LIKE '%" . $arg['searchValue'] . "%' OR firstname LIKE '%" . $arg['searchValue'] . "%' OR lastname LIKE '%" . $arg['searchValue'] . "%' OR email LIKE '%" . $arg['searchValue'] . "%' OR employee_id LIKE '%" . $arg['searchValue'] . "%' OR user_type LIKE '%" . $arg['searchValue'] . "%' OR user_role.role_name LIKE '%" . $arg['searchValue'] . "%' OR user_designation LIKE '%" . $arg['searchValue'] . "%'  OR role_type LIKE '%" . $arg['searchValue'] . "%' )");
         }
@@ -579,20 +577,17 @@ class User extends CI_Model
             $this->db->where("user_id", $arg['user_id']);
         }
         $this->db->where("user_role > ", 2);
-        $this->db->order_by('user_id', 'DESC');
-
         //@bhavesh24032025 - for getting total number of records, will return just the number.
         if ($arg['is_total']) {
             return $this->db->count_all_results('users');
         }
-        
+        $this->db->order_by('user_id', 'DESC');
         $res = $this->db->get('users');
 
         if (!$res->num_rows() > 0) {
             return $arg['is_total'] ? 0 : array();
         }
         $result = $res->result();
-
         //@bhavesh24032025 - avoid using this type of total count, for better performance
         // if ($arg['is_total']) {
         //     return count($result);
@@ -1045,8 +1040,8 @@ class User extends CI_Model
         $this->session->set_userdata('is_user_logged_in', $session_data);
 
         $company_data = $this->CommonConnectionModel->getIdWiseData("companies", "company_id", $login_data->company_id);
-        //@gunjan@11062024-Add theme-color in company data session//@kiran@23042025-Improvement - Welcome text color set option for either white or black
-        $company_session = array("company_id" => $login_data->company_id, "company_name" => $company_data->company_name, "company_logo" => $company_data->company_logo, "super_dashboard_status" => $company_data->super_dashboard_status, "theme_color" => $company_data->theme_color,"font_color"=>$company_data->font_color);
+        //@gunjan@11062024-Add theme-color in company data session
+        $company_session = array("company_id" => $login_data->company_id, "company_name" => $company_data->company_name, "company_logo" => $company_data->company_logo, "super_dashboard_status" => $company_data->super_dashboard_status, "theme_color" => $company_data->theme_color);
         $this->session->set_userdata('company_data', $company_session);
 
         $this->session->set_flashdata('success', 'Login Successfully.');
@@ -1269,8 +1264,8 @@ class User extends CI_Model
         $this->session->set_userdata('is_user_logged_in', $session_data);
 
         $company_data = $this->CommonConnectionModel->getIdWiseData("companies", "company_id", $login_data->company_id);
-        //@gunjan@11062024-Add theme-color in company data session
-        $company_session = array("company_id" => $login_data->company_id, "company_name" => $company_data->company_name, "company_logo" => $company_data->company_logo, "super_dashboard_status" => $company_data->super_dashboard_status, "theme_color" => $company_data->theme_color);
+        //@gunjan@11062024-Add theme-color in company data session//@kiran@23042025-Improvement - Welcome text color set option for either white or black
+        $company_session = array("company_id" => $login_data->company_id, "company_name" => $company_data->company_name, "company_logo" => $company_data->company_logo, "super_dashboard_status" => $company_data->super_dashboard_status, "theme_color" => $company_data->theme_color,"font_color"=>$company_data->font_color);
         $this->session->set_userdata('company_data', $company_session);
 
         $this->session->set_flashdata('success', 'Login Successfully.');
@@ -1430,7 +1425,7 @@ class User extends CI_Model
     //@end
 
     //@kiran@03042025#companyselectscreenapp - Feature - Company Listing to be shown if IT Admin mapped with multiple companies - API
-    function isCompanySelectScreenShow($userData){
+    function isCompanySelectScreenShow_08052025($userData){
         if (in_array($userData->user_role, [2, 7])) {
             $emailData = $this->db->from("users u")
                 ->select('COUNT(u.email) as total_email')
@@ -1449,6 +1444,42 @@ class User extends CI_Model
         }
         return 0; //Skip company select screen
     }
+
+    //@kiran@08052025#companyselectscreenapp - Feature - Company Listing to be shown if IT Admin mapped with multiple companies - API #socialloginenable
+    function isCompanySelectScreenShow($userData) {
+        
+        // Only proceed for specific user roles
+        if (!in_array($userData->user_role, [2, 7])) {
+            return 0;
+        }
+
+        // Get platform type from request headers
+        $headers = $this->input->request_headers();
+        $platform_type = $headers['platform_type'] ?? null;
+
+        // Build query to count valid company associations
+        $this->db->from("users u")
+            ->select('COUNT(u.email) as total_email')
+            ->join("companies c", "c.company_id = u.company_id", "inner")
+            ->where("u.email", $userData->email)
+            ->where("u.deleted_at", "0000-00-00 00:00:00")
+            ->where("u.user_status", 0)
+            ->where("c.company_status", 0)
+            ->where("c.deleted_at", "0000-00-00 00:00:00");
+
+        // @kiran@08052025 - Note: Company admin login disabled for App team (platform_type != 1)
+        if ($platform_type != 1) { // App platform
+            $this->db->where_in("u.user_role", [7]);
+        } else {
+            $this->db->where_in("u.user_role", [2, 7]);
+        }
+
+        $emailData = $this->db->get()->row();
+
+        // Show company select screen if user has multiple valid company associations
+        return ($emailData && $emailData->total_email > 1) ? 1 : 0;
+    }
+    
     //@kiran@040402025 - Improvement - Implement Outlook login reference URL redirection functionalit
     function redirectToRefererUrl($arg){
         $referrer_url = $arg['referrer_url'];
@@ -1513,7 +1544,7 @@ class User extends CI_Model
     }
     public function checkPasswordExpired($login_data) {
         // Get relevant timestamp (prefers password_updated_at, falls back to created_at)
-        $checkDate = $user->password_updated_at ?? $user->created_at ?? null;
+        $checkDate = $login_data->password_updated_at ?? $login_data->created_at ?? null;
         // Calculate days since last update
         $daysSinceUpdate = (time() - strtotime($checkDate)) / 86400;
         // Check 90-day policy
@@ -1524,4 +1555,29 @@ class User extends CI_Model
         return null;
     }
     //end
+
+    //@kiran@08052025 - Social login user data api #socialloginenable
+    public function getSocialUserDataApi($email) {
+        // Get platform type from request headers
+        $headers = $this->input->request_headers();
+        $platform_type = $headers['platform_type'] ?? null;
+    
+        // Build the base query
+        $this->db->select('u.*')
+            ->from('users u')
+            ->join('companies c', 'u.company_id = c.company_id', 'left')
+            ->where('u.email', $email)
+            ->where('c.deleted_at', '0000-00-00 00:00:00')
+            ->where('u.deleted_at', '0000-00-00 00:00:00');
+    
+        // @kiran@08052025 - Apply platform-specific role filter #socialloginenable
+        if ($platform_type != 1) {
+            $this->db->where('user_role !=', 2);
+        }
+        
+        // Execute query and get result
+        $result = $this->db->get()->row();
+    
+        return $result ? $result : false;
+    }
 }

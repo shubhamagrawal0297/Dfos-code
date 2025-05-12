@@ -351,7 +351,6 @@
                 echo json_encode($response);
                 exit;
             }
-    
 
 			$arg_total = array("company_id"=>$this->company_id,"site_id"=>$this->site_id,"user_role"=>$this->user_role,"user_id"=>$this->user_id,"is_total"=>1,"fromdate"=>$fromdate,"todate"=>$todate,"resource_id"=>$resource_id,"shift"=>$shift,"tablename"=>$tablename,"planning_type"=>$planning_type);
 			$totalRecords = $this->ThingsConnectReportModel->downtimeReportData($arg_total);

@@ -99,7 +99,6 @@ if (!$selected_module || $selected_module == "form_via_form") {
 		$external_report = $res->result();
 	}
 
-
 	$iot_report = $this->Sitefunction->getIOTReportList($module_id);
 	$material_report = $this->Sitefunction->getIOTReportList($module_id, 'material_management');
 	$audit_reports = $this->SitefunctionIot->get_audit_reports($module_id, array(13, 14));
@@ -691,13 +690,14 @@ if (!$selected_module || $selected_module == "form_via_form") {
 					</li>
 				<?php endif; ?>
 				<?php if (!empty($external_report) && (count($external_report) > 0) && ($query_string_status == true)) : ?>
-					<!--  && !in_array($user_role, array(8)) -->
+					<!-- && !in_array($user_role, array(8)) -->
 					<li class="m-menu__item  m-menu__item--submenu m-menu__item--bottom-1" aria-haspopup="true" data-menu-submenu-toggle="hover">
 						<a href="#" class="m-menu__link m-menu__toggle">
 							<span class="m-menu__item-here"></span>
 							<i class="m-menu__link-icon flaticon-list-3"></i>
 							<span class="m-menu__link-text">
-								<?= isset($externalReportDynamicName->label_name) ? $externalReportDynamicName->label_name : 'External Reports';  ?>
+							<!-- @nilesh@010425##dynamic label fetch -->
+							<?= isset($externalReportDynamicName->label_name) ? $externalReportDynamicName->label_name : 'External Reports';  ?> 
 							</span>
 							<i class="m-menu__ver-arrow la la-angle-right"></i>
 						</a>
@@ -708,6 +708,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 									<span class="m-menu__link">
 										<span class="m-menu__item-here"></span>
 										<span class="m-menu__link-text">
+											<!-- @nilesh@010425##dynamic label fetch -->
 											<?= isset($externalReportDynamicName->label_name) ? $externalReportDynamicName->label_name : 'External Reports';  ?>
 										</span>
 									</span>

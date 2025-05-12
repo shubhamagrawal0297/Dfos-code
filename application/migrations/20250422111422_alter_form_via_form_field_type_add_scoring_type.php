@@ -13,6 +13,10 @@ class Migration_Alter_form_via_form_field_type_add_scoring_type extends CI_Migra
                 'fvf_field_type_status' => '0'
             ];
             $this->db->insert('form_via_form_field_types', $data);
+
+            echo "scoring answer type added in form_via_form_field_types table\n";
+
+
         }
         else
         {

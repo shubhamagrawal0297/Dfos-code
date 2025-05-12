@@ -333,7 +333,7 @@ Class FormViaFormMainModel extends CI_Model
     }
 
     public function getMainFormDetailApi($fvf_main_form_id){
-        $res = $this->db->query("SELECT fv.fvf_main_form_id,fv.fvf_main_form_name,fv.is_fvf_main_site,fv.is_fvf_main_plant,fv.is_fvf_main_area,fv.is_signature,fv.control_number,fv.fvf_main_type,fv.is_section_wise_audit,fv.module_id,fv.is_section_shift_audit,fv.is_section_show,fv.is_section_shift_timecheck,fv.assigned_users FROM $this->table_form_via_form_main_forms fv WHERE fvf_main_form_id = '".$fvf_main_form_id."'");
+        $res = $this->db->query("SELECT fv.fvf_main_form_id,fv.fvf_main_form_name,fv.is_fvf_main_site,fv.is_fvf_main_plant,fv.is_fvf_main_area,fv.is_signature,fv.control_number,fv.fvf_main_type,fv.is_section_wise_audit,fv.module_id,fv.is_section_shift_audit,fv.is_section_show,fv.is_section_shift_timecheck,assigned_users FROM $this->table_form_via_form_main_forms fv WHERE fvf_main_form_id = '".$fvf_main_form_id."'");
         if ($res->num_rows() > 0){
             return $res->row();
         }else{
@@ -409,7 +409,7 @@ Class FormViaFormMainModel extends CI_Model
             return array();
         }
     }
-
+    
     public function getMainAuditListApi04072033($array_arg)
     {
         $subq = $this->db->query("SELECT GROUP_CONCAT(DISTINCT assigned_users) as sub_users FROM `form_via_form_sub_forms` WHERE module_id = ".$array_arg['module_id']." AND deleted_at = '0000-00-00 00:00:00'");
@@ -644,8 +644,6 @@ Class FormViaFormMainModel extends CI_Model
             //$this->db->where("global_tag_id NOT IN (SELECT global_tag_id FROM form_via_form_main_fields WHERE fvf_main_form_id = ".$array_arg['fvf_main_form_id'].")");
         }
         $res = $this->db->get("global_tags");
-
-        
         if ($res->num_rows() > 0){
             return $res->result();
         }else{
@@ -653,7 +651,8 @@ Class FormViaFormMainModel extends CI_Model
         }
     }
 
-    //@uditprajapati@20022025 module vise tag should come#f
+
+    //@uditprajapati@20022025 module vise tag should come#
     public function formviaformMainQuestionTagsBymodule($array_arg){
         
         if(!$array_arg['module_id']){ //condition added by @mitesh@19072024
@@ -678,9 +677,6 @@ Class FormViaFormMainModel extends CI_Model
             return array();
         }
     }
-
-
-
 
     public function sendNotificationToAssignUsers($array_arg)
     {
@@ -1293,7 +1289,7 @@ Class FormViaFormMainModel extends CI_Model
     public function mainformSections1($fvf_main_form_id){
         //add is_repeat_label #vipin@15Apr2023
         //add fvf_section_users #vipin@27Apr2023
-        $this->db->select("s.fvf_section_id,s.fvf_section_id as section_id,s.fvf_section_name,s.fvf_section_name as section_name,s.is_repeat_section,s.is_repeat_label,s.is_hide_section,s.order_sequence,s.fvf_main_form_id,s.openurl_qr_code,s.open_url_status,s.nc_form_open_url,s.fvf_section_users,s.section_image"); // @mitesh@23042025#SaveSectionImageNew - section_image added in select
+        $this->db->select("s.fvf_section_id,s.fvf_section_id as section_id,s.fvf_section_name,s.fvf_section_name as section_name,s.is_repeat_section,s.is_repeat_label,s.is_hide_section,s.order_sequence,s.fvf_main_form_id,s.openurl_qr_code,s.open_url_status,s.nc_form_open_url,s.fvf_section_users,s.section_image");// @mitesh@23042025#SaveSectionImageNew - section_image added in select
         $this->db->from('form_via_form_main_sections as s');
         $this->db->join('form_via_form_main_sections as s2','s.fvf_section_id = s2.fvf_section_id');
         $this->db->where("s.fvf_main_form_id",$fvf_main_form_id);
@@ -1835,7 +1831,6 @@ Class FormViaFormMainModel extends CI_Model
 
     public function getAnswerDataEditView($arg){
         /*$this->db->select("fvf_main_ans_id,answer,fvf_main_field_type,fvf_main_field_name,fvf_main_field_id,is_value as answer_material_value,is_nc_marked,task_responsibility_id,task_target_date,task_status");*/
-
         $this->db->select("ans.*,ans.is_value as answer_material_value,ans.is_na as is_na_ans,fa.form_unique_number,fa.module_id,fd.past_days,fd.future_days,fd.type_settings,fd.multi_imageupload_limit,attachment_upload_limit,fd.enable_attachment");
         $this->db->from("form_via_form_main_audit_answers ans");
         $this->db->join("form_via_form_main_audits fa","fa.fvf_main_audit_id = ans.fvf_main_audit_id");
@@ -1881,7 +1876,7 @@ Class FormViaFormMainModel extends CI_Model
 
         //@kiran@23042025 - @kiran@23042025 - Feature - 382621 - Need a check to hide and show the NC task responsibility option in the number answer type - API
         $data->is_outrange_nc_enabled = $question_data->is_outrange_nc_enabled;
-        $data->is_remark_outrange = $question_data->is_remark_outrange;
+        $data->is_remark_outrange = $question_data->is_remark_outrange; //@mitesh@25042025#is_outrange_nc_enabled
         //end
 
         //@kiran@21032025 - Bug :- in the question id 482, and in audit ID - 7061, from the activity page, the user is not able to edit the "range" Question, when he does, a pop appears where he cant enter any text except Numbers

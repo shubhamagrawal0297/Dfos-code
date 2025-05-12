@@ -797,7 +797,7 @@ class FormViaFormWorkFlowController extends CI_Controller {
         else
         {
             //@kiran@05032025 - Improvement : QA Server : In process terminate user is not able to enter 0 in answer text field for adding condition. changed from !$answer_value to !$answer_value === ''
-            
+
             if(!$left_form_id || !$form_id || !$question_id || !$answer_value ===''){
                 $this->session->set_flashdata('error', 'Please complete all fields.');
                 redirect($_SERVER['HTTP_REFERER']);

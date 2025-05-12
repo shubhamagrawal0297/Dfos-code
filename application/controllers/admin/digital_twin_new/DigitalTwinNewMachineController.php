@@ -1150,4 +1150,97 @@ class DigitalTwinNewMachineController extends CI_Controller
         // echo "<pre>";print_r($this->data);exit();
     }
     /* end */
+
+    // @Nilesh@040425##-upload-iot-sample-data-to-row-table
+    public function insertIotSampleData()
+    {
+        $data = json_decode($this->input->post("data"));
+        $resource_id = $data->resource_id ?? 0;
+        if (!$resource_id) {
+            return false;
+        }
+        $tablename = "plc_floattable_" . $resource_id;
+        if (!$this->db->table_exists($tablename)) {
+            $response = array(
+                'status' => 'error',
+                'message' => 'Table ' . $tablename . ' does not exist!'
+            );
+            echo json_encode($response);
+            exit;
+        }
+        if (!isset($_FILES["machine_data_file"]["name"])) {
+            $response = array(
+                'status' => 'error',
+                'message' => 'Please select excel file.'
+            );
+            echo json_encode($response);
+            exit;
+        }
+        $path = $_FILES["machine_data_file"]["tmp_name"];
+
+        $object = IOFactory::load($path);
+        $column = 0;
+        $column_array = array();
+        $data_array = array();
+        $start_date = CURRENT_DATETIME;
+        foreach ($object->getWorksheetIterator() as $worksheet) {
+            if ($column == 0) {
+                foreach ($worksheet->getRowIterator() as $row) {
+                    $cellIterator = $row->getCellIterator();
+                    foreach ($cellIterator as $cell) {
+                        $tag_id = $cell->getCalculatedValue();
+                        $tagname = substr($tag_id, 0, 3);
+                        if ($tag_id != '' && $tagname == 'tag') {
+
+                            $checkCol = $this->db->query("SHOW COLUMNS FROM `$tablename` LIKE '$tag_id'");
+                            if ($checkCol->num_rows() > 0) {
+                                $column_array[] = $tag_id;
+                            }
+                        }
+                    }
+                }
+                $column++;
+            }
+            $highestRow = $worksheet->getHighestRow();
+            $highestColumn = $worksheet->getHighestColumn();
+            for ($row = 3; $row <= $highestRow; $row++) {
+                if (!empty($column_array) && count($column_array) > 0) {
+                    $count = 1;
+                    $data_object = new stdClass();
+                    $upload_status = false;
+                    foreach ($column_array as $col_key => $col_id) {
+                        $columnLetter = Coordinate::stringFromColumnIndex($count); // Convert numeric index to column letter
+                      
+                        if (Date::isDateTime($worksheet->getCell($columnLetter . $row))) {
+                            $tag_data = trim($worksheet->getCell($columnLetter . $row)->getFormattedValue()) ?? '';
+                        } else {
+                            $tag_data = trim($worksheet->getCell($columnLetter . $row)->getValue()) ?? '';
+                        }
+                        if ($tag_data != '') {
+                            $upload_status = true;
+                        }
+                        $data_object->$col_id = $tag_data;
+                        $count++;
+                    }
+                    if ($upload_status == true) {
+                        $data_object->created_at = CURRENT_DATETIME;
+                        $data_array[] = $data_object;
+                    }
+                }
+            }
+
+        }
+        if (!empty($data_array) && count($data_array) > 0) {
+            $end_date = CURRENT_DATETIME;
+
+            $this->db->insert_batch($tablename, $data_array);
+
+        }
+        $response = array(
+            'status' => 'success',
+            'message' => 'data inserted Successfully.'
+        );
+        echo json_encode($response);
+        exit();
+    }
 }

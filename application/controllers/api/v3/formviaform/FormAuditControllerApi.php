@@ -354,6 +354,9 @@ class FormAuditControllerApi extends REST_Controller
                     endif;
                 endif;
                 //End
+                
+                //@kiran@05052025 - Feature - Repeat Section to work in Audit Editing and allow multiple submission - API
+                $audit->enable_edit_auditing = $this->shouldAllowAuditEditing($audit,$user_id);
 
                 //Remove extra parameters
                 unset($audit->is_checksheet_question);
@@ -389,6 +392,51 @@ class FormAuditControllerApi extends REST_Controller
             ];
             $this->response($response, 400);
         }
+    }
+
+    /**
+     * @kiran@05052025 - Feature - Repeat Section to work in Audit Editing and allow multiple submission - API
+     * Checks if audit editing should be disabled based on approval status, NC closures, or secondary form submissions */
+    function shouldAllowAuditEditing($audit,$login_user_id) {
+        // If editing is not enabled, return false immediately
+        if ($audit->enable_edit_auditing != 1) {
+            return '0';
+        }
+        //IF login user is not a auditor then disable flag
+        if ($audit->user_id != $login_user_id){
+            return '0';
+        }
+        // Check if audit is approved (if approval_type is set and is approved)
+        if ($audit->approval_type && $audit->approve_status) {
+            return '0';
+        }
+        // Check if any NC is closed for this audit
+        $hasClosedNC = $this->db->from('form_via_form_main_audit_answers')
+            ->select('fvf_main_ans_id')
+            ->where('fvf_main_audit_id', $audit->fvf_main_audit_id)
+            ->where('fvf_main_form_id', $audit->fvf_main_form_id)
+            ->where('task_status', 2) // NC closed
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->limit(1)
+            ->get()
+            ->row();
+        if ($hasClosedNC) {
+            return '0';
+        }
+
+        // Check if any secondary form is submitted for this audit
+        $hasSubmittedSecondaryForm = $this->db->from('form_via_form_main_audits')
+            ->select('fvf_main_audit_id')
+            ->where('linked_mainaudit_id', $audit->fvf_main_audit_id)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->limit(1)
+            ->get()
+            ->row();
+        if ($hasSubmittedSecondaryForm) {
+            return '0';
+        }
+        // If none of the disabling conditions are met, allow editing
+        return '1';
     }
 
     public function auditDetail_get($fvf_main_audit_id)

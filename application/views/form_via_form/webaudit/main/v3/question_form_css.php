@@ -476,13 +476,14 @@
     }
 
     .sectionInfoIcon{
-        width: 16px;
-        border-radius: 8px;
-        border: 1px solid #f4e7e7;
-    }
+		width: 16px;
+		border-radius: 8px;
+		border: 1px solid #f4e7e7;
+	}
 
-    .image-preview-a{
-        text-decoration: none!important;
+	.image-preview-a{
+		text-decoration: none!important;
         margin-left: 8px;
-    }
+	}
+
 </style>

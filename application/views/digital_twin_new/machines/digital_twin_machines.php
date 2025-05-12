@@ -1,5 +1,14 @@
 <?php
 $this->load->view("layout/header");
+$group_id = $this->session->userdata("is_user_logged_in")['group_id'];
+$user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
+
+$isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
+    "group_id"=>$group_id,
+    "screen_slug"=>'machine_digital_twin',
+    "access_level_slug"=>'machine_digital_twin_bulkupload'
+));
+
 ?>
 <style type="text/css">
     /* #sample_1 th:nth-child(2) {
@@ -33,7 +42,7 @@ $this->load->view("layout/header");
 
     table#sample_1>thead th#mxwidcol {
         max-width: 450px;
-        min-width: 350px;
+        min-width: 450px;
     }
 
     /* table#sample_1 > tbody td{ */
@@ -68,6 +77,27 @@ $this->load->view("layout/header");
     .dataTable>thead {
         background: rgb(17, 28, 49) !important;
         color: white;
+    }
+    .custom-file{
+        max-width: 24%;
+        margin-left: 15px;
+    }
+    .custom-file-control:lang(en):empty::after{
+        content: none !important;
+    }
+    .custom-file-control:lang(en)::before{
+        content: "Import" !important;
+    }
+    #file2{
+        min-width: 70px !important;
+        width: 50px !important;
+    }
+    .custom-file-control::before{
+        color: #fff !important;
+        background-color: #00a963 !important;
+        border-color: #00a963 !important;
+        border-radius: 4px !important;
+        cursor: pointer !important;
     }
 </style>
 <div class="m-content">
@@ -424,23 +454,91 @@ $this->load->view("layout/header");
 
                     var matrix_btn = "";
                     var table_activation_btn = "";
+                    var export_btn = "";
+                    var custom_file = "";
                     //@Nilesh@22072024 enable planning add metrix button if status = 1  && detail.planning_status == 1 
                     if (detail.compatibility_status == 1 && detail.planning_status == 1 && detail.planning_required_status == 1) {
+
                         matrix_btn = `<a href="${site_url}admin/mould/add/${detail.machine_id}" class="btn btn-blueButton ml-2 mb-2">Add Matrix</a>`;
                         table_activation_btn = `<a href="javascript:void(0)" class="btn btn-primary ml-2 mb-2 tbl_btn" rel="${detail.machine_id}" data-rel="${detail.machine_name}" >Table Action</a>`;
+                        
+                        <?php if($isBulkUploadAvailable) :?>
+                            export_btn = `<button class="btn btn-danger btn-export ml-2 mb-2" title="Export File?" rel="${detail.machine_id}" data-rel="row" >Export File</button>`;
+                            custom_file = `<label class="custom-file"><input type="file" id="file2" class="custom-file-input" accept="application/vnd.ms-excel"  rel="${detail.machine_id}" ><span class="custom-file-control form-control"></span></label>`;
+                        <?php endif; ?>
                     }
-                    if (detail.batch_compatible == 1) {
-                        return `${matrix_btn}${table_activation_btn}`;
-                    } else {
-                        return `<input type="checkbox" value="${detail.compatibility_status}" ${is_checkd} onclick="location_compatibility(this);" id="location_compatibility" style="width:18px;height:18px;" rel="${detail.machine_id}" name="location_compatibility"> ${matrix_btn}${table_activation_btn}`;
 
-                        /*return `<input data-switch="true" class="location_compatibility make-switch" rel="${detail.machine_id}" type="checkbox" data-on-text="Enable" data-off-text="Disable" ${is_checkd} data-on-color="brand"> ${matrix_btn}${table_activation_btn}`;*/
+                    if (detail.batch_compatible == 1) {
+                        return `${matrix_btn}${table_activation_btn}${export_btn}${custom_file}`;
+                    } else {
+                        return `<input type="checkbox" value="${detail.compatibility_status}" ${is_checkd} onclick="location_compatibility(this);" id="location_compatibility" style="width:18px;height:18px;" rel="${detail.machine_id}" name="location_compatibility"> ${matrix_btn}${table_activation_btn}${export_btn}${custom_file}`;
                     }
                 },
             },
             ]
         });
     }
+
+    //@Nilesh@040425 ##-export row datatable excel 
+    $("#sample_1").on("click", ".btn-export", function(){
+        var location_id = $(this).attr("rel");
+        $.ajax({
+            type: 'get',
+            url: site_url+'admin/digital_twin_new/DigitalTwinNewMachineController/exportRowTable',
+            data:{location_id:location_id},   
+            success:function(data){
+                var respons = JSON.parse(data);
+                var filename = respons.name;
+                var fileurl = respons.file;
+                // console.log(respons.file);
+                // window.open(respons.file,'_blank',filename);
+
+                var downloadLink = document.createElement("a");
+                downloadLink.href = fileurl;
+                downloadLink.download = filename;
+
+                document.body.appendChild(downloadLink);
+                downloadLink.click();
+                document.body.removeChild(downloadLink);
+            }
+        });
+    });
+
+    // @Nilesh@040425## iinsert excel file data to raw table
+    $("#sample_1").on("change", ".custom-file-input", function(){
+        var location_id = $(this).attr("rel");
+        // alert(location_id);
+        if(!location_id){
+            return false;
+        }
+        var files = $(this)[0].files;
+        if(files.length <= 0){
+            return false;
+        }
+        var data = {resource_id:location_id};
+        var formData = new FormData();
+        formData.append("data", JSON.stringify(data));
+        formData.append('machine_data_file',files[0]);
+        $.ajax({
+            type: "POST",
+            url: site_url+'admin/digital_twin_new/DigitalTwinNewMachineController/insertIotSampleData',
+            data: formData,
+            // dataType: 'json',
+            contentType: false,
+            processData: false,
+            success: function (response) {
+                var res = JSON.parse(response);
+                if(confirm(res.message)){
+					// location.reload();
+				}
+				location.reload();
+                // console.log(response);                      
+            }
+        });
+    });
+
+
+    // end
 
     function resource_status(thisStatus) {
         var status = document.getElementById("resource_status").checked;

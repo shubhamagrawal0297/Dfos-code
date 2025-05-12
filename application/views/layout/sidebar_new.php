@@ -33,6 +33,12 @@ if (empty($module_id)) {
     $external_report = $res->result();
 }
 
+//$iot_report = $this->Sitefunction->getIOTReportList($module_id);//commented by @mitesh@15112024 - As this variable is not in use on sidebar.php page
+// $material_report = $this->Sitefunction->getIOTReportList($module_id, 'material_management');//commented by @mitesh@15112024 - As this variable is not in use on sidebar.php page
+// $audit_reports = $this->SitefunctionIot->get_audit_reports($module_id, array(13, 14));//commented by @mitesh@15112024 - As this variable is not in use on sidebar.php page
+// echo "<pre>";print_r($audit_reports);exit();
+$is_aggregator = $user_data['is_aggregator'];
+
 // @Nilesh@01042025##-external reports dyanmic laber fetch
 $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
     array(
@@ -40,13 +46,6 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
         'company_id' => $company_id
     )
 );
-
-//$iot_report = $this->Sitefunction->getIOTReportList($module_id);//commented by @mitesh@15112024 - As this variable is not in use on sidebar.php page
-// $material_report = $this->Sitefunction->getIOTReportList($module_id, 'material_management');//commented by @mitesh@15112024 - As this variable is not in use on sidebar.php page
-// $audit_reports = $this->SitefunctionIot->get_audit_reports($module_id, array(13, 14));//commented by @mitesh@15112024 - As this variable is not in use on sidebar.php page
-// echo "<pre>";print_r($audit_reports);exit();
-$is_aggregator = $user_data['is_aggregator'];
-
 ?>
 
 <style type="text/css">
@@ -77,7 +76,7 @@ $is_aggregator = $user_data['is_aggregator'];
         padding: 0px 5px;
         position: absolute;
         top: -17px;
-        /*      right: 27%;*/
+        /*	    right: 27%;*/
         font-size: 110%;
         font-weight: 600;
     }
@@ -284,14 +283,14 @@ $is_aggregator = $user_data['is_aggregator'];
                                 <!-- <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
                                     <a href="<?= site_url(); ?>admin/service/tickets" class="m-menu__link ">
                                         <i class="m-menu__link-bullet fa fa-folder-open-o
-                                    "><span></span></i>
+									"><span></span></i>
                                         <span class="m-menu__link-text">Support</span>
                                     </a>
                                 </li> -->
                                 <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
                                     <a href="<?= site_url('admin/external/report/add'); ?>" class="m-menu__link ">
                                         <i class="m-menu__link-bullet fa fa-folder-open-o
-                                    "><span></span></i>
+									"><span></span></i>
                                         <span class="m-menu__link-text">Link External Reports</span>
                                     </a>
                                 </li>
@@ -299,18 +298,18 @@ $is_aggregator = $user_data['is_aggregator'];
                                 <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
                                     <a href="<?= site_url('admin/bot-api/add'); ?>" class="m-menu__link ">
                                         <i class="m-menu__link-bullet fa fa-folder-open-o
-                                    "><span></span></i>
+									"><span></span></i>
                                         <span class="m-menu__link-text">BOT API</span>
                                     </a>
                                 </li>
                                 <!-- end@maulik -->
                                 <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
-                                     <a href="<?= site_url('admin/raise/ticket'); ?>" class="m-menu__link ">
-                                         <i class="m-menu__link-bullet fa fa-folder-open-o
-                                    "><span></span></i>
-                                         <span class="m-menu__link-text">Raise Tickets</span>
-                                     </a>
-                                 </li>
+                                    <a href="<?= site_url('admin/raise/ticket'); ?>" class="m-menu__link ">
+                                        <i class="m-menu__link-bullet fa fa-folder-open-o
+									"><span></span></i>
+                                        <span class="m-menu__link-text">Raise Tickets</span>
+                                    </a>
+                                </li>
                             <?php endif; ?>
                         </ul>
                     </div>
@@ -320,7 +319,7 @@ $is_aggregator = $user_data['is_aggregator'];
                     <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                         <a href="<?= site_url(); ?>admin/user-persona/manage-controls" class="m-menu__link ">
                             <!-- <i class="m-menu__link-icon flaticon-user-settings"></i> -->
-                            <img src="<?= site_url(); ?>assets/image_used/user_person_svg.svg" alt="no img" />
+                            <img src="<?= site_url(); ?>assets/image_used/user_person_svg.svg" alt="no img" class="m-menu__link-icon" />
                             <span class="m-menu__link-text">
                                 User Persona
                             </span>
@@ -506,14 +505,14 @@ $is_aggregator = $user_data['is_aggregator'];
                     </div>
                 </li>
             <?php endif; ?>
-            <?php if (!empty($external_report) && (count($external_report) > 0) && ($query_string_status == true) ) : ?>
-                <!-- && !in_array($user_role, array(8)) -->
+            <?php if (!empty($external_report) && (count($external_report) > 0) && ($query_string_status == true)) : ?>
+                <!--  && !in_array($user_role, array(8)) -->
                 <li class="m-menu__item  m-menu__item--submenu m-menu__item--bottom-1" aria-haspopup="true" data-menu-submenu-toggle="hover">
                     <a href="#" class="m-menu__link m-menu__toggle">
                         <span class="m-menu__item-here"></span>
                         <i class="m-menu__link-icon flaticon-list-3"></i>
                         <span class="m-menu__link-text">
-                             <?= isset($externalReportDynamicName->label_name) ? $externalReportDynamicName->label_name : 'External Reports';  ?>
+                            <?= isset($externalReportDynamicName->label_name) ? $externalReportDynamicName->label_name : 'External Reports';  ?>
                         </span>
                         <i class="m-menu__ver-arrow la la-angle-right"></i>
                     </a>
@@ -524,21 +523,11 @@ $is_aggregator = $user_data['is_aggregator'];
                                 <span class="m-menu__link">
                                     <span class="m-menu__item-here"></span>
                                     <span class="m-menu__link-text">
-                                         <?= isset($externalReportDynamicName->label_name) ? $externalReportDynamicName->label_name : 'External Reports';  ?>
+                                    <?= isset($externalReportDynamicName->label_name) ? $externalReportDynamicName->label_name : 'External Reports';  ?>
                                     </span>
                                 </span>
                             </li>
                             <?php foreach ($external_report as $ekey => $e_row) : ?>
-                                <!-- <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
-                                    <a href="<?= site_url('admin/external/report/view/'); ?><?= $e_row->report_id; ?>" class="m-menu__link ">
-                                        <i class="m-menu__link-bullet fa fa-folder-open-o">
-                                            <span></span>
-                                        </i>
-                                        <span class="m-menu__link-text">
-                                            <?= $e_row->report_title; ?>
-                                        </span>
-                                    </a>
-                                </li> --><!-- @kiran@14042025 - code commented and below added -->
                                 <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
                                 <?php
                                     $target = ($e_row->is_display_in_new_tab == 1) ? 'target="_blank"' : '';

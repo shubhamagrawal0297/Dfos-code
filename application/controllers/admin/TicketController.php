@@ -272,8 +272,19 @@ class TicketController extends CI_Controller
         $rowperpage = $postData['length']; // Rows display per page
         $searchValue = $postData['search']['value']; // Search value
 
+        $fromdate = $postData['fromdate'];
+        $todate = $postData['todate'];
+
+        if(!empty($fromdate) && !empty($todate)){
+            $fromdate = date("Y-m_d",strtotime($fromdate));
+            $todate = date("Y-m_d",strtotime($todate));
+        }else{
+            $fromdate = date("Y-m_d");
+            $todate = date("Y-m_d");
+        }
+
         // Call API for paginated data
-        $url = site_url() . "api/v2/service/tickets?user_id=" . $this->user_id. "&start=$start&length=$rowperpage&search=" . urlencode($searchValue);
+        $url = site_url() . "api/v2/service/tickets?user_id=" . $this->user_id. "&start=$start&length=$rowperpage&search=" . urlencode($searchValue) . "&fromdate=".$fromdate."&todate=".$todate;
         $apiResponse = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
         if($apiResponse){
             $response = array(

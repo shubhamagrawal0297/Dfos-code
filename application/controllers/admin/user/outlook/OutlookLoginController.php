@@ -103,7 +103,7 @@ class OutlookLoginController extends CI_Controller {
          $company_data = $this->CommonConnectionModel->getIdWiseData("companies","company_id",$login_data->company_id);
          //@kiran@23042025-Improvement - Welcome text color set option for either white or black
          $company_session = array("company_id"=>$login_data->company_id,"company_name"=>$company_data->company_name,"company_logo"=>$company_data->company_logo,"super_dashboard_status"=>$company_data->super_dashboard_status,"theme_color"=>$company_data->theme_color,
-          "font_color"=>$company_data->font_color);
+         "font_color"=>$company_data->font_color);
          $this->session->set_userdata('company_data' ,$company_session);
          $this->session->set_flashdata('success', 'Login Successfully.'); 
 
@@ -175,6 +175,21 @@ class OutlookLoginController extends CI_Controller {
                 );
                 redirect('user/reset/newpassword/'.$isPassExpiredData);
             }
+
+            //@kiran@08052025#socialloginenable - Check MFA and Verify OTP
+            if($login_data->enable_mfa == 1){
+                $otp_verification_url = site_url('user/verifyOtp');
+                $key = '07df08a974f8abf0ee3d9b0b067e719bfb9457feee73563f4197281676dcb42e';
+			    $iv = openssl_random_pseudo_bytes(openssl_cipher_iv_length('aes-256-cbc'));
+                $dataToEncrypt = json_encode($login_data);
+                $encryptedData = openssl_encrypt($dataToEncrypt, 'aes-256-cbc', $key, 0, $iv);
+                $encryptedPayload = base64_encode($encryptedData . '::' . $iv);
+                $this->session->set_flashdata('success', 'An OTP has been sent to your registered email ID');
+                $this->session->set_userdata('otp_userData', $encryptedPayload);
+                $this->session->set_userdata('otp_userEmail', $login_data->email_encrypted);
+                redirect($otp_verification_url);
+            }
+            //end@kiran
         }
         //End
 

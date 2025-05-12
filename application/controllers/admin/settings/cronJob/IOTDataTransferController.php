@@ -2908,7 +2908,6 @@ class IOTDataTransferController extends CI_Controller {
             echo "Module Id requried!";
             return false;
         }
-
         if($module_id == 1407 || $module_id == 779){
             return false;
         }

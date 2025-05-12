@@ -855,7 +855,6 @@ class ThingsConnectController extends CI_Controller {
             redirect('admin/dashboard?clear=1','refrsh');
         }
         if(isset($module_id) && $module_id > 0){
-
             $resource_id = $this->input->get("resource_id");
             $dashboard_type = $this->input->get("dashboard");
             $this->data['dashboard_list'] = $this->ModuleModel->audit_dashboard_list($module_id);

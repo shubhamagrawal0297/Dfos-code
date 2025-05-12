@@ -154,7 +154,7 @@ $this->load->view("layout/header_flow"); ?>
                 <input type="hidden" name="is_section_wise_audit" id="is_section_wise_audit_id" value="<?=$edit_data ? $edit_data->is_section_wise_audit : "";?>">
 
                 <input type="hidden" name="alarm_id" value="<?=isset($alarm_id) ? $alarm_id : (isset($checksheet_id) ? $checksheet_id : '');?>">
-                <input type="hidden" name="alarm_name" value="<?= $alarmdata ? $alarmdata->alarm_name : "";?>">
+                <input type="hidden" name="alarm_name" id="alarmName" value="<?= $alarmdata ? $alarmdata->alarm_name : "";?>"  >
                 <input type="hidden" name="alarm_users[]" id="alarm_users1" value="<?=$alarmdata ? $alarmdata->alarm_users : '';?>">
                 <input type="hidden" name="alarm_approvers[]" id="approvers" value="<?=$alarmdata ? $alarmdata->approver_users : '';?>">
                 <input type="hidden" name="resource_id" id="location_id_input" value="<?=$alarmdata ? $alarmdata->resource_id : "";?>">
@@ -624,7 +624,7 @@ $this->load->view("layout/header_flow"); ?>
                 <hr/>
                 <div class="model-body">
                     <label class="form-label">Alarm Name</label>
-                    <input type="text" name="alarm_name_popup" value="<?=$alarmdata ? $alarmdata->alarm_name : ""?>" class="form-control" />
+                    <input type="text" name="alarm_name_popup" value="<?=$alarmdata ? $alarmdata->alarm_name : ""?>"  class="form-control" />
                     <input type="button" name="btn" value="Submit" class="btn btn-primary addAlarm" style="margin-top: 15px;" />
                     <?php if(!empty($alarmdata)) : ?>
                         <?php if($alarmdata->parameter_type == 'boolean'){ ?>
@@ -644,9 +644,9 @@ $this->load->view("layout/header_flow"); ?>
                 <span class="close">&times;</span>
                 <hr/>
                 <div class="model-body">
-                    <div class="form-group m-form__group">
+                    <div class="form-group m-form__group alarm-users-container">
                         <label class="form-label">User</label>
-                        <select class="form-control m-select2" id="alarm_users" name="alarm_users[]" multiple style="width: 100%;" >
+                        <select class="form-control m-select2 alaramusersSelect all_checked_user" id="alarm_users" name="alarm_users[]" multiple multiselect-select-all="true" data-value="" style="width: 100%;" >
                             <!-- <option value="">---Select User---</option> -->
                             <?php
                                 foreach ($user_list as $key => $value) {
@@ -656,9 +656,10 @@ $this->load->view("layout/header_flow"); ?>
                                         $selected = "";
                                     }
                             ?>
-                            <option value="<?=$value->user_id;?>" <?=$selected;?>><?=$value->name;?></option>
+                            <option value="<?=$value->user_id;?>" <?=$selected;?> ><?=$value->name;?></option>
                             <?php } ?>
                         </select>
+                        <label><input type="checkbox" class="checked_user" id="checkAll" name="checkAll"> Select All</label>
                     </div>
                     <input type="button" name="btn" value="Submit" class="btn btn-primary addUser" style="margin-top: 15px;" />    
                 </div>
@@ -842,6 +843,15 @@ $this->load->view("layout/header_flow"); ?>
 
 <!-- <script src="<?=site_url();?>assets/flowy-master/demo/flowy.min.js"></script> -->
 <script type="text/javascript">
+
+    function initializeSelect2() {
+        $("#alarm_users").select2({
+            placeholder: "Select User",
+            width: '100%'
+        });
+    }
+
+
     $('#selected_user_id').select2({
         placeholder:"Select User"
     });
@@ -866,6 +876,34 @@ $this->load->view("layout/header_flow"); ?>
     $('#checksheet_monitor_users').select2({
         placeholder:"Select User"
     });
+
+    // Initialize Select2 when Flowy loads
+    // initializeSelect2();
+
+
+    // @Nilesh@21022025##- check all user checkbox added
+    $(document).on('click', '.checked_user', function () { 
+        // Get the closest parent container to ensure the checkbox only affects the correct select dropdown
+        let parentContainer = $(this).closest(".alarm-users-container"); 
+        
+        // Find the select dropdown inside the same parent container
+        let selectBox = parentContainer.find(".all_checked_user"); 
+        
+        // Check if the checkbox is checked
+        if ($(this).prop('checked')) {
+            // Select all options in the dropdown
+            selectBox.find("option").prop("selected", true);
+        } else {
+            // Deselect all options in the dropdown
+            selectBox.find("option").prop("selected", false);
+        }
+
+        // Trigger change event to update UI (useful if using Select2 or similar plugins)
+        selectBox.trigger("change"); 
+    });
+    // end
+
+
 </script>
 
 <script type="text/javascript">
@@ -941,9 +979,11 @@ $this->load->view("layout/header_flow"); ?>
     });
     $(document).on('click','.AlarmUserPopup',function(){
         $('#users_model').show();
+        // initializeSelect2();
         $('#users_model').find('#alarm_users').select2({
             placeholder:"Select User"
         });
+       
     });
     $(document).on('click','.AlarmResourcePopup',function(){
         $('#alarm_resource_model').show();
@@ -1269,6 +1309,11 @@ $this->load->view("layout/header_flow"); ?>
           //   e.preventDefault();
           //   return false;
           // }  
+                // if ($("#alarmName").val() == '') {
+                //     $("#error_messages").text("Alarm Name field is required!");
+                //     e.preventDefault();
+                //     return false;
+                // }
               if($("#alarm_users1").val() == ''){
                   $("#error_messages").text("Users field is required!");
                   e.preventDefault();
@@ -1280,6 +1325,12 @@ $this->load->view("layout/header_flow"); ?>
                   return false;
               }
         }else{
+
+            // if ($("#alarmName").val() == '') {
+            //     $("#error_messages").text("Alarm Name field is required!");
+            //     e.preventDefault();
+            //     return false;
+            // }
           if($("#alarm_users1").val() == ''){
               $("#error_messages").text("Users field is required!");
               e.preventDefault();

@@ -144,9 +144,17 @@ if ($mainform_data->is_secondary == '1') {
                             </div>
                             <!-- Add Edit option disable in form #vipin@02Jan2024 -->
                             <div class="pb-3 form-group m-form__group col-md-3">
-                                <input type="checkbox" value="1" class="checkbox" <?= $mainform_data->edit_option_disable == '1' ? 'checked' : ''; ?> name="edit_option_disable">&nbsp;<span title="Edit Option Disable">Edit Option Disable</span> &emsp;
+                                <input type="checkbox" value="1" class="checkbox" <?= $mainform_data->edit_option_disable == '1' ? 'checked' : ''; ?> name="edit_option_disable">&nbsp;<span title="Edit Option Disable">Edit Option Disable <small>(Enable the check to hide the edit icon in the activity detail)</small></span> &emsp;
                             </div>
-
+                            
+                            <!-- //@kiran@05052025 - Feature - Repeat Section to work in Audit Editing and allow multiple submission - API -->
+                            <?php if ($mainform_data->is_secondary == 0) : ?>
+                            <div class="pb-3 form-group m-form__group col-md-3">
+                                <input type="checkbox" value="1" class="checkbox" <?= $mainform_data->enable_edit_auditing == '1' ? 'checked' : ''; ?> name="enable_edit_auditing">&nbsp;<span title="Edit Option Disable">Audit Level Edit <small>(Enable the check to show the edit icon in the activity list)</small></span> &emsp;
+                            </div>
+                            <?php endif;?>
+                            <!-- end -->
+                             
                             <!-- Use to check latest model match with given resource id. #vipin@24Jan2024 -->
                             <div class="pb-3 form-group m-form__group col-md-3">
                                 <input type="checkbox" value="1" class="checkbox" <?= $mainform_data->is_soft_interlock == '1' ? 'checked' : ''; ?> name="is_soft_interlock">&nbsp;<span title="This flag is used to check latest model match with given resource id">Is Soft Interlock</span> &emsp;
@@ -203,7 +211,6 @@ if ($mainform_data->is_secondary == '1') {
                         </div>
                         <div class="col-12 row mt-3" style="<?= $display; ?>">
                             <div class="form-group m-form__group col-md-12">
-
                                 <input type="checkbox" class="checkbox" onclick="is_enable_deep_link1(this);" <?= $mainform_data->is_enable_deep_link == '1' ? 'checked' : ''; ?> name="is_enable_deep_link">&nbsp;Enable Deep Linking &emsp;
                             </div>
                         </div>

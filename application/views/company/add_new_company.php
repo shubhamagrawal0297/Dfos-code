@@ -146,10 +146,10 @@ $this->load->view("layout/header");
 										<label>Theme color</label>
 										<input type="color" name="theme_color" id="theme_color"  value="<?=isset($company_id) ? $edit_data->theme_color : "#000000";?>">
 										<!-- @kiran@23042025-Improvement - Welcome text color set option for either white or black -->
- 										&nbsp;&nbsp;&nbsp;
- 										<label>Font color</label>
- 										<input type="color" name="font_color" id="font_color"  value="<?=isset($company_id) && $edit_data->font_color ? $edit_data->font_color : "#ffffff";?>">
- 										<!-- end -->
+										&nbsp;&nbsp;&nbsp;
+										<label>Font color</label>
+										<input type="color" name="font_color" id="font_color"  value="<?=isset($company_id) && $edit_data->font_color ? $edit_data->font_color : "#ffffff";?>">
+										<!-- end -->
 									</div>
 								</div>
 								<!--@end-->

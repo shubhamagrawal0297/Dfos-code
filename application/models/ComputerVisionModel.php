@@ -602,26 +602,113 @@ Class ComputerVisionModel extends CI_Model
 
     public function recordsFromViewPlcCronTable($array_arg)
     {
-        $this->db->select("v.*");
-        $this->db->from("view_plc_cron_techfiles AS v");
-        $this->db->join("locations AS l","l.location_id = v.resource_id");
+        // $this->db->select("v.*");
+        // $this->db->from("view_plc_cron_techfiles AS v");
+        // $this->db->join("locations AS l","l.location_id = v.resource_id");
+        // $this->db->group_start();
+        // if(isset($array_arg['batch_compatible'])){
+        //     $this->db->where("l.batch_compatible","1");
+        // }
+        // if(isset($array_arg['compatibility_status'])){
+        //     $this->db->or_where("l.compatibility_status","1");
+        // }
+        // $this->db->group_end();
+        // $this->db->where("v.company_id",$array_arg['company_id']);
+        // if(isset($array_arg['alarm_id']) && $array_arg['alarm_id'] > 0){
+        //     $this->db->where("alarm_id",$array_arg['alarm_id']);
+        // }
+        // if(isset($array_arg['module_id']) && $array_arg['module_id'] > 0){
+        //     $this->db->where("module_id",$array_arg['module_id']);
+        // }
+        // $res = $this->db->get();
+        // // echo $this->db->last_query();exit;
+        // if ($res->num_rows() > 0)
+        // {
+        //     return $res->result();
+        // }
+        // else
+        // {
+        //     return array();
+        // }  
+
+        // @Nilesh@24042025##- new database query updated for trigger list 
+
+        $this->db->select([
+            'ang.analog_id',
+            'ang.counter_type',
+            'ang.alarm_id',
+            'ang.analog_trigger_name',
+            'ang.trigger_condition',
+            'ang.counter_time',
+            'ang.counter_value',
+            'ang.interval_time_min',
+            'ang.delay_minutes',
+            'ang.execution_time',
+            'ang.user_id',
+            'ang.message',
+            'ang.company_id',
+            'ang.alarm_type',
+            'ang.tag_id',
+            'ang.tag_ids',
+            'ang.start_time',
+            'ang.end_time',
+            'ang.from_value',
+            'ang.to_value',
+            'tag.tag_type',
+            'tag.data_type',
+            'tag.parameter_name',
+            'tag.parameter_datatype',
+            'tag.tag_classification',
+            'tag.field_type',
+            'tag.created_at AS tag_created_at',
+            'alarm.module_id',
+            'alarm.resource_id',
+            'alarm.parameter_id',
+            'alarm.alarm_name',
+            'alarm.alarm_status',
+            'alarm.alarm_users',
+            'location.location_name'
+        ]);
+        
+        $this->db->from('ank_analog ang');
+        
+        // LEFT JOIN ank_tags with filters in JOIN
+        $this->db->join('ank_tags tag', 
+            "ang.tag_id = tag.tag_id 
+             AND tag.deleted_at = '0000-00-00 00:00:00' 
+             AND tag.tag_classification = 'Sensor'", 
+            'left');
+        
+        // LEFT JOIN alarms with filters in JOIN
+        $this->db->join('alarms alarm', 
+            "ang.alarm_id = alarm.alarm_id 
+             AND alarm.deleted_at = '0000-00-00 00:00:00' 
+             AND alarm.alarm_process_status = 1", 
+            'left');
+        
+        // LEFT JOIN locations
+        $this->db->join('locations location', 'alarm.resource_id = location.location_id', 'left');
+        // WHERE for ang.deleted_at
+        $this->db->where('ang.deleted_at', '0000-00-00 00:00:00');
+        $this->db->where("ang.company_id",$array_arg['company_id']);
+
         $this->db->group_start();
         if(isset($array_arg['batch_compatible'])){
-            $this->db->where("l.batch_compatible","1");
+            $this->db->where("location.batch_compatible","1");
         }
         if(isset($array_arg['compatibility_status'])){
-            $this->db->or_where("l.compatibility_status","1");
+            $this->db->or_where("location.compatibility_status","1");
         }
         $this->db->group_end();
-        $this->db->where("v.company_id",$array_arg['company_id']);
+        
         if(isset($array_arg['alarm_id']) && $array_arg['alarm_id'] > 0){
-            $this->db->where("alarm_id",$array_arg['alarm_id']);
+            $this->db->where("ang.alarm_id",$array_arg['alarm_id']);
         }
         if(isset($array_arg['module_id']) && $array_arg['module_id'] > 0){
-            $this->db->where("module_id",$array_arg['module_id']);
+            $this->db->where("alarm.module_id",$array_arg['module_id']);
         }
+        
         $res = $this->db->get();
-        // echo $this->db->last_query();exit;
         if ($res->num_rows() > 0)
         {
             return $res->result();
@@ -630,6 +717,8 @@ Class ComputerVisionModel extends CI_Model
         {
             return array();
         }  
+        // end
+
     }
     public function recordsFromViewPlcCronTableAnalogIDWise($array_arg)
     {

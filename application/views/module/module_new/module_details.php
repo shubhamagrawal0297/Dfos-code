@@ -184,7 +184,7 @@ $this->load->view("layout/header");
                     <!-- @kiran@24042025 - Improvement - Allow Multiple attachment 2 upload in module details -->
                     <div class="col-md-3 mt-3 form-group">
                         <label>Attachment File 2</label>
-                        <input type="file" name="attachment_file2" class="form-control form-control-inline" value=""/>
+                        <input type="file" name="attachment_file2" class="form-control form-control-inline" value="" />
                         <?php
                         if($module_data && $module_data->attachment_file2):
                             $filePath = site_url().IMAGES_UPLOAD_DISPLAY_PATH.$module_data->attachment_file2_path;

@@ -18,6 +18,7 @@
 
 application/config/config.php
 application/config/constants.php
+application/config/database_bk.php
 application/config/database.php
 application/config/email.php
 database_log.sql
@@ -27,6 +28,10 @@ database_log.sql
 
 # Ignore user-uploaded files
 /uploads/
+/uploads_new/
+/uploads_library/
+/uploads_qa/
+/uploads_workspace/
 
 # Ignore environment-specific files
 /.env
@@ -53,6 +58,7 @@ assets_old/*
 contributing.md
 composer.lock
 application/config/database_bk.php
-
-# edited by shubham for curtu api folder - 06/02/2025
-custom_api
+uploads_zips/*
+.vscode/
+#React
+build/

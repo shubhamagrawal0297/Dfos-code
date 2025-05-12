@@ -486,33 +486,6 @@ class DigitaltwinController extends CI_Controller {
                     $npatodate = date('Y-m-d H:i:s',strtotime($today.' '.$npa_end_time[$skey]));
                     $npaformdate = date('Y-m-d H:i:s',strtotime($today.' '.$npa_start_Time[$skey]));
                 }
-
-
-                // $next_day = date('Y-m-d',strtotime($today.'+1 day'));
-                // if($d_count > 0){
-                //     $todate = date('Y-m-d H:i:s',strtotime($next_day.' '.$hour_end_time[$skey]));
-                //     $formdate = date('Y-m-d H:i:s',strtotime($next_day.' '.$hour_start_time[$skey]));
-
-                //     $npatodate = date('Y-m-d H:i:s',strtotime($next_day.' '.$npa_end_time[$skey]));
-                //     $npaformdate = date('Y-m-d H:i:s',strtotime($next_day.' '.$npa_start_Time[$skey]));
-                // }else{
-                //     if(strtotime($hour_start_time[$skey]) >  strtotime($hour_end_time[$skey]) || $hour_end_time[$skey] == '23:59:59' ){
-                //         if($hour_end_time[$skey] == '23:59:59'){
-                //             $todate = date('Y-m-d H:i:s',strtotime($today.' '.$hour_end_time[$skey]));
-                //             $npatodate = date('Y-m-d H:i:s',strtotime($today.' '.$npa_end_time[$skey]));
-                //         }else{
-                //             $todate = date('Y-m-d H:i:s',strtotime($next_day.' '.$hour_end_time[$skey]));
-                //             $npatodate = date('Y-m-d H:i:s',strtotime($next_day.' '.$npa_end_time[$skey]));
-                //         }
-                //         $d_count++;
-                //     }else{
-                //         $todate = date('Y-m-d H:i:s',strtotime($today.' '.$hour_end_time[$skey]));
-                //         $npatodate = date('Y-m-d H:i:s',strtotime($today.' '.$npa_end_time[$skey]));
-                //     }
-                //     $formdate = date('Y-m-d H:i:s',strtotime($today.' '.$hour_start_time[$skey]));
-                //     $npaformdate = date('Y-m-d H:i:s',strtotime($today.' '.$npa_start_Time[$skey]));
-                // }
-                // echo "today date = ".$formdate.' today enddate ='.$todate.'<br>';
                 if(strtotime($todate) > strtotime($formdate)){
                     $minutesDiff = round(abs(strtotime($todate) - strtotime($formdate)) / 60);
                     if($npa_end_time[$skey] != '0:00:00' && $npa_start_Time[$skey] != '0:00:00'){
@@ -738,6 +711,10 @@ class DigitaltwinController extends CI_Controller {
 
         $line_data = $this->SitefunctionIot->get_data_by_id("locations","line_id",$line_id,"GROUP_CONCAT(DISTINCT(location_id)) AS location_id",array("compatibility_status"=>"1"),"","","","row");
         $old_lines = array();
+
+        // echo "<pre>";print_r($line_data);exit;
+        
+
         $location_id = $line_data->location_id ?? "";
         if(!empty($line_id) && !empty($mould_name[0])){
             foreach ($mould_name as $key => $name) {
@@ -749,13 +726,12 @@ class DigitaltwinController extends CI_Controller {
                 }else{
                     $model_data = $this->SitefunctionIot->get_data_by_id("tbl_mould_planning","mould_name",$name,"*",array("company_id"=>$this->company_id,"deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
                     $old_machine_ids = array();
-                    
-                    
                     $model_id = 0;
                     if(!empty($model_data)){
                         $old_machine_ids = (!empty($model_data->resource_ids) && is_array($model_data->resource_ids)) ? explode(",",$model_data->resource_ids) : array();
-                        // $old_lines = (!empty($model_data->line_id) && is_array($model_data->line_id)) ? explode(",",$model_data->line_id) : array();
+
                         $old_lines = !empty($model_data->line_id) ? explode(",",$model_data->line_id) : array();
+
                         $model_id_new = !empty($id[$key]) && $id[$key] == $model_data->mould_id ? $id[$key] : $model_data->mould_id;
                     }
                     $new_array_ids =  array_unique(array_merge($resources_arr , $old_machine_ids));
@@ -766,7 +742,7 @@ class DigitaltwinController extends CI_Controller {
                 $ideal_cycle_time = !empty($ideal_cycle_time[$key]) ? $ideal_cycle_time[$key] : 0;
                 $ict_frequency = $ideal_cycle_time > 0 ? round($ideal_cycle_time / 60000 ,2) : 1;
 
-                if($line_id != "" && $line_id > 0){
+                if($line_id != ""){
                     $old_lines[] = $line_id;
                 }
                 

@@ -2197,7 +2197,8 @@ Class ThingsConnectModel extends CI_Model
     /*@Nilesh 27/06/2023*/
     /*extend reqired plan list */
     public function get_extend_action_plan_list($location_id,$model_id,$starttime,$endtime){
-    	$res = $this->db->query("SELECT pp.id,CONCAT(pp.start_date,' ',pp.start_time) AS start_time,CONCAT(pp.end_date,' ',pp.end_time) AS end_time FROM tbl_production_planning AS pp WHERE pp.location_id = ".$location_id." AND pp.mould_id = ".$model_id." AND (CONCAT(pp.start_date,' ',pp.start_time) BETWEEN '".$starttime."' AND '".$endtime."' OR '".$endtime."' < CONCAT(pp.start_date,' ',pp.start_time)) GROUP BY pp.id");
+    	$res = $this->db->query("SELECT pp.id,CONCAT(pp.start_date,' ',pp.start_time) AS start_time,CONCAT(pp.end_date,' ',pp.end_time) AS end_time FROM tbl_production_planning AS pp WHERE pp.location_id = ".$location_id." AND (CONCAT(pp.start_date,' ',pp.start_time) BETWEEN '".$starttime."' AND '".$endtime."' OR '".$endtime."' < CONCAT(pp.start_date,' ',pp.start_time)) GROUP BY pp.id");
+		// AND pp.mould_id = ".$model_id." @commented by Nilesh@03032025
     	return $res->num_rows() > 0 ? $res->result() : false;
 
     }
@@ -2365,7 +2366,7 @@ Class ThingsConnectModel extends CI_Model
     	return $res->num_rows() > 0 ? $res->result() : false;
     }
 
-    // @Nilesh@280325## get sub reason list reason id wise
+	// @Nilesh@280325## get sub reason list reason id wise
 	public function get_sub_reasons($reason_id) {
         $this->db->select('sr.id, sr.reason_name, rm.reason AS master_reason, rm.resource_ids');
         $this->db->from('tbl_sub_reason sr');

@@ -4,7 +4,7 @@ use Mpdf\Tag\Em;
 
 if (! defined('BASEPATH')) exit('No direct script access allowed');
 require APPPATH . '/libraries/REST_Controller.php';
-
+//ini_set('display_errors','1');
 class FormQuestionNewControllerApi extends REST_Controller
 {
 
@@ -136,7 +136,6 @@ class FormQuestionNewControllerApi extends REST_Controller
             $fvf_areaqrcode_id = trim($this->input->get("fvf_areaqrcode_id")); // Area level QRcode scan
             $is_clone_icon = trim($this->input->get("is_clone_icon")); //While clone screen
             $linked_mainaudit_id = trim($this->input->get("linked_mainaudit_id")); // @maulik@15042025 - ##linked_mainaudit_id
-
             //@kiran@02082024#saveasdraftapikiran
             $is_draft_audit = trim($this->input->get("is_draft_audit"));
             $is_open_url = trim($this->input->get("is_open_url")); //@mitesh@18092024
@@ -176,6 +175,7 @@ class FormQuestionNewControllerApi extends REST_Controller
                 ];
                 $this->response($response, 404);
             endif;
+
 
             $formQuestions = $this->getQuestions($argsn);
             if (!$formData):
@@ -228,6 +228,7 @@ class FormQuestionNewControllerApi extends REST_Controller
 
             foreach ($sections as $key => $section) {
                 $fvf_section_id = $section->fvf_section_id;
+                
 
                 if ($section->section_image) {
                     $section_image_url = IMAGES_UPLOAD_DISPLAY_PATH .'form_via_form/section_images/'. $formData->module_id."/".$fvf_main_form_id."/".$fvf_section_id.'/'.$section->section_image;
@@ -248,7 +249,7 @@ class FormQuestionNewControllerApi extends REST_Controller
                         $question->number_max_range = '0';
                     }
                     //end@kiran
-                    
+
                     //Default parameters
                     $question->module_id = $formData->module_id; //@kiran@09072024 - Shift answer type
                     $question->is_sku = '0'; //Used to identify is Sku Question
@@ -399,18 +400,18 @@ class FormQuestionNewControllerApi extends REST_Controller
                     if ($fvf_main_field_type == 'Api' && $question->api_url && $question->api_param_name):
                         $this->load->model('FormViaFormMainModel');
                         // @maulik@01042024 ## append user_id and token and site_url
-                        $token = isset($decodedToken->Authorization) ? $decodedToken->Authorization : null;
-                        $api_url = $question->api_url;
-                        // Check if '?' is already in the URL
-                        $separator = strpos($api_url, '?') !== false ? '&' : '?';
-                        // Append user_id dynamically
-                        $api_url .= $separator . 'user_id=' . $user_id;
-                        // Append token dynamically
-                        $api_url .= '&token=' . $token;
-                        $api_url .= '&url=' . site_url();
-                        $api_url .= '&linked_mainaudit_id=' . (isset($auditData) && isset($auditData->linked_mainaudit_id) && $auditData->linked_mainaudit_id ? $auditData->linked_mainaudit_id : $linked_mainaudit_id); // @maulik@15042025 - ##linked_mainaudit_id
-                        $api_url .= '&fvf_main_audit_id=' . $fvf_main_audit_id; // @maulik@15042025 - ##linked_mainaudit_id
-                        $apiArg = array("api_url" => $api_url, "api_param_name" => $question->api_param_name, "api_parameters" => $question->api_parameters, "company_id" => $decodedToken->company_id);
+                            $token = isset($decodedToken->Authorization) ? $decodedToken->Authorization : null;
+                            $api_url = $question->api_url;
+                            // Check if '?' is already in the URL
+                            $separator = strpos($api_url, '?') !== false ? '&' : '?';
+                            // Append user_id dynamically
+                            $api_url .= $separator . 'user_id=' . $user_id;
+                            // Append token dynamically
+                            $api_url .= '&token=' . $token; 
+                            $api_url .= '&url=' . site_url();
+                            $api_url .= '&linked_mainaudit_id=' . (isset($auditData) && isset($auditData->linked_mainaudit_id) && $auditData->linked_mainaudit_id ? $auditData->linked_mainaudit_id : $linked_mainaudit_id); // @maulik@15042025 - ##linked_mainaudit_id
+                            $api_url .= '&fvf_main_audit_id=' . $fvf_main_audit_id; // @maulik@15042025 - ##linked_mainaudit_id
+                            $apiArg = array("api_url" => $api_url, "api_param_name" => $question->api_param_name, "api_parameters" => $question->api_parameters, "company_id" => $decodedToken->company_id);
                         // end
                         // $apiArg = array("api_url" => $question->api_url, "api_param_name" => $question->api_param_name, "api_parameters" => $question->api_parameters, "company_id" => $decodedToken->company_id);
                         $apitype_data = $this->FormViaFormMainModel->getAnswerApiTypeQuestionDataApi($apiArg);
@@ -440,7 +441,6 @@ class FormQuestionNewControllerApi extends REST_Controller
                         if ($question->fvf_main_field_type == 'Linked' && $question->is_info_display_view == 1 && $question->is_sku_reference_field == 1) {
                             $question->fvf_main_field_info = 'Min Range: ' . $skuData->sku_min_range;
                             $question->fvf_main_field_info2 = 'Max Range: ' . $skuData->sku_max_range;
-
                             //@kiran@07052025
                             if (!empty($field_options) && $skuData->sku_min_range && $skuData->sku_max_range) {
                                 $field_options = array_map(function($fieldop) use ($skuData) {
@@ -821,6 +821,7 @@ class FormQuestionNewControllerApi extends REST_Controller
             endforeach;
             $answerData->answer_multiple_image_url = implode(',', $answer_multi);
         }
+
         $answerData->answer_image_url = "";
         if ($answerData->answer_image):
             $answer_image_ex = explode(',', $answerData->answer_image);
@@ -917,7 +918,6 @@ class FormQuestionNewControllerApi extends REST_Controller
 
             $data = [];
             foreach ($sections as $section):
-
                 if ($section->section_image) {
                     if ($formData){
                         $section_image_url = IMAGES_UPLOAD_DISPLAY_PATH .'form_via_form/section_images/'. $formData->module_id."/".$fvf_main_form_id."/".$section->fvf_section_id.'/'.$section->section_image;
@@ -946,12 +946,22 @@ class FormQuestionNewControllerApi extends REST_Controller
                 if ($fvf_main_audit_id):
 
                     //Check is section is completed for audit
-                    $this->db->select('fvf_main_ans_id')
-                        ->from('form_via_form_main_audit_answers')
-                        ->where('fvf_main_audit_id', $fvf_main_audit_id)
-                        ->where('fvf_section_id', $section->fvf_section_id)
-                        ->where('is_draft_answer', 0)
-                        ->where('deleted_at', '0000-00-00 00:00:00')
+                    // $this->db->select('fvf_main_ans_id')
+                    //     ->from('form_via_form_main_audit_answers')
+                    //     ->where('fvf_main_audit_id', $fvf_main_audit_id)
+                    //     ->where('fvf_section_id', $section->fvf_section_id)
+                    //     ->where('is_draft_answer', 0)
+                    //     ->where('deleted_at', '0000-00-00 00:00:00')
+                    //     ->limit(1);
+                    //@kiran@02052025 - 378256 - Insert "Hide Question Field" row during form auditing and set the default answer to N/A
+                    $this->db->select('fa.fvf_main_ans_id')
+                        ->from('form_via_form_main_audit_answers fa')
+                        ->join('form_via_form_main_fields ff', 'fa.fvf_main_field_id = ff.fvf_main_field_id', 'inner')
+                        ->where('fa.fvf_main_audit_id', $fvf_main_audit_id)
+                        ->where('fa.fvf_section_id', $section->fvf_section_id)
+                        ->where('fa.is_draft_answer', 0)
+                        ->where('fa.deleted_at', '0000-00-00 00:00:00')
+                        ->where('(ff.is_hide_question IS NULL OR ff.is_hide_question = 0)')
                         ->limit(1);
                     $resultAudited = $this->db->get();
                     if ($resultAudited->num_rows() > 0):
@@ -1196,5 +1206,4 @@ class FormQuestionNewControllerApi extends REST_Controller
         $section->section_alert_message = $message;
     }
     //end@kiran@10042025#sectionAnswerReferenceRequired
-
 }

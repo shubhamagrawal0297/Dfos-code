@@ -18,6 +18,7 @@ $this->load->view("layout/header");
         width: 300px !important;
         resize: none;
     }
+
     /* @mitesh@22042024#scoring_in_hidden_question */
     .select2-container--default{
         width:100% !important;

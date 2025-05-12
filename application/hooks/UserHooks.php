@@ -39,7 +39,7 @@ class UserHooks {
                 {
                     // Log the user out and destroy the session
                     $CI->session->sess_destroy();
-                    $message = 'Your company has been disabled by the admin.';
+                    $message = 'Your company account has been disabled by the administrator. Please contact support for further assistance.';
                     redirect('login?clear=1&returnMsg='.$message, 'refresh');
                 }
             }

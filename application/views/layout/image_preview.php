@@ -8,7 +8,7 @@
         <div class="modal-content">
             <div class="modal-header p-3">
                 <h4 class="modal-title">Image Preview</h4>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="padding: 23px;">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="padding: 23px;cursor:pointer">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>

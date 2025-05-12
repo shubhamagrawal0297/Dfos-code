@@ -71,6 +71,7 @@
         </div>
         <div class="m-portlet__body">
             <div class="datefilter row mb-3">
+                <div class="col-md-3"></div>
                 <div class="col-md-2">
                     <div class="form-group">
                         <label>Resource</label>
@@ -96,28 +97,6 @@
                         <label><input type="checkbox" id="checkAll" name="checkAll"> Select All</label>
                     </div>
                 </div>
-                <div class="col-md-2">
-                    <label>Quarter</label>
-                    <select class="form-control m-input" id="quarter_table" style="width:100%;margin-left: 5px;" >
-                        <option value="current_q" selected >Current Quarter</option>
-                        <?php if(!empty($quarter_data)){
-                            foreach ($quarter_data as $qtkey => $qtval) { 
-                                $printQ = "";
-                                if($qtval->qtr_q == 'q1'){
-                                    $printQ = "Q1-January,February,March-".$qtval->qtr_year;
-                                }else if($qtval->qtr_q == 'q2'){
-                                    $printQ = "Q2-April,May,June-".$qtval->qtr_year;
-                                }else if($qtval->qtr_q == 'q3'){
-                                    $printQ = "Q3-July,August,September-".$qtval->qtr_year;
-                                }else{
-                                    $printQ = "Q4-October,November,December-".$qtval->qtr_year;
-                                }
-                             ?>
-                                <option value="<?=$qtval->table_name_quarter_name;?>" data-id="<?=$qtval->qtr_q;?>" data-id2="<?=$qtval->qtr_year;?>" ><?=$printQ;?></option>
-                            <?php }
-                        } ?>
-                    </select>
-                </div>
                 <div class="col-md-3">
                     <label>Date</label>
                     <input class="form-control form-control-inline" size="16" type="hidden" name="fromdate" id="fromdate" value="" />
@@ -127,7 +106,7 @@
                         <span></span> <i class="fa fa-caret-down"></i>
                     </div>
                 </div>
-                <div class="col-md-2">
+                <div class="col-md-1">
                     <button class="btn default applydatefilter mt-4">Apply</button>
                 </div>
             </div>
@@ -216,12 +195,12 @@
     }
     function update_header(tag_id){
         var columns = [];
-        var quarter_table = $("#quarter_table").val();
+       // var quarter_table = $("#quarter_table").val();
         var resource_id = $("#resource_id").find("option:selected").val();
         $.ajax({
             type: 'get',
             url: site_url+"admin/computervision/IOTReportControllerNew/get_process_header",
-            data : {tag_id:tag_id,resource_id:resource_id,quarter_table:quarter_table},
+            data : {tag_id:tag_id,resource_id:resource_id}, //quarter_table:quarter_table
             success: function (rep){
                 var header_html = JSON.parse(rep);
                 columns.push({data: "id",title: "Id"});
@@ -252,7 +231,7 @@
                         "data": function ( data ) {
                             data.resource_id = $("#resource_id").find("option:selected").val();
                             data.tag_id = $("#tag_id").val();
-                            data.quarter_table = $("#quarter_table").val();
+                            // data.quarter_table = $("#quarter_table").val();
                             data.fromdate = $('input[name=fromdate').val();
                             data.todate = $('input[name=todate]').val();
                         }
@@ -289,73 +268,48 @@
 
     function cb(start, end) {
         $('#datepicker_todate span').html(start.format('DD-MM-YYYY') + ' - ' + end.format('DD-MM-YYYY'));
-        // console.log('start :'+start.format('MM/DD/YYYY HH'));
-        // console.log('end :'+end.format('MM/DD/YYYY HH'));
-
         $('#fromdate').attr('value', start.format('MM/DD/YYYY'));
         $('#todate').attr('value', end.format('MM/DD/YYYY'));
     }
 
     var today = new Date();
-    var quarter = Math.floor((today.getMonth() + 3) / 3);
-    if(quarter == 4){
-        var start_data = '01.10.'+today.getFullYear();
-        var end_data = '31.12.'+today.getFullYear();
-        var new_startdate = moment(start_data, "DD-MM-YYYY");
-        var new_enddate = moment(end_data, "DD-MM-YYYY");
-        
-        var startNew = moment(today, "DD-MM-YYYY");
-        var endNew = moment(today, "DD-MM-YYYY");
-    }else if(quarter == 3){
-        var start_data = '01.07.'+today.getFullYear;
-        var end_data = '30.09.'+today.getFullYear;
-        var new_startdate = moment(start_data, "DD-MM-YYYY");
-        var new_enddate = moment(end_data, "DD-MM-YYYY");
-
-        var startNew = moment(today, "DD-MM-YYYY");
-        var endNew = moment(today, "DD-MM-YYYY");
-    }else if(quarter == 2){
-        var start_data = '01.04.'+today.getFullYear;
-        var end_data = '30.06.'+today.getFullYear;
-        var new_startdate = moment(start_data, "DD-MM-YYYY");
-        var new_enddate = moment(end_data, "DD-MM-YYYY");
-
-        var startNew = moment(today, "DD-MM-YYYY");
-        var endNew = moment(today, "DD-MM-YYYY");
-    }else{
-        var start_data = '01.01.'+today.getFullYear;
-        var end_data = '31.03.'+today.getFullYear;
-        var new_startdate = moment(start_data, "DD-MM-YYYY");
-        var new_enddate = moment(end_data, "DD-MM-YYYY");
-        var startNew = moment(today, "DD-MM-YYYY");
-        var endNew = moment(today, "DD-MM-YYYY");
-    }
+    var startNew = moment(today, "DD-MM-YYYY");
     $('#datepicker_todate').daterangepicker({
-        format: 'dd-mm-yyyy',
-        alwaysShowCalendars: true,
+    	format: 'dd-mm-yyyy',
+    	alwaysShowCalendars: true,
         startDate: startNew,
         endDate: startNew,
-        maxDate : new_enddate,
-        minDate : new_startdate,
         autoUpdateInput: false,
-        locale: {
-            cancelLabel: 'Clear'
+        maxSpan: {
+            days: 90  // 🔥 Restricts selection to a maximum of 90 days
         },
-        ranges: {
-           // 'Today': [moment(), moment()],
-           // 'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
-           // 'Last 7 Days': [moment().subtract(6, 'days').set('hour', 0), moment()],
-           // 'Last 30 Days': [moment().subtract(29, 'days').set('hour', 0), moment()],
-           // 'This Month': [moment().startOf('month').set('hour', 0), moment().endOf('month')],
-           // 'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
-        }
+        locale: {
+		  	cancelLabel: 'Clear'
+		},
     }, cb);
-
     cb(start, end);
 
     $('#datepicker_todate span').html(startNew.format('DD-MM-YYYY') + ' - ' + startNew.format('DD-MM-YYYY'));
     $('#fromdate').attr('value', startNew.format('MM/DD/YYYY'));
     $('#todate').attr('value', startNew.format('MM/DD/YYYY'));
+
+    // 🔥 Enforce 90-day max range selection
+    $('#datepicker_todate').on('apply.daterangepicker', function(ev, picker) {
+        var diff = picker.endDate.diff(picker.startDate, 'days');
+        // console.log(diff);
+        if (diff > 90) {
+            alert("You can select a maximum range of 90 days.");
+            
+            // Reset to a valid range (keeping start date, setting end date to max 90 days later)
+            picker.setStartDate(picker.startDate);
+            picker.setEndDate(picker.startDate.clone().add(90, 'days'));
+            
+            cb(picker.startDate, picker.startDate.clone().add(90, 'days'));
+        } else {
+            cb(picker.startDate, picker.endDate);
+        }
+    });
+
 
     $("#checkAll").click(function(){
         if($(this).prop('checked') == true ){
@@ -367,90 +321,9 @@
     });
 </script>
 <script type="text/javascript">
-    $("#quarter_table").on("change", function(){
-        var quarter_hour = $(this).find(":selected").data('id');
-        var quarter_year = $(this).find(":selected").data('id2');
-        var start_data = moment();   //moment().subtract(29, 'days');    //To pass default one month
-        var end_data = moment();
-        if(quarter_hour == 'q4'){
-            var start_data = '01.10.'+quarter_year;
-            var end_data = '31.12.'+quarter_year;
-            var new_startdate = moment(start_data, "DD-MM-YYYY");
-            var new_enddate = moment(end_data, "DD-MM-YYYY");
-
-        }else if(quarter_hour == 'q3'){
-            var start_data = '01.07.'+quarter_year;
-            var end_data = '30.09.'+quarter_year;
-            var new_startdate = moment(start_data, "DD-MM-YYYY");
-            var new_enddate = moment(end_data, "DD-MM-YYYY");
-
-        }else if(quarter_hour == 'q2'){
-            var start_data = '01.04.'+quarter_year;
-            var end_data = '30.06.'+quarter_year;
-            var new_startdate = moment(start_data, "DD-MM-YYYY");
-            var new_enddate = moment(end_data, "DD-MM-YYYY");
-
-        }else if(quarter_hour == 'q1'){
-            var start_data = '01.01.'+quarter_year;
-            var end_data = '31.03.'+quarter_year;
-            var new_startdate = moment(start_data, "DD-MM-YYYY");
-            var new_enddate = moment(end_data, "DD-MM-YYYY");
-
-        }else{
-            var today = new Date();
-            var quarter = Math.floor((today.getMonth() + 3) / 3);
-            if(quarter == 4){
-                var start_data = '01.10.'+today.getFullYear();
-                var end_data = '31.12.'+today.getFullYear();
-                var new_startdate = moment(start_data, "DD-MM-YYYY");
-                var new_enddate = moment(end_data, "DD-MM-YYYY");
-            }else if(quarter == 3){
-                var start_data = '01.07.'+today.getFullYear;
-                var end_data = '30.09.'+today.getFullYear;
-                var new_startdate = moment(start_data, "DD-MM-YYYY");
-                var new_enddate = moment(end_data, "DD-MM-YYYY");
-            }else if(quarter == 2){
-                var start_data = '01.04.'+today.getFullYear;
-                var end_data = '30.06.'+today.getFullYear;
-                var new_startdate = moment(start_data, "DD-MM-YYYY");
-                var new_enddate = moment(end_data, "DD-MM-YYYY");
-            }else{
-                var start_data = '01.01.'+today.getFullYear;
-                var end_data = '31.03.'+today.getFullYear;
-                var new_startdate = moment(start_data, "DD-MM-YYYY");
-                var new_enddate = moment(end_data, "DD-MM-YYYY");
-            }
-        }
-        $('#datepicker_todate').daterangepicker({
-            format: 'dd-mm-yyyy',
-            startDate: start,
-            endDate: end,
-            maxDate : new_enddate,
-            minDate : new_startdate,
-            autoUpdateInput: false,
-            locale: {
-                cancelLabel: 'Clear'
-            }
-        }, cb);
-        $('#datepicker_todate span').html(new_startdate.format('DD-MM-YYYY') + ' - ' + new_enddate.format('DD-MM-YYYY'));
-        $('#fromdate').attr('value', new_startdate.format('MM/DD/YYYY'));
-        $('#todate').attr('value', new_enddate.format('MM/DD/YYYY'));
-    });
-    $('document').ready(function(){
-        // $("#checkAll").prop( "checked", true );
-        // alert("htest-----");
-        // $("#tag_id > option").prop("selected", "selected");
-        // filterReport();
-    });
-    /*$('.applydatefilter').on('click',function(e){
-        e.preventDefault();
-        // filterReport();
-    });*/
     $(document).on('change', '#resource_id', function() {
         var resource_id = $(this).val();
         if(resource_id) {
-            $("#quarter_table").empty();
-            $("#quarter_table").append('<option value="current_q" selected >Current Quarter</option>');
             $('#tag_id').empty();
             $("#checkAll").prop( "checked", false );
             $.ajax({
@@ -463,19 +336,6 @@
                     $.each(dataObject.tags_list, function(key, value) {
                         $('#tag_id').append("<option value=\"tag"+ value.tag_id + "\" >" + value.tag_type+ "</option>");
                     });
-                    $.each(dataObject.quarter_data, function(key, value) {
-                        var printQ = "";
-                        if(value.qtr_q == 'q1'){
-                            printQ = "Q1-January,February,March-"+value.qtr_year;
-                        }else if(value.qtr_q == 'q2'){
-                            printQ = "Q2-April,May,June-"+value.qtr_year;
-                        }else if(value.qtr_q == 'q3'){
-                            printQ = "Q3-July,August,September-"+value.qtr_year;
-                        }else{
-                            printQ = "Q4-October,November,December-"+value.qtr_year;
-                        }
-                        $('#quarter_table').append("<option value=\""+ value.table_name_quarter_name + "\" data-id=\""+ value.qtr_q + "\" data-id2=\""+ value.qtr_year +"\"  >" + printQ + "</option>");
-                    });
                 }
             });
         }
@@ -485,12 +345,12 @@
         var tag_id = $("#tag_id").val();
         var fromdate = $('input[name=fromdate').val();
         var todate = $('input[name=todate]').val();
-        var quarter_table = $("#quarter_table").val();
+        // var quarter_table = $("#quarter_table").val();
         if(resource_id) {
             $.ajax({
                 type: 'get',
                 url: site_url+"admin/computervision/ComputerVisionController/RawProductionReportFilter",
-                data : {resource_id:resource_id,tag_id:tag_id,fromdate:fromdate,todate:todate,quarter_table:quarter_table},
+                data : {resource_id:resource_id,tag_id:tag_id,fromdate:fromdate,todate:todate}, //quarter_table:quarter_table
                 success: function (data){
                     $("#filter_div").html(data);
                 }
