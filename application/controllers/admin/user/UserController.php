@@ -1509,7 +1509,8 @@ class UserController extends CI_Controller
             $assigneduser_data->user_id = null;
         }
         if (!$line_ids) {
-            $this->Sitefunction->deleteData("user_areas", "user_id", $user_id);
+            //$this->Sitefunction->deleteData("user_areas", "user_id", $user_id);
+            $this->Sitefunction->deleteData("user_lines", "user_id", $user_id);//@kiran@13052025 - Bug :- Area mapping to user getting disabled if we click on submit again or mapp other area to the user again.
         }
         if (!$plant_ids && !$area_ids && !$area_ids) {
             redirect($_SERVER['HTTP_REFERER']);
