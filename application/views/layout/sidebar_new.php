@@ -1290,7 +1290,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                             <span class="m-menu__item-here"></span>
                             <i class="m-menu__link-icon flaticon-list-3"></i>
                             <span class="m-menu__link-text">
-                                <?= $DIYReportsDynamicName ?>
+                                <?= $DIYReportsDynamicName ?> 
                             </span>
                             <i class="m-menu__ver-arrow la la-angle-right"></i>
                         </a>
@@ -1300,7 +1300,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                                 <li class="m-menu__item  m-menu__item--parent" aria-haspopup="true">
                                     <span class="m-menu__link">
                                         <span class="m-menu__item-here"></span>
-                                        <span class="m-menu__link-text">
+                                        <span class="m-menu__link-text ">
                                             <?= $DIYReportsDynamicName ?>
                                         </span>
                                     </span>
@@ -1324,7 +1324,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                                             <i class="m-menu__link-bullet fa fa-folder-open-o">
                                                 <span></span>
                                             </i>
-                                            <span class="m-menu__link-text">
+                                            <span class="m-menu__link-text diy-chg">
                                                 <?= $e_row->report_title; ?>
                                             </span>
                                         </a>

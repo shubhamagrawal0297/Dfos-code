@@ -44,10 +44,20 @@ class InfraApiController extends REST_Controller {
             $techfiles = array();
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
-
-        $query  = "SELECT materialtype_id as sku_id,material_type as sku_name,COALESCE(NULLIF(min_weight, ''), 0) as min,COALESCE(NULLIF(max_weight, ''), 0) as max FROM material_types WHERE deleted_at = '0000-00-00 00:00:00' AND company_id = '".$decodedToken->company_id."'";
-
-        $query .= " AND FIND_IN_SET(materialtype_id,(SELECT fvf_main_skus FROM form_via_form_main_forms WHERE fvf_main_form_id = '".$id."'))";
+            //@28022025 uditprajapati dont show disable skus
+        $query = "SELECT 
+            material_types.materialtype_id AS sku_id, 
+            material_types.material_type AS sku_name, 
+            COALESCE(NULLIF(material_types.min_weight, ''), 0) AS min, 
+            COALESCE(NULLIF(material_types.max_weight, ''), 0) AS max 
+                FROM material_types 
+                INNER JOIN materials_description 
+            ON material_types.materialtype_id = materials_description.materialtype_id 
+        WHERE material_types.deleted_at = '0000-00-00 00:00:00' 
+            AND materials_description.material_status = 0
+            AND material_types.company_id = '".$decodedToken->company_id."' 
+            AND FIND_IN_SET(material_types.materialtype_id, 
+                (SELECT fvf_main_skus FROM form_via_form_main_forms WHERE fvf_main_form_id = '".$id."'))";
         $query1 = $this->db->query($query);
         $sku_list = $query1->result();
 

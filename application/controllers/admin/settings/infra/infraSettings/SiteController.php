@@ -36,7 +36,11 @@ class SiteController extends CI_Controller {
         $this->UrlAccessModel->canAcessSetupInfra();//@mitesh@27112024#brokenaccesscontrol
 
         $site_name = $this->input->post("site_name");
-        $url = $_SERVER['HTTP_REFERER'];
+        $referer = $_SERVER['HTTP_REFERER'];
+
+        $baseUrl = strtok($referer, '?');
+        $url = $baseUrl;
+
         $id= $this->input->post("site_id"); //update
         if(!$site_name) {
             redirect($url);die();
@@ -77,6 +81,19 @@ class SiteController extends CI_Controller {
     public function siteDelete($id)
     {
         $this->UrlAccessModel->canAcessSetupInfra();//@mitesh@27112024#brokenaccesscontrol
+
+        //@uditPrajapati@28022025
+        $referer = $_SERVER['HTTP_REFERER'] ?? '';
+
+        $baseUrl = strtok($referer, '?');
+
+        // Define new query parameters
+        $newParams = [
+        ];
+        
+        // Build the new URL
+        $url = $baseUrl . '?' . http_build_query($newParams);
+
 
         //Commented code @kiran@06022024
         /*if($id !=''){
@@ -169,7 +186,7 @@ class SiteController extends CI_Controller {
                 'Site Name' => $site_data->site_name,
             )
         );
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect($url);
     }
 }
 

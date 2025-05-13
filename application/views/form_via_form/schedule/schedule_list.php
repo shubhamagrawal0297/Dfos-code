@@ -422,17 +422,13 @@ $this->load->view("layout/header");
                                                             <div class="col-md-6">
                                                                 <div class="form-group m-form__group">
                                                                     <label>From-Date</label>
-                                                                    <input type="date" class="form-control" name="skip_fromdate" value="<?= $value->skip_fromdate ? $value->skip_fromdate : ''; ?>" min="<?=$value->fvf_schedule_startdate;?>"  max="<?=$value->fvf_schedule_enddate;?>"  required>
-                                                                    <!-- @kiran@12052025-Bug - QA Server - For skip schedule feature, maximum date range for both schedule and skip schedule should be same (Added min,max) -->
+                                                                    <input type="date" class="form-control" name="skip_fromdate" value="<?= $value->skip_fromdate ? $value->skip_fromdate : ''; ?>" required>
                                                                 </div>
                                                             </div>
                                                             <div class="col-md-6">
                                                                 <div class="form-group m-form__group">
                                                                     <label>To-Date</label>
-                                                                    <input type="date" class="form-control" name="skip_todate" value="<?= $value->skip_todate ? $value->skip_todate : ''; ?>" 
-                                                                    min="<?=$value->fvf_schedule_startdate;?>"  max="<?=$value->fvf_schedule_enddate;?>"
-                                                                    required>
-                                                                    <!-- @kiran@12052025-Bug - QA Server - For skip schedule feature, maximum date range for both schedule and skip schedule should be same (Added min,max) -->
+                                                                    <input type="date" class="form-control" name="skip_todate" value="<?= $value->skip_todate ? $value->skip_todate : ''; ?>" required>
                                                                 </div>
                                                             </div>
                                                         </div>

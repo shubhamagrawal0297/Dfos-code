@@ -1417,7 +1417,7 @@ Class FormViaFormMainModel extends CI_Model
     }
 
     //@mitesh@22072024
-    public function checkIfAuditHasAnyDraftAnswer_12052025_kiran($array_arg){
+    public function checkIfAuditHasAnyDraftAnswer($array_arg){
         $query = "SELECT COUNT('is_draft_answer') AS total_drafted_answer FROM $this->table_form_via_form_main_audit_answers WHERE fvf_main_audit_id=".$array_arg['fvf_main_audit_id']." AND is_draft_answer=1 AND deleted_at = '0000-00-00 00:00:00'";
         if(isset($array_arg['fvf_section_id']) && $array_arg['fvf_section_id'])
         {
@@ -1433,32 +1433,6 @@ Class FormViaFormMainModel extends CI_Model
                 return 0;
             }
         }else{
-            return 0;
-        }
-    }
-
-    //@kiran@12052025 - Bug: Audit status remains as "Draft" even after all sections are completed.
-    public function checkIfAuditHasAnyDraftAnswer($array_arg) {
-        $this->db->select('COUNT(a.is_draft_answer) AS total_drafted_answer');
-        $this->db->from($this->table_form_via_form_main_audit_answers . ' a');
-        $this->db->join('form_via_form_main_fields f', 'f.fvf_main_field_id = a.fvf_main_field_id');
-        
-        $this->db->where('a.fvf_main_audit_id', $array_arg['fvf_main_audit_id']);
-        $this->db->where('a.is_draft_answer', 1);
-        $this->db->where('a.deleted_at', '0000-00-00 00:00:00');
-        $this->db->where('f.deleted_at', '0000-00-00 00:00:00');
-        
-        // Optional: Filter by section ID if provided
-        if (isset($array_arg['fvf_section_id']) && $array_arg['fvf_section_id']) {
-            $this->db->where('a.fvf_section_id', $array_arg['fvf_section_id']);
-        }
-        
-        $query = $this->db->get();
-        
-        if ($query->num_rows() > 0) {
-            $row = $query->row();
-            return ($row->total_drafted_answer) ? $row->total_drafted_answer : 0;
-        } else {
             return 0;
         }
     }

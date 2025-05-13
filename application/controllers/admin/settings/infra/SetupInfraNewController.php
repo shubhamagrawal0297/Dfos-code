@@ -60,10 +60,12 @@ class SetupInfraNewController extends CI_Controller {
     public function getDepartmentListNew($plant_id)
     {
         $this->UrlAccessModel->canAcessSetupInfra();//@mitesh@27112024#brokenaccesscontrol
-
-        $this->db->select('department_id, plant_id, department_name, deleted_at');
-        $this->db->where("plant_id", $plant_id);
-        $this->db->where("deleted_at", "0000-00-00 00:00:00");
+    
+        //@uditprajapati@28022025#changes
+        $this->db->select('departments.department_id, departments.plant_id, department_name, departments.deleted_at,plants.site_id');
+        $this->db->join('plants', 'plants.plant_id = departments.plant_id', 'inner');
+        $this->db->where("departments.plant_id", $plant_id);
+        $this->db->where("departments.deleted_at", "0000-00-00 00:00:00");
         $res = $this->db->get("departments");
         
         if ($res->num_rows() > 0) {
@@ -77,10 +79,30 @@ class SetupInfraNewController extends CI_Controller {
     {
         $this->UrlAccessModel->canAcessSetupInfra();//@mitesh@27112024#brokenaccesscontrol
 
-        $this->db->select('line_id, department_id, line_name, deleted_at');
-        $this->db->where("department_id", $department_id);
-        $this->db->where("deleted_at", "0000-00-00 00:00:00");
-        $res = $this->db->get("lines");
+        // $this->db->select('line_id, department_id, line_name, deleted_at');
+        // $this->db->where("department_id", $department_id);
+        // $this->db->where("deleted_at", "0000-00-00 00:00:00");
+        // $res = $this->db->get("lines");
+
+         //@uditprajapati  28022025 changes
+                $this->db->select('
+                lines.department_id, 
+                lines.line_id, 
+                lines.line_name, 
+                lines.deleted_at, 
+                plants.plant_id, 
+                plants.site_id,
+                lines.deleted_at,
+            ');
+            $this->db->from('lines');
+            $this->db->join('departments', 'departments.department_id = lines.department_id', 'inner');
+            $this->db->join('plants', 'plants.plant_id = departments.plant_id', 'inner');
+            $this->db->join('sites', 'sites.site_id = plants.site_id', 'inner');
+            $this->db->where('lines.deleted_at', '0000-00-00 00:00:00');
+            $this->db->where('departments.deleted_at', '0000-00-00 00:00:00');
+            $this->db->where('plants.deleted_at', '0000-00-00 00:00:00');   
+            $this->db->where("lines.department_id", $department_id);
+            $res = $this->db->get();
         
         if ($res->num_rows() > 0) {
             echo json_encode($res->result()); // Correctly return the result as JSON
@@ -143,10 +165,40 @@ class SetupInfraNewController extends CI_Controller {
 
     public function getLineData($line_id)
     {
-        $this->db->select('department_id, line_id, line_name, deleted_at');
-        $this->db->where("line_id", $line_id);
-        $this->db->where("deleted_at", "0000-00-00 00:00:00");
-        $res = $this->db->get("lines");
+        // $this->db->select('department_id, line_id, line_name, deleted_at');
+        // $this->db->where("line_id", $line_id);
+        // $this->db->where("deleted_at", "0000-00-00 00:00:00");
+        // $res = $this->db->get("lines");
+
+        // $this->db->select('department_id, plant_id, department_name, deleted_at');
+        // $this->db->where("deleted_at", "0000-00-00 00:00:00");
+        // $res = $this->db->get("departments");
+
+        // $this->db->select('plant_id, site_id, plant_name, is_tracking_allowed, deleted_at');
+        // $this->db->where("deleted_at", "0000-00-00 00:00:00");
+        // $res = $this->db->get("plants");
+
+
+        //@uditprajapati 28/02/2025 changes
+                
+        $this->db->select('
+            lines.department_id, 
+            lines.line_id, 
+            lines.line_name, 
+            lines.deleted_at, 
+            plants.plant_id, 
+            plants.site_id
+        ');
+        $this->db->from('lines');
+        $this->db->join('departments', 'departments.department_id = lines.department_id', 'inner');
+        $this->db->join('plants', 'plants.plant_id = departments.plant_id', 'inner');
+        $this->db->join('sites', 'sites.site_id = plants.site_id', 'inner');
+        $this->db->where('lines.deleted_at', '0000-00-00 00:00:00');
+        $this->db->where('departments.deleted_at', '0000-00-00 00:00:00');
+        $this->db->where('plants.deleted_at', '0000-00-00 00:00:00');   
+        $this->db->where("lines.line_id", $line_id);
+        $res = $this->db->get();
+
         
         if ($res->num_rows() > 0) {
             echo json_encode($res->result()); // Correctly return the result as JSON

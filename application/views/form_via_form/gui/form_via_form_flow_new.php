@@ -553,6 +553,11 @@ $this->load->view("layout/header");
                                 </label>
                                 <select class="form-control" name="clone_assigned_users[]" id="clone_assigned_users" style="width:100%" multiple>
                                 </select>
+                                <!-- @mitesh@12052025#clone_workflow_selectAllUsers -->
+                                <div class="form-check mt-2 ml-4">
+                                    <input type="checkbox" class="form-check-input" id="selectAllUsers">
+                                    <label class="form-check-label" for="selectAllUsers">Select All Users</label>
+                                </div>
                                 <div class="assignuser_error"></div>
                             </div>
                         </div>
@@ -636,6 +641,22 @@ $this->load->view("layout/header");
 <script type="text/javascript">
     let dataTable;
     $(document).ready(function() {
+
+        //@mitesh@12052025#clone_workflow_selectAllUsers Handle Select All checkbox click
+        $('#selectAllUsers').on('change', function() {
+            if (this.checked) {
+                // Select all options
+                const allValues = $('#clone_assigned_users option').map(function() {
+                    return $(this).val();
+                }).get();
+
+                $('#clone_assigned_users').val(allValues).trigger('change');
+            } else {
+                // Deselect all options
+                $('#clone_assigned_users').val(null).trigger('change');
+            }
+        });
+
         var refvar = '<?= $refvar; ?>';
         $('.sort-option').show();
         $('.destinationFD').css("display", "none"); // @maulik@24062024
@@ -1819,13 +1840,17 @@ $(document).on("click", '.users_mainform_model', function(){
                         usrdrp.empty();
                         usrdrp.select2('destroy').empty();
                         if (response.data.length) {
-                            usrdrp.append("<option value=\"\">Please select a user</option>");
+                            //usrdrp.append("<option value=\"\">Please select a user</option>");
                             response.data.forEach(function(user) {
                                 usrdrp.append(`<option value="${user.user_id}">${user.name}</option>`);
                             });
                         } else {
                             usrdrp.append("<option value=\"\">No users found</option>");
                         }
+
+                        // @mitesh@12052025#clone_workflow_selectAllUsers
+                        $('#selectAllUsers').prop("checked",false);
+
                         usrdrp.select2({
                             placeholder: "Please select a user",
                             allowClear: true,

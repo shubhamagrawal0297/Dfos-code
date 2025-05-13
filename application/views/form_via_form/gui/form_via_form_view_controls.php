@@ -46,6 +46,10 @@ $this->load->view("layout/header");
         } else if($screen == 'workflow_list' && $referenceId){
             $backURL = site_url()."admin/formviaform/gui/flow?reference_form_id=$referenceId";
         }
+        else
+        {
+            $backURL = site_url()."admin/formviaform/gui/flow";
+        }
     ?> 
     <!-- <a href="<?= site_url(); ?>admin/formviaform/gui/flow" class="mt-2 btn btn-primary mb-2 ml-0">BACK</a> -->
     <a href="<?=$backURL?>" class="mt-2 btn btn-primary mb-2 ml-0">BACK</a>

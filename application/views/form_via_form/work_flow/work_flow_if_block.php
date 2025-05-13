@@ -221,6 +221,7 @@ $this->load->view("layout/header");
     .swal2-icon.swal2-warning {
         font-size: 15px !important;/* Adjust the icon size as needed */
     }
+    
 </style>
 <link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/js/TabStylesInspiration/css/normalize.css" />
 <link rel="stylesheet" type="text/css" href="<?=site_url();?>assets/js/TabStylesInspiration/css/demo.css" />
@@ -735,3 +736,9 @@ $this->load->view("layout/header");
 
 
 </script>
+<style>
+
+.m-menu__link-text.diy-chg {
+    padding-left: 18px !important;
+}
+</style>

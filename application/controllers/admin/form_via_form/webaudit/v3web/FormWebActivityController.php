@@ -144,6 +144,7 @@ class FormWebActivityController extends CI_Controller{
         $dynamic_labels = $this->getDynamicLabel();
         $url = site_url() . "api/v4/formviaform/audit-detail-forms-new/".$audit_id."?user_id=" . $this->user_id ."&module_id=".$this->module_id;
         $data = $this->Sitefunction->callAPIv5("GET", $url, "", $this->Authorization);
+       
         $this->load->view('form_via_form/webaudit/activity/audit_activity_list_detail',['main_form' => $data->main_form,'secondary_forms' => $data->secondary_forms,'sub_forms' => $data->sub_forms,'audit_id'=>$audit_id,'dynamic_labels'=>$dynamic_labels,"fvf_section_id"=>$fvf_section_id,"is_informationform"=>$is_informationform,"is_screen"=>$is_screen]);
     }
 

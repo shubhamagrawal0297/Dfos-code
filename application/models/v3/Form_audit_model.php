@@ -1336,7 +1336,7 @@ class Form_audit_model extends CI_Model
 
         //Check all NC submitted
         $nc_status = 1; //Completed
-        $ncdata = $this->db->query("SELECT SUM(CASE WHEN task_status !=2 THEN  1 ELSE 0 END ) as pending_task,SUM(CASE WHEN task_status =2 THEN 1 ELSE 0 END ) as completed_task FROM form_via_form_main_audit_answers WHERE fvf_main_audit_id = {$audit_id} AND is_nc_marked = 1 AND deleted_at = '0000-00-00 00:00:00'")->row();
+        $ncdata = $this->db->query("SELECT SUM(CASE WHEN task_status !=2 THEN  1 ELSE 0 END ) as pending_task,SUM(CASE WHEN task_status =2 THEN 1 ELSE 0 END ) as completed_task FROM form_via_form_main_audit_answers WHERE fvf_main_audit_id = {$audit_id} AND is_nc_marked = 1")->row();
         if ($ncdata->pending_task) :
             //$nc_status = $ncdata->pending_task == $ncdata->completed_task ? 1 : 0;
             //@kiran@24022025 - Bug : QA server : If all NC are not completed in the form, In activity section form becomes green color.

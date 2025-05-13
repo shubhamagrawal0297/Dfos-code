@@ -82,7 +82,7 @@ class DrilldownApiController extends REST_Controller {
     }
 
     //@gunjan@09112024 - post drill down api to get one week date from schedule date
-    public function scheduleEndDate_post()
+    public function scheduleEndDate_post($plusDays)
     { 
         header("Access-Control-Allow-Origin: *"); // Allow access from any domain
         header("Access-Control-Allow-Headers: Content-Type, Authorization"); // Allow specific headers
@@ -90,7 +90,8 @@ class DrilldownApiController extends REST_Controller {
     	try { 
             
             $startDate = $this->input->post("option_id");
-            $plusDays = 7; // Static number of days to add
+         //   $plusDays = 7; // Static number of days to add
+            
             
             // Check for required parameters
             // $param_req = ['startDate'];

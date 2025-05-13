@@ -65,10 +65,26 @@ class DepartmentController extends CI_Controller {
         {
             redirect("login",'refresh');die();
         }
-        // echo "<pre>";print_r($insertData);exit();
+        
         $user_id_login = $this->session->userdata("is_user_logged_in")['USER_ID'];
-        $url = $_SERVER['HTTP_REFERER'];
+        $referer = $_SERVER['HTTP_REFERER'] ?? '';
+
+        $baseUrl = strtok($referer, '?');
+
+        // Define new query parameters
+        $newParams = [
+            'site_id' => $_POST['site_id'] ?? '',
+            'plant_id' => $_POST['plant_id'] ?? '',
+            'department_id' => $_POST['department_id'] ?? ''
+        ];
+        
+        // Build the new URL
+        $url = $baseUrl . '?' . http_build_query($newParams);
+
+        
         $insertData = $_POST;
+
+// echo "<pre>";print_r($insertData);exit();
 
         if(isset($_POST['area_owner'])){
             $insertData['area_owner'] = implode(',', $_POST['area_owner']);
@@ -110,7 +126,7 @@ class DepartmentController extends CI_Controller {
             );
             $msg = "Updated";
             $this->session->set_flashdata('success', $msg.' Successfully.');
-            redirect($_SERVER['HTTP_REFERER'],'refresh');
+            redirect($url,'refresh');
             
         }else{
             
@@ -135,6 +151,23 @@ class DepartmentController extends CI_Controller {
     {
         $this->UrlAccessModel->canAcessSetupInfra();//@mitesh@27112024#brokenaccesscontrol
 
+
+        //@uditPrajapati@28022025
+        $referer = $_SERVER['HTTP_REFERER'] ?? '';
+
+        $baseUrl = strtok($referer, '?');
+
+        // Define new query parameters
+        $newParams = [
+            'site_id' => $_GET['site_id'] ?? '',
+            'plant_id' => $_GET['plant_id'] ?? '',
+//            'department_id' => $_GET['department_id'] ?? ''
+        ];
+        
+        // Build the new URL
+        $url = $baseUrl . '?' . http_build_query($newParams);
+        
+       
         if($id !=''){
             $deleteUp = array("deleted_at"=>CURRENT_DATETIME);
             $this->Sitefunction->updateData("departments","department_id",$id,$deleteUp);
@@ -174,7 +207,7 @@ class DepartmentController extends CI_Controller {
                 WHERE lt.department_id =".$id);
 
             $this->session->set_flashdata('success', 'Deleted Successfully.'); 
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect($url);
         }
     }
 

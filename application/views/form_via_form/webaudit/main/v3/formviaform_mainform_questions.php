@@ -1394,7 +1394,21 @@
                                 if ($value->enable_attachment) {
                                 ?>
                                     <div id="AnswerAttachmentDiv_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>" class="mt-3">
-                                        <label class="form-label">Attachment
+                                        <label class="form-label">Attachment 22
+
+                                                <?php
+                                            $helpText = "";
+                                            if(isset($value->is_attachment_mandatory_required) && $value->is_attachment_mandatory_required==1)
+                                            {
+                                                $helpText = "{$value->attachment_upload_limit} Atta required";
+                                            }
+                                            else
+                                            {
+                                                $helpText = "Maximum {$value->attachment_upload_limit} image";
+                                            }
+                                            ?>
+                                            <span class="sub-label">(<?=$helpText ?>)</span>
+
                                             <span class="req-star cursor-pointer label_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>" title="Attachment mandatory"><?= ($value->enable_attachment == 1 && !$answerAttachmentFile) ? "*" : ""; ?></span>
                                             <?php
                                             if ($answerAttachmentFileUrl) {

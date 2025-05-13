@@ -527,16 +527,23 @@ class MaterialModel extends CI_Model {
     *Created At: 26 June 2023
     */
     public function getAssignedSKUDropdown($array_arg){
-        $this->db->where("company_id",$array_arg['company_id']);
-        $this->db->where("deleted_at","0000-00-00 00:00:00");
-        $this->db->where("materialtype_id IN (SELECT materialtype_id FROM material_types WHERE find_in_set('".$array_arg['module_id']."',module_id) )");
-        $res = $this->db->get("material_types");
+        $this->db->select("material_types.*");
+        $this->db->from("material_types");
+        $this->db->join("materials_description", "material_types.materialtype_id = materials_description.materialtype_id", "inner");
+        $this->db->where("material_types.company_id", $array_arg['company_id']);
+        $this->db->where("material_types.deleted_at", "0000-00-00 00:00:00");
+        $this->db->where("materials_description.material_status", 0);
+        $this->db->where("FIND_IN_SET('".$array_arg['module_id']."', material_types.module_id) > 0");
+    
+        $res = $this->db->get();
+        
         if ($res->num_rows() > 0){
             return $res->result();
-        }else{
+        } else {
             return array();
         }
     }
+    //materials_description with key materialtype_id
 
     public function getMaterialAvalQtyApi($material_data){
         

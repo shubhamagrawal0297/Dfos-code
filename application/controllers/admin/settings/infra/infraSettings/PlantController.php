@@ -53,7 +53,17 @@ class PlantController extends CI_Controller {
         $user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
         $plant_name = $this->input->post("plant_name");
         $site_id = $this->input->post("site_id");
-        $url = $_SERVER['HTTP_REFERER'];
+        $referer = $_SERVER['HTTP_REFERER'] ?? '';
+
+        $baseUrl = strtok($referer, '?');
+
+        // Define new query parameters
+        $newParams = [
+            'site_id' => $_POST['site_id'] ?? '',
+        ];
+        
+        // Build the new URL
+        $url = $baseUrl . '?' . http_build_query($newParams);
 
         $id= $this->input->post("plant_id"); //update
         $is_tracking_allowed= $this->input->post("is_tracking_allowed");
@@ -95,7 +105,7 @@ class PlantController extends CI_Controller {
             );
 
             $this->session->set_flashdata('success', 'Updated Successfully.');
-            redirect($_SERVER['HTTP_REFERER'],'refresh');
+            redirect($url,'refresh');
         }
         else
         {
@@ -119,6 +129,20 @@ class PlantController extends CI_Controller {
     public function plantDelete($id)
     {
         $this->UrlAccessModel->canAcessSetupInfra();//@mitesh@27112024#brokenaccesscontrol
+
+         //@uditPrajapati@28022025
+         $referer = $_SERVER['HTTP_REFERER'] ?? '';
+
+         $baseUrl = strtok($referer, '?');
+ 
+         // Define new query parameters
+         $newParams = [
+             'site_id' => $_GET['site_id'] ?? '',
+         ];
+         
+         // Build the new URL
+         $url = $baseUrl . '?' . http_build_query($newParams);
+ 
 
         $this->Sitefunction->checkIsUserLogin();
         if($id !=''){
@@ -232,7 +256,7 @@ class PlantController extends CI_Controller {
                     'Plant Name' => $plant_data->plant_name,
                 )
             );
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect($url);
         }
     }
 	
