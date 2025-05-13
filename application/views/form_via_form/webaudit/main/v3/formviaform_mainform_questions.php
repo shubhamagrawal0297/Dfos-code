@@ -1116,6 +1116,13 @@
                             <div class="mt-3">
                                 <label class="form-label">Answer
                                     <?php
+
+                                    #@mitesh@13052025 - if in any case multi_imageupload_limit value not found or found <=0 then manually assign its value with 1 so it works smoothly
+                                    if(!$value->multi_imageupload_limit || $value->multi_imageupload_limit <= 0)
+                                    {
+                                        $value->multi_imageupload_limit = 1;
+                                    }
+
                                     $helpText = "";
                                     if (isset($value->is_multiimage_mandatory_required) && $value->is_multiimage_mandatory_required == 1) {
                                         $helpText = "{$value->multi_imageupload_limit} images required";
