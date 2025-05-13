@@ -387,7 +387,8 @@ class FormCloneNewController extends CI_Controller {
         $sections = $this->db->from('form_via_form_main_sections')
             ->where('fvf_main_form_id', $formData->fvf_main_form_id)
             ->where('deleted_at', '0000-00-00 00:00:00')
-            ->order_by('order_sequence', 'asc') //@kiran@18032025-Order sequence issue resolved
+            //->order_by('order_sequence', 'asc') //@kiran@18032025-Order sequence issue resolved
+            ->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN fvf_section_id ELSE order_sequence END", "ASC") //@kiran@13052025-Bug - Hero - While cloning check sheet, sequence of sections is getting changed
             ->get()
             ->result();
         if (empty($sections)) return false;
@@ -407,7 +408,8 @@ class FormCloneNewController extends CI_Controller {
                     ->where('fvf_main_form_id', $formData->fvf_main_form_id)
                     ->where('fvf_section_id', $section->fvf_section_id)
                     ->where('deleted_at', '0000-00-00 00:00:00')
-                    ->order_by('order_sequence', 'asc') //@kiran@18032025-Order sequence issue resolved
+                    //->order_by('order_sequence', 'asc') //@kiran@18032025-Order sequence issue resolved
+                    ->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN fvf_main_field_id ELSE order_sequence END", "ASC") //@kiran@13052025-Bug - Hero - While cloning check sheet, sequence of sections is getting changed
                     ->get()
                     ->result();
                 $this->cloneQuestions($questions, $new_form_id, $new_section_id);

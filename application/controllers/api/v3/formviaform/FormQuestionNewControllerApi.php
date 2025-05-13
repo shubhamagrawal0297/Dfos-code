@@ -633,7 +633,8 @@ class FormQuestionNewControllerApi extends REST_Controller
             endif;
             $this->db->group_by('fvfms.fvf_section_id');
             $this->db->group_by('ans.section_repeat_id');
-            $this->db->order_by('fvfms.order_sequence', 'asc');
+            //$this->db->order_by('fvfms.order_sequence', 'asc');
+            $this->db->order_by("CASE WHEN (fvfms.order_sequence = 0 OR fvfms.order_sequence IS NULL) THEN fvfms.fvf_section_id ELSE fvfms.order_sequence END", "ASC"); //@kiran@13052025-Bug - Hero - While cloning check sheet, sequence of sections is getting changed
             $res = $this->db->get();
             if ($res->num_rows() > 0):
                 return $res->result();
@@ -648,7 +649,8 @@ class FormQuestionNewControllerApi extends REST_Controller
             ->where('(fvfmf.is_hide_question = 0 OR fvfmf.is_hide_question IS NULL)')
             ->where('fvfms.deleted_at', '0000-00-00 00:00:00')
             ->where('fvfms.is_hide_section', 0)
-            ->order_by('fvfms.order_sequence', 'asc');
+            //->order_by('fvfms.order_sequence', 'asc');
+            ->order_by("CASE WHEN (fvfms.order_sequence = 0 OR fvfms.order_sequence IS NULL) THEN fvfms.fvf_section_id ELSE fvfms.order_sequence END", "ASC"); //@kiran@13052025-Bug - Hero - While cloning check sheet, sequence of sections is getting changed
         if ($arg->section_id) {
             $this->db->where("fvfms.fvf_section_id", $arg->section_id);
         }
@@ -677,7 +679,8 @@ class FormQuestionNewControllerApi extends REST_Controller
             ->where('deleted_at', '0000-00-00 00:00:00')
             ->where('(is_hide_question = 0 OR is_hide_question IS NULL)') // use FALSE for exact match
             ->where('deleted_at', '0000-00-00 00:00:00')
-            ->order_by('order_sequence', 'asc');
+            //->order_by('order_sequence', 'asc');
+            ->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN fvf_main_field_id ELSE order_sequence END", "ASC"); //@kiran@13052025-Bug - Hero - While cloning check sheet, sequence of sections is getting changed
         if ($arg->section_id) {
             $this->db->where("fvf_section_id", $arg->section_id);
         }
@@ -1030,7 +1033,8 @@ class FormQuestionNewControllerApi extends REST_Controller
         $this->db->where('(fvfmf.is_hide_question IS NULL OR fvfmf.is_hide_question = 0)');
         $this->db->where('fmms.deleted_at', '0000-00-00 00:00:00');
         $this->db->where('fmms.is_hide_section', 0);
-        $this->db->order_by('fmms.order_sequence', 'asc');
+        //$this->db->order_by('fmms.order_sequence', 'asc');//@kiran@12052025
+        $this->db->order_by("CASE WHEN (fmms.order_sequence = 0 OR fmms.order_sequence IS NULL) THEN fmms.fvf_section_id ELSE fmms.order_sequence END", "ASC");//@kiran@12052025 - order sequence issue in clonned checksheet in case of order_sequence value is 0
         $this->db->group_by("fmms.fvf_section_id");
         $res = $this->db->get();
         if ($res->num_rows() == 0) {

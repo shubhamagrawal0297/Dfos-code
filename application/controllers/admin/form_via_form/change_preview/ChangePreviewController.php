@@ -25,7 +25,18 @@ class ChangePreviewController extends CI_Controller
 
         $data['fvf_main_form_id'] = $fvf_main_form_id;
         $data['main_form_data'] = $this->Sitefunction->fetchData("form_via_form_main_forms",array("fvf_main_form_id" => $fvf_main_form_id),"fvf_main_form_name")[0] ?? "";
-        $data['section_data'] = $this->Sitefunction->fetchData("form_via_form_main_sections",array("fvf_main_form_id" => $fvf_main_form_id,"deleted_at"=>"0000-00-00 00:00:00"),"fvf_section_id,fvf_section_name,order_sequence,fvf_main_form_id","order_sequence","asc");
+
+        //$data['section_data'] = $this->Sitefunction->fetchData("form_via_form_main_sections",array("fvf_main_form_id" => $fvf_main_form_id,"deleted_at"=>"0000-00-00 00:00:00"),"fvf_section_id,fvf_section_name,order_sequence,fvf_main_form_id","order_sequence","asc");//@kiran@12052025
+        //@kiran@12052025 - Bug - Hero - While cloning check sheet, sequence of sections is getting changed
+        $section_data = $this->db->select('fvf_section_id,fvf_section_name,order_sequence,fvf_main_form_id')
+            ->from('form_via_form_main_sections')
+            ->where('fvf_main_form_id',$fvf_main_form_id)
+            ->where('deleted_at','0000-00-00 00:00:00')
+            ->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN fvf_section_id ELSE order_sequence END", "ASC")
+            ->get()
+            ->result();
+        $data['section_data'] = $section_data;
+        //end@kiran
 
         // echo '<pre>';print_r($data);exit;
         $this->load->view('form_via_form/change_preview/change_preview',$data);
@@ -38,7 +49,18 @@ class ChangePreviewController extends CI_Controller
 
         $redirect = $this->input->get('redirect'); //Back button url;
         $data['section_data'] = $this->Sitefunction->fetchData("form_via_form_main_sections",array("fvf_section_id"=>$section_id),"fvf_section_name")[0] ?? "";
-        $data['questions'] = $this->Sitefunction->fetchData("form_via_form_main_fields",array("fvf_section_id"=>$section_id, "deleted_at"=>"0000-00-00 00:00:00"),"fvf_main_field_id,fvf_section_id,fvf_main_form_id,fvf_main_field_type,fvf_main_field_name,order_sequence","order_sequence","asc"); // Fetch questions based on section ID
+        //$data['questions'] = $this->Sitefunction->fetchData("form_via_form_main_fields",array("fvf_section_id"=>$section_id, "deleted_at"=>"0000-00-00 00:00:00"),"fvf_main_field_id,fvf_section_id,fvf_main_form_id,fvf_main_field_type,fvf_main_field_name,order_sequence","order_sequence","asc"); // Fetch questions based on section ID//@kiran@13052025-line commmented
+        //@kiran@13052025-Bug - Hero - While cloning check sheet, sequence of sections is getting changed
+        $questions = $this->db->select('fvf_main_field_id,fvf_section_id,fvf_main_form_id,fvf_main_field_type,fvf_main_field_name,order_sequence')
+            ->from('form_via_form_main_fields')
+            ->where('fvf_section_id',$section_id)
+            ->where('deleted_at','0000-00-00 00:00:00')
+            ->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN fvf_main_field_id ELSE order_sequence END", "ASC")
+            ->get()
+            ->result();
+        $data['questions'] = $questions;
+        //end@kiran
+        
         $data['fvf_main_form_id'] = $mainForm_id;
         //@kiran@10092024 - Bug :- change preview button in question list screen not working 
         $data['redirect'] = $redirect ? urldecode($redirect) : site_url().'admin/formviaform/main/field/orderchange/new/'.$mainForm_id;
