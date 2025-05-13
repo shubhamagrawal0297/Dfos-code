@@ -327,6 +327,12 @@ class MicroservicesApiController extends REST_Controller
         $fvf_form_id = $data['formId'];
         $userId = $data['user_ids'];
 
+        // @kiran@13052025 - Replace nc_secondary_users with conditional bot user in form_via_form_main_audit_answers for Hero NPD CAPA form
+        // Note: The $userId here refers to the main form auditor
+        $is_npd_ncclosure = $data['is_npd_ncclosure'];
+        $nc_id = $data['nc_id'];
+        //end@kiran
+
         if ($fvf_form_id != '' && $userId != '' && $linked_mainaudit_id != '') {
             $query = "UPDATE form_via_form_ifblock_status 
             SET ifblock_users = ? 
@@ -335,6 +341,15 @@ class MicroservicesApiController extends REST_Controller
             $this->db->query($query, array($userId, $linked_mainaudit_id, $fvf_form_id));
             
             if ($this->db->affected_rows() > 0) {
+
+                // @kiran@13052025 - Replace nc_secondary_users with conditional bot user in form_via_form_main_audit_answers for Hero NPD CAPA form
+                // Note: The $userId here refers to the main form auditor
+                if($is_npd_ncclosure == 1 && $nc_id){
+                    $this->db->where('fvf_main_ans_id', $nc_id);
+                    $this->db->update('form_via_form_main_audit_answers', array('nc_secondary_users' => $userId));
+                }
+                //end@kiran
+
                 $status = "success";
                 $message = "Users Updated Successfully.";
             } else {
