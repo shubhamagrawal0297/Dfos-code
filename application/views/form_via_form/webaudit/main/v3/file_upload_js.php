@@ -684,8 +684,13 @@
                         }
 
                         let markAsRequired = true; //Flag to mark attachment input as required ...
+                        
                         if ($(answerFileSelector + questionSelector).attr("data-type") == "image_attachment") { // In case of image_attachment, if attachment is required based on that do it required or non required
                             if ($(answerFileSelector + questionSelector).attr("data-is-attachment-required") == 0) {
+                                markAsRequired = false
+                            }
+                            //@mitesh@13052025 - if data-is-attachment-required=1 but there is already uploaded image found for image_attachment then dont make it required
+                            else if($(answerFileSelector + questionSelector).attr("data-is-attachment-required") == 1 && $(auditTempImageSelector + questionSelector).val()) {
                                 markAsRequired = false
                             }
                         }

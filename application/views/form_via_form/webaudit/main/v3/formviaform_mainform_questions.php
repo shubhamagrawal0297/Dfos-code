@@ -1641,7 +1641,7 @@
                                                         title="Delete"
                                                         data-class="<?= $imgClass ?>"
                                                         data-img-url="<?= $ansImg ?>"
-                                                        data-img-name=<?= $answerImage ?>
+                                                        data-img-name=<?= basename($ansImg) ?>
                                                         onclick="deleteMedia(this,'#audit_temp_image_id_','<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>','#answer_file_','saved','<?= $queAnswerId ?>','3')">&#10006;</span>
                                                 </div>
                                     <?php
