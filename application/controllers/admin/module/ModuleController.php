@@ -1000,7 +1000,7 @@ class ModuleController extends CI_Controller
                         "table_name"=>"tbl_iot_report_label",
                         "table_id"=>$id[$rkey],
                         "additional_data" => "module_id = $module_id,report_id=$rid",
-                        "log_type"=>'phpreport_label_change',
+                        "log_type"=>'phpreport_update',
                         "existing_entry"=> $report_data ? json_encode($report_data) : ''
                     ];
                     $this->ActivityLogModel->log_activity($logData);
