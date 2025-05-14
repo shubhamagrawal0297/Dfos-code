@@ -832,6 +832,21 @@ class MaterialModel extends CI_Model {
 
         return $total_available_qty;
     }
+
+    //@kiran@13052025 - Get assigned materials
+    public function getAssignedMaterialsNew($arg){
+        $this->db->select('*');
+        $this->db->from('material_types');
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        $this->db->where('company_id', $arg['company_id']);
+        $this->db->where("FIND_IN_SET('".$this->db->escape_str($arg['module_id'])."', module_id) >", 0, false);
+        $skulist = $this->db->get();
+        if($skulist->num_rows() > 0){
+            return $skulist->result();
+        }
+        return false;
+    }
+    //end@kiran
 }
 
 ?>
