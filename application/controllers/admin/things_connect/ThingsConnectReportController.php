@@ -297,11 +297,11 @@
             $this->data['machine_list'] = $this->IOTModel->machineList_New($this->module_id); //machine list 
             $this->data['machine_id'] = !empty($this->data['machine_list']) && empty($this->data['machine_array']) ? $this->data['machine_list'][0]->location_id : 0;
             
-            $this->data['shift_list'] = $this->SitefunctionIot->get_data_by_id("tbl_shift","module_id",$this->module_id,"*",array(),"shift_id","ASC");
+            $this->data['shift_list'] = $this->SitefunctionIot->get_data_by_id("tbl_shift","module_id",$this->module_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"shift_id","ASC");
             if(empty($this->data['shift_list'])){
                 $this->data['shift_list'] = $this->Sitefunction->getIdWiseDataAllData("tbl_shift","company_id",$this->company_id); //shift list 
             }
-
+            // echo $this->db->last_query();
             // echo "<pre>";print_r($this->data['shift_list']);exit;
             $this->data['rejection_list'] = $this->SitefunctionIot->get_data_by_id("tbl_reason_master","reason_type","downtime","*",array("company_id"=>$this->company_id,"module_id"=>$this->module_id));
 
@@ -589,7 +589,7 @@
             $this->data['machine_array'] = !empty($resource_id) ? explode(",",$resource_id) : array();
             $this->data['machine_list'] = $this->IOTModel->machineList_New($this->module_id); //machine list
             $this->data['machine_id'] = !empty($this->data['machine_list']) && empty($this->data['machine_array']) ? $this->data['machine_list'][0]->location_id : 0; 
-            $this->data['shift_list'] = $this->SitefunctionIot->get_data_by_id("tbl_shift","module_id",$this->module_id,"*",array(),"shift_id","ASC");
+            $this->data['shift_list'] = $this->SitefunctionIot->get_data_by_id("tbl_shift","module_id",$this->module_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"shift_id","ASC");
             if(empty($this->data['shift_list'])){
                 $this->data['shift_list'] = $this->Sitefunction->getIdWiseDataAllData("tbl_shift","company_id",$this->company_id); //shift list 
             }
@@ -872,7 +872,7 @@
             $this->data['machine_id'] = (!empty($this->data['machine_list']) && empty($this->data['machine_array'])) ? $this->data['machine_list'][0]->location_id : 0;
             
             // Fetch shift list
-            $this->data['shift_list'] = $this->SitefunctionIot->get_data_by_id("tbl_shift", "module_id", $this->module_id, "*", array(), "shift_id", "ASC");
+            $this->data['shift_list'] = $this->SitefunctionIot->get_data_by_id("tbl_shift", "module_id", $this->module_id, "*", array("deleted_at"=>"0000-00-00 00:00:00"), "shift_id", "ASC");
             if(empty($this->data['shift_list'])){
                 $this->data['shift_list'] = $this->Sitefunction->getIdWiseDataAllData("tbl_shift", "company_id", $this->company_id); 
             }
@@ -986,7 +986,7 @@
             $this->data['machine_id'] = (!empty($this->data['machine_list']) && empty($this->data['machine_array'])) ? $this->data['machine_list'][0]->location_id : 0;
             
             // Fetch shift list
-            $this->data['shift_list'] = $this->SitefunctionIot->get_data_by_id("tbl_shift", "module_id", $this->module_id, "*", [], "shift_id", "ASC");
+            $this->data['shift_list'] = $this->SitefunctionIot->get_data_by_id("tbl_shift", "module_id", $this->module_id, "*", array("deleted_at"=>"0000-00-00 00:00:00"),"shift_id", "ASC");
             if (empty($this->data['shift_list'])) {
                 $this->data['shift_list'] = $this->Sitefunction->getIdWiseDataAllData("tbl_shift", "company_id", $this->company_id);
             }
@@ -1102,7 +1102,7 @@
             $this->data['machine_id'] = (!empty($this->data['machine_list']) && empty($this->data['machine_array'])) ? $this->data['machine_list'][0]->location_id : 0;
 
             // Fetch shift list from IOT database
-            $this->data['shift_list'] = $this->SitefunctionIot->get_data_by_id("tbl_shift","module_id",$this->module_id,"*",[],"shift_id", "ASC");
+            $this->data['shift_list'] = $this->SitefunctionIot->get_data_by_id("tbl_shift","module_id",$this->module_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"shift_id", "ASC");
 
             // If no shift list found in IOT, fetch from company data
             if (empty($this->data['shift_list'])) {
