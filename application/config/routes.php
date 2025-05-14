@@ -3654,7 +3654,7 @@ $route['admin/grafana/userinfo'] = 'admin/user/grafana/GrafanaLoginController/us
 
 //@gunjan@20062024 - Get api for getting schedule start date with dynamic days addition
 $route['api/v3/scheduleDate'] = "api/v3/microservices/drilldownApi/DrilldownApiController/scheduleStartDate";
-$route['api/v3/scheduleEndDate'] = "api/v3/microservices/drilldownApi/DrilldownApiController/scheduleEndDate";
+$route['api/v3/scheduleEndDate/(:num)'] = "api/v3/microservices/drilldownApi/DrilldownApiController/scheduleEndDate/$1";
 
 //@mitesh@15112024#notificationCountViaAjax
 $route['admin/ttm_notification_count'] = 'admin/DashboardController/getNotificationCount';
@@ -3770,3 +3770,9 @@ $route['api/v4/external-reports/list'] = 'api/v4/ExternalReportApiController/lis
 
 #Nilesh@01022025##external api for downtime store
 $route['api/v3/downtime/store'] = "api/v3/things_connect/ThingsConnectReportController/downtimeStore";
+
+//@udit@29042025 - a dynamic Api to get data from single table  
+$route['api/v3/single_table'] = "api/v3/microservices/MicroservicesApiController/singleTable";
+
+//@udit@13052025 - a dynamic Api to get data from join table  
+$route['api/v3/join_table'] = "api/v3/microservices/MicroservicesApiController/joinTable";
