@@ -1080,7 +1080,8 @@ class FormViaFormMainController extends CI_Controller
         /* end */
         /* SKU #vipin@27june2023 */
         $array_arg = array("company_id" => $this->company_id, "module_id" => $this->module_id);
-        $data['sku_list'] = $this->MaterialModel->getAssignedSKUDropdown($array_arg);
+        //$data['sku_list'] = $this->MaterialModel->getAssignedSKUDropdown($array_arg);//@kiran@14052025 - Line commented
+        $data['sku_list'] = $this->MaterialModel->getAssignedMaterialsNew($array_arg);//@kiran@13052025 - SKU list status related issue
         // echo '<pre>';
         // print_r($data['sku_list']);
         // die;

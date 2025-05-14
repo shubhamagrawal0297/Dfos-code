@@ -2757,7 +2757,10 @@ class FormViaFormMainQuestionController extends CI_Controller
         $resource_list = $this->LocationModel->getResourceListCompanyWise($array_arg);
         $data['resource_list'] = $resource_list;
         $data['material_list'] = $this->MaterialModel->getAssignedMaterialDropdown($array_arg);
-        $data['sku_list'] = $this->MaterialModel->getAssignedSKUDropdown($array_arg);
+        //$data['sku_list'] = $this->MaterialModel->getAssignedSKUDropdown($array_arg);//Line commented@kiran@13052025
+        //@kiran@13052025 - SKU list status related issue
+        $data['sku_list'] = $this->MaterialModel->getAssignedMaterialsNew($array_arg);
+        //end@kiran
 
         $userArg = array("company_id" => $this->company_id, "module_id" => $this->module_id);
         $company_user_list = $this->User->getUserlistResponsiblity($userArg);

@@ -173,11 +173,12 @@ function ajaxTableLoad(is_filter=null){
             { data: 'avg_consumption'},
             {
                 data:'',
+                visible:false,//@kiran@14052025 - Hide Enable/disable option for SKU
                 render: function (data, type, detail, meta) {
                     console.log(detail.material_status);
                     var is_checkd = detail.material_status == 0 ? 'checked' : '';
                     
-                    return `<input type="checkbox" value="${detail.material_status}" ${is_checkd} onclick="material_compatibility(this);" id="material_compatibility" style="width:18px;height:18px;" rel="${detail.material_id}" name="material_compatibility">`;
+                    return `<input type="checkbox" value="${detail.material_status}" ${is_checkd} onclick="material_compatibility(this);" id="material_compatibility" style="width:18px;height:18px;" rel="${detail.material_id}" name="material_compatibility"> (${is_checkd ? 'Enabled' : 'Disabled'})`;
 
                     /*return `<input data-switch="true" class="material_compatibility make-switch" rel="${detail.material_id}" type="checkbox" data-on-text="Enable" data-off-text="Disable" ${is_checkd} data-on-color="brand" >`;*/
                 },
