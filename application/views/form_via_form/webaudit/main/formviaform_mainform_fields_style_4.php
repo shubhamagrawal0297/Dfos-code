@@ -1346,10 +1346,13 @@ if ($is_open_url) {
                         url: $(this).data("drilldown_api"),
                         type: "POST",
                         data: {
+							//selected_values:'',
+							//current_section_key:'',
                             answer: selectedValue,
                             option_id: selectedOptionId,
 							user_id: "<?= $this->user_id ?>",
 							token: "<?= $this->Authorization ?>",
+							url: "<?= site_url() ?>", //@maulik@24042025 - ## apend site_url()
 							fvf_schedule_id: "<?= $fvf_schedule_id ?>",
                         },
                         success: function(res) {
