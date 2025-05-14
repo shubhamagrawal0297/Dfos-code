@@ -994,7 +994,7 @@ class ModuleController extends CI_Controller
                     $this->Sitefunction->updateData("tbl_iot_report_label", "id", $id[$rkey], $dataArray);
                     $this->session->set_flashdata('success', 'Updated Successfully.');
 
-                    //@kiran@14052025 #ActivityLog-start
+                    //@kiran@14052025 - Improvement - Store Log Default Report Changes at Module level #ActivityLog-start
                     $logData = [
                         "action"=>"update",
                         "table_name"=>"tbl_iot_report_label",
@@ -1011,7 +1011,7 @@ class ModuleController extends CI_Controller
                     $inserted_id = $this->Sitefunction->insertData("tbl_iot_report_label", $dataArray);
                     $this->session->set_flashdata('success', 'Inserted Successfully.');
 
-                    //@kiran@14052025 #ActivityLog-start
+                    //@kiran@14052025 - Improvement - Store Log Default Report Changes at Module level #ActivityLog-start
                     $logData = [
                         "action"=>"insert",
                         "table_name"=>"tbl_iot_report_label",
@@ -1099,7 +1099,7 @@ class ModuleController extends CI_Controller
             $data = $this->Sitefunction->fetchDataSingleRow("tbl_iot_report_label",["id"=>$id]);
             if($data){
                 $this->Sitefunction->deleteData("tbl_iot_report_label", "id", $id);
-                //@kiran@14052025 #ActivityLog-start
+                //@kiran@14052025 - Improvement - Store Log Default Report Changes at Module level  #ActivityLog-start
                 $logData = [
                     "action"=>"delete",
                     "table_name"=>"tbl_iot_report_label",
