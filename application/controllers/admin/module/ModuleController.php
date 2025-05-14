@@ -993,10 +993,35 @@ class ModuleController extends CI_Controller
                 if (!empty($id[$rkey]) && $id[$rkey] > 0) {
                     $this->Sitefunction->updateData("tbl_iot_report_label", "id", $id[$rkey], $dataArray);
                     $this->session->set_flashdata('success', 'Updated Successfully.');
+
+                    //@kiran@14052025 #ActivityLog-start
+                    $logData = [
+                        "action"=>"update",
+                        "table_name"=>"tbl_iot_report_label",
+                        "table_id"=>$id[$rkey],
+                        "additional_data" => "module_id = $module_id,report_id=$rid",
+                        "log_type"=>'phpreport_label_change',
+                        "existing_entry"=> $report_data ? json_encode($report_data) : ''
+                    ];
+                    $this->ActivityLogModel->log_activity($logData);
+                    #ActivityLog-end
+
                 } else {
                     $dataArray['created_at'] = CURRENT_DATETIME;
-                    $this->Sitefunction->insertData("tbl_iot_report_label", $dataArray);
+                    $inserted_id = $this->Sitefunction->insertData("tbl_iot_report_label", $dataArray);
                     $this->session->set_flashdata('success', 'Inserted Successfully.');
+
+                    //@kiran@14052025 #ActivityLog-start
+                    $logData = [
+                        "action"=>"insert",
+                        "table_name"=>"tbl_iot_report_label",
+                        "table_id"=>$inserted_id,
+                        "additional_data" => "module_id = $module_id,report_id=$rid",
+                        "log_type"=>'phpreport_insert'
+                    ];
+                    $this->ActivityLogModel->log_activity($logData);
+                    #ActivityLog-end
+
                 }
             }
         }
@@ -1071,7 +1096,21 @@ class ModuleController extends CI_Controller
     {
         $id = $this->input->get("id");
         if ($id) {
-            $this->Sitefunction->deleteData("tbl_iot_report_label", "id", $id);
+            $data = $this->Sitefunction->fetchDataSingleRow("tbl_iot_report_label",["id"=>$id]);
+            if($data){
+                $this->Sitefunction->deleteData("tbl_iot_report_label", "id", $id);
+                //@kiran@14052025 #ActivityLog-start
+                $logData = [
+                    "action"=>"delete",
+                    "table_name"=>"tbl_iot_report_label",
+                    "table_id"=>$id,
+                    "additional_data" => "",
+                    "log_type"=>'phpreport_delete',
+                    "existing_entry"=> json_encode($data)
+                ];
+                $this->ActivityLogModel->log_activity($logData);
+                #ActivityLog-end
+            }
         }
     }
     public function moduleNew_resource($module_id = 0)
