@@ -1619,7 +1619,8 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             }
 
             //@kiran@01072024#botApiImplementation - Call bot api after audit submit
-            if($is_final_audited):
+            ////@kiran@14052025 - Flowy level bot call on IFblock API - below code commented
+            /*if($is_final_audited):
                 $this->load->model("v3/BotModel");
                 //@kiran@16082024 - pass nc_id in bot
                 if($linked_mainaudit_id && !$nc_id):
@@ -1630,7 +1631,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 //End
                 $argb = array("form_id"=>$fvf_main_form_id,"audit_id"=>$fvf_main_audit_id,"audit_date"=>CURRENT_DATETIME,"nc_id"=>$nc_id);
                 $this->BotModel->auditSubmitBotApi($argb);
-            endif;
+            endif;*/
             //End@kiran@01072024#botApiImplementation
 
             //@kiran@17102024#answerreferenceaudit

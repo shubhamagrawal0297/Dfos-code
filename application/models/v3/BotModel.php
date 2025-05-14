@@ -65,6 +65,12 @@ class BotModel extends CI_Model{
             $param_conf->nc_id = $nc_id;//@kiran@16082024 - pass nc_id in bot
             //End
 
+            //@kiran@14052025#botApiImplementation #findnextformidbot
+            if($arg['next_form_json']){
+                $param_conf->conf = $arg['next_form_json'];
+            }
+            //End
+
             $data = (object) array(
                 "dag_run_id" => (string) strtotime($audit_date),
                 "data_interval_start" => $audit_date_utc_interval,
