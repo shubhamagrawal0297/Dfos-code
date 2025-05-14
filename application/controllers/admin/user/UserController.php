@@ -1262,7 +1262,9 @@ class UserController extends CI_Controller
         $session_data['USER_NAME'] = $firstname . " " . $lastname;//@kiran@12052025
         $session_data['email'] = $email;
         $session_data['employee_id'] = $employee_id;
-        $session_data['user_avatar'] = $array_update['user_avatar']; // @maulik@17102024 - update new uploaded image from session
+        if($array_update['user_avatar']){//@kiran@14052025 - Profile pic session issue resolved
+            $session_data['user_avatar'] = $array_update['user_avatar']; // @maulik@17102024 - update new uploaded image from session
+        }
 
         $this->session->set_userdata('is_user_logged_in', $session_data);
 
