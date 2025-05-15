@@ -54,8 +54,13 @@ class BotModel extends CI_Model{
             //$audit_date_utc_interval = gmdate('Y-m-d\TH:i:s\Z', strtotime('-10 minutes', strtotime($audit_date_utc)));
 
             $apiUrl = $botData->bot_url;
-            $apiUser = $botData->bot_user;
-            $apiPass = $botData->bot_pass;
+            
+            //@kiran@14052025 -Improvement - Delete bot_user & bot_pass from bot_config table
+            $botCredData = $this->botCredentials();
+            $apiUser = $botCredData['username'];
+            $apiPass = $botCredData['password'];
+            //end
+
             $param_conf = $botData->bot_conf ? json_decode($botData->bot_conf) : (object)[]; //Ex : { "test" : "hello", "wow" : "What"}
             $paramNote = $botData->bot_note;
             
@@ -137,8 +142,13 @@ class BotModel extends CI_Model{
             $audit_date_utc_interval = $audit_date_utc;
 
             $apiUrl = $botData->bot_url;
-            $apiUser = $botData->bot_user;
-            $apiPass = $botData->bot_pass;
+
+            //@kiran@14052025 -Improvement - Delete bot_user & bot_pass from bot_config table
+            $botCredData = $this->botCredentials();
+            $apiUser = $botCredData['username'];
+            $apiPass = $botCredData['password'];
+            //end
+
             $param_conf = $botData->bot_conf ? json_decode($botData->bot_conf) : (object)[];
             $paramNote = $botData->bot_note;
 

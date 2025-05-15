@@ -126,14 +126,9 @@ class BotApiAdminController extends CI_Controller
         $buttonTitle = $this->input->post("button_title");
         $reportURL = $this->input->post("report_url");
         $ttmLocation = $this->input->post("tasktome_location");
-        $botCredentials = $this->BotModel->botCredentials(); // @maulik@31012025 ## bot_credentials
         $disp_new_tab = 2;
         $bot_conf = $this->input->post("bot_conf");
         $bot_note = $this->input->post("bot_note");
-        // $bot_user = $this->input->post("bot_user");
-        // $bot_pass = $this->input->post("bot_pass");
-        $bot_user = $botCredentials['username']; // @maulik@31012025 ## bot_credentials
-        $bot_pass = $botCredentials['password']; // @maulik@31012025 ## bot_credentials
 
         // Convert tasktome_location array to a string
         $ttmLocationStr = !empty($ttmLocation) ? implode(',', $ttmLocation) : '';
@@ -200,8 +195,6 @@ class BotApiAdminController extends CI_Controller
             'bot_url' => $reportURL,
             'bot_conf' => $bot_conf,
             'bot_note' => $bot_note,
-            'bot_user' => $bot_user,
-            'bot_pass' => $bot_pass,
             'form_id' => null,
             'modules_url_id' => $modules_url_id,
             'updated_at' => CURRENT_DATETIME
@@ -234,8 +227,6 @@ class BotApiAdminController extends CI_Controller
         $disp_new_tab = 2;
         $bot_conf = $this->input->post("bot_conf");
         $bot_note = $this->input->post("bot_note");
-        $bot_user = $this->input->post("bot_user");
-        $bot_pass = $this->input->post("bot_pass");
 
         // tasktome_location array to a string
         $ttmLocationStr = !empty($ttmLocation) ? implode(',', $ttmLocation) : '';
@@ -281,8 +272,6 @@ class BotApiAdminController extends CI_Controller
         $botData['bot_url'] = $reportURL;
         $botData['bot_conf'] = $bot_conf;
         $botData['bot_note'] = $bot_note;
-        $botData['bot_user'] = $bot_user;
-        $botData['bot_pass'] = $bot_pass;
         $botData['form_id'] = null;
         $botData['modules_url_id'] = $modules_url_id ? $modules_url_id : null;
         $botData["updated_at"] = CURRENT_DATETIME;
