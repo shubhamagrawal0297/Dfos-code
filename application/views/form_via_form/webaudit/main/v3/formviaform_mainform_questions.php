@@ -67,7 +67,8 @@
         $taskTargetDate = "";
         $ncRemark = "";
         $workFlowData = false;
-
+        $isAutoFillAnswer = $value->is_autofill_answer;//@mitesh@15052025#AutofillAns
+        
         //In case of save as draft or clone the answer_object key exist in API so bind related answer in below condition
         if (isset($value->answer_object) && isset($value->answer_object->answer)) {
 
@@ -103,7 +104,7 @@
         }
 
         //@mitesh@09012025 #isDefaultAnsAccept
-        if ($isDefaultAnsAccept && !$queAnswer) {
+        if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer) {
             if (
                 $value->fvf_main_field_type == "Textbox" ||
                 $value->fvf_main_field_type == "QrBarCode" ||
@@ -390,7 +391,7 @@
                                 }
 
                                 //@mitesh@09012025 #isDefaultAnsAccept
-                                if ($isDefaultAnsAccept && !$queMultipleAnswer && $key_op == 0) {
+                                if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queMultipleAnswer && $key_op == 0) {
                                     $queMultipleAnswer = [$value_op->fvf_main_field_option_name];
                                 }
                             ?>
@@ -451,7 +452,7 @@
                                     }
 
                                     //@mitesh@09012025 #isDefaultAnsAccept
-                                    if ($isDefaultAnsAccept && !$queAnswer && $key_op == 0) {
+                                    if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
                                         $queAnswer = $value_op->fvf_main_field_option_name;
                                     }
 
@@ -509,7 +510,7 @@
                                 <?php
                                 foreach ($value->field_options as $key_op => $value_op) {
                                     //@mitesh@09012025 #isDefaultAnsAccept
-                                    if ($isDefaultAnsAccept && !$queAnswer && $key_op == 0) {
+                                    if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
                                         $queAnswer = $value_op->fvf_main_field_option_name;
                                     }
                                 ?>
@@ -535,7 +536,7 @@
                                 <?php
                                 foreach ($value->field_options as $key_op => $value_op) {
                                     //@mitesh@09012025 #isDefaultAnsAccept
-                                    if ($isDefaultAnsAccept && !$queAnswer && $key_op == 0) {
+                                    if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
                                         $queAnswer = $value_op->fvf_main_field_option_name;
                                     }
                                     $selected = $value_op->fvf_main_field_option_name == $queAnswer ? 'selected' : '';
@@ -589,7 +590,7 @@
                                 <?php
                                 foreach ($value->field_options as $key_op => $value_op) {
                                     //@mitesh@09012025 #isDefaultAnsAccept
-                                    if ($isDefaultAnsAccept && !$queAnswer && $key_op == 0) {
+                                    if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
                                         $queAnswer = $value_op->fvf_main_field_option_name;
                                     }
                                     $selected =  $value_op->fvf_main_field_option_name == $queAnswer ? 'selected' : '';
@@ -629,7 +630,7 @@
                                 <option value="">--- Select User ---</option>
                                 <?php
                                 foreach ($value->field_options as $key_op => $value_op) {
-                                    if ($isDefaultAnsAccept && !$queAnswer && $key_op == 0) {
+                                    if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
                                         //@mitesh@09012025 #isDefaultAnsAccept
                                         $queAnswer = $value_op->fvf_main_field_option_name;
                                     }
@@ -657,7 +658,7 @@
                                 <?php
                                 foreach ($value->field_options as $key_op => $value_op) {
                                     //@mitesh@09012025 #isDefaultAnsAccept
-                                    if ($isDefaultAnsAccept && !$queAnswer && $key_op == 0) {
+                                    if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
                                         $queAnswer = $value_op->fvf_main_field_option_name;
                                     }
                                     $selected = $value_op->fvf_main_field_option_name == $queAnswer ? 'selected' : '';
@@ -685,7 +686,7 @@
                                 <?php
                                 foreach ($value->field_options as $key_op => $value_op) {
                                     //@mitesh@09012025 #isDefaultAnsAccept
-                                    if ($isDefaultAnsAccept && !$queAnswer && $key_op == 0) {
+                                    if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
                                         $queAnswer = $value_op->fvf_main_field_option_name;
                                     }
                                     $selected = $value_op->fvf_main_field_option_name == $queAnswer ? 'selected' : '';
@@ -769,7 +770,7 @@
                                 <?php
                                 foreach ($value->field_options as $key_op => $value_op) {
                                     //@mitesh@09012025 #isDefaultAnsAccept
-                                    if ($isDefaultAnsAccept && !$queAnswer && $key_op == 0) {
+                                    if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
                                         $queAnswer = $value_op->fvf_main_field_option_name;
                                     }
                                     $selected = ($queAnswer && $value_op->fvf_main_field_option_name == $queAnswer) ? 'selected' : '';
@@ -827,7 +828,7 @@
                                     }
 
                                     //@mitesh@09012025 #isDefaultAnsAccept
-                                    if ($isDefaultAnsAccept && !$queAnswer && $key_op == 0) {
+                                    if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
                                         $queAnswer = $value_op->fvf_main_field_option_name;
                                     }
                                 ?>
@@ -1004,7 +1005,7 @@
                             //check if question of range exist in form #vipin@09May2023
                             $is_range = 1;
                             $range_que[] = $value->fvf_main_field_id . "_" . $uniqueSectionCount;
-                            if ($isDefaultAnsAccept && !$queAnswer) {
+                            if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer) {
                                 $queAnswer = $value->scoring_min_range;
                             }
                         ?>
