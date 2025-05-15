@@ -59,7 +59,7 @@ ob_start(); // Start output buffering// Rest of the CI index.php code
 	ini_set('max_execution_time', '0');
 
 	@ini_set('expose_php', 'off'); //@gunjan@03092024 #vaptreport - Server Version in Response Header 
-	header("X-Frame-Options: DENY"); //@gunjan@03092024 #vaptreport - Application is vulnerable to Clickjacking
+	header("X-Frame-Options: DENY"); //@gunjan@03092024 #vaptreport - Application is vulnerable to Clickjacking //@kiran@15052025-Bug :- User not able to plan production from link provided in dashboard. Showing DFOS Refused to connect)
 	//header("Content-Security-Policy: style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; object-src 'none'; frame-ancestors 'none'; connect-src 'self'; font-src 'self'; media-src 'self'; form-action 'self'; base-uri 'self';"); //@gunjan@03092024 #vaptreport - Content Security Policy (CSP) Header is Missing
 	//header("Content-Security-Policy: img-src 'self' data: https:; frame-ancestors 'none'; media-src 'self'; form-action 'self'; base-uri 'self';"); //@gunjan@03092024 #vaptreport - Content Security Policy (CSP) Header is Missing //object-src 'none'; is removed by @mitesh@21112024 as its creating issue in <embed> pdf view //@kiran@23122024 - commented this line due to export issue in embeded bold-report
 
