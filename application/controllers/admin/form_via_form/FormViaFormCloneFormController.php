@@ -445,7 +445,8 @@ class FormViaFormCloneFormController extends CI_Controller {
                             $botInsertData = array(
                                 "bot_name"=>$botExitsData->bot_name,
                                 "bot_url"=>$botExitsData->bot_url,
-                                "bot_conf"=>$botExitsData->bot_conf,"bot_note"=>$botExitsData->bot_note,"bot_user"=>$botExitsData->bot_user,"bot_pass"=>$botExitsData->bot_pass,
+                                "bot_conf"=>$botExitsData->bot_conf,
+                                "bot_note"=>$botExitsData->bot_note,
                                 "form_id"=>$NewbotFormid,
                                 "created_at"=>CURRENT_DATETIME,
                                 "updated_at"=>CURRENT_DATETIME
