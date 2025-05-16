@@ -170,7 +170,7 @@ class OutlookLoginController extends CI_Controller {
         $is_sociallogin = $this->session->userdata('is_sociallogin');
         if(!$is_sociallogin){
             $isPassExpiredData = $this->User->checkPasswordExpired($login_data); //Check 90 days password expire policy
-            if($isPassExpiredData){
+            if($isPassExpiredData && $login_data->enable_password){
                 $this->session->set_flashdata(
                     'error',
                     'Your password has expired. Please update it to continue accessing your account.'
