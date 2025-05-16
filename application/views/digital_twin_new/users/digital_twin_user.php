@@ -90,21 +90,53 @@ $showLogHistoryIcon = $this->user_role == 2?true:false;#2 = Company Admin
     .hidden {
         visibility: hidden;
     }
+    .btn.btn-white {
+        background-color: #fff;
+        border-radius: 4px;
+        font-size: 14px;
+        font-weight: 400;
+        color: #6C7D91;
+        padding: 12px;
+    }
+    .btn-white img, .buttons-excel img{ width: 16px; height: 16px;}
+    .dataTables_wrapper .dataTables_filter {
+        float: left !important;
+    }
+    #sample_1_filter img { position: absolute; left: 0; margin-top: 12px; margin-left: 7px; width: 16px; height: 16px;}
+    .m-portlet { background-color: transparent; box-shadow: none;}
+    .m-portlet .m-portlet__body { padding: 0;}
+    .dataTables_wrapper .dataTables_scroll { background-color: #fff;}
+    .dataTables_wrapper { margin-top: 24px;}
+    .dataTables_wrapper .dataTables_filter { margin-bottom: 20px;}
+    .dataTables_wrapper .dataTables_filter input { background-color: #fff !important; border-radius: 4px !important; padding: 12px 10px 10px 28px !important; width: calc(13vw);}
+    div.dt-buttons { position: relative; float: right !important; right: calc(21vw) !important;}
+    table.dataTable thead th, table.dataTable thead td { border-bottom: none !important;}
+    .table-bordered th, .table-bordered td { border: 1px solid #E1E2E9 !important;}
+    .table-bordered th, .table-bordered td { border-left: none !important; border-right: none !important;}
+    .dataTables_wrapper .dataTables_info { clear: none !important;}
+    button.dt-button.buttons-excel{ background-color: #fff !important; color: #6C7D91 !important; border-radius: 4px; padding: 10px 26px;}
+    .select2-container--default .select2-selection--multiple .select2-selection__rendered { padding: 8px 10px !important;}
+    table.dataTable.stripe tbody tr.odd, table.dataTable.display tbody tr.odd { background-color: #fff !important;}
+    .dataTables_length { margin-top: 20px;}
+    .dataTables_length label { color: #A6A8B1;}
+    .dataTables_length select { width: 58px; height: 23px !important; background-color: #5E636614 !important; margin-right: 10px; border-radius: 5px !important; display: inline-block;}
+    .dataTables_info { margin-top: 12px; margin-left: 15px; color: #666666 !important; font-size: 14px;}
+    .dataTables_wrapper .dataTables_paginate { margin-top: 10px;}
 </style>
 <div class="m-content">
     <?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
     <div class="m-portlet m-portlet--mobile">
         <div class="m-portlet__body">
             <?php if($isAddButtonAvailable) :?>
-                <button type="button" class="btn btn-primary" id="btnAddUser" style="float:right;margin-bottom: 4px;">Add User</button>
+                <button type="button" class="btn btn-white" id="btnAddUser" style="position: absolute; right: 30px; z-index:1; padding: 12px 18px;"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Create User</button>
             <?php endif; ?>
             <?php if($isBulkUploadAvailable) :?>
-                <a href="<?=site_url();?>admin/user/csv_upload" class="btn" style="float: right;"><b><img src="<?=site_url();?>assets/image_used/excel_img.png" width="20px">Bulk Upload</b></a>
+                <a href="<?=site_url();?>admin/user/csv_upload" class="btn btn-white" style="position: absolute; right: calc(13vw); z-index:1"><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</a>
             <?php endif; ?>
             <!-- @bhavesh@24032025 - module selection filter part -->
-            <div class="col-8 pl-0 mb-3 hidden" style="display: flex;">
+            <div class="col-3 pl-0 hidden" style="display: flex; position: absolute; margin-left: calc(14vw); maragin-top: -22px; z-index: 1;">
                 <div class="form-group col-md-8 pl-0">
-                    <label>Module</label>
+                    <!-- <label>Module</label> -->
                     <select class="name form-control" name="module[]" id="moduleSelect" style="width: 100%;" multiple="multiple">
                         <!-- <option value="">Select Module</option> -->
                         <?php foreach ($module_list as $module) : ?>
@@ -113,11 +145,11 @@ $showLogHistoryIcon = $this->user_role == 2?true:false;#2 = Company Admin
                     </select>
                 </div> 
                 <div>
-                    <button type="button" class="btn btn-primary" id="btnFilterModule" style="margin-top: 25px;">Apply</button>
+                    <button type="button" class="btn btn-success" id="btnFilterModule" style="padding: 10px 30px;">Apply</button>
                 </div>
             </div>
             <!-- @bhavesh@24032025 - End -->
-            <table id="sample_1" class="table-bordered display nowrap" style="width:100%">
+            <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
                 <thead>
                     <tr>
                         <th>ID</th>
@@ -253,11 +285,22 @@ $(document).ready(function(){
     $('#sample_1').DataTable().destroy();
     var table = $('#sample_1').DataTable({
         order: [],
-        dom: 'Blfrtip',
+        dom: 'fBrtlip',
         scrollX: true,
         buttons: [
-            'excel'
+            //'excel'
+            {
+                extend: 'excelHtml5',
+                text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+                titleAttr: 'Excel'
+            },
         ],
+        "language": {
+            "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+            "searchPlaceholder": "Search",
+            "lengthMenu": '_MENU_ items per page',
+            "info": '_START_ - _END_ of _TOTAL_ items',
+        },
         pageLength: 50,
         "drawCallback": function( settings ) {
            // $(".user_status_change").bootstrapSwitch();
