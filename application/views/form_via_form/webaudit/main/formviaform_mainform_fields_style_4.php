@@ -406,6 +406,7 @@ if ($is_open_url) {
 				$question_count = 0;
 				$rpn_qtn = array();
 				$questionNumber = 0;
+				$isDefaultAnsAccept = $other_data->is_defaultans_accept; //@mitesh@09012025 #isDefaultAnsAccept
 				foreach ($sectionlist as $keyS => $value_sec) {
 					
 					foreach ($value_sec->question_data as $key => $value) {
@@ -416,10 +417,44 @@ if ($is_open_url) {
 						}
 						*/
 
+						// echo "<pre>";
+						// print_r($other_data);
+						// echo "</pre>";
+
 						$question_count++;
 						$numberid = $key + 1;
 						if ($value->is_rpn_question) {
 							$rpn_qtn[] = $value->fvf_main_field_id;
+						}
+
+						$isAutoFillAnswer = $value->is_autofill_answer;//@mitesh@15052025#AutofillAns
+						$queAnswer = ""; //Default Value
+						//@mitesh@09012025 #isDefaultAnsAccept  //@mitesh@15052025#AutofillAns
+						if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer) {
+							if (
+								$value->fvf_main_field_type == "Textbox" ||
+								$value->fvf_main_field_type == "QrBarCode" ||
+								$value->fvf_main_field_type == "QrCode" ||
+								$value->fvf_main_field_type == "Bluetooth" ||
+								$value->fvf_main_field_type == "Location" ||
+								$value->fvf_main_field_type == "ocr_scan" ||
+								$value->fvf_main_field_type == "SpecialBarcode" ||
+								$value->fvf_main_field_type == "rfid" ||
+								$value->fvf_main_field_type == "Email"
+
+							) {
+								$queAnswer = "NA";
+							} else if ($value->fvf_main_field_type == "DateTime") {
+								$queAnswer = date("Y-m-d H:i:s");
+							} else if ($value->fvf_main_field_type == "Date") {
+								$queAnswer = date("Y-m-d");
+							} else if ($value->fvf_main_field_type == "Time") {
+								$queAnswer = date("H:i:s");
+							} else if ($value->fvf_main_field_type == "Number") {
+								$queAnswer = 0;
+							} else if ($value->fvf_main_field_type == "Scoring") {
+								$queAnswer = $value->scoring_min_range;
+							}
 						}
 					?>	
 						<td>
@@ -454,19 +489,19 @@ if ($is_open_url) {
 												break;
 										}
 										?>
-										<textarea class="form-control" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" oninput="autoResize(this,<?=$value->fvf_main_field_id?>);convertText(this, '<?= $convertFunction; ?>')" id="Textbox<?= $value->fvf_main_field_id; ?>_#clone_number#" required></textarea>
+										<textarea class="form-control" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" oninput="autoResize(this,<?=$value->fvf_main_field_id?>);convertText(this, '<?= $convertFunction; ?>')" id="Textbox<?= $value->fvf_main_field_id; ?>_#clone_number#" required><?= $queAnswer; ?></textarea>
 									<?php } ?>
 
 									<?php if ($value->fvf_main_field_type == "Bluetooth") { ?>
-										<input type="number" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" id="bluetooth<?= $value->fvf_main_field_id; ?>" value="" class="form-control" required>
+										<input type="number" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" id="bluetooth<?= $value->fvf_main_field_id; ?>" value="<?= $queAnswer; ?>" class="form-control" required>
 									<?php } ?>
 
 									<?php if ($value->fvf_main_field_type == "Email") { ?>
-										<input type="email" id="emailId<?= $value->fvf_main_field_id; ?>" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" value="" class="form-control" required>
+										<input type="email" id="emailId<?= $value->fvf_main_field_id; ?>" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" value="<?= $queAnswer; ?>" class="form-control" required>
 									<?php } ?>
 
 									<?php if ($value->fvf_main_field_type == "QrBarCode") { ?>
-										<input type="text" id="QrBarCodeid<?= $value->fvf_main_field_id; ?>" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" value="" class="form-control" required>
+										<input type="text" id="QrBarCodeid<?= $value->fvf_main_field_id; ?>" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" value="<?= $queAnswer; ?>" class="form-control" required>
 									<?php } ?>
 
 									<?php if ($value->fvf_main_field_type == "Number") { ?>
@@ -477,18 +512,18 @@ if ($is_open_url) {
 												$validation_fields[] = $value->validation_fields;
 											}
 										?>
-											<input type="number" id="numberidv<?= $value->fvf_main_field_id; ?>" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" value="" class="form-control" oninput="return checkFormValidation(this,{is_number_range:<?= $value->is_number_range; ?>,number_min_range:<?= $value->number_min_range; ?>,number_max_range:<?= $value->number_max_range; ?>,question_id:<?= $value->fvf_main_field_id; ?>,is_nc_flag:<?= $value->is_nc_flag; ?>})" esg_answer_formula="<?= $value->esg_answer_formula ?>" number_max_range="<?= $value->number_max_range ?>" number_min_range="<?= $value->number_min_range ?>" is_number_range="<?= $value->is_number_range ?>" required>
+											<input type="number" id="numberidv<?= $value->fvf_main_field_id; ?>" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" value="<?= $queAnswer; ?>" class="form-control" oninput="return checkFormValidation(this,{is_number_range:<?= $value->is_number_range; ?>,number_min_range:<?= $value->number_min_range; ?>,number_max_range:<?= $value->number_max_range; ?>,question_id:<?= $value->fvf_main_field_id; ?>,is_nc_flag:<?= $value->is_nc_flag; ?>})" esg_answer_formula="<?= $value->esg_answer_formula ?>" number_max_range="<?= $value->number_max_range ?>" number_min_range="<?= $value->number_min_range ?>" is_number_range="<?= $value->is_number_range ?>" required>
 										<?php }
 										//end
 										else { ?>
 
 											<?php if (false && $value->planned_value) { //@mitesh@02072024-false condition added as planned_value not exist in new api ?>
 
-												<input type="number" id="numberidv<?= $value->fvf_main_field_id; ?>" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" value="" class="form-control" oninput="return checkNumberRangedata(this,{is_number_range:<?= $value->is_number_range; ?>,number_min_range:<?= $value->plan_minimim; ?>,number_max_range:<?= $value->plan_maximum; ?>,question_id:<?= $value->fvf_main_field_id; ?>,is_nc_flag:<?= $value->is_nc_flag; ?>, planned_value:<?= $value->planned_value; ?>, displayIngreaterEqual:<?= $value->displayIngreaterEqual; ?>,displayInlesserEqual:<?= $value->displayInlesserEqual; ?>,is_remark_outrange:<?= $value->is_remark_outrange; ?>})" required>
+												<input type="number" id="numberidv<?= $value->fvf_main_field_id; ?>" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" value="<?= $queAnswer; ?>" class="form-control" oninput="return checkNumberRangedata(this,{is_number_range:<?= $value->is_number_range; ?>,number_min_range:<?= $value->plan_minimim; ?>,number_max_range:<?= $value->plan_maximum; ?>,question_id:<?= $value->fvf_main_field_id; ?>,is_nc_flag:<?= $value->is_nc_flag; ?>, planned_value:<?= $value->planned_value; ?>, displayIngreaterEqual:<?= $value->displayIngreaterEqual; ?>,displayInlesserEqual:<?= $value->displayInlesserEqual; ?>,is_remark_outrange:<?= $value->is_remark_outrange; ?>})" required>
 
 											<?php } else { ?>
 
-												<input type="number" id="numberidv<?= $value->fvf_main_field_id; ?>" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" value="" class="form-control" oninput="return checkNumberRange(this,{is_number_range:<?= $value->is_number_range; ?>,number_min_range:<?= $value->number_min_range; ?>,number_max_range:<?= $value->number_max_range; ?>,question_id:<?= $value->fvf_main_field_id; ?>,is_nc_flag:<?= $value->is_nc_flag; ?>,is_remark_outrange:<?= $value->is_remark_outrange; ?>,is_answer_remark:<?= $value->is_answer_remark; ?>,is_answer_remark_required:<?= $value->is_answer_remark_required; ?>})" required>
+												<input type="number" id="numberidv<?= $value->fvf_main_field_id; ?>" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" value="<?= $queAnswer; ?>" class="form-control" oninput="return checkNumberRange(this,{is_number_range:<?= $value->is_number_range; ?>,number_min_range:<?= $value->number_min_range; ?>,number_max_range:<?= $value->number_max_range; ?>,question_id:<?= $value->fvf_main_field_id; ?>,is_nc_flag:<?= $value->is_nc_flag; ?>,is_remark_outrange:<?= $value->is_remark_outrange; ?>,is_answer_remark:<?= $value->is_answer_remark; ?>,is_answer_remark_required:<?= $value->is_answer_remark_required; ?>})" required>
 
 										<?php }
 										} ?>
@@ -521,7 +556,7 @@ if ($is_open_url) {
 										type="date" 
 										id="dateId<?= $value->fvf_main_field_id; ?>" 
 										name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" 
-										value="" 
+										value="<?= $queAnswer; ?>" 
 										class="form-control" 
 										required 
 										min="<?= $minDate ?>"
@@ -530,22 +565,30 @@ if ($is_open_url) {
 									<?php } ?>
 
 									<?php if ($value->fvf_main_field_type == "DateTime") { ?>
-										<input type="text" id="dateTimeId<?= $value->fvf_main_field_id; ?>" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" value="" class="form-control m_datetimepicker_datetime" required>
+										<input type="text" id="dateTimeId<?= $value->fvf_main_field_id; ?>" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" value="<?= $queAnswer; ?>" class="form-control m_datetimepicker_datetime" required>
 									<?php } ?>
 
 									<?php if ($value->fvf_main_field_type == "Time") { ?>
-										<input type="text" id="timeId<?= $value->fvf_main_field_id; ?>" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" value="" class="form-control m_datetimepicker_time" required>
+										<input type="text" id="timeId<?= $value->fvf_main_field_id; ?>" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" value="<?= $queAnswer; ?>" class="form-control m_datetimepicker_time" required>
 									<?php } ?>
 
 									<?php if ($value->fvf_main_field_type == "QrCode") { ?>
-										<input type="text" id="QRcodeId<?= $value->fvf_main_field_id; ?>" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" value="" class="form-control" required>
+										<input type="text" id="QRcodeId<?= $value->fvf_main_field_id; ?>" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" value="<?= $queAnswer; ?>" class="form-control" required>
 									<?php } ?>
 
 									<?php if ($value->fvf_main_field_type == "Dropdown") {
 										$dropdown_id[] = 'dropdownAnswertype' . $value->fvf_main_field_id;
 									?>
 
-										<select class="form-control select2Dropdown" id="dropdownAnswertype<?= $value->fvf_main_field_id; ?>_#clone_number#" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" required  onchange="return drpdownOptionSelectedForDrillDown(this,'<?= $value->fvf_main_field_id; ?>','#clone_number#')">
+										<select 
+											class="form-control select2Dropdown dropDownAnsType" 
+											data-clone-no="#clone_number#" 
+											data-fvf_main_field_id="<?= $value->fvf_main_field_id; ?>" 
+											id="dropdownAnswertype<?= $value->fvf_main_field_id; ?>_#clone_number#" 
+											name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" 
+											required 
+											onchange="return drpdownOptionSelectedForDrillDown(this,'<?= $value->fvf_main_field_id; ?>','#clone_number#')"
+											>
 											<option value="">--- Select Answer ---</option>
 											<?php
 											foreach ($value->field_options as $key_op => $value_op) {
@@ -553,8 +596,14 @@ if ($is_open_url) {
 												if ($value->is_answer_remark_required == 1) {
 													$value_op->is_option_remark_required = 1;
 												}
-											?>
-												<option data-optionid='<?=$value_op->fvf_main_field_option_id?>' value="<?= $value_op->fvf_main_field_option_name; ?>" idname="<?= $value_op->fvf_main_field_option_id; ?>" jsonobject='<?= json_encode($value_op); ?>'><?= $value_op->fvf_main_field_option_name; ?></option>
+
+												//@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
+												if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
+													$queAnswer = $value_op->fvf_main_field_option_name;
+												}
+												$selected = $value_op->fvf_main_field_option_name == $queAnswer ? 'selected' : '';
+												?>
+												<option data-optionid='<?=$value_op->fvf_main_field_option_id?>' value="<?= $value_op->fvf_main_field_option_name; ?>" idname="<?= $value_op->fvf_main_field_option_id; ?>" jsonobject='<?= json_encode($value_op); ?>' <?= $selected ?>><?= $value_op->fvf_main_field_option_name; ?></option>
 											<?php
 											}
 											?>
@@ -566,6 +615,7 @@ if ($is_open_url) {
 										$dropdown_id[] = 'dropdownAnswertype' . $value->fvf_main_field_id;
 									?>
 										<select 
+											data-isautofill='<?=$isAutoFillAnswer?>'
 											class="required_input form-control select2Dropdown drillDown-select-#clone_number#"
 											data-sectionkey="#clone_number#"
 											data-question-id="<?= $value->fvf_main_field_id; ?>"
@@ -588,10 +638,18 @@ if ($is_open_url) {
 											<option value="">--- Select Resource ---</option>
 											<?php
 											foreach ($value->field_options as $key_op => $value_op) {
-
-
+												//@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
+												if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
+													$queAnswer = $value_op->fvf_main_field_option_name;
+												}
 											?>
-												<option value="<?= $value_op->fvf_main_field_option_name; ?>" idname="<?= $value_op->fvf_main_field_option_id; ?>"><?= $value_op->fvf_main_field_option_name; ?></option>
+												<option 
+													value="<?= $value_op->fvf_main_field_option_name; ?>" 
+													idname="<?= $value_op->fvf_main_field_option_id; ?>" 
+													<?= $value_op->fvf_main_field_option_name == $queAnswer ? 'selected' : '' ?>
+												>
+												<?= $value_op->fvf_main_field_option_name; ?>
+												</option>
 											<?php
 											}
 											?>
@@ -603,8 +661,19 @@ if ($is_open_url) {
 											<option value="">--- Select User ---</option>
 											<?php
 											foreach ($value->field_options as $key_op => $value_op) {
+												if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
+													//@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
+													$queAnswer = $value_op->fvf_main_field_option_name;
+												}
+												$selected =  $value_op->fvf_main_field_option_name == $queAnswer ? 'selected' : '';
 											?>
-												<option value="<?= $value_op->fvf_main_field_option_name; ?>" idname="<?= $value_op->fvf_main_field_option_id; ?>"><?= $value_op->fvf_main_field_option_name; ?></option>
+												<option 
+													value="<?= $value_op->fvf_main_field_option_name; ?>" 
+													idname="<?= $value_op->fvf_main_field_option_id; ?>"
+													<?= $selected ?>
+												>
+												<?= $value_op->fvf_main_field_option_name; ?>
+											</option>
 											<?php
 											}
 											?>
@@ -616,8 +685,19 @@ if ($is_open_url) {
 											<option value="">--- Select Material ---</option>
 											<?php
 											foreach ($value->field_options as $key_op => $value_op) {
+												//@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
+												if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
+													$queAnswer = $value_op->fvf_main_field_option_name;
+												}
+												$selected = $value_op->fvf_main_field_option_name == $queAnswer ? 'selected' : '';
 											?>
-												<option value="<?= $value_op->fvf_main_field_option_name; ?>" data-id="<?= $value_op->fvf_main_field_option_id; ?>"><?= $value_op->fvf_main_field_option_name; ?></option>
+												<option 
+													value="<?= $value_op->fvf_main_field_option_name; ?>" 
+													data-id="<?= $value_op->fvf_main_field_option_id; ?>"
+													<?= $selected ?>
+													>
+													<?= $value_op->fvf_main_field_option_name; ?>
+												</option>
 											<?php
 											}
 											?>
@@ -643,8 +723,20 @@ if ($is_open_url) {
 											<option value="">--- Select SKU ---</option>
 											<?php
 											foreach ($value->field_options as $key_op => $value_op) {
+												//@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
+												if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
+													$queAnswer = $value_op->fvf_main_field_option_name;
+												}
+												$selected =  $value_op->fvf_main_field_option_name == $queAnswer ? 'selected' : '';
 											?>
-												<option value="<?= $value_op->fvf_main_field_option_name; ?>" data-id="<?= $value_op->fvf_main_field_option_id; ?>" jsonobject='<?= json_encode($value_op); ?>' ><?= $value_op->fvf_main_field_option_name; ?></option>
+												<option 
+													value="<?= $value_op->fvf_main_field_option_name; ?>" 
+													data-id="<?= $value_op->fvf_main_field_option_id; ?>" 
+													jsonobject='<?= json_encode($value_op); ?>' 
+													<?= $selected; ?>
+													>
+													<?= $value_op->fvf_main_field_option_name; ?>
+												</option>
 											<?php
 											}
 											?>
@@ -677,8 +769,20 @@ if ($is_open_url) {
 											<option value="">--- Select Value ---</option>
 											<?php
 											foreach ($value->field_options as $key_op => $value_op) {
+												//@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
+												if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
+													$queAnswer = $value_op->fvf_main_field_option_name;
+												}
+												$selected = ($queAnswer && $value_op->fvf_main_field_option_name == $queAnswer) ? 'selected' : '';
 											?>
-												<option data-optionid='<?=$value_op->fvf_main_field_option_id?>' value="<?= $value_op->fvf_main_field_option_name; ?>" api_parameters_object='<?= json_encode($value_op->api_parameters_object); ?>'><?= $value_op->fvf_main_field_option_name; ?></option>
+												<option 
+													data-optionid='<?=$value_op->fvf_main_field_option_id?>' 
+													value="<?= $value_op->fvf_main_field_option_name; ?>" 
+													api_parameters_object='<?= json_encode($value_op->api_parameters_object); ?>'
+													<?= $selected; ?>
+													>
+													<?= $value_op->fvf_main_field_option_name; ?>
+												</option>
 											<?php
 											}
 											?>
@@ -692,7 +796,7 @@ if ($is_open_url) {
 									//@kiran@08012024 - ExternalApi related changes
 									if ($value->fvf_main_field_type == "ExternalApi" && false) {
 									?>
-										<input type="text" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" id="externalApiAnswer<?= $value->fvf_main_field_id; ?>" placeholder="Answer Value" value="" class="form-control" required>
+										<input type="text" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" id="externalApiAnswer<?= $value->fvf_main_field_id; ?>" placeholder="Answer Value" value="<?= $queAnswer ?>" class="form-control" required>
 										<button type="button" class="btn default mb-2" onclick="fetchExternalApiData(this,<?= $value->fvf_main_field_id; ?>)">Fetch Data</button>
 										<div class="mt-3 external_apidata<?= $value->fvf_main_field_id; ?>">
 										</div>
@@ -752,11 +856,27 @@ if ($is_open_url) {
 												if ($value->is_answer_remark_required == 1) {
 													$value_op->is_option_remark_required = 1;
 												}
+
+												//@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
+												if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
+													$queAnswer = $value_op->fvf_main_field_option_name;
+												}
 											?>
 												<div class="col-md-12 col-sm-12 radio-img-div <?= $value->radio_viewtype == 1 ? 'col-md-12' : ''; ?>">
 													<?php if ($value_op->fvf_main_field_option_image) : ?>
 														<label class="radi_ans ">
-															<input data-radioid="<?= $value->fvf_main_field_id; ?>_#clone_number#" data-optionid='<?=$value_op->fvf_main_field_option_id?>' type="radio" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][#clone_number#]" value="<?= $value_op->fvf_main_field_option_name; ?>" idname="<?= $value_op->fvf_main_field_option_id; ?>" rel="<?= $value_op->is_notok_flag; ?>" data-rel="<?= $value->workflow_type; ?>" class="img-radio radioInput radioid_<?= $value->fvf_main_field_id; ?>_#clone_number#">
+															<input 
+																data-radioid="<?= $value->fvf_main_field_id; ?>_#clone_number#" 
+																data-optionid='<?=$value_op->fvf_main_field_option_id?>' 
+																type="radio" 
+																name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][#clone_number#]" 
+																value="<?= $value_op->fvf_main_field_option_name; ?>" 
+																idname="<?= $value_op->fvf_main_field_option_id; ?>" 
+																rel="<?= $value_op->is_notok_flag; ?>" 
+																data-rel="<?= $value->workflow_type; ?>" 
+																class="img-radio radioInput radioid_<?= $value->fvf_main_field_id; ?>_#clone_number#"
+																<?= $value_op->fvf_main_field_option_name == $queAnswer ? 'checked' : '' ?>
+																>
 															<?php
 															$a = str_replace('#', '', $value_op->is_color_flag);
 															?>
@@ -782,13 +902,42 @@ if ($is_open_url) {
 														<label class="radi_ans <?= $value->radio_viewtype == 1 ? 'radio-view-button' : ''; ?>">
 															<?php
 															$a = str_replace('#', '', $value_op->is_color_flag);
-
+															$isChecked = $value_op->fvf_main_field_option_name == $queAnswer;
 															?>
-															<input data-radioid="<?= $value->fvf_main_field_id; ?>_#clone_number#" <?= $onselect_submit; ?> class="radioInput radioId<?= $value->fvf_main_field_id; ?> radioid_<?= $value->fvf_main_field_id; ?>_#clone_number#" accesskey="<?= $accessKey; ?>" type="radio" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][#clone_number#]" value="<?= $value_op->fvf_main_field_option_name; ?>" rel="<?= $value_op->is_notok_flag; ?>" data-rel="<?= $value->workflow_type; ?>" maxqnum="<?= $value->fvf_max_question_number; ?>" radiovalue="<?= $value_op->fvf_main_field_option_value; ?>" data-optionid='<?=$value_op->fvf_main_field_option_id?>'  onchange="return radioOptionSelected(this,'<?= $value->fvf_main_field_id; ?>','<?= $value_op->enable_color_code_flag; ?>','<?= $value_op->is_color_flag; ?>', '<?= $a ?>', '<?= $value_op->is_option_remark_required; ?>','#clone_number#')" idname="<?= $value_op->fvf_main_field_option_id; ?>" remarkcheck="<?= $value_op->is_option_remark_required; ?>" style="width: 15px;height: 15px;" required>
+															<input 
+																data-radioid="<?= $value->fvf_main_field_id; ?>_#clone_number#" 
+																<?= $onselect_submit; ?> 
+																class="radioInput radioId<?= $value->fvf_main_field_id; ?> radioid_<?= $value->fvf_main_field_id; ?>_#clone_number#" 
+																accesskey="<?= $accessKey; ?>" 
+																type="radio" 
+																name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][#clone_number#]" 
+																value="<?= $value_op->fvf_main_field_option_name; ?>" 
+																rel="<?= $value_op->is_notok_flag; ?>" 
+																data-rel="<?= $value->workflow_type; ?>" 
+																maxqnum="<?= $value->fvf_max_question_number; ?>" 
+																radiovalue="<?= $value_op->fvf_main_field_option_value; ?>" 
+																data-optionid='<?=$value_op->fvf_main_field_option_id?>' 
+																onchange="return radioOptionSelected(this,'<?= $value->fvf_main_field_id; ?>','<?= $value_op->enable_color_code_flag; ?>','<?= $value_op->is_color_flag; ?>', '<?= $a ?>', '<?= $value_op->is_option_remark_required; ?>','#clone_number#')" 
+																idname="<?= $value_op->fvf_main_field_option_id; ?>" 
+																remarkcheck="<?= $value_op->is_option_remark_required; ?>" 
+																style="width: 15px;height: 15px;" 
+																required
+																id="radio_answer_type_<?= $value->fvf_main_field_id; ?>_<?= $value_op->fvf_main_field_option_id ?>"
+																<?= $isChecked ? 'checked' : '' ?>
+																>
 
 															<span id="<?php echo 'color_code_' . $value->fvf_main_field_id . '_' . $value_op->enable_color_code_flag . '_' . $a; ?>"><?= $value_op->fvf_main_field_option_name; ?></span>
 
 															<input type="hidden" id="colorvalchangeid">
+															<?php if ($isChecked) {
+															?>
+																<script>
+																	document.addEventListener('DOMContentLoaded', function() {
+																		callRadioOptionSelect('#radio_answer_type_<?= $value->fvf_main_field_id; ?>_<?= $value_op->fvf_main_field_option_id ?>', '<?= $value->fvf_main_field_id; ?>', '<?= $value_op->enable_color_code_flag; ?>', '<?= $value_op->is_color_flag; ?>', '<?= $a ?>', '<?= $value_op->is_option_remark_required; ?>', '<?= $taskResponsibleId ?>', 'onload', '<?= $uniqueSectionCount ?>', '<?= $value_op->fvf_main_field_option_id ?>');
+																	});
+																</script>
+
+															<?php } ?>
 														</label>
 													<?php endif; ?>
 												</div>
@@ -807,9 +956,24 @@ if ($is_open_url) {
 											if ($value->is_answer_remark_required == 1) {
 												$value_op->is_option_remark_required = 1;
 											}
+
+											//@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
+											if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queMultipleAnswer && $key_op == 0) {
+												$queMultipleAnswer = [$value_op->fvf_main_field_option_name];
+											}
 										?>
 											<div class="" style="display: block;width: 100%;">
-												<input data-checkboxid="<?= $value->fvf_main_field_id; ?>_#clone_number#" type="checkbox" value="<?= $value_op->fvf_main_field_option_name; ?>" style="width: 20px; height: 20px;" class="checkboxInput checkboxquestion<?= $value->fvf_main_field_id; ?> checkboxid_<?= $value->fvf_main_field_id; ?>_#clone_number#"" onclick="checkboxchecked(this,<?= $value->fvf_main_field_id; ?>,'#clone_number#')" remarkcheck="<?= $value_op->is_option_remark_required; ?>" idname="<?= $value_op->fvf_main_field_option_id; ?>">
+												<input 
+													data-checkboxid="<?= $value->fvf_main_field_id; ?>_#clone_number#" 
+													type="checkbox" 
+													value="<?= $value_op->fvf_main_field_option_name; ?>" 
+													style="width: 20px; height: 20px;" 
+													class="checkboxInput checkboxquestion<?= $value->fvf_main_field_id; ?> checkboxid_<?= $value->fvf_main_field_id; ?>_#clone_number#"" 
+													onclick="checkboxchecked(this,<?= $value->fvf_main_field_id; ?>,'#clone_number#')" 
+													remarkcheck="<?= $value_op->is_option_remark_required; ?>" 
+													idname="<?= $value_op->fvf_main_field_option_id; ?>"
+													<?= in_array($value_op->fvf_main_field_option_name, $queMultipleAnswer) ? 'checked' : '' ?>
+													>
 												<strong class="chkbx">
 													<font><?= $value_op->fvf_main_field_option_name; ?></font>
 												</strong>
@@ -826,11 +990,26 @@ if ($is_open_url) {
 										//check if question of range exist in form #vipin@09May2023
 										$is_range = 1;
 										$range_que[] = $value->fvf_main_field_id;
+										//@mitesh@15052025#AutofillAns
+										if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer) {
+											$queAnswer = $value->scoring_min_range;
+										}
 									?>
 										<div class="mt-3">
 											<div class="border-top-0">
 												<div class="range_sliderdiv range_sliderdiv_#clone_number#">
-													<input class="ex5 total_score" id="vrange_slider<?= $value->fvf_main_field_id; ?>_#clone_number#" type="text" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" data-slider-min="<?= $value->scoring_min_range; ?>" data-slider-max="<?= $value->scoring_max_range; ?>" data-slider-step="<?= $value->scoring_step_range; ?>" data-slider-value="0" onchange="return rangeslidervalue(this)" />
+													<input 
+														class="ex5 total_score" 
+														id="vrange_slider<?= $value->fvf_main_field_id; ?>_#clone_number#" 
+														type="text" 
+														name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" 
+														data-slider-min="<?= $value->scoring_min_range; ?>" 
+														data-slider-max="<?= $value->scoring_max_range; ?>" 
+														data-slider-step="<?= $value->scoring_step_range; ?>" 
+														data-slider-value="<?= $queAnswer ? $queAnswer : 0 ?>" 
+														onchange="return rangeslidervalue(this)"
+													/>
+
 													<div class="slider_error" style="display: none; color: red;">Please select a value</div>
 												</div>
 											</div>
@@ -850,8 +1029,20 @@ if ($is_open_url) {
 											<option value="">--- Select Value ---</option>
 											<?php
 											foreach ($value->field_options as $key_op => $value_op) {
+												//@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
+												if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
+													$queAnswer = $value_op->fvf_main_field_option_name;
+												}
+												$selected = $value_op->fvf_main_field_option_name == $queAnswer ? 'selected' : '';
 											?>
-												<option value="<?= $value_op->fvf_main_field_option_name; ?>" idname="<?= $value_op->fvf_main_field_option_id; ?>" jsonobject='<?= json_encode($value_op); ?>'><?= $value_op->fvf_main_field_option_name; ?></option>
+												<option 
+													value="<?= $value_op->fvf_main_field_option_name; ?>" 
+													idname="<?= $value_op->fvf_main_field_option_id; ?>" 
+													jsonobject='<?= json_encode($value_op); ?>'
+													<?= $selected ?>
+													>
+													<?= $value_op->fvf_main_field_option_name; ?>
+												</option>
 											<?php
 											}
 											?>
@@ -863,8 +1054,19 @@ if ($is_open_url) {
 											<option value="">--- Select Shift ---</option>
 											<?php
 											foreach ($value->field_options as $key_op => $value_op) {
+												//@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
+												if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
+													$queAnswer = $value_op->fvf_main_field_option_name;
+												}
+												$selected = $value_op->fvf_main_field_option_name == $queAnswer ? 'selected' : '';
 											?>
-												<option value="<?= $value_op->fvf_main_field_option_name; ?>" idname="<?= $value_op->fvf_main_field_option_id; ?>"><?= $value_op->fvf_main_field_option_name; ?></option>
+												<option 
+													value="<?= $value_op->fvf_main_field_option_name; ?>" 
+													idname="<?= $value_op->fvf_main_field_option_id; ?>"
+													<?= $selected; ?>
+													>
+													<?= $value_op->fvf_main_field_option_name; ?>
+												</option>
 											<?php
 											}
 											?>
@@ -1003,6 +1205,7 @@ if ($is_open_url) {
 	var auditFormCount = 0;
 	var sliderInteracted = {};
 	var sliders; 
+	var isDefaultAnsAccept = "<?= $other_data->is_defaultans_accept == 1 ? true : false ?>";
 
 	$(function(){
 		// $("#fvfAuditForm").submit(function(e){
@@ -1053,6 +1256,8 @@ if ($is_open_url) {
 				errorClass: "error",
 				validClass: "valid"
 			});
+
+			checkForAutoFillAns();
 		}
 		else
 		{
@@ -1327,11 +1532,25 @@ if ($is_open_url) {
 <script type="text/javascript">
 	var numberid = <?= $question_count ?>;
 
-	function createDrillDownOptions(data)
+	function createDrillDownOptions(data,defaultSelectFirstOption = false)
     {
         let optionHtml = "<option data-optionid='' data-optionvalue='' value='' selected>--- Select Answer ---</option>";
         data.forEach((value, key) => {
-            optionHtml+="<option data-optionid='"+value.fvf_main_field_option_id+"' data-optionvalue='" + value.fvf_main_field_option_value + "' value='"+value.fvf_main_field_option_name+"'>"+value.fvf_main_field_option_name+"</option>";
+            //optionHtml+="<option data-optionid='"+value.fvf_main_field_option_id+"' data-optionvalue='" + value.fvf_main_field_option_value + "' value='"+value.fvf_main_field_option_name+"'>"+value.fvf_main_field_option_name+"</option>";
+
+			//@mitesh@02052025#DrilldownOptionValue = Passed data-optionvalue 
+            optionHtml += "<option data-optionid='" + value.fvf_main_field_option_id + "' data-optionvalue='" + value.fvf_main_field_option_value + "' value='" + value.fvf_main_field_option_name + "'";
+            //@mitesh@09012025 #isDefaultAnsAccept Add `selected` attribute for the first option
+            if (key === 0 && defaultSelectFirstOption) {
+                optionHtml += " selected";
+                // if (questionSelector) //@mitesh@29012025
+                // {
+                //     selected_option_id = value.fvf_main_field_option_id;
+                //     $('#fvf_main_field_option_id_' + questionSelector).val(selected_option_id);
+                // }
+            }
+            optionHtml += ">" + value.fvf_main_field_option_name + "</option>";
+
         });
 
         return optionHtml;
@@ -1442,9 +1661,23 @@ if ($is_open_url) {
                         success: function(res) {
                             if(res.status == 'success')
                             {
-                                var options = createDrillDownOptions(res.data.records);                            
+								let isAutoFillAnswer = selectedDrillDown.data('isautofill');
+								let defaultSelectFirstOption = false;
+								if (!selectedDrillDown.data("drilldownanswer") && (isDefaultAnsAccept || isAutoFillAnswer)) {
+									defaultSelectFirstOption = true;
+								}
+                                var options = createDrillDownOptions(res.data.records,defaultSelectFirstOption);                            
                                 selectedDrillDown.html(options);
-                                selectedDrillDown.val(selectedDrillDown.data("drilldownanswer")).trigger("change");
+
+								if(selectedDrillDown.data("drilldownanswer"))
+								{
+                                	selectedDrillDown.val(selectedDrillDown.data("drilldownanswer")).trigger("change");
+								}
+								
+								if (selectedDrillDown.val() && (isDefaultAnsAccept || isAutoFillAnswer)) //@mitesh@04042025#isDefaultAnsAccept - Chain question selection, //isRepeatSectionCall == @mitesh@07042025#PreventAutoSelectionInRepeatSection
+								{
+									selectedDrillDown.trigger("change");
+								}
                             }
                             else
                             {
@@ -3092,5 +3325,24 @@ if(false)
             }
             textarea.value = convertedText;
         }
+    }
+
+	function checkForAutoFillAns()
+	{
+		$(".dropDownAnsType").each(function(){
+			if($(this).attr("data-clone-no")!="#clone_number#")
+			{
+				if($(this).val())
+				{
+					drpdownOptionSelectedForDrillDown($(this),$(this).attr("data-fvf_main_field_id"),$(this).attr("data-clone-no"))
+				}				
+			}
+		});
+	}
+
+	function callRadioOptionSelect(selector, fvf_main_field_id, enable_color_code_flag, is_color_flag, a, is_option_remark_required, taskResponsibleId, calledOn, uniqueSectionCount, fvf_main_field_option_id) {
+        //This function is called on load #@mitesh@30012025 - #TotalScroreRepeatSection
+        var radio = document.querySelector(selector);
+        radioOptionSelected(radio, fvf_main_field_id, enable_color_code_flag, is_color_flag, a, is_option_remark_required, taskResponsibleId, calledOn, uniqueSectionCount, fvf_main_field_option_id);
     }
 </script>

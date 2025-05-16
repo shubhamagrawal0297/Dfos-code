@@ -103,7 +103,7 @@
             }
         }
 
-        //@mitesh@09012025 #isDefaultAnsAccept
+        //@mitesh@09012025 #isDefaultAnsAccept  //@mitesh@15052025#AutofillAns
         if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer) {
             if (
                 $value->fvf_main_field_type == "Textbox" ||
@@ -390,7 +390,7 @@
                                     $value_op->is_option_remark_required = 1;
                                 }
 
-                                //@mitesh@09012025 #isDefaultAnsAccept
+                                //@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
                                 if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queMultipleAnswer && $key_op == 0) {
                                     $queMultipleAnswer = [$value_op->fvf_main_field_option_name];
                                 }
@@ -451,7 +451,7 @@
                                         $value_op->is_option_remark_required = 1;
                                     }
 
-                                    //@mitesh@09012025 #isDefaultAnsAccept
+                                    //@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
                                     if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
                                         $queAnswer = $value_op->fvf_main_field_option_name;
                                     }
@@ -509,7 +509,7 @@
                                 <option value="">--- Select Resource ---</option>
                                 <?php
                                 foreach ($value->field_options as $key_op => $value_op) {
-                                    //@mitesh@09012025 #isDefaultAnsAccept
+                                    //@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
                                     if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
                                         $queAnswer = $value_op->fvf_main_field_option_name;
                                     }
@@ -535,7 +535,7 @@
                                 <option value="">--- Select Material ---</option>
                                 <?php
                                 foreach ($value->field_options as $key_op => $value_op) {
-                                    //@mitesh@09012025 #isDefaultAnsAccept
+                                    //@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
                                     if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
                                         $queAnswer = $value_op->fvf_main_field_option_name;
                                     }
@@ -589,7 +589,7 @@
                                 <option value="">--- Select SKU ---</option>
                                 <?php
                                 foreach ($value->field_options as $key_op => $value_op) {
-                                    //@mitesh@09012025 #isDefaultAnsAccept
+                                    //@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
                                     if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
                                         $queAnswer = $value_op->fvf_main_field_option_name;
                                     }
@@ -631,7 +631,7 @@
                                 <?php
                                 foreach ($value->field_options as $key_op => $value_op) {
                                     if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
-                                        //@mitesh@09012025 #isDefaultAnsAccept
+                                        //@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
                                         $queAnswer = $value_op->fvf_main_field_option_name;
                                     }
                                     $selected =  $value_op->fvf_main_field_option_name == $queAnswer ? 'selected' : '';
@@ -657,7 +657,7 @@
                                 <option value="">--- Select Value ---</option>
                                 <?php
                                 foreach ($value->field_options as $key_op => $value_op) {
-                                    //@mitesh@09012025 #isDefaultAnsAccept
+                                    //@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
                                     if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
                                         $queAnswer = $value_op->fvf_main_field_option_name;
                                     }
@@ -685,7 +685,7 @@
                                 <option value="">--- Select Shift ---</option>
                                 <?php
                                 foreach ($value->field_options as $key_op => $value_op) {
-                                    //@mitesh@09012025 #isDefaultAnsAccept
+                                    //@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
                                     if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
                                         $queAnswer = $value_op->fvf_main_field_option_name;
                                     }
@@ -709,6 +709,7 @@
 
                             <!-- //@mitesh@07042025#PreventAutoSelectionInRepeatSection -- repeat_section_call attributed added with default false -->
                             <select
+                                data-isautofill='<?=$isAutoFillAnswer?>'
                                 data-fieldtype='drilldown'
                                 class="required_input form-control drillDown-select DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> drillDown-select-<?= $uniqueSectionCount ?> dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> dd_relational_<?= $value->drilldown_relational_qn_id; ?> question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                 data-sectionkey="<?= $uniqueSectionCount ?>"
@@ -769,7 +770,7 @@
                                 <option value="">--- Select Value ---</option>
                                 <?php
                                 foreach ($value->field_options as $key_op => $value_op) {
-                                    //@mitesh@09012025 #isDefaultAnsAccept
+                                    //@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
                                     if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
                                         $queAnswer = $value_op->fvf_main_field_option_name;
                                     }
@@ -827,7 +828,7 @@
                                         $value_op->is_option_remark_required = 1;
                                     }
 
-                                    //@mitesh@09012025 #isDefaultAnsAccept
+                                    //@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
                                     if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
                                         $queAnswer = $value_op->fvf_main_field_option_name;
                                     }
@@ -1005,6 +1006,7 @@
                             //check if question of range exist in form #vipin@09May2023
                             $is_range = 1;
                             $range_que[] = $value->fvf_main_field_id . "_" . $uniqueSectionCount;
+                            //@mitesh@15052025#AutofillAns
                             if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer) {
                                 $queAnswer = $value->scoring_min_range;
                             }
