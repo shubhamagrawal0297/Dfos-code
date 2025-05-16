@@ -76,8 +76,11 @@ class BotModel extends CI_Model{
             }
             //End
 
+            //@kiran@16052025 - Duplicate dag_run_id in airflow resolved
+            $dag_run_id = $this->getDagRunID($audit_date);
+
             $data = (object) array(
-                "dag_run_id" => (string) strtotime($audit_date),
+                "dag_run_id" => $dag_run_id,
                 "data_interval_start" => $audit_date_utc_interval,
                 "data_interval_end" => $audit_date_utc_interval,
                 "execution_date" => $audit_date_utc,
@@ -176,8 +179,11 @@ class BotModel extends CI_Model{
             }
             //End
             
+            //@kiran@16052025 - Duplicate dag_run_id in airflow resolved
+            $dag_run_id = $this->getDagRunID(CURRENT_DATETIME);
+
             $data = (object) array(
-                "dag_run_id" => (string) strtotime(CURRENT_DATETIME),
+                "dag_run_id" => $dag_run_id,
                 "data_interval_start" => $audit_date_utc_interval,
                 "data_interval_end" => $audit_date_utc_interval,
                 "execution_date" => $audit_date_utc,
@@ -251,6 +257,15 @@ class BotModel extends CI_Model{
     public function botCredentials()
     {
         return array("username" => "bot_engine", "password" => ")zY^D9z=5;j`vHyh");
+    }
+
+    //@kiran@16052025 - Duplicate dag_run_id in airflow resolved
+    function getDagRunID($audit_date) {
+        $audit_date_utc = strtotime(gmdate('Y-m-d\TH:i:s\Z', strtotime($audit_date)));
+        $miliseconds = substr(str_replace('.', '', microtime(true)), -3); // Ensures 3 digits without a dot
+        $randomNo = rand(100, 999);
+        $dagRunID = (string) $audit_date_utc . $miliseconds . $randomNo;
+        return $dagRunID;
     }
 }
 ?>
