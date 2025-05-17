@@ -1441,7 +1441,6 @@ class FormViaFormGuiController extends CI_Controller
             if ($_POST['bot']) {
                 foreach($_POST['bot'] as $nodeKey => $value){
                     $findConnector = $this->Sitefunction->fetchData("form_via_form_node_connector",array("fvf_main_form_id"=>$inserted_id,"node2"=>$nodeKey,"nodeName"=>"bot"))[0] ?? false;
-                    $botCredentials = $this->BotModel->botCredentials(); // @maulik@31012025 ## bot_credentials
                     if($findConnector):
                         $botData = [];
                         $name = $value;
@@ -1449,10 +1448,6 @@ class FormViaFormGuiController extends CI_Controller
                         $botData['bot_url'] = $_POST['bot_url'][$nodeKey];
                         $botData['bot_conf'] = $_POST['bot_conf'][$nodeKey];
                         $botData['bot_note'] = $_POST['bot_note'][$nodeKey];
-                        // $botData['bot_user'] = $_POST['bot_user'][$nodeKey];
-                        // $botData['bot_pass'] = $_POST['bot_pass'][$nodeKey];
-                        $botData['bot_user'] = $botCredentials['username']; // @maulik@31012025 ## bot_credentials
-                        $botData['bot_pass'] = $botCredentials['password']; // @maulik@31012025 ## bot_credentials
                         $botData['form_id'] = $findConnector->left_node_id;
                         $botData["updated_at"] = CURRENT_DATETIME;
                         $botExitsData = $this->Sitefunction->fetchData("bot_configurations",["form_id"=>$findConnector->left_node_id,"modules_url_id"=>null,"deleted_at"=>null])[0] ?? false;

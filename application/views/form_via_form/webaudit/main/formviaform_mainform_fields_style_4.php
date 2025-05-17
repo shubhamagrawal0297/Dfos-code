@@ -565,7 +565,19 @@ if ($is_open_url) {
 									<?php if ($value->fvf_main_field_type == "DrillDown") {
 										$dropdown_id[] = 'dropdownAnswertype' . $value->fvf_main_field_id;
 									?>
-										<select class="required_input form-control select2Dropdown drillDown-select-#clone_number#" data-drilldown_api="<?= $value->drilldown_api; ?>" data-drilldownanswer="<?=$queAnswer?>" data-drilldownqueid="<?= $value->drilldown_relational_qn_id; ?>" id="dropdownAnswertype<?= $value->fvf_main_field_id; ?>_#clone_number#" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" onchange="return drpdownOptionSelectedForDrillDown(this,'<?= $value->fvf_main_field_id; ?>','#clone_number#')" maxqnum="<?= $value->fvf_max_question_number; ?>" required>
+										<select 
+											class="required_input form-control select2Dropdown drillDown-select-#clone_number#"
+											data-sectionkey="#clone_number#"
+											data-question-id="<?= $value->fvf_main_field_id; ?>"
+											data-drilldown_api="<?= $value->drilldown_api; ?>" 
+											data-drilldownanswer="<?=$queAnswer?>" 
+											data-drilldownqueid="<?= $value->drilldown_relational_qn_id; ?>" 
+											id="dropdownAnswertype<?= $value->fvf_main_field_id; ?>_#clone_number#" 
+											name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" 
+											onchange="return drpdownOptionSelectedForDrillDown(this,'<?= $value->fvf_main_field_id; ?>','#clone_number#')" 
+											maxqnum="<?= $value->fvf_max_question_number; ?>" 
+											required
+										>
 											<option value="">--- Select Answer ---</option>
 										</select>
 									<?php } ?>
@@ -652,7 +664,16 @@ if ($is_open_url) {
 									<?php } ?>
 
 									<?php if ($value->fvf_main_field_type == "Api") { ?>
-										<select class="form-control select2Dropdown" id="apiAnswertype<?= $value->fvf_main_field_id; ?>_#clone_number#" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" onchange="return apiDropdownChange(this,'<?= $value->fvf_main_field_id; ?>','#clone_number#')" required>
+										<select 
+										data-fieldtype='api'
+                                		data-section-id="<?= $value_sec->fvf_section_id; ?>"
+										class="api_answer_type-#clone_number# form-control select2Dropdown" 
+										id="apiAnswertype<?= $value->fvf_main_field_id; ?>_#clone_number#" 
+										name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" 
+										onchange="return apiDropdownChange(this,'<?= $value->fvf_main_field_id; ?>','#clone_number#')" 
+										data-sectionkey="#clone_number#"
+                                		data-question-id="<?= $value->fvf_main_field_id; ?>"
+										required>
 											<option value="">--- Select Value ---</option>
 											<?php
 											foreach ($value->field_options as $key_op => $value_op) {
@@ -1308,9 +1329,9 @@ if ($is_open_url) {
 
 	function createDrillDownOptions(data)
     {
-        let optionHtml = "<option value='' selected>--- Select Answer ---</option>";
+        let optionHtml = "<option data-optionid='' data-optionvalue='' value='' selected>--- Select Answer ---</option>";
         data.forEach((value, key) => {
-            optionHtml+="<option data-optionid='"+value.fvf_main_field_option_id+"' value='"+value.fvf_main_field_option_name+"'>"+value.fvf_main_field_option_name+"</option>";
+            optionHtml+="<option data-optionid='"+value.fvf_main_field_option_id+"' data-optionvalue='" + value.fvf_main_field_option_value + "' value='"+value.fvf_main_field_option_name+"'>"+value.fvf_main_field_option_name+"</option>";
         });
 
         return optionHtml;
@@ -1342,14 +1363,80 @@ if ($is_open_url) {
                 
                 if((question_id == $(this).data('drilldownqueid')) && selectedValue)
                 {
+					//@mitesh@17032025#PassSelectedValuesInDrillDown
+					var commaSeparatedList = false;
+					var uniqueValues = {}; // Initialize the uniqueValues as an object
+
+					$(".drillDown-select-"+clone_number).each(function() {
+						var sectionKey = $(this).attr("data-sectionkey"); //Repeat Section Count Number
+						var question_id = $(this).attr("data-question-id"); // Get question ID from the select tag
+						var selectedOption = $(this).find("option:selected");
+						var answer = selectedOption.text().trim(); // Get selected option text (answer)
+						var option_id = selectedOption.attr("data-optionid"); // Get option ID
+						var option_value = selectedOption.attr("data-optionvalue"); // Get option Value
+
+						if (question_id && option_id && answer) {
+
+							if (!uniqueValues[sectionKey]) {
+								uniqueValues[sectionKey] = []; // Initialize an empty array for this sectionKey if it doesn't exist
+							}
+							var existingEntry = uniqueValues[sectionKey].find(item => item.question_id === question_id && item.answer === answer);
+
+							// If question_id exists but with a different answer, allow a new entry
+							if (!existingEntry) {
+								uniqueValues[sectionKey].push({
+									"question_type": "drilldown", //@mitesh@09052025#Drilldown_API_Additional_Param
+									"question_id": question_id,
+									"answer": answer,
+									"option_id": option_id,
+									"option_value": option_value //@mitesh@02052025#DrilldownOptionValue = Pass option value in drilldown api = selected_values
+								});
+							}
+						}
+					});
+
+					//start@mitesh@09052025#Drilldown_API_Additional_Param
+					$(".api_answer_type-"+clone_number).each(function() {
+						var sectionKey = $(this).attr("data-sectionkey"); //Repeat Section Count Number
+						var question_id = $(this).attr("data-question-id"); // Get question ID from the select tag
+						var selectedOption = $(this).find("option:selected");
+						var answer = selectedOption.text().trim(); // Get selected option text (answer)
+						var option_id = selectedOption.attr("data-optionid"); // Get option ID
+						var option_value = option_id; // Get option Value
+
+						if (question_id && option_id && answer) {
+
+							if (!uniqueValues[sectionKey]) {
+								uniqueValues[sectionKey] = []; // Initialize an empty array for this sectionKey if it doesn't exist
+							}
+							var existingEntry = uniqueValues[sectionKey].find(item => item.question_id === question_id && item.answer === answer);
+
+							// If question_id exists but with a different answer, allow a new entry
+							if (!existingEntry) {
+								uniqueValues[sectionKey].push({
+									"question_type": "api",
+									"question_id": question_id,
+									"answer": answer,
+									"option_id": option_id,
+									"option_value": option_value //@mitesh@02052025#DrilldownOptionValue = Pass option value in drilldown api = selected_values
+								});
+							}
+						}
+					}); //end@mitesh@09052025#Drilldown_API_Additional_Param
+
+					//End--@mitesh@17032025#PassSelectedValuesInDrillDown
+
                     $.ajax({
                         url: $(this).data("drilldown_api"),
                         type: "POST",
                         data: {
+							selected_values:Object.keys(uniqueValues).length ? JSON.stringify(uniqueValues) : "", // Ensuring it's always a string,
+							current_section_key:clone_number,
                             answer: selectedValue,
                             option_id: selectedOptionId,
 							user_id: "<?= $this->user_id ?>",
 							token: "<?= $this->Authorization ?>",
+							url: "<?= site_url() ?>", //@maulik@24042025 - ## apend site_url()
 							fvf_schedule_id: "<?= $fvf_schedule_id ?>",
                         },
                         success: function(res) {
