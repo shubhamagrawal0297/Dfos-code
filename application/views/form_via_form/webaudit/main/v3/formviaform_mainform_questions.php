@@ -1181,7 +1181,7 @@
                                     <div class="imagepreviewdiv imagepreviewdiv_ma_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"></div>
                                 </div>
                                 <!-- Camera -->
-                                <div class="cameraDiv_ma_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> col-md-12 p-0" style="display:none;">
+                                <div class="cameraDiv_ma_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> col-md-12 p-0 mt-2" style="display:none;">
                                     <div class="cameraView_ma_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> col-md-4 pl-0">
                                         <video class="video-div" id="video_ma_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>" width="320" height="240" autoplay></video>
                                         <button type="button" class="btn btn-primary" onclick="fnCapureImage(this,'<?= $value->fvf_main_field_id; ?>','<?= $uniqueSectionCount ?>','MultipleImage','<?= $value->multi_imageupload_limit; ?>')" accesskey="a"><i class="fa fa-camera" title="Capture"></i></button>
