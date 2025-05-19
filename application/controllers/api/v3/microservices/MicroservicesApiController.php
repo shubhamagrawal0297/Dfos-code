@@ -915,9 +915,8 @@ class MicroservicesApiController extends REST_Controller
             $condValue = $_GET['condValue'] ?? null;
             $user_id =  $_GET['user_id']; 
 
-
             // Validate required inputs
-            if (!$table || !$field || !$value || !$condField || !$condValue) {
+            if (!$table || !$field || !isset($value) || !$condField || !$condValue) {
                 http_response_code(400);
                 echo json_encode(['status' => 'error', 'message' => 'Missing required parameters.']);
                 exit;
