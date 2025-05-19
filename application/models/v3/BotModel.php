@@ -70,9 +70,12 @@ class BotModel extends CI_Model{
             $param_conf->nc_id = $nc_id;//@kiran@16082024 - pass nc_id in bot
             //End
 
-            //@kiran@14052025#botApiImplementation #findnextformidbot
+            //@kiran@14052025#botApiImplementation #findnextformidbot //@kiran@10952025
             if($arg['next_form_json']){
                 $param_conf->conf = $arg['next_form_json'];
+            }
+            if($arg['url']){
+                $param_conf->url = $arg['url'];
             }
             //End
 
