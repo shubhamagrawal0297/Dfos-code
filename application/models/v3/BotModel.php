@@ -173,9 +173,12 @@ class BotModel extends CI_Model{
             }
             //end@maulilk
 
-            //@kiran@20032025#botApiImplementation #findnextformidbot
+            //@kiran@20032025#botApiImplementation #findnextformidbot //@kiran@19052025
             if($arg['next_form_json']){
                 $param_conf->conf = $arg['next_form_json'];
+            }
+            if($arg['url']){
+                $param_conf->url = $arg['url'];
             }
             //End
             
