@@ -477,8 +477,8 @@
                                     if ($selected) { // If the option is selected, add a script to call the JavaScript function
                                     ?>
                                         <script>
-                                            var drpDownSelector = "#dropdownAnswerType_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>";
                                             document.addEventListener('DOMContentLoaded', function() {
+                                                var drpDownSelector = "#dropdownAnswerType_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>";
                                                 callDrpdownOptionSelected(drpDownSelector, '<?= $value->fvf_main_field_id; ?>', '<?= $question_count + 1 ?>', '<?= $value->is_answer_remark_required ?>', '<?= $answerRemark ?>', 'onload', '<?= $uniqueSectionCount ?>');
                                             });
 
