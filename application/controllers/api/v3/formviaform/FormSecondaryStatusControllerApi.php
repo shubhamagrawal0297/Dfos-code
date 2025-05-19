@@ -23,6 +23,7 @@ class FormSecondaryStatusControllerApi extends REST_Controller {
         try {
 
             $fvf_main_audit_id = $this->input->post('fvf_main_audit_id');
+            $is_edit_mode = $this->input->post('is_edit_mode'); //@kiran@19052025 - Passed on audit answer edit
 
             $param_req = ['fvf_main_audit_id'];
             $param_error = $this->authorizationcheck->checkRequiredParameters($param_req,'post');
@@ -71,8 +72,10 @@ class FormSecondaryStatusControllerApi extends REST_Controller {
 
             //@kiran@110124-No secondaryform exits
             if(empty($forms)){
-                //@kiran@14052025 - Flowy level bot call on IFblock API
-                $this->callFormLevelBot($auditData);
+                //@kiran@14052025 - Flowy level bot call on IFblock API //@kiran@19052025 - Passed on audit answer edit
+                if(!$is_edit_mode){
+                    $this->callFormLevelBot($auditData);
+                }
                 //end
                 $response = [
                     'status' => 'error',
@@ -298,9 +301,11 @@ class FormSecondaryStatusControllerApi extends REST_Controller {
             endif;*/ //Code commented@kiran@15052025
             //End@@kiran@20032025#botApiImplementation #findnextformidbot
 
-            //@kiran@14052025 - Flowy level bot call on IFblock API
-            $auditData->next_form_json = $next_form_json ? json_encode($next_form_json) : '';
-            $this->callFormLevelBot($auditData);
+            //@kiran@14052025 - Flowy level bot call on IFblock API //@kiran@19052025 - Passed on audit answer edit
+            if(!$is_edit_mode){
+                $auditData->next_form_json = $next_form_json ? json_encode($next_form_json) : '';
+                $this->callFormLevelBot($auditData);
+            }
             //end
 
             $data = $auditData;
