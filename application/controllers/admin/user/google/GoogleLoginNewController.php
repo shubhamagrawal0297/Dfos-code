@@ -42,6 +42,8 @@ class GoogleLoginNewController extends CI_Controller {
                 $this->session->set_flashdata('error', 'No record found.');
                 redirect('login');
             }
+
+            $this->session->set_userdata('is_sociallogin', 'google');//@kiran@16052025
                 
             $tokenData = json_decode($accessToken);//@kiran@04042025
             $post_data = array("gmail_id"=>$tokenData->access_token ?? '',"email"=>$email);

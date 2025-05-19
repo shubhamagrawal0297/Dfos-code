@@ -14,11 +14,19 @@ $qr_code_clm = $this->ReportColumnDynamicModel->findReportColumnName($report_col
 $audited_by_clm = $this->ReportColumnDynamicModel->findReportColumnName($report_columns, "audited_by");
 $group_id = $this->session->userdata("is_user_logged_in")['group_id'];// @maulik @20112024 ##userpersona
 // @maulik @20112024 ##userpersona
-$isAuditDeleteAvailable = $this->UserPersona->getAccessLevelData(array(
-    "group_id" => $group_id, 
-    "screen_slug"=>'audit_report',
-    "access_level_slug"=>'audit_report_audit_delete'
-));
+
+$isAuditDeleteAvailable =false;
+
+if(!empty($group_id) )
+{
+    $isAuditDeleteAvailable = $this->UserPersona->getAccessLevelData(array(
+        "group_id" => $group_id, 
+        "screen_slug"=>'audit_report',
+        "access_level_slug"=>'audit_report_audit_delete'
+    ));
+}
+
+
 ?>
 <?php $this->load->view("layout/header"); ?>
 
