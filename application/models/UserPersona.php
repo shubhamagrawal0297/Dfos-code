@@ -56,6 +56,8 @@ Class UserPersona extends CI_Model
         // Get user role from session
         $userRole = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
 
+        
+
         // Deny access if the user is a Normal User (userRole == 3)
         if ($userRole == 3) {
             return false; // No access for normal users
@@ -66,8 +68,11 @@ Class UserPersona extends CI_Model
             return true; // Full access for company admin users
         }
 
+
         //@kiran@16092024 - Get group ID from users table for already logged in users
         $group_id_session = $this->session->userdata("is_user_logged_in")['group_id'];
+
+        
         if(!$group_id_session):
             $user_id_session = $this->session->userdata("is_user_logged_in")['USER_ID'];
             $userData = $this->db->query("SELECT group_id FROM users WHERE user_id = {$user_id_session} LIMIT 1");

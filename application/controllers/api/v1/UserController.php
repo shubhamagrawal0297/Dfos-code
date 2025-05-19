@@ -979,6 +979,12 @@ class UserController extends REST_Controller
                 //@kiran@03042025#companyselectscreenapp - Feature - Company Listing to be shown if IT Admin mapped with multiple companies - API
                 $res->is_companyselect_screen = $this->User->isCompanySelectScreenShow($res);
 
+                //@kiran@16052025 - Reset Password and MFA related functionality disable for social login
+                $res->is_new_password = '0';
+                $res->enable_mfa = '0';
+                $res->enable_password = '0';
+                //end
+
                 $status = "success";
                 $message = "Login Successfully.";
                 $techfiles = $res;
@@ -1403,6 +1409,12 @@ class UserController extends REST_Controller
         //@kiran@03042025#companyselectscreenapp - Feature - Company Listing to be shown if IT Admin mapped with multiple companies - API
         $res->is_companyselect_screen = $this->User->isCompanySelectScreenShow($res);
 
+        //@kiran@16052025 - Reset Password and MFA related functionality disable for social login
+        $res->is_new_password = '0';
+        $res->enable_mfa = '0';
+        $res->enable_password = '0';
+        //end
+
         $status = "success";
         $message = "Login Successfully.";
         $techfiles = $res;
@@ -1536,6 +1548,12 @@ class UserController extends REST_Controller
 
                 //@kiran@03042025#companyselectscreenapp - Feature - Company Listing to be shown if IT Admin mapped with multiple companies - API
                 $res->is_companyselect_screen = $this->User->isCompanySelectScreenShow($res);
+
+                //@kiran@16052025 - Reset Password and MFA related functionality disable for social login
+                $res->is_new_password = '0';
+                $res->enable_mfa = '0';
+                $res->enable_password = '0';
+                //end
 
                 $status = "success";
                 $message = "Login Successfully.";

@@ -90,11 +90,8 @@ class ModuleDynamicButtonController extends CI_Controller
         //@kiran@05072024#botforbutton
         $button_url_type = $this->input->post("button_url_type");
         $disp_new_tab = ($button_url_type == 2 || $button_url_type == 3) ? 2 : $disp_new_tab;
-        $botCredentials = $this->BotModel->botCredentials(); // @maulik@31012025 ## bot_credentials
         $bot_conf = $this->input->post("bot_conf");
         $bot_note = $this->input->post("bot_note");
-        $bot_user = $botCredentials['username']; // @maulik@31012025 ## bot_credentials
-        $bot_pass = $botCredentials['password']; // @maulik@31012025 ## bot_credentials
         //End
 
         //@kiran@26112024#brokenaccesscontrol
@@ -140,8 +137,6 @@ class ModuleDynamicButtonController extends CI_Controller
             $botData['bot_url'] = $reportURL;
             $botData['bot_conf'] = $bot_conf;
             $botData['bot_note'] = $bot_note;
-            $botData['bot_user'] = $bot_user;
-            $botData['bot_pass'] = $bot_pass;
             $botData['form_id'] = $checksheetId ? $checksheetId : null ;
             $botData['modules_url_id'] = $modules_url_id ? $modules_url_id : null;
             $botData["updated_at"] = CURRENT_DATETIME;

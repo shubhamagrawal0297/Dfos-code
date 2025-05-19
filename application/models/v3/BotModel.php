@@ -54,8 +54,13 @@ class BotModel extends CI_Model{
             //$audit_date_utc_interval = gmdate('Y-m-d\TH:i:s\Z', strtotime('-10 minutes', strtotime($audit_date_utc)));
 
             $apiUrl = $botData->bot_url;
-            $apiUser = $botData->bot_user;
-            $apiPass = $botData->bot_pass;
+            
+            //@kiran@14052025 -Improvement - Delete bot_user & bot_pass from bot_config table
+            $botCredData = $this->botCredentials();
+            $apiUser = $botCredData['username'];
+            $apiPass = $botCredData['password'];
+            //end
+
             $param_conf = $botData->bot_conf ? json_decode($botData->bot_conf) : (object)[]; //Ex : { "test" : "hello", "wow" : "What"}
             $paramNote = $botData->bot_note;
             
@@ -65,8 +70,17 @@ class BotModel extends CI_Model{
             $param_conf->nc_id = $nc_id;//@kiran@16082024 - pass nc_id in bot
             //End
 
+            //@kiran@14052025#botApiImplementation #findnextformidbot
+            if($arg['next_form_json']){
+                $param_conf->conf = $arg['next_form_json'];
+            }
+            //End
+
+            //@kiran@16052025 - Duplicate dag_run_id in airflow resolved
+            $dag_run_id = $this->getDagRunID($audit_date);
+
             $data = (object) array(
-                "dag_run_id" => (string) strtotime($audit_date),
+                "dag_run_id" => $dag_run_id,
                 "data_interval_start" => $audit_date_utc_interval,
                 "data_interval_end" => $audit_date_utc_interval,
                 "execution_date" => $audit_date_utc,
@@ -137,8 +151,13 @@ class BotModel extends CI_Model{
             $audit_date_utc_interval = $audit_date_utc;
 
             $apiUrl = $botData->bot_url;
-            $apiUser = $botData->bot_user;
-            $apiPass = $botData->bot_pass;
+
+            //@kiran@14052025 -Improvement - Delete bot_user & bot_pass from bot_config table
+            $botCredData = $this->botCredentials();
+            $apiUser = $botCredData['username'];
+            $apiPass = $botCredData['password'];
+            //end
+
             $param_conf = $botData->bot_conf ? json_decode($botData->bot_conf) : (object)[];
             $paramNote = $botData->bot_note;
 
@@ -160,8 +179,11 @@ class BotModel extends CI_Model{
             }
             //End
             
+            //@kiran@16052025 - Duplicate dag_run_id in airflow resolved
+            $dag_run_id = $this->getDagRunID(CURRENT_DATETIME);
+
             $data = (object) array(
-                "dag_run_id" => (string) strtotime(CURRENT_DATETIME),
+                "dag_run_id" => $dag_run_id,
                 "data_interval_start" => $audit_date_utc_interval,
                 "data_interval_end" => $audit_date_utc_interval,
                 "execution_date" => $audit_date_utc,
@@ -235,6 +257,15 @@ class BotModel extends CI_Model{
     public function botCredentials()
     {
         return array("username" => "bot_engine", "password" => ")zY^D9z=5;j`vHyh");
+    }
+
+    //@kiran@16052025 - Duplicate dag_run_id in airflow resolved
+    function getDagRunID($audit_date) {
+        $audit_date_utc = strtotime(gmdate('Y-m-d\TH:i:s\Z', strtotime($audit_date)));
+        $miliseconds = substr(str_replace('.', '', microtime(true)), -3); // Ensures 3 digits without a dot
+        $randomNo = rand(100, 999);
+        $dagRunID = (string) $audit_date_utc . $miliseconds . $randomNo;
+        return $dagRunID;
     }
 }
 ?>

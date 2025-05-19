@@ -71,6 +71,9 @@ class FormSecondaryStatusControllerApi extends REST_Controller {
 
             //@kiran@110124-No secondaryform exits
             if(empty($forms)){
+                //@kiran@14052025 - Flowy level bot call on IFblock API
+                $this->callFormLevelBot($auditData);
+                //end
                 $response = [
                     'status' => 'error',
                     'message' => 'No secondary form found'
@@ -285,15 +288,20 @@ class FormSecondaryStatusControllerApi extends REST_Controller {
             endif;
 
             //@kiran@20032025#botApiImplementation #findnextformidbot - In airflow config, Next form id needs to be sent
-            $btnlocationID = 18; //Location Name - Find Next-formID (Audit Submit)
+            /*$btnlocationID = 18; //Location Name - Find Next-formID (Audit Submit)
             $findBot = $this->Sitefunction->fetchDataSingleRow("modules_url",["button_url_type"=>'3',"is_button_location"=>$btnlocationID,"company_id"=>$auditData->company_id])?? false;
             if($findBot):
                 $argb = array("form_id"=>$auditData->fvf_main_form_id,"audit_id"=>$auditData->fvf_main_audit_id,"audit_date"=>CURRENT_DATETIME,"id"=>$findBot->modules_url_id);
                 $argb['next_form_json'] = $next_form_json ? json_encode($next_form_json) : '';
                 $this->load->model("v3/BotModel");
                 $this->BotModel->dynamicButtonBotApi($argb);
-            endif;
+            endif;*/ //Code commented@kiran@15052025
             //End@@kiran@20032025#botApiImplementation #findnextformidbot
+
+            //@kiran@14052025 - Flowy level bot call on IFblock API
+            $auditData->next_form_json = $next_form_json ? json_encode($next_form_json) : '';
+            $this->callFormLevelBot($auditData);
+            //end
 
             $data = $auditData;
             $response = [
@@ -316,6 +324,35 @@ class FormSecondaryStatusControllerApi extends REST_Controller {
     function updateNCsecondaryusers($nc_answer_id,$nc_secondary_users){
         //$this->db->query("UPDATE form_via_form_main_audit_answers SET nc_secondary_users = CONCAT(COALESCE(nc_secondary_users,''), ',{$nc_secondary_users}') WHERE fvf_main_ans_id = {$nc_answer_id}");
         $this->db->query("UPDATE form_via_form_main_audit_answers SET nc_secondary_users = CASE WHEN nc_secondary_users IS NULL THEN '{$nc_secondary_users}' ELSE CONCAT(nc_secondary_users, ',{$nc_secondary_users}') END WHERE fvf_main_ans_id = {$nc_answer_id}");
+    }
+
+    //@kiran@14052025 - Flowy level bot call on IFblock API
+    function callFormLevelBot($data) {
+        // @kiran@01072024#botApiImplementation - Call bot API after audit submit
+        // @kiran@16082024 - pass nc_id in bot
+        $this->load->model("v3/BotModel");
+
+        $nc_id = $data->nc_id; // Default to existing nc_id
+        
+        if ($data->linked_mainaudit_id && !$data->nc_id) {
+            $this->db->select('nc_id')
+                    ->from('form_via_form_main_audits')
+                    ->where('(nc_id IS NOT NULL OR nc_id != 0)', null, false)
+                    ->where('fvf_main_audit_id', $data->linked_mainaudit_id)
+                    ->where('deleted_at', '0000-00-00 00:00:00');
+            $ncData = $this->db->get()->row();
+            $nc_id = ($ncData && $ncData->nc_id) ? $ncData->nc_id : $data->nc_id;
+        }
+        $argb = array(
+            "form_id" => $data->fvf_main_form_id,
+            "audit_id" => $data->fvf_main_audit_id,
+            "audit_date" => CURRENT_DATETIME,
+            "nc_id" => $nc_id,
+            "next_form_json" => isset($data->next_form_json) ? $data->next_form_json : '',
+            "url" => site_url()
+        );
+        $this->BotModel->auditSubmitBotApi($argb);
+        // End@kiran@01072024#botApiImplementation
     }
 }
 ?>
