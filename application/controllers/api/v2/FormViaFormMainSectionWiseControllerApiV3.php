@@ -1566,6 +1566,22 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             }
             //end
 
+            //@kiran@20052025 - store audit log
+            #ActivityLog-start
+            $_POST['platform_type'] = $platform_type;
+            $logData = [
+                "action" => $isFreshAudit ? 'insert' : 'update',
+                "table_name" => "form_via_form_main_audits",
+                "table_id" => $fvf_main_audit_id,
+                "log_type" => 'form_audit_submission',
+                "additional_data" => $_POST ? json_encode($_POST) : null,
+                "existing_entry" => null,
+                "user_id" => $user_id
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
+            //end
+
             //@kiran@13122024#trycatchauditsubmit - Audit Submission done (Final submit)
             $this->db->trans_commit();
 
