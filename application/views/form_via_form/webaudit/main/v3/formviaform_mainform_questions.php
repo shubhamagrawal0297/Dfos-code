@@ -39,6 +39,7 @@
     </div>
     <?php
     $isDefaultAnsAccept = $other_data->is_defaultans_accept; //@mitesh@09012025 #isDefaultAnsAccept
+    $drillDownEnabledAnswerTypes = (isset($other_data->drilldown_enabled_answer_types) && $other_data->drilldown_enabled_answer_types)?$other_data->drilldown_enabled_answer_types:[]; //@mitesh@20052025#DrillDown-API-Json-Fields-Dynamic
     foreach ($value_sec->question_data as $key => $value) { //Question data loop start
         $numberid = $key + 1;
         if ($value->is_rpn_question) {
@@ -708,11 +709,10 @@
 
                             <!-- //@mitesh@07042025#PreventAutoSelectionInRepeatSection -- repeat_section_call attributed added with default false -->
                             <select
-                                data-fieldtype='drilldown'
-                                class="required_input form-control drillDown-select DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> drillDown-select-<?= $uniqueSectionCount ?> dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> dd_relational_<?= $value->drilldown_relational_qn_id; ?> question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
+                                class="required_input form-control drillDown-select <?=in_array($value->fvf_main_field_type,$drillDownEnabledAnswerTypes)?'dropdown_answer_type_drilldown':''?> DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> drillDown-select-<?= $uniqueSectionCount ?> dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> dd_relational_<?= $value->drilldown_relational_qn_id; ?> question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                 data-sectionkey="<?= $uniqueSectionCount ?>"
                                 data-section-id="<?= $value_sec->fvf_section_id; ?>"
-                                data-question-type="drilldown"
+                                data-question-type="<?=$value->fvf_main_field_type?>"
                                 repeat_section_call = "<?=isset($repeat_section_call) && $repeat_section_call ? 1: 0?>" 
                                 data-question-id="<?= $value->fvf_main_field_id; ?>"
                                 data-drilldown_api="<?= htmlspecialchars($value->drilldown_api, ENT_QUOTES, 'UTF-8'); ?>"  
@@ -755,8 +755,8 @@
                             */
                             ?>
                             <select
-                                class="api_answer_type required_input form-control DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> api_answer_type_<?= $value->fvf_main_field_id; ?> question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
-                                data-fieldtype='api'
+                                class="<?=in_array($value->fvf_main_field_type,$drillDownEnabledAnswerTypes)?'dropdown_answer_type_drilldown':''?> required_input form-control DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> api_answer_type_<?= $value->fvf_main_field_id; ?> question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
+                                data-question-type='<?=$value->fvf_main_field_type?>'
                                 data-section-id="<?= $value_sec->fvf_section_id; ?>"
                                 id="api_answer_type_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                 name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
@@ -954,11 +954,12 @@
                                 <input
                                     data-sectionkey="<?= $uniqueSectionCount ?>"
                                     data-question-id="<?= $value->fvf_main_field_id; ?>"
+                                    data-question-type="<?=$value->fvf_main_field_type?>"
+                                    class="required_input form-control <?=in_array($value->fvf_main_field_type,$drillDownEnabledAnswerTypes)?'other_answer_type_drilldown':''?>"
                                     type="number"
                                     id="numberidv_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                     name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
                                     value="<?= $queAnswer ?>"
-                                    class="required_input form-control number_answer_type"
                                     oninput="return checkFormValidation(this,{is_number_range:<?= $value->is_number_range; ?>,number_min_range:<?= $value->number_min_range; ?>,number_max_range:<?= $value->number_max_range; ?>,question_id:<?= $value->fvf_main_field_id; ?>,is_nc_flag:<?= $value->is_nc_flag; ?>},null, '<?= $uniqueSectionCount ?>')"
                                     esg_answer_formula="<?= $value->esg_answer_formula ?>"
                                     number_max_range="<?= $value->number_max_range ?>"
@@ -968,15 +969,17 @@
                                     required>
                             <?php }
                             //end
-                            else { ?>
+                            else {                                
+                                ?>
                                 <input
                                     data-sectionkey="<?= $uniqueSectionCount ?>"
                                     data-question-id="<?= $value->fvf_main_field_id; ?>"
+                                    data-question-type="<?=$value->fvf_main_field_type?>"
                                     type="number"
                                     id="numberidv_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                     name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
                                     value="<?= $queAnswer ?>"
-                                    class="required_input form-control number_answer_type question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
+                                    class="required_input form-control <?=in_array($value->fvf_main_field_type,$drillDownEnabledAnswerTypes)?'other_answer_type_drilldown':''?> question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                     oninput="return checkNumberRange(this,{is_number_range:<?= $value->is_number_range ? $value->is_number_range : 0; ?>,number_min_range:<?= $value->number_min_range; ?>,number_max_range:<?= $value->number_max_range; ?>,question_id:<?= $value->fvf_main_field_id; ?>,is_nc_flag:<?= $value->is_nc_flag; ?>,is_remark_outrange:<?= $value->is_remark_outrange; ?>,is_answer_remark:<?= $value->is_answer_remark; ?>,is_answer_remark_required:<?= $value->is_answer_remark_required; ?>},'<?= $uniqueSectionCount ?>')"
                                     is_outrange_nc_enabled="<?= $value->is_outrange_nc_enabled ?>"
                                     required>
