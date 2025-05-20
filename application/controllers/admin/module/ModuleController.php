@@ -465,7 +465,15 @@ class ModuleController extends CI_Controller
                     if($this->user_role == 3 || $this->user_role == 5){//User,Normal Admin
                         $url = site_url(). "admin/web/formviaform/main/formlist";
                     }else if($this->user_role == 2 || $this->user_role == 7){//Companyadmin,ITadmin
-                        $url = site_url(). "admin/formviaform/gui/flow";   
+                        //$url = site_url(). "admin/formviaform/gui/flow";  //@kiran@10052025
+                        //@kiran@10052025 - Bug-QA UAT - Module Admin purpose - If we select three modules for admin purpose and leave one module out of four, user is unable to open that left out module
+                        $isModuleAdmin = $this->UrlAccessModel->isModuleAssigned(["module_id"=>$module_data->module_id]);
+                        if($isModuleAdmin){
+                            $url = site_url(). "admin/formviaform/gui/flow";   
+                        }else{
+                            $url = site_url(). "admin/web/formviaform/main/formlist";
+                        } 
+                        //end@kiran@10052025
                     }
                 }
                 //End@kiran@22012025
