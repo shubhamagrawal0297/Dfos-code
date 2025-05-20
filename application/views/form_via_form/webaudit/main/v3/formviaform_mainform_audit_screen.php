@@ -1549,6 +1549,32 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     }
                 }); //end@mitesh@09052025#Drilldown_API_Additional_Param
 
+                //start@mitesh@20052025#Drilldown_API_Number_Input_Value
+                $(".number_answer_type").each(function() {
+                    var sectionKey = $(this).attr("data-sectionkey"); //Repeat Section Count Number
+                    var question_id = $(this).attr("data-question-id"); // Get question ID from the select tag
+                    var answer = $(this).val();
+
+                    if (question_id && answer) {
+
+                        if (!uniqueValues[sectionKey]) {
+                            uniqueValues[sectionKey] = []; // Initialize an empty array for this sectionKey if it doesn't exist
+                        }
+                        var existingEntry = uniqueValues[sectionKey].find(item => item.question_id === question_id && item.answer === answer);
+
+                        // If question_id exists but with a different answer, allow a new entry
+                        if (!existingEntry) {
+                            uniqueValues[sectionKey].push({
+                                "question_type": "number",
+                                "question_id": question_id,
+                                "answer": answer,
+                                "option_id": '',
+                                "option_value": ''
+                            });
+                        }
+                    }
+                }); //end@mitesh@20052025#Drilldown_API_Number_Input_Value
+
                 //End--@mitesh@17032025#PassSelectedValuesInDrillDown
 
                 $.ajax({
