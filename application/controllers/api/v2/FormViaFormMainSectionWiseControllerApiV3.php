@@ -1328,6 +1328,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                             if($audited_id)
                             {
                                 $insertAnswersFlag = false;
+                                $insert_ar['updated_at'] = CURRENT_DATETIME;//@kiran@20052025 - update timestamp of updated_at on audit update
                                 $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$audited_id->fvf_main_ans_id,$insert_ar);
                             } 
                         // } //@mitesh-before_saveasdraft
