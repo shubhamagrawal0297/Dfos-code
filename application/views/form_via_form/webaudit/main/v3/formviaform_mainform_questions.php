@@ -954,11 +954,13 @@
                             ?>
                                 <!-- @mitesh@25042025#is_outrange_nc_enabled = is_outrange_nc_enabled attribute added -->
                                 <input
+                                    data-sectionkey="<?= $uniqueSectionCount ?>"
+                                    data-question-id="<?= $value->fvf_main_field_id; ?>"
                                     type="number"
                                     id="numberidv_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                     name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
                                     value="<?= $queAnswer ?>"
-                                    class="required_input form-control"
+                                    class="required_input form-control number_answer_type"
                                     oninput="return checkFormValidation(this,{is_number_range:<?= $value->is_number_range; ?>,number_min_range:<?= $value->number_min_range; ?>,number_max_range:<?= $value->number_max_range; ?>,question_id:<?= $value->fvf_main_field_id; ?>,is_nc_flag:<?= $value->is_nc_flag; ?>},null, '<?= $uniqueSectionCount ?>')"
                                     esg_answer_formula="<?= $value->esg_answer_formula ?>"
                                     number_max_range="<?= $value->number_max_range ?>"
@@ -970,11 +972,13 @@
                             //end
                             else { ?>
                                 <input
+                                    data-sectionkey="<?= $uniqueSectionCount ?>"
+                                    data-question-id="<?= $value->fvf_main_field_id; ?>"
                                     type="number"
                                     id="numberidv_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                     name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
                                     value="<?= $queAnswer ?>"
-                                    class="required_input form-control question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
+                                    class="required_input form-control number_answer_type question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                     oninput="return checkNumberRange(this,{is_number_range:<?= $value->is_number_range ? $value->is_number_range : 0; ?>,number_min_range:<?= $value->number_min_range; ?>,number_max_range:<?= $value->number_max_range; ?>,question_id:<?= $value->fvf_main_field_id; ?>,is_nc_flag:<?= $value->is_nc_flag; ?>,is_remark_outrange:<?= $value->is_remark_outrange; ?>,is_answer_remark:<?= $value->is_answer_remark; ?>,is_answer_remark_required:<?= $value->is_answer_remark_required; ?>},'<?= $uniqueSectionCount ?>')"
                                     is_outrange_nc_enabled="<?= $value->is_outrange_nc_enabled ?>"
                                     required>
