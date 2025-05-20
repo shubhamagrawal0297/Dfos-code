@@ -33,7 +33,7 @@
       }
     }
 </style>
-<div class="row mb-3 p-4 bg-white ml-0 mr-0">
+<div class="row mb-0 p-4 bg-white ml-0 mr-0">
     <div class="col-md-12 btn-twin-header pl-0 pr-0">
         <?php if (!in_array($user_role, array(8))) : ?>
             <div class="btn-div">

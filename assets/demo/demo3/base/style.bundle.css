@@ -563,7 +563,8 @@ pre {
   display: flex;
   flex-wrap: wrap;
   margin-right: -15px;
-  margin-left: -15px; }
+  margin-left: -15px;
+  border-radius: 5px; }
 
 .no-gutters {
   margin-right: 0;
@@ -2106,7 +2107,7 @@ tbody.collapse.show {
   text-align: inherit;
   white-space: nowrap;
   background: none;
-  border: 0; }
+  border-bottom: 1px solid #E1E2E9; }
   .dropdown-item:focus, .dropdown-item:hover {
     color: #16181b;
     text-decoration: none;
@@ -6095,13 +6096,13 @@ a.text-dark:focus, a.text-dark:hover {
   border: 0;
   margin: 0;
   border-radius: 0;
-  border-radius: 4px; }
+  border-radius: 5px; }
   .dropdown-menu:before, .dropdown-menu:after {
     display: none !important; }
   .dropdown-menu > li > a,
   .dropdown-menu > .dropdown-item {
     display: block;
-    padding: 0.7rem 1.2rem; }
+    padding: 12px; font-size: 14px; }
     .dropdown-menu > li > a [class^="la-"],
     .dropdown-menu > li > a [class*=" la-"],
     .dropdown-menu > .dropdown-item [class^="la-"],
@@ -11743,7 +11744,7 @@ code {
   background: #ebedf2; }
 
 .btn {
-  font-family: "Montserrat";
+  /* font-family: "Montserrat"; */
   -webkit-box-shadow: none !important ;
   -moz-box-shadow: none !important ;
   box-shadow: none !important ;
@@ -12668,9 +12669,9 @@ code {
 
 .btn.m-btn--hover-accent:hover, .btn.m-btn--hover-accent.active, .btn.m-btn--hover-accent:active, .btn.m-btn--hover-accent:focus,
 .show > .btn.m-btn--hover-accent.dropdown-toggle {
-  border-color: #00c5dc !important;
+  border-color: #5670F1 !important;
   color: #ffffff !important;
-  background-color: #00c5dc !important; }
+  background-color: #5670F1 !important; }
   .btn.m-btn--hover-accent:hover i, .btn.m-btn--hover-accent.active i, .btn.m-btn--hover-accent:active i, .btn.m-btn--hover-accent:focus i,
   .show > .btn.m-btn--hover-accent.dropdown-toggle i {
     color: #ffffff !important; }
@@ -22021,33 +22022,33 @@ body.m-portlet--fullscreen {
   .m-switch input:empty ~ span {
     line-height: 30px;
     margin: 2px 0;
-    height: 30px;
-    width: 57px;
-    -webkit-border-radius: 15px;
-    -moz-border-radius: 15px;
-    -ms-border-radius: 15px;
-    -o-border-radius: 15px;
-    border-radius: 15px; }
+    height: 20px;
+    width: 40px;
+    -webkit-border-radius: 20px;
+    -moz-border-radius: 20px;
+    -ms-border-radius: 20px;
+    -o-border-radius: 20px;
+    border-radius: 20px; }
   .m-switch input:empty ~ span:before,
   .m-switch input:empty ~ span:after {
-    width: 54px;
-    -webkit-border-radius: 15px;
-    -moz-border-radius: 15px;
-    -ms-border-radius: 15px;
-    -o-border-radius: 15px;
-    border-radius: 15px; }
+    width: 40px;
+    -webkit-border-radius: 20px;
+    -moz-border-radius: 20px;
+    -ms-border-radius: 20px;
+    -o-border-radius: 20px;
+    border-radius: 20px; }
   .m-switch input:empty ~ span:after {
-    height: 24px;
-    width: 24px;
+    height: 16px;
+    width: 16px;
     line-height: 26px;
-    top: 3px;
-    bottom: 3px;
+    top: 2px;
+    bottom: 2px;
     margin-left: 3px;
     font-size: 0.9em;
     text-align: center;
     vertical-align: middle; }
   .m-switch input:checked ~ span:after {
-    margin-left: 26px; }
+    margin-left: 20px; }
   .m-switch.m-switch--lg input:empty ~ span {
     line-height: 40px;
     margin: 2px 0;
@@ -22122,7 +22123,7 @@ body.m-portlet--fullscreen {
 
 .m-switch input:empty ~ span:after {
   color: #f7f8fa;
-  background-color: #dfe2ea; }
+  background-color: rgba(187, 197, 203, 1); }
 
 .m-switch input:checked ~ span:before {
   background-color: #ebedf2;
@@ -22411,16 +22412,16 @@ body.m-portlet--fullscreen {
 
 .m-switch.m-switch--outline.m-switch--warning input:empty ~ span:before {
   border: 2px solid #ebedf2;
-  background-color: #ffffff; }
+  background-color: rgba(85, 112, 241, 0.12); }
 
 .m-switch.m-switch--outline.m-switch--warning input:empty ~ span:after {
   color: #111111; }
 
 .m-switch.m-switch--outline.m-switch--warning input:checked ~ span:before {
-  background-color: #111111; }
+  background-color: rgba(85, 112, 241, 0.4) }
 
 .m-switch.m-switch--outline.m-switch--warning input:checked ~ span:after {
-  background-color: #ffb822;
+  background-color: rgba(85, 112, 241, 1);
   opacity: 1 ;
   filter: alpha(opacity=100) ; }
 

@@ -3,15 +3,20 @@
   src: url('fonts/Avenir/AvenirLTStd-Roman.otf'); /* IE9 Compat Modes */
 }
 
+@font-face {
+  font-family: 'Poppins';
+  src: url('../fonts/poppins/v21/pxiEyp8kv8JHgFVrJJfecg.woff2') format('woff2');
+}
+
 html, body {
   /*font-family: Arial, Helvetica, sans-serif;*/
-  font-family: Avenir;
+  font-family: Poppins;
 }
 .btn.m-btn--custom{
-  font-family: Avenir;
+  font-family: Poppins;
 }
 .form-control{
-  font-family: Avenir;
+  font-family: Poppins;
 }
 #alert{
   margin: 0px;
@@ -290,7 +295,7 @@ label{
     border-right: 4px solid transparent;
 }
 .select2-selection{
-  border:1px solid lightgray !important;
+  border:none !important;
 }
 .required-star{
   color: red;
