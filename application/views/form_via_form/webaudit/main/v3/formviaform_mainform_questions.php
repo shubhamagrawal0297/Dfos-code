@@ -183,6 +183,10 @@
                                     $questionJSON  = $value->is_question_json; // to get checkbox flag and color of question specification
                                     $data = json_decode($questionJSON); // get json parameters in php
 
+                                    // echo "<pre>";
+                                    // print_r($questionJSON);
+                                    // echo "</pre>";
+
                                     if (!$questionJSON) {
                                         $data->info1->flag = 1;
                                         $data->info2->flag = 1;
@@ -202,19 +206,19 @@
                                         $data->info5->color = 'red';
                                     }
                                     ?>
-                                    <?php if ($value->fvf_main_field_info) : ?>
+                                    <?php if ($value->fvf_main_field_info && $data->info1->flag) : ?>
                                         <li style="color:<?php echo $data->info1->color;  ?>"><?= $value->fvf_main_field_info; ?></li>
                                     <?php endif; ?>
-                                    <?php if ($value->fvf_main_field_info2) : ?>
+                                    <?php if ($value->fvf_main_field_info2 && $data->info2->flag) : ?>
                                         <li style="color:<?php echo $data->info2->color;  ?>"><?= $value->fvf_main_field_info2; ?></li>
                                     <?php endif; ?>
-                                    <?php if ($value->fvf_main_field_info3) : ?>
+                                    <?php if ($value->fvf_main_field_info3 && $data->info3->flag) : ?>
                                         <li style="color:<?php echo $data->info3->color;  ?>"><?= $value->fvf_main_field_info3; ?></li>
                                     <?php endif; ?>
-                                    <?php if ($value->fvf_main_field_info4) : ?>
+                                    <?php if ($value->fvf_main_field_info4 && $data->info4->flag) : ?>
                                         <li style="color:<?php echo $data->info4->color;  ?>"><?= $value->fvf_main_field_info4; ?></li>
                                     <?php endif; ?>
-                                    <?php if ($value->fvf_main_field_info5) : ?>
+                                    <?php if ($value->fvf_main_field_info5 && $data->info5->flag) : ?>
                                         <li style="color:<?php echo $data->info5->color;  ?>"><?= $value->fvf_main_field_info5; ?></li>
                                     <?php endif; ?>
                                     <!--@gunjan@15072024-Display Question Specification-->

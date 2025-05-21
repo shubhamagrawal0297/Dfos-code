@@ -222,11 +222,12 @@ if (!$comingSoon) {
             } else { // after first load session currentUrl value will be load while refreshing the page.
                 var currentUrl = localStorage.getItem('currentUrl');
 
-                if (currentUrl) {
+                /*if (currentUrl) {
                     var iframeURL1 = currentUrl;
                 } else {
                     iframeURL1 = $('#iframeURL').val();
-                }
+                }*///@kiran@20052025 - line commented
+                iframeURL1 = $('#iframeURL').val(); //@kiran@20052025 - Dashboard loading previos selected company-module URL
                 dashboardUrl(iframeURL1, false);
             }
         };
