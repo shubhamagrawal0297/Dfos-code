@@ -182,6 +182,10 @@
                                     $questionJSON  = $value->is_question_json; // to get checkbox flag and color of question specification
                                     $data = json_decode($questionJSON); // get json parameters in php
 
+                                    // echo "<pre>";
+                                    // print_r($questionJSON);
+                                    // echo "</pre>";
+
                                     if (!$questionJSON) {
                                         $data->info1->flag = 1;
                                         $data->info2->flag = 1;
@@ -201,19 +205,19 @@
                                         $data->info5->color = 'red';
                                     }
                                     ?>
-                                    <?php if ($value->fvf_main_field_info) : ?>
+                                    <?php if ($value->fvf_main_field_info && $data->info1->flag) : ?>
                                         <li style="color:<?php echo $data->info1->color;  ?>"><?= $value->fvf_main_field_info; ?></li>
                                     <?php endif; ?>
-                                    <?php if ($value->fvf_main_field_info2) : ?>
+                                    <?php if ($value->fvf_main_field_info2 && $data->info2->flag) : ?>
                                         <li style="color:<?php echo $data->info2->color;  ?>"><?= $value->fvf_main_field_info2; ?></li>
                                     <?php endif; ?>
-                                    <?php if ($value->fvf_main_field_info3) : ?>
+                                    <?php if ($value->fvf_main_field_info3 && $data->info3->flag) : ?>
                                         <li style="color:<?php echo $data->info3->color;  ?>"><?= $value->fvf_main_field_info3; ?></li>
                                     <?php endif; ?>
-                                    <?php if ($value->fvf_main_field_info4) : ?>
+                                    <?php if ($value->fvf_main_field_info4 && $data->info4->flag) : ?>
                                         <li style="color:<?php echo $data->info4->color;  ?>"><?= $value->fvf_main_field_info4; ?></li>
                                     <?php endif; ?>
-                                    <?php if ($value->fvf_main_field_info5) : ?>
+                                    <?php if ($value->fvf_main_field_info5 && $data->info5->flag) : ?>
                                         <li style="color:<?php echo $data->info5->color;  ?>"><?= $value->fvf_main_field_info5; ?></li>
                                     <?php endif; ?>
                                     <!--@gunjan@15072024-Display Question Specification-->
@@ -952,11 +956,13 @@
                             ?>
                                 <!-- @mitesh@25042025#is_outrange_nc_enabled = is_outrange_nc_enabled attribute added -->
                                 <input
+                                    data-sectionkey="<?= $uniqueSectionCount ?>"
+                                    data-question-id="<?= $value->fvf_main_field_id; ?>"
                                     type="number"
                                     id="numberidv_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                     name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
                                     value="<?= $queAnswer ?>"
-                                    class="required_input form-control"
+                                    class="required_input form-control number_answer_type"
                                     oninput="return checkFormValidation(this,{is_number_range:<?= $value->is_number_range; ?>,number_min_range:<?= $value->number_min_range; ?>,number_max_range:<?= $value->number_max_range; ?>,question_id:<?= $value->fvf_main_field_id; ?>,is_nc_flag:<?= $value->is_nc_flag; ?>},null, '<?= $uniqueSectionCount ?>')"
                                     esg_answer_formula="<?= $value->esg_answer_formula ?>"
                                     number_max_range="<?= $value->number_max_range ?>"
@@ -968,11 +974,13 @@
                             //end
                             else { ?>
                                 <input
+                                    data-sectionkey="<?= $uniqueSectionCount ?>"
+                                    data-question-id="<?= $value->fvf_main_field_id; ?>"
                                     type="number"
                                     id="numberidv_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                     name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
                                     value="<?= $queAnswer ?>"
-                                    class="required_input form-control question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
+                                    class="required_input form-control number_answer_type question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                     oninput="return checkNumberRange(this,{is_number_range:<?= $value->is_number_range ? $value->is_number_range : 0; ?>,number_min_range:<?= $value->number_min_range; ?>,number_max_range:<?= $value->number_max_range; ?>,question_id:<?= $value->fvf_main_field_id; ?>,is_nc_flag:<?= $value->is_nc_flag; ?>,is_remark_outrange:<?= $value->is_remark_outrange; ?>,is_answer_remark:<?= $value->is_answer_remark; ?>,is_answer_remark_required:<?= $value->is_answer_remark_required; ?>},'<?= $uniqueSectionCount ?>')"
                                     is_outrange_nc_enabled="<?= $value->is_outrange_nc_enabled ?>"
                                     required>
