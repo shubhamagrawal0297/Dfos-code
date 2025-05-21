@@ -60,7 +60,7 @@
         var currentImages = this_preview.children('div').length;
 
         // Check if capturing the image would exceed the limit
-        if (multi_imageupload_limit && multi_imageupload_limit > 1) {
+        if (multi_imageupload_limit && multi_imageupload_limit >= 1) {
             if (currentImages >= multi_imageupload_limit) {
                 // let message = 'Multiple Image Note : ' + multi_imageupload_limit + ' Images are required to select together'; 
                 let message = 'All required images are uploaded, You can remove anyone and then reupload again';//@mitesh@19052025#MultipleImageUpload-File+Camera
