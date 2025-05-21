@@ -732,7 +732,7 @@ if ($is_open_url) {
 											}
 										</style>
 
-										<div class="col-md-12 row">
+										<div class="col-md-12 row radio-div">
 											<?php if ($value->radio_viewtype == 1) : ?>
 												<style type="text/css">
 													.radio-view-button>input[type="radio"] {
@@ -2291,6 +2291,20 @@ if(false)
 
 <script type="text/javascript">
 	var is_error = 0;
+	$("#fvfAuditForm").validate({
+		errorPlacement: function (error, element) {
+			console.log(element);
+			// Example: for select2 dropdowns
+			if (element.hasClass("select2-hidden-accessible")) {
+				error.insertAfter(element.next(".select2")); // place error after the visible select2
+			} else if (element.is(":radio")) {
+				error.appendTo(element.closest(".radio-div")); // place radio errors after group
+			} else {
+				error.insertAfter(element); // default placement
+			}
+		}
+	});
+
 	function fnCheckRpnValue(event) {
 		is_error = 0;
 		// console.log($("#fvfAuditForm").valid());
@@ -2348,7 +2362,14 @@ if(false)
 				var dropdownVal = $('#'+allDropdownIds[i]).val();
 				if (!dropdownVal) {
 					$('#' + uniqueArray[i]).focus();
-					$('#dropdown-error-' + uniqueArray[i]).show();
+					if(!$("#"+uniqueArray[i]+"-error").length)
+					{
+						$('#dropdown-error-' + uniqueArray[i]).show();
+					}
+					else
+					{
+						$('#dropdown-error-' + uniqueArray[i]).hide();
+					}
 					is_error = 1;
 					rebindSelec2ForUi_issue();
 					//event.preventDefault();
@@ -2407,6 +2428,9 @@ if(false)
 
 			if(is_error == 1)
 			{
+				$(".error, .custom-error").off("click").on("click", function() {
+					rebindSelec2ForUi_issue();
+				});
 				return false;
 			}
 
@@ -2463,6 +2487,9 @@ if(false)
 		}
 		else
 		{
+			$(".error, .custom-error").off("click").on("click", function() {
+				rebindSelec2ForUi_issue();
+			});
 			rebindSelec2ForUi_issue();
 		}
 	}
@@ -2623,7 +2650,7 @@ if(false)
 		$("#colorvalchangeinfo").val(spanid);
 		$(colorvalchangeid).attr('style', 'outline: 2px solid black !important');
 		if ((enable_color_code_flag == '1') && ($(thisa).is(':checked'))) {
-			console.log('hii');
+			//console.log('hii');
 			$(spanid).attr('style', 'outline: 2px solid black !important');
 			// return 1;
 		} else {
@@ -2634,7 +2661,7 @@ if(false)
 		$(thisa).prev().attr('checked', true);
 		var thisb = $(thisa).prev();
 		radioOptionSelected(thisb, id, enable_color_code_flag, is_color_flag, a, is_option_remark_required,clone_number);
-		console.log("data");
+		//console.log("data");
 		if (is_hide_submit_btn == 1) {
 			submitAudit();
 		}
