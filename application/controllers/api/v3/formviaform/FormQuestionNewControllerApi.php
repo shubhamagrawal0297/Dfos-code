@@ -574,7 +574,9 @@ class FormQuestionNewControllerApi extends REST_Controller
                 "drilldown_enabled_answer_types" => [ //@mitesh@20052025#DrillDownSelectedValuesJsonDynamic
                     "DrillDown",
                     "Api",
-                    "Number"
+                    "Number",
+                    "Date",
+                    "DateTime"
                 ]
             );
 
