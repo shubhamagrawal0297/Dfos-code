@@ -402,15 +402,51 @@
         });
 
         // Convert the parameters into the desired format
-        const formattedParams = Object.keys(params).map(key => ({
+        /*const formattedParams = Object.keys(params).map(key => ({
             name: key,
             labels: params[key],
             values: params[key]
+        }));*///Code commented @kiran@12052025
+
+
+        //@kiran@12052025 - BUG - embeded xreport url mulitple paramter not working // Merge with existing params (if any)
+        const urlParams = getUrlParams();
+        const mergedParams = { ...params, ...urlParams };
+        //Convert the parameters into the desired format
+        const formattedParams = Object.keys(mergedParams).map(key => ({
+            name: key,
+            labels: Array.isArray(mergedParams[key]) ? mergedParams[key] : [mergedParams[key]],
+            values: Array.isArray(mergedParams[key]) ? mergedParams[key] : [mergedParams[key]],
         }));
+        //end@kiran
 
         return formattedParams;
     }
 
+    //@kiran@12052025 - BUG - embeded xreport url mulitple paramter not working
+    function getUrlParams() {
+        var params = {};
+        $.each(window.location.search.substring(1).split('&'), function() {
+            var pair = this.split('=');
+            if (pair[0]) {
+                var key = decodeURIComponent(pair[0]);
+                var value = decodeURIComponent(pair[1] || '');
+                // Skip 'reporturl'
+                if (key == 'reporturl') {
+                    return true; // equivalent to 'continue'
+                }
+                if (key in params) {
+                    if (!Array.isArray(params[key])) {
+                        params[key] = [params[key]];
+                    }
+                    params[key].push(value);
+                } else {
+                    params[key] = value;
+                }
+            }
+        });
+        return params;
+    }
 
     function loadBoldReport(access_token) {
         const reportParameters = getFormattedParameters(`<?=$reporturl;?>`);//@kiran@11112024

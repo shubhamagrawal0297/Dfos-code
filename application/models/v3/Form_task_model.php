@@ -806,7 +806,12 @@ Class Form_task_model extends CI_Model {
         $this->db->join('form_via_form_main_forms f', 'f.fvf_main_form_id = a.fvf_main_form_id');
         $this->db->join('users ur','ur.user_id = a.user_id','LEFT');
         $this->db->join('form_via_form_main_forms sf', 'sf.linked_main_form = f.fvf_main_form_id');
-        $this->db->join('form_via_form_main_audits sa', 'sa.linked_mainaudit_id = a.fvf_main_audit_id AND sa.fvf_main_form_id = sf.fvf_main_form_id','LEFT');
+        // $this->db->join('form_via_form_main_audits sa', 'sa.linked_mainaudit_id = a.fvf_main_audit_id AND sa.fvf_main_form_id = sf.fvf_main_form_id','LEFT');//@kiran@20052025 line commented - deleted secondary audits issue in secondary tab
+        $this->db->join(
+            'form_via_form_main_audits sa', 
+            "sa.linked_mainaudit_id = a.fvf_main_audit_id AND sa.fvf_main_form_id = sf.fvf_main_form_id AND sa.deleted_at = '0000-00-00 00:00:00'",
+            'LEFT'
+        );//@kiran@20052025 - deleted secondary audits issue in secondary tab
         $this->db->join('form_via_form_ifblock_status sts', 'sts.audit_id = a.fvf_main_audit_id AND sts.form_id = sf.fvf_main_form_id','LEFT');
         $this->db->join('locations la', 'la.location_id = a.resource_id', 'LEFT'); //@kiran@28032024 - Resource from audit list function
         $this->db->where("a.module_id", $arg->module_id);

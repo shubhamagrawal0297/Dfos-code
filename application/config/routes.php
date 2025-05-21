@@ -3777,5 +3777,11 @@ $route['api/v3/single_table'] = "api/v3/microservices/MicroservicesApiController
 //@udit@13052025 - a dynamic Api to get data from join table  
 $route['api/v3/join_table'] = "api/v3/microservices/MicroservicesApiController/joinTable";
 
+//@maulik@19052025 - Api to change task status  
+$route['api/v3/changeTaskStatus'] = "api/v3/microservices/MicroservicesApiController/changeTaskStatus";
+
+//@maulik@19052025 - Api to change task status  
+$route['api/v3/changeTaskStatus'] = "api/v3/microservices/MicroservicesApiController/changeTaskStatus";
+
 //@bhavesh - React implementation
 $route['admin/Dcode'] = 'Welcome/reactDemo';

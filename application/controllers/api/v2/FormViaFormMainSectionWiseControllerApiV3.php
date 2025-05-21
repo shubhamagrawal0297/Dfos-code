@@ -859,82 +859,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             }
 
             //end
-
-            /* Check Material QTY */
             
-            foreach ($form_answer_array as $key_s => $value_section) {
-                $question_array = $value_section->question_array;
-                foreach ($question_array as $key_q => $value_question) {
-                    $reworktype_answer = "";
-                    if($fvf_main_form_id == 2239):
-                        $key_drp = array_search('Dropdown', array_column($value_question, 'fvf_main_field_type'));
-                        $reworktype_answer = $value_question[$key_drp] ? $value_question[$key_drp]->answer : "";
-                    endif;
-                    foreach ($value_question as $key_qvalue => $value) {
-                        if($value->fvf_main_field_type == "Material" && $value->is_value){
-                            
-                            $array_arg = array("material_name"=>$value->answer,"company_id"=>$decodedToken->company_id);
-                            $material_data = $this->FormViaFormMainModel->getMaterialIdFromName($array_arg);
-                            $field_data = $this->Sitefunction->fetchData("form_via_form_main_fields",array("fvf_main_field_id"=>$value->fvf_main_field_id),"is_value_operation,is_value,is_value_approval")[0] ?? "";
-                            $form_answer_array[$key_s]->question_array[$key_q][$key_qvalue]->is_value_operation = $field_data->is_value_operation;
-                            $form_answer_array[$key_s]->question_array[$key_q][$key_qvalue]->is_value_approval = $field_data->is_value_approval;
-                            if($material_data){
-                                //Static condition check for jorrs company
-                                $material_data->form_id = $fvf_main_form_id;
-                                $material_data->reworktype_answer = $reworktype_answer;
-
-                                $formstaticary = [2237,2238,2251,2239,2285,2638];
-                                if($fvf_main_form_id == 2772 && $value->is_value_operation == 1):
-                                    array_push($formstaticary,2772);
-                                endif;
-
-                                if(in_array($fvf_main_form_id,$formstaticary)):
-                                    $available_qty = $this->MaterialModel->getMaterialAvalQtyJorrsStaticApi($material_data);
-                                    if($value->is_value > $available_qty && ( strval($value->is_value) != strval($available_qty) ) ):
-                                        $is_not_qty = 1;
-                                    endif;
-                                else:
-                                    if($field_data->is_value_operation == 1):
-                                        $available_qty = $this->MaterialModel->getMaterialAvalQtyApi($material_data);
-                                        if($value->is_value > $available_qty && ( strval($value->is_value) != strval($available_qty) ) ):
-                                            $is_not_qty = 1;
-                                        endif;
-                                    endif;
-                                endif;
-                            }
-                        }
-                        
-                        $hide_question_ar = $value->option_question_answer;
-                        if($hide_question_ar && !$is_not_qty){
-                            foreach($hide_question_ar as $key_h => $value_hide){
-                                if($value_hide->answer_type == "Material"){
-                                    
-                                    $array_arg = array("material_name"=>$value_hide->fvf_main_op_quest_answer,"company_id"=>$decodedToken->company_id);
-                                    $material_data = $this->FormViaFormMainModel->getMaterialIdFromName($array_arg);
-                                    $hide_field_data = $this->Sitefunction->fetchData("form_via_form_main_fields_opt_questions",array("opt_question_id"=>$value_hide->opt_question_id),"is_value_operation,is_value")[0] ?? "";
-                                    $form_answer_array[$key_s]->question_array[$key_q][$key_qvalue]->option_question_answer[$key_h]->is_value_operation = $hide_field_data->is_value_operation;
-
-                                    if($material_data && $hide_field_data->is_value_operation == 1){
-                                        $available_qty = $this->MaterialModel->getMaterialAvalQtyApi($material_data);
-                                        if($value_hide->is_value > $available_qty){
-                                            $is_not_qty = 1;
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        
-                        if($is_not_qty){
-                            $status = "error";
-                            $message = "Selected material is out of stock. So you are not allowed to proceed for this audit. ";
-                            $techfiles = (object) array();
-                            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
-                        }
-                    }
-                }
-            }
-            /* End */
-
             $auditor_signature = '';
             if($_FILES['auditor_signature'] && $_FILES['auditor_signature']['tmp_name']){
                 $pathext = $_FILES['auditor_signature']['name'];
@@ -1403,6 +1328,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                             if($audited_id)
                             {
                                 $insertAnswersFlag = false;
+                                $insert_ar['updated_at'] = CURRENT_DATETIME;//@kiran@20052025 - update timestamp of updated_at on audit update
                                 $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$audited_id->fvf_main_ans_id,$insert_ar);
                             } 
                         // } //@mitesh-before_saveasdraft
@@ -1638,6 +1564,22 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             if($reference_answer_id && $isFreshAudit == 1){
                 $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$reference_answer_id,['reference_audit_id' => $fvf_main_audit_id]);
             }
+            //end
+
+            //@kiran@20052025 - store audit log
+            #ActivityLog-start
+            $_POST['platform_type'] = $platform_type;
+            $logData = [
+                "action" => $isFreshAudit ? 'insert' : 'update',
+                "table_name" => "form_via_form_main_audits",
+                "table_id" => $fvf_main_audit_id,
+                "log_type" => 'form_audit_submission',
+                "additional_data" => $_POST ? json_encode($_POST) : null,
+                "existing_entry" => null,
+                "user_id" => $user_id
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
             //end
 
             //@kiran@13122024#trycatchauditsubmit - Audit Submission done (Final submit)
