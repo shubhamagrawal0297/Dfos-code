@@ -365,13 +365,16 @@
                             }
                         ?>
                             <input
+                                data-sectionkey="<?= $uniqueSectionCount ?>"
+                                data-question-id="<?= $value->fvf_main_field_id; ?>"
+                                data-question-type="<?=$value->fvf_main_field_type?>"
                                 type="text"
                                 name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
                                 value="<?= $queAnswer ? $queAnswer : $currentDate ?>"
                                 data-start-date="<?= $minDate ?>" 
                                 data-end-date="<?= $maxDate ?>"
                                 placeholder="yyyy-mm-dd"
-                                class="required_input form-control m_datetimepicker_date question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
+                                class="required_input form-control <?=in_array($value->fvf_main_field_type,$drillDownEnabledAnswerTypes)?'other_answer_type_drilldown':''?> m_datetimepicker_date question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                 required
                                 readonly>
                         <?php
