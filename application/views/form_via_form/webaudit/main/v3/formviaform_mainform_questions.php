@@ -106,16 +106,7 @@
         //@mitesh@09012025 #isDefaultAnsAccept  //@mitesh@15052025#AutofillAns
         if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer) {
             if (
-                $value->fvf_main_field_type == "Textbox" ||
-                $value->fvf_main_field_type == "QrBarCode" ||
-                $value->fvf_main_field_type == "QrCode" ||
-                $value->fvf_main_field_type == "Bluetooth" ||
-                $value->fvf_main_field_type == "Location" ||
-                $value->fvf_main_field_type == "ocr_scan" ||
-                $value->fvf_main_field_type == "SpecialBarcode" ||
-                $value->fvf_main_field_type == "rfid" ||
-                $value->fvf_main_field_type == "Email"
-
+                $value->fvf_main_field_type == "Textbox" 
             ) {
                 $queAnswer = "NA";
             } else if ($value->fvf_main_field_type == "DateTime") {
