@@ -290,6 +290,10 @@ if ($is_open_url) {
 		background: rgb(17, 28, 49);
 		color: white;
 	}
+
+	.custom-error{
+		display: none; color: red;font-size:14px;
+	}
 	/* End of New CSS */
 </style>
 <style type="text/css">
@@ -407,6 +411,7 @@ if ($is_open_url) {
 				$rpn_qtn = array();
 				$questionNumber = 0;
 				$isDefaultAnsAccept = $other_data->is_defaultans_accept; //@mitesh@09012025 #isDefaultAnsAccept
+				$drillDownEnabledAnswerTypes = (isset($other_data->drilldown_enabled_answer_types) && $other_data->drilldown_enabled_answer_types)?$other_data->drilldown_enabled_answer_types:[]; //@mitesh@20052025#DrillDown-API-Json-Fields-Dynamic
 				foreach ($sectionlist as $keyS => $value_sec) {
 					
 					foreach ($value_sec->question_data as $key => $value) {
@@ -512,18 +517,30 @@ if ($is_open_url) {
 												$validation_fields[] = $value->validation_fields;
 											}
 										?>
-											<input type="number" id="numberidv<?= $value->fvf_main_field_id; ?>" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" value="<?= $queAnswer; ?>" class="form-control" oninput="return checkFormValidation(this,{is_number_range:<?= $value->is_number_range; ?>,number_min_range:<?= $value->number_min_range; ?>,number_max_range:<?= $value->number_max_range; ?>,question_id:<?= $value->fvf_main_field_id; ?>,is_nc_flag:<?= $value->is_nc_flag; ?>})" esg_answer_formula="<?= $value->esg_answer_formula ?>" number_max_range="<?= $value->number_max_range ?>" number_min_range="<?= $value->number_min_range ?>" is_number_range="<?= $value->is_number_range ?>" required>
+											<input 
+											data-sectionkey="#clone_number#"
+											data-question-id="<?= $value->fvf_main_field_id; ?>"
+											data-question-type="<?=$value->fvf_main_field_type?>"
+											type="number" id="numberidv<?= $value->fvf_main_field_id; ?>" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" value="<?= $queAnswer; ?>" class="form-control <?=in_array($value->fvf_main_field_type,$drillDownEnabledAnswerTypes)?'other_answer_type_drilldown_#clone_number#':''?>" oninput="return checkFormValidation(this,{is_number_range:<?= $value->is_number_range; ?>,number_min_range:<?= $value->number_min_range; ?>,number_max_range:<?= $value->number_max_range; ?>,question_id:<?= $value->fvf_main_field_id; ?>,is_nc_flag:<?= $value->is_nc_flag; ?>})" esg_answer_formula="<?= $value->esg_answer_formula ?>" number_max_range="<?= $value->number_max_range ?>" number_min_range="<?= $value->number_min_range ?>" is_number_range="<?= $value->is_number_range ?>" required>
 										<?php }
 										//end
 										else { ?>
 
 											<?php if (false && $value->planned_value) { //@mitesh@02072024-false condition added as planned_value not exist in new api ?>
 
-												<input type="number" id="numberidv<?= $value->fvf_main_field_id; ?>" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" value="<?= $queAnswer; ?>" class="form-control" oninput="return checkNumberRangedata(this,{is_number_range:<?= $value->is_number_range; ?>,number_min_range:<?= $value->plan_minimim; ?>,number_max_range:<?= $value->plan_maximum; ?>,question_id:<?= $value->fvf_main_field_id; ?>,is_nc_flag:<?= $value->is_nc_flag; ?>, planned_value:<?= $value->planned_value; ?>, displayIngreaterEqual:<?= $value->displayIngreaterEqual; ?>,displayInlesserEqual:<?= $value->displayInlesserEqual; ?>,is_remark_outrange:<?= $value->is_remark_outrange; ?>})" required>
+												<input 
+												data-sectionkey="#clone_number#"
+												data-question-id="<?= $value->fvf_main_field_id; ?>"
+												data-question-type="<?=$value->fvf_main_field_type?>"
+												type="number" id="numberidv<?= $value->fvf_main_field_id; ?>" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" value="<?= $queAnswer; ?>" class="form-control <?=in_array($value->fvf_main_field_type,$drillDownEnabledAnswerTypes)?'other_answer_type_drilldown_#clone_number#':''?>" oninput="return checkNumberRangedata(this,{is_number_range:<?= $value->is_number_range; ?>,number_min_range:<?= $value->plan_minimim; ?>,number_max_range:<?= $value->plan_maximum; ?>,question_id:<?= $value->fvf_main_field_id; ?>,is_nc_flag:<?= $value->is_nc_flag; ?>, planned_value:<?= $value->planned_value; ?>, displayIngreaterEqual:<?= $value->displayIngreaterEqual; ?>,displayInlesserEqual:<?= $value->displayInlesserEqual; ?>,is_remark_outrange:<?= $value->is_remark_outrange; ?>})" required>
 
 											<?php } else { ?>
 
-												<input type="number" id="numberidv<?= $value->fvf_main_field_id; ?>" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" value="<?= $queAnswer; ?>" class="form-control" oninput="return checkNumberRange(this,{is_number_range:<?= $value->is_number_range; ?>,number_min_range:<?= $value->number_min_range; ?>,number_max_range:<?= $value->number_max_range; ?>,question_id:<?= $value->fvf_main_field_id; ?>,is_nc_flag:<?= $value->is_nc_flag; ?>,is_remark_outrange:<?= $value->is_remark_outrange; ?>,is_answer_remark:<?= $value->is_answer_remark; ?>,is_answer_remark_required:<?= $value->is_answer_remark_required; ?>})" required>
+												<input 
+												data-sectionkey="#clone_number#"
+												data-question-id="<?= $value->fvf_main_field_id; ?>"
+												data-question-type="<?=$value->fvf_main_field_type?>"
+												type="number" id="numberidv<?= $value->fvf_main_field_id; ?>" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" value="<?= $queAnswer; ?>" class="form-control <?=in_array($value->fvf_main_field_type,$drillDownEnabledAnswerTypes)?'other_answer_type_drilldown_#clone_number#':''?>" oninput="return checkNumberRange(this,{is_number_range:<?= $value->is_number_range; ?>,number_min_range:<?= $value->number_min_range; ?>,number_max_range:<?= $value->number_max_range; ?>,question_id:<?= $value->fvf_main_field_id; ?>,is_nc_flag:<?= $value->is_nc_flag; ?>,is_remark_outrange:<?= $value->is_remark_outrange; ?>,is_answer_remark:<?= $value->is_answer_remark; ?>,is_answer_remark_required:<?= $value->is_answer_remark_required; ?>})" required>
 
 										<?php }
 										} ?>
@@ -552,12 +569,15 @@ if ($is_open_url) {
 											$maxDate = date('Y-m-d', strtotime("+" . min($futureDays, ($futureDays - 1)) . "days"));
 										}
 										?>
-										<input 
+										<input
+										data-sectionkey="#clone_number#"
+										data-question-id="<?= $value->fvf_main_field_id; ?>"
+										data-question-type="<?=$value->fvf_main_field_type?>"
 										type="date" 
 										id="dateId<?= $value->fvf_main_field_id; ?>" 
 										name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" 
 										value="<?= $queAnswer; ?>" 
-										class="form-control" 
+										class="form-control <?=in_array($value->fvf_main_field_type,$drillDownEnabledAnswerTypes)?'other_answer_type_drilldown_#clone_number#':''?>" 
 										required 
 										min="<?= $minDate ?>"
 										max="<?= $maxDate ?>"
@@ -565,7 +585,16 @@ if ($is_open_url) {
 									<?php } ?>
 
 									<?php if ($value->fvf_main_field_type == "DateTime") { ?>
-										<input type="text" id="dateTimeId<?= $value->fvf_main_field_id; ?>" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" value="<?= $queAnswer; ?>" class="form-control m_datetimepicker_datetime" required>
+										<input 
+											data-sectionkey="#clone_number#"
+											data-question-id="<?= $value->fvf_main_field_id; ?>"
+											data-question-type="<?=$value->fvf_main_field_type?>"
+											type="text" 
+											id="dateTimeId<?= $value->fvf_main_field_id; ?>" 
+											name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" 
+											value="<?= $queAnswer; ?>" 
+											class="form-control m_datetimepicker_datetime <?=in_array($value->fvf_main_field_type,$drillDownEnabledAnswerTypes)?'other_answer_type_drilldown_#clone_number#':''?>" 
+											required>
 									<?php } ?>
 
 									<?php if ($value->fvf_main_field_type == "Time") { ?>
@@ -608,6 +637,7 @@ if ($is_open_url) {
 											}
 											?>
 										</select>
+										<div id="dropdown-error-dropdownAnswertype<?= $value->fvf_main_field_id; ?>_#clone_number#" class="custom-error">Please select a value</div>
 									<?php } ?>
 
 									<!-- @mitesh-12062024 -->
@@ -615,8 +645,9 @@ if ($is_open_url) {
 										$dropdown_id[] = 'dropdownAnswertype' . $value->fvf_main_field_id;
 									?>
 										<select 
+											data-question-type="<?=$value->fvf_main_field_type?>"
 											data-isautofill='<?=$isAutoFillAnswer?>'
-											class="required_input form-control select2Dropdown drillDown-select-#clone_number#"
+											class="required_input form-control select2Dropdown drillDown-select-#clone_number# <?=in_array($value->fvf_main_field_type,$drillDownEnabledAnswerTypes)?'dropdown_answer_type_drilldown_#clone_number#':''?>"
 											data-sectionkey="#clone_number#"
 											data-question-id="<?= $value->fvf_main_field_id; ?>"
 											data-drilldown_api="<?= $value->drilldown_api; ?>" 
@@ -630,6 +661,7 @@ if ($is_open_url) {
 										>
 											<option value="">--- Select Answer ---</option>
 										</select>
+										<div id="dropdown-error-dropdownAnswertype<?= $value->fvf_main_field_id; ?>_#clone_number#" class="custom-error">Please select a value</div>
 									<?php } ?>
 									<!-- @mitesh-12062024 -->
 
@@ -654,6 +686,7 @@ if ($is_open_url) {
 											}
 											?>
 										</select>
+										<div id="dropdown-error-resourceAnswertype<?= $value->fvf_main_field_id; ?>_#clone_number#" class="custom-error">Please select a value</div>
 									<?php } ?>
 
 									<?php if ($value->fvf_main_field_type == "User") { ?>
@@ -678,6 +711,7 @@ if ($is_open_url) {
 											}
 											?>
 										</select>
+										<div id="dropdown-error-userAnswertype<?= $value->fvf_main_field_id; ?>_#clone_number#" class="custom-error">Please select a value</div>
 									<?php } ?>
 
 									<?php if ($value->fvf_main_field_type == "Material") { ?>
@@ -713,6 +747,7 @@ if ($is_open_url) {
 												<input type="text" name="is_value[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" placeholder="Material Value" value="" class="form-control" required>
 											</div>
 										<?php endif; ?>
+										<div id="dropdown-error-materialAnswerTypeMain<?= $value->fvf_main_field_id; ?>_#clone_number#" class="custom-error">Please select a value</div>
 
 									<?php } ?>
 
@@ -752,14 +787,15 @@ if ($is_open_url) {
 												<input type="text" name="is_value[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" placeholder="Material Value" value="" class="form-control" required>
 											</div>
 										<?php endif; ?>
+										<div id="dropdown-error-skuAnswerTypeMain<?= $value->fvf_main_field_id; ?>_#clone_number#" class="custom-error">Please select a value</div>
 
 									<?php } ?>
 
 									<?php if ($value->fvf_main_field_type == "Api") { ?>
 										<select 
-										data-fieldtype='api'
+										data-question-type="<?=$value->fvf_main_field_type?>"
                                 		data-section-id="<?= $value_sec->fvf_section_id; ?>"
-										class="api_answer_type-#clone_number# form-control select2Dropdown" 
+										class="api_answer_type-#clone_number# form-control select2Dropdown <?=in_array($value->fvf_main_field_type,$drillDownEnabledAnswerTypes)?'dropdown_answer_type_drilldown_#clone_number#':''?>" 
 										id="apiAnswertype<?= $value->fvf_main_field_id; ?>_#clone_number#" 
 										name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" 
 										onchange="return apiDropdownChange(this,'<?= $value->fvf_main_field_id; ?>','#clone_number#')" 
@@ -789,6 +825,7 @@ if ($is_open_url) {
 										</select>
 										<div class="mt-3 apitype_labeldata<?= $value->fvf_main_field_id; ?>_#clone_number#">
 										</div>
+										<div id="dropdown-error-apiAnswertype<?= $value->fvf_main_field_id; ?>_#clone_number#" class="custom-error">Please select a value</div>
 									<?php } ?>
 
 									<!-- Remove ExternalApi answertype from UI -->
@@ -825,7 +862,7 @@ if ($is_open_url) {
 											}
 										</style>
 
-										<div class="col-md-12 row">
+										<div class="col-md-12 row radio-div">
 											<?php if ($value->radio_viewtype == 1) : ?>
 												<style type="text/css">
 													.radio-view-button>input[type="radio"] {
@@ -944,7 +981,7 @@ if ($is_open_url) {
 											<?php
 											}
 											?>
-											<div id="radio-button-error<?= $value->fvf_main_field_id ?>_#clone_number#" style="display: none; color: red;">Please select a value</div>
+											<div id="radio-button-error<?= $value->fvf_main_field_id ?>_#clone_number#" class="custom-error">Please select a value</div>
 										</div>
 									<?php } ?>
 
@@ -981,7 +1018,7 @@ if ($is_open_url) {
 										<?php
 										}
 										?>
-										<div id="checkbox-button-error<?= $value->fvf_main_field_id ?>_#clone_number#" style="display: none; color: red;">Please select a value</div>
+										<div id="checkbox-button-error<?= $value->fvf_main_field_id ?>_#clone_number#" class="custom-error">Please select a value</div>
 
 									<?php } ?>
 
@@ -1010,7 +1047,7 @@ if ($is_open_url) {
 														onchange="return rangeslidervalue(this)"
 													/>
 
-													<div class="slider_error" style="display: none; color: red;">Please select a value</div>
+													<div class="slider_error custom-error">Please select a value</div>
 												</div>
 											</div>
 										</div>
@@ -1047,6 +1084,7 @@ if ($is_open_url) {
 											}
 											?>
 										</select>
+										<div id="dropdown-error-linkedAnswertype<?= $value->fvf_main_field_id; ?>_#clone_number#" class="custom-error">Please select a value</div>
 									<?php } ?>
 
 									<?php if ($value->fvf_main_field_type == "Shift") { ?>
@@ -1071,6 +1109,7 @@ if ($is_open_url) {
 											}
 											?>
 										</select>
+										<div id="dropdown-error-shiftAnswertype<?= $value->fvf_main_field_id; ?>_#clone_number#" class="custom-error">Please select a value</div>
 									<?php } ?>
 
 									<?php if ($value->fvf_main_field_type == "MultipleImage") { ?>
@@ -1586,13 +1625,14 @@ if ($is_open_url) {
 					var commaSeparatedList = false;
 					var uniqueValues = {}; // Initialize the uniqueValues as an object
 
-					$(".drillDown-select-"+clone_number).each(function() {
+					$(".dropdown_answer_type_drilldown_"+clone_number).each(function() {
 						var sectionKey = $(this).attr("data-sectionkey"); //Repeat Section Count Number
 						var question_id = $(this).attr("data-question-id"); // Get question ID from the select tag
+						var question_type = $(this).attr("data-question-type"); // Get question Type
 						var selectedOption = $(this).find("option:selected");
 						var answer = selectedOption.text().trim(); // Get selected option text (answer)
 						var option_id = selectedOption.attr("data-optionid"); // Get option ID
-						var option_value = selectedOption.attr("data-optionvalue"); // Get option Value
+						var option_value = selectedOption.is('[data-optionvalue]') ? selectedOption.attr("data-optionvalue") : ''; // Get option Value
 
 						if (question_id && option_id && answer) {
 
@@ -1604,7 +1644,7 @@ if ($is_open_url) {
 							// If question_id exists but with a different answer, allow a new entry
 							if (!existingEntry) {
 								uniqueValues[sectionKey].push({
-									"question_type": "drilldown", //@mitesh@09052025#Drilldown_API_Additional_Param
+									"question_type": question_type, //@mitesh@09052025#Drilldown_API_Additional_Param
 									"question_id": question_id,
 									"answer": answer,
 									"option_id": option_id,
@@ -1614,16 +1654,14 @@ if ($is_open_url) {
 						}
 					});
 
-					//start@mitesh@09052025#Drilldown_API_Additional_Param
-					$(".api_answer_type-"+clone_number).each(function() {
+					//start@mitesh@20052025#Drilldown_API_Number_Input_Value
+					$(".other_answer_type_drilldown_"+clone_number).each(function() {
 						var sectionKey = $(this).attr("data-sectionkey"); //Repeat Section Count Number
-						var question_id = $(this).attr("data-question-id"); // Get question ID from the select tag
-						var selectedOption = $(this).find("option:selected");
-						var answer = selectedOption.text().trim(); // Get selected option text (answer)
-						var option_id = selectedOption.attr("data-optionid"); // Get option ID
-						var option_value = option_id; // Get option Value
+						var question_id = $(this).attr("data-question-id"); // Get question ID
+						var question_type = $(this).attr("data-question-type"); // Get question Type
+						var answer = $(this).val();
 
-						if (question_id && option_id && answer) {
+						if (question_id && answer) {
 
 							if (!uniqueValues[sectionKey]) {
 								uniqueValues[sectionKey] = []; // Initialize an empty array for this sectionKey if it doesn't exist
@@ -1633,15 +1671,15 @@ if ($is_open_url) {
 							// If question_id exists but with a different answer, allow a new entry
 							if (!existingEntry) {
 								uniqueValues[sectionKey].push({
-									"question_type": "api",
+									"question_type": question_type,
 									"question_id": question_id,
 									"answer": answer,
-									"option_id": option_id,
-									"option_value": option_value //@mitesh@02052025#DrilldownOptionValue = Pass option value in drilldown api = selected_values
+									"option_id": '',
+									"option_value": ''
 								});
 							}
 						}
-					}); //end@mitesh@09052025#Drilldown_API_Additional_Param
+					}); //end@mitesh@20052025#Drilldown_API_Number_Input_Value
 
 					//End--@mitesh@17032025#PassSelectedValuesInDrillDown
 
@@ -2511,6 +2549,20 @@ if(false)
 
 <script type="text/javascript">
 	var is_error = 0;
+	$("#fvfAuditForm").validate({
+		errorPlacement: function (error, element) {
+			console.log(element);
+			// Example: for select2 dropdowns
+			if (element.hasClass("select2-hidden-accessible")) {
+				error.insertAfter(element.next(".select2")); // place error after the visible select2
+			} else if (element.is(":radio")) {
+				error.appendTo(element.closest(".radio-div")); // place radio errors after group
+			} else {
+				error.insertAfter(element); // default placement
+			}
+		}
+	});
+
 	function fnCheckRpnValue(event) {
 		is_error = 0;
 		// console.log($("#fvfAuditForm").valid());
@@ -2551,6 +2603,33 @@ if(false)
 				if (!radioGroupChecked) {
 					$('#radio-button-error' + uniqueArray[i]).show();
 					is_error = 1;
+					//event.preventDefault();
+				}
+			}
+
+			// for dropdown button
+			var allDropdownIds = [];
+			$("#fvfAuditForm .select2Dropdown").each(function() {
+				var dropdownId = $(this).attr('id');
+				allDropdownIds.push(dropdownId);
+			});
+			var uniqueArray = [...new Set(allDropdownIds)];
+
+			for (var i = 0; i < allDropdownIds.length; i++) {
+				$('#dropdown-error-' + uniqueArray[i]).hide();
+				var dropdownVal = $('#'+allDropdownIds[i]).val();
+				if (!dropdownVal) {
+					$('#' + uniqueArray[i]).focus();
+					if(!$("#"+uniqueArray[i]+"-error").length)
+					{
+						$('#dropdown-error-' + uniqueArray[i]).show();
+					}
+					else
+					{
+						$('#dropdown-error-' + uniqueArray[i]).hide();
+					}
+					is_error = 1;
+					rebindSelec2ForUi_issue();
 					//event.preventDefault();
 				}
 			}
@@ -2607,6 +2686,9 @@ if(false)
 
 			if(is_error == 1)
 			{
+				$(".error, .custom-error").off("click").on("click", function() {
+					rebindSelec2ForUi_issue();
+				});
 				return false;
 			}
 
@@ -2661,6 +2743,27 @@ if(false)
 				}
 			});
 		}
+		else
+		{
+			$(".error, .custom-error").off("click").on("click", function() {
+				rebindSelec2ForUi_issue();
+			});
+			rebindSelec2ForUi_issue();
+		}
+	}
+
+	function rebindSelec2ForUi_issue()
+	{
+		//@mitesh@21052025#Style4UiIssue - if form has dropdown with select2 at the last question then on submit the ui is disturbed due to selec2-- so fixed by code below
+			var $dropdown = $(".main_table .select2Dropdown");
+			if ($dropdown.hasClass("select2-hidden-accessible")) {
+				// Only destroy select2 if it is initialized
+				$dropdown.select2('destroy');
+			}
+			// Reinitialize select2
+			setTimeout(function() {
+				$dropdown.select2();
+			}, 100);  // 1000 milliseconds = 1 second
 	}
 </script>
 
@@ -2805,7 +2908,7 @@ if(false)
 		$("#colorvalchangeinfo").val(spanid);
 		$(colorvalchangeid).attr('style', 'outline: 2px solid black !important');
 		if ((enable_color_code_flag == '1') && ($(thisa).is(':checked'))) {
-			console.log('hii');
+			//console.log('hii');
 			$(spanid).attr('style', 'outline: 2px solid black !important');
 			// return 1;
 		} else {
@@ -2816,7 +2919,7 @@ if(false)
 		$(thisa).prev().attr('checked', true);
 		var thisb = $(thisa).prev();
 		radioOptionSelected(thisb, id, enable_color_code_flag, is_color_flag, a, is_option_remark_required,clone_number);
-		console.log("data");
+		//console.log("data");
 		if (is_hide_submit_btn == 1) {
 			submitAudit();
 		}
