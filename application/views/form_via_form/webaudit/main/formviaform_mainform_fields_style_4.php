@@ -290,6 +290,10 @@ if ($is_open_url) {
 		background: rgb(17, 28, 49);
 		color: white;
 	}
+
+	.custom-error{
+		display: none; color: red;font-size:14px;
+	}
 	/* End of New CSS */
 </style>
 <style type="text/css">
@@ -559,6 +563,7 @@ if ($is_open_url) {
 											}
 											?>
 										</select>
+										<div id="dropdown-error-dropdownAnswertype<?= $value->fvf_main_field_id; ?>_#clone_number#" class="custom-error">Please select a value</div>
 									<?php } ?>
 
 									<!-- @mitesh-12062024 -->
@@ -580,6 +585,7 @@ if ($is_open_url) {
 										>
 											<option value="">--- Select Answer ---</option>
 										</select>
+										<div id="dropdown-error-dropdownAnswertype<?= $value->fvf_main_field_id; ?>_#clone_number#" class="custom-error">Please select a value</div>
 									<?php } ?>
 									<!-- @mitesh-12062024 -->
 
@@ -596,6 +602,7 @@ if ($is_open_url) {
 											}
 											?>
 										</select>
+										<div id="dropdown-error-resourceAnswertype<?= $value->fvf_main_field_id; ?>_#clone_number#" class="custom-error">Please select a value</div>
 									<?php } ?>
 
 									<?php if ($value->fvf_main_field_type == "User") { ?>
@@ -609,6 +616,7 @@ if ($is_open_url) {
 											}
 											?>
 										</select>
+										<div id="dropdown-error-userAnswertype<?= $value->fvf_main_field_id; ?>_#clone_number#" class="custom-error">Please select a value</div>
 									<?php } ?>
 
 									<?php if ($value->fvf_main_field_type == "Material") { ?>
@@ -633,6 +641,7 @@ if ($is_open_url) {
 												<input type="text" name="is_value[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" placeholder="Material Value" value="" class="form-control" required>
 											</div>
 										<?php endif; ?>
+										<div id="dropdown-error-materialAnswerTypeMain<?= $value->fvf_main_field_id; ?>_#clone_number#" class="custom-error">Please select a value</div>
 
 									<?php } ?>
 
@@ -660,6 +669,7 @@ if ($is_open_url) {
 												<input type="text" name="is_value[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" placeholder="Material Value" value="" class="form-control" required>
 											</div>
 										<?php endif; ?>
+										<div id="dropdown-error-skuAnswerTypeMain<?= $value->fvf_main_field_id; ?>_#clone_number#" class="custom-error">Please select a value</div>
 
 									<?php } ?>
 
@@ -685,6 +695,7 @@ if ($is_open_url) {
 										</select>
 										<div class="mt-3 apitype_labeldata<?= $value->fvf_main_field_id; ?>_#clone_number#">
 										</div>
+										<div id="dropdown-error-apiAnswertype<?= $value->fvf_main_field_id; ?>_#clone_number#" class="custom-error">Please select a value</div>
 									<?php } ?>
 
 									<!-- Remove ExternalApi answertype from UI -->
@@ -795,7 +806,7 @@ if ($is_open_url) {
 											<?php
 											}
 											?>
-											<div id="radio-button-error<?= $value->fvf_main_field_id ?>_#clone_number#" style="display: none; color: red;">Please select a value</div>
+											<div id="radio-button-error<?= $value->fvf_main_field_id ?>_#clone_number#" class="custom-error">Please select a value</div>
 										</div>
 									<?php } ?>
 
@@ -817,7 +828,7 @@ if ($is_open_url) {
 										<?php
 										}
 										?>
-										<div id="checkbox-button-error<?= $value->fvf_main_field_id ?>_#clone_number#" style="display: none; color: red;">Please select a value</div>
+										<div id="checkbox-button-error<?= $value->fvf_main_field_id ?>_#clone_number#" class="custom-error">Please select a value</div>
 
 									<?php } ?>
 
@@ -831,7 +842,7 @@ if ($is_open_url) {
 											<div class="border-top-0">
 												<div class="range_sliderdiv range_sliderdiv_#clone_number#">
 													<input class="ex5 total_score" id="vrange_slider<?= $value->fvf_main_field_id; ?>_#clone_number#" type="text" name="answer[<?= $value_sec->fvf_section_id; ?>][0-0][<?= $value->fvf_main_field_id; ?>][]" data-slider-min="<?= $value->scoring_min_range; ?>" data-slider-max="<?= $value->scoring_max_range; ?>" data-slider-step="<?= $value->scoring_step_range; ?>" data-slider-value="0" onchange="return rangeslidervalue(this)" />
-													<div class="slider_error" style="display: none; color: red;">Please select a value</div>
+													<div class="slider_error custom-error">Please select a value</div>
 												</div>
 											</div>
 										</div>
@@ -856,6 +867,7 @@ if ($is_open_url) {
 											}
 											?>
 										</select>
+										<div id="dropdown-error-linkedAnswertype<?= $value->fvf_main_field_id; ?>_#clone_number#" class="custom-error">Please select a value</div>
 									<?php } ?>
 
 									<?php if ($value->fvf_main_field_type == "Shift") { ?>
@@ -869,6 +881,7 @@ if ($is_open_url) {
 											}
 											?>
 										</select>
+										<div id="dropdown-error-shiftAnswertype<?= $value->fvf_main_field_id; ?>_#clone_number#" class="custom-error">Please select a value</div>
 									<?php } ?>
 
 									<?php if ($value->fvf_main_field_type == "MultipleImage") { ?>
@@ -2322,6 +2335,26 @@ if(false)
 				}
 			}
 
+			// for dropdown button
+			var allDropdownIds = [];
+			$("#fvfAuditForm .select2Dropdown").each(function() {
+				var dropdownId = $(this).attr('id');
+				allDropdownIds.push(dropdownId);
+			});
+			var uniqueArray = [...new Set(allDropdownIds)];
+
+			for (var i = 0; i < allDropdownIds.length; i++) {
+				$('#dropdown-error-' + uniqueArray[i]).hide();
+				var dropdownVal = $('#'+allDropdownIds[i]).val();
+				if (!dropdownVal) {
+					$('#' + uniqueArray[i]).focus();
+					$('#dropdown-error-' + uniqueArray[i]).show();
+					is_error = 1;
+					rebindSelec2ForUi_issue();
+					//event.preventDefault();
+				}
+			}
+
 			// for checkbox
 			var allCheckboxIds = [];
 			$("#fvfAuditForm .checkboxInput").each(function() {
@@ -2428,6 +2461,24 @@ if(false)
 				}
 			});
 		}
+		else
+		{
+			rebindSelec2ForUi_issue();
+		}
+	}
+
+	function rebindSelec2ForUi_issue()
+	{
+		//@mitesh@21052025#Style4UiIssue - if form has dropdown with select2 at the last question then on submit the ui is disturbed due to selec2-- so fixed by code below
+			var $dropdown = $(".main_table .select2Dropdown");
+			if ($dropdown.hasClass("select2-hidden-accessible")) {
+				// Only destroy select2 if it is initialized
+				$dropdown.select2('destroy');
+			}
+			// Reinitialize select2
+			setTimeout(function() {
+				$dropdown.select2();
+			}, 100);  // 1000 milliseconds = 1 second
 	}
 </script>
 
