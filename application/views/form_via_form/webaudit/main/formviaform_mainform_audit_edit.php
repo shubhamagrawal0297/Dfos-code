@@ -1751,7 +1751,7 @@
         if (numberRange) {
             changeNumberAns(numberRange, 
             {
-                is_number_range:<?= $audit_data->is_number_range; ?>,
+                is_number_range:<?= $audit_data->is_number_range?$audit_data->is_number_range:0; ?>,
                 number_min_range:<?= $audit_data->number_min_range; ?>,
                 number_max_range:<?= $audit_data->number_max_range; ?>,
                 question_id:<?= $audit_data->fvf_main_field_id; ?>,
