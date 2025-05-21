@@ -1328,6 +1328,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                             if($audited_id)
                             {
                                 $insertAnswersFlag = false;
+                                $insert_ar['updated_at'] = CURRENT_DATETIME;//@kiran@20052025 - update timestamp of updated_at on audit update
                                 $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$audited_id->fvf_main_ans_id,$insert_ar);
                             } 
                         // } //@mitesh-before_saveasdraft
@@ -1563,6 +1564,22 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             if($reference_answer_id && $isFreshAudit == 1){
                 $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$reference_answer_id,['reference_audit_id' => $fvf_main_audit_id]);
             }
+            //end
+
+            //@kiran@20052025 - store audit log
+            #ActivityLog-start
+            $_POST['platform_type'] = $platform_type;
+            $logData = [
+                "action" => $isFreshAudit ? 'insert' : 'update',
+                "table_name" => "form_via_form_main_audits",
+                "table_id" => $fvf_main_audit_id,
+                "log_type" => 'form_audit_submission',
+                "additional_data" => $_POST ? json_encode($_POST) : null,
+                "existing_entry" => null,
+                "user_id" => $user_id
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
             //end
 
             //@kiran@13122024#trycatchauditsubmit - Audit Submission done (Final submit)
