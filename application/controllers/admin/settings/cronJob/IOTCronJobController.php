@@ -557,11 +557,13 @@ class IOTCronJobController extends CI_Controller {
         }
 
         // offline alert list 
-        $alert_list = $this->SitefunctionIot->get_data_by_id("tbl_machine_offline_alert_data","company_id",$company_id,"*",array("deleted_at"=>"0000-00-00 00:00:00","alert_type"=>"machine_offline"));
+        $alert_list = $this->SitefunctionIot->get_data_by_id("tbl_machine_offline_alert_data","company_id",$company_id,"*",array("deleted_at"=>"0000-00-00 00:00:00","alert_type"=>"machine_offline","module_id"=>1358));
         if(empty($alert_list)){
             echo "Machine offline alert Not found.";
             return false;
         }
+
+        // echo "<pre>";print_r($alert_list);exit;
         $subject = "Machine offline Alert";
         foreach ($alert_list as $kkey => $value) {
             $resources_ids = $value->resource_ids ?? "";
@@ -575,6 +577,7 @@ class IOTCronJobController extends CI_Controller {
                 continue;
             }
             $user_ids = $value->user_ids ?? "";
+            
             $time_duration = !empty($value->time_duration) && $value->time_duration > 0 ? $value->time_duration : 30;
             $module_id = $value->module_id ?? "";
             $locationList = $this->db->query("SELECT location_id,location_name,company_id,asset_current_location FROM locations WHERE location_id IN(".$locationIds.") AND compatibility_status = '1' AND company_id = ".$company_id." AND deleted_at = '0000-00-00 00:00:00' ")->result() ?? "";
@@ -587,21 +590,19 @@ class IOTCronJobController extends CI_Controller {
             if(empty($users_list)){
                 continue;
             }
-            
             $newLocationList = array();
             foreach ($locationList as $key => $lrow) {
-                $machine_tag = $this->SitefunctionIot->get_data_by_id("ank_tags","resource_id",$lrow->location_id,"CONCAT('tag',tag_id) AS tag_id",array("virtual_production_status"=>"1","deleted_at"=>"0000-00-00 00:00:00","parameter_name"=>"boolean"),"","","","row")->tag_id ?? "";
-                if($machine_tag == ""){
-                    continue;
-                }
+                // $machine_tag = $this->SitefunctionIot->get_data_by_id("ank_tags","resource_id",$lrow->location_id,"CONCAT('tag',tag_id) AS tag_id",array("virtual_production_status"=>"1","deleted_at"=>"0000-00-00 00:00:00","parameter_name"=>"boolean"),"","","","row")->tag_id ?? "";
+                // if($machine_tag == ""){
+                //     continue;
+                // }
                 
                 $machine_status = $this->IOTModel->checkLastIntervaldata($lrow->location_id);
                 if(!$machine_status){
                     continue;
                 }
-                
+               
                 $check_plan_exists = $this->db->query("SELECT * FROM tbl_production_planning_data WHERE resource_id = ".$lrow->location_id." AND '".CURRENT_DATETIME."' BETWEEN starttime_working AND endtime_working")->row() ?? "";
-
 
                 if(empty($check_plan_exists) || $check_plan_exists == ""){
                     // echo "<pre>";print_r($check_plan_exists);
@@ -637,9 +638,9 @@ class IOTCronJobController extends CI_Controller {
                 // echo "<pre>";print_r($logData);exit;
                 $newLocationList[] = $lrow;
             }
-
+           
             if(empty($newLocationList) && count($newLocationList) <= 0){
-                // echo "Machine offline Not found.";
+                echo "Machine offline Not found.<br />";
                 continue;
             }
 
@@ -648,15 +649,31 @@ class IOTCronJobController extends CI_Controller {
                 $data['module_name'] = $this->SitefunctionIot->get_data_by_id("modules","module_id",$module_id,"module_name",array())[0]->module_name ?? "";
                 $data['locationList'] = $newLocationList; 
                 $html_data =  $this->load->view("cronJob/offline_machine_alert", $data,true);
-                // $cc_mail = "nilesh.pandit@designx.in";
-                $cc_mail = "";
+               
+                $cc_mail = "jaideep.yalavarthi@designx.in";
                 foreach ($users_list as $ekey => $erow) {
-                    $res = $this->EmailModel->sendEmail($erow->email, null, $subject, $html_data,$cc_mail);
+
+                    $arg = (object)array(
+                        "email" => trim($erow->email),
+                        "subject" => $subject,
+                        "message" => $html_data,
+                        "cc" => $cc_mail,
+                        // "is_debug" => true
+                    );
+
+                    $res = $this->EmailModel->sendMailNew($arg); //@Nilesh@200525## added new send mail function 
+                    // $res = $this->EmailModel->sendEmail($erow->email, null, $subject, $html_data,$cc_mail); //
+                    // $res = $this->EmailModel->newSendEmail($erow->email, $subject, $html_data,$cc_mail);
                     if($res){
                         $arg_lg = array("company_id"=>$company_id,"module_id"=>$module_id,"email_id"=>$erow->email,"type"=>"machine_offline_designx","success_flag"=>1);
                         $this->EmailModel->storeEmailLog($arg_lg);
                         echo "Email send successfully to ".$erow->email."<br>";
                     }else{
+                        $error_json = $this->email->print_debugger();
+
+                        $arg_lg = array("company_id"=>$company_id,"module_id"=>$module_id,"email_id"=>$erow->email,"type"=>"machine_offline_designx","success_flag"=>0,"parameter_json" => $error_json);
+                        $this->EmailModel->storeEmailLog($arg_lg);
+
                         echo "Error sending mail to ".$erow->email."<br>";
                     }
                 }
@@ -1078,10 +1095,27 @@ class IOTCronJobController extends CI_Controller {
                 $html_data =  $this->load->view("cronJob/plan_expiry_alert_model", $data,true);
                 $cc_mail = ""; //nilesh.pandit@designx.in
                 foreach ($users_list as $ekey => $erow) {
-                    $res = $this->EmailModel->sendEmail($erow->email, null, $subject, $html_data,$cc_mail);
+
+                    $arg = (object)array(
+                        "email" => trim($erow->email),
+                        "subject" => $subject,
+                        "message" => $html_data,
+                        "cc" => $cc_mail,
+                        // "is_debug" => true
+                    );
+
+                    $res = $this->EmailModel->sendMailNew($arg); //@Nilesh@200525## added new send mail function 
+
+                    // $res = $this->EmailModel->sendEmail($erow->email, null, $subject, $html_data,$cc_mail);
                     if($res){
+                        $arg_lg = array("company_id"=>$company_id,"module_id"=>$module_id,"email_id"=>$erow->email,"type"=>"plan_expiry_alert","success_flag"=>1);
+                        $this->EmailModel->storeEmailLog($arg_lg);
                         echo "Email send successfully to ".$erow->email."<br>";
                     }else{
+                        $error_json = $this->email->print_debugger();
+
+                        $arg_lg = array("company_id"=>$company_id,"module_id"=>$module_id,"email_id"=>$erow->email,"type"=>"plan_expiry_alert","success_flag"=>0,"parameter_json" => $error_json);
+                        $this->EmailModel->storeEmailLog($arg_lg);
                         echo "Error sending mail to ".$erow->email."<br>";
                     }
                 }
