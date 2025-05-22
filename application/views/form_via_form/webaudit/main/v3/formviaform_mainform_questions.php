@@ -443,6 +443,12 @@
                                 onchange="return drpdownOptionSelected(this,'<?= $value->fvf_main_field_id; ?>','<?= $question_count + 1 ?>','<?= $value->is_answer_remark_required ?>','','',<?= $uniqueSectionCount ?>)"
                                 question-unique-id="<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                 maxqnum="<?= $value->fvf_max_question_number; ?>"
+
+                                data-question-count="<?= $question_count + 1 ?>"
+                                is_answer_remark_required="<?= $value->is_answer_remark_required ?>"
+                                answerRemark="<?= $answerRemark ?>"
+                                uniqueSectionCount="<?= $uniqueSectionCount ?>"
+
                                 required>
 
                                 <option value="">--- Select Answer ---</option>
@@ -480,9 +486,9 @@
                                     ?>
                                         <script>
                                             var drpDownSelector = "#dropdownAnswerType_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>";
-                                            document.addEventListener('DOMContentLoaded', function() {
-                                                callDrpdownOptionSelected(drpDownSelector, '<?= $value->fvf_main_field_id; ?>', '<?= $question_count + 1 ?>', '<?= $value->is_answer_remark_required ?>', '<?= $answerRemark ?>', 'onload', '<?= $uniqueSectionCount ?>');
-                                            });
+                                            // document.addEventListener('DOMContentLoaded', function() {
+                                            //     callDrpdownOptionSelected(drpDownSelector, '<?= $value->fvf_main_field_id; ?>', '<?= $question_count + 1 ?>', '<?= $value->is_answer_remark_required ?>', '<?= $answerRemark ?>', 'onload', '<?= $uniqueSectionCount ?>');
+                                            // });
 
                                             <?php
                                             #@mitesh@30012025 - #TotalScroreRepeatSection

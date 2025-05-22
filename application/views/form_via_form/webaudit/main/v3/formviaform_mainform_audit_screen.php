@@ -2122,6 +2122,19 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
     $(function() {
 
+        $(".dropdownAnswertype").each(function(){ //@mitesh@22052025 - When there is preselected values in dropdown then call dropdownselected event for further processing
+            if($(this).val())
+            {
+                var drpDownSelector = $(this).attr('id');
+                var questionId = $(this).attr('data-questionid');
+                var questionCount = $(this).attr('data-question-count');
+                var is_answer_remark_required = $(this).attr('is_answer_remark_required');
+                var answerRemark = $(this).attr('answerRemark');
+                var uniqueSectionCount = $(this).attr('uniqueSectionCount');
+                callDrpdownOptionSelected("#"+drpDownSelector, questionId, questionCount, is_answer_remark_required, answerRemark, 'onload', uniqueSectionCount);
+            }
+        });
+
         <?php
         if ($is_draft_audit) #start@mitesh07052025#FeatureAuditEdit
         {
