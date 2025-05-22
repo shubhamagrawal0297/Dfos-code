@@ -78,6 +78,17 @@ class FormViaFormWebAuditNewController extends CI_Controller
         if ($dashboard_style == 1) {
             $url .= '&offset=0';
         }
+
+        //@mitesh@22052025#mixpanel
+        $this->MixPanelModal->trackActivity(
+            $this->user_id,
+            'My Form Listing',
+            array(
+                "Company ID" =>  $this->company_id,
+                'User Id' => $this->user_id
+            )
+        );
+
         // add return paramenter in function #vipin@03Apr2024
         $form_list_data = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, 'return');
         $form_list  = $form_list_data->Root;

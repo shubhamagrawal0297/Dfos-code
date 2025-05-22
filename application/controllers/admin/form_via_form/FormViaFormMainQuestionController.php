@@ -1815,6 +1815,18 @@ class FormViaFormMainQuestionController extends CI_Controller
         $section_up = array("order_sequence" => $sectionID);
         $this->Sitefunction->updateData("form_via_form_main_sections", "fvf_section_id", $sectionID, $section_up);
 
+        //@mitesh@22052025#mixpanel
+        $this->MixPanelModal->trackActivity(
+            $this->user_id,
+            'Admin - Add Section',
+            array(
+                "Company ID" =>  $this->company_id,
+                'User Id' => $user_id,
+                'Section ID' => $sectionID,
+                'Section Name' => trim($fvf_section_name)
+            )
+        );
+
         $this->session->set_flashdata('success', 'Section Inserted Successfully.');
         redirect($_SERVER['HTTP_REFERER']);
     }
@@ -3588,6 +3600,18 @@ class FormViaFormMainQuestionController extends CI_Controller
         ];
         $this->ActivityLogModel->log_activity($logData);
         //end@kiran@17042025
+
+        //@mitesh@22052025#mixpanel
+        $this->MixPanelModal->trackActivity(
+            $this->user_id,
+            'Admin - Add Questions',
+            array(
+                "Company ID" =>  $this->company_id,
+                'User Id' => $this->user_id,
+                'Section ID' => $section_id,
+                'Form ID' => $fvf_main_form_id
+            )
+        );
 
         if ($this->db->trans_status() === FALSE) {
             $this->db->trans_rollback(); #Rollback
