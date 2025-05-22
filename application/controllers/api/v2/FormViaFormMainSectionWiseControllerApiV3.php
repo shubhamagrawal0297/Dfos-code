@@ -1566,25 +1566,6 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             }
             //end
 
-            //@kiran@21052025 - 382872 - In the form via form tables, I need a column: previous_form_audit_id so there is a link between audit ids between adjacent forms instead of just the linked_mainaudit_id.
-            $previousAuditData = null;
-            if($isFreshAudit == 1 && $linked_mainaudit_id){
-                $this->load->model('v3/Form_audit_model');
-                $previousAuditData = $this->Form_audit_model->findPreviousFormAuditID([
-                    'fvf_main_form_id' => $fvf_main_form_id,
-                    'linked_main_form' => $formdata->linked_main_form,
-                    'linked_mainaudit_id' => $linked_mainaudit_id
-                ]);
-                if($previousAuditData){
-                    $updatePreData = array(
-                        "previous_audit_id" => $previousAuditData['previous_audit_id'],
-                        "previous_form_id" => $previousAuditData['previous_form_id'],
-                    );
-                    $this->Sitefunction->updateData("form_via_form_main_audits","fvf_main_audit_id",$fvf_main_audit_id,$updatePreData);
-                }
-            }
-            //End@kiran@21052025
-
             //@kiran@20052025 - store audit log
             #ActivityLog-start
             $_POST['platform_type'] = $platform_type;
@@ -1600,6 +1581,16 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             $this->ActivityLogModel->log_activity($logData);
             #ActivityLog-end
             //end
+            
+            //@kiran@22052025#botcallsubmit - BOT call on audit submit
+            $this->load->model("v3/BotModel");
+            $this->BotModel->auditSubmitStaticBot([
+                'audit_id' => $fvf_main_audit_id,
+                'isFreshAudit' => $isFreshAudit,
+                "auditor_id" => $user_id,
+                "is_final_audited" => $is_final_audited
+            ]);
+            //end@kiran
 
             //@kiran@13122024#trycatchauditsubmit - Audit Submission done (Final submit)
             $this->db->trans_commit();
