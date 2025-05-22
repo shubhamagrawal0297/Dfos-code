@@ -16,9 +16,10 @@ class BotAuditSubmissionController extends REST_Controller {
             $user_id = $this->input->post("user_id");
             $auditor_id = $this->input->post("auditor_id");
             $audit_id = $this->input->post("audit_id");
+            $fvf_section_id = $this->input->post("fvf_section_id");
             $isFreshAudit = $this->input->post("isFreshAudit");
             $is_final_audited = $this->input->post("is_final_audited");
-
+            log_message("debug","bot-api-data".json_encode($_POST));
             //Token parameter
             $token = $this->input->post("token");
             $dag_run_id = $this->input->post("dag_run_id");
@@ -48,6 +49,52 @@ class BotAuditSubmissionController extends REST_Controller {
             endif;
 
             $linked_mainaudit_id = $auditData->linked_mainaudit_id;
+
+            // @kiran@02052025 - 378256 - Insert "Hide Question Field" row during form auditing and set the default answer to N/A
+            if ($isFreshAudit == 1) 
+            {
+                $this->db->from("form_via_form_main_fields fq")
+                ->join('form_via_form_main_sections fs', 'fs.fvf_section_id = fq.fvf_section_id')
+                ->select('
+                    fq.fvf_main_field_id,
+                    fq.fvf_section_id,
+                    fq.fvf_main_form_id,
+                    fq.fvf_main_field_name,
+                    fq.fvf_main_field_type,
+                    fs.fvf_section_name
+                ')
+                ->where('fq.fvf_main_form_id', $auditData->fvf_main_form_id)
+                ->where('fq.is_hide_question', 1)
+                ->where('fq.deleted_at', '0000-00-00 00:00:00')
+                ->where('fs.deleted_at', '0000-00-00 00:00:00');
+                if (!empty($fvf_section_id)) {
+                    $this->db->where('fq.fvf_section_id', $fvf_section_id);
+                }
+                $hideQuestions = $this->db->get()->result();
+                if (!empty($hideQuestions)) {
+                    $insertHideQn = [];
+                    foreach ($hideQuestions as $hideQn) {
+                        $insertHideQn[] = [
+                            "user_id" => $auditData->user_id,
+                            "fvf_main_audit_id" => $auditData->fvf_main_audit_id,
+                            "fvf_main_form_id" => $hideQn->fvf_main_form_id,
+                            "fvf_main_field_id" => $hideQn->fvf_main_field_id,
+                            "fvf_main_field_name" => $hideQn->fvf_main_field_name,
+                            "fvf_main_field_type" => $hideQn->fvf_main_field_type,
+                            "answer" => "NA",
+                            "fvf_section_id" => $hideQn->fvf_section_id,
+                            "fvf_section_name" => $hideQn->fvf_section_name ?: "",
+                            "linked_mainaudit_id" => $linked_mainaudit_id ?: 0,
+                            "is_secondary_audit" => $auditData->is_secondary_audit ?: 0,
+                            "monthyear" => $requireYearMonth ?? null,
+                            "section_repeat_id" => 0,
+                            "created_at" => CURRENT_DATETIME
+                        ];
+                    }
+                    $this->db->insert_batch('form_via_form_main_audit_answers', $insertHideQn);
+                }
+            }
+            // end@kiran@02052025
 
             //@kiran@21052025 - 382872 - In the form via form tables, I need a column: previous_form_audit_id so there is a link between audit ids between adjacent forms instead of just the linked_mainaudit_id.
             $previousAuditData = null;
