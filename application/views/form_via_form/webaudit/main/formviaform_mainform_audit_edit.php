@@ -1258,7 +1258,15 @@
                     //@mitesh@17022025-#editMultipleImage
                     let currentAnswer = $("input[name=answer]").val();
                     let currentImage = $(thisa).attr("data-current-img");
-                    let newAnswer = currentAnswer.replace(currentImage, data.audit_temp_image);
+                    let newAnswer = '';
+                    if(currentAnswer)
+                    {
+                        newAnswer = currentImage?currentAnswer.replace(currentImage, data.audit_temp_image):cleanCommaSeperatedString(currentAnswer+","+data.audit_temp_image);
+                    }
+                    else
+                    {
+                        newAnswer = data.audit_temp_image;
+                    }
                     $("input[name=answer]").val(newAnswer);
                     $(".current-img-" + question_id).attr("data-current-img", data.audit_temp_image);
                 }
