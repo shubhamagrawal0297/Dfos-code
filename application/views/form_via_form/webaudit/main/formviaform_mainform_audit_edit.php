@@ -1469,11 +1469,20 @@
                         $(thisa).closest('.col-md-8').find('.delete-file').removeClass('hide-btn');
                     }
 
+                    newAnswer = cleanCommaSeperatedString(newAnswer);
+
                     $("input[name=answer]").val(newAnswer);
                     $(".current-img-" + id).attr("data-current-img", data.audit_temp_image);
                 }
             }
         });
+    }
+
+    function cleanCommaSeperatedString(str)
+    {
+        return str.split(',')        // Split into array
+                 .filter(Boolean)   // Remove empty values
+                 .join(',');
     }
 
     function isNAMarked(thiselement, answer_id) {
