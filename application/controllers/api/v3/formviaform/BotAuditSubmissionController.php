@@ -19,7 +19,7 @@ class BotAuditSubmissionController extends REST_Controller {
             $fvf_section_id = $this->input->post("fvf_section_id");
             $isFreshAudit = $this->input->post("isFreshAudit");
             $is_final_audited = $this->input->post("is_final_audited");
-            log_message("debug","bot-api-data".json_encode($_POST));
+            //log_message("debug","bot-api-data".json_encode($_POST));
             //Token parameter
             $token = $this->input->post("token");
             $dag_run_id = $this->input->post("dag_run_id");
@@ -51,7 +51,7 @@ class BotAuditSubmissionController extends REST_Controller {
             $linked_mainaudit_id = $auditData->linked_mainaudit_id;
 
             // @kiran@02052025 - 378256 - Insert "Hide Question Field" row during form auditing and set the default answer to N/A
-            if ($isFreshAudit == 1) 
+            if ($is_final_audited == 1)
             {
                 $this->db->from("form_via_form_main_fields fq")
                 ->join('form_via_form_main_sections fs', 'fs.fvf_section_id = fq.fvf_section_id')
@@ -67,9 +67,6 @@ class BotAuditSubmissionController extends REST_Controller {
                 ->where('fq.is_hide_question', 1)
                 ->where('fq.deleted_at', '0000-00-00 00:00:00')
                 ->where('fs.deleted_at', '0000-00-00 00:00:00');
-                if (!empty($fvf_section_id)) {
-                    $this->db->where('fq.fvf_section_id', $fvf_section_id);
-                }
                 $hideQuestions = $this->db->get()->result();
                 if (!empty($hideQuestions)) {
                     $insertHideQn = [];
