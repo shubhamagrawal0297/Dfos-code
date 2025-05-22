@@ -570,7 +570,14 @@ class FormQuestionNewControllerApi extends REST_Controller
                 "infra_label" => $infra_label,
 
                 "fvf_main_resources" => $fvf_main_resources ? $fvf_main_resources : [],
-                "fvf_main_subresources" => []
+                "fvf_main_subresources" => [],
+                "drilldown_enabled_answer_types" => [ //@mitesh@20052025#DrillDownSelectedValuesJsonDynamic
+                    "DrillDown",
+                    "Api",
+                    "Number",
+                    "Date",
+                    "DateTime"
+                ]
             );
 
             //@kiran@02082024#saveasdraftapikiran - Show draft alert if draft already exists for this form
