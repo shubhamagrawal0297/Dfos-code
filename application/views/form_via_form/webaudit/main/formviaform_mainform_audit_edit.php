@@ -1258,7 +1258,15 @@
                     //@mitesh@17022025-#editMultipleImage
                     let currentAnswer = $("input[name=answer]").val();
                     let currentImage = $(thisa).attr("data-current-img");
-                    let newAnswer = currentAnswer.replace(currentImage, data.audit_temp_image);
+                    let newAnswer = '';
+                    if(currentAnswer)
+                    {
+                        newAnswer = currentImage?currentAnswer.replace(currentImage, data.audit_temp_image):cleanCommaSeperatedString(currentAnswer+","+data.audit_temp_image);
+                    }
+                    else
+                    {
+                        newAnswer = data.audit_temp_image;
+                    }
                     $("input[name=answer]").val(newAnswer);
                     $(".current-img-" + question_id).attr("data-current-img", data.audit_temp_image);
                 }
@@ -1469,11 +1477,20 @@
                         $(thisa).closest('.col-md-8').find('.delete-file').removeClass('hide-btn');
                     }
 
+                    newAnswer = cleanCommaSeperatedString(newAnswer);
+
                     $("input[name=answer]").val(newAnswer);
                     $(".current-img-" + id).attr("data-current-img", data.audit_temp_image);
                 }
             }
         });
+    }
+
+    function cleanCommaSeperatedString(str)
+    {
+        return str.split(',')        // Split into array
+                 .filter(Boolean)   // Remove empty values
+                 .join(',');
     }
 
     function isNAMarked(thiselement, answer_id) {
@@ -1751,7 +1768,7 @@
         if (numberRange) {
             changeNumberAns(numberRange, 
             {
-                is_number_range:<?= $audit_data->is_number_range; ?>,
+                is_number_range:<?= $audit_data->is_number_range?$audit_data->is_number_range:0; ?>,
                 number_min_range:<?= $audit_data->number_min_range; ?>,
                 number_max_range:<?= $audit_data->number_max_range; ?>,
                 question_id:<?= $audit_data->fvf_main_field_id; ?>,

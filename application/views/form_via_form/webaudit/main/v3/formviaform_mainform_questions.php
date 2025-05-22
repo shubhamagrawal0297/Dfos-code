@@ -39,6 +39,7 @@
     </div>
     <?php
     $isDefaultAnsAccept = $other_data->is_defaultans_accept; //@mitesh@09012025 #isDefaultAnsAccept
+    $drillDownEnabledAnswerTypes = (isset($other_data->drilldown_enabled_answer_types) && $other_data->drilldown_enabled_answer_types)?$other_data->drilldown_enabled_answer_types:[]; //@mitesh@20052025#DrillDown-API-Json-Fields-Dynamic
     foreach ($value_sec->question_data as $key => $value) { //Question data loop start
         $numberid = $key + 1;
         if ($value->is_rpn_question) {
@@ -67,7 +68,8 @@
         $taskTargetDate = "";
         $ncRemark = "";
         $workFlowData = false;
-
+        $isAutoFillAnswer = $value->is_autofill_answer;//@mitesh@15052025#AutofillAns
+        
         //In case of save as draft or clone the answer_object key exist in API so bind related answer in below condition
         if (isset($value->answer_object) && isset($value->answer_object->answer)) {
 
@@ -102,19 +104,10 @@
             }
         }
 
-        //@mitesh@09012025 #isDefaultAnsAccept
-        if ($isDefaultAnsAccept && !$queAnswer) {
+        //@mitesh@09012025 #isDefaultAnsAccept  //@mitesh@15052025#AutofillAns
+        if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer) {
             if (
-                $value->fvf_main_field_type == "Textbox" ||
-                $value->fvf_main_field_type == "QrBarCode" ||
-                $value->fvf_main_field_type == "QrCode" ||
-                $value->fvf_main_field_type == "Bluetooth" ||
-                $value->fvf_main_field_type == "Location" ||
-                $value->fvf_main_field_type == "ocr_scan" ||
-                $value->fvf_main_field_type == "SpecialBarcode" ||
-                $value->fvf_main_field_type == "rfid" ||
-                $value->fvf_main_field_type == "Email"
-
+                $value->fvf_main_field_type == "Textbox" 
             ) {
                 $queAnswer = "NA";
             } else if ($value->fvf_main_field_type == "DateTime") {
@@ -325,10 +318,13 @@
                         <?php
                         } else if ($value->fvf_main_field_type == "DateTime") { ?>
                             <input
+                                data-sectionkey="<?= $uniqueSectionCount ?>"
+                                data-question-id="<?= $value->fvf_main_field_id; ?>"
+                                data-question-type="<?=$value->fvf_main_field_type?>"
                                 type="text"
                                 name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
                                 value="<?= $queAnswer; ?>"
-                                class="required_input form-control m_datetimepicker_datetime question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
+                                class="required_input form-control <?=in_array($value->fvf_main_field_type,$drillDownEnabledAnswerTypes)?'other_answer_type_drilldown':''?> m_datetimepicker_datetime question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                 required>
                         <?php
                         } else if ($value->fvf_main_field_type == "Date") {
@@ -361,13 +357,16 @@
                             }
                         ?>
                             <input
+                                data-sectionkey="<?= $uniqueSectionCount ?>"
+                                data-question-id="<?= $value->fvf_main_field_id; ?>"
+                                data-question-type="<?=$value->fvf_main_field_type?>"
                                 type="text"
                                 name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
                                 value="<?= $queAnswer ? $queAnswer : $currentDate ?>"
                                 data-start-date="<?= $minDate ?>" 
                                 data-end-date="<?= $maxDate ?>"
                                 placeholder="yyyy-mm-dd"
-                                class="required_input form-control m_datetimepicker_date question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
+                                class="required_input form-control <?=in_array($value->fvf_main_field_type,$drillDownEnabledAnswerTypes)?'other_answer_type_drilldown':''?> m_datetimepicker_date question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                 required
                                 readonly>
                         <?php
@@ -393,8 +392,8 @@
                                     $value_op->is_option_remark_required = 1;
                                 }
 
-                                //@mitesh@09012025 #isDefaultAnsAccept
-                                if ($isDefaultAnsAccept && !$queMultipleAnswer && $key_op == 0) {
+                                //@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
+                                if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queMultipleAnswer && $key_op == 0) {
                                     $queMultipleAnswer = [$value_op->fvf_main_field_option_name];
                                 }
                             ?>
@@ -444,6 +443,12 @@
                                 onchange="return drpdownOptionSelected(this,'<?= $value->fvf_main_field_id; ?>','<?= $question_count + 1 ?>','<?= $value->is_answer_remark_required ?>','','',<?= $uniqueSectionCount ?>)"
                                 question-unique-id="<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                 maxqnum="<?= $value->fvf_max_question_number; ?>"
+
+                                data-question-count="<?= $question_count + 1 ?>"
+                                is_answer_remark_required="<?= $value->is_answer_remark_required ?>"
+                                answerRemark="<?= $answerRemark ?>"
+                                uniqueSectionCount="<?= $uniqueSectionCount ?>"
+
                                 required>
 
                                 <option value="">--- Select Answer ---</option>
@@ -454,8 +459,8 @@
                                         $value_op->is_option_remark_required = 1;
                                     }
 
-                                    //@mitesh@09012025 #isDefaultAnsAccept
-                                    if ($isDefaultAnsAccept && !$queAnswer && $key_op == 0) {
+                                    //@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
+                                    if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
                                         $queAnswer = $value_op->fvf_main_field_option_name;
                                     }
 
@@ -481,9 +486,9 @@
                                     ?>
                                         <script>
                                             var drpDownSelector = "#dropdownAnswerType_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>";
-                                            document.addEventListener('DOMContentLoaded', function() {
-                                                callDrpdownOptionSelected(drpDownSelector, '<?= $value->fvf_main_field_id; ?>', '<?= $question_count + 1 ?>', '<?= $value->is_answer_remark_required ?>', '<?= $answerRemark ?>', 'onload', '<?= $uniqueSectionCount ?>');
-                                            });
+                                            // document.addEventListener('DOMContentLoaded', function() {
+                                            //     callDrpdownOptionSelected(drpDownSelector, '<?= $value->fvf_main_field_id; ?>', '<?= $question_count + 1 ?>', '<?= $value->is_answer_remark_required ?>', '<?= $answerRemark ?>', 'onload', '<?= $uniqueSectionCount ?>');
+                                            // });
 
                                             <?php
                                             #@mitesh@30012025 - #TotalScroreRepeatSection
@@ -512,8 +517,8 @@
                                 <option value="">--- Select Resource ---</option>
                                 <?php
                                 foreach ($value->field_options as $key_op => $value_op) {
-                                    //@mitesh@09012025 #isDefaultAnsAccept
-                                    if ($isDefaultAnsAccept && !$queAnswer && $key_op == 0) {
+                                    //@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
+                                    if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
                                         $queAnswer = $value_op->fvf_main_field_option_name;
                                     }
                                 ?>
@@ -538,8 +543,8 @@
                                 <option value="">--- Select Material ---</option>
                                 <?php
                                 foreach ($value->field_options as $key_op => $value_op) {
-                                    //@mitesh@09012025 #isDefaultAnsAccept
-                                    if ($isDefaultAnsAccept && !$queAnswer && $key_op == 0) {
+                                    //@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
+                                    if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
                                         $queAnswer = $value_op->fvf_main_field_option_name;
                                     }
                                     $selected = $value_op->fvf_main_field_option_name == $queAnswer ? 'selected' : '';
@@ -592,8 +597,8 @@
                                 <option value="">--- Select SKU ---</option>
                                 <?php
                                 foreach ($value->field_options as $key_op => $value_op) {
-                                    //@mitesh@09012025 #isDefaultAnsAccept
-                                    if ($isDefaultAnsAccept && !$queAnswer && $key_op == 0) {
+                                    //@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
+                                    if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
                                         $queAnswer = $value_op->fvf_main_field_option_name;
                                     }
                                     $selected =  $value_op->fvf_main_field_option_name == $queAnswer ? 'selected' : '';
@@ -633,8 +638,8 @@
                                 <option value="">--- Select User ---</option>
                                 <?php
                                 foreach ($value->field_options as $key_op => $value_op) {
-                                    if ($isDefaultAnsAccept && !$queAnswer && $key_op == 0) {
-                                        //@mitesh@09012025 #isDefaultAnsAccept
+                                    if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
+                                        //@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
                                         $queAnswer = $value_op->fvf_main_field_option_name;
                                     }
                                     $selected =  $value_op->fvf_main_field_option_name == $queAnswer ? 'selected' : '';
@@ -660,8 +665,8 @@
                                 <option value="">--- Select Value ---</option>
                                 <?php
                                 foreach ($value->field_options as $key_op => $value_op) {
-                                    //@mitesh@09012025 #isDefaultAnsAccept
-                                    if ($isDefaultAnsAccept && !$queAnswer && $key_op == 0) {
+                                    //@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
+                                    if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
                                         $queAnswer = $value_op->fvf_main_field_option_name;
                                     }
                                     $selected = $value_op->fvf_main_field_option_name == $queAnswer ? 'selected' : '';
@@ -688,8 +693,8 @@
                                 <option value="">--- Select Shift ---</option>
                                 <?php
                                 foreach ($value->field_options as $key_op => $value_op) {
-                                    //@mitesh@09012025 #isDefaultAnsAccept
-                                    if ($isDefaultAnsAccept && !$queAnswer && $key_op == 0) {
+                                    //@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
+                                    if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
                                         $queAnswer = $value_op->fvf_main_field_option_name;
                                     }
                                     $selected = $value_op->fvf_main_field_option_name == $queAnswer ? 'selected' : '';
@@ -712,11 +717,12 @@
 
                             <!-- //@mitesh@07042025#PreventAutoSelectionInRepeatSection -- repeat_section_call attributed added with default false -->
                             <select
+                                data-isautofill='<?=$isAutoFillAnswer?>'
                                 data-fieldtype='drilldown'
-                                class="required_input form-control drillDown-select DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> drillDown-select-<?= $uniqueSectionCount ?> dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> dd_relational_<?= $value->drilldown_relational_qn_id; ?> question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
+                                class="required_input form-control drillDown-select <?=in_array($value->fvf_main_field_type,$drillDownEnabledAnswerTypes)?'dropdown_answer_type_drilldown':''?> DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> drillDown-select-<?= $uniqueSectionCount ?> dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> dd_relational_<?= $value->drilldown_relational_qn_id; ?> question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                 data-sectionkey="<?= $uniqueSectionCount ?>"
                                 data-section-id="<?= $value_sec->fvf_section_id; ?>"
-                                data-question-type="drilldown"
+                                data-question-type="<?=$value->fvf_main_field_type?>"
                                 repeat_section_call = "<?=isset($repeat_section_call) && $repeat_section_call ? 1: 0?>" 
                                 data-question-id="<?= $value->fvf_main_field_id; ?>"
                                 data-drilldown_api="<?= htmlspecialchars($value->drilldown_api, ENT_QUOTES, 'UTF-8'); ?>"  
@@ -759,8 +765,8 @@
                             */
                             ?>
                             <select
-                                class="api_answer_type required_input form-control DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> api_answer_type_<?= $value->fvf_main_field_id; ?> question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
-                                data-fieldtype='api'
+                                class="<?=in_array($value->fvf_main_field_type,$drillDownEnabledAnswerTypes)?'dropdown_answer_type_drilldown':''?> required_input form-control DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> api_answer_type_<?= $value->fvf_main_field_id; ?> question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
+                                data-question-type='<?=$value->fvf_main_field_type?>'
                                 data-section-id="<?= $value_sec->fvf_section_id; ?>"
                                 id="api_answer_type_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                 name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
@@ -772,8 +778,8 @@
                                 <option value="">--- Select Value ---</option>
                                 <?php
                                 foreach ($value->field_options as $key_op => $value_op) {
-                                    //@mitesh@09012025 #isDefaultAnsAccept
-                                    if ($isDefaultAnsAccept && !$queAnswer && $key_op == 0) {
+                                    //@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
+                                    if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
                                         $queAnswer = $value_op->fvf_main_field_option_name;
                                     }
                                     $selected = ($queAnswer && $value_op->fvf_main_field_option_name == $queAnswer) ? 'selected' : '';
@@ -830,8 +836,8 @@
                                         $value_op->is_option_remark_required = 1;
                                     }
 
-                                    //@mitesh@09012025 #isDefaultAnsAccept
-                                    if ($isDefaultAnsAccept && !$queAnswer && $key_op == 0) {
+                                    //@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
+                                    if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
                                         $queAnswer = $value_op->fvf_main_field_option_name;
                                     }
                                 ?>
@@ -958,11 +964,12 @@
                                 <input
                                     data-sectionkey="<?= $uniqueSectionCount ?>"
                                     data-question-id="<?= $value->fvf_main_field_id; ?>"
+                                    data-question-type="<?=$value->fvf_main_field_type?>"
+                                    class="required_input form-control <?=in_array($value->fvf_main_field_type,$drillDownEnabledAnswerTypes)?'other_answer_type_drilldown':''?>"
                                     type="number"
                                     id="numberidv_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                     name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
                                     value="<?= $queAnswer ?>"
-                                    class="required_input form-control number_answer_type"
                                     oninput="return checkFormValidation(this,{is_number_range:<?= $value->is_number_range; ?>,number_min_range:<?= $value->number_min_range; ?>,number_max_range:<?= $value->number_max_range; ?>,question_id:<?= $value->fvf_main_field_id; ?>,is_nc_flag:<?= $value->is_nc_flag; ?>},null, '<?= $uniqueSectionCount ?>')"
                                     esg_answer_formula="<?= $value->esg_answer_formula ?>"
                                     number_max_range="<?= $value->number_max_range ?>"
@@ -972,15 +979,17 @@
                                     required>
                             <?php }
                             //end
-                            else { ?>
+                            else {                                
+                                ?>
                                 <input
                                     data-sectionkey="<?= $uniqueSectionCount ?>"
                                     data-question-id="<?= $value->fvf_main_field_id; ?>"
+                                    data-question-type="<?=$value->fvf_main_field_type?>"
                                     type="number"
                                     id="numberidv_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                     name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
                                     value="<?= $queAnswer ?>"
-                                    class="required_input form-control number_answer_type question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
+                                    class="required_input form-control <?=in_array($value->fvf_main_field_type,$drillDownEnabledAnswerTypes)?'other_answer_type_drilldown':''?> question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                     oninput="return checkNumberRange(this,{is_number_range:<?= $value->is_number_range ? $value->is_number_range : 0; ?>,number_min_range:<?= $value->number_min_range; ?>,number_max_range:<?= $value->number_max_range; ?>,question_id:<?= $value->fvf_main_field_id; ?>,is_nc_flag:<?= $value->is_nc_flag; ?>,is_remark_outrange:<?= $value->is_remark_outrange; ?>,is_answer_remark:<?= $value->is_answer_remark; ?>,is_answer_remark_required:<?= $value->is_answer_remark_required; ?>},'<?= $uniqueSectionCount ?>')"
                                     is_outrange_nc_enabled="<?= $value->is_outrange_nc_enabled ?>"
                                     required>
@@ -1012,7 +1021,8 @@
                             //check if question of range exist in form #vipin@09May2023
                             $is_range = 1;
                             $range_que[] = $value->fvf_main_field_id . "_" . $uniqueSectionCount;
-                            if ($isDefaultAnsAccept && !$queAnswer) {
+                            //@mitesh@15052025#AutofillAns
+                            if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer) {
                                 $queAnswer = $value->scoring_min_range;
                             }
                         ?>
@@ -1189,7 +1199,7 @@
                                     <div class="imagepreviewdiv imagepreviewdiv_ma_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"></div>
                                 </div>
                                 <!-- Camera -->
-                                <div class="cameraDiv_ma_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> col-md-12 p-0" style="display:none;">
+                                <div class="cameraDiv_ma_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> col-md-12 p-0 mt-2" style="display:none;">
                                     <div class="cameraView_ma_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> col-md-4 pl-0">
                                         <video class="video-div" id="video_ma_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>" width="320" height="240" autoplay></video>
                                         <button type="button" class="btn btn-primary" onclick="fnCapureImage(this,'<?= $value->fvf_main_field_id; ?>','<?= $uniqueSectionCount ?>','MultipleImage','<?= $value->multi_imageupload_limit; ?>')" accesskey="a"><i class="fa fa-camera" title="Capture"></i></button>
