@@ -122,7 +122,10 @@ button.dt-button:hover:not(.disabled), div.dt-button:hover:not(.disabled), a.dt-
     table.dataTable thead th, table.dataTable tfoot th { font-weight: 400 !important; color: #2C2D33; text-transform: capitalize; font-size: 14px;}
     #sample_1_filter label { margin-bottom: 0px !important;}
     .dropdown-menu.dropdown-menu-right { padding: 0 !important;}
-    .dropdown-item img { margin-right: 8px;}
+    .dropdown-item img { margin-right: 8px; width: 17px; height: 17px;}
+    .m-portlet__body {
+        padding-bottom: 20px;
+    }
     .dropdown-menu .dropdown-item:last-child {
         border-bottom: none;
     }

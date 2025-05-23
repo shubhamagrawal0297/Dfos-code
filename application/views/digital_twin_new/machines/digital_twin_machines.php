@@ -36,14 +36,14 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
     }
 
     table#sample_1>thead th#actionCol {
-        max-width: 550px;
-        min-width: 450px;
+        max-width: 50px;
+        min-width: 50px;
     }
 
-    table#sample_1>thead th#mxwidcol {
+    /* table#sample_1>thead th#mxwidcol {
         max-width: 450px;
         min-width: 450px;
-    }
+    } */
 
     /* table#sample_1 > tbody td{ */
     /* max-width: 350px; */
@@ -86,19 +86,25 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
         content: none !important;
     }
     .custom-file-control:lang(en)::before{
-        content: "Import" !important;
+        content: " " !important;
     }
     #file2{
-        min-width: 70px !important;
-        width: 50px !important;
+        min-width: 20px !important;
+        width: 20px !important;
+        height: 20px;
     }
     .custom-file-control::before{
-        color: #fff !important;
+        /* color: #fff !important;
         background-color: #00a963 !important;
         border-color: #00a963 !important;
         border-radius: 4px !important;
-        cursor: pointer !important;
+        cursor: pointer !important; */
     }
+    .custom-file-control {
+        height:0; padding: 0; line-height: 0; border: none; border-radius: 0; background-color: #fff;
+    }
+    .custom-file-control::before { padding: 0; border: none;}
+    .importIcon { position: absolute; left: -1px; top: 0px;}
 </style>
 <div class="m-content">
     <?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
@@ -124,13 +130,14 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
 
                             <th>ID</th>
                             <th id="actionCol">Action</th>
-                            <th>QR Code </th>
+                            <th>QR </th>
                             <th>Name</th>
                             <th id="mxwidcol" data-sortable="true">Modules</th>
                             <!-- <th>Resource IP </th> -->
                             <th>Status</th>
-                            <th>QR Code Show Detail</th>
-                            <th>Batch Compatibility</th>
+                            <th>Show QR</th>
+                            <th>Batch</th>
+                            <th>IOT</th>
                             <th id="mxwidcol">IOT Compatibility</th>
                         </tr>
                     </thead>
@@ -286,6 +293,23 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
         </div>
     </div>
 </div>
+<div class="modal fade" id="qrCodeModel" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    Scan QR
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="userQrCodeDiv">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 <!-- end  -->
 
 <?php $this->load->view("layout/footer"); ?>
@@ -342,8 +366,57 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                 {
                     data: 'machine_id'
                 },
-
                 {
+                    data: '',
+                    visible: user_role == 8 ? false : true,
+                    class:'text-center',
+                    render: function(data, type, detail, meta) {
+                        var html_action = '';
+                        let isEditIconAvailable = `<?=$isEditIconAvailable ? true : false;?>`;
+                        let isDeleteAvailable = `<?=$isDeleteAvailable ? true : false;?>`;
+                        let isMappingAvailable = `<?=$isMappingAvailable ? true : false;?>`;
+                        let isAssignSiteAvailable = `<?=$isAssignSiteAvailable ? true : false;?>`;
+                        let isAssignPlantAvailable = `<?=$isAssignPlantAvailable ? true : false;?>`;
+                        let showLogHistoryIcon = `<?=$showLogHistoryIcon ? true : false;?>`;
+                        var deletemsg = "'Are you sure want to delete?'";
+                        var prm_msg = "'Are you sure want to create parameter to resource ?'";
+                        
+                        html_action += `<a class="dropdown-item editMachineBtn" rel="${detail.machine_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>`;
+                        html_action += `<a class="dropdown-item mapMachine" rel="${detail.machine_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Machine Map"> Machine Map </a>`;
+                        html_action += `<a class="dropdown-item resourceOperatorBtn" rel="${detail.machine_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Tag.svg?>" alt="Operator"> Operator </a>`;
+                        html_action += `<a class="dropdown-item" href="${site_url}admin/location/additionalinfo/add?location_id=${detail.machine_id}"><img src="<?= site_url(); ?>assets/image_used/Metrix.svg?>" alt="Edit"> Add/Edit info </a>`;
+                        html_action += `<a class="dropdown-item" machineMetadata rel="${detail.machine_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/3dcube.svg?>" alt="Meta Data"> Meta Data </a>`;
+                        
+                        if (detail.compatibility_status != 0 || detail.batch_compatible != 0) {
+                            html_action += `<a class="dropdown-item" href="${site_url}admin/resource_allocation/lists/${detail.machine_id}" onclick="return confirm(${prm_msg})" title="Parameter"><img src="<?= site_url(); ?>assets/image_used/arrow-square-up.svg?>">Parameter</a>`;
+                            html_action += `<a class="dropdown-item export_variable" rel="${detail.machine_id}" title="Export Variable" href="#"><img src="<?= site_url(); ?>assets/image_used/export.svg?>">Export Variable</a>`;
+                        }
+                        if (detail.compatibility_status == 1) {
+                            html_action += `<a class="dropdown-item resource_setting" rel="${detail.machine_id}" title="Resource Setting"><img src="<?= site_url(); ?>assets/image_used/Table Action.svg?>" alt="Resource Setting">Resource Setting</a>`;
+                        }
+                        if (detail.resource_qrcode_url && detail.resource_qrcode_url) {
+                            html_action += `<a class="dropdown-item qrCode" rel="${detail.resource_qrcode_url}" href="#"><img src="<?= site_url(); ?>assets/image_used/Qr.svg?>" alt="QR"> QR Details </a>`;
+                        }
+                        if (detail.batch_compatible == 1) {
+                            html_action += `<a class="dropdown-item batch_setting" rel="${detail.machine_id}" title="Batch Compatible Machine Setting"><img src="<?= site_url(); ?>assets/image_used/Qr.svg?>" alt="QR">Batch Compatible</i>`;
+                        }
+                        if (user_role != 5) {
+                            html_action += `<a class="dropdown-item" href="${site_url}admin/location/delete/${detail.machine_id}" onclick="return confirm(${deletemsg})"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>`;
+                        }
+
+                        return '\
+                            <div class="dropdown">\
+                                <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
+                                    <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">\
+                                </a>\
+                                <div class="dropdown-menu dropdown-menu-right">\
+                                    '+html_action+'\
+                                </div>\
+                            </div>\
+                        ';
+                    },
+                },
+                /*{
                     data: '',
                     visible: user_role == 8 ? false : true,
                     render: function (data, type, detail, meta) {
@@ -395,7 +468,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                             return "";
                         }
                     },
-                },
+                },*/
                 {
                     data: '',
                     visible: user_role == 8 ? true : false,
@@ -435,8 +508,13 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                     render: function (data, type, detail, meta) {
                         var is_checkd = detail.location_status == 1 ? 'checked' : '';
 
-                        return `<input type="checkbox" value="${detail.location_status}" ${is_checkd} onclick="resource_status(this);" id="resource_status" style="width:18px;height:18px;" rel="${detail.machine_id}" name="resource_status">`;
-                        /*return `<input data-switch="true" class="resource_status make-switch" rel="${detail.machine_id}" type="checkbox" data-on-text="Enable" data-off-text="Disable" ${is_checkd} data-on-color="brand" >`;*/
+                        //return `<input type="checkbox" value="${detail.location_status}" ${is_checkd} onclick="resource_status(this);" id="resource_status" style="width:18px;height:18px;" rel="${detail.machine_id}" name="resource_status">`;
+                        return `<span class="m-switch m-switch--outline m-switch--warning">
+                                    <label>
+                                        <input type="checkbox" class="resource_status" name="resource_status" rel="${detail.machine_id}" ${is_checkd}>
+                                        <span></span>
+                                    </label>
+                                </span>`;
                     },
                 },
                 {
@@ -445,7 +523,13 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                     render: function (data, type, detail, meta) {
                         var is_checkd = detail.is_showdetail_qrcode == 1 ? 'checked' : '';
 
-                        return `<input type="checkbox" value="${detail.is_showdetail_qrcode}" ${is_checkd} onclick="is_showdetail_qrcode(this);" id="is_showdetail_qrcode" style="width:18px;height:18px;" rel="${detail.machine_id}" name="is_showdetail_qrcode">`;
+                        //return `<input type="checkbox" value="${detail.is_showdetail_qrcode}" ${is_checkd} onclick="is_showdetail_qrcode(this);" id="is_showdetail_qrcode" style="width:18px;height:18px;" rel="${detail.machine_id}" name="is_showdetail_qrcode">`;
+                        return `<span class="m-switch m-switch--outline m-switch--warning">
+                                    <label>
+                                        <input type="checkbox" class="is_showdetail_qrcode" name="is_showdetail_qrcode" rel="${detail.machine_id}" ${is_checkd}>
+                                        <span></span>
+                                    </label>
+                                </span>`;
                     },
                 },
                 {
@@ -454,9 +538,29 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                         if (detail.compatibility_status == 0) {
                             var is_checkd = detail.batch_compatible == 1 ? 'checked' : '';
 
-                            return `<input type="checkbox" value="${detail.batch_compatible}" ${is_checkd} onclick="batch_status(this);" id="batch_status" style="width:18px;height:18px;" rel="${detail.machine_id}" name="batch_status">`;
-
-                            /*return `<input data-switch="true" class="batch_status make-switch" rel="${detail.machine_id}" type="checkbox" data-on-text="Enable" data-off-text="Disable" ${is_checkd} data-on-color="brand" >`;*/
+                            //return `<input type="checkbox" value="${detail.batch_compatible}" ${is_checkd} onclick="batch_status(this);" id="batch_status" style="width:18px;height:18px;" rel="${detail.machine_id}" name="batch_status">`;
+                            return `<span class="m-switch m-switch--outline m-switch--warning">
+                                    <label>
+                                        <input type="checkbox" class="batch_status" name="batch_status" rel="${detail.machine_id}" ${is_checkd}>
+                                        <span></span>
+                                    </label>
+                                </span>`;
+                        } else {
+                            return ``;
+                        }
+                    },
+                },
+                {
+                    data: '',
+                    render: function (data, type, detail, meta) {
+                        var is_checkd = detail.compatibility_status == 1 ? 'checked' : '';
+                        if (detail.batch_compatible == 0) {
+                            return `<span class="m-switch m-switch--outline m-switch--warning">
+                                    <label>
+                                        <input type="checkbox" class="location_compatibility" name="location_compatibility" rel="${detail.machine_id}" ${is_checkd}>
+                                        <span></span>
+                                    </label>
+                                </span>`;
                         } else {
                             return ``;
                         }
@@ -474,20 +578,27 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                         //@Nilesh@22072024 enable planning add metrix button if status = 1  && detail.planning_status == 1 
                         if (detail.compatibility_status == 1 && detail.planning_status == 1 && detail.planning_required_status == 1) {
 
-                            matrix_btn = `<a href="${site_url}admin/mould/add/${detail.machine_id}" class="btn btn-blueButton ml-2 mb-2">Add Matrix</a>`;
-                            table_activation_btn = `<a href="javascript:void(0)" class="btn btn-primary ml-2 mb-2 tbl_btn" rel="${detail.machine_id}" data-rel="${detail.machine_name}" >Table Action</a>`;
+                            matrix_btn = `<a href="${site_url}admin/mould/add/${detail.machine_id}" class="ml-2 mb-2" title="Add Matrix"><img src="<?= site_url(); ?>assets/image_used/matrix.svg?>"/></a>`;
+                            table_activation_btn = `<a href="javascript:void(0)" title="Table Action" class="ml-2 mb-2 tbl_btn" rel="${detail.machine_id}" data-rel="${detail.machine_name}" ><img src="<?= site_url(); ?>assets/image_used/layer.svg?>"/></a>`;
                             
                             <?php if($isBulkUploadAvailable) :?>
-                                export_btn = `<button class="btn btn-danger btn-export ml-2 mb-2" title="Export File?" rel="${detail.machine_id}" data-rel="row" >Export File</button>`;
-                                custom_file = `<label class="custom-file"><input type="file" id="file2" class="custom-file-input" accept="application/vnd.ms-excel"  rel="${detail.machine_id}" ><span class="custom-file-control form-control"></span></label>`;
+                                //export_btn = `<button class="btn btn-danger btn-export ml-2 mb-2" title="Export File?" rel="${detail.machine_id}" data-rel="row" >Export File</button>`;
+                                //custom_file = `<label class="custom-file"><input type="file" id="file2" class="custom-file-input" accept="application/vnd.ms-excel"  rel="${detail.machine_id}" ><span class="custom-file-control form-control"></span></label>`;
+
+                                export_btn = `<a class="btn-export ml-2 mb-2" title="Export File?" rel="${detail.machine_id}" data-rel="row" ><img src="<?= site_url(); ?>assets/image_used/matrix.svg?>"/></a>`;
+                                custom_file = `<label class="custom-file"><input type="file" id="file2" class="custom-file-input1" accept="application/vnd.ms-excel"  rel="${detail.machine_id}" ><img src="<?= site_url(); ?>assets/image_used/layer.svg?>" class="importIcon"/></label>`;
+
                             <?php endif; ?>
                         }
 
-                        if (detail.batch_compatible == 1) {
+                        /*if (detail.batch_compatible == 1) {
                             return `${matrix_btn}${table_activation_btn}${export_btn}${custom_file}`;
-                        } else {
+                        } 
+                        else {
                             return `<input type="checkbox" value="${detail.compatibility_status}" ${is_checkd} onclick="location_compatibility(this);" id="location_compatibility" style="width:18px;height:18px;" rel="${detail.machine_id}" name="location_compatibility"> ${matrix_btn}${table_activation_btn}${export_btn}${custom_file}`;
-                        }
+                        }*/
+
+                        return `${matrix_btn}${table_activation_btn}${export_btn}${custom_file}`;
                     },
                 },
             ]
@@ -520,7 +631,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
     });
 
     // @Nilesh@040425## iinsert excel file data to raw table
-    $("#sample_1").on("change", ".custom-file-input", function(){
+    $("#sample_1").on("change", ".custom-file-input1", function(){
         var location_id = $(this).attr("rel");
         // alert(location_id);
         if(!location_id){
@@ -552,14 +663,13 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
         });
     });
 
-
     // end
-
-    function resource_status(thisStatus) {
-        var status = document.getElementById("resource_status").checked;
-        var location_id = $(thisStatus).attr("rel");
-        status = thisStatus.checked == true ? 'Enable' : 'Disable';
-        // status = status == true ? 'Enable' : 'Disable';
+    $(document).on('change', '.resource_status', function(e) {
+        e.preventDefault();
+        var $this = $(this);
+        var status_state = e.target.checked;
+        var status = status_state == true ? 'Enable' : 'Disable';
+        var location_id = $this.attr("rel");
         var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
         $.ajax({
             type: 'POST',
@@ -571,14 +681,15 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
             },
             success: function (data) { }
         });
+    });
 
-    }
     // #vipin#28mar2023
-    function is_showdetail_qrcode(thisStatus) {
-        var status = document.getElementById("is_showdetail_qrcode").checked;
-        var location_id = $(thisStatus).attr("rel");
-        status = thisStatus.checked == true ? 'Enable' : 'Disable';
-        // status = status == true ? 'Enable' : 'Disable';
+    $(document).on('change', '.is_showdetail_qrcode', function(e) {
+        e.preventDefault();
+        var $this = $(this);
+        var status_state = e.target.checked;
+        var status = status_state == true ? 'Enable' : 'Disable';
+        var location_id = $this.attr("rel");
         var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
         $.ajax({
             type: 'POST',
@@ -590,8 +701,8 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
             },
             success: function (data) { }
         });
+    });
 
-    }
     $("#sample_1").on("click", ".export_variable", function () {
         var location_id = $(this).attr("rel");
         $.ajax({
@@ -622,27 +733,19 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
         });
     });
     /*$('#sample_1').on('switchChange.bootstrapSwitch', '.location_compatibility', function(e, state) {*/
-    function location_compatibility(thisStatus) {
-        //added by vipin@03May2023
-        var $this = $(thisStatus);
-        var status;
-        var status1;
-        if ($this.is(":checked")) {
-            status = 'Enable';
-        } else {
-            status = 'Disable';
-        }
-        //end   
-
-        // var status = document.getElementById("location_compatibility").checked;  
-        var location_id = $(thisStatus).attr("rel");
-        status1 = status;
+    //function location_compatibility(thisStatus) 
+    $(document).on('change', '.location_compatibility', function(e) {
+        e.preventDefault();
+        var $this = $(this);
+        var status_state = e.target.checked;
+        var status = status_state == true ? 'Enable' : 'Disable';
+        var location_id = $this.attr("rel");
         var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
         $.ajax({
             type: 'POST',
             url: site_url + 'admin/settings/infra/infraSettings/LocationController/locationCompatibilityChange',
             data: {
-                status: status1,
+                status: status,
                 location_id: location_id,
                 'csrf_token': csrf_token
             },
@@ -650,21 +753,17 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                 $('#sample_1').DataTable().ajax.reload(null, false);
             }
         });
+    });
 
-    }
-
-    function batch_status(thisStatus) {
+    //function batch_status(thisStatus) 
+    $(document).on('change', '.batch_status', function(e) {
+        e.preventDefault();
+        var $this = $(this);
+        var status_state = e.target.checked;
+        var status = status_state == true ? 'Enable' : 'Disable';
         //added by vipin@03May2023
         // var status = document.getElementById("batch_status").checked;  
-        var location_id = $(thisStatus).attr("rel");
-        var $this = $(thisStatus);
-        var status;
-        if ($this.is(":checked")) {
-            status = 'Enable';
-        } else {
-            status = 'Disable';
-        }
-        // status = status == true ? 'Enable' : 'Disable';
+        var location_id = $this.attr("rel");
         //end
         var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
         $.ajax({
@@ -679,7 +778,8 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                 $('#sample_1').DataTable().ajax.reload(null, false);
             }
         });
-    }
+    });
+
     $("#sample_1").on("click", ".onChangeClick", function () {
         var onchange_statu = "";
         var location_id = $(this).data('id');
@@ -900,5 +1000,11 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
             $complete.hide();
             $link.text('View More...').removeClass('show-less').addClass('show-more');
         }
+    });
+    //@bhavesh-22052205 - Qrcode display in modal
+    $("#sample_1").on("click", ".qrCode", function(){
+        var userQr = $(this).attr("rel");
+        $(".userQrCodeDiv").html('<img src="'+userQr+'" alt="QR code" style="width:100%" />');
+        $('#qrCodeModel').modal('toggle');
     });
 </script>
