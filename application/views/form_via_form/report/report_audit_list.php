@@ -15,7 +15,7 @@ $audited_by_clm = $this->ReportColumnDynamicModel->findReportColumnName($report_
 $group_id = $this->session->userdata("is_user_logged_in")['group_id'];// @maulik @20112024 ##userpersona
 // @maulik @20112024 ##userpersona
 
-$isAuditDeleteAvailable = $user_role == 2 ? true : false; //@kiran@23052025 - Enable the delete option for Company Admins. For IT Admins, enable it only when a group is assigned and the delete option is permitted.
+$isAuditDeleteAvailable = $user_role == 2 ? true : false; //@kiran@23052025 bug- Delete option not showing Audit Report - Enable the delete option for Company Admins. For IT Admins, enable it only when a group is assigned and the delete option is permitted.
 
 if(!empty($group_id) )
 {
