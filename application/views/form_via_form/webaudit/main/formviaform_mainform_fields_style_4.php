@@ -813,6 +813,7 @@ if ($is_open_url) {
 											?>
 												<option 
 													data-optionid='<?=$value_op->fvf_main_field_option_id?>' 
+													data-optionvalue='<?=$value_op->fvf_main_field_option_id?>' 
 													value="<?= $value_op->fvf_main_field_option_name; ?>" 
 													api_parameters_object='<?= json_encode($value_op->api_parameters_object); ?>'
 													<?= $selected; ?>
