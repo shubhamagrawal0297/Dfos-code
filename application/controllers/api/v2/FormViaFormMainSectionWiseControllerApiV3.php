@@ -1544,7 +1544,8 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 'isFreshAudit' => $isFreshAudit,
                 "auditor_id" => $user_id,
                 "is_final_audited" => $is_final_audited,
-                "fvf_section_id" => $fvf_section_id
+                "fvf_section_id" => $fvf_section_id,
+                "isAuditEditMode" => $isAuditEditMode
             ]);
             //end@kiran
 

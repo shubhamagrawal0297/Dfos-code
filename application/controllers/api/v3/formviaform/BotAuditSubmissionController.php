@@ -19,6 +19,7 @@ class BotAuditSubmissionController extends REST_Controller {
             $fvf_section_id = $this->input->post("fvf_section_id");
             $isFreshAudit = $this->input->post("isFreshAudit");
             $is_final_audited = $this->input->post("is_final_audited");
+            $isAuditEditMode = $this->input->post("isAuditEditMode");
             //log_message("debug","bot-api-data".json_encode($_POST));
             //Token parameter
             $token = $this->input->post("token");
@@ -51,7 +52,7 @@ class BotAuditSubmissionController extends REST_Controller {
             $linked_mainaudit_id = $auditData->linked_mainaudit_id;
 
             // @kiran@02052025 - 378256 - Insert "Hide Question Field" row during form auditing and set the default answer to N/A
-            if ($is_final_audited == 1)
+            if ($is_final_audited == 1 && !$isAuditEditMode)
             {
                 $this->db->from("form_via_form_main_fields fq")
                 ->join('form_via_form_main_sections fs', 'fs.fvf_section_id = fq.fvf_section_id')
@@ -95,7 +96,7 @@ class BotAuditSubmissionController extends REST_Controller {
 
             //@kiran@21052025 - 382872 - In the form via form tables, I need a column: previous_form_audit_id so there is a link between audit ids between adjacent forms instead of just the linked_mainaudit_id.
             $previousAuditData = null;
-            if($isFreshAudit == 1 && $linked_mainaudit_id){
+            if($isFreshAudit == 1 && $linked_mainaudit_id && !$isAuditEditMode){
                 $this->load->model('v3/Form_audit_model');
                 $previousAuditData = $this->Form_audit_model->findPreviousFormAuditID([
                     'fvf_main_form_id' => $auditData->fvf_main_form_id,
