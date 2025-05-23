@@ -237,10 +237,15 @@ class Form_audit_model extends CI_Model
         $is_edit_icon_new = $this->FormViaFormMainModel->isEditBtnApi($argedt);
         // endif;
 
-        //add for edit option disable for checksheet #vipin@19Dec2023 //@kiran@23052025 - Edit option in Draft for submitted value (green marked)
-        if ($auditData->edit_option_disable == 1 && $auditData->is_draft_save == 0) :
+        //add for edit option disable for checksheet #vipin@19Dec2023
+        if ($auditData->edit_option_disable == 1) :
             $is_edit_icon_new = 0;
         endif;
+
+        //@kiran@23052025 - Edit option in Draft for submitted value (green marked)
+        if($auditData->is_draft_save == 1){
+            $is_edit_icon_new = 1;
+        }
 
         foreach ($sections as $section) {
 
