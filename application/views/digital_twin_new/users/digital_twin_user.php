@@ -87,7 +87,7 @@ $showLogHistoryIcon = $this->user_role == 2?true:false;#2 = Company Admin
     .swal2-icon.swal2-warning {
         font-size: 14px !important;
     }
-    input.select2-search__field { width: auto !important; }
+    /* input.select2-search__field { width: auto !important; } */
     .hidden {
         visibility: hidden;
     }
@@ -98,14 +98,14 @@ $showLogHistoryIcon = $this->user_role == 2?true:false;#2 = Company Admin
     <div class="m-portlet m-portlet--mobile">
         <div class="m-portlet__body">
             <?php if($isAddButtonAvailable) :?>
-                <button type="button" class="btn btn-white" id="btnAddUser" style="position: absolute; right: 30px; z-index:1; padding: 12px 18px;"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Create User</button>
+                <button type="button" class="btn btn-white hidden" id="btnAddUser" style="position: absolute; right: 20px; z-index:1; padding: 12px 18px;"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Create User</button>
             <?php endif; ?>
             <?php if($isBulkUploadAvailable) :?>
-                <a href="<?=site_url();?>admin/user/csv_upload" class="btn btn-white" style="position: absolute; right: 184px; z-index:1"><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</a>
+                <a href="<?=site_url();?>admin/user/csv_upload" class="btn btn-white hidden" style="position: absolute; right: 173px; z-index:1"><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</a>
             <?php endif; ?>
             <!-- @bhavesh@24032025 - module selection filter part -->
             <div class="col-3 pl-0 hidden" style="display: flex; position: absolute; margin-left: calc(16vw); maragin-top: -22px; z-index: 1;">
-                <div class="form-group col-md-8 pl-0 mb-0">
+                <div class="form-group col-md-8 pl-0 mb-0 moduleSelect">
                     <!-- <label>Module</label> -->
                     <select class="name form-control" name="module[]" id="moduleSelect" style="width: 100%;" multiple="multiple">
                         <!-- <option value="">Select Module</option> -->
@@ -214,7 +214,7 @@ $showLogHistoryIcon = $this->user_role == 2?true:false;#2 = Company Admin
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">
-          User Add/Edit
+          User Details
         </h5>
         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
           <span aria-hidden="true">
@@ -227,6 +227,23 @@ $showLogHistoryIcon = $this->user_role == 2?true:false;#2 = Company Admin
       </div>
     </div>
   </div>
+</div>
+<div class="modal fade" id="qrCodeModel" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    Scan QR
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="userQrCodeDiv">
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 <!-- end  -->
@@ -327,7 +344,8 @@ $(document).ready(function(){
                     }
                     if(detail.user_qrcode && detail.user_qrcode_url){
                         //html_action += `<a href="${detail.user_qrcode_url}" class=" ml-2" target="_blank" style="padding: 15px 10px 12px 0px;"><img src="${detail.user_qrcode_url}" width="39" style="margin-bottom:3%"></a>`;
-                        html_action += `<a class="dropdown-item" target="_blank" href="${detail.user_qrcode_url}"><img src="<?= site_url(); ?>assets/image_used/Qr.svg?>" alt="QR" rel="${detail.user_id}" class="mapUser" style="width: 17px; height: 17px;"> QR Details </a>`;
+                        //target="_blank" href="${detail.user_qrcode_url}"
+                        html_action += `<a class="dropdown-item qrCode" rel="${detail.user_qrcode_url}" href="#"><img src="<?= site_url(); ?>assets/image_used/Qr.svg?>" alt="QR" style="width: 17px; height: 17px;"> QR Details </a>`;
                     }
                     if(isAssignSiteAvailable){
                         //html_action += `<button class="btn btn-secondary mapSitebtn" rel="${detail.user_id}">Assign Site</button>`;
@@ -345,7 +363,7 @@ $(document).ready(function(){
                     return '\
 						<div class="dropdown">\
 							<a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
-                                <i class="la la-ellipsis-h"></i>\
+                                <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">\
                             </a>\
 						  	<div class="dropdown-menu dropdown-menu-right">\
 						    	'+html_action+'\
@@ -1022,6 +1040,13 @@ $(document).on('change', '.enable_sso_switch', function(e, state) {
     });
 });
 //end
+
+//@bhavesh-22052205 - Qrcode display in modal
+$("#sample_1").on("click", ".qrCode", function(){
+    var userQr = $(this).attr("rel");
+    $(".userQrCodeDiv").html('<img src="'+userQr+'" alt="QR code" style="width:100%" />');
+    $('#qrCodeModel').modal('toggle');
+});
 
 </script>
 

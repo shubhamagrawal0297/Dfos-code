@@ -19,7 +19,7 @@ $this->load->view("layout/header");
            <a href="<?=site_url()?>admin/material/subsku" class="float-right btn btn-primary mr-3">Add Sub SKU</a> &nbsp;&nbsp;
             <a href="<?=site_url()?>admin/material/type" class="float-right btn btn-blueButton mr-3">Add SKU</a> 
             <a href="<?=site_url();?>admin/material/csv/add" class="btn" style="float: right;"><b><img src="<?=site_url();?>assets/image_used/excel_img.png" width="20px">Bulk Upload</b></a>
-            <table id="sample_1" class="table-bordered display nowrap" style="width:100%">
+            <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
                 <thead>
                     <tr>
                         <th>ID</th>
@@ -95,17 +95,29 @@ $this->load->view("layout/header");
 
 <script type="text/javascript">
 $(document).ready(function(){
-    ajaxTableLoad();
+    //ajaxTableLoad();
+    $('.hidden').css('visibility', 'visible');
 });
-function ajaxTableLoad(is_filter=null){
+//function ajaxTableLoad(is_filter=null){
     $('#sample_1').DataTable().destroy();
-    $('#sample_1').dataTable({
+    var table = $('#sample_1').dataTable({
         order: [],
-        dom: 'lBfrtip',
+        dom: 'fBrtlip',
         scrollX: true,
         buttons: [
-            'excel'
+            //'excel'
+            {
+                extend: 'excelHtml5',
+                text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+                titleAttr: 'Excel'
+            },
         ],
+        "language": {
+            "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+            "searchPlaceholder": "Search",
+            "lengthMenu": '_MENU_ items per page',
+            "info": '_START_ - _END_ of _TOTAL_ items',
+        },
         pageLength: 50,
         "drawCallback": function( settings ) {
             //$(".material_compatibility").bootstrapSwitch();
@@ -185,7 +197,7 @@ function ajaxTableLoad(is_filter=null){
             }
         ]
     });
-}
+//}
 
 /*$('#sample_1').on('switchChange.bootstrapSwitch', '.material_compatibility', function(e, state) {*/
 function material_compatibility(thisStatus){ 
