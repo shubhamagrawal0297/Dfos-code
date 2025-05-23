@@ -159,6 +159,7 @@ $this->load->view("form_via_form/webaudit/main/v3/question_form_css");
                     if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit) && $is_audit_edit ==  1)) {
                     ?>
                         <input type="hidden" name="deleted_answer_ids" value="">
+                        <input type="hidden" name="is_audit_edit" value="1"> <!--@kiran@23052025-Pass flag in submit api on audit edit-->
                     <?php
                     }
                     // end@mitesh07052025#FeatureAuditEdit
