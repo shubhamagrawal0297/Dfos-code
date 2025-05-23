@@ -2255,10 +2255,18 @@ class FormViaFormWebController extends CI_Controller
         // print_r($post_data);
         // die;
 
-        $url = site_url() . "api/v2/formviaform/mainform/answer-data-store";
-        $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization);
+        //@kiran@23052025
+        $backBtn = site_url() . "admin/web/formviaform/main/draft/section/list/" . $formID . "/" . $fvf_main_audit_id;
+        $urlback = $_SERVER['HTTP_REFERER'];
+        // Simply replace the existing backbtn value with the new one
+        $newUrlback = preg_replace(
+            '/backbtn=[^&]*/',
+            'backbtn=' . urlencode(base64_encode($backBtn)),
+            $urlback
+        );
+        //end@kiran
 
-        redirect($_SERVER['HTTP_REFERER'] . '#goto' . $fvf_main_ans_id . "_" . $formID . "_" . $fvf_section_id . "_" . $fvf_main_audit_id); //@shraddha@23052024- pass formID and section_id in url for open current particular section
+        redirect($urlback . '#goto' . $fvf_main_ans_id . "_" . $formID . "_" . $fvf_section_id . "_" . $fvf_main_audit_id); //@shraddha@23052024- pass formID and section_id in url for open current particular section
     }
     /* end */
 
