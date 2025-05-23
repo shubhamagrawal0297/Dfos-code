@@ -5919,8 +5919,9 @@ class FormViaFormMainQuestionController extends CI_Controller
             $auditIDDetails = $this->Sitefunction->fetchData("form_via_form_main_audits", array("fvf_main_form_id" => $linkedFormID,"deleted_at"=>"0000-00-00 00:00:00"));
             $auditID = $auditIDDetails['0']->fvf_main_audit_id;
             $this->session->set_flashdata('success', 'Excel Imported Successfully'); //echo "last555";
+            $backUrl=site_url().'admin/formviaform/main/field/excel-upload/'.$fvf_main_form_id; //@gunjan@23052025 - Added redirection url
             //redirect(site_url().'admin/web/formviaform/main/draft/section/list/'.$linkedFormID.'/'.$auditID.'?is_informationform=1&redirect=workflow_list');exit;
-            echo site_url() . 'admin/web/formviaform/main/draft/section/list/' . $linkedFormID . '/' . $auditID . '?is_informationform=1&redirect=workflow_list';
+            echo site_url() . 'admin/web/formviaform/main/draft/section/list/' . $linkedFormID . '/' . $auditID . '?is_informationform=1&redirect=workflow_list&backUrl='.$backUrl;
             exit;
         } else {
             $this->session->set_flashdata('error', 'Something went wrong');
@@ -7783,6 +7784,7 @@ class FormViaFormMainQuestionController extends CI_Controller
 
             //echo "Done";die;
             $this->session->set_flashdata('success', 'Excel Imported Successfully');
+            
             redirect(site_url() . 'admin/formviaform/main/field/sections/' . $fvf_main_form_id);
         } else {
             redirect($_SERVER['HTTP_REFERER']);
@@ -9869,7 +9871,8 @@ class FormViaFormMainQuestionController extends CI_Controller
             }
 
             //redirect(site_url().'admin/formviaform/main/field/sections/'.$fvf_main_form_id);
-            echo site_url() . 'admin/formviaform/main/field/sections/' . $fvf_main_form_id;
+            $backUrl=site_url().'admin/formviaform/main/field/excel-upload/'.$fvf_main_form_id; //@gunjan@23052025 - Added redirection url
+            echo site_url() . 'admin/formviaform/main/field/sections/' . $fvf_main_form_id.'?backUrl='.$backUrl;
             exit;
         } else {
             echo $_SERVER['HTTP_REFERER'];
@@ -11253,7 +11256,8 @@ class FormViaFormMainQuestionController extends CI_Controller
             }
 
             //redirect(site_url().'admin/formviaform/main/field/sections/'.$fvf_main_form_id);
-            echo site_url() . 'admin/formviaform/main/field/sections/' . $fvf_main_form_id;
+            $backUrl=site_url().'admin/formviaform/main/field/excel-upload/'.$fvf_main_form_id; //@gunjan@23052025 - Added redirection url
+            echo site_url() . 'admin/formviaform/main/field/sections/' . $fvf_main_form_id.'?backUrl='.$backUrl;
             exit;
         } else {
             echo $_SERVER['HTTP_REFERER'];
@@ -14396,8 +14400,8 @@ class FormViaFormMainQuestionController extends CI_Controller
             $auditIDDetails = $this->Sitefunction->fetchData("form_via_form_main_audits", array("fvf_main_form_id" => $linkedFormID,"deleted_at"=>"0000-00-00 00:00:00"));#NPD_PQCS_DELETE_AND_REUPLOAD
             $auditID = $auditIDDetails['0']->fvf_main_audit_id;
             $this->session->set_flashdata('success', 'Excel Imported Successfully'); //echo "last555";
-            //redirect(site_url().'admin/web/formviaform/main/draft/section/list/'.$linkedFormID.'/'.$auditID.'?is_informationform=1&redirect=workflow_list');exit;
-            echo site_url() . 'admin/web/formviaform/main/draft/section/list/' . $linkedFormID . '/' . $auditID . '?is_informationform=1&redirect=workflow_list';
+            $backUrl=site_url().'admin/formviaform/main/field/excel-upload/'.$fvf_main_form_id; //@gunjan@23052025 - Added redirection url
+            echo site_url() . 'admin/web/formviaform/main/draft/section/list/' . $linkedFormID . '/' . $auditID . '?is_informationform=1&redirect=workflow_list&backUrl='.$backUrl;
             exit;
         } else {
             $this->session->set_flashdata('error', 'Something went wrong');

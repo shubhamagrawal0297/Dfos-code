@@ -55,7 +55,11 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 				//End
 
 				if (isset($_GET['backbtn']) && $_GET['backbtn']) {#it will set incase of reference_audit (Drilldown feature) //@mitesh@21102024
-					$url_back = base64_decode($_GET['backbtn']);
+					$url_back = base64_decode($_GET['backbtn']); 
+				} 
+
+				if (isset($_GET['backUrl']) && $_GET['backUrl']) {#it will redirect to Excel upload page //@gunjan@23052025
+					$url_back = $_GET['backUrl']; 
 				} 
 
 				?>
