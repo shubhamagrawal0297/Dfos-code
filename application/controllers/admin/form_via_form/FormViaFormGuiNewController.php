@@ -445,6 +445,17 @@ class FormViaFormGuiNewController extends CI_Controller {
             
             if (isset($api_response->status) && $api_response->status === "success") {
                 // Success scenario
+
+                //@mitesh@mixpanel
+                $this->MixPanelModal->trackActivity(
+                    $this->user_id,
+                    'Send To Master',
+                    array(
+                        "Form Id" => $form_id,
+                        "Base URL" => $baseUrl
+                    )
+                );
+
                 $update_clm = array("is_sendtomaster" => 1);
                 $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $form_id, $update_clm);
                 echo json_encode([
