@@ -1219,8 +1219,8 @@ class UserController extends CI_Controller
         //end@maulik
 
         $array_update = array(
-            "firstname" => $firstname,
-            "lastname" => $lastname,
+            //"firstname" => $firstname,//@kiran@26052025 - 385906 - Edit Profile First name & last name to be disabled - API
+            //"lastname" => $lastname,//@kiran@26052025 - 385906 - Edit Profile First name & last name to be disabled - API
             //"employee_id" => $employee_id,//@kiran@10042025 - email & emp edit removed profile
             //"email" => $email, //@kiran@10042025 - email & emp edit removed profile
             "updated_at" => CURRENT_DATETIME

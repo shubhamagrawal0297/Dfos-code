@@ -443,6 +443,12 @@
                                 onchange="return drpdownOptionSelected(this,'<?= $value->fvf_main_field_id; ?>','<?= $question_count + 1 ?>','<?= $value->is_answer_remark_required ?>','','',<?= $uniqueSectionCount ?>)"
                                 question-unique-id="<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                 maxqnum="<?= $value->fvf_max_question_number; ?>"
+
+                                data-question-count="<?= $question_count + 1 ?>"
+                                is_answer_remark_required="<?= $value->is_answer_remark_required ?>"
+                                answerRemark="<?= $answerRemark ?>"
+                                uniqueSectionCount="<?= $uniqueSectionCount ?>"
+
                                 required>
 
                                 <option value="">--- Select Answer ---</option>
@@ -479,10 +485,10 @@
                                     if ($selected) { // If the option is selected, add a script to call the JavaScript function
                                     ?>
                                         <script>
-                                            document.addEventListener('DOMContentLoaded', function() {
-                                                var drpDownSelector = "#dropdownAnswerType_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>";
-                                                callDrpdownOptionSelected(drpDownSelector, '<?= $value->fvf_main_field_id; ?>', '<?= $question_count + 1 ?>', '<?= $value->is_answer_remark_required ?>', '<?= $answerRemark ?>', 'onload', '<?= $uniqueSectionCount ?>');
-                                            });
+                                            var drpDownSelector = "#dropdownAnswerType_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>";
+                                            // document.addEventListener('DOMContentLoaded', function() {
+                                            //     callDrpdownOptionSelected(drpDownSelector, '<?= $value->fvf_main_field_id; ?>', '<?= $question_count + 1 ?>', '<?= $value->is_answer_remark_required ?>', '<?= $answerRemark ?>', 'onload', '<?= $uniqueSectionCount ?>');
+                                            // });
 
                                             <?php
                                             #@mitesh@30012025 - #TotalScroreRepeatSection
@@ -780,6 +786,7 @@
                                 ?>
                                     <option
                                         data-optionid='<?= $value_op->fvf_main_field_option_id ?>'
+                                        data-optionvalue='<?= $value_op->fvf_main_field_option_id ?>'
                                         value="<?= $value_op->fvf_main_field_option_name; ?>"
                                         api_parameters_object='<?= json_encode($value_op->api_parameters_object); ?>'
                                         <?= $selected; ?>>
@@ -1193,7 +1200,7 @@
                                     <div class="imagepreviewdiv imagepreviewdiv_ma_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"></div>
                                 </div>
                                 <!-- Camera -->
-                                <div class="cameraDiv_ma_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> col-md-12 p-0" style="display:none;">
+                                <div class="cameraDiv_ma_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> col-md-12 p-0 mt-2" style="display:none;">
                                     <div class="cameraView_ma_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> col-md-4 pl-0">
                                         <video class="video-div" id="video_ma_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>" width="320" height="240" autoplay></video>
                                         <button type="button" class="btn btn-primary" onclick="fnCapureImage(this,'<?= $value->fvf_main_field_id; ?>','<?= $uniqueSectionCount ?>','MultipleImage','<?= $value->multi_imageupload_limit; ?>')" accesskey="a"><i class="fa fa-camera" title="Capture"></i></button>

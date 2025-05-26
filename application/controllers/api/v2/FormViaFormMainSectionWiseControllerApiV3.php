@@ -688,7 +688,8 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             $is_local_sync = $this->input->post('is_local_sync');
 
             //@kiran@06052025 - Feature - Repeat Section to work in Audit Editing and allow multiple submission - API //Improvement - Repeat section option to delete
-            $deleted_answer_ids = $this->input->post('deleted_answer_ids');//Expecting array of fvf_main_ans_id 
+            $deleted_answer_ids = $this->input->post('deleted_answer_ids');//Expecting array of fvf_main_ans_id
+            $isAuditEditMode = $this->input->post('isAuditEditMode');//@kiran@23052025 - Audit submitted as Edit mode from activity screen
             //end
 
             if(!$user_id || !$fvf_main_form_id || !$form_answer_json)
