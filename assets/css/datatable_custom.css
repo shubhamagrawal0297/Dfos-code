@@ -82,3 +82,64 @@ button.dt-button:hover:not(.disabled), div.dt-button:hover:not(.disabled), a.dt-
     max-width: 400px;
     white-space: normal;
 }
+
+/** New design css added by Bhavesh **/
+.btn.btn-white {
+        background-color: #fff;
+        border-radius: 4px;
+        font-size: 14px;
+        font-weight: 400;
+        color: #6C7D91;
+        padding: 9.5px 8px !important;
+        text-transform: uppercase;
+        width: 145px;
+        height: 38px;
+    }
+    .btn-white img, .buttons-excel img{ width: 16px; height: 16px;}
+    .dataTables_wrapper .dataTables_filter {
+        float: left !important;
+    }
+    #sample_1_filter img { position: absolute; left: 0; margin-top: 12px; margin-left: 7px; width: 12px; height: 12px;}
+    .m-portlet { background-color: transparent; box-shadow: none;}
+    .m-portlet .m-portlet__body { padding: 0;}
+    .dataTables_wrapper .dataTables_scroll { background-color: #fff; border-radius: 10px;}
+    .dataTables_wrapper { margin-top: 12px;}
+    .dataTables_wrapper .dataTables_filter { margin-bottom: 10px;}
+    .dataTables_wrapper .dataTables_filter input { background-color: #fff !important; border-radius: 4px !important; padding: 9px 10px 10px 26px !important; width: calc(15vw); border: transparent !important; font-size: 14px; color: #6C7D91;}
+    div.dt-buttons { position: relative; float: right !important; right: calc(21vw) !important;}
+    table.dataTable thead th, table.dataTable thead td { border-bottom: 1px solid #E1E2E9;}
+    /* .table-bordered th, .table-bordered td { border: 1px solid #E1E2E9 !important;} */
+    .table-bordered th, .table-bordered td { border-left: none !important; border-right: none !important;}
+    .dataTables_wrapper .dataTables_info { clear: none !important;}
+    button.dt-button.buttons-excel{ background-color: #fff !important; color: #6C7D91 !important; border-radius: 4px; padding: 7px 26px; font-size: 14px; font-weight: 400; width: 139px; height: 38px; text-align: center; margin-bottom: 0}
+    .select2-container--default .select2-selection--multiple .select2-selection__rendered { padding: 7px 10px !important;}
+    table.dataTable.stripe tbody tr.odd, table.dataTable.display tbody tr.odd { background-color: #fff !important;}
+    .dataTables_length { margin-top: 20px;}
+    .dataTables_length label { color: #A6A8B1;}
+    .dataTables_length select { width: 58px; height: 23px !important; background-color: #5E636614 !important; margin-right: 10px; border-radius: 5px !important; display: inline-block; font-size: 12px; padding: 0 4px !important;}
+    .dataTables_info { margin-top: 12px; margin-left: 15px; color: #666666 !important; font-size: 14px;}
+    .dataTables_wrapper .dataTables_paginate { margin-top: 10px;}
+    table.dataTable thead th, table.dataTable tfoot th { font-weight: 400 !important; color: #2C2D33; text-transform: capitalize; font-size: 14px;}
+    #sample_1_filter label { margin-bottom: 0px !important;}
+    .dropdown-menu.dropdown-menu-right { padding: 0 !important;}
+    .dropdown-item img { margin-right: 8px; width: 17px; height: 17px;}
+    .m-portlet__body {
+        padding-bottom: 20px;
+    }
+    .dropdown-menu .dropdown-item:last-child {
+        border-bottom: none;
+    }
+    table.dataTable thead .sorting_asc { background-position-y: 14px;}
+
+    /* Style when input has text (not showing placeholder) */
+    input.m-input:not(:placeholder-shown) {
+        background-color: #F8FAFC;
+        color: #6E7079;
+    }
+    input.m-input:placeholder-shown {
+        color: #AEAEAE;
+    }
+    #plantlisttable thead th, #plantlisttable td {
+        border-top: none;
+        border-bottom: none;
+    }

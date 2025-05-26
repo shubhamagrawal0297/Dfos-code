@@ -3779,3 +3779,9 @@ $route['api/v3/join_table'] = "api/v3/microservices/MicroservicesApiController/j
 
 //@maulik@19052025 - Api to change task status  
 $route['api/v3/changeTaskStatus'] = "api/v3/microservices/MicroservicesApiController/changeTaskStatus";
+
+//@maulik@19052025 - Api to change task status  
+$route['api/v3/changeTaskStatus'] = "api/v3/microservices/MicroservicesApiController/changeTaskStatus";
+
+//@bhavesh - React implementation
+$route['admin/Dcode'] = 'Welcome/reactDemo';

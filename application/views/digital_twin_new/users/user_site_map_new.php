@@ -3,7 +3,7 @@
 		z-index: 1050 !important;
 	}
 </style>
-<form id="submit_map" action="<?=site_url();?>admin/user/maparea/store" method="post">
+<form class="m-form m-form--fit" id="submit_map" action="<?=site_url();?>admin/user/maparea/store" method="post">
 	<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
 	<input type="hidden" name="user_id" value="<?=$user_id;?>">
 	<div class="row">
@@ -21,15 +21,19 @@
 			</div>
 		</div>
 	</div>
-
-	<div class="row">
-		<div class="col-10">
-			<button type="Submit" class="btn btn-success">
-				Submit
-			</button>
-		</div>
-	</div>
-
+	<div class="m-portlet__foot m-portlet__foot--fit">
+        <div class="m-form__actions">
+            <div class="row">
+                <div class="col-12">
+                    <button type="Submit" class="btn btn-success">
+                        Submit
+                    </button>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+	
 </form>
 
 <script type="text/javascript">

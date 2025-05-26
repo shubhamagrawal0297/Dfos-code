@@ -3,15 +3,20 @@
   src: url('fonts/Avenir/AvenirLTStd-Roman.otf'); /* IE9 Compat Modes */
 }
 
+@font-face {
+  font-family: 'Poppins';
+  src: url('../fonts/poppins/v21/pxiEyp8kv8JHgFVrJJfecg.woff2') format('woff2');
+}
+
 html, body {
   /*font-family: Arial, Helvetica, sans-serif;*/
-  font-family: Avenir;
+  font-family: Poppins;
 }
 .btn.m-btn--custom{
-  font-family: Avenir;
+  font-family: Poppins;
 }
 .form-control{
-  font-family: Avenir;
+  font-family: Poppins;
 }
 #alert{
   margin: 0px;
@@ -211,7 +216,7 @@ div#m_login{
   font-size: 1.3rem;
 }
 .form-control{
-  font-size: 1.1rem;
+  font-size: 14px;
 }
 .m-login.m-login--1 .m-login__content .m-login__msg{
   font-size: 1.4rem;
@@ -275,7 +280,7 @@ li.paginate_button.active {
 
 /* Css (29062020) */
 .form-control[readonly], .form-control{
-  border-color: lightgray !important;
+  border-color: #E1E2E9 !important;
 }
 label{
   font-size: 14px !important;
@@ -289,8 +294,13 @@ label{
     border-left: 4px solid transparent;
     border-right: 4px solid transparent;
 }
-.select2-selection{
-  border:1px solid lightgray !important;
+.moduleSelect .select2-selection{
+  border:none !important;
+  border-radius: 4px;
+  -webkit-border-radius: 4px;
+  -moz-border-radius: 4px;
+  -ms-border-radius: 4px;
+  -o-border-radius: 4px;
 }
 .required-star{
   color: red;
@@ -413,4 +423,51 @@ button.dt-button:active:not(.disabled):hover:not(.disabled), button.dt-button.ac
 .filter-btn-selected
 {
     border:1.5px solid black;
+}
+.m-form__actions .btn-success, .m-form__actions .btn-secondary{
+  width: 110.88px;
+  padding: 10.47px 9.86px;
+  border-radius: 4px;
+  font-size: 14px;
+  float: right;
+  border: none;
+}
+.m-form__actions .btn-secondary {
+    margin-right: 12px;
+    background-color: #F8FAFC;
+    color: #6C7D91;
+}
+.m-form__actions .btn-success {
+    background-color: #5570F1;
+}
+.remove_kpi {
+  font-style: normal;
+  font-size: 28px;
+  font-family: "LineAwesome";
+  height: 32px;
+  width: 32px;
+  background-color: #F8FAFC;
+  text-align: center;
+  padding: 5px;
+  line-height: 15px;
+  color: #6C7D91;
+  border-radius: 4px;
+}
+.btn-add img {
+    width: 13px;
+    height: 13px;
+    color: #45464E;
+    margin-top: -1px;
+}
+button.btn-add {
+    font-size: 14px;
+    background-color: #F8FAFC;
+    width: 106px;
+    height: 41px;
+    padding: 10px;
+    border-radius: 6px;
+    color: #45464E;
+}
+.hidden {
+    visibility: hidden;
 }

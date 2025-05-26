@@ -148,7 +148,7 @@
                     <div style="display:flex;width: 100%;">
                         <!-- @maulik@23-07-2024 add condition of emp id prefix -->
                         <?php if ($emp_id_prefix) : ?> 
-                            <input type="text" class="form-control" name="emp_id_prefix" id="emp_id_prefix" value="<?= $emp_id_prefix; ?>" readonly>
+                            <input type="text" class="form-control col-3 mr-3" name="emp_id_prefix" id="emp_id_prefix" value="<?= $emp_id_prefix; ?>" placeholder="Employee Prefix" readonly>
                         <?php endif; ?>
                         <?php 
                         $employee_id_new = $user_data ? $user_data->employee_id : '';
@@ -178,10 +178,7 @@
                     <input type="text" id="date_of_joining" name="date_of_joining" value="<?= isset($user_data) ? (!empty($user_data->date_of_joining) ? date('m/d/Y', strtotime($user_data->date_of_joining)) : '') : date('m/d/Y') ?>" class="date_of_joining form-control" autocomplete="off">
                 </div>
             </div>
-        </div>
-        <!-- end -->
-        <div class="row row_margin10">
-            <div class="col-md-12">
+            <div class="col-md-6">
                 <div class="form-group">
                     <label>User modules</label>
                     <select class="modulelist user_module_select" name="user_modules[]" style="width: 100%;" multiple>
@@ -194,12 +191,14 @@
                 </div> 
             </div>
         </div>
+        <!-- end -->
+        
     </div>
     <div class="m-portlet__foot m-portlet__foot--fit">
         <div class="m-form__actions">
             <div class="row">
-                <div class="col-12" style="text-align:left;">
-                    <button type="Submit" class="btn btn-success" style="padding: 8px 35px;font-size: 16px;">
+                <div class="col-12">
+                    <button type="Submit" class="btn btn-success">
                         Submit
                     </button>
                     <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
