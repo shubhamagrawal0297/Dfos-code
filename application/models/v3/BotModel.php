@@ -290,7 +290,7 @@ class BotModel extends CI_Model{
             $dag_run_id = $this->getDagRunID(CURRENT_DATETIME);
             $audit_date_utc = gmdate('Y-m-d\TH:i:s\Z',strtotime(CURRENT_DATETIME));
             $audit_date_utc_interval = $audit_date_utc;
-            $botUrl = 'https://airflow.dfos.co:8080/api/v1/dags/mail_send_to_kiran/dagRuns'; //Fixed
+            $botUrl = 'https://airflowprod.dfos.co:8080/api/v1/dags/php_api_hit/dagRuns'; //Fixed
             $param_conf = (object)$arg;
             
             //Mention api urls which is going to called on this bot
