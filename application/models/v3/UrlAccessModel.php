@@ -16,10 +16,10 @@ class UrlAccessModel extends CI_Model
     public function __construct()
     {
         parent::__construct();
-        $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
-        $this->company_id = $this->session->userdata('company_data')['company_id'];
-        $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
-        $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
+        $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'] ?? null;
+        $this->company_id = $this->session->userdata('company_data')['company_id'] ?? null;
+        $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'] ?? null;
+        $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'] ?? null;
     }
 
     public function __destruct()

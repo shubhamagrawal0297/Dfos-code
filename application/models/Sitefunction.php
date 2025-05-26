@@ -1735,7 +1735,7 @@ class SiteFunction extends CI_Model
     public function logoUrlsDynamic($array_arg)
     {
         $data = array();
-        if ($array_arg['name_logo']) {
+        if (isset($array_arg['name_logo']) && $array_arg['name_logo']) {
             $company_logo = site_url() . "assets/image_used/logo_name.png";
             $company_logo_session = $this->session->userdata("company_data")['company_logo'];
             if ($company_logo_session):
