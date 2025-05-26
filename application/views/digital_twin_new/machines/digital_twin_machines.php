@@ -24,7 +24,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
     }
 
     th {
-        text-transform: uppercase;
+        /* text-transform: uppercase; */
     }
 
     .control_icons {
@@ -385,7 +385,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                         html_action += `<a class="dropdown-item mapMachine" rel="${detail.machine_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Machine Map"> Machine Map </a>`;
                         html_action += `<a class="dropdown-item resourceOperatorBtn" rel="${detail.machine_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Tag.svg?>" alt="Operator"> Operator </a>`;
                         html_action += `<a class="dropdown-item" href="${site_url}admin/location/additionalinfo/add?location_id=${detail.machine_id}"><img src="<?= site_url(); ?>assets/image_used/Metrix.svg?>" alt="Edit"> Add/Edit info </a>`;
-                        html_action += `<a class="dropdown-item" machineMetadata rel="${detail.machine_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/3dcube.svg?>" alt="Meta Data"> Meta Data </a>`;
+                        html_action += `<a class="dropdown-item machineMetadata" rel="${detail.machine_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/3dcube.svg?>" alt="Meta Data"> Meta Data </a>`;
                         
                         if (detail.compatibility_status != 0 || detail.batch_compatible != 0) {
                             html_action += `<a class="dropdown-item" href="${site_url}admin/resource_allocation/lists/${detail.machine_id}" onclick="return confirm(${prm_msg})" title="Parameter"><img src="<?= site_url(); ?>assets/image_used/arrow-square-up.svg?>">Parameter</a>`;

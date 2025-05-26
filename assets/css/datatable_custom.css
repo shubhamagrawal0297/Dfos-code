@@ -123,9 +123,6 @@ button.dt-button:hover:not(.disabled), div.dt-button:hover:not(.disabled), a.dt-
     #sample_1_filter label { margin-bottom: 0px !important;}
     .dropdown-menu.dropdown-menu-right { padding: 0 !important;}
     .dropdown-item img { margin-right: 8px; width: 17px; height: 17px;}
-    .m-portlet__body {
-        padding-bottom: 20px;
-    }
     .dropdown-menu .dropdown-item:last-child {
         border-bottom: none;
     }
@@ -143,3 +140,21 @@ button.dt-button:hover:not(.disabled), div.dt-button:hover:not(.disabled), a.dt-
         border-top: none;
         border-bottom: none;
     }
+    table.tbldynamic label {
+        display: inline;
+    }
+    table.tbldynamic .m-switch {
+        display: inline;
+        margin-right: 25px;
+    }
+    .tbldynamic th {
+        color: #2C2D33;
+    }
+    .tbldynamic td {
+        color: #6E7079;
+    }
+    .copyBtn { border: .2px solid #E1E1E1;
+    padding: 3px;
+    background-color: #FAFBFF !important;
+    border-radius: 3px; }
+    .copyBtn img { width: 17px; height: 17px;}

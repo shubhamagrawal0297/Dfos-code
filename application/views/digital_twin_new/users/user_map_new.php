@@ -210,7 +210,7 @@
                 </div>
             </div>
         </div>
-        <div class="row row_margin10">
+        <div class="row">
             <div class="col-md-6 moduleAssignView">
                 <div class="form-group">
                     <label class="form-label">User Modules Mapping</label>
@@ -237,7 +237,7 @@
                 </div>
             </div>
         </div>
-        <div class="row row_margin10">
+        <div class="row">
             <div class="col-md-6">
                 <div class="form-group">
                     <label class="form-label">Resources</label>
@@ -260,7 +260,7 @@
                 </div>
             </div>
         </div>
-        <div class="row row_margin10">
+        <div class="row">
             <div class="col-md-6 userGroupDiv">
                 <div class="form-group">
                     <label class="form-label">User group (User Persona Group) </label>
@@ -297,7 +297,7 @@
                 </div>
             </div>
         </div>
-        <div class="row row_margin10">
+        <div class="row">
             <div class="col-md-6 aggrigrationmodule" style="display: <?=$user_data->user_role == "5" ? 'block' : 'none';?>;" >
                 <div class="form-group">
                     <input class="form-check-input checkbox" style="margin-left: -1.25rem !important;" name="user_aggregator_status" type="checkbox" value="1" id="flexCheckDefault" <?=($user_data->user_aggregator_status == '1' ? 'checked' : '');?> >
