@@ -2255,6 +2255,9 @@ class FormViaFormWebController extends CI_Controller
         // print_r($post_data);
         // die;
 
+        $url = site_url() . "api/v2/formviaform/mainform/answer-data-store";
+        $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization);
+
         //@kiran@23052025
         $backBtn = site_url() . "admin/web/formviaform/main/draft/section/list/" . $formID . "/" . $fvf_main_audit_id;
         $urlback = $_SERVER['HTTP_REFERER'];
