@@ -2089,10 +2089,15 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     var inputValue = $(this).val();
                     var errorClass = $(this).attr('data-class');
                     var errorMessage = $(".error-" + errorClass);
-
-                    if (inputValue === '') {
+                    var isRequired = $(this).is('[is-required]') ? $(this).attr('is-required') : 1;
+                    if (inputValue === '' && isRequired == 1) {
                         // Show the error message
-                        errorMessage.show();
+                        //errorMessage.show(); //Commented @mitesh@26052025 - As there are two validation message shown so
+                        // let updatedErrorClass = errorClass.replace(/-/g, "_");
+                        // if ($('.hidden_question_error.error-'+errorClass).is(':visible')) {
+                        //     $('#answer_file_'+updatedErrorClass+'-error').hide();
+                        // }
+
                         hasError = true;
                     } else {
                         // Hide the error message if the value is not empty
@@ -2123,6 +2128,10 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 resolve("Draft mode, no validation");
             }
         });
+    }
+
+    function escapeForJQueryId(id) {
+        return id.replace(/([:\\[\\]\\.])/g, '\\\\$1');
     }
 
     $(function() {
