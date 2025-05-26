@@ -71,7 +71,7 @@ $login_logo = $logo_data['login_logo'];
 								type="text"
 								name="email"
 								id=""
-								value="<?= htmlspecialchars($this->session->flashdata('email')); ?>"
+								value="<?= $this->session->flashdata('email') ? htmlspecialchars($this->session->flashdata('email')) : ''; ?>"
 								autocomplete="off"
 								class="w-full h-[50px] rounded-[10px] text-[14px] lg:text-[16px] 2xl:text-[18px] placeholder-[#A7BBEC] pl-[50px] focus:outline-none"
 								placeholder="Enter your email" required />
