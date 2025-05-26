@@ -454,13 +454,15 @@ class Form_audit_model extends CI_Model
                 $section->allow_add_repeat_section = "1";
                 //Find Latest Section repeat ID
                 $latestRepeatData = $this->db->select_max('section_repeat_id')
-                        ->from('form_via_form_main_audit_answers')
-                        ->where('fvf_main_audit_id', $arg->fvf_main_audit_id)
-                        ->where('fvf_section_id', $section->fvf_section_id)
-                        ->where('deleted_at','0000-00-00 00:00:00')
-                        ->get()
-                        ->row();
-                $section->section_repeat_id = $latestRepeatData->section_repeat_id ?? $section->section_repeat_id;
+                    ->from('form_via_form_main_audit_answers')
+                    ->where('fvf_main_audit_id', $arg->fvf_main_audit_id)
+                    ->where('fvf_section_id', $section->fvf_section_id)
+                    ->where('deleted_at', '0000-00-00 00:00:00')
+                    ->get()
+                    ->row();
+                if (!empty($latestRepeatData->section_repeat_id)) {
+                    $section->section_repeat_id = (string)($latestRepeatData->section_repeat_id + 1);
+                }
                 //end
             }
             //end
