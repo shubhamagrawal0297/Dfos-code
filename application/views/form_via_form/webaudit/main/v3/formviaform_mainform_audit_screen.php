@@ -1005,6 +1005,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             $(".question_div_" + questionSelector).find("[data-custom-validation]").each(function() {
                 $(this).attr("required", true); // add the 'required' attribute
                 $(this).removeAttr("data-custom-validation"); // remove custom validation attribute
+                $(this).css("pointer-events", "all"); // Allow pointer event - i.e allow input //@mitesh@26052025
             });
 
             // $('#dropdownAnswerType_' + questionSelector).prop('disabled', false);
@@ -1043,6 +1044,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             $(".question_div_" + questionSelector).find("[required]").each(function() {
                 $(this).removeAttr("required"); // remove the 'required' attribute
                 $(this).attr("data-custom-validation", "true"); // add a custom validation attribute to identify that from which input required has been removed so its easy to add required again
+                $(this).css("pointer-events", "none"); // DisAllow pointer event - i.e do not allow input //@mitesh@26052025
             });
 
             if (question_type) {
@@ -1253,24 +1255,41 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         var is_process_termination = option_data_json.is_process_termination;
         if (is_process_termination == 1) { //#Pending - Code done but KT Required
             for (var i = questionSeqId; i <= numberid; i++) {
-                $("#is_process_termination_" + i).find("[required]").each(function() {
+                //@mitesh@26052025 - DisAllow NA button clickable and if its already clicked then it has active-icon class, so trigger cllick event to revert it
+                $(".is_process_termination_" + i+"[repeat-section-count="+cloneId+"]")
+                    .find('.icon-flag.na-icon.active-icon')
+                    .css("pointer-events", "none")
+                    .trigger("click");
+
+                //@mitesh@26052025 - Hide error if any below the input text    
+                $(".is_process_termination_" + i+"[repeat-section-count="+cloneId+"]")
+                    .find('label.error')
+                    .hide();
+
+                $(".is_process_termination_" + i+"[repeat-section-count="+cloneId+"]").find("[required]").each(function() {
+                    $(this).val(""); // remove the prefilled value
                     $(this).removeAttr("required"); // remove the 'required' attribute
                     $(this).attr("data-custom-validation", "true"); // add a custom validation attribute
+                    $(this).css("pointer-events", "none");
                 });
-                $("#is_process_termination_" + i).addClass("disabledbutton");
+
+                $(".is_process_termination_" + i+"[repeat-section-count="+cloneId+"]").addClass("disabledbutton");
                 $("#is_process_termination_val").val(1);
             }
         } else {
             for (var i = questionSeqId; i <= numberid; i++) {
-                $("#is_process_termination_" + i).find("[data-custom-validation]").each(function() {
-                    if ($(this).closest("div.question-div").css('pointer-events') === 'none') {
-                        //Do nothing in case of NA appied - This is a temp solution ... Need to fix it properly @mitesh@21102024
-                    } else {
-                        $(this).removeAttr("data-custom-validation"); // remove the  custom validation attribute
-                        $(this).attr("required", "true"); // add 'required' attribute
-                    }
+                $(".is_process_termination_" + i+"[repeat-section-count="+cloneId+"]").find("[data-custom-validation]").each(function() {
+                    $(this).removeAttr("data-custom-validation"); // remove the  custom validation attribute
+                    $(this).attr("required", "true"); // add 'required' attribute
+                    $(this).css("pointer-events", "all");
                 });
-                $("#is_process_termination_" + i).removeClass("disabledbutton");
+
+                //@mitesh@26052025 - Allow NA button clickable
+                $(".is_process_termination_" + i+"[repeat-section-count="+cloneId+"]")
+                    .find('.icon-flag.na-icon')
+                    .css('pointer-events', 'all');
+
+                $(".is_process_termination_" + i+"[repeat-section-count="+cloneId+"]").removeClass("disabledbutton");
                 $("#is_process_termination_val").val(0);
             }
         }

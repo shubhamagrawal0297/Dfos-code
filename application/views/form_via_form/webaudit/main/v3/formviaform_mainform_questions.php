@@ -139,7 +139,8 @@
         ?>
 
         <!-- Audit Question Div -->
-        <div class="<?= $columnstyle; ?> audit-question-div mt-1" id="is_process_termination_<?= $question_count; ?>">
+        <!-- //@mitesh@26052025 id=is_process_termination_1" changed with class and repeat-section-count attribute so it can works find for repeat section part-->
+        <div class="<?= $columnstyle; ?> audit-question-div mt-1 is_process_termination_<?= $question_count; ?>" repeat-section-count="<?= $uniqueSectionCount ?>">
             <div class="form-group m-form__group row">
                 <!-- Question Div -->
                 <div class="question-div question_div_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>">
@@ -1353,7 +1354,7 @@
                                 <?php if ($value->is_na) { #MarkAsNA 
                                 ?>
                                     <span
-                                        class="icon-flag NAMarked_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
+                                        class="icon-flag na-icon NAMarked_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                         onclick="return isNAMarked(this,'<?= $value->fvf_main_field_id; ?>','<?= $value->fvf_main_field_type ?>','<?= $uniqueSectionCount ?>')">
                                         NA
                                     </span>
