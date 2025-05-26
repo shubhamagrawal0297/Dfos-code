@@ -338,12 +338,13 @@ class UserController extends REST_Controller
     public function login_post()
     {
         header("Access-Control-Allow-Origin: *");
-        $email = trim($this->input->post('email'));
-        $password = trim($this->input->post('password'));
-        $is_admin = trim($this->input->post('is_admin'));
-        $device_type = trim($this->input->post('device_type'));
-        $device_token = trim($this->input->post('device_token'));
-        $ip_address = trim($this->input->post('ip_address'));
+        // Use NULL coalescing operator to provide empty string as default
+        $email = trim($this->input->post('email') ?? '');
+        $password = trim($this->input->post('password') ?? '');
+        $is_admin = trim($this->input->post('is_admin') ?? '');
+        $device_type = trim($this->input->post('device_type') ?? '');
+        $device_token = trim($this->input->post('device_token') ?? '');
+        $ip_address = trim($this->input->post('ip_address') ?? '');
         if ($ip_address == '') {
             $ip_address = getIpAddress();
         }
