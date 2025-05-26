@@ -5,6 +5,10 @@ $this->load->view("layout/header");
     .buttons-excel{ margin-left: 10px; }
     th{text-transform: uppercase;}
     .control_icons{ cursor: pointer; }
+
+    div.dt-buttons{
+        right: 0 !important;
+    }
 </style>
 <div class="m-content">
     <?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
@@ -14,9 +18,11 @@ $this->load->view("layout/header");
                 <thead>
                     <tr>
                         <th>ID</th>
-                        <th>Action</th>
-                        <th>Name</th>
+                        <th>Area Name</th>
                         <th>Plant</th>
+                        <th>Module Assigned</th>
+                        <th>Resource Id</th>
+                        <th>Action</th>
                     </tr>
                 </thead>
             </table>
@@ -65,7 +71,11 @@ $this->load->view("layout/header");
 
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
-
+<style>
+    div.dt-buttons{
+        right: 0 !important;
+    }
+</style>
 <script type="text/javascript">
 var user_role = '<?=$user_role;?>';
 $(document).ready(function(){
@@ -75,11 +85,21 @@ function ajaxTableLoad(is_filter=null){
     $('#sample_1').DataTable().destroy();
     $('#sample_1').dataTable({
         order: [],
-        dom: 'lBfrtip',
+        dom: 'fBrtlip',
         scrollX: true,
         buttons: [
-            'excel'
+            {
+                extend: 'excelHtml5',
+                text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+                titleAttr: 'Excel'
+            },
         ],
+        "language": {
+            "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+            "searchPlaceholder": "Search",
+            "lengthMenu": '_MENU_ items per page',
+            "info": '_START_ - _END_ of _TOTAL_ items',
+        },
         pageLength: 50,
         "drawCallback": function( settings ) {
             //
@@ -97,6 +117,10 @@ function ajaxTableLoad(is_filter=null){
         },
         'columns': [
             { data: 'area_id'},
+            { data: 'area_name' },
+            { data: 'plant_name' },
+            { data: 'area_modules' },
+            { data: 'resource_id'},
             {
                 data:'',
                 render: function (data, type, detail, meta) {
@@ -105,18 +129,34 @@ function ajaxTableLoad(is_filter=null){
 
                     if(user_role != 5){
                         var deletemsg = "'Are you sure want to delete?'";
-                        html_action +=  `<a href="${site_url}admin/digital-twin-new/area-delete/${detail.area_id}" onclick="return confirm(${deletemsg})"><i class="fa fa-trash-o deleteIcon control_icons" title="Delete"></i></a>`;
+                        // html_action +=  `<a href="${site_url}admin/digital-twin-new/area-delete/${detail.area_id}" onclick="return confirm(${deletemsg})"><i class="fa fa-trash-o deleteIcon control_icons" title="Delete"></i></a>`;
+                        html_action += `<a class="dropdown-item" href="${site_url}admin/digital-twin-new/area-delete/${detail.area_id}" onclick="return confirm(${deletemsg})"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Delete </a>`;
                     }
 
-                    html_action += `<i class="fa fa-sitemap mapArea control_icons ml-2" rel="${detail.area_id}" style="font-size: 20px;cursor: pointer;color: black;" title="Machine Map"></i>`;
+                    // html_action += `<i class="fa fa-sitemap mapArea control_icons ml-2" rel="${detail.area_id}" style="font-size: 20px;cursor: pointer;color: black;" title="Machine Map"></i>`;
+
+                    html_action += `<a class="dropdown-item mapArea" rel="${detail.area_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Machine Map" style="width: 17px; height: 17px;"> Map </a>`;
+
+                    
                     
                     //html_action += `<i class="fa fa-users mapApprover control_icons ml-2" rel="${detail.area_id}" data-rel="${detail.area_name}" style="font-size: 20px;cursor: pointer;color: black;" title="Users"></i>`;//@kiran@26032024-removed because this feature introduced in flow checksheeet-workflow sequence approval
                     
-                    return html_action;
+                    // return html_action;
+
+                    return '\
+						<div class="dropdown">\
+							<a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
+                                <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">\
+                            </a>\
+						  	<div class="dropdown-menu dropdown-menu-right">\
+						    	'+html_action+'\
+						  	</div>\
+						</div>\
+                    ';
                 },
             },
-            { data: 'area_name' },
-            { data: 'plant_name' }
+            
+            
         ]
     });
 }
