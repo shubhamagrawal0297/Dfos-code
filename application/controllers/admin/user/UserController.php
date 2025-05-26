@@ -2175,9 +2175,9 @@ class UserController extends CI_Controller
                 $insert_user["site_id"] = '';
             }
 
-            $email_already = $this->Sitefunction->fetchData("users", array("email" => $email, "deleted_at" => "0000-00-00 00:00:00"), "user_id")[0] ?? "";
+            $email_already = $this->Sitefunction->fetchData("users", array("email" => $email, "deleted_at" => "0000-00-00 00:00:00","company_id"=>$company_id), "user_id,user_modules")[0] ?? "";
             // echo '<pre>';print_r($email_already->user_id);exit;
-            $employee_id_already = $this->Sitefunction->fetchData("users", array("employee_id" => $prefix->emp_id_prefix . $employee_id, "deleted_at" => "0000-00-00 00:00:00"), "user_id")[0] ?? "";
+            $employee_id_already = $this->Sitefunction->fetchData("users", array("employee_id" => $prefix->emp_id_prefix . $employee_id, "deleted_at" => "0000-00-00 00:00:00","company_id"=>$company_id), "user_id")[0] ?? "";
             // update records
             if ($email_already) {
                 // echo '<pre>';print_r('update');exit;
@@ -2223,6 +2223,18 @@ class UserController extends CI_Controller
                 if (empty($data[11])) {
                     $this->Sitefunction->deleteData("user_lines", "user_id", $email_already->user_id);
                 }
+
+                //@kiran@26052025-Bug :- I had previously mapped 3 NPD modules to the user Abhineet Garg: (Npd schedule , NPD QAV User Master (IT Use Only), 100141 - MOHINDRA FASTENERS LTD. - N). Now, all NPD modules have been unmapped or removed, and only "Fire & Safety Vendor Maste
+                if (!empty($insert_user['user_modules'])) {
+                    $existing_modules = explode(',', $email_already->user_modules);
+                    $new_modules = explode(',', $insert_user['user_modules']);
+                    $combined_modules = array_unique(array_merge($existing_modules, $new_modules));
+                    $insert_user['user_modules'] = implode(',', $combined_modules);
+                }else{
+                    $insert_user['user_modules'] = $email_already->user_modules;
+                }
+                //end@kiran
+
                 $this->Sitefunction->updateData("users", "user_id", $email_already->user_id, $insert_user);
                 $this->session->set_flashdata('success', 'User updated successfully');
             } else if ($employee_id_already) {
