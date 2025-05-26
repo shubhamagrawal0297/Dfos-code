@@ -1099,6 +1099,14 @@ class FormViaFormMainControllerApi extends REST_Controller {
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
 
+        //@kiran@23052025 - Delete draft remove audit id from intervals table
+        $auditData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_audits",["fvf_main_audit_id"=>$fvf_main_audit_id],"fvf_schedule_id,fvf_schedule_interval_id");
+        if($auditData && $auditData->fvf_schedule_interval_id){
+            $updateAudit = array("audit_id"=>NULL);
+            $this->Sitefunction->updateData("form_via_form_schedule_intervals","id",$auditData->fvf_schedule_interval_id,$updateAudit);
+        }
+        //end
+
         $is_deleted = $this->db->query("DELETE FROM form_via_form_main_audits WHERE fvf_main_audit_id = '".$fvf_main_audit_id."' AND is_draft_save = 1");
         
         $status = "success";

@@ -300,6 +300,13 @@ class UserLoginController extends CI_Controller
 
         $login_data = $api_response->Root;
 
+        //@kiran@23052025
+        if(!$login_data){
+            $this->session->set_flashdata('error', 'Login data not found');
+            redirect('login');
+        }
+        //end
+
         // create/update a profile @mitesh@mixpanel
         $this->MixPanelModal->setupProfile($login_data);
         //@mitesh@mixpanel - Track Activity
