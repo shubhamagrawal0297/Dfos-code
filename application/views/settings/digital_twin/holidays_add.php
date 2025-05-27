@@ -20,10 +20,14 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 	    white-space: nowrap;
 	}
 	#sample_new_1 > thead{
-        background: rgb(17,28,49) !important;
+        /* background: rgb(17,28,49) !important;rgb(255 255 255) */
+        background: rgb(255 255 255) !important;
         color: white;
         vertical-align: middle;
         border: 0;
+    }
+	.hidden {
+        visibility: hidden;
     }
 </style>
 <div class="m-content">
@@ -39,7 +43,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 							<h3 class="m-portlet__head-text">
 								Holidays Add
 							</h3>
-							<a href="<?=site_url("admin/digital-twin-new/shift");?>" class="btn btn-blueButton mt-3" style="float: right;" >Back</a>
+							<a href="<?=site_url("admin/digital-twin-new/shift");?>" class="btn btn-white hidden mt-3" style="float: right; width:75px !important;" >Back</a>
 						</div>
 					</div>
 				</div>
@@ -50,7 +54,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 						<input type="hidden" name="company_id" value="<?=$company_id?>">
 						<div class="row col-md-12">
 							<div class="table-responsive">
-				                <table id="sample_new_1" class="table-bordered display nowrap" style="width:100%;">
+				                <table id="sample_new_1" class="table-bordered display nowrap hidden" style="width:100%;">
 				                    <thead>
 				                        <tr>
 				                            <!-- <th>Year</th> -->
@@ -98,8 +102,8 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 				                </table>
 				            </div>
 			                <div class="group-btn" style="text-align: right;margin-top: 15px;width: 100%;">
-			                    <strong style="text-decoration: underline;cursor: pointer;" class="addcloneTableRow" data-rel="checkboxOptionTable" >Add New Value</strong>
-			                    <input class="btn btn-success m-btn" type="submit" name="submit" value="Submit">
+			                    <strong style="text-decoration: underline;cursor: pointer;" class="addcloneTableRow hidden" data-rel="checkboxOptionTable" >Add New Value</strong>
+			                    <input class="btn btn-success m-btn hidden" type="submit" name="submit" value="Submit">
 			                </div>
 			            </div>
 					</form>
@@ -205,4 +209,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
             }
         });
     }
+	$(document).ready(function(){
+		$('.hidden').css('visibility', 'visible');
+	});
 </script>
