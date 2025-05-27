@@ -10,6 +10,8 @@
     .select2-search__field {
         width: 100px;
     }
+    table#plantlisttable { padding: 0 15px; }
+    .addNewRowDiv { border-top: 1px solid #E1E2E9; padding: 20px; }
 </style>
 <form class="m-form m-form--fit" id="submit_map" action="<?= site_url('admin/user/UserController/mapPlantStore_new'); ?>" method="post">
     <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
@@ -46,8 +48,8 @@
         </div>
     </div>
     
-    <div class="row">
-        <div class="col-md-12">
+    <div class="col-12 pl-0 pr-0">
+        <div class="">
             <table class="table table-bordered table-responsive" id="plantlisttable">
                 <thead>
                     <tr>
@@ -123,7 +125,7 @@
                     </tr>
                 </tbody>
             </table>
-            <div class="mt-4 mb-0">
+            <div class="addNewRowDiv">
                 <!-- <strong style="text-decoration: underline;cursor: pointer;" class="addNewRow">Add New Value</strong> -->
                  <button type="button" class="btn btn-add addNewRow" id="btnAddUser"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" style="margin-right: 6px;">Add New</button>
             </div>

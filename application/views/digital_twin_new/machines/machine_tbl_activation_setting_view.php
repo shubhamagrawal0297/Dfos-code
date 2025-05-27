@@ -7,18 +7,18 @@
         content: none !important;
     }
     .custom-file-control:lang(en)::before{
-        content: "Import" !important;
+        content: " " !important;
     }
     #file2{
-        min-width: 70px !important;
-        width: 50px !important;
+        /* min-width: 70px !important;
+        width: 50px !important; */
     }
     .custom-file-control::before{
-        color: #fff !important;
+        /* color: #fff !important;
         background-color: #00a963 !important;
         border-color: #00a963 !important;
         border-radius: 4px !important;
-        cursor: pointer !important;
+        cursor: pointer !important; */
     }
 </style>
 <table class="table-bordered display nowrap" style="width:100%" id="sample_2">
