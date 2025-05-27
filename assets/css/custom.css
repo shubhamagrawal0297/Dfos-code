@@ -471,3 +471,21 @@ button.btn-add {
 .hidden {
     visibility: hidden;
 }
+.btn-tblExport { font-size: 12px;
+    background-color: #F8FAFC;
+    width: 106px;
+    height: 23px;
+    padding: 1.5px 13px 3px;
+    border-radius: 4px;
+    color: #6C7D91;}
+.btn-tblExport img { width: 12px; height: 12px;}
+.btn-tblExportRef img { width: 12px; height: 12px;}
+.btn-tblExportRef { font-size: 12px;
+    background-color: #F8FAFC;
+    width: 176px;
+    height: 23px;
+    padding: 1.5px 13px 3px;
+    border-radius: 4px;
+    color: #6C7D91;
+    margin-left: 10px;
+  }

@@ -8,17 +8,43 @@ $this->load->view("layout/header");
     .buttons-excel{ margin-left: 10px; }
     th{text-transform: uppercase;}
     .control_icons{ cursor: pointer; }
+    div.dt-buttons{ right: calc(10.6vw) !important;}
 </style>
 <div class="m-content">
     <?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
+    <!-- Sub header @bhavesh -->
+    <div class="row mb-0 p-4 bg-white ml-0 mr-0" style="margin-top: 20px;">
+        <div class="col-md-12 btn-twin-header pl-0 pr-0">
+            <div class="btn-div">
+                <a href="<?=site_url();?>admin/digital-twin-new/materials" class="btn btn-twins <?=$active_twin == 'man' ? 'btn-success': 'btn-default';?> ">
+                    Material Mangement
+                </a>
+            </div>
+            <div class="btn-div">
+                <a href="<?=site_url()?>admin/material/type" class="btn btn-twins <?=$active_twin == 'machine' ? 'btn-success' : 'btn-default';?>">
+                    Add SKU
+                </a>
+            </div>
+            <div class="btn-div">
+                <a href="<?=site_url()?>admin/material/subsku" class="btn  btn-twins <?=$active_twin == 'material' ? 'btn-success': 'btn-default';?>">
+                    Add SUB SKU
+                </a>
+            </div>
+            <div class="btn-div">
+                <a href="<?=site_url()?>admin/material/type/tag" class="btn  btn-twins <?=$active_twin == 'material' ? 'btn-success': 'btn-default';?>">
+                    Add Material Tag
+                </a>
+            </div>
+        </div>
+    </div>
+    <!-- End Sub header @bhavesh -->
     <div class="m-portlet m-portlet--mobile">
         <div class="m-portlet__body">
-             <button type="button" class="btn btn-default" id="btnAddMaterialtag" style="float:right;margin-bottom: 4px; background-color: #299781;"> <span style="color: #FFF;">Add Material Tag </span></button>
-            <!--<button type="button" class="btn btn-primary" id="btnAddMaterial" style="float:right;margin-bottom: 4px;margin-right:12px;">Add Sub SKU
-            </button>&nbsp;&nbsp;  -->
-           <a href="<?=site_url()?>admin/material/subsku" class="float-right btn btn-primary mr-3">Add Sub SKU</a> &nbsp;&nbsp;
-            <a href="<?=site_url()?>admin/material/type" class="float-right btn btn-blueButton mr-3">Add SKU</a> 
-            <a href="<?=site_url();?>admin/material/csv/add" class="btn" style="float: right;"><b><img src="<?=site_url();?>assets/image_used/excel_img.png" width="20px">Bulk Upload</b></a>
+            <!-- <button type="button" class="btn btn-default" id="btnAddMaterialtag" style="float:right;margin-bottom: 4px; background-color: #299781;"> <span style="color: #FFF;">Add Material Tag </span></button>
+            <a href="<?=site_url()?>admin/material/subsku" class="float-right btn btn-primary mr-3">Add Sub SKU</a> &nbsp;&nbsp;
+            <a href="<?=site_url()?>admin/material/type" class="float-right btn btn-blueButton mr-3">Add SKU</a>  -->
+            <!-- <a href="<?=site_url();?>admin/material/csv/add" class="btn" style="float: right;"><b><img src="<?=site_url();?>assets/image_used/excel_img.png" width="20px">Bulk Upload</b></a> -->
+            <a href="<?=site_url();?>admin/material/csv/add" class="btn btn-white hidden" style="position: absolute; right: 22px; z-index:1"><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</a>
             <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
                 <thead>
                     <tr>
