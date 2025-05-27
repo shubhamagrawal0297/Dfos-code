@@ -354,7 +354,7 @@ $this->load->view("form_via_form/webaudit/main/v3/question_form_css");
                                         $repeat_label = !empty($value_sec->is_repeat_label) ? $value_sec->is_repeat_label : 'Repeat Section';
                                     ?>
                                         <div class="row col-md-12 ml-0">
-                                            <button type="button" class="btn default"
+                                            <button type="button" class="btn default btn-repeat-section"
                                                 onclick="return repeatSection(this,<?= $value_sec->fvf_section_id; ?>,'<?= $other_data->fvf_main_form_id; ?>','<?= $keyS ?>')"><i
                                                     class="fa fa-plus mr-2"></i><?= $repeat_label ?></button> <span
                                                 class="mt-2">
@@ -678,6 +678,21 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             $(this).html(index + 1);
         });
         $(".repeatCountNumberBtn" + section_id).html($(".repeatCountNumber" + section_id).length);
+
+        //@mitesh@27022025#ProcessTermination - Bind dyanmic index number to achive process termination flow 
+        $("[class*='is_process_termination_']").each(function (index) {
+            const $el = $(this);
+            const classesToRemove = $el.attr("class")
+                .split(" ")
+                .filter(cls => cls.startsWith("is_process_termination_"));
+
+            $el.removeClass(classesToRemove.join(" "));
+            $el.addClass("is_process_termination_"+(index + 1));
+
+            $el.find("select").attr("data-question-sequence",((index + 2)));//@mitesh@27022025#ProcessTermination - Bind dropdown dyanmic index number
+
+            numberid = (index+1);
+        });
     }
 
     function deleteSection(id, thiselement, section_id) {
@@ -1253,45 +1268,61 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
         var option_data_json = JSON.parse(option_data_json);
         var is_process_termination = option_data_json.is_process_termination;
-        if (is_process_termination == 1) { //#Pending - Code done but KT Required
+
+        questionSeqId = $(thiselement).attr("data-question-sequence"); //@mitesh@27022025#ProcessTermination - get dynamic assigned value of attr data-question-sequence
+
+        if (is_process_termination == 1) { 
             for (var i = questionSeqId; i <= numberid; i++) {
-                //@mitesh@26052025 - DisAllow NA button clickable and if its already clicked then it has active-icon class, so trigger cllick event to revert it
-                $(".is_process_termination_" + i+"[repeat-section-count="+cloneId+"]")
-                    .find('.icon-flag.na-icon.active-icon')
+                const $section = $(".is_process_termination_" + i);
+
+                // Disable NA buttons and revert if active
+                $section.find('.icon-flag.na-icon.active-icon')
                     .css("pointer-events", "none")
                     .trigger("click");
 
-                //@mitesh@26052025 - Hide error if any below the input text    
-                $(".is_process_termination_" + i+"[repeat-section-count="+cloneId+"]")
-                    .find('label.error')
-                    .hide();
+                // Hide validation errors
+                $section.find('label.error').hide();
 
-                $(".is_process_termination_" + i+"[repeat-section-count="+cloneId+"]").find("[required]").each(function() {
-                    $(this).val(""); // remove the prefilled value
-                    $(this).removeAttr("required"); // remove the 'required' attribute
-                    $(this).attr("data-custom-validation", "true"); // add a custom validation attribute
-                    $(this).css("pointer-events", "none");
+                // Disable and adjust required fields in the current section
+                $section.find("[required]").each(function () {
+                    $(this)
+                        .val("")
+                        .removeAttr("required")
+                        .attr("data-custom-validation", "true")
+                        .css("pointer-events", "none");
                 });
 
-                $(".is_process_termination_" + i+"[repeat-section-count="+cloneId+"]").addClass("disabledbutton");
-                $("#is_process_termination_val").val(1);
+                // Mark section as disabled
+                $section.addClass("disabledbutton");
+                $section.closest(".sectionQuestions").find(".section-delete-btn").attr("disabled",true); //@mitesh@27022025#ProcessTermination - disabled repeat section button
             }
-        } else {
-            for (var i = questionSeqId; i <= numberid; i++) {
-                $(".is_process_termination_" + i+"[repeat-section-count="+cloneId+"]").find("[data-custom-validation]").each(function() {
-                    $(this).removeAttr("data-custom-validation"); // remove the  custom validation attribute
-                    $(this).attr("required", "true"); // add 'required' attribute
-                    $(this).css("pointer-events", "all");
+            
+            // Set the termination value
+            $("#is_process_termination_val").val(1);
+            $(".btn-repeat-section").css("pointer-events","none").attr("disabled",true); //@mitesh@27022025#ProcessTermination - disabled delete repeat section button
+        }
+        else {
+            for (let i = questionSeqId; i <= numberid; i++) {
+                const $section = $(".is_process_termination_" + i);
+
+                // Restore inputs with data-custom-validation
+                $section.find("[data-custom-validation]").each(function() {
+                    $(this).removeAttr("data-custom-validation")
+                        .attr("required", true)
+                        .css("pointer-events", "all");
                 });
 
-                //@mitesh@26052025 - Allow NA button clickable
-                $(".is_process_termination_" + i+"[repeat-section-count="+cloneId+"]")
-                    .find('.icon-flag.na-icon')
-                    .css('pointer-events', 'all');
+                // Allow NA buttons clickable
+                $section.find(".icon-flag.na-icon").css("pointer-events", "all");
 
-                $(".is_process_termination_" + i+"[repeat-section-count="+cloneId+"]").removeClass("disabledbutton");
-                $("#is_process_termination_val").val(0);
+                // Remove disabled class
+                $section.removeClass("disabledbutton");
+                $section.closest(".sectionQuestions").find(".section-delete-btn").attr("disabled",false); //@mitesh@27022025#ProcessTermination - enable delete repeated section button
             }
+
+            // Set the hidden field once, outside the loop
+            $("#is_process_termination_val").val(0);
+            $(".btn-repeat-section").css("pointer-events","all").attr("disabled",false); //@mitesh@27022025#ProcessTermination - enable repeat section button
         }
 
         var remarkCheck = option_data_json.is_option_remark_required;

@@ -433,9 +433,11 @@
                             ?>
                         <?php
                         } else if ($value->fvf_main_field_type == "Dropdown") {
+                        //@mitesh@27022025#ProcessTermination - added data-question-sequence attribute 
                         ?>
                             <select
                                 data-questionid="<?= $value->fvf_main_field_id; ?>"
+                                data-question-sequence="<?= $question_count+1 ?>"
                                 data-fieldtype='dropdown'
                                 class="required_input form-control DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> dropdownAnswertype type_dropdown dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> dropdownAnswerType_<?= $value->fvf_main_field_id; ?> question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                 id="dropdownAnswerType_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
