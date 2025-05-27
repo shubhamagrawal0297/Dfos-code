@@ -1284,9 +1284,26 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 $section.find('label.error').hide();
 
                 // Disable and adjust required fields in the current section
-                $section.find("[required]").each(function () {
-                    $(this)
-                        .val("")
+                $section.find("[required]").each(function () { 
+                    const $el = $(this);
+
+                    // If checkbox, uncheck it
+                    if ($el.is(':checkbox') || $el.is(':radio')) { //@mitesh@27022025#ProcessTermination
+                        $el.prop('checked', false);
+                    } else {
+                        $el.val(""); // Clear value for other input types
+                    }
+
+                    $el
+                        .removeAttr("required")
+                        .attr("data-custom-validation", "true")
+                        .css("pointer-events", "none");
+                });
+
+                $section.find("[type=radio]").each(function () { //@mitesh@27022025#ProcessTermination
+                    const $el = $(this);
+                    $el.prop('checked', false);
+                    $el
                         .removeAttr("required")
                         .attr("data-custom-validation", "true")
                         .css("pointer-events", "none");
@@ -1309,6 +1326,13 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 $section.find("[data-custom-validation]").each(function() {
                     $(this).removeAttr("data-custom-validation")
                         .attr("required", true)
+                        .css("pointer-events", "all");
+                });
+
+                $section.find("[type=radio]").each(function () { //@mitesh@27022025#ProcessTermination
+                    const $el = $(this);
+                    $el
+                        .removeAttr("data-custom-validation", "true")
                         .css("pointer-events", "all");
                 });
 
