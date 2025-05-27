@@ -450,6 +450,7 @@ class Form_audit_model extends CI_Model
 
             //@kiran@26052025 - 385905 - Audit Level Edit in Secondary form (repeat section) as well same as main form - API
             $section->allow_add_repeat_section = "0";
+            $section->last_section_repeat_id = "0";
             if($arg->screen_name == 'task_to_me_secondary' && $auditData->is_secondary == 1 && $section->section_auditor_id == $arg->user_id && $auditData->enable_edit_auditing == 1){
                 $section->allow_add_repeat_section = "1";
                 //Find Latest Section repeat ID
@@ -461,7 +462,7 @@ class Form_audit_model extends CI_Model
                     ->get()
                     ->row();
                 if ($latestRepeatData && $latestRepeatData->section_repeat_id !== '') {
-                    $section->section_repeat_id = (string)($latestRepeatData->section_repeat_id + 1);
+                    $section->last_section_repeat_id = (string)($latestRepeatData->section_repeat_id + 1);
                 }
                 //end
             }
