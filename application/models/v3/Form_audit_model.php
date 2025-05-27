@@ -242,6 +242,11 @@ class Form_audit_model extends CI_Model
             $is_edit_icon_new = 0;
         endif;
 
+        //@kiran@23052025 - Edit option in Draft for submitted value (green marked)
+        if($auditData->is_draft_save == 1){
+            $is_edit_icon_new = 1;
+        }
+
         foreach ($sections as $section) {
 
             $return_array = $section;

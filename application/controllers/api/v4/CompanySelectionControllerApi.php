@@ -180,7 +180,7 @@ class CompanySelectionControllerApi extends REST_Controller
             endif;
             
             //Return Selected Module Data
-            $userData->selected_module_detail = strtolower($userData->device_type) == 'iphone' ? (object)array() : null; //@mitesh@08022025
+            $userData->selected_module_detail = isset($userData->device_type) && strtolower($userData->device_type) == 'iphone' ? (object)array() : null; //@mitesh@08022025
             if ($userData->selected_module_id) {
                 $userData->selected_module_detail = $this->Sitefunction->fetchData("modules", array("module_id" => $userData->selected_module_id, "deleted_at" => "0000-00-00 00:00:00"), "module_id,module_name,module_type,selected_tab_id,selected_page_id,is_plant_asset,is_aggregator,weld_insight_status")[0] ?? (strtolower($userData->device_type) == 'iphone' ? (object)array() : null); //@mitesh@08022025
             }

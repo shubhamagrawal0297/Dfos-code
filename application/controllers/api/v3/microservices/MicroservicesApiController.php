@@ -34,7 +34,8 @@ class MicroservicesApiController extends REST_Controller
         $fvf_schedule_enddate = $data['endDate'];
         $fvf_schedule_frequency = $data['Frequency'];
         $fvf_schedule_description = $data['schedule_description'];
-        $fvf_schedule_frequency_days = '1';
+        //$fvf_schedule_frequency_days = '1';
+        $fvf_schedule_frequency_days = isset($data['fvf_schedule_frequency_days']) ? $data['fvf_schedule_frequency_days'] : '1';  
         $fvf_schedule_frequency_daily = '1';
         $company_id = $data['Company_ID'];
         $module_id = $data['Module_id'];
@@ -81,7 +82,7 @@ class MicroservicesApiController extends REST_Controller
             "shift_id" => $shift_id ?? 0,
             "resource_id" => $resource_id ? $resource_id : 0,
             "subresource_id" => $subresource_id ? $subresource_id : 0,
-            "fvf_schedule_frequency_daily" => $fvf_schedule_frequency_daily ?? 1,
+            "fvf_schedule_frequency_daily" => $fvf_schedule_frequency_daily ?? 1, //@gunjan@23052025 - Added fvf_schedule_frequency_daily as per json or else it will be 1
             "schedule_description" => $fvf_schedule_description,
             "reference_audit_id" => $reference_audit_id, //@gunjan@19112024 - added reference_audit_id column to store reference_audit_id
             "schedule_json_data" => $schedule_json_data //@gunjan@28112024 - added schedule_json_data column to store schedule json data

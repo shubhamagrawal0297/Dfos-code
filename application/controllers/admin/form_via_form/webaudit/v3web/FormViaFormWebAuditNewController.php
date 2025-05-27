@@ -1060,6 +1060,10 @@ class FormViaFormWebAuditNewController extends CI_Controller
         //vipin@11Apr2024
         $redirect_url = $this->input->post("redirect_url");
         $redirect = $this->input->post("redirect");
+
+        //@kiran@23052025 - Pass flag in submit api on audit edit
+        $is_audit_edit = $this->input->post('is_audit_edit');
+
         if (empty($is_secondary_audit)) {
             $is_secondary_audit = 0;
         }
@@ -1285,6 +1289,9 @@ class FormViaFormWebAuditNewController extends CI_Controller
             $post_data['deleted_answer_ids'] = json_encode(explode(',', $deleted_answer_ids));
         }
         // end@mitesh07052025#FeatureAuditEdit
+
+        //@kiran@23052025-Pass flag in submit api on audit edit
+        $post_data['isAuditEditMode'] = $is_audit_edit;
 
 
         $url = site_url() . "api/v3/formviaform/mainform/audit/insert/repeatsection";
