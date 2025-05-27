@@ -692,6 +692,9 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             $isAuditEditMode = $this->input->post('isAuditEditMode');//@kiran@23052025 - Audit submitted as Edit mode from activity screen
             //end
 
+            //@kiran@26052025 - 385905 - Audit Level Edit in Secondary form (repeat section) as well same as main form - API
+            $section_repeat_id_server = $this->input->post('section_repeat_id');
+
             if(!$user_id || !$fvf_main_form_id || !$form_answer_json)
             {
                 $status = 'incomplete';
@@ -1098,7 +1101,10 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
 
                 foreach ($question_array as $key_q => $value_question) {
                     
-                    $section_repeat_id = $key_q;
+                    //$section_repeat_id = $key_q; //Line commented @kiran@27052025
+                    //@kiran@27052025 - 385905 - Audit Level Edit in Secondary form (repeat section) as well same as main form - API
+                    $section_repeat_id = $section_repeat_id_server ? ( (int)$section_repeat_id_server + (int)$key_q) : $key_q;
+                    log_message("debug","section_repeat_id=".$section_repeat_id);
 
                     foreach ($value_question as $key_qvalue => $value) {
 

@@ -210,7 +210,7 @@ class Form_audit_model extends CI_Model
 
     public function getAuditDetailApi($arg)
     {
-        $this->db->select('a.*, f.fvf_main_form_name,f.edit_option_disable, f.nc_form_id, u.user_id, CONCAT(u.firstname," ",u.lastname) as audited_by_name, u.company_id,a.user_id as auditor_id,f.approver_users,f.is_fvf_main_site,f.is_fvf_main_plant,f.is_fvf_main_area,f.is_fvf_main_line,f.is_fvf_main_resource,f.is_fvf_main_subresource,f.is_fvf_main_proxydate,f.is_allow_share_report,f.enable_edit_auditing'); // @maulik@27012025 ## is_allow_share_report // @maulik@11072024 - add f.is_fvf_main_proxydate parameter
+        $this->db->select('a.*, f.fvf_main_form_name,f.edit_option_disable, f.nc_form_id, u.user_id, CONCAT(u.firstname," ",u.lastname) as audited_by_name, u.company_id,a.user_id as auditor_id,f.approver_users,f.is_fvf_main_site,f.is_fvf_main_plant,f.is_fvf_main_area,f.is_fvf_main_line,f.is_fvf_main_resource,f.is_fvf_main_subresource,f.is_fvf_main_proxydate,f.is_allow_share_report,f.enable_edit_auditing,f.is_secondary'); // @maulik@27012025 ## is_allow_share_report // @maulik@11072024 - add f.is_fvf_main_proxydate parameter
         $this->db->from('form_via_form_main_audits a');
         $this->db->join('form_via_form_main_forms f', 'a.fvf_main_form_id = f.fvf_main_form_id', 'left');
         $this->db->join('users u', 'a.user_id = u.user_id', 'left');
@@ -450,7 +450,7 @@ class Form_audit_model extends CI_Model
 
             //@kiran@26052025 - 385905 - Audit Level Edit in Secondary form (repeat section) as well same as main form - API
             $section->allow_add_repeat_section = "0";
-            if($section->section_auditor_id == $arg->user_id && $auditData->enable_edit_auditing == 1){
+            if($arg->screen_name == 'task_to_me_secondary' && $auditData->is_secondary == 1 && $section->section_auditor_id == $arg->user_id && $auditData->enable_edit_auditing == 1){
                 $section->allow_add_repeat_section = "1";
                 //Find Latest Section repeat ID
                 $latestRepeatData = $this->db->select_max('section_repeat_id')
@@ -460,7 +460,7 @@ class Form_audit_model extends CI_Model
                     ->where('deleted_at', '0000-00-00 00:00:00')
                     ->get()
                     ->row();
-                if (!empty($latestRepeatData->section_repeat_id)) {
+                if ($latestRepeatData && $latestRepeatData->section_repeat_id !== '') {
                     $section->section_repeat_id = (string)($latestRepeatData->section_repeat_id + 1);
                 }
                 //end
