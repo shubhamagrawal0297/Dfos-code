@@ -16,14 +16,14 @@ class UserLoginController extends CI_Controller
     public function login()
     {
         $previousURL = '';
-        $isClear = (isset($_GET['clear']) && $_GET['clear'] == 1)?true:false;
-        
-        if(!$isClear)
-        {
+        $isClear = (isset($_GET['clear']) && $_GET['clear'] == 1) ? true : false;
+        if (!$isClear && isset($_SERVER['HTTP_REFERER'])) {
             $previousURL = $_SERVER['HTTP_REFERER'];
         }
+        // Fixed version - store explode result in variable first
+        $pathParts = explode("/", $previousURL);
+        $endpoint = end($pathParts);
 
-        $endpoint = end(explode("/", $previousURL));
         $excludedEndpoints = [
             'logout',
             'signup',
