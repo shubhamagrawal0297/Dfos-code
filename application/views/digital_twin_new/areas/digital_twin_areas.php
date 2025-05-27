@@ -123,25 +123,17 @@ function ajaxTableLoad(is_filter=null){
             { data: 'resource_id'},
             {
                 data:'',
+                class:'text-center',
                 render: function (data, type, detail, meta) {
                     
                     var html_action = '';
 
                     if(user_role != 5){
                         var deletemsg = "'Are you sure want to delete?'";
-                        // html_action +=  `<a href="${site_url}admin/digital-twin-new/area-delete/${detail.area_id}" onclick="return confirm(${deletemsg})"><i class="fa fa-trash-o deleteIcon control_icons" title="Delete"></i></a>`;
                         html_action += `<a class="dropdown-item" href="${site_url}admin/digital-twin-new/area-delete/${detail.area_id}" onclick="return confirm(${deletemsg})"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Delete </a>`;
                     }
 
-                    // html_action += `<i class="fa fa-sitemap mapArea control_icons ml-2" rel="${detail.area_id}" style="font-size: 20px;cursor: pointer;color: black;" title="Machine Map"></i>`;
-
                     html_action += `<a class="dropdown-item mapArea" rel="${detail.area_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Machine Map" style="width: 17px; height: 17px;"> Map </a>`;
-
-                    
-                    
-                    //html_action += `<i class="fa fa-users mapApprover control_icons ml-2" rel="${detail.area_id}" data-rel="${detail.area_name}" style="font-size: 20px;cursor: pointer;color: black;" title="Users"></i>`;//@kiran@26032024-removed because this feature introduced in flow checksheeet-workflow sequence approval
-                    
-                    // return html_action;
 
                     return '\
 						<div class="dropdown">\
