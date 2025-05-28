@@ -7,10 +7,12 @@
 
     <div class="row col-md-12">
         <?php
+        $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_id? ($last_section_repeat_id+1):($uniqueSectionCount+1);
+
         if ($value_sec->is_repeat_section) { //Repeatsection if condition start
             //$repeat_label = !empty($value_sec->is_repeat_label)?$value_sec->is_repeat_label:'Repeat Section';
         ?>
-            <span class="mb-1 ml-1"><span class="repeatCountNumber<?= $value_sec->fvf_section_id; ?> repeatCount"><?= ($uniqueSectionCount + 1) ?></span></span>
+            <span class="mb-1 ml-1"><span class="repeatCountNumber<?= $value_sec->fvf_section_id; ?> repeatCount"><?= ($repeatSectionCounter) ?></span></span>
         <?php
         } //Repeatsection if condition ends
         ?>

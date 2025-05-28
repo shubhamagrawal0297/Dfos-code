@@ -9,7 +9,7 @@ $rererenceAnswerId = (isset($_GET['reference_answer_id']) && $_GET['reference_an
 #Load CSS File
 $this->load->view("form_via_form/webaudit/main/v3/question_form_css");
 
-
+$repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_id? ($last_section_repeat_id+1):($uniqueSectionCount+1);
 ?>
 <div class="m-content">
     <!-- Row 1 -->
@@ -360,7 +360,7 @@ $this->load->view("form_via_form/webaudit/main/v3/question_form_css");
                                                     class="fa fa-plus mr-2"></i><?= $repeat_label ?></button> <span
                                                 class="mt-2">
                                                 <span
-                                                    class="repeatCountNumberBtn<?= $value_sec->fvf_section_id; ?> repeatCountBtn"><?= ($uniqueSectionCount + 1) ?></span></span>
+                                                    class="repeatCountNumberBtn<?= $value_sec->fvf_section_id; ?> repeatCountBtn"><?= ($repeatSectionCounter) ?></span></span>
                                         </div>
                                     <?php
                                     }
@@ -675,10 +675,13 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     function repeatSectionNumberBinding(section_id) {
         //this function will bind repeat section count with latest number 1,2,3 etc 
         //while Repeat section button click and delete section button click
+        var currentCounter = "<?=$repeatSectionCounter?>";
+        var updatedCounter = currentCounter;
         $(".repeatCountNumber" + section_id).each(function(index) {
-            $(this).html(index + 1);
+            $(this).html(parseInt(currentCounter) + index);
+            updatedCounter = parseInt(currentCounter) + index;
         });
-        $(".repeatCountNumberBtn" + section_id).html($(".repeatCountNumber" + section_id).length);
+        $(".repeatCountNumberBtn" + section_id).html(updatedCounter);
     }
 
     function deleteSection(id, thiselement, section_id) {

@@ -284,15 +284,13 @@ $audit_detail = $activity_details->audit_detail;
                                     <?php endforeach; ?>
                                 </div>
                             <?php endif; ?>
-                            <?php 
+                            <?php
+                            //@mitesh@27052025#AllowEditSecondaryForm
                             if(isset($audit_data->allow_add_repeat_section) && $audit_data->allow_add_repeat_section == 1)
                             {
                                 $repeatLabel = $audit_data->is_repeat_label;
                                 $last_section_repeat_id = $audit_data->last_section_repeat_id;
                                 $redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $formID . "?linked_mainaudit_id=" . $linked_mainaudit_id."&fvf_main_audit_id=".$auditId."&reference_screen_name=secondary_form&is_detailbtn_form=1&redirect=tasktome_secondary&last_section_repeat_id=".$last_section_repeat_id."&backbtn=" . ($current_url);
-
-                                // $redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $secondary_form->fvf_main_form_id . "?linked_mainaudit_id=" . $secondary_form->linked_mainaudit_id . "&redirect=" . $varRedirect."&reference_screen_name=secondary_form&is_detailbtn_form=1";
-
                                 ?>
                                 <p>
                                 <div class="row">
@@ -521,6 +519,12 @@ $this->load->view("layout/image_preview");
 
     //@kiran@03052024 - screen freeze on NC click issue resolved by adding fvf_main_audit_id in click and content model
     $(document).on('click', '.nc<?= $other_data->fvf_main_audit_id; ?>', function(e) {
+
+        //@mitesh@27052025#AllowEditSecondaryForm
+        if ($(e.target).closest('a').length) {
+            return; // Skip the rest of the handler
+        }
+
         var fvf_main_ans_id = $(this).attr("rel");
         var fvf_main_audit_id = <?= $auditId ?>;
         $.ajax({

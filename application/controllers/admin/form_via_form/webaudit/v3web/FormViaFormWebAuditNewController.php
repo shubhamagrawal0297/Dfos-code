@@ -930,6 +930,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $fvf_main_ans_id = $this->input->post("fvf_main_ans_id"); //@mitesh-saveasdraft-To identify new and old questions in case of repeat section
 
         $isRepeatSection = $this->input->post("is_repeat_section"); //@mitesh-saveasdraft@09072024 - To identify if section is repeat section or not
+        $last_section_repeat_id = $this->input->post('last_section_repeat_id'); //@mitesh@27052025#AllowEditSecondaryForm
 
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         $mainFormlist = $this->Sitefunction->getIdWiseData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id);
@@ -1288,6 +1289,12 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $post_data['is_draft'] = $isDraft; #To identify if -- IsDraft button clicked or not //@mitesh-saveasdraft
         $post_data['reference_answer_id'] = $referenceAnswerId; #@mitesh@18102024
         $post_data['clone_reference_audit_id'] = $this->input->post('clone_reference_audit_id'); #@mitesh@02012025
+        
+        //@mitesh@27052025#AllowEditSecondaryForm
+        if($last_section_repeat_id)
+        {
+            $post_data['last_section_repeat_id'] = $last_section_repeat_id; 
+        }
 
         if ($audit_duration) {
             $post_data['audit_duration'] = time() - $audit_duration;
