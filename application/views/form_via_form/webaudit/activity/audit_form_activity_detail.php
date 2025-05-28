@@ -53,6 +53,11 @@ $audit_detail = $activity_details->audit_detail;
         background-color: #598527;
         color: white;
     }
+
+    .repeat-section-btn{
+        float: right;
+        background: lightgray;
+    }
 </style>
 
 <?php if ($other_data->infra_object) : ?>
@@ -276,6 +281,30 @@ $audit_detail = $activity_details->audit_detail;
                                     <?php endforeach; ?>
                                 </div>
                             <?php endif; ?>
+                            <?php 
+                            if(isset($audit_data->allow_add_repeat_section) && $audit_data->allow_add_repeat_section == 1)
+                            {
+                                $repeatLabel = $audit_data->is_repeat_label;
+                                $last_section_repeat_id = $audit_data->last_section_repeat_id;
+                                $redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $formID . "?linked_mainaudit_id=" . $linked_mainaudit_id."&fvf_main_audit_id=".$auditId."&reference_screen_name=secondary_form&is_detailbtn_form=1&redirect=tasktome_secondary&last_section_repeat_id=".$last_section_repeat_id."&backbtn=" . ($current_url);
+
+                                // $redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $secondary_form->fvf_main_form_id . "?linked_mainaudit_id=" . $secondary_form->linked_mainaudit_id . "&redirect=" . $varRedirect."&reference_screen_name=secondary_form&is_detailbtn_form=1";
+
+                                ?>
+                                <p>
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <a href="<?=$redirectionUrl?>">
+                                            <button type="button" class="btn btn-sm repeat-section-btn rounded"><i class="fa fa-plus mr-2"></i>
+                                                <?=$repeatLabel?>
+                                            </button>
+                                        </a> 
+                                    </div>
+                                </div>
+                                </p>
+                                <?php
+                            }
+                            ?>
 
                             <?php if ($value->is_qty_apr_btn) : ?>
                                 <form method="post" action="<?= site_url(); ?>admin/web/formviaform/material-qty-approve-store"

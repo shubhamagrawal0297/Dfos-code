@@ -129,6 +129,7 @@ $this->load->view("form_via_form/webaudit/main/v3/question_form_css");
                         value="<?= $other_data ? $other_data->fvf_main_form_id : ''; ?>">
                     <input type="hidden" name="fvf_section_id_audit" value="<?= $fvf_section_id_audit; ?>">
                     <input type="hidden" name="fvf_main_audit_id" value="<?= $fvf_main_audit_id; ?>">
+                    <input type="hidden" name="last_section_repeat_id" value="<?= $last_section_repeat_id; ?>">
                     <input type="hidden" name="clone_reference_audit_id" value="<?= $clone_reference_audit_id; ?>">
                     <input type="hidden" name="fvf_schedule_id" value="<?= $fvf_schedule_id; ?>">
                     <input type="hidden" name="is_open_url" value="<?= $is_open_url; ?>">

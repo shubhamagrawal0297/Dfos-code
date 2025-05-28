@@ -179,9 +179,13 @@ class FormWebActivityController extends CI_Controller{
     
     public function activityDataFormDetail($auditId){
         
-        $redirect = $this->input->get('redirect') ?? ''; 
+        $redirect = $this->input->get('redirect') ?? '';
+        $page_screen = $this->input->get('page_screen');//@mitesh@27062024-to identify from which page this call occures - possible values = 'audit_detail' => if value is audit_detail then show edit icon in front of question
         $fvf_section_id = $this->input->get("fvf_section_id") ?? "";//@kiran@08052024
-        $url = site_url() . "api/v3/formviaform/audit-detail/".$auditId."?user_id=" . $this->user_id ."&is_supplier_report=".$is_supplier_report."&fvf_section_id=".$fvf_section_id;
+        $linked_mainaudit_id = $this->input->get('linked_mainaudit_id');
+
+        //@mitesh@27052025#AllowEditSecondaryForm -- added screen_name in below url
+        $url = site_url() . "api/v3/formviaform/audit-detail/".$auditId."?user_id=" . $this->user_id ."&is_supplier_report=".$is_supplier_report."&fvf_section_id=".$fvf_section_id."&screen_name=".$page_screen;
         $activity_details = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
         if($activity_details->other_data->approval_data->is_approval_history == 1):
             $aprhistory = site_url()."api/v3/formviaform/approval-history?user_id=".$this->user_id."&audit_id=".$auditId;
@@ -195,7 +199,6 @@ class FormWebActivityController extends CI_Controller{
 
 
         $labelData = $this->getDynamicLabel();
-        $page_screen = $this->input->get('page_screen');//@mitesh@27062024-to identify from which page this call occures - possible values = 'audit_detail' => if value is audit_detail then show edit icon in front of question
         #subformList #vipin@04Apr2024
         $this->load->view('form_via_form/webaudit/activity/audit_form_activity_detail',[
             'activity_details' => $activity_details,
@@ -203,7 +206,8 @@ class FormWebActivityController extends CI_Controller{
             "approvalhistory"=>$approvalhistory,
             "labelData"=>$labelData,
             'page_screen'=>$page_screen,
-            'current_url'=>$currentUrl
+            'current_url'=>$currentUrl,
+            'linked_mainaudit_id'=>$linked_mainaudit_id
         ]);
     }
 

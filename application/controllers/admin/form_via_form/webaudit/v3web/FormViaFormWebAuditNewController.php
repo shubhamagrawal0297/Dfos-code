@@ -372,6 +372,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $is_clone_icon = $this->input->get('is_clone_icon'); //@mitesh@saveasdraft@08072024
         $is_clone_icon = $is_clone_icon ? 1 : 0; //@mitesh@saveasdraft@08072024
 
+        $last_section_repeat_id = $this->input->get('last_section_repeat_id'); //@mitesh@27052025#AllowEditSecondaryForm
+
         if ($is_clone_icon == 1 && $mainFormlist->fvf_main_form_style == 4) {
             /*
             @mitesh@24122024 - 
@@ -532,6 +534,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         //vipin@01Nov2023
         $data['is_open_url'] = $is_open_url;
         $data['encode_url'] = $encode_url;
+        $data['last_section_repeat_id'] = $last_section_repeat_id; //@mitesh@27052025#AllowEditSecondaryForm
         //end
         //$data['image_question_data'] = ($apidata->section_data[0]->question_data[0]->fvf_main_field_type == 'MultipleImage' OR $apidata->section_data[0]->question_data[0]->fvf_main_field_type == 'no_answer_type' OR $apidata->section_data[0]->question_data[0]->image_attachment) ? $apidata->section_data[0]->question_data[0] : "";
         //@kiran@30-5-23 camera open default onpage load
@@ -1086,6 +1089,13 @@ class FormViaFormWebAuditNewController extends CI_Controller
 
         $form_answer_json = array();
 
+        //@mitesh@27052025#ExternalAPI_Decode_Json
+        $externalJsonData = $this->input->post('externalJsonData');
+        if($externalJsonData)
+        {
+            $externalJsonData = json_decode(base64_decode($externalJsonData));
+        }
+
         foreach ($fvf_main_field_id as $key => $section_value) {
 
             $array_final = array();
@@ -1293,6 +1303,44 @@ class FormViaFormWebAuditNewController extends CI_Controller
         //@kiran@23052025-Pass flag in submit api on audit edit
         $post_data['isAuditEditMode'] = $is_audit_edit;
 
+        //@mitesh@27052025#ExternalAPI_Decode_Json
+        if($externalJsonData)
+        {
+            // Decode the JSON
+            $data1 = json_decode($post_data['form_answer_json'], true);
+            $data2 = json_decode($externalJsonData, true);
+
+            // Flatten $json1 to easily access answers by question ID
+            $answersMap = [];
+            foreach ($data1 as $section) {
+                foreach ($section['question_array'] as $questionGroup) {
+                    foreach ($questionGroup as $question) {
+                        $answersMap[$question['fvf_main_field_id']] = $question['answer'];
+                    }
+                }
+            }
+
+            // Replace in globalJson and localJson
+            foreach (['globalJson', 'localJson'] as $key) {
+                foreach ($data2[$key] as &$param) {
+                    // Replace answer_id
+                    if (isset($param['questionId']) && isset($answersMap[$param['questionId']])) {
+                        $param['answer_id'] = $answersMap[$param['questionId']];
+                    }
+
+                    // Replace answer_id inside URL string
+                    if (isset($param['url'])) {
+                        $param['url'] = $this->updateUrlAnswerId($param['url'], $answersMap);
+                    }
+                }
+            }
+
+            // echo json_encode($data2, JSON_PRETTY_PRINT);
+            // die;
+
+            $post_data['externalJsonData'] = json_encode($data2);
+        }
+        //end@mitesh@27052025#ExternalAPI_Decode_Json
 
         $url = site_url() . "api/v3/formviaform/mainform/audit/insert/repeatsection";
         $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization, "return_status");
@@ -1647,6 +1695,22 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 }
             }
         endif;
+    }
+
+    // Helper: Replace answer_id in URLs
+    function updateUrlAnswerId($url, $answersMap) {
+        if (preg_match('/question_id":(\d+),.*?"answer_id":"(.*?)"/', $url, $matches)) {
+            $questionId = $matches[1];
+            if (isset($answersMap[$questionId])) {
+                $newAnswer = $answersMap[$questionId];
+                $url = preg_replace(
+                    '/("question_id":' . $questionId . ',.*?"answer_id":")[^"]*"/',
+                    '${1}' . $newAnswer . '"',
+                    $url
+                );
+            }
+        }
+        return $url;
     }
 
     public function sendSaveAuditAjaxResponse($ajaxResponse)
