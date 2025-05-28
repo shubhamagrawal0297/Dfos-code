@@ -1036,7 +1036,16 @@ class FormViaFormMainControllerApi extends REST_Controller {
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
         
-        $formdata = $this->FormViaFormMainModel->getMainFormDetailApi($fvf_main_form_id);
+        //$formdata = $this->FormViaFormMainModel->getMainFormDetailApi($fvf_main_form_id);//@kiran@27052025 - line commented
+        //@kiran@27052025 - new code added with deleted_at check and status check
+        $formdata = $this->db->select('fv.fvf_main_form_id, fv.fvf_main_form_name, fv.is_fvf_main_site, fv.is_fvf_main_plant, fv.is_fvf_main_area, fv.is_signature, fv.control_number, fv.fvf_main_type, fv.is_section_wise_audit, fv.module_id, fv.is_section_shift_audit, fv.is_section_show, fv.is_section_shift_timecheck, fv.assigned_users')
+            ->from('form_via_form_main_forms fv')
+            ->where('fvf_main_form_id', $fvf_main_form_id)
+            ->where('deleted_at','0000-00-00 00:00:00')
+            ->where('fvf_main_form_status',0)
+            ->limit(1)
+            ->get()
+            ->row();
 
         if(!$formdata){
             $status = "error";
