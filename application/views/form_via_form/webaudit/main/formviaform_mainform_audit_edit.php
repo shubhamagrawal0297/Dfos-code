@@ -99,12 +99,18 @@
     .max-w-100 {
         max-width: fit-content;
     }
+
+    .answer-value-cls{
+        word-wrap: break-word;
+    }
 </style>
 <div class="edit_view">
     <div class="detail_view">
         <p><strong>Question : </strong><?= $audit_data->fvf_main_field_name; ?></p>
         <?php if ($audit_data->fvf_main_field_type != "no_answer_type" && $audit_data->fvf_main_field_type != "MultipleImage" && $audit_data->fvf_main_field_type != "Attachment") { ?>
-            <p><strong>Answer : </strong><?= $audit_data->answer; ?></p>
+            <p><strong>Answer : </strong>
+                <span class="answer-value-cls"><?= $audit_data->answer; ?></span> <!--@kiran@28052025-answer-value-cls -->
+            </p>
         <?php } ?>
         <?php if ($audit_data->fvf_main_field_type == 'Material') : ?>
             <p><strong>Material value : </strong><?= $audit_data->answer_material_value; ?></p>

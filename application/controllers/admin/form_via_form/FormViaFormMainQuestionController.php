@@ -2141,6 +2141,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             "answer_type",
             "question_options",
             "option_image",
+            "is_info_display_view", //@kiran@28052025-Bug - QA UAT - When user is exporting excel of any check sheet then values of column - Display Question Info column gets shifted
             "question_info1",
             "question_info2",
             "question_info3",
