@@ -1311,6 +1311,11 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     $el.val("");
                 });
 
+                $section.find(".hidden_value").each(function () { //Added hidden_value class to hidden inputs 
+                    const $el = $(this);
+                    $el.val("");
+                });
+
                 $section.find("[type=radio]").each(function () { //@mitesh@27022025#ProcessTermination
                     const $el = $(this);
                     $el.prop('checked', false);
