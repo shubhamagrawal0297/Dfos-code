@@ -1496,15 +1496,15 @@ class Form_audit_model extends CI_Model
         $linked_main_form = $arg['linked_main_form'];
         $linked_mainaudit_id = $arg['linked_mainaudit_id'];
         // First get the previous form ID
-        $previousFormData = $this->db->select('prev.left_node_id AS previous_form_id', false)
-            ->from('form_via_form_node_connector current')
+        $previousFormData = $this->db->select('pr.left_node_id AS previous_form_id', false)
+            ->from('form_via_form_node_connector cr')
             ->join(
-                'form_via_form_node_connector prev',
-                'prev.fvf_main_form_id = '.$linked_main_form.' AND prev.node2 = current.node1 AND prev.nodeName = "secondary_form"',
+                'form_via_form_node_connector pr',
+                'pr.fvf_main_form_id = '.$linked_main_form.' AND pr.node2 = cr.node1 AND pr.nodeName = "secondary_form"',
                 'inner'
             )
-            ->where('current.fvf_main_form_id', $linked_main_form)
-            ->where('current.left_node_id', $fvf_main_form_id)
+            ->where('cr.fvf_main_form_id', $linked_main_form)
+            ->where('cr.left_node_id', $fvf_main_form_id)
             ->limit(1)
             ->get()
             ->row();
