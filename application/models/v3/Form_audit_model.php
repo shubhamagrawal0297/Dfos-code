@@ -309,12 +309,12 @@ class Form_audit_model extends CI_Model
                 endif;
 
                 // if nc marked for number and radio type answer then disable edit #vipin@08feb2024
-                if ($value->is_nc_marked == '1' && in_array($value->fvf_main_field_type, array("Number", "Radio", "Dropdown"))) {
-                    $value->is_edit_icon = "0";
-                }
+                // if ($value->is_nc_marked == '1' && in_array($value->fvf_main_field_type, array("Number", "Radio", "Dropdown"))) {
+                //     $value->is_edit_icon = "0";
+                // }
 
-                //@kiran@07052025 - Remove edit icon on NC close
-                if($value->is_nc_marked == 1 && $value->task_status == 2){
+                //@kiran@07052025 - Remove edit icon on NC close //@kiran@28052025 - Improvement - Remove edit icon on NC raised questions
+                if($value->is_nc_marked == '1'){
                     $value->is_edit_icon = "0";
                 }
                 //end
