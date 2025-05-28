@@ -1316,6 +1316,20 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     $el.val("");
                 });
 
+                $section.find("[type=file]").each(function () { //Added hidden_value class to hidden inputs 
+                    const $el = $(this);
+                    if ($el.attr("data-max_upload_limit") !== undefined)
+                    {
+                        $el.attr("data-multi_imageupload_limit",$el.attr("data-max_upload_limit"));
+                    }
+                    $el.val("");
+                });
+
+                $section.find(".imagepreviewdiv").each(function () { //Added hidden_value class to hidden inputs 
+                    const $el = $(this);
+                    $el.html("");
+                });
+
                 $section.find("[type=radio]").each(function () { //@mitesh@27022025#ProcessTermination
                     const $el = $(this);
                     $el.prop('checked', false);
