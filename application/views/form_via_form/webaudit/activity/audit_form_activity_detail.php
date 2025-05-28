@@ -53,6 +53,9 @@ $audit_detail = $activity_details->audit_detail;
         background-color: #598527;
         color: white;
     }
+    .answer-value-cls{
+        word-wrap: break-word;
+    }
 </style>
 
 <?php if ($other_data->infra_object) : ?>
@@ -209,7 +212,7 @@ $audit_detail = $activity_details->audit_detail;
                                 <?php endforeach; ?>
                             <?php else : ?>
                                 <p><strong><?= $labelData->app_answer ?></strong> <span
-                                        style="color:<?= $value->is_answer_color; ?>"><?= $value->answer; ?></span></p>
+                                        style="color:<?= $value->is_answer_color; ?>" class="answer-value-cls"><?= $value->answer; ?></span></p><!--@kiran@28052025-answer-value-cls -->
                             <?php endif; ?>
                             <?php if ($value->answer_remark !== '') : ?>
                                 <p><strong>Remark : </strong><?= $value->answer_remark; ?></p>
