@@ -1184,7 +1184,7 @@
                                     <?php
                                     }
                                     ?>
-                                    <input type="hidden" class="question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>" name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][]" value="<?= $queAnswer ?>" id="audit_temp_image_id_ma_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>">
+                                    <input type="hidden" class="hidden_value question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>" name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][]" value="<?= $queAnswer ?>" id="audit_temp_image_id_ma_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>">
 
                                     <input type="hidden" value="<?= $queAnswer ?>" class="question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> audit_temp_image_file_cls" id="audit_temp_image_file_id_ma_<?= $value->fvf_main_field_id; ?>">
                                     <input
