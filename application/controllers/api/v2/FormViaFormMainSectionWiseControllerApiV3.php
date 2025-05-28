@@ -1494,57 +1494,11 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             endif;
             //End
 
-            // @kiran@02052025 - 378256 - Insert "Hide Question Field" row during form auditing and set the default answer to N/A
-            if ($isFreshAudit == 1) 
-            {
-                $this->db->from("form_via_form_main_fields fq")
-                ->join('form_via_form_main_sections fs', 'fs.fvf_section_id = fq.fvf_section_id')
-                ->select('
-                    fq.fvf_main_field_id,
-                    fq.fvf_section_id,
-                    fq.fvf_main_form_id,
-                    fq.fvf_main_field_name,
-                    fq.fvf_main_field_type,
-                    fs.fvf_section_name
-                ')
-                ->where('fq.fvf_main_form_id', $fvf_main_form_id)
-                ->where('fq.is_hide_question', 1)
-                ->where('fq.deleted_at', '0000-00-00 00:00:00')
-                ->where('fs.deleted_at', '0000-00-00 00:00:00');
-                if (!empty($fvf_section_id)) {
-                    $this->db->where('fq.fvf_section_id', $fvf_section_id);
-                }
-                $hideQuestions = $this->db->get()->result();
-                if (!empty($hideQuestions)) {
-                    $insertHideQn = [];
-                    foreach ($hideQuestions as $hideQn) {
-                        $insertHideQn[] = [
-                            "user_id" => $user_id,
-                            "fvf_main_audit_id" => $fvf_main_audit_id,
-                            "fvf_main_form_id" => $hideQn->fvf_main_form_id,
-                            "fvf_main_field_id" => $hideQn->fvf_main_field_id,
-                            "fvf_main_field_name" => $hideQn->fvf_main_field_name,
-                            "fvf_main_field_type" => $hideQn->fvf_main_field_type,
-                            "answer" => "NA",
-                            "fvf_section_id" => $hideQn->fvf_section_id,
-                            "fvf_section_name" => $hideQn->fvf_section_name ?: "",
-                            "linked_mainaudit_id" => $linked_mainaudit_id ?: 0,
-                            "is_secondary_audit" => $is_secondary_audit ?: 0,
-                            "monthyear" => $requireYearMonth ?? null,
-                            "section_repeat_id" => 0,
-                            "created_at" => CURRENT_DATETIME
-                        ];
-                    }
-                    $this->db->insert_batch('form_via_form_main_audit_answers', $insertHideQn);
-                }
-            }
-            // end@kiran@02052025
-
             if($isDraft)
             {
                 $is_final_audited = 0;//@mitesh@22072024 - Flag set to 0 if isdraft
             }
-
+            
             //@kiran@01072024#botApiImplementation - Call bot api after audit submit
             ////@kiran@14052025 - Flowy level bot call on IFblock API - below code commented
             /*if($is_final_audited):
@@ -1582,6 +1536,18 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             $this->ActivityLogModel->log_activity($logData);
             #ActivityLog-end
             //end
+            
+            //@kiran@22052025#botcallsubmit - BOT call on audit submit
+            $this->load->model("v3/BotModel");
+            $this->BotModel->auditSubmitStaticBot([
+                'audit_id' => $fvf_main_audit_id,
+                'isFreshAudit' => $isFreshAudit,
+                "auditor_id" => $user_id,
+                "is_final_audited" => $is_final_audited,
+                "fvf_section_id" => $fvf_section_id,
+                "isAuditEditMode" => $isAuditEditMode
+            ]);
+            //end@kiran
 
             //@kiran@13122024#trycatchauditsubmit - Audit Submission done (Final submit)
             $this->db->trans_commit();
