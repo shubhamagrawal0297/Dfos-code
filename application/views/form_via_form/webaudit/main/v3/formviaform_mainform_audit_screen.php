@@ -1289,7 +1289,12 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
                     // If checkbox, uncheck it
                     if ($el.is(':checkbox') || $el.is(':radio')) { //@mitesh@27022025#ProcessTermination
-                        $el.prop('checked', false);
+                        if($el.prop("checked")) //If checkbox is checked then trigger click and uncheck it
+                        {
+                            $el.trigger("click").prop('checked', false);
+                        }
+                        // $el.prop('checked', false);
+                        
                     } else {
                         $el.val(""); // Clear value for other input types
                     }
@@ -1298,6 +1303,12 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         .removeAttr("required")
                         .attr("data-custom-validation", "true")
                         .css("pointer-events", "none");
+                });
+
+                $section.find(".range_slider").each(function () { //Set range slider value to 0
+                    const $el = $(this);
+                    $el.slider('setValue', "0");
+                    $el.val("");
                 });
 
                 $section.find("[type=radio]").each(function () { //@mitesh@27022025#ProcessTermination
@@ -2155,7 +2166,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     }
 
 
-    function checkHiddenAnswerValues(event) {
+    function checkHiddenAnswerValues(event,is_process_termination_val) { //@mitesh@27022025#ProcessTermination - is_process_termination_val parameter added
         return new Promise(function(resolve, reject) {
             if (!isDraftClicked) {
                 let hasError = false;
@@ -2179,16 +2190,20 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     }
                 });
 
-                for (var sliderId in sliderInteracted) {
-                    var id_v = sliderId.replace(/vrange_slider_/g, '');
-                    if (!sliderInteracted.hasOwnProperty(sliderId)) {
-                        continue;
-                    }
-                    if (!sliderInteracted[sliderId]) {
-                        $(".error_" + id_v).show();
-                        hasError = true;
-                    } else {
-                        $(".error_" + id_v).hide();
+                //@mitesh@27022025#ProcessTermination
+                if(is_process_termination_val!=1)
+                {
+                    for (var sliderId in sliderInteracted) {
+                        var id_v = sliderId.replace(/vrange_slider_/g, '');
+                        if (!sliderInteracted.hasOwnProperty(sliderId)) {
+                            continue;
+                        }
+                        if (!sliderInteracted[sliderId]) {
+                            $(".error_" + id_v).show();
+                            hasError = true;
+                        } else {
+                            $(".error_" + id_v).hide();
+                        }
                     }
                 }
 
@@ -2304,7 +2319,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         $("#fvfAuditForm").on("submit", function(event) { //#Pending
             is_error = 0;
             event.preventDefault();
-            checkHiddenAnswerValues(event).then(function(response) {
+            var is_process_termination_val = $("#is_process_termination_val").val()
+                
+            checkHiddenAnswerValues(event,is_process_termination_val).then(function(response) { //@mitesh@27022025#ProcessTermination - is_process_termination_val argument passed
                 $('.checkbox-cls label.error').each(function() {
                     $(this).appendTo($(this).parent()); //To align chcekbox input validation error
                 });
@@ -2370,7 +2387,6 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 });
 
                 var uniqueArray = [...new Set(allRadioIds)];
-                var is_process_termination_val = $("#is_process_termination_val").val()
                 var is_na = 0;
                 if (is_process_termination_val != 1 && !isDraftClicked) {
                     for (var i = 0; i < uniqueArray.length; i++) {

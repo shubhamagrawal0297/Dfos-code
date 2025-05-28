@@ -7,10 +7,12 @@
 
     <div class="row col-md-12">
         <?php
+        $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_id? ($last_section_repeat_id+1):($uniqueSectionCount+1);
+    
         if ($value_sec->is_repeat_section) { //Repeatsection if condition start
             //$repeat_label = !empty($value_sec->is_repeat_label)?$value_sec->is_repeat_label:'Repeat Section';
         ?>
-            <span class="mb-1 ml-1"><span class="repeatCountNumber<?= $value_sec->fvf_section_id; ?> repeatCount"><?= ($uniqueSectionCount + 1) ?></span></span>
+            <span class="mb-1 ml-1"><span class="repeatCountNumber<?= $value_sec->fvf_section_id; ?> repeatCount"><?= ($repeatSectionCounter) ?></span></span>
         <?php
         } //Repeatsection if condition ends
         ?>
@@ -1034,7 +1036,7 @@
                                 <div class="border-top-0">
                                     <div class="range_sliderdiv">
                                         <input
-                                            class="required_input ex5 total_score"
+                                            class="required_input ex5 total_score range_slider"
                                             id="vrange_slider_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                             type="text"
                                             name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
