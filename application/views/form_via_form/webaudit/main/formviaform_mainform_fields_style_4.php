@@ -641,6 +641,7 @@ if ($is_open_url) {
 									<?php } ?>
 
 									<!-- @mitesh-12062024 -->
+									 <!-- @maulik@20032025 ## use htmlspecialchars function in drilldown api url -->
 									<?php if ($value->fvf_main_field_type == "DrillDown") {
 										$dropdown_id[] = 'dropdownAnswertype' . $value->fvf_main_field_id;
 									?>
@@ -650,7 +651,7 @@ if ($is_open_url) {
 											class="required_input form-control select2Dropdown drillDown-select-#clone_number# <?=in_array($value->fvf_main_field_type,$drillDownEnabledAnswerTypes)?'dropdown_answer_type_drilldown_#clone_number#':''?>"
 											data-sectionkey="#clone_number#"
 											data-question-id="<?= $value->fvf_main_field_id; ?>"
-											data-drilldown_api="<?= $value->drilldown_api; ?>" 
+											data-drilldown_api="<?= htmlspecialchars($value->drilldown_api, ENT_QUOTES, 'UTF-8'); ?>" 
 											data-drilldownanswer="<?=$queAnswer?>" 
 											data-drilldownqueid="<?= $value->drilldown_relational_qn_id; ?>" 
 											id="dropdownAnswertype<?= $value->fvf_main_field_id; ?>_#clone_number#" 
