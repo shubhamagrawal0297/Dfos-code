@@ -295,7 +295,7 @@ class BotModel extends CI_Model{
             
             //Mention api urls which is going to called on this bot
             $param_conf->call_api_urls = [
-                site_url()."api/v4/audit/bot-call-submit"
+                site_url()."api/v3/audit/bot-call-submit"
             ];
 
             //Token validation

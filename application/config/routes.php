@@ -3781,5 +3781,5 @@ $route['api/v3/join_table'] = "api/v3/microservices/MicroservicesApiController/j
 $route['api/v3/changeTaskStatus'] = "api/v3/microservices/MicroservicesApiController/changeTaskStatus";
 
 //@kiran@22052025#botcallsubmit - BOT call on audit submit
-$route['api/v4/audit/bot-call-submit'] = 'api/v3/formviaform/BotAuditSubmissionController/botHandleSubmission';
+$route['api/v3/audit/bot-call-submit'] = 'api/v3/formviaform/BotAuditSubmissionController/botHandleSubmission';
 //end
