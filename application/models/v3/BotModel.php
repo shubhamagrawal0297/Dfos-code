@@ -317,7 +317,7 @@ class BotModel extends CI_Model{
             curl_setopt($ch, CURLOPT_RETURNTRANSFER ,true);
             curl_setopt($ch, CURLOPT_ENCODING ,'');
             curl_setopt($ch, CURLOPT_MAXREDIRS ,10);
-            curl_setopt($ch, CURLOPT_TIMEOUT ,0);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 10); // Set timeout to 10 seconds
             curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
             if($apiUser && $apiPass):
                 curl_setopt($ch, CURLOPT_USERPWD, "$apiUser:$apiPass");
@@ -331,14 +331,22 @@ class BotModel extends CI_Model{
             $response = curl_exec($ch);
 
             //@kiran@18092024 - BOT Log to be stored in DB
-            $responseData = $response ? json_decode($response) : '';
-            $logArg = array('bot_name'=>'Audit Submit Fixed bot','bot_url'=>$botUrl,'bot_data'=>$dataJson,"dag_run_id"=>$data->dag_run_id,"response_status"=>$responseData->status ?? '');
+            // Log the attempt regardless of success/failure
+            $responseData = $response ? json_decode($response) : null;
+            $logArg = array(
+                'bot_name' => 'Audit Submit Fixed bot',
+                'bot_url' => $botUrl,
+                'bot_data' => $dataJson,
+                "dag_run_id" => $data->dag_run_id,
+                "response_status" => $responseData->status ?? 'ERROR'
+            );
             $this->storeAirflowLog($logArg);
             
             if(curl_errno($ch)){
                 return false;//curl_error($ch) // There are some errors in api
             }
             curl_close($ch);
+            
             return true;
 
         } catch(Exception $e){
