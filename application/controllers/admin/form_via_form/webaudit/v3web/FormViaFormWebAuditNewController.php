@@ -3537,7 +3537,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                     'main_form_data' => $mainFormlist, #@mitesh@29012025 - For disable serial number 
                     'value_sec' => $value_sec,
                     'uniqueSectionCount' => $repeatSectionCount,
-                    'question_count' => 0,
+                    'question_count' => 1,
                     'columnstyle' => $columnstyle,
                     'responsibility_list' => $apidata_responsbility,
                     'other_data' => $other_data, #@mitesh@16012025 - #Answer_Formula

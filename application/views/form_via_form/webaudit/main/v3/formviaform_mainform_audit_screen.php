@@ -355,7 +355,7 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                                         $repeat_label = !empty($value_sec->is_repeat_label) ? $value_sec->is_repeat_label : 'Repeat Section';
                                     ?>
                                         <div class="row col-md-12 ml-0">
-                                            <button type="button" class="btn default"
+                                            <button type="button" class="btn default btn-repeat-section"
                                                 onclick="return repeatSection(this,<?= $value_sec->fvf_section_id; ?>,'<?= $other_data->fvf_main_form_id; ?>','<?= $keyS ?>')"><i
                                                     class="fa fa-plus mr-2"></i><?= $repeat_label ?></button> <span
                                                 class="mt-2">
@@ -682,6 +682,21 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             updatedCounter = parseInt(currentCounter) + index;
         });
         $(".repeatCountNumberBtn" + section_id).html(updatedCounter);
+
+        //@mitesh@27022025#ProcessTermination - Bind dyanmic index number to achive process termination flow 
+        $("[class*='is_process_termination_']").each(function (index) {
+            const $el = $(this);
+            const classesToRemove = $el.attr("class")
+                .split(" ")
+                .filter(cls => cls.startsWith("is_process_termination_"));
+
+            $el.removeClass(classesToRemove.join(" "));
+            $el.addClass("is_process_termination_"+(index + 1));
+
+            $el.find("select").attr("data-question-sequence",((index + 2)));//@mitesh@27022025#ProcessTermination - Bind dropdown dyanmic index number
+
+            numberid = (index+1);
+        });
     }
 
     function deleteSection(id, thiselement, section_id) {
@@ -1009,6 +1024,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             $(".question_div_" + questionSelector).find("[data-custom-validation]").each(function() {
                 $(this).attr("required", true); // add the 'required' attribute
                 $(this).removeAttr("data-custom-validation"); // remove custom validation attribute
+                $(this).css("pointer-events", "all"); // Allow pointer event - i.e allow input //@mitesh@26052025
             });
 
             // $('#dropdownAnswerType_' + questionSelector).prop('disabled', false);
@@ -1047,6 +1063,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             $(".question_div_" + questionSelector).find("[required]").each(function() {
                 $(this).removeAttr("required"); // remove the 'required' attribute
                 $(this).attr("data-custom-validation", "true"); // add a custom validation attribute to identify that from which input required has been removed so its easy to add required again
+                $(this).css("pointer-events", "none"); // DisAllow pointer event - i.e do not allow input //@mitesh@26052025
             });
 
             if (question_type) {
@@ -1255,28 +1272,125 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
         var option_data_json = JSON.parse(option_data_json);
         var is_process_termination = option_data_json.is_process_termination;
-        if (is_process_termination == 1) { //#Pending - Code done but KT Required
+
+        questionSeqId = $(thiselement).attr("data-question-sequence"); //@mitesh@27022025#ProcessTermination - get dynamic assigned value of attr data-question-sequence
+
+        if (is_process_termination == 1) { 
             for (var i = questionSeqId; i <= numberid; i++) {
-                $("#is_process_termination_" + i).find("[required]").each(function() {
-                    $(this).removeAttr("required"); // remove the 'required' attribute
-                    $(this).attr("data-custom-validation", "true"); // add a custom validation attribute
-                });
-                $("#is_process_termination_" + i).addClass("disabledbutton");
-                $("#is_process_termination_val").val(1);
-            }
-        } else {
-            for (var i = questionSeqId; i <= numberid; i++) {
-                $("#is_process_termination_" + i).find("[data-custom-validation]").each(function() {
-                    if ($(this).closest("div.question-div").css('pointer-events') === 'none') {
-                        //Do nothing in case of NA appied - This is a temp solution ... Need to fix it properly @mitesh@21102024
-                    } else {
-                        $(this).removeAttr("data-custom-validation"); // remove the  custom validation attribute
-                        $(this).attr("required", "true"); // add 'required' attribute
+                const $section = $(".is_process_termination_" + i);
+
+                // Disable NA buttons and revert if active
+                $section.find('.icon-flag.na-icon.active-icon')
+                    .css("pointer-events", "none")
+                    .trigger("click");
+
+                // Hide validation errors
+                $section.find('label.error').hide();
+
+                // Disable and adjust required fields in the current section
+                $section.find("[required]").each(function () { 
+                    const $el = $(this);
+
+                    // If checkbox, uncheck it
+                    if ($el.is(':checkbox') || $el.is(':radio')) { //@mitesh@27022025#ProcessTermination
+                        if($el.prop("checked")) //If checkbox is checked then trigger click and uncheck it
+                        {
+                            $el.trigger("click").prop('checked', false);
+                        }                        
                     }
+                    else if ($el.is('select')) { //@mitesh@27022025#ProcessTermination
+                        if($el.val()) 
+                        {
+                            $el.val("").trigger("change");
+                        }                        
+                    }
+                     else {
+                        $el.val(""); // Clear value for other input types
+                    }
+
+                    $el
+                        .removeAttr("required")
+                        .attr("data-custom-validation", "true")
+                        .css("pointer-events", "none");
                 });
-                $("#is_process_termination_" + i).removeClass("disabledbutton");
-                $("#is_process_termination_val").val(0);
+
+                $section.find(".radio-view-button").each(function () { //Radio - View as button - Remove additonally applied style
+                    const $el = $(this);
+                    $el.removeAttr("style");
+                });
+
+                $section.find(".range_slider").each(function () { //Set range slider value to 0
+                    const $el = $(this);
+                    $el.slider('setValue', "0");
+                    $el.val("");
+                });
+
+                $section.find(".hidden_value").each(function () { //Added hidden_value class to hidden inputs 
+                    const $el = $(this);
+                    $el.val("");
+                });
+
+                $section.find("[type=file]").each(function () { //Added hidden_value class to hidden inputs 
+                    const $el = $(this);
+                    if ($el.attr("data-max_upload_limit") !== undefined)
+                    {
+                        $el.attr("data-multi_imageupload_limit",$el.attr("data-max_upload_limit"));
+                    }
+                    $el.val("");
+                });
+
+                $section.find(".imagepreviewdiv").each(function () { //Added hidden_value class to hidden inputs 
+                    const $el = $(this);
+                    $el.html("");
+                });
+
+                $section.find("[type=radio]").each(function () { //@mitesh@27022025#ProcessTermination
+                    const $el = $(this);
+                    $el.prop('checked', false);
+                    $el
+                        .removeAttr("required")
+                        .attr("data-custom-validation", "true")
+                        .css("pointer-events", "none");
+                });
+
+                // Mark section as disabled
+                $section.addClass("disabledbutton");
+                $section.closest(".sectionQuestions").find(".section-delete-btn").attr("disabled",true); //@mitesh@27022025#ProcessTermination - disabled repeat section button
             }
+            
+            // Set the termination value
+            $("#is_process_termination_val").val(1);
+            $(".btn-repeat-section").css("pointer-events","none").attr("disabled",true); //@mitesh@27022025#ProcessTermination - disabled delete repeat section button
+        }
+        else {
+            for (let i = questionSeqId; i <= numberid; i++) {
+                const $section = $(".is_process_termination_" + i);
+
+                // Restore inputs with data-custom-validation
+                $section.find("[data-custom-validation]").each(function() {
+                    $(this).removeAttr("data-custom-validation")
+                        .attr("required", true)
+                        .css("pointer-events", "all");
+                });
+
+                $section.find("[type=radio]").each(function () { //@mitesh@27022025#ProcessTermination
+                    const $el = $(this);
+                    $el
+                        .removeAttr("data-custom-validation", "true")
+                        .css("pointer-events", "all");
+                });
+
+                // Allow NA buttons clickable
+                $section.find(".icon-flag.na-icon").css("pointer-events", "all");
+
+                // Remove disabled class
+                $section.removeClass("disabledbutton");
+                $section.closest(".sectionQuestions").find(".section-delete-btn").attr("disabled",false); //@mitesh@27022025#ProcessTermination - enable delete repeated section button
+            }
+
+            // Set the hidden field once, outside the loop
+            $("#is_process_termination_val").val(0);
+            $(".btn-repeat-section").css("pointer-events","all").attr("disabled",false); //@mitesh@27022025#ProcessTermination - enable repeat section button
         }
 
         var remarkCheck = option_data_json.is_option_remark_required;
@@ -2085,7 +2199,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     }
 
 
-    function checkHiddenAnswerValues(event) {
+    function checkHiddenAnswerValues(event,is_process_termination_val) { //@mitesh@27022025#ProcessTermination - is_process_termination_val parameter added
         return new Promise(function(resolve, reject) {
             if (!isDraftClicked) {
                 let hasError = false;
@@ -2109,16 +2223,20 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     }
                 });
 
-                for (var sliderId in sliderInteracted) {
-                    var id_v = sliderId.replace(/vrange_slider_/g, '');
-                    if (!sliderInteracted.hasOwnProperty(sliderId)) {
-                        continue;
-                    }
-                    if (!sliderInteracted[sliderId]) {
-                        $(".error_" + id_v).show();
-                        hasError = true;
-                    } else {
-                        $(".error_" + id_v).hide();
+                //@mitesh@27022025#ProcessTermination
+                if(is_process_termination_val!=1)
+                {
+                    for (var sliderId in sliderInteracted) {
+                        var id_v = sliderId.replace(/vrange_slider_/g, '');
+                        if (!sliderInteracted.hasOwnProperty(sliderId)) {
+                            continue;
+                        }
+                        if (!sliderInteracted[sliderId]) {
+                            $(".error_" + id_v).show();
+                            hasError = true;
+                        } else {
+                            $(".error_" + id_v).hide();
+                        }
                     }
                 }
 
@@ -2234,7 +2352,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         $("#fvfAuditForm").on("submit", function(event) { //#Pending
             is_error = 0;
             event.preventDefault();
-            checkHiddenAnswerValues(event).then(function(response) {
+            var is_process_termination_val = $("#is_process_termination_val").val()
+                
+            checkHiddenAnswerValues(event,is_process_termination_val).then(function(response) { //@mitesh@27022025#ProcessTermination - is_process_termination_val argument passed
                 $('.checkbox-cls label.error').each(function() {
                     $(this).appendTo($(this).parent()); //To align chcekbox input validation error
                 });
@@ -2300,7 +2420,6 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 });
 
                 var uniqueArray = [...new Set(allRadioIds)];
-                var is_process_termination_val = $("#is_process_termination_val").val()
                 var is_na = 0;
                 if (is_process_termination_val != 1 && !isDraftClicked) {
                     for (var i = 0; i < uniqueArray.length; i++) {
