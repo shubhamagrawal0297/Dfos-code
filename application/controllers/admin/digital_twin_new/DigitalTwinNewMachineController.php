@@ -667,7 +667,9 @@ class DigitalTwinNewMachineController extends CI_Controller
 
         // @Nilesh@04022025##-partition added
         // Get the current date
-        $currentDate = CURRENT_DATETIME;
+        // $currentDate = CURRENT_DATETIME;
+        $currentDate = date('Y-m-01');
+
 
         // Start building the SQL statement
         $sql = "CREATE TABLE `".$table_name."` (
@@ -678,19 +680,17 @@ class DigitalTwinNewMachineController extends CI_Controller
 
         // Generate partitions for the next 12 months
         for ($i = 1; $i <= 12; $i++) {
-            $nextMonth = $currentDate;
-            $nextMonth = date("Y-m-01", strtotime("+".$i." month", strtotime($nextMonth)));
-
+            $nextMonth = date("Y-m-01", strtotime("+".$i." month", strtotime($currentDate)));
             $lastMonth = date("Y-m-01", strtotime("+".($i - 1)." month", strtotime($currentDate)));
 
             $partitionName = "p" . date('Ym',strtotime($lastMonth));
             $nextMonthStart = $nextMonth." 00:00:00";
-
             $sql .= "PARTITION $partitionName VALUES LESS THAN ('$nextMonthStart'), ";
+
         }
+
         // Add a final partition for MAXVALUE (future-proofing)
         $sql .= "PARTITION pMax VALUES LESS THAN (MAXVALUE) );";
-
         $result = $this->db->query($sql);
 
         if ($result == 1) {
