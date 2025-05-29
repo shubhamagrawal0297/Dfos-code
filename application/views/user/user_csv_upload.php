@@ -66,7 +66,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 
 							<div class="col-md-6" style="margin-top: 0.4rem;">
 								<div class="form-group">
-									<label>Modules</label>
+									<label>Modules</label><small> (New modules will be added to the user's existing modules.)</small>
 									<select class="form-control m-select2" placeholder="Modules" id="assign_modules" name="assign_modules[]" style="width:100%;" multiple>
 										<?php foreach ($module_list as $key => $value) {
 
