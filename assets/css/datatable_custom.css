@@ -99,7 +99,7 @@ button.dt-button:hover:not(.disabled), div.dt-button:hover:not(.disabled), a.dt-
     .dataTables_wrapper .dataTables_filter {
         float: left !important;
     }
-    #sample_1_filter img { position: absolute; left: 0; margin-top: 12px; margin-left: 7px; width: 12px; height: 12px;}
+    #sample_1_filter img, #sample_2_filter img { position: absolute; left: 0; margin-top: 12px; margin-left: 7px; width: 12px; height: 12px;}
     .m-portlet { background-color: transparent; box-shadow: none;}
     .m-portlet .m-portlet__body { padding: 0;}
     .dataTables_wrapper .dataTables_scroll { background-color: #fff; border-radius: 10px;}
@@ -120,7 +120,7 @@ button.dt-button:hover:not(.disabled), div.dt-button:hover:not(.disabled), a.dt-
     .dataTables_info { margin-top: 12px; margin-left: 15px; color: #666666 !important; font-size: 14px;}
     .dataTables_wrapper .dataTables_paginate { margin-top: 10px;}
     table.dataTable thead th, table.dataTable tfoot th { font-weight: 400 !important; color: #2C2D33; text-transform: capitalize; font-size: 14px;}
-    #sample_1_filter label { margin-bottom: 0px !important;}
+    #sample_1_filter label, #sample_2_filter label { margin-bottom: 0px !important;}
     .dropdown-menu.dropdown-menu-right { padding: 0 !important;}
     .dropdown-item img { margin-right: 8px; width: 17px; height: 17px;}
     .dropdown-menu .dropdown-item:last-child {

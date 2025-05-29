@@ -16252,12 +16252,12 @@ code {
   color: #716aca; }
 
 .m-portlet {
-  margin-bottom: 2.2rem; }
+  margin-bottom: 20px; }
   .m-portlet .m-portlet__head {
     display: table;
     padding: 0;
     width: 100%;
-    padding: 0 2.2rem;
+    padding: 24px 24px 20px 24px;
     height: 5.1rem; }
     .m-portlet .m-portlet__head .m-portlet__head-caption {
       display: table-cell;

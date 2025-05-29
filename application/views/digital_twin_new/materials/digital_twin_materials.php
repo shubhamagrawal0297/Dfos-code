@@ -13,30 +13,7 @@ $this->load->view("layout/header");
 <div class="m-content">
     <?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
     <!-- Sub header @bhavesh -->
-    <div class="row mb-0 p-4 bg-white ml-0 mr-0" style="margin-top: 20px;">
-        <div class="col-md-12 btn-twin-header pl-0 pr-0">
-            <div class="btn-div">
-                <a href="<?=site_url();?>admin/digital-twin-new/materials" class="btn btn-twins <?=$active_twin == 'man' ? 'btn-success': 'btn-default';?> ">
-                    Material Mangement
-                </a>
-            </div>
-            <div class="btn-div">
-                <a href="<?=site_url()?>admin/material/type" class="btn btn-twins <?=$active_twin == 'machine' ? 'btn-success' : 'btn-default';?>">
-                    Add SKU
-                </a>
-            </div>
-            <div class="btn-div">
-                <a href="<?=site_url()?>admin/material/subsku" class="btn  btn-twins <?=$active_twin == 'material' ? 'btn-success': 'btn-default';?>">
-                    Add SUB SKU
-                </a>
-            </div>
-            <div class="btn-div">
-                <a href="<?=site_url()?>admin/material/type/tag" class="btn  btn-twins <?=$active_twin == 'material' ? 'btn-success': 'btn-default';?>">
-                    Add Material Tag
-                </a>
-            </div>
-        </div>
-    </div>
+    <?php $this->load->view('digital_twin_new/materials/digital_twin_material_submenu'); ?>
     <!-- End Sub header @bhavesh -->
     <div class="m-portlet m-portlet--mobile">
         <div class="m-portlet__body">
