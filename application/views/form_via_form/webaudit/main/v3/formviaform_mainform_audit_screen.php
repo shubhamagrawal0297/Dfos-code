@@ -1292,10 +1292,15 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         if($el.prop("checked")) //If checkbox is checked then trigger click and uncheck it
                         {
                             $el.trigger("click").prop('checked', false);
-                        }
-                        // $el.prop('checked', false);
-                        
-                    } else {
+                        }                        
+                    }
+                    else if ($el.is('select')) { //@mitesh@27022025#ProcessTermination
+                        if($el.val()) 
+                        {
+                            $el.val("").trigger("change");
+                        }                        
+                    }
+                     else {
                         $el.val(""); // Clear value for other input types
                     }
 
@@ -1303,6 +1308,11 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         .removeAttr("required")
                         .attr("data-custom-validation", "true")
                         .css("pointer-events", "none");
+                });
+
+                $section.find(".radio-view-button").each(function () { //Radio - View as button - Remove additonally applied style
+                    const $el = $(this);
+                    $el.removeAttr("style");
                 });
 
                 $section.find(".range_slider").each(function () { //Set range slider value to 0
