@@ -11,6 +11,9 @@ $this->load->view("layout/header");
 </style>
 <div class="m-content">
     <?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
+    <!-- Sub header @Nilesh -->
+    <?php $this->load->view('digital_twin_new/sap/digital_twin_api_submenu'); ?>
+    <!-- End Sub header @Nilesh -->
     <div class="m-portlet m-portlet--mobile">
         <div class="m-portlet__body">
             <!-- <button type="button" class="btn btn-primary" id="btnAddSap" style="float:right;margin-bottom: 4px;">Add SAP</button>  -->

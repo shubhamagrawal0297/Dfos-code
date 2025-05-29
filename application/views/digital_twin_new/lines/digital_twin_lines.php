@@ -166,17 +166,15 @@ function ajaxTableLoad(is_filter=null){
                     var html_action = '';
 
                     if(user_role != 5){
-                        var deletemsg = "'Are you sure want to delete?'";
+                        html_action += `<a class="dropdown-item resourceOperatorBtn" rel="${detail.line_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Operator" style="width: 17px; height: 17px;"> Map Operator </a>`;
 
-                        html_action += `<a class="dropdown-item" href="${site_url}admin/digital-twin-new/line-delete/${detail.line_id}" onclick="return confirm(${deletemsg})"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Delete </a>`;
+                        html_action += `<a class="dropdown-item mapLine" rel="${detail.line_id}" dep_id="${detail.department_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Map" style="width: 17px; height: 17px;"> Map Line </a>`;
                     }
 
                     if(user_role != 5){
+                        var deletemsg = "'Are you sure want to delete?'";
 
-                        html_action += `<a class="dropdown-item mapLine" rel="${detail.line_id}" dep_id="${detail.department_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Map" style="width: 17px; height: 17px;"> Machine Map </a>`;
-
-                        html_action += `<a class="dropdown-item resourceOperatorBtn" rel="${detail.line_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Operator" style="width: 17px; height: 17px;"> Operator </a>`;
-   
+                        html_action += `<a class="dropdown-item" href="${site_url}admin/digital-twin-new/line-delete/${detail.line_id}" onclick="return confirm(${deletemsg})"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Delete </a>`;
                     }
                     return '\
 						<div class="dropdown">\

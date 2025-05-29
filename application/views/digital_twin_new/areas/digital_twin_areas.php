@@ -134,12 +134,13 @@ function ajaxTableLoad(is_filter=null){
                     
                     var html_action = '';
 
+                    html_action += `<a class="dropdown-item mapArea" rel="${detail.area_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Machine Map" style="width: 17px; height: 17px;"> Map </a>`;
+                    
                     if(user_role != 5){
                         var deletemsg = "'Are you sure want to delete?'";
                         html_action += `<a class="dropdown-item" href="${site_url}admin/digital-twin-new/area-delete/${detail.area_id}" onclick="return confirm(${deletemsg})"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Delete </a>`;
                     }
 
-                    html_action += `<a class="dropdown-item mapArea" rel="${detail.area_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Machine Map" style="width: 17px; height: 17px;"> Map </a>`;
 
                     return '\
 						<div class="dropdown">\
