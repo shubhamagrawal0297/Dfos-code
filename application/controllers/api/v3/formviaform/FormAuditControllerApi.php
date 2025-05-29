@@ -450,6 +450,9 @@ class FormAuditControllerApi extends REST_Controller
             //@kiran@13032024#supplierapproveredit-This parameter is used to enable the edit functionality for approvers in the HeroMoto supplier audit report. 
             $is_supplier_report = $this->input->get("is_supplier_report");
 
+            //@kiran@27052025 - 385905 - Audit Level Edit in Secondary form (repeat section) as well same as main form - API
+            $screen_name = $this->input->get("screen_name");//task_to_me_secondary , activity
+
             $param_req = ['user_id'];
             $param_error = $this->authorizationcheck->checkRequiredParameters($param_req);
             if ($param_error):
@@ -465,7 +468,7 @@ class FormAuditControllerApi extends REST_Controller
                 $this->response($response, 403);
             endif;
 
-            $arg = (object) array("user_id" => $user_id, "fvf_main_audit_id" => $fvf_main_audit_id, "fvf_section_id" => $fvf_section_id, "is_supplier_report" => $is_supplier_report, "is_QRscan" => $is_QRscan);
+            $arg = (object) array("user_id" => $user_id, "fvf_main_audit_id" => $fvf_main_audit_id, "fvf_section_id" => $fvf_section_id, "is_supplier_report" => $is_supplier_report, "is_QRscan" => $is_QRscan, "screen_name" => $screen_name);
             $detailData = $this->Form_audit_model->getAuditDetailApi($arg);
             if (!$detailData):
                 $response = [

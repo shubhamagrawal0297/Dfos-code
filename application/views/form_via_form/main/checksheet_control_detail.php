@@ -148,17 +148,19 @@ if ($mainform_data->is_secondary == '1') {
                             </div>
                             
                             <!-- //@kiran@05052025 - Feature - Repeat Section to work in Audit Editing and allow multiple submission - API -->
+                            <?php if ($mainform_data->is_secondary == 0) : ?>
                             <div class="pb-3 form-group m-form__group col-md-3">
-                                <input type="checkbox" value="1" class="checkbox" <?= $mainform_data->enable_edit_auditing == '1' ? 'checked' : ''; ?> name="enable_edit_auditing">&nbsp;<span title="Edit Option Disable">Audit Level Edit 
-                                    <small>
-                                    <?= $mainform_data->is_secondary == 0 
-                                        ? '(Enable this checkbox to show the edit icon in the activity list)' 
-                                        : '(Enable this checkbox to show the edit icon in the audit detail section list (Icon will only appear if repeating sections are allowed))' 
-                                    ?>
-                                    <!-- @kiran@26052025 - 385905 - Audit Level Edit in Secondary form (repeat section) as well same as main form - API -->
-                                </small>
-                                </span> &emsp;
+                                <input type="checkbox" value="1" class="checkbox" <?= $mainform_data->enable_edit_auditing == '1' ? 'checked' : ''; ?> name="enable_edit_auditing">&nbsp;<span title="Enable the check to show the edit icon in the activity list">Audit Level Edit <small>(Enable the check to show the edit icon in the activity list)</small></span> &emsp;
                             </div>
+                            <?php endif;?>
+                            <!-- end -->
+
+                            <!-- @kiran@26052025 - 385905 - Audit Level Edit in Secondary form (repeat section) as well same as main form - API -->
+                            <?php if ($mainform_data->is_secondary == 1) : ?>
+                            <div class="pb-3 form-group m-form__group col-md-3">
+                                <input type="checkbox" value="1" class="checkbox" <?= $mainform_data->enable_edit_auditing == '1' ? 'checked' : ''; ?> name="enable_edit_auditing">&nbsp;<span title="Enable this checkbox to allow adding more repeat sections even after completion in the secondary form on the audit detail screen.">Allow Repeat Section To Add <small>(Enable this checkbox to allow adding more repeat sections even after completion in the secondary form on the audit detail screen.)</small></span> &emsp;
+                            </div>
+                            <?php endif;?>
                             <!-- end -->
                              
                             <!-- Use to check latest model match with given resource id. #vipin@24Jan2024 -->
