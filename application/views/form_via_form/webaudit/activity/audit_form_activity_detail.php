@@ -165,7 +165,10 @@ $audit_detail = $activity_details->audit_detail;
             <div class="m-accordion__item-body collapse" id="m_accordion_5_item_<?= $fvf_section_id_new; ?>_<?= $auditId ?>_body" class=" " role="tabpanel"
                 aria-labelledby="m_accordion_5_item_<?= $fvf_section_id_new; ?>_<?= $auditId ?>_head" data-parent="#m_accordion_6"
                 style="padding-top: 11px;">
-                <?php foreach ($audit_data->question_answers as $value) { ?>
+                <?php
+                $lastIndex = count($audit_data->question_answers) - 1;
+                $currentIndex = 0;
+                foreach ($audit_data->question_answers as $value) { ?>
                     <div class="col-md-12">
                         <!-- <div class="<?= ($value->is_nc_marked == '1') ? 'ncBorder nc' . $other_data->fvf_main_audit_id : '' ?>" rel="<?= $value->fvf_main_ans_id; ?>"> -->
                         <div class="<?= ($value->is_nc_marked == '1') ? (($value->task_status == '2') ? 'ncBorderGreen' : 'ncBorder') : '' ?> <?= $value->is_nc_marked == 1 ? 'nc' . $other_data->fvf_main_audit_id : '' ?>"
@@ -286,7 +289,7 @@ $audit_detail = $activity_details->audit_detail;
                             <?php endif; ?>
                             <?php
                             //@mitesh@27052025#AllowEditSecondaryForm
-                            if(isset($audit_data->allow_add_repeat_section) && $audit_data->allow_add_repeat_section == 1)
+                            if(isset($audit_data->allow_add_repeat_section) && $audit_data->allow_add_repeat_section == 1 && ($currentIndex === $lastIndex))
                             {
                                 $repeatLabel = $audit_data->is_repeat_label;
                                 $last_section_repeat_id = $audit_data->last_section_repeat_id;
@@ -386,7 +389,9 @@ $audit_detail = $activity_details->audit_detail;
                         </div>
                         <hr />
                     </div>
-                <?php } ?>
+                <?php 
+                $currentIndex++;
+                } ?>
             </div>
         </div>
     <?php } ?>
