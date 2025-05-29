@@ -12,6 +12,20 @@ $this->load->view("layout/header");
 	.select2-dropdown {
 	  z-index: 3;
 	}
+
+	.btn-success{
+        background-color: #5670F1 !important;
+        border-color: transparent !important;
+    }
+	.btn.btn-default{
+        background: #F8FAFC !important;
+        border-color: transparent !important;
+    }
+	.btn-secondary {
+		margin-right: 12px !important;
+		background-color: #F8FAFC !important;
+		color: #6C7D91 !important;
+	}
 </style>
 <div class="m-content">
 	<div class="row">
@@ -37,134 +51,146 @@ $this->load->view("layout/header");
             </div>
 		</div>
 	</div>
-	<div class="row">
-        <div class="col-md-12">
-            <div class="m-portlet m-portlet--tab">
-                <div class="m-portlet__head">
-                    <div class="m-portlet__head-caption">
-                		<div class="m-portlet__head-title" style="width:100%;">
-                            <span class="m-portlet__head-icon m--hide">
-                                <i class="la la-gear"></i>
-                            </span>
-                            <h3 class="m-portlet__head-text">
-                            	<span><?=$line_data ? $line_data->line_name : '';?> / Quantity Based Production Planning Add</span>
-                            </h3>
-                        </div>
-                    </div>
-                </div>
-                <?php $this->load->view("layout/flash_messages"); ?>
-				<form class="m-login__form m-form" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/planProductionStoreLineWise');?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
-					<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
-					<input type="hidden" name="line_id" value="<?=$line_id;?>">
-					<input type="hidden" name="total_npa" id="total_npa" value="0">
-					<input type="hidden" name="plan_production_type" value="quantity" >
-					<div class="m-portlet__body table-responsive">
-						<table id="sample_2" class="table table-bordered" style="width:100%;">
-							<thead>
-								<tr>
-									<th>Model/Product/SKU</th>
-									<th>Total Planned Production</th>
-									<th>Start Date</th>
-									<th>Start Time</th>
-									<th></th>
-								</tr>
-							</thead>
-							<tbody>
-								<tr>
-									<td>
-										<input type="hidden" value="<?=(!empty($edit_data) ? $edit_data->id : '');?>" name="id[]">
-										<select class="form-control m-input model-id" onchange="functionClear('1')" id="modelId_1"   name="mould_id[]" >
-											<option value="">Select Model</option>
-											<?php if(!empty($mould_list)) : ?>
-												<?php foreach ($mould_list as $key => $value) : ?>
-													<option value="<?=$value->mould_id;?>" <?=(!empty($edit_data) && $edit_data->mould_id == $value->mould_id ? 'selected' : '');?>><?=$value->mould_name;?></option>
-												<?php endforeach; ?>
-											<?php endif; ?>
-										</select>
-									</td>
-									<td>
-										<input type='number' class="form-control m-input" onmouseup="functionClear('1')" onkeyup="functionClear('1')" name="total_plan_production[]" id="totalProduction_1"  value="<?=(!empty($edit_data) ? $edit_data->total_plan_production : 0);?>"  />
-									</td>
-									<td>
-										<div class='input-group date' id='datefilter'>
-											<!-- onchange="functionModelChange('1')"  -->
-			                                <input type='text' name="start_date[]" onmouseup="functionClear('1')" onkeyup="functionClear('1')" class="form-control m-input startDate_1" value="<?=(!empty($edit_data) && $edit_data->start_date != '0000-00-00' ? date('d-m-Y',strtotime($edit_data->start_date)) : date('d-m-Y'));?>" readonly  placeholder="DD-MM-YYYY"/>
-			                                <span class="input-group-addon">
-			                                    <i class="la la-calendar"></i>
-			                                </span>
-			                            </div>
-									</td>
-									<td style="display:inline-flex;">
-										<div class="form-group">
-											<!-- onchange="functionModelChange('1')"  -->
-											<input class="form-control m-input startTime_1" id="start_time" type="text" value="<?=(!empty($edit_data) ? $edit_data->start_time : '');?>" name="start_time[]" onmouseup="functionClear('1')" onkeyup="functionClear('1')" name="start_time[]" required="" placeholder="00:00:00" >
-										</div>
-										<!-- <a href="javascript:void(0)" onclick="functionModelChange('1')" class=" ml-1 mt-1" title="Click here to Calculate End Date and Time" ><i class="fa fa-calculator" style="font-size:30px;" ></i></a> -->
-										
-									</td>
-									<td>
-										<a href="javascript:void(0)" onclick="functionModelChange('1')" class=" ml-1 mt-1 btn btn-dark" title="Click here to Calculate End Date and Time">Calculate</a>
-
-										<!-- <button type="Submit" class="btn btn-success">
-                                    Submit
-                                </button> -->
-                            		</td>
-								</tr>
-									<thead><th>End Date</th>
+	
+	<div class="m-portlet m-portlet--mobile" style="background-color: #ffffff !important;">
+		<div class="m-portlet__head">
+			<div class="m-portlet__head-caption">
+				<div class="m-portlet__head-title" style="width:100%;">
+					<span class="m-portlet__head-icon m--hide">
+						<i class="la la-gear"></i>
+					</span>
+					<h3 class="m-portlet__head-text">
+						<span><?=$line_data ? $line_data->line_name : '';?> / Quantity Based Production Planning Add</span>
+					</h3>
+					<!-- <a href="javascript:void(0)" onclick="functionModelChange('1')" class="btn btn-add hidden" title="Click here to Calculate End Date and Time" style="float: right; margin-top: 16px;" >Calculate</a> -->
+					<button type="button"  class="btn btn-add   hidden addNewRow" style="float: right; margin-top: 16px;" onclick="functionModelChange('1')" ><img src="<?=site_url();?>assets/image_used/Group 1182.svg"  style="margin-right: 8px;">Calculate</button>
+				</div>
+			</div>
+		</div>
+		<div class="m-portlet__body" style="padding: 1rem 2.2rem !important;">
+			<?php $this->load->view("layout/flash_messages"); ?>
+			<form class="m-login__form m-form" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/planProductionStoreLineWise');?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
+				<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+				<input type="hidden" name="line_id" value="<?=$line_id;?>">
+				<input type="hidden" name="total_npa" id="total_npa" value="0">
+				<input type="hidden" name="plan_production_type" value="quantity" >
+				<div class="table-responsive">
+					<table id="sample_2" class="table table-bordered  hidden" style="width:100%;">
+						<thead>
+							<tr>
+								<th>Model/Product/SKU</th>
+								<th>Total Planned Production</th>
+								<th>Start Date</th>
+								<th>Start Time</th>
+								<th>End Date</th>
+								<th>End Time</th>
+								<th>Planned Weight</th>
+								<th>Planned Energy</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td>
+									<input type="hidden" value="<?=(!empty($edit_data) ? $edit_data->id : '');?>" name="id[]">
+									<select class="form-control m-input model-id" onchange="functionClear('1')" id="modelId_1"   name="mould_id[]" required >
+										<option value="">Select Model</option>
+										<?php if(!empty($mould_list)) : ?>
+											<?php foreach ($mould_list as $key => $value) : ?>
+												<option value="<?=$value->mould_id;?>" <?=(!empty($edit_data) && $edit_data->mould_id == $value->mould_id ? 'selected' : '');?>><?=$value->mould_name;?></option>
+											<?php endforeach; ?>
+										<?php endif; ?>
+									</select>
+								</td>
+								<td>
+									<input type='number' class="form-control m-input" onmouseup="functionClear('1')" onkeyup="functionClear('1')" name="total_plan_production[]" id="totalProduction_1"  value="<?=(!empty($edit_data) ? $edit_data->total_plan_production : "");?>" required />
+								</td>
+								<td>
+									<div class='input-group date' id='datefilter'>
+										<!-- onchange="functionModelChange('1')"  -->
+										<input type='text' name="start_date[]" onmouseup="functionClear('1')" onkeyup="functionClear('1')" class="form-control m-input startDate_1" value="<?=(!empty($edit_data) && $edit_data->start_date != '0000-00-00' ? date('d-m-Y',strtotime($edit_data->start_date)) : date('d-m-Y'));?>" readonly  placeholder="DD-MM-YYYY"/>
+										<span class="input-group-addon">
+											<i class="la la-calendar"></i>
+										</span>
+									</div>
+								</td>
+								<td style="display:inline-flex;">
+									<div class="form-group">
+										<!-- onchange="functionModelChange('1')"  -->
+										<input class="form-control m-input startTime_1" id="start_time" type="text" value="<?=(!empty($edit_data) ? $edit_data->start_time : '');?>" name="start_time[]" onmouseup="functionClear('1')" onkeyup="functionClear('1')" name="start_time[]" required="" placeholder="00:00:00" >
+									</div>
+									<!-- <a href="javascript:void(0)" onclick="functionModelChange('1')" class=" ml-1 mt-1" title="Click here to Calculate End Date and Time" ><i class="fa fa-calculator" style="font-size:30px;" ></i></a> -->
+									
+								</td>
+								<td>
+									<div class='input-group date'>
+										<input type='text' name="end_date[]" class="dateEnd form-control m-input endDate_1" value="<?=(!empty($edit_data) && $edit_data->end_date != '0000-00-00' ? date('d-m-Y',strtotime($edit_data->end_date)) : '');?>" readonly required=""  placeholder="DD-MM-YYYY"/>
+										<span class="input-group-addon">
+											<i class="la la-calendar"></i>
+										</span>
+									</div>
+								</td>
+								<td>
+									<div class="form-group" style="display: flex;" >
+										<input class="timeEnd form-control m-input endTime_1" type="text" value="<?=(!empty($edit_data) ? $edit_data->end_time : '');?>" name="end_time[]" required="" placeholder="00:00:00" readonly >
+										<!-- <i style="float: left;cursor: pointer;" class="fa fa-close mt-3 ml-3 unitkpideleterow" onclick="functionDeleteRow('1')" data-id="" data-rel="checkboxOptionTable"></i> -->
+									</div>
+								</td>
+								<td>
+									<input class="form-control m-input planned_weight_1" type="number" value="" name="planned_weight[]" disabled >
+								</td>
+								<td>
+									<input class="form-control m-input planned_energy_1" type="number" value="" name="planned_energy_1[]" disabled >
+								</td>
+								<!-- <td>
+									<a href="javascript:void(0)" onclick="functionModelChange('1')" class=" ml-1 mt-1 btn btn-dark" title="Click here to Calculate End Date and Time">Calculate</a>
+								</td> -->
+							</tr>
+								<!-- <thead>
+									<th>End Date</th>
 									<th>End Time</th>
 									<th>Planned Weight</th>
-									<th>Planned Energy</th>
-									<!-- <th>Confidence %</th> -->
-									</thead>
-									<tr>
-										
-									
-									<td>
-										<div class='input-group date'>
-			                                <input type='text' name="end_date[]" class="dateEnd form-control m-input endDate_1" value="<?=(!empty($edit_data) && $edit_data->end_date != '0000-00-00' ? date('d-m-Y',strtotime($edit_data->end_date)) : '');?>" readonly  placeholder="DD-MM-YYYY"/>
-			                                <span class="input-group-addon">
-			                                    <i class="la la-calendar"></i>
-			                                </span>
-			                            </div>
-									</td>
-									<td>
-										<div class="form-group" style="display: flex;" >
-											<input class="timeEnd form-control m-input endTime_1" type="text" value="<?=(!empty($edit_data) ? $edit_data->end_time : '');?>" name="end_time[]" required="" placeholder="00:00:00" readonly >
-											<!-- <i style="float: left;cursor: pointer;" class="fa fa-close mt-3 ml-3 unitkpideleterow" onclick="functionDeleteRow('1')" data-id="" data-rel="checkboxOptionTable"></i> -->
-										</div>
-									</td>
-									<td>
-										<input class="form-control m-input planned_weight_1" type="number" value="" name="planned_weight[]" disabled >
-									</td>
-									<td>
-										<input class="form-control m-input planned_energy_1" type="number" value="" name="planned_energy_1[]" disabled >
-									</td>
-									<!-- <td>
-										<input  class="form-control m-input confidence_1 confidence" type="text" value="0" name="confidence[]" readonly required>
-									</td> -->
-								</tr>
-							</tbody>
-						</table>
-						<div class="row">
-                            <div class="col-8 text-left">
-                            	<!-- <strong style="text-decoration: underline;cursor: pointer;" class="addNewRow" data-rel="checkboxOptionTable" >Add New Value</strong> -->
-                            </div>
-                            <div class="col-4 text-right">
-                                <button type="Submit" class="btn btn-success">
-                                    Submit
-                                </button>
-                                <a href="<?=site_url();?>admin/digital/twin?machine=2" class="btn btn-secondary"> Cancel</a>
-                            </div>
-                        </div>
+									<th colspan="2">Planned Energy</th>
+								</thead>
+								<tr>	
+								<td>
+									<div class='input-group date'>
+										<input type='text' name="end_date[]" class="dateEnd form-control m-input endDate_1" value="<?=(!empty($edit_data) && $edit_data->end_date != '0000-00-00' ? date('d-m-Y',strtotime($edit_data->end_date)) : '');?>" readonly required=""  placeholder="DD-MM-YYYY"/>
+										<span class="input-group-addon">
+											<i class="la la-calendar"></i>
+										</span>
+									</div>
+								</td>
+								<td>
+									<div class="form-group" style="display: flex;" >
+										<input class="timeEnd form-control m-input endTime_1" type="text" value="<?=(!empty($edit_data) ? $edit_data->end_time : '');?>" name="end_time[]" required="" placeholder="00:00:00" readonly >
+									</div>
+								</td>
+								<td>
+									<input class="form-control m-input planned_weight_1" type="number" value="" name="planned_weight[]" disabled >
+								</td>
+								<td colspan="2">
+									<input class="form-control m-input planned_energy_1" type="number" value="" name="planned_energy_1[]" disabled >
+								</td>
+							</tr> -->
+						</tbody>
+					</table>
+					<div class="row mt-4 mb-4">
+						<div class="col-8 text-left">
+							<!-- <strong style="text-decoration: underline;cursor: pointer;" class="addNewRow" data-rel="checkboxOptionTable" >Add New Value</strong> -->
+						</div>
+						<div class="col-4 text-right">
+							<a href="<?=site_url();?>admin/digital-twin-new/lines" class="btn btn-secondary hidden"> Cancel</a>
+							<button type="Submit" class="btn btn-success hidden">Submit</button>
+						</div>
 					</div>
-				</form>
-            </div>
-        </div>
-    </div>
+				</div>
+			</form>
+		</div>
+	</div>
 	<div class="m-portlet m-portlet--mobile">
 		<div class="m-portlet__body table-responsive">
 			<!--begin: Datatable -->
-			<table id="sample_1" class=" table-bordered display nowrap" style="width:100%">
+			<table id="sample_1" class=" table-bordered display nowrap hidden" style="width:100%">
 				<thead>
 					<tr> 
 						<th>Sr.No</th>
@@ -304,20 +330,39 @@ $this->load->view("layout/header");
             <div class="modal-body">
                 <form method="post" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/extend_plan');?>">
                 	<input type="hidden" name="planning_id" id="planning_id" value="">
-                	<div class="form-group">
-                		<div class='input-group date' id='plan_end_date'>
-			            <input type='text' name="plan_end_date" class="form-control m-input plan_end_date" value="<?=date('d-m-Y');?>" readonly  placeholder="DD-MM-YYYY"/>
-                            <span class="input-group-addon">
-                                <i class="la la-calendar"></i>
-                            </span>
-                        </div>
-                	</div>
-                	<div class="form-group">
-                		<input class="form-control m-input plan_end_time" id="plan_end_time" type="text" value="" name="plan_end_time" required="" placeholder="00:00:00" >
-                	</div>
-                	<div class="form-group text-right">
-                		<input type="submit" class="btn btn-primary" name="Update" value="Update" />
-                	</div>
+					<div class="m-portlet__body">
+						<div class="row">
+							<div class="col-md-12">
+								<div class="form-group">
+									<div class='input-group date' id='plan_end_date'>
+									<input type='text' name="plan_end_date" class="form-control m-input plan_end_date" value="<?=date('d-m-Y');?>" readonly  placeholder="DD-MM-YYYY"/>
+										<span class="input-group-addon">
+											<i class="la la-calendar"></i>
+										</span>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-md-12">
+								<div class="form-group">
+									<input class="form-control m-input plan_end_time" id="plan_end_time" type="text" value="" name="plan_end_time" required="" placeholder="00:00:00" >
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="m-portlet__foot m-portlet__foot--fit">
+						<div class="m-form__actions">
+							<div class="row">
+								<div class="col-md-12">
+									<div class="form-group text-right">
+										<input type="submit" class="btn btn-success" name="Update" value="Update" />
+										<button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
                 </form>
             </div>
         </div>
@@ -339,13 +384,28 @@ $this->load->view("layout/header");
 				<form method="get" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/updatePlanStatus');?>">
 					<input type="hidden" id="plan_id_input" name="planned_id" value="" >
 					<input type="hidden" id="status_input" name="status" value="" >
-					<div class="form-group">
-						<label for="remark">Add a remark:</label>
-						<input class="form-control m-input" type="text" name="remark" id="remark" required />		
+					<div class="m-portlet__body">
+						<div class="row">
+							<div class="col-md-12">
+								<div class="form-group">
+									<label for="remark">Add a remark:</label>
+									<input class="form-control m-input" type="text" name="remark" id="remark" required />		
+								</div>
+							</div>
+						</div>
 					</div>
-					<div class="form-group text-right">
-                		<input type="submit" class="btn btn-primary" name="Update" value="Update" />
-                	</div>
+					<div class="m-portlet__foot m-portlet__foot--fit">
+						<div class="m-form__actions">
+							<div class="row">
+								<div class="col-md-12">
+									<div class="form-group text-right">
+										<input type="submit" class="btn btn-success" name="Update" value="Update" />
+										<button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
 				</form>				
             </div>
         </div>
@@ -365,15 +425,27 @@ $this->load->view("layout/header");
                 </button>
             </div>
             <div class="modal-body">
-				<div class="form-group">
-					<label id="remark-lb" style="font-size: 16px !important;color: #808080;" ></label>		
+				<div class="m-portlet__body">
+					<div class="row">
+						<div class="col-md-12">
+							<div class="form-group">
+								<label id="remark-lb" style="font-size: 16px !important;color: #808080;" ></label>		
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="m-portlet__foot m-portlet__foot--fit">
+					<div class="m-form__actions">
+						<div class="row">
+							<div class="col-md-12">
+								<div class="form-group text-right">
+									<button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+								</div>
+							</div>
+						</div>
+					</div>
 				</div>
             </div>
-			<div class="modal-footer">
-				<button type="button" class="btn btn-secondary" data-dismiss="modal">
-					Close
-				</button>
-			</div>
         </div>
     </div>
 </div>
@@ -382,24 +454,49 @@ $this->load->view("layout/header");
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js" integrity="sha512-CryKbMe7sjSCDPl18jtJI5DR5jtkUWxPXWaLCst6QjH8wxDexfRJic2WRmRXmstr2Y8SxDDWuBO6CQC6IE4KTA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<style>
+	#sample_2 > thead{
+		background-color: #FFF!important;
+	}
+	#sample_2 th{
+		border-left: 1px solid #f4f5f8 !important;
+    	border-right: 1px solid #f4f5f8 !important;
+	}
+	#sample_2 td{
+		border: 1px solid #f4f5f8 !important;
+	}
+	.m-portlet{
+		/* background-color: #ffffff !important; */
+	}
+	div.dt-buttons{
+        right: 0 !important;
+    }
+	table.dataTable.no-footer{
+		border-bottom: none;
+	}
+</style>
 <script type="text/javascript">
+	$('.hidden').css('visibility', 'visible'); // Show the select after initializing Select2
 	$(".model-id").select2({placeholder:'Select Model'});
 	// console.log(moment().add(5, 'minutes').format('hh:mm:ss'));
     $('#sample_1').dataTable({
-        order: [],
-        dom: 'Bfrtip',
+       order: [],
+        dom: 'fBrtlip',
+        scrollX: true,
         buttons: [
-            'excel'
-        ],
-        "drawCallback": function( settings ) {
-            $(".company_status_change").bootstrapSwitch();
-        },
-        aoColumnDefs: [
+            //'excel'
             {
-                bSortable: false,
-                aTargets: [ -1 ]
-            }
-        ]
+                extend: 'excelHtml5',
+                text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+                titleAttr: 'Excel'
+            },
+        ],
+        "language": {
+            "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+            "searchPlaceholder": "Search",
+            "lengthMenu": '_MENU_ items per page',
+            "info": '_START_ - _END_ of _TOTAL_ items',
+        }
     });
     $('#sample_2').dataTable({
         "paging":   false,

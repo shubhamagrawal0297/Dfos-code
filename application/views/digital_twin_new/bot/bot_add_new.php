@@ -7,11 +7,7 @@
   <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
   <input type="hidden" id="bot_id_id" name="bot_id" value="<?=$bot_data->bot_id ?? '';?>">
   <div class="m-portlet__body">
-     <div class="row">
-        <div class="col-md-12">
-          <label class="error-message" style="color:red;"></label>
-        </div>
-     </div>
+    <label class="error-message" style="color:red;display:none;"></label>
      <div class="row">
         <div class="col-md-12">
           <div class="form-group">
@@ -53,18 +49,20 @@
         return;
       }
       if($(this).valid()){
+        $(".error-message").hide();
         $.ajax({
           type: 'post',
           url: $(this).attr('action'),
           data: $(this).serialize(),
           success: function (data) {
             var data_ar = JSON.parse(data);
-            $(".error-message").html("");
+            
             if(data_ar.status == 1){
               $('#sample_1').DataTable().ajax.reload(null, false);
               $('#botAddEditView').modal('hide');
               return;
             }
+            $(".error-message").show();
             $(".error-message").html(data_ar.message);
           }
         });

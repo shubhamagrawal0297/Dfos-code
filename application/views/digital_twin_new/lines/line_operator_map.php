@@ -14,8 +14,8 @@
 	<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
 	
 	<input type="hidden" name="line_id" value="<?=$line_id;?>">
-	<p class="mb-3 pl-0" style="text-align: left;">Name : &nbsp;<?=$line_data->line_name;?></p>
 	<div class="m-portlet__body">
+		<p class="mb-3 pl-0" style="text-align: left;">Name : &nbsp;<?=$line_data->line_name;?></p>
 		<div class="row">
 			<div class="col-md-12">
 				<div class="form-group">
