@@ -13,14 +13,16 @@ $this->load->view("layout/header");
     <?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
     <div class="m-portlet m-portlet--mobile">
         <div class="m-portlet__body">
-            <button type="button" class="btn btn-primary" id="btnAddSap" style="float:right;margin-bottom: 4px;">Add SAP</button> 
-            <table id="sample_1" class="table-bordered display nowrap" style="width:100%">
+            <!-- <button type="button" class="btn btn-primary" id="btnAddSap" style="float:right;margin-bottom: 4px;">Add SAP</button>  -->
+            <button type="button" class="btn btn-white hidden" id="btnAddSap" style="position: absolute; right: 20px; z-index:1; padding: 12px 18px;"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Create SAP</button>
+            <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
                 <thead>
                     <tr>
                         <th>ID</th>
-                        <th>Action</th>
-                        <th>Api Name</th>
+                        <th>Integration Name</th>
                         <th>Api Url</th>
+                        <th>Last Updated</th>
+                        <th>Action</th>
                     </tr>
                 </thead>
             </table>
@@ -52,8 +54,14 @@ $this->load->view("layout/header");
 
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
-
+<style>
+    div.dt-buttons{
+        /* right: 0 !important; */
+    }
+</style>
 <script type="text/javascript">
+
+$('.hidden').css('visibility', 'visible'); // Show the select after initializing Select2
 $(document).ready(function(){
     ajaxTableLoad();
 });
@@ -61,11 +69,23 @@ function ajaxTableLoad(is_filter=null){
     $('#sample_1').DataTable().destroy();
     $('#sample_1').dataTable({
         order: [],
-        dom: 'lBfrtip',
+        dom: 'fBrtlip',
         scrollX: true,
         buttons: [
-            'excel'
+            //'excel'
+            {
+                extend: 'excelHtml5',
+                text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+                titleAttr: 'Excel'
+            },
+
         ],
+        "language": {
+            "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+            "searchPlaceholder": "Search",
+            "lengthMenu": '_MENU_ items per page',
+            "info": '_START_ - _END_ of _TOTAL_ items',
+        },
         pageLength: 50,
         "lengthMenu": [ 10, 50 , 100 , 200 , 500 , 1000 ],
         "bSort":false,
@@ -79,19 +99,34 @@ function ajaxTableLoad(is_filter=null){
             }
         },
         'columns': [
-            { data: 'sap_id'},
+            { data: 'sap_id',class:'text-center'},
+            { data: 'sap_name' },
+            { data: 'sap_url' },
+            { data: 'updated_at' },
             {
                 data:'',
+                class:'text-center',
                 render: function (data, type, detail, meta) {
                     var html_action = '';
                     var deletemsg = "'Are you sure want to delete?'";
-                    html_action +=  `<i rel="${detail.sap_id}" class="flaticon-edit-1 editSapBtn control_icons" title="Edit"></i>`;
-                    html_action +=  `<a href="${site_url}admin/digital-twin-new/sap-delete/${detail.sap_id}" onclick="return confirm(${deletemsg})"><i class="fa fa-trash-o deleteIcon control_icons" title="Delete"></i></a>`;
-                    return html_action;
+
+                    html_action += `<a class="dropdown-item editSapBtn" rel="${detail.sap_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit" style="width: 17px; height: 17px;"> Edit </a>`;
+
+                    html_action += `<a class="dropdown-item" href="${site_url}admin/digital-twin-new/sap-delete/${detail.sap_id}" onclick="return confirm(${deletemsg})"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Delete </a>`;
+
+                    return '\
+						<div class="dropdown">\
+							<a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
+                                <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">\
+                            </a>\
+						  	<div class="dropdown-menu dropdown-menu-right">\
+						    	'+html_action+'\
+						  	</div>\
+						</div>\
+                    ';
                 },
             },
-            { data: 'sap_name' },
-            { data: 'sap_url' }
+            
         ]
     });
 }
