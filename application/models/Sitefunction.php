@@ -1430,7 +1430,7 @@ class SiteFunction extends CI_Model
         $this->db->join('ank_tags', 'ank_analog.tag_id = ank_tags.tag_id', 'INNER JOIN');
         $this->db->where("ank_analog.deleted_at", "0000-00-00 00:00:00");
         $this->db->where("ank_analog.company_id", $company_id);
-        $this->db->where("ank_analog.user_id", $user_id);
+        // $this->db->where("ank_analog.user_id", $user_id); //@Nilesh@190525##show all triger list to all to users
         $this->db->where("ank_analog.alarm_id", $alarm_id);
         $this->db->where("ank_tags.tag_id", $list_id);
         $this->db->where("ank_analog.alarm_type", 'counter');
@@ -1450,7 +1450,7 @@ class SiteFunction extends CI_Model
         $this->db->join('ank_tags', 'ank_analog.tag_id = ank_tags.tag_id', 'INNER JOIN');
         $this->db->where("ank_analog.deleted_at", "0000-00-00 00:00:00");
         $this->db->where("ank_analog.company_id", $company_id);
-        $this->db->where("ank_analog.user_id", $user_id);
+        // $this->db->where("ank_analog.user_id", $user_id); //@Nilesh@190525##show all triger list to all to users
         $this->db->where("ank_tags.tag_id", $list_id);
         $this->db->where("ank_analog.alarm_id", $alarm_id);
         $this->db->where("ank_analog.alarm_type", 'analog');
@@ -1735,7 +1735,7 @@ class SiteFunction extends CI_Model
     public function logoUrlsDynamic($array_arg)
     {
         $data = array();
-        if ($array_arg['name_logo']) {
+        if (isset($array_arg['name_logo']) && $array_arg['name_logo']) {
             $company_logo = site_url() . "assets/image_used/logo_name.png";
             $company_logo_session = $this->session->userdata("company_data")['company_logo'];
             if ($company_logo_session):

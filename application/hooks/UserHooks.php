@@ -7,8 +7,8 @@ class UserHooks {
     {
         $CI =& get_instance();  // Get the CodeIgniter instance to access models and session
         
-        $user_id = $CI->session->userdata("is_user_logged_in")['USER_ID'];
-        $company_id = $CI->session->userdata('company_data')['company_id'];#@mitesh@04202024
+        $user_id = $CI->session->userdata("is_user_logged_in")['USER_ID'] ?? null;
+        $company_id = $CI->session->userdata('company_data')['company_id'] ?? null;#@mitesh@04202024
 
         if ($user_id) {
             

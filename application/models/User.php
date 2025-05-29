@@ -8,7 +8,7 @@ class User extends CI_Model
     public function __construct()
     {
         parent::__construct();
-        $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
+        $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'] ?? null;
     }
 
     public function login_admin($email, $password)

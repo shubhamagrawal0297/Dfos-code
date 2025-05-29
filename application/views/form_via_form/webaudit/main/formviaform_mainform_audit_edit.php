@@ -99,12 +99,18 @@
     .max-w-100 {
         max-width: fit-content;
     }
+
+    .answer-value-cls{
+        word-wrap: break-word;
+    }
 </style>
 <div class="edit_view">
     <div class="detail_view">
         <p><strong>Question : </strong><?= $audit_data->fvf_main_field_name; ?></p>
         <?php if ($audit_data->fvf_main_field_type != "no_answer_type" && $audit_data->fvf_main_field_type != "MultipleImage" && $audit_data->fvf_main_field_type != "Attachment") { ?>
-            <p><strong>Answer : </strong><?= $audit_data->answer; ?></p>
+            <p><strong>Answer : </strong>
+                <span class="answer-value-cls"><?= $audit_data->answer; ?></span> <!--@kiran@28052025-answer-value-cls -->
+            </p>
         <?php } ?>
         <?php if ($audit_data->fvf_main_field_type == 'Material') : ?>
             <p><strong>Material value : </strong><?= $audit_data->answer_material_value; ?></p>
@@ -1258,7 +1264,15 @@
                     //@mitesh@17022025-#editMultipleImage
                     let currentAnswer = $("input[name=answer]").val();
                     let currentImage = $(thisa).attr("data-current-img");
-                    let newAnswer = currentAnswer.replace(currentImage, data.audit_temp_image);
+                    let newAnswer = '';
+                    if(currentAnswer)
+                    {
+                        newAnswer = currentImage?currentAnswer.replace(currentImage, data.audit_temp_image):cleanCommaSeperatedString(currentAnswer+","+data.audit_temp_image);
+                    }
+                    else
+                    {
+                        newAnswer = data.audit_temp_image;
+                    }
                     $("input[name=answer]").val(newAnswer);
                     $(".current-img-" + question_id).attr("data-current-img", data.audit_temp_image);
                 }
@@ -1469,11 +1483,20 @@
                         $(thisa).closest('.col-md-8').find('.delete-file').removeClass('hide-btn');
                     }
 
+                    newAnswer = cleanCommaSeperatedString(newAnswer);
+
                     $("input[name=answer]").val(newAnswer);
                     $(".current-img-" + id).attr("data-current-img", data.audit_temp_image);
                 }
             }
         });
+    }
+
+    function cleanCommaSeperatedString(str)
+    {
+        return str.split(',')        // Split into array
+                 .filter(Boolean)   // Remove empty values
+                 .join(',');
     }
 
     function isNAMarked(thiselement, answer_id) {
@@ -1751,7 +1774,7 @@
         if (numberRange) {
             changeNumberAns(numberRange, 
             {
-                is_number_range:<?= $audit_data->is_number_range; ?>,
+                is_number_range:<?= $audit_data->is_number_range?$audit_data->is_number_range:0; ?>,
                 number_min_range:<?= $audit_data->number_min_range; ?>,
                 number_max_range:<?= $audit_data->number_max_range; ?>,
                 question_id:<?= $audit_data->fvf_main_field_id; ?>,

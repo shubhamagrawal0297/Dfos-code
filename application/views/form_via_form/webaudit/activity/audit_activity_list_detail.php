@@ -24,6 +24,13 @@
                         {
                             $url_rediect = site_url() . "admin/web/formviaform/main/auditedform/list/detail/" . $_GET['audit_id'];
                         }
+
+                        //@kiran@23052025
+                        if($backbtn){
+                            $url_rediect = $backbtn;
+                        }
+                        //end
+
                         ?>
                         <a href="<?= $url_rediect; ?>" class="btn btn-secondary" style="background: #ccc">BACK</a>
                         <span class="ml-2">Activity Detail #<?= $audit_id ?></span>

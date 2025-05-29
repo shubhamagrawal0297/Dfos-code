@@ -16,14 +16,14 @@ class UserLoginController extends CI_Controller
     public function login()
     {
         $previousURL = '';
-        $isClear = (isset($_GET['clear']) && $_GET['clear'] == 1)?true:false;
-        
-        if(!$isClear)
-        {
+        $isClear = (isset($_GET['clear']) && $_GET['clear'] == 1) ? true : false;
+        if (!$isClear && isset($_SERVER['HTTP_REFERER'])) {
             $previousURL = $_SERVER['HTTP_REFERER'];
         }
+        // Fixed version - store explode result in variable first
+        $pathParts = explode("/", $previousURL);
+        $endpoint = end($pathParts);
 
-        $endpoint = end(explode("/", $previousURL));
         $excludedEndpoints = [
             'logout',
             'signup',
@@ -299,6 +299,13 @@ class UserLoginController extends CI_Controller
         }
 
         $login_data = $api_response->Root;
+
+        //@kiran@23052025
+        if(!$login_data){
+            $this->session->set_flashdata('error', 'Login data not found');
+            redirect('login');
+        }
+        //end
 
         // create/update a profile @mitesh@mixpanel
         $this->MixPanelModal->setupProfile($login_data);
