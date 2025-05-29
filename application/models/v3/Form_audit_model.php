@@ -309,12 +309,12 @@ class Form_audit_model extends CI_Model
                 endif;
 
                 // if nc marked for number and radio type answer then disable edit #vipin@08feb2024
-                if ($value->is_nc_marked == '1' && in_array($value->fvf_main_field_type, array("Number", "Radio", "Dropdown"))) {
-                    $value->is_edit_icon = "0";
-                }
+                // if ($value->is_nc_marked == '1' && in_array($value->fvf_main_field_type, array("Number", "Radio", "Dropdown"))) {
+                //     $value->is_edit_icon = "0";
+                // }
 
-                //@kiran@07052025 - Remove edit icon on NC close
-                if($value->is_nc_marked == 1 && $value->task_status == 2){
+                //@kiran@07052025 - Remove edit icon on NC close //@kiran@28052025 - Improvement - Remove edit icon on NC raised questions
+                if($value->is_nc_marked == '1'){
                     $value->is_edit_icon = "0";
                 }
                 //end
@@ -1489,4 +1489,49 @@ class Form_audit_model extends CI_Model
         return $query->row();
     }
     //@end
+
+    //@kiran@21052025 - 382872 - In the form via form tables, I need a column: previous_form_audit_id so there is a link between audit ids between adjacent forms instead of just the linked_mainaudit_id.
+    public function findPreviousFormAuditID($arg){
+        $fvf_main_form_id = $arg['fvf_main_form_id'];
+        $linked_main_form = $arg['linked_main_form'];
+        $linked_mainaudit_id = $arg['linked_mainaudit_id'];
+        // First get the previous form ID
+        $previousFormData = $this->db->select('pr.left_node_id AS previous_form_id', false)
+            ->from('form_via_form_node_connector cr')
+            ->join(
+                'form_via_form_node_connector pr',
+                'pr.fvf_main_form_id = '.$linked_main_form.' AND pr.node2 = cr.node1 AND pr.nodeName = "secondary_form"',
+                'inner'
+            )
+            ->where('cr.fvf_main_form_id', $linked_main_form)
+            ->where('cr.left_node_id', $fvf_main_form_id)
+            ->limit(1)
+            ->get()
+            ->row();
+        if ($previousFormData && isset($previousFormData->previous_form_id)) {
+            // Now find the audit ID from form_via_form_main_audits
+            $auditData = $this->db->select('*')
+                ->from('form_via_form_main_audits')
+                ->where('fvf_main_form_id', $previousFormData->previous_form_id)
+                ->group_start() // Open bracket for OR condition
+                    ->where('linked_mainaudit_id', $linked_mainaudit_id)
+                    ->or_where('fvf_main_audit_id', $linked_mainaudit_id)
+                ->group_end() // Close bracket for OR condition
+                ->limit(1)
+                ->get()
+                ->row();
+            if ($auditData) {
+                return [
+                    "previous_audit_id"=>$auditData->fvf_main_audit_id,"previous_form_id"=>$auditData->fvf_main_form_id
+                ];
+            } else {
+                return null;
+            }
+        } else {
+            // No previous form found
+            return null;
+        }
+    }
+    //end@kiran
+
 }
