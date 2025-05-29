@@ -9193,6 +9193,17 @@ class FormViaFormMainQuestionController extends CI_Controller
 
     public function processExcel()
     {
+        /*
+        @mitesh@29052025# ->getValue() replaced with ->getFormattedValue()
+        When you read a cell value using PHPSpreadsheet (which you're using, based on the method getCell()->getValue()), it returns the raw numeric value, not the formatted display (what you see in Excel).
+        To get the formatted value (as shown in Excel, e.g. 100%), use: getFormattedValue()
+
+        if cell has value = "100%"
+        then getValue() return 1 (75% is stored as 0.75 etc)
+        and getFormattedValue() return 100%
+
+        So replaced this change in whole function 
+        */
         if ($_SERVER['HTTP_HOST'] == HERO_URL || $_SERVER['HTTP_HOST'] == 'qa.dfos.co') {
 
             $fvf_main_form_id = $this->input->post("fvf_main_form_id");
@@ -9236,14 +9247,14 @@ class FormViaFormMainQuestionController extends CI_Controller
 
             for ($col = 1; $col <= $highestColumnIndex; $col++) { // Start from 1-based index
                 $columnLetter = Coordinate::stringFromColumnIndex($col); // Convert index to column letter
-                $cellValue = $worksheet->getCell($columnLetter . '1')->getValue(); // Use getCell with coordinate
+                $cellValue = $worksheet->getCell($columnLetter . '1')->getFormattedValue(); // Use getCell with coordinate
                 if (!empty($cellValue)) {
                     $first_filled_column = $columnLetter; // Set first filled column
                     break;
                 }
             }
             // validation to check first cell must be A and it should not be blank
-            if ($worksheet->getCell('A1')->getValue() == '') {
+            if ($worksheet->getCell('A1')->getFormattedValue() == '') {
                 $this->session->set_flashdata('error', 'Sheet must be start with A1 column and it cannot be blank');
                 echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
                 exit;
@@ -9258,7 +9269,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             $highestRow = 0;
             // Iterate through the rows to find the highest row number in column K
             foreach ($worksheet->getRowIterator() as $row) {
-                $cellValue = $worksheet->getCell('A' . $row->getRowIndex())->getValue();
+                $cellValue = $worksheet->getCell('A' . $row->getRowIndex())->getFormattedValue();
 
                 // Check if the cell in column G(Serial No) is not empty and the row number is higher than current highest
                 if (!empty($cellValue) && $row->getRowIndex() > $highestRow) {
@@ -9268,13 +9279,13 @@ class FormViaFormMainQuestionController extends CI_Controller
             // Start processing from row 7 in column K to check validation for spacing after part purchase
             for ($row = 7; $row <= $highestRow; $row++) {
                 // Get value of column K in the current row
-                $serialNo_value = $worksheet->getCell('A' . $row)->getValue();
+                $serialNo_value = $worksheet->getCell('A' . $row)->getFormattedValue();
 
                 // Check if column K value is blank or null
                 if (empty($serialNo_value)) {
                     $getEmptyCellNo = 'A' . $row;
                     $getCellNo = $row + '1';  // get complaint handling serial no cell
-                    if ($worksheet->getCell('A' . $getCellNo)->getValue() == '') {
+                    if ($worksheet->getCell('A' . $getCellNo)->getFormattedValue() == '') {
                         $this->session->set_flashdata('error', 'Error: Only one blank row is allowed before lengends row.');
                         echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
                         exit;
@@ -9285,11 +9296,11 @@ class FormViaFormMainQuestionController extends CI_Controller
                 // validation to check complaint handling date
                 for ($row1 = $row; $row1 <= $highestRow; $row1++) {
                     // Get value of column I in the current row
-                    $processName_value = $worksheet->getCell('C' . $row1)->getValue(); //get Process name values from column H
-                    $serialNo_value = $worksheet->getCell('A' . $row1)->getValue(); //get sequence of process values from column H
-                    $controlItem_value = $worksheet->getCell('H' . $row1)->getValue(); //get control unit values from column H
-                    $controlItem_value2 = $worksheet->getCell('O' . $row1)->getValue(); //get control unit values from column O
-                    $importantItem_value = $worksheet->getCell('F' . $row1)->getValue(); //get Important Item values from column O
+                    $processName_value = $worksheet->getCell('C' . $row1)->getFormattedValue(); //get Process name values from column H
+                    $serialNo_value = $worksheet->getCell('A' . $row1)->getFormattedValue(); //get sequence of process values from column H
+                    $controlItem_value = $worksheet->getCell('H' . $row1)->getFormattedValue(); //get control unit values from column H
+                    $controlItem_value2 = $worksheet->getCell('O' . $row1)->getFormattedValue(); //get control unit values from column O
+                    $importantItem_value = $worksheet->getCell('F' . $row1)->getFormattedValue(); //get Important Item values from column O
 
                     // Check if column A(sequence of process) and C(Process name) value is blank or null. If both colum are null then it will count the blank rows
                     if (empty($serialNo_value) && empty($processName_value)) {
@@ -9445,11 +9456,11 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $worksheet = $object->getSheetByName($sheet_name);
                 $highestRow = $worksheet->getHighestRow();
 
-                $supplierValueTitle = trim($worksheet->getCell("O6")->getValue());
-                $locationByTitle = trim($worksheet->getCell("P6")->getValue());
-                $rawMaterialMethodTitle = trim($worksheet->getCell("Q6")->getValue());
-                $supplierRMSourceTitle = trim($worksheet->getCell("R6")->getValue());
-                $rmLocationTitle = trim($worksheet->getCell("S6")->getValue());
+                $supplierValueTitle = trim($worksheet->getCell("O6")->getFormattedValue());
+                $locationByTitle = trim($worksheet->getCell("P6")->getFormattedValue());
+                $rawMaterialMethodTitle = trim($worksheet->getCell("Q6")->getFormattedValue());
+                $supplierRMSourceTitle = trim($worksheet->getCell("R6")->getFormattedValue());
+                $rmLocationTitle = trim($worksheet->getCell("S6")->getFormattedValue());
 
                 $chunkSize = 100;  // Set the chunk size (number of rows to process at a time)
                 $startRow = 7;  // Starting row
@@ -9463,13 +9474,13 @@ class FormViaFormMainQuestionController extends CI_Controller
 
                         //for ($row = 7; $row <= $highestRow; $row++) #Sheet 1
                         // {
-                        $partNoValue = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($partNo) . $row)->getValue() ?? '');
-                        $partNameValue = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($partName) . $row)->getValue() ?? '');
-                        $mainFieldInfo1_1 = $supplierValueTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info1) . $row)->getValue() ?? '');
-                        $mainFieldInfo2_1 = $locationByTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info2) . $row)->getValue() ?? '');
-                        $mainFieldInfo3_1 = $rawMaterialMethodTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info3) . $row)->getValue() ?? '');
-                        $mainFieldInfo4_1 = $supplierRMSourceTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info4) . $row)->getValue() ?? '');
-                        $mainFieldInfo5_1 = $rmLocationTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info5) . $row)->getValue() ?? '');
+                        $partNoValue = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($partNo) . $row)->getFormattedValue() ?? '');
+                        $partNameValue = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($partName) . $row)->getFormattedValue() ?? '');
+                        $mainFieldInfo1_1 = $supplierValueTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info1) . $row)->getFormattedValue() ?? '');
+                        $mainFieldInfo2_1 = $locationByTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info2) . $row)->getFormattedValue() ?? '');
+                        $mainFieldInfo3_1 = $rawMaterialMethodTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info3) . $row)->getFormattedValue() ?? '');
+                        $mainFieldInfo4_1 = $supplierRMSourceTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info4) . $row)->getFormattedValue() ?? '');
+                        $mainFieldInfo5_1 = $rmLocationTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($info5) . $row)->getFormattedValue() ?? '');
 
                         $data = new stdClass();
                         $data->fvf_main_form_id = $fvf_main_form_id;
@@ -9572,11 +9583,11 @@ class FormViaFormMainQuestionController extends CI_Controller
 
                 $staticFieldType = "Dropdown";
 
-                $specifiedValueTitle = trim($worksheet->getCell("I5")->getValue());
-                $inspectedByTitle = trim($worksheet->getCell("J5")->getValue());
-                $inspectedMethodTitle = trim($worksheet->getCell("K5")->getValue());
-                $inspecttionFrequencyTitle = trim($worksheet->getCell("L5")->getValue());
-                $dataFromTitle = trim($worksheet->getCell("M5")->getValue());
+                $specifiedValueTitle = trim($worksheet->getCell("I5")->getFormattedValue());
+                $inspectedByTitle = trim($worksheet->getCell("J5")->getFormattedValue());
+                $inspectedMethodTitle = trim($worksheet->getCell("K5")->getFormattedValue());
+                $inspecttionFrequencyTitle = trim($worksheet->getCell("L5")->getFormattedValue());
+                $dataFromTitle = trim($worksheet->getCell("M5")->getFormattedValue());
 
                 $staticCheboxValues = [
                     '1. Adequacy of Product / Process Parameters & Insp Freq',
@@ -9639,12 +9650,12 @@ class FormViaFormMainQuestionController extends CI_Controller
                         //for ($row = 7; $row <= $highestRow; $row++) #For - QUALITY CHARACTERISTICS- Part 1
                         // {
                         #getCellByColumnAndRow(Column, Row), Column starts from 0, Row starts from 1
-                        $processName = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($processColumn) . $row)->getValue() ?? '');
+                        $processName = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($processColumn) . $row)->getFormattedValue() ?? '');
                         if (!$processName) {
                             break;
                         }
 
-                        $sequenceProcess = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($seqOfProcessColumn) . $row)->getValue() ?? '');
+                        $sequenceProcess = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($seqOfProcessColumn) . $row)->getFormattedValue() ?? '');
 
                         if ($sequenceProcess) {
                             $processName = $sequenceProcess . " - " . $processName;
@@ -9654,13 +9665,13 @@ class FormViaFormMainQuestionController extends CI_Controller
                             $sectionID = $this->getSectionId($processName, $fvf_main_form_id);
                         }
 
-                        $question_1 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($questionColumn_1) . $row)->getValue() ?? '');
+                        $question_1 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($questionColumn_1) . $row)->getFormattedValue() ?? '');
 
-                        $mainFieldInfo1_1 = $specifiedValueTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($specifiedValue_1) . $row)->getValue() ?? '');
-                        $mainFieldInfo2_1 = $inspectedByTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($inspectedBy_1) . $row)->getValue() ?? '');
-                        $mainFieldInfo3_1 = $inspectedMethodTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($inspectionMethod_1) . $row)->getValue() ?? '');
-                        $mainFieldInfo4_1 = $inspecttionFrequencyTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($inspectionFrquency_1) . $row)->getValue() ?? '');
-                        $mainFieldInfo5_1 = $dataFromTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($dataFrom_1) . $row)->getValue() ?? '');
+                        $mainFieldInfo1_1 = $specifiedValueTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($specifiedValue_1) . $row)->getFormattedValue() ?? '');
+                        $mainFieldInfo2_1 = $inspectedByTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($inspectedBy_1) . $row)->getFormattedValue() ?? '');
+                        $mainFieldInfo3_1 = $inspectedMethodTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($inspectionMethod_1) . $row)->getFormattedValue() ?? '');
+                        $mainFieldInfo4_1 = $inspecttionFrequencyTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($inspectionFrquency_1) . $row)->getFormattedValue() ?? '');
+                        $mainFieldInfo5_1 = $dataFromTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($dataFrom_1) . $row)->getFormattedValue() ?? '');
 
                         // echo "<pre>";
                         // echo "Section Name = ".$processName."<br>";
@@ -9672,9 +9683,9 @@ class FormViaFormMainQuestionController extends CI_Controller
                         $data->section_id = $sectionID;
                         $data->fieldType = $staticFieldType;
 
-                        $data->queSpec1 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec1Col) . $row)->getValue() ?? '');
-                        $data->queSpec2 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec2Col) . $row)->getValue() ?? '');
-                        $data->queSpec4 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec4Col) . $row)->getValue() ?? '');
+                        $data->queSpec1 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec1Col) . $row)->getFormattedValue() ?? '');
+                        $data->queSpec2 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec2Col) . $row)->getFormattedValue() ?? '');
+                        $data->queSpec4 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec4Col) . $row)->getFormattedValue() ?? '');
 
                         $data->is_na = 1;
                         $data->is_answer_remark = 1;
@@ -9694,8 +9705,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                             $data->mainFieldInfo3 = $mainFieldInfo3_1;
                             $data->mainFieldInfo4 = $mainFieldInfo4_1;
                             $data->mainFieldInfo5 = $mainFieldInfo5_1;
-                            $data->queSpec3 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec3Col_1) . $row)->getValue() ?? '');
-                            $data->queSpec5 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec5Col_1) . $row)->getValue() ?? '');
+                            $data->queSpec3 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec3Col_1) . $row)->getFormattedValue() ?? '');
+                            $data->queSpec5 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec5Col_1) . $row)->getFormattedValue() ?? '');
 
                             //$data->criticalPointMapping = (in_array($data->queSpec5,$staticCriticalPointCheckText)) ? 1 : 0;
                             $data->criticalPointMapping = 0; //Critical Point Mapping Flag Disabled - FRD 302000 @mitesh@05092024
@@ -9738,12 +9749,12 @@ class FormViaFormMainQuestionController extends CI_Controller
                         // for ($row = 7; $row <= $highestRow; $row++) # For - CONTROL OF MANUFACTURING CONDITIONS
                         // {
                         #getCellByColumnAndRow(Column, Row), Column starts from 0, Row starts from 1
-                        $processName = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($processColumn) . $row)->getValue() ?? '');
+                        $processName = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($processColumn) . $row)->getFormattedValue() ?? '');
                         if (!$processName) {
                             break;
                         }
 
-                        $sequenceProcess = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($seqOfProcessColumn) . $row)->getValue() ?? '');
+                        $sequenceProcess = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($seqOfProcessColumn) . $row)->getFormattedValue() ?? '');
 
                         if ($sequenceProcess) {
                             $processName = $sequenceProcess . " - " . $processName;
@@ -9753,21 +9764,21 @@ class FormViaFormMainQuestionController extends CI_Controller
                             $sectionID = $this->getSectionId($processName, $fvf_main_form_id);
                         }
 
-                        $question_2 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($questionColumn_2) . $row)->getValue() ?? '');
+                        $question_2 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($questionColumn_2) . $row)->getFormattedValue() ?? '');
 
-                        $mainFieldInfo1_2 = $specifiedValueTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($specifiedValue_2) . $row)->getValue() ?? '');
-                        $mainFieldInfo2_2 = $inspectedByTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($inspectedBy_2) . $row)->getValue() ?? '');
-                        $mainFieldInfo3_2 = $inspectedMethodTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($inspectionMethod_2) . $row)->getValue() ?? '');
-                        $mainFieldInfo4_2 = $inspecttionFrequencyTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($inspectionFrquency_2) . $row)->getValue() ?? '');
-                        $mainFieldInfo5_2 = $dataFromTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($dataFrom_2) . $row)->getValue() ?? '');
+                        $mainFieldInfo1_2 = $specifiedValueTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($specifiedValue_2) . $row)->getFormattedValue() ?? '');
+                        $mainFieldInfo2_2 = $inspectedByTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($inspectedBy_2) . $row)->getFormattedValue() ?? '');
+                        $mainFieldInfo3_2 = $inspectedMethodTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($inspectionMethod_2) . $row)->getFormattedValue() ?? '');
+                        $mainFieldInfo4_2 = $inspecttionFrequencyTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($inspectionFrquency_2) . $row)->getFormattedValue() ?? '');
+                        $mainFieldInfo5_2 = $dataFromTitle . " - " . trim($worksheet->getCell(Coordinate::stringFromColumnIndex($dataFrom_2) . $row)->getFormattedValue() ?? '');
 
                         $data = new stdClass();
                         $data->fvf_main_form_id = $fvf_main_form_id;
                         $data->section_id = $sectionID;
                         $data->fieldType = $staticFieldType;
-                        $data->queSpec1 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec1Col) . $row)->getValue() ?? '');
-                        $data->queSpec2 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec2Col) . $row)->getValue() ?? '');
-                        $data->queSpec4 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec4Col) . $row)->getValue() ?? '');
+                        $data->queSpec1 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec1Col) . $row)->getFormattedValue() ?? '');
+                        $data->queSpec2 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec2Col) . $row)->getFormattedValue() ?? '');
+                        $data->queSpec4 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec4Col) . $row)->getFormattedValue() ?? '');
 
                         $data->is_na = 1;
                         $data->is_answer_remark = 1;
@@ -9787,8 +9798,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                             $data->mainFieldInfo3 = $mainFieldInfo3_2;
                             $data->mainFieldInfo4 = $mainFieldInfo4_2;
                             $data->mainFieldInfo5 = $mainFieldInfo5_2;
-                            $data->queSpec3 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec3Col_2) . $row)->getValue() ?? '');
-                            $data->queSpec5 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec5Col_2) . $row)->getValue() ?? '');
+                            $data->queSpec3 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec3Col_2) . $row)->getFormattedValue() ?? '');
+                            $data->queSpec5 = trim($worksheet->getCell(Coordinate::stringFromColumnIndex($queSpec5Col_2) . $row)->getFormattedValue() ?? '');
 
                             //$data->criticalPointMapping = (in_array($data->queSpec5,$staticCriticalPointCheckText)) ? 1 : 0;
                             $data->criticalPointMapping = 0; //Critical Point Mapping Flag Disabled - FRD 302000 @mitesh@05092024
