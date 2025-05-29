@@ -6,7 +6,11 @@
         border-radius: 4px;
     }
     .btn-div{
-        width: 15%;
+        /* width: 15%; */
+        width: 100%; /* Standard fallback */
+        width: -webkit-fill-available; /* Chrome, Safari */
+        width: -moz-available; /* Firefox */
+        width: stretch; /* Older Safari */
         margin-right: 10px;
     }
     .btn-twin-header{

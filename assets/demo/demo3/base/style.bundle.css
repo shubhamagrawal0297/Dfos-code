@@ -16252,12 +16252,12 @@ code {
   color: #716aca; }
 
 .m-portlet {
-  margin-bottom: 2.2rem; }
+  margin-bottom: 20px; }
   .m-portlet .m-portlet__head {
     display: table;
     padding: 0;
     width: 100%;
-    padding: 0 2.2rem;
+    padding: 24px 24px 20px 24px;
     height: 5.1rem; }
     .m-portlet .m-portlet__head .m-portlet__head-caption {
       display: table-cell;
@@ -21979,7 +21979,7 @@ body.m-portlet--fullscreen {
 */
 .m-switch {
   display: inline-block;
-  font-size: 1rem; }
+  font-size: 1rem; margin-top: 3px; }
   .m-switch input:empty {
     margin-left: -999px;
     height: 0;
@@ -22137,16 +22137,16 @@ body.m-portlet--fullscreen {
 
 .m-switch input:checked ~ span:before {
   background-color: #ebedf2;
-  -webkit-box-shadow: 0px 3px 20px 0px rgba(235, 237, 242, 0.41) ;
+  /* -webkit-box-shadow: 0px 3px 20px 0px rgba(235, 237, 242, 0.41) ;
   -moz-box-shadow: 0px 3px 20px 0px rgba(235, 237, 242, 0.41) ;
-  box-shadow: 0px 3px 20px 0px rgba(235, 237, 242, 0.41) ; }
+  box-shadow: 0px 3px 20px 0px rgba(235, 237, 242, 0.41) ;*/ }
 
 .m-switch input:checked ~ span:after {
   background-color: #716aca;
   color: #ffffff;
-  -webkit-box-shadow: 0px 3px 20px 0px rgba(113, 106, 202, 0.41) ;
+  /* -webkit-box-shadow: 0px 3px 20px 0px rgba(113, 106, 202, 0.41) ;
   -moz-box-shadow: 0px 3px 20px 0px rgba(113, 106, 202, 0.41) ;
-  box-shadow: 0px 3px 20px 0px rgba(113, 106, 202, 0.41) ; }
+  box-shadow: 0px 3px 20px 0px rgba(113, 106, 202, 0.41) ;*/ }
 
 .m-switch input[disabled] {
   cursor: not-allowed; }

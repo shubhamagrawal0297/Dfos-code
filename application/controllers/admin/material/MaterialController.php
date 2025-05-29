@@ -55,6 +55,8 @@ class MaterialController extends CI_Controller {
         $data['sub_sku_list'] = $this->Sitefunction->getIdWiseDataAllData("material_subSku","company_id",$this->company_id);
 
         // echo '<pre>';print_r($data); echo '</pre>';exit;
+        $data['active_material'] = 'sku';
+        $data['active_twin'] = 'material';
         $this->load->view('material/material_type',$data);
     }
 

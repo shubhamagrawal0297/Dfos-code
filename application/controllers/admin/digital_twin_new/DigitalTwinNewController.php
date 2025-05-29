@@ -16,6 +16,7 @@ class DigitalTwinNewController extends CI_Controller {
     public function digitalTwinMaterials(){
         $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
         $data['active_twin'] = 'material';
+        $data['active_material'] = 'material';
         $this->load->view("digital_twin_new/materials/digital_twin_materials",$data);
     }
     public function materialFilter(){
