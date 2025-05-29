@@ -231,8 +231,10 @@ function addEditShift(shift_id=null){
 function calculatehour() {
     var start_time  = $('#start_time').val();
     var end_time  = $('#end_time').val();
-    var start_day_status = $("input[name='start_day_status']:checked").val();
-    var end_day_status = $("input[name='end_day_status']:checked").val();
+    // var start_day_status = $("input[name='start_day_status']:checked").val();
+    // var end_day_status = $("input[name='end_day_status']:checked").val();
+    var start_day_status = $("#start_day").val();
+    var end_day_status = $("#end_day").val();
     var currentDate = moment().format("YYYY-MM-DD");
     var nextDate =  moment().add(1, 'days').format("YYYY-MM-DD");
     // var timeDiff = moment.duration(nextDate.diff(currentDate)).asHours()
