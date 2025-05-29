@@ -79,8 +79,9 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
         color: white; */
     }
     .custom-file{
-        max-width: 24%;
-        margin-left: 15px;
+        max-width: 26px;
+        margin-left: 7px;
+        height: 26px;
     }
     .custom-file-control:lang(en):empty::after{
         content: none !important;
@@ -89,9 +90,9 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
         content: " " !important;
     }
     #file2{
-        min-width: 20px !important;
-        width: 20px !important;
-        height: 20px;
+        width: 25px !important;
+        height: 25px;
+        font-size: 9px;
     }
     .custom-file-control::before{
         /* color: #fff !important;
@@ -104,7 +105,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
         height:0; padding: 0; line-height: 0; border: none; border-radius: 0; background-color: #fff;
     }
     .custom-file-control::before { padding: 0; border: none;}
-    .importIcon { position: absolute; left: -1px; top: 0px;}
+    .importIcon { position: absolute; left: -1px; top: -2px;}
 </style>
 <div class="m-content">
     <?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
@@ -398,7 +399,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                             html_action += `<a class="dropdown-item qrCode" rel="${detail.resource_qrcode_url}" href="#"><img src="<?= site_url(); ?>assets/image_used/Qr.svg?>" alt="QR"> QR Details </a>`;
                         }
                         if (detail.batch_compatible == 1) {
-                            html_action += `<a class="dropdown-item batch_setting" rel="${detail.machine_id}" title="Batch Compatible Machine Setting"><img src="<?= site_url(); ?>assets/image_used/Qr.svg?>" alt="QR">Batch Compatible</i>`;
+                            html_action += `<a class="dropdown-item batch_setting" rel="${detail.machine_id}" title="Batch Compatible Machine Setting"><img src="<?= site_url(); ?>assets/image_used/code.svg?>" alt="QR">Batch Compatible</i>`;
                         }
                         if (user_role != 5) {
                             html_action += `<a class="dropdown-item" href="${site_url}admin/location/delete/${detail.machine_id}" onclick="return confirm(${deletemsg})"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>`;
@@ -578,15 +579,15 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                         //@Nilesh@22072024 enable planning add metrix button if status = 1  && detail.planning_status == 1 
                         if (detail.compatibility_status == 1 && detail.planning_status == 1 && detail.planning_required_status == 1) {
 
-                            matrix_btn = `<a href="${site_url}admin/mould/add/${detail.machine_id}" class="ml-2 mb-2" title="Add Matrix"><img src="<?= site_url(); ?>assets/image_used/matrix.svg?>"/></a>`;
-                            table_activation_btn = `<a href="javascript:void(0)" title="Table Action" class="ml-2 mb-2 tbl_btn" rel="${detail.machine_id}" data-rel="${detail.machine_name}" ><img src="<?= site_url(); ?>assets/image_used/layer.svg?>"/></a>`;
+                            matrix_btn = `<a href="${site_url}admin/mould/add/${detail.machine_id}" class="ml-2 mr-2" title="Add Matrix" style="display:inline-block"><img src="<?= site_url(); ?>assets/image_used/matrix.svg?>"/></a>`;
+                            table_activation_btn = `<a href="javascript:void(0)" title="Table Action" style="display:inline-block" class="ml-2 mr-2 tbl_btn" rel="${detail.machine_id}" data-rel="${detail.machine_name}" ><img src="<?= site_url(); ?>assets/image_used/layer.svg?>"/></a>`;
                             
                             <?php if($isBulkUploadAvailable) :?>
                                 //export_btn = `<button class="btn btn-danger btn-export ml-2 mb-2" title="Export File?" rel="${detail.machine_id}" data-rel="row" >Export File</button>`;
                                 //custom_file = `<label class="custom-file"><input type="file" id="file2" class="custom-file-input" accept="application/vnd.ms-excel"  rel="${detail.machine_id}" ><span class="custom-file-control form-control"></span></label>`;
 
-                                export_btn = `<a class="btn-export ml-2 mb-2" title="Export File?" rel="${detail.machine_id}" data-rel="row" ><img src="<?= site_url(); ?>assets/image_used/matrix.svg?>"/></a>`;
-                                custom_file = `<label class="custom-file"><input type="file" id="file2" class="custom-file-input1" accept="application/vnd.ms-excel"  rel="${detail.machine_id}" ><img src="<?= site_url(); ?>assets/image_used/layer.svg?>" class="importIcon"/></label>`;
+                                export_btn = `<a class="btn-export ml-2 mr-2" title="Export File?" rel="${detail.machine_id}" data-rel="row" style="display:inline-block" ><img src="<?= site_url(); ?>assets/image_used/exporticon.svg?>"/></a>`;
+                                custom_file = `<label class="custom-file"><input type="file" id="file2" class="custom-file-input1" accept="application/vnd.ms-excel"  rel="${detail.machine_id}" style="display:inline-block" ><img src="<?= site_url(); ?>assets/image_used/importicon.svg?>" class="importIcon"/></label>`;
 
                             <?php endif; ?>
                         }
