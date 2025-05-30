@@ -90,6 +90,7 @@ class LocationController extends CI_Controller
         $data['module_list'] = $module_list;
 
         $data['plantadmins'] = $this->User->getPlantAdmins($this->company_id);
+        $data['active_twin'] = 'machine';
         $this->load->view('settings/infra/infraSettings/location/location_csv', $data);
     }
 
