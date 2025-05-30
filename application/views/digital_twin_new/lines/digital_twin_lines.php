@@ -96,6 +96,9 @@ $this->load->view("layout/header");
     div.dt-buttons{
         right: 0 !important;
     }
+    button.dt-button{
+        margin-right : 0 !important;
+    }
 </style>
 <script type="text/javascript">
 var user_role = '<?=$user_role;?>';
