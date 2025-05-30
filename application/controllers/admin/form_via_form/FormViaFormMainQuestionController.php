@@ -13642,7 +13642,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         $first_filled_column = null;
 
         for ($col = 0; $col < $highestColumnIndex; $col++) {
-            $cellValue = $worksheet->getCell(Coordinate::stringFromColumnIndex($col + 1) . 1)->getValue();
+            $cellValue = $worksheet->getCell(Coordinate::stringFromColumnIndex($col + 1) . 1)->getFormattedValue();
             if (!empty($cellValue)) {
                 $first_filled_column = Coordinate::stringFromColumnIndex($col);
                 break;
@@ -13651,8 +13651,8 @@ class FormViaFormMainQuestionController extends CI_Controller
         //end
 
         // validation to check first cell must be A and it should not be blank
-        //if($worksheet->getCell($first_filled_column.'1')->getValue()=='' || $first_filled_column!='A' )
-        if ($worksheet->getCell('A1')->getValue() == '' || $first_filled_column != 'Z') {
+        //if($worksheet->getCell($first_filled_column.'1')->getFormattedValue()=='' || $first_filled_column!='A' )
+        if ($worksheet->getCell('A1')->getFormattedValue() == '' || $first_filled_column != 'Z') {
             $this->session->set_flashdata('error', 'Sheet must be start with A1 column and it cannot be blank and cannot be merged'); //echo "last555";
             echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
             exit;
@@ -13674,7 +13674,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             exit;
         }
 
-        $cellValue = $worksheet->getCell('F2')->getValue();
+        $cellValue = $worksheet->getCell('F2')->getFormattedValue();
         if (!empty($cellValue) && !is_numeric($cellValue)) {
             // Handle error: Not a valid date in column F
             $this->session->set_flashdata('error', 'Error: Row F2 does not contain a valid date in column F.');
@@ -13682,7 +13682,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             exit;
         }
 
-        $cellValue1 = $worksheet->getCell('P4')->getValue();
+        $cellValue1 = $worksheet->getCell('P4')->getFormattedValue();
         if (!empty($cellValue1) && !is_numeric($cellValue1)) {
             // Handle error: Not a valid date in column F
             $this->session->set_flashdata('error', 'Error: Cell P4 does not contain a valid date in column P.');
@@ -13691,7 +13691,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         }
 
         //Validation to check Revision history Serial no 
-        $revisionSerialNo = $worksheet->getCell('G7')->getValue();
+        $revisionSerialNo = $worksheet->getCell('G7')->getFormattedValue();
         if ($revisionSerialNo == '' || !is_numeric($revisionSerialNo)) {
             // Handle error: Not a valid date in column F
             $this->session->set_flashdata('error', 'Error: Revison history serial no(G7 cell) can not be blank. Kindly enter one numeric value.');
@@ -13700,7 +13700,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         }
 
         //Validation to check Part Purchase Serial no 
-        $partPurchaseSerialNo = $worksheet->getCell('K7')->getValue();
+        $partPurchaseSerialNo = $worksheet->getCell('K7')->getFormattedValue();
         if ($partPurchaseSerialNo == '' || !is_numeric($partPurchaseSerialNo)) {
             // Handle error: Not a valid date in column F
             $this->session->set_flashdata('error', 'Error: Part Purchase serial no(K7 cell) can not be blank. Kindly enter one numeric value.');
@@ -13712,7 +13712,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         $highestRow = 0;
         // Iterate through the rows to find the highest row number in column I
         foreach ($worksheet->getRowIterator() as $row) {
-            $cellValue = $worksheet->getCell('G' . $row->getRowIndex())->getValue();
+            $cellValue = $worksheet->getCell('G' . $row->getRowIndex())->getFormattedValue();
 
             // Check if the cell in column G(Serial No) is not empty and the row number is higher than current highest
             if (!empty($cellValue) && $row->getRowIndex() > $highestRow) {
@@ -13723,8 +13723,8 @@ class FormViaFormMainQuestionController extends CI_Controller
         // Start processing from row 7 in column I to check validation for revision history date
         for ($row = 7; $row <= $highestRow; $row++) {
             // Get value of column I in the current row
-            $columnI_value = $worksheet->getCell('I' . $row)->getValue();
-            $serialNo_value = $worksheet->getCell('G' . $row)->getValue();
+            $columnI_value = $worksheet->getCell('I' . $row)->getFormattedValue();
+            $serialNo_value = $worksheet->getCell('G' . $row)->getFormattedValue();
 
             // Check if column G value is blank or null
             if (empty($serialNo_value)) {
@@ -13757,7 +13757,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         $highestRow = 0;
         // Iterate through the rows to find the highest row number in column K
         foreach ($worksheet->getRowIterator() as $row) {
-            $cellValue = $worksheet->getCell('K' . $row->getRowIndex())->getValue();
+            $cellValue = $worksheet->getCell('K' . $row->getRowIndex())->getFormattedValue();
 
             // Check if the cell in column G(Serial No) is not empty and the row number is higher than current highest
             if (!empty($cellValue) && $row->getRowIndex() > $highestRow) {
@@ -13767,13 +13767,13 @@ class FormViaFormMainQuestionController extends CI_Controller
         // Start processing from row 7 in column K to check validation for spacing after part purchase
         for ($row = 7; $row <= $highestRow; $row++) {
             // Get value of column K in the current row
-            $serialNo_value = $worksheet->getCell('K' . $row)->getValue();
+            $serialNo_value = $worksheet->getCell('K' . $row)->getFormattedValue();
 
             // Check if column K value is blank or null
             if (empty($serialNo_value)) {
                 $getEmptyCellNo = 'K' . $row;
                 $getCellNo = $row + '3';  // get complaint handling serial no cell
-                if ($worksheet->getCell('K' . $getCellNo)->getValue() != '1') {
+                if ($worksheet->getCell('K' . $getCellNo)->getFormattedValue() != '1') {
                     $this->session->set_flashdata('error', 'Error: Only one space is allowed before Complaint Handling and Serial no must be numeric.');
                     echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
                     exit;
@@ -13782,8 +13782,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                 // validation to check complaint handling date
                 for ($row1 = $getCellNo; $row1 <= $highestRow; $row1++) {
                     // Get value of column I in the current row
-                    $columnI_value = $worksheet->getCell('L' . $row1)->getValue();
-                    $serialNo_value = $worksheet->getCell('K' . $row1)->getValue();
+                    $columnI_value = $worksheet->getCell('L' . $row1)->getFormattedValue();
+                    $serialNo_value = $worksheet->getCell('K' . $row1)->getFormattedValue();
 
                     // Check if column G value is blank or null
                     if (empty($serialNo_value)) {
@@ -13810,7 +13810,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             }
 
             //@gunjan-@20092024 - Add validation for blank rowbefore Complaint Handling
-            if ($worksheet->getCell('K' . $row)->getValue() == 'COMPLAINT HANDLING') {
+            if ($worksheet->getCell('K' . $row)->getFormattedValue() == 'COMPLAINT HANDLING') {
                 $this->session->set_flashdata('error', 'Error: One blank row is required before Complaint Handling.');
                 echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
                 exit;
@@ -13870,7 +13870,7 @@ class FormViaFormMainQuestionController extends CI_Controller
 
             // Loop through each cell in the current row
             foreach ($sheet->getRowIterator($rowIndex)->current()->getCellIterator() as $cell) {
-                $cellValue = $cell->getValue();  // Get cell value
+                $cellValue = $cell->getFormattedValue();  // Get cell value
 
                 // Check if the cell value matches the search string
                 if (stripos($cellValue, $searchString) !== false) {
@@ -13958,39 +13958,39 @@ class FormViaFormMainQuestionController extends CI_Controller
 
                 //model audit answer
                 if ($i == 1) {
-                    $answer = trim($worksheet->getCell('B1')->getValue()); //model audit answer
+                    $answer = trim($worksheet->getCell('B1')->getFormattedValue()); //model audit answer
                 }
                 //class audit answer
                 else if ($i == 2) {
-                    $answer = trim($worksheet->getCell('D1')->getValue()); //class audit answer
+                    $answer = trim($worksheet->getCell('D1')->getFormattedValue()); //class audit answer
                 }
                 // criticalGrade audit answer
                 else if ($i == 3) {
-                    $answer = trim($worksheet->getCell('F1')->getValue()); // criticalGrade audit answer
+                    $answer = trim($worksheet->getCell('F1')->getFormattedValue()); // criticalGrade audit answer
                 }
                 // partno audit answer
                 else if ($i == 4) {
-                    $answer = trim($worksheet->getCell('B3')->getValue()); // partno audit answer
+                    $answer = trim($worksheet->getCell('B3')->getFormattedValue()); // partno audit answer
                 }
                 // part name audit answer
                 else if ($i == 5) {
-                    $answer = trim($worksheet->getCell('B2')->getValue()); // part name audit answer
+                    $answer = trim($worksheet->getCell('B2')->getFormattedValue()); // part name audit answer
                 }
                 // source audit answer
                 else if ($i == 6) {
-                    $answer = trim($worksheet->getCell('D3')->getValue()); // source audit answer
+                    $answer = trim($worksheet->getCell('D3')->getFormattedValue()); // source audit answer
                 }
                 // location audit answer
                 else if ($i == 7) {
-                    $answer = trim($worksheet->getCell('F3')->getValue()); // location audit answer
+                    $answer = trim($worksheet->getCell('F3')->getFormattedValue()); // location audit answer
                 }
                 // revision no audit answer
                 else if ($i == 8) {
-                    $answer = trim($worksheet->getCell('D2')->getValue()); // revision no audit answer
+                    $answer = trim($worksheet->getCell('D2')->getFormattedValue()); // revision no audit answer
                 }
                 // revision date audit answer
                 else if ($i == 9) {
-                    $excelDate = trim($worksheet->getCell('F2')->getValue());  // revision date audit answer
+                    $excelDate = trim($worksheet->getCell('F2')->getFormattedValue());  // revision date audit answer
                     if (strpos($excelDate, '.') !== false) {
                         $answer = $excelDate;
                     } else {
@@ -14040,8 +14040,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                             $sNo = 'K' . $j;
                             $rowname = 'S' . $j; //rm location for raw materials
                         }
-                        $answer = trim($worksheet->getCell($rowname)->getValue());
-                        $sNo = trim($worksheet->getCell($sNo)->getValue());
+                        $answer = trim($worksheet->getCell($rowname)->getFormattedValue());
+                        $sNo = trim($worksheet->getCell($sNo)->getFormattedValue());
                         //if($answer!='') {
                         if ($sNo != '') {
                             $insert_answer = array(
@@ -14112,7 +14112,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     $val = 7;
                     $nonEmptyValue = true;
                     while ($nonEmptyValue) {
-                        if ($worksheet->getCell('K' . $val)->getValue() != '') {
+                        if ($worksheet->getCell('K' . $val)->getFormattedValue() != '') {
                             $j1 = $val;
                             //$val++; 
                         } else {
@@ -14131,7 +14131,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         if ($i == 19) {
                             $sNo = 'K' . $j1;
                             $rowname = 'L' . $j1; //date for complaint handling
-                            $excelDate = trim($worksheet->getCell($rowname)->getValue()); // DATE: audit answer
+                            $excelDate = trim($worksheet->getCell($rowname)->getFormattedValue()); // DATE: audit answer
                             if (strpos($excelDate, '.') !== false) {
                                 $answer = $excelDate;
                             } else {
@@ -14145,18 +14145,18 @@ class FormViaFormMainQuestionController extends CI_Controller
                         } else if ($i == 20) {
                             $sNo = 'K' . $j1;
                             $rowname = 'N' . $j1; //part name for complaint handling
-                            $answer = trim($worksheet->getCell($rowname)->getValue());
+                            $answer = trim($worksheet->getCell($rowname)->getFormattedValue());
                         } else if ($i == 21) {
                             $sNo = 'K' . $j1;
                             $rowname = 'P' . $j1; //problem for complaint handling
-                            $answer = trim($worksheet->getCell($rowname)->getValue());
+                            $answer = trim($worksheet->getCell($rowname)->getFormattedValue());
                         } else {
                             $sNo = 'K' . $j1;
                             $rowname = 'M' . $j1; //part no for complaint handling
-                            $answer = trim($worksheet->getCell($rowname)->getValue());
+                            $answer = trim($worksheet->getCell($rowname)->getFormattedValue());
                         }
-                        //$answer = trim($worksheet->getCell($rowname)->getValue()); 
-                        $sNo = trim($worksheet->getCell($sNo)->getValue());
+                        //$answer = trim($worksheet->getCell($rowname)->getFormattedValue()); 
+                        $sNo = trim($worksheet->getCell($sNo)->getFormattedValue());
                         //if($answer!='') {
                         if ($sNo != '') {
                             $insert_answer = array(
@@ -14230,11 +14230,11 @@ class FormViaFormMainQuestionController extends CI_Controller
                         if ($i == 23) {
                             $sNo = 'G' . $j2;
                             $rowname = 'H' . $j2; //revision no for revision history
-                            $answer = trim($worksheet->getCell($rowname)->getValue());
+                            $answer = trim($worksheet->getCell($rowname)->getFormattedValue());
                         } else if ($i == 24) {
                             $sNo = 'G' . $j2;
                             $rowname = 'I' . $j2; //revision date for revision history
-                            $excelDate = trim($worksheet->getCell($rowname)->getValue());  // revision date audit answer
+                            $excelDate = trim($worksheet->getCell($rowname)->getFormattedValue());  // revision date audit answer
                             if (strpos($excelDate, '.') !== false) {
                                 $answer = $excelDate;
                             } else {
@@ -14249,10 +14249,10 @@ class FormViaFormMainQuestionController extends CI_Controller
                         } else {
                             $sNo = 'G' . $j2;
                             $rowname = 'J' . $j2; //remarks for revision history
-                            $answer = trim($worksheet->getCell($rowname)->getValue());
+                            $answer = trim($worksheet->getCell($rowname)->getFormattedValue());
                         }
-                        //$answer = trim($worksheet->getCell($rowname)->getValue()); 
-                        $sNo = trim($worksheet->getCell($sNo)->getValue());
+                        //$answer = trim($worksheet->getCell($rowname)->getFormattedValue()); 
+                        $sNo = trim($worksheet->getCell($sNo)->getFormattedValue());
                         //if($answer!='') {
                         if ($sNo != '') {
                             $insert_answer = array(
@@ -14318,14 +14318,14 @@ class FormViaFormMainQuestionController extends CI_Controller
                     }
                 } elseif ($i == 26) {
                     //$answer = '';
-                    $answer = trim($worksheet->getCell('G4')->getValue()); // TYPE OF PQCS audit answer
+                    $answer = trim($worksheet->getCell('G4')->getFormattedValue()); // TYPE OF PQCS audit answer
                 }
                 //@end
 
                 else if ($i == 27) {
-                    $answer = trim($worksheet->getCell('P3')->getValue()); // DOC NO.: audit answer
+                    $answer = trim($worksheet->getCell('P3')->getFormattedValue()); // DOC NO.: audit answer
                 } else if ($i == 28) {
-                    $excelDate = trim($worksheet->getCell('P4')->getValue()); // DATE: audit answer
+                    $excelDate = trim($worksheet->getCell('P4')->getFormattedValue()); // DATE: audit answer
                     if (strpos($excelDate, '.') !== false) {
                         $answer = $excelDate;
                     } else {
@@ -14337,14 +14337,14 @@ class FormViaFormMainQuestionController extends CI_Controller
                         }
                     }
                 } else if ($i == 29) {
-                    $answer = trim($worksheet->getCell('R3')->getValue()); // REV NO.: audit answer
+                    $answer = trim($worksheet->getCell('R3')->getFormattedValue()); // REV NO.: audit answer
                 } else if ($i == 30) {
-                    $answer = trim($worksheet->getCell('O2')->getValue()); // FORMAT NO.: audit answer
+                    $answer = trim($worksheet->getCell('O2')->getFormattedValue()); // FORMAT NO.: audit answer
                 }
                 //gunjan@12102024 - QAV Level L30/L45 
                 else if ($i == 31) {
                     $answer = ''; //QAV Level L30/L45 
-                    //$answer = trim($worksheet->getCell('B'.$ndpColumn)->getValue());
+                    //$answer = trim($worksheet->getCell('B'.$ndpColumn)->getFormattedValue());
                 } else {
                 }
                 //echo $answer.'<br>';
