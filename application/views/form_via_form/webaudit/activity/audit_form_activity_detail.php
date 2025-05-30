@@ -53,6 +53,11 @@ $audit_detail = $activity_details->audit_detail;
         background-color: #598527;
         color: white;
     }
+
+    .repeat-section-btn{
+        float: right;
+        background: lightgray;
+    }
     .answer-value-cls{
         word-wrap: break-word;
     }
@@ -160,7 +165,10 @@ $audit_detail = $activity_details->audit_detail;
             <div class="m-accordion__item-body collapse" id="m_accordion_5_item_<?= $fvf_section_id_new; ?>_<?= $auditId ?>_body" class=" " role="tabpanel"
                 aria-labelledby="m_accordion_5_item_<?= $fvf_section_id_new; ?>_<?= $auditId ?>_head" data-parent="#m_accordion_6"
                 style="padding-top: 11px;">
-                <?php foreach ($audit_data->question_answers as $value) { ?>
+                <?php
+                $lastIndex = count($audit_data->question_answers) - 1;
+                $currentIndex = 0;
+                foreach ($audit_data->question_answers as $value) { ?>
                     <div class="col-md-12">
                         <!-- <div class="<?= ($value->is_nc_marked == '1') ? 'ncBorder nc' . $other_data->fvf_main_audit_id : '' ?>" rel="<?= $value->fvf_main_ans_id; ?>"> -->
                         <div class="<?= ($value->is_nc_marked == '1') ? (($value->task_status == '2') ? 'ncBorderGreen' : 'ncBorder') : '' ?> <?= $value->is_nc_marked == 1 ? 'nc' . $other_data->fvf_main_audit_id : '' ?>"
@@ -279,6 +287,28 @@ $audit_detail = $activity_details->audit_detail;
                                     <?php endforeach; ?>
                                 </div>
                             <?php endif; ?>
+                            <?php
+                            //@mitesh@27052025#AllowEditSecondaryForm
+                            if(isset($audit_data->allow_add_repeat_section) && $audit_data->allow_add_repeat_section == 1 && ($currentIndex === $lastIndex))
+                            {
+                                $repeatLabel = $audit_data->is_repeat_label;
+                                $last_section_repeat_id = $audit_data->last_section_repeat_id;
+                                $redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $formID . "?linked_mainaudit_id=" . $linked_mainaudit_id."&fvf_main_audit_id=".$auditId."&fvf_section_id=".$audit_data->fvf_section_id."&reference_screen_name=secondary_form&is_detailbtn_form=1&redirect=tasktome_secondary&last_section_repeat_id=".$last_section_repeat_id."&backbtn=" . ($current_url);
+                                ?>
+                                <p>
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <a href="<?=$redirectionUrl?>">
+                                            <button type="button" class="btn btn-sm repeat-section-btn rounded"><i class="fa fa-plus mr-2"></i>
+                                                <?=$repeatLabel?>
+                                            </button>
+                                        </a> 
+                                    </div>
+                                </div>
+                                </p>
+                                <?php
+                            }
+                            ?>
 
                             <?php if ($value->is_qty_apr_btn) : ?>
                                 <form method="post" action="<?= site_url(); ?>admin/web/formviaform/material-qty-approve-store"
@@ -359,7 +389,9 @@ $audit_detail = $activity_details->audit_detail;
                         </div>
                         <hr />
                     </div>
-                <?php } ?>
+                <?php 
+                $currentIndex++;
+                } ?>
             </div>
         </div>
     <?php } ?>
@@ -492,6 +524,12 @@ $this->load->view("layout/image_preview");
 
     //@kiran@03052024 - screen freeze on NC click issue resolved by adding fvf_main_audit_id in click and content model
     $(document).on('click', '.nc<?= $other_data->fvf_main_audit_id; ?>', function(e) {
+
+        //@mitesh@27052025#AllowEditSecondaryForm
+        if ($(e.target).closest('a').length) {
+            return; // Skip the rest of the handler
+        }
+
         var fvf_main_ans_id = $(this).attr("rel");
         var fvf_main_audit_id = <?= $auditId ?>;
         $.ajax({
