@@ -691,6 +691,9 @@ class DigitaltwinController extends CI_Controller {
         $this->data['production_type'] = $this->SitefunctionIot->get_data_by_id("companies","company_id",$this->company_id,"production_planning_type",array(),"","","","row");
         $this->data['locations'] = $this->Sitefunction->get_data_by_id("locations","line_id",$line_id);
 
+        $this->data['active_twin'] = 'line';
+        $this->data['active_plan'] = 'add_model';
+
         $this->load->view("settings/digital_twin/matrix/line_plan_model",$this->data);
     }
     /*@Nilesh*/
@@ -932,6 +935,9 @@ class DigitaltwinController extends CI_Controller {
 
         $this->data['production_type'] = $this->SitefunctionIot->get_data_by_id("companies","company_id",$this->company_id,"production_planning_type",array(),"","","","row");
         $this->data['line_data'] = $this->SitefunctionIot->get_data_by_id("lines","line_id",$line_id,"*",array(),"","","","row");
+
+        $this->data['active_twin'] = 'line';
+        $this->data['active_plan'] = 'plan_quantity';
 
         $this->load->view("settings/digital_twin/matrix/line_plan_quantity_base_add",$this->data);
     }
