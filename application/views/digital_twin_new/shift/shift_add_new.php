@@ -9,26 +9,35 @@
 	} */
 
 	.btn-workingdays {
-		color: #333;
+		/* color: #333;
 		background-color: #FFFFFF;
 		border-color: #BBC5CB;
 		width: 66px;
 		height: 28px;
 		border-radius: 28px;
 		border-width: 0.5px;
-		padding: 6px;
+		padding: 6px; */
+		color: #333;
+		background-color: #FFFFFF;
+		border-color: #BBC5CB;
+		height: 28px;
+		border-radius: 28px;
+		border-width: 0.5px;
+		padding: 2.5px 18.5px;
+		line-height: 22px;
+		text-align: center;
+		font-size: 12px !important;
 
 	}
 	.btn-workingdays.active {
 		background-color: #f8fafc !important;
 		color: #333;
-		border-color: #605c5c;
+		border-color: #f8fafc;
 	}
 	.btn-workingdays:hover {
-		background-color: #605c5c  !important;
+		background-color: #5670f1 !important;
 		color: white;
-		border-color: #605c5c;
-
+		border-color: #5670f1;
 	}
 	#shiftAddEditView .modal-content{
         width: 75% !important;

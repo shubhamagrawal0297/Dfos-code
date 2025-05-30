@@ -5,7 +5,7 @@ $this->load->view("layout/header");
     /* #sample_1 th:nth-child(2) { min-width: 50px; } */
     /* #sample_1 th:nth-child(4) { min-width: 50px; } */
     /* #sample_1 th:nth-child(5) { min-width: 50px; } */
-    .buttons-excel{ margin-right: 50px !important; }
+    .buttons-excel{ margin-right: 95px !important; }
     th{text-transform: uppercase;}
     .control_icons{ cursor: pointer; }
     .hidden {
@@ -35,7 +35,7 @@ $this->load->view("layout/header");
             <!-- <button type="button" class="btn btn-primary" id="btnAddShift" style="float:right;margin-bottom: 4px;">Add Shift</button> -->
             <!-- <a class="btn btn-blueButton mr-2" style="float: right;" href="<?=site_url('admin/shift/holidys/add')?>">Yearly Holidays Calender</a> -->
             <button type="button" class="btn btn-white hidden" id="btnAddShift" style="position: absolute; right: 20px; z-index:1; padding: 12px 18px;"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Add Shift</button>
-            <a class="btn btn-white mright-6 hidden" style="position: absolute; right: 100px; z-index:1; width: 230px !important;" href="<?=site_url('admin/shift/holidys/add')?>"><img src="<?=site_url();?>assets/image_used/Group 1183.svg" style="margin-right: 5px;" width="50px">Yearly Holidays Calender</a>
+            <a class="btn btn-white mright-6 hidden" style="position: absolute; right: 100px; z-index:1; width: 270px !important; padding: 9.5px 30px !important;" href="<?=site_url('admin/shift/holidys/add')?>"><img src="<?=site_url();?>assets/image_used/Group 1183.svg" style="margin-right: 5px;" width="50px">Yearly Holidays Calender</a>
             <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
                 <thead>
                     <tr>
