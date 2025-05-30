@@ -8,13 +8,16 @@ $this->load->view("layout/header");
     .buttons-excel{ margin-left: 10px; }
     th{text-transform: uppercase;}
     .control_icons{ cursor: pointer; }
+    .custom-add-bot {
+        padding: 6px 30px !important; /* Use !important if default styles override it */
+    }
 </style>
 <div class="m-content">
     <?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
     <div class="m-portlet m-portlet--mobile">
         <div class="m-portlet__body">
             <!-- <button type="button" class="btn btn-primary" id="btnAddBot" style="float:right;margin-bottom: 4px;">Add BOT</button>  -->
-            <table id="sample_1" class="table-bordered display nowrap" style="width:100%">
+            <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
                 <thead>
                     <tr>
                         <th>ID</th>
@@ -60,6 +63,7 @@ $this->load->view("layout/header");
 </style>
 <script type="text/javascript">
 $(document).ready(function(){
+    $('.hidden').css('visibility', 'visible');
     ajaxTableLoad();
 });
 function ajaxTableLoad(is_filter=null){
@@ -77,7 +81,8 @@ function ajaxTableLoad(is_filter=null){
             },
             {
                 text: 'Add BOT',
-                className: 'btn btn-primary',
+                // style="padding: 9px 30px;"
+                className: 'btn btn-primary custom-add-bot',
                 action: function (e, dt, node, config) {
                     addEditBot();
                 },

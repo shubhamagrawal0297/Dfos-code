@@ -114,7 +114,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
             <?php if (!in_array($user_role, array(8))): ?>
                 <button type="button" class="btn btn-white hidden" id="btnAddMachine" style="position: absolute; right: 20px; z-index:1; padding: 12px 18px;"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Add
                     <?= $dylabels->resource_label; ?></button>
-                <a href="<?=site_url();?>admin/location/add" class="btn btn-white hidden" style="position: absolute; right: 173px; z-index:1"><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</a>
+                <a href="<?=site_url();?>admin/location/csv/add" class="btn btn-white hidden" style="position: absolute; right: 173px; z-index:1"><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</a>
                 <!-- <a href="<?= site_url(); ?>admin/location/csv/add" class="btn" style="float: right;"><b><img
                             src="<?= site_url(); ?>assets/image_used/excel_img.png" width="20px">Bulk Upload</b></a> -->
                 <?php if ($company_id == 78) { ?>

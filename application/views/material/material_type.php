@@ -10,8 +10,6 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
         margin-top: -50px;
     }
     #data_file { padding: 8px;}
-    .btn-secondary img { width: 17px; height: 17px; margin-right: 8px;}
-    .downloadBtn { background-color: #F8FAFC !important; color: #6C7D91; margin-top: 30px; padding: 10px;}
     div.dt-buttons{ right: 0 !important;}
     button.dt-button { margin-right: 0 !important;}
     table.dataTable.no-footer { border-bottom: none !important;}
@@ -205,7 +203,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
                             </div>
                         </div>
                         <div class="col-md-4">
-                            <button type="button" onclick="window.location.href='<?php echo base_url(); ?>sample_csv/material_upload.xlsx'" download="" class="btn btn-secondary downloadBtn"><img src="<?=site_url();?>assets/image_used/import.svg">Download sample file</button>
+                            <button type="button" onclick="window.location.href='<?php echo base_url(); ?>sample_csv/material_upload.xlsx'" download="" class="btn btn-secondary downloadBtn" style="margin-top: 30px;"><img src="<?=site_url();?>assets/image_used/import.svg">Download sample file</button>
                         </div>
                     </div>
                     <!-- <a style="margin-left:32px;" href="<?php echo base_url(); ?>sample_csv/material_upload.xlsx" download="">Download sample file</a> -->
@@ -269,9 +267,6 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
                                             <a class="dropdown-item mapMaterial" rel="<?= $value->materialtype_id; ?>" href="#"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Edit"> Module Map </a>
                                         </div>
                                     </div>
-                                    <!-- <a href="<?= site_url(); ?>admin/material/type?materialtype_id=<?= $value->materialtype_id; ?>"><i class="flaticon-edit-1 editIcon"></i></a>
-                                    <a href="<?= site_url(); ?>admin/material/type/delete/<?= $value->materialtype_id; ?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon"></i></a>
-                                    <i class="fa fa-sitemap mapMaterial control_icons ml-2" rel="<?= $value->materialtype_id; ?>" style="font-size: 20px;cursor: pointer;color: black;" title="Module Map"></i> -->
                                 </td>
                             </tr>
                     <?php

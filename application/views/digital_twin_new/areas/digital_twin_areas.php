@@ -2,6 +2,10 @@
 $this->load->view("layout/header");
 ?>
 <style type="text/css">
+    #sample_1 th:nth-child(5) { min-width: 250px; }
+    #sample_1 th:nth-child(3), #sample_1 th:nth-child(8) { min-width: 150px; }
+    #sample_1 th:nth-child(4) { min-width: 200px; }
+    #sample_1 th:nth-child(6), #sample_1 th:nth-child(7), #sample_1 th:nth-child(9), #sample_1 th:nth-child(9), #sample_1 th:nth-child(10) { min-width: 100px; }
     .buttons-excel{ margin-left: 10px; }
     th{text-transform: uppercase;}
     .control_icons{ cursor: pointer; }
@@ -14,7 +18,7 @@ $this->load->view("layout/header");
     <?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
     <div class="m-portlet m-portlet--mobile">
         <div class="m-portlet__body">
-            <table id="sample_1" class="table-bordered display nowrap" style="width:100%">
+            <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
                 <thead>
                     <tr>
                         <th>ID</th>
@@ -78,7 +82,9 @@ $this->load->view("layout/header");
 </style>
 <script type="text/javascript">
 var user_role = '<?=$user_role;?>';
+
 $(document).ready(function(){
+    $('.hidden').css('visibility', 'visible');
     ajaxTableLoad();
 });
 function ajaxTableLoad(is_filter=null){

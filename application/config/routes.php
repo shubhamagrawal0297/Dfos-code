@@ -3785,3 +3785,6 @@ $route['api/v3/changeTaskStatus'] = "api/v3/microservices/MicroservicesApiContro
 
 //@bhavesh - React implementation
 $route['admin/Dcode'] = 'Welcome/reactDemo';
+//@kiran@22052025#botcallsubmit - BOT call on audit submit
+$route['api/v3/audit/bot-call-submit'] = 'api/v3/formviaform/BotAuditSubmissionController/botHandleSubmission';
+//end

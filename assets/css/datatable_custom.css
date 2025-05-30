@@ -100,8 +100,6 @@ button.dt-button:hover:not(.disabled), div.dt-button:hover:not(.disabled), a.dt-
         float: left !important;
     }
     #sample_1_filter img, #sample_2_filter img { position: absolute; left: 0; margin-top: 12px; margin-left: 7px; width: 12px; height: 12px;}
-    .m-portlet { background-color: transparent; box-shadow: none;}
-    .m-portlet .m-portlet__body { padding: 0;}
     .dataTables_wrapper .dataTables_scroll { background-color: #fff; border-radius: 10px;}
     .dataTables_wrapper { margin-top: 20px;}
     .dataTables_wrapper .dataTables_filter { margin-bottom: 10px;}

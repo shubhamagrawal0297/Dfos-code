@@ -14,7 +14,7 @@ $this->load->view("layout/header");
     <div class="m-portlet m-portlet--mobile">
         <?php $this->load->view("layout/flash_messages"); ?>
         <div class="m-portlet__body">
-            <table id="sample_1" class="table-bordered display nowrap" style="width:100%">
+            <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
                 <thead>
                     <tr>
                         <th>ID</th>
@@ -100,6 +100,7 @@ $this->load->view("layout/header");
 <script type="text/javascript">
 var user_role = '<?=$user_role;?>';
 $(document).ready(function(){
+    $('.hidden').css('visibility', 'visible');
     ajaxTableLoad();
 });
 function ajaxTableLoad(is_filter=null){
