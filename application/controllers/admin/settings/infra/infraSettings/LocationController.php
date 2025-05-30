@@ -993,7 +993,8 @@ class LocationController extends CI_Controller
 
         // @Nilesh@04022025##-partition added
         // Get the current date
-        $currentDate = CURRENT_DATETIME;
+        // $currentDate = CURRENT_DATETIME;
+        $currentDate = date('Y-m-01');
 
         // Start building the SQL statement
         $sql = "CREATE TABLE `".$table_name."` (
