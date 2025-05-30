@@ -906,15 +906,15 @@ class MicroservicesApiController extends REST_Controller
     }
 
    //@udit@29042025 - a dynamic Api to update any field using dynamic condition   
-    public function updateData_post()
+    public function updateData_get()
     {
             try {
-            $table     = $_POST['table']     ?? null;
-            $field     = $_POST['field']     ?? null;
-            $value     = $_POST['value']     ?? null;
-            $condField = $_POST['condField'] ?? null;
-            $condValue = $_POST['condValue'] ?? null;
-            $user_id =  $_POST['user_id']; 
+            $table     = $_GET['table']     ?? null;
+            $field     = $_GET['field']     ?? null;
+            $value     = $_GET['value']     ?? null;
+            $condField = $_GET['condField'] ?? null;
+            $condValue = $_GET['condValue'] ?? null;
+            $user_id =  $_GET['user_id']; 
 
             // Validate required inputs
             if (!$table || !$field || !isset($value) || !$condField || !$condValue) {
