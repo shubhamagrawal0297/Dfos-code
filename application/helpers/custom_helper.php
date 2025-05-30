@@ -193,7 +193,7 @@ if (!function_exists('getPageLogo')) { //@mitesh@18032025 - For Login and other 
     {
         if($_SERVER['HTTP_HOST'] != HERO_URL)
         {
-            return site_url()."assets/login/media/DFOS_Full.svg";
+            return site_url()."assets/login/media/DFOS_Full_new.svg"; //@kiran@30052025-logo changed
         }
         else{
             return site_url()."assets/login/media/hero.svg";
