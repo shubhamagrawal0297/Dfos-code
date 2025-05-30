@@ -5,7 +5,7 @@ $this->load->view("layout/header");
     /* #sample_1 th:nth-child(2) { min-width: 50px; } */
     /* #sample_1 th:nth-child(4) { min-width: 50px; } */
     /* #sample_1 th:nth-child(5) { min-width: 50px; } */
-    .buttons-excel{ margin-right: 42px !important; }
+    .buttons-excel{ margin-right: 50px !important; }
     th{text-transform: uppercase;}
     .control_icons{ cursor: pointer; }
     .hidden {
@@ -20,7 +20,7 @@ $this->load->view("layout/header");
         margin: 2px;
         border: 1px solid #ccc;
         border-radius: 12px;
-        background-color: #f0f0f0;
+        background-color: #f5f5f5;
         font-size: 12px;
         color: #333;
     }

@@ -32,6 +32,16 @@
         text-align: right;
         margin-top: 15px;
     }
+    .add-new-btn {
+        background-color: #f5f5f5;
+        width: 110px;
+        height: 37px;
+        border-radius: 6px;
+        padding: 10px;
+        cursor: pointer;
+        float: left;
+        margin-top: 3px;
+    }
 </style>
 <form action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/shiftTimeManagement');?>" method="post" id="submit_map">
     <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
@@ -125,7 +135,7 @@
 
                             <td>
                                 <!-- <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="<?=$row->id;?>" data-rel="checkboxOptionTable"></i> -->
-                                <i style="float: left;cursor: pointer;" class="ml-3 remove_kpi" data-id="<?=$row->id;?>" data-rel="checkboxOptionTable"><img src="<?=site_url();?>assets/image_used/close_icon.svg" width="15px"></i>
+                                <i style="float: left;cursor: pointer;" class="ml-3 remove_kpi" data-id="<?=$row->id;?>" data-rel="checkboxOptionTable"><img src="<?=site_url();?>assets/image_used/Delete.svg" width="15px"></i>
                             </td>
                         </tr>
                     <?php } ?>
@@ -182,7 +192,7 @@
                         </td>
                         <td>
                             <!-- <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="" data-rel="checkboxOptionTable"></i> -->
-                             <i style="float: left;cursor: pointer;" class="ml-3 remove_kpi" data-id="<?=$row->id;?>" data-rel="checkboxOptionTable"><img src="<?=site_url();?>assets/image_used/close_icon.svg" width="15px"></i>
+                             <i style="float: left;cursor: pointer;" class="ml-3 remove_kpi" data-id="<?=$row->id;?>" data-rel="checkboxOptionTable"><img src="<?=site_url();?>assets/image_used/Delete.svg" width="15px"></i>
                         </td>
                     </tr>
                     <?php } ?>
@@ -190,7 +200,8 @@
             </table>
         </div>
         <div class="col-md-12 btn-style">
-            <strong style="text-decoration: underline;cursor: pointer;" class="addNewRow" data-rel="checkboxOptionTable" >Add New Value</strong>
+            <!-- <strong style="text-decoration: underline;cursor: pointer;" class="addNewRow btn btn-white" data-rel="checkboxOptionTable" >Add New Value</strong> -->
+            <a class="addNewRow btn add-new-btn" data-rel="checkboxOptionTable" ><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Add New</a>
             <button type="Submit" class="btn btn-success">Submit</button>
         </div>
     </div>
@@ -244,7 +255,7 @@
         // onclick="function_endtime(this,'+q_countar+')"
         
         // var row_html = '<tr><td><input type="hidden" name="id[]" value=""><div class="form-group"><select class="form-control m-input" name="shift_hours[]" style="border-radius: 0;" required ><?php for ($i=0; $i <= 23; $i++) : ?><option value="<?=$i;?>"><?=$i;?></option><?php endfor; ?><option value="tea_break">Tea Break</option><option value="lunch_break">Lunch Break</option><option value="other_npa">Other NPA</option></select></div></td><td><div class="form-group"><input class="form-control m-input startTime_'+q_countar+'" onchange="functionClear('+q_countar+','+time_start+')" style="border-radius: 0;" id="hour_start_time" type="text" value="" name="hour_start_time[]" required="" placeholder="00:00:00"  ></div></td><td><div class="form-group"  ><input class="form-control m-input endTime_'+q_countar+'" onchange="functionClear('+q_countar+','+time_end+')" style="border-radius: 0;" id="hour_end_time" type="text" value="" name="hour_end_time[]" required="" placeholder="00:00:00"  ></div></td><td><div class="form-group"  ><select class="form-control m-input" style="border-radius: 0;" name="hour_remark[]" ><option value="">Select remark</option><option value="tea_break">Tea Break</option><option value="lunch_break">Lunch Break</option><option value="other_npa">Other NPA</option></select></div></td><td><div class="form-group"><input class="form-control m-input npa_starttime" id="npa_start_Time_'+q_countar+'" rel="'+q_countar+'" type="text" style="border-radius: 0;" value="00:00:00" name="npa_start_Time[]" placeholder="00:00:00" ></div></td><td><div class="form-group"><input class="form-control m-input npa_endtime" id="npa_end_time_'+q_countar+'" rel="'+q_countar+'" type="text" style="border-radius: 0;" value="00:00:00" name="npa_end_time[]" placeholder="00:00:00"  ></div></td><td style="background-color: #f1f1f1 !important;" ><input type="number" min="0" style="border-radius: 0;" class="form-control m-input npa_time_'+q_countar+'" name="npa_time[]" value="0" readonly ></td><td style="background-color: #f1f1f1 !important;"><input type="number" min="0" style="border-radius: 0;" class="form-control m-input planned_time_'+q_countar+'" name="planned_time[]" value="0" readonly ></td><td id="status"><i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="" data-rel="checkboxOptionTable"></i></td></tr>';
-        var row_html = '<tr><td><input type="hidden" name="id[]" value=""><div class="form-group"><select class="form-control m-input" name="shift_hours[]" style="border-radius: 0;" required ><?php for ($i=0; $i <= 23; $i++) : ?><option value="<?=$i;?>"><?=$i;?></option><?php endfor; ?><option value="tea_break">Tea Break</option><option value="lunch_break">Lunch Break</option><option value="other_npa">Other NPA</option></select></div></td><td><div class="form-group"><input class="form-control m-input startTime_'+q_countar+'" onchange="functionClear('+q_countar+','+time_start+')" style="border-radius: 0;" id="hour_start_time" type="text" value="" name="hour_start_time[]" required="" placeholder="00:00:00"  ></div></td><td><div class="form-group"  ><input class="form-control m-input endTime_'+q_countar+'" onchange="functionClear('+q_countar+','+time_end+')" style="border-radius: 0;" id="hour_end_time" type="text" value="" name="hour_end_time[]" required="" placeholder="00:00:00"  ></div></td><td><div class="form-group"  ><select class="form-control m-input" style="border-radius: 0;" name="hour_remark[]" ><option value="">Select remark</option><option value="tea_break">Tea Break</option><option value="lunch_break">Lunch Break</option><option value="other_npa">Other NPA</option></select></div></td><td><div class="form-group"><input class="form-control m-input npa_starttime" id="npa_start_Time_'+q_countar+'" rel="'+q_countar+'" type="text" style="border-radius: 0;" value="00:00:00" name="npa_start_Time[]" placeholder="00:00:00" ></div></td><td><div class="form-group"><input class="form-control m-input npa_endtime" id="npa_end_time_'+q_countar+'" rel="'+q_countar+'" type="text" style="border-radius: 0;" value="00:00:00" name="npa_end_time[]" placeholder="00:00:00"  ></div></td><td style="background-color: #f1f1f1 !important;" ><input type="number" min="0" style="border-radius: 0;" class="form-control m-input npa_time_'+q_countar+'" name="npa_time[]" value="0" readonly ></td><td style="background-color: #f1f1f1 !important;"><input type="number" min="0" style="border-radius: 0;" class="form-control m-input planned_time_'+q_countar+'" name="planned_time[]" value="0" readonly ></td><td id="status"><i style="float: left;cursor: pointer;" class="ml-3 remove_kpi" data-id="" data-rel="checkboxOptionTable"><img src="<?=site_url();?>assets/image_used/close_icon.svg" width="15px"></i></td></tr>';
+        var row_html = '<tr><td><input type="hidden" name="id[]" value=""><div class="form-group"><select class="form-control m-input" name="shift_hours[]" style="border-radius: 0;" required ><?php for ($i=0; $i <= 23; $i++) : ?><option value="<?=$i;?>"><?=$i;?></option><?php endfor; ?><option value="tea_break">Tea Break</option><option value="lunch_break">Lunch Break</option><option value="other_npa">Other NPA</option></select></div></td><td><div class="form-group"><input class="form-control m-input startTime_'+q_countar+'" onchange="functionClear('+q_countar+','+time_start+')" style="border-radius: 0;" id="hour_start_time" type="text" value="" name="hour_start_time[]" required="" placeholder="00:00:00"  ></div></td><td><div class="form-group"  ><input class="form-control m-input endTime_'+q_countar+'" onchange="functionClear('+q_countar+','+time_end+')" style="border-radius: 0;" id="hour_end_time" type="text" value="" name="hour_end_time[]" required="" placeholder="00:00:00"  ></div></td><td><div class="form-group"  ><select class="form-control m-input" style="border-radius: 0;" name="hour_remark[]" ><option value="">Select remark</option><option value="tea_break">Tea Break</option><option value="lunch_break">Lunch Break</option><option value="other_npa">Other NPA</option></select></div></td><td><div class="form-group"><input class="form-control m-input npa_starttime" id="npa_start_Time_'+q_countar+'" rel="'+q_countar+'" type="text" style="border-radius: 0;" value="00:00:00" name="npa_start_Time[]" placeholder="00:00:00" ></div></td><td><div class="form-group"><input class="form-control m-input npa_endtime" id="npa_end_time_'+q_countar+'" rel="'+q_countar+'" type="text" style="border-radius: 0;" value="00:00:00" name="npa_end_time[]" placeholder="00:00:00"  ></div></td><td style="background-color: #f1f1f1 !important;" ><input type="number" min="0" style="border-radius: 0;" class="form-control m-input npa_time_'+q_countar+'" name="npa_time[]" value="0" readonly ></td><td style="background-color: #f1f1f1 !important;"><input type="number" min="0" style="border-radius: 0;" class="form-control m-input planned_time_'+q_countar+'" name="planned_time[]" value="0" readonly ></td><td id="status"><i style="float: left;cursor: pointer;" class="ml-3 remove_kpi" data-id="" data-rel="checkboxOptionTable"><img src="<?=site_url();?>assets/image_used/Delete.svg" width="15px"></i></td></tr>';
         //  <a href="javascript:void(0)" onclick="functionPlannedTime('+q_countar+')" class=" ml-1 mt-1" title="Click here to Calculate End Date and Time" ><i class="fa fa-calculator" style="font-size:30px;" ></i></a>
         $("#sample_21").append(row_html);
         $('.startTime_'+q_countar).timepicker({defaultTime:'<?=$mintime;?>',minuteStep: 1,secondStep: 1,showSeconds: true,showMeridian: false});
