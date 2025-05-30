@@ -153,8 +153,9 @@
                         $convertFunction = 'toTitleCase';
                     }
                 ?>
+                    <!-- #@mitesh@30052025#EditAuditNcButton - on input ncCheck() function added -->
                     <textarea name="answer" id="Textbox" class="form-control"
-                        oninput="autoResize(this); <?= $convertFunction ? "convertText(this, '{$convertFunction}');" : "" ?>"
+                        oninput="ncCheck(this,true);autoResize(this); <?= $convertFunction ? "convertText(this, '{$convertFunction}');" : "" ?>"
                         onfocus="autoResize(this)" type-setting="<?= $audit_data->type_settings ?>"
                         required><?php echo $audit_data->answer; ?></textarea>
 
@@ -709,6 +710,25 @@
                     </select>
                 <?php } ?>
 
+                <?php
+                #@mitesh@30052025#EditAuditNcButton
+                if($audit_data->is_nc_flag) :
+                ?>
+                    <div class="question-flags-icons">
+                        <span
+                            title="Mark as NC"
+                            class="icon-flag ncmarked ml-0"
+                            data-question-id="<?= $audit_data->fvf_main_field_id; ?>"
+                            rel="<?= isset($audit_data->workflow_type) ? $audit_data->workflow_type : ''; ?>"
+                            checktarget="<?= $audit_data->is_targetdate_required; ?>"
+                            onclick="return markAsNCchecked(this,'<?= $audit_data->fvf_main_field_id; ?>')">
+                            <?= $audit_data->fvf_main_field_nc_name; ?>
+                        </span>
+                    </div>
+                <?php
+                endif;
+                ?>
+                
                 <?php //if($audit_data->is_nc_marked) { 
                 ?>
                 <br>
@@ -1741,6 +1761,37 @@
                 }
             });
         }
+        
+        // #@mitesh@30052025#EditAuditNcButton
+        function ncCheck(thiselement,conditional=false)
+        {   
+            var thisNc = $('.ncmarked');
+            var question_id = (thisNc).attr("data-question-id");
+            var ncValue = $('#is_nc_marked').val();
+            if (conditional) {
+                if (ncValue == 1) {
+                    markAsNCchecked(thisNc, question_id);
+                }
+            }
+            else
+            {
+                markAsNCchecked(thisNc, question_id);
+            }
+        }
+        
+        // #@mitesh@30052025#EditAuditNcButton
+        function markAsNCchecked(thiselement,question_id){
+            $(thiselement).toggleClass("active-icon");
+            if ($(thiselement).hasClass("active-icon")) {
+                $("#is_nc_marked").val(1);
+                $('.responsbility-div-normal').show();
+                $('select[name="task_responsibility_id"]').attr("required", true);
+            } else {
+                $("#is_nc_marked").val(0);
+                $('.responsbility-div-normal').hide();
+                $('select[name="task_responsibility_id"]').attr("required", false).val("").trigger("change");
+            }
+        }
 
         function getAnswerValue() {
             let answerInputs = $('.question-ans-options').find('[name]');
@@ -1952,11 +2003,13 @@
 
         $('.targetdate').hide();
         $('#is_nc_marked').val('0');
+        $(".ncmarked").removeClass("active-icon"); //#@mitesh@30052025#EditAuditNcButton
         var is_notok_flag = $(thiselement).attr("rel");
         var is_targetdate_required = $(thiselement).attr("targetDate");
         if (is_notok_flag && is_notok_flag != 0) {
             $('#is_nc_marked').val('1');
             $('.responsbility-div-normal').show();
+            ncCheck(thiselement);//#@mitesh@30052025#EditAuditNcButton
             $('select[name="task_responsibility_id"]').attr("required", true);
 
             if (is_targetdate_required == '1') {
@@ -1970,7 +2023,6 @@
         } catch (e) {
             console.log('nc workflow does not exist')
         }
-
     }
 
     function getOptionId(thiselement, type, attrName = 'idname') {
