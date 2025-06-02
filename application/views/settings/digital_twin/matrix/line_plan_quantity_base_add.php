@@ -28,7 +28,11 @@ $this->load->view("layout/header");
 	}
 </style>
 <div class="m-content">
-	<div class="row">
+	<?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
+    <!-- Sub header @Nilesh -->
+    <?php $this->load->view('settings/digital_twin/matrix/digital_twin_plan_submenu'); ?>
+    <!-- End Sub header @Nilesh -->
+	<!-- <div class="row">
 		<div class="col-md-12">
 			<div class="m-portlet m-portlet--tab">
                 <div class="m-portlet__head">
@@ -50,7 +54,7 @@ $this->load->view("layout/header");
                 </div>
             </div>
 		</div>
-	</div>
+	</div> -->
 	
 	<div class="m-portlet m-portlet--mobile" style="background-color: #ffffff !important;">
 		<div class="m-portlet__head">

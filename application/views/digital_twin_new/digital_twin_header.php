@@ -80,17 +80,17 @@
                 </a>
             </div>
             <div class="btn-div">
-                <a href="<?=site_url();?>admin/digital-twin-new/sap" class="btn btn-twins <?=$active_twin == 'sap' ? 'btn-success': 'btn-default';?>">
-                    <img src="<?= site_url(); ?>assets/image_used/<?=$active_twin == 'sap' ? 'document-cloud_active.svg': 'document-cloud.svg';?>" alt="SAP" class="m-menu__link-icon" style="width: 16px; height: 16px;">
-                    SAP
+                <a href="<?=site_url();?>admin/digital-twin-new/sap" class="btn btn-twins <?=$active_twin == 'sap' || $active_twin == 'bot' ? 'btn-success': 'btn-default';?>">
+                    <img src="<?= site_url(); ?>assets/image_used/<?=$active_twin == 'sap' || $active_twin == 'bot' ? 'document-cloud_active.svg': 'document-cloud.svg';?>" alt="SAP" class="m-menu__link-icon" style="width: 16px; height: 16px;">
+                    API Integration
                 </a>
             </div>
-            <div class="btn-div">
+            <!-- <div class="btn-div">
                 <a href="<?=site_url();?>admin/digital-twin-new/bot" class="btn btn-twins <?=$active_twin == 'bot' ? 'btn-success': 'btn-default';?>">
                     <img src="<?= site_url(); ?>assets/image_used/<?=$active_twin == 'bot' ? 'document-cloud_active.svg': 'document-cloud.svg';?>" alt="SAP" class="m-menu__link-icon" style="width: 16px; height: 16px;">
                     BOT
                 </a>
-            </div>
+            </div> -->
         <?php else : ?>
             <div class="btn-div">
                 <a href="<?=site_url();?>admin/digital-twin-new/machines" class="btn btn-twins <?=$active_twin == 'machine' ? 'btn-success' : 'btn-default';?>">
