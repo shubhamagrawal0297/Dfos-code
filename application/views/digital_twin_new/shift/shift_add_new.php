@@ -17,7 +17,7 @@
 		border-radius: 28px;
 		border-width: 0.5px;
 		padding: 6px; */
-		color: #333;
+		color: #6E7079;
 		background-color: #FFFFFF;
 		border-color: #BBC5CB;
 		height: 28px;
@@ -30,8 +30,8 @@
 
 	}
 	.btn-workingdays.active {
-		background-color: #FAFBFF !important;
-		color: #333;
+		background-color: #F8FAFC !important;
+		color: #6E7079;
 		border-color: #BBC5CB;
 	}
 	.btn-workingdays:hover {
@@ -67,6 +67,14 @@
 		margin-bottom: 3px !important;
 		line-height: 24px;
 		padding-left: 35px;
+	}
+	.form-control[readonly] {
+        border-color: #E1E2E9 !important;
+        background-color: #F8FAFC !important;
+    }
+	.note-text{
+		font-size: 12px;
+    	color: #6E7079;
 	}
 </style>
 
@@ -145,6 +153,7 @@
 						Total Hours <span class="required-star">*</span>
 					</label>
 					<input class="form-control m-input" id="total_hours" type="number" value="<?=(!empty($shift_edit) ? ceil($shift_edit->total_hours) : 1);?>" name="total_hours" min="1" max="24" required="" readonly>
+					<span class="note-text">Automatically calculated based on start and end times</span>
                 </div>
             </div>
         </div>
