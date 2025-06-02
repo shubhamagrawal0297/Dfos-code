@@ -117,12 +117,6 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
                                 <!-- end@maulik -->
                             </div>
                         </div>
-                        <!-- <div class="col-md-3">
-                            <button type="Submit" class="btn btn-success" style="margin-top: 5%;">
-                                Submit
-                            </button>
-                            <a href="<?= site_url(); ?>admin/material/type" class="btn btn-secondary" style="margin-top: 14px; margin-left: 10px;"> Cancel</a>
-                        </div> -->
                     </div>
                 </div>
                 <div class="m-portlet__foot m-portlet__foot--fit">

@@ -218,6 +218,10 @@
 		}, 1000);
 
 	});
+	$(document).ready(function () {
+        //ajaxTableLoad();
+        $('.hidden').css('visibility', 'visible');
+    });
 </script>
 <script type="text/javascript">
 	var timeout = 7000; // in miliseconds (3*1000)
