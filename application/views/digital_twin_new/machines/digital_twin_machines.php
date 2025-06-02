@@ -128,9 +128,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                 <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
                     <thead>
                         <tr>
-
                             <th>ID</th>
-                            <th id="actionCol">Action</th>
                             <th>QR </th>
                             <th>Name</th>
                             <th id="mxwidcol" data-sortable="true">Modules</th>
@@ -140,6 +138,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                             <th>Batch</th>
                             <th>IOT</th>
                             <th id="mxwidcol">IOT Compatibility</th>
+                            <th id="actionCol">Action</th>
                         </tr>
                     </thead>
                 </table>
@@ -367,56 +366,6 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                 {
                     data: 'machine_id'
                 },
-                {
-                    data: '',
-                    visible: user_role == 8 ? false : true,
-                    class:'text-center',
-                    render: function(data, type, detail, meta) {
-                        var html_action = '';
-                        let isEditIconAvailable = `<?=$isEditIconAvailable ? true : false;?>`;
-                        let isDeleteAvailable = `<?=$isDeleteAvailable ? true : false;?>`;
-                        let isMappingAvailable = `<?=$isMappingAvailable ? true : false;?>`;
-                        let isAssignSiteAvailable = `<?=$isAssignSiteAvailable ? true : false;?>`;
-                        let isAssignPlantAvailable = `<?=$isAssignPlantAvailable ? true : false;?>`;
-                        let showLogHistoryIcon = `<?=$showLogHistoryIcon ? true : false;?>`;
-                        var deletemsg = "'Are you sure want to delete?'";
-                        var prm_msg = "'Are you sure want to create parameter to resource ?'";
-                        
-                        html_action += `<a class="dropdown-item editMachineBtn" rel="${detail.machine_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>`;
-                        html_action += `<a class="dropdown-item mapMachine" rel="${detail.machine_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Machine Map"> Machine Map </a>`;
-                        html_action += `<a class="dropdown-item resourceOperatorBtn" rel="${detail.machine_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Tag.svg?>" alt="Operator"> Operator </a>`;
-                        html_action += `<a class="dropdown-item" href="${site_url}admin/location/additionalinfo/add?location_id=${detail.machine_id}"><img src="<?= site_url(); ?>assets/image_used/Metrix.svg?>" alt="Edit"> Add/Edit info </a>`;
-                        html_action += `<a class="dropdown-item machineMetadata" rel="${detail.machine_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/3dcube.svg?>" alt="Meta Data"> Meta Data </a>`;
-                        
-                        if (detail.compatibility_status != 0 || detail.batch_compatible != 0) {
-                            html_action += `<a class="dropdown-item" href="${site_url}admin/resource_allocation/lists/${detail.machine_id}" onclick="return confirm(${prm_msg})" title="Parameter"><img src="<?= site_url(); ?>assets/image_used/arrow-square-up.svg?>">Parameter</a>`;
-                            html_action += `<a class="dropdown-item export_variable" rel="${detail.machine_id}" title="Export Variable" href="#"><img src="<?= site_url(); ?>assets/image_used/export.svg?>">Export Variable</a>`;
-                        }
-                        if (detail.compatibility_status == 1) {
-                            html_action += `<a class="dropdown-item resource_setting" rel="${detail.machine_id}" title="Resource Setting"><img src="<?= site_url(); ?>assets/image_used/Table Action.svg?>" alt="Resource Setting">Resource Setting</a>`;
-                        }
-                        if (detail.resource_qrcode_url && detail.resource_qrcode_url) {
-                            html_action += `<a class="dropdown-item qrCode" rel="${detail.resource_qrcode_url}" href="#"><img src="<?= site_url(); ?>assets/image_used/Qr.svg?>" alt="QR"> QR Details </a>`;
-                        }
-                        if (detail.batch_compatible == 1) {
-                            html_action += `<a class="dropdown-item batch_setting" rel="${detail.machine_id}" title="Batch Compatible Machine Setting"><img src="<?= site_url(); ?>assets/image_used/code.svg?>" alt="QR">Batch Compatible</i>`;
-                        }
-                        if (user_role != 5) {
-                            html_action += `<a class="dropdown-item" href="${site_url}admin/location/delete/${detail.machine_id}" onclick="return confirm(${deletemsg})"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>`;
-                        }
-
-                        return '\
-                            <div class="dropdown">\
-                                <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
-                                    <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">\
-                                </a>\
-                                <div class="dropdown-menu dropdown-menu-right">\
-                                    '+html_action+'\
-                                </div>\
-                            </div>\
-                        ';
-                    },
-                },
                 /*{
                     data: '',
                     visible: user_role == 8 ? false : true,
@@ -600,6 +549,56 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                         }*/
 
                         return `${matrix_btn}${table_activation_btn}${export_btn}${custom_file}`;
+                    },
+                },
+                {
+                    data: '',
+                    visible: user_role == 8 ? false : true,
+                    class:'text-center',
+                    render: function(data, type, detail, meta) {
+                        var html_action = '';
+                        let isEditIconAvailable = `<?=$isEditIconAvailable ? true : false;?>`;
+                        let isDeleteAvailable = `<?=$isDeleteAvailable ? true : false;?>`;
+                        let isMappingAvailable = `<?=$isMappingAvailable ? true : false;?>`;
+                        let isAssignSiteAvailable = `<?=$isAssignSiteAvailable ? true : false;?>`;
+                        let isAssignPlantAvailable = `<?=$isAssignPlantAvailable ? true : false;?>`;
+                        let showLogHistoryIcon = `<?=$showLogHistoryIcon ? true : false;?>`;
+                        var deletemsg = "'Are you sure want to delete?'";
+                        var prm_msg = "'Are you sure want to create parameter to resource ?'";
+                        
+                        html_action += `<a class="dropdown-item editMachineBtn" rel="${detail.machine_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>`;
+                        html_action += `<a class="dropdown-item mapMachine" rel="${detail.machine_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Machine Map"> Machine Map </a>`;
+                        html_action += `<a class="dropdown-item resourceOperatorBtn" rel="${detail.machine_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Tag.svg?>" alt="Operator"> Operator </a>`;
+                        html_action += `<a class="dropdown-item" href="${site_url}admin/location/additionalinfo/add?location_id=${detail.machine_id}"><img src="<?= site_url(); ?>assets/image_used/Metrix.svg?>" alt="Edit"> Add/Edit info </a>`;
+                        html_action += `<a class="dropdown-item machineMetadata" rel="${detail.machine_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/3dcube.svg?>" alt="Meta Data"> Meta Data </a>`;
+                        
+                        if (detail.compatibility_status != 0 || detail.batch_compatible != 0) {
+                            html_action += `<a class="dropdown-item" href="${site_url}admin/resource_allocation/lists/${detail.machine_id}" onclick="return confirm(${prm_msg})" title="Parameter"><img src="<?= site_url(); ?>assets/image_used/arrow-square-up.svg?>">Parameter</a>`;
+                            html_action += `<a class="dropdown-item export_variable" rel="${detail.machine_id}" title="Export Variable" href="#"><img src="<?= site_url(); ?>assets/image_used/export.svg?>">Export Variable</a>`;
+                        }
+                        if (detail.compatibility_status == 1) {
+                            html_action += `<a class="dropdown-item resource_setting" rel="${detail.machine_id}" title="Resource Setting"><img src="<?= site_url(); ?>assets/image_used/Table Action.svg?>" alt="Resource Setting">Resource Setting</a>`;
+                        }
+                        if (detail.resource_qrcode_url && detail.resource_qrcode_url) {
+                            html_action += `<a class="dropdown-item qrCode" rel="${detail.resource_qrcode_url}" href="#"><img src="<?= site_url(); ?>assets/image_used/Qr.svg?>" alt="QR"> QR Details </a>`;
+                        }
+                        if (detail.batch_compatible == 1) {
+                            html_action += `<a class="dropdown-item batch_setting" rel="${detail.machine_id}" title="Batch Compatible Machine Setting"><img src="<?= site_url(); ?>assets/image_used/code.svg?>" alt="QR">Batch Compatible</i>`;
+                        }
+                        if (user_role != 5) {
+                            html_action += `<a class="dropdown-item" href="${site_url}admin/location/delete/${detail.machine_id}" onclick="return confirm(${deletemsg})"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>`;
+                        }
+
+                        return '\
+                            <div class="dropdown">\
+                                <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
+                                    <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">\
+                                </a>\
+                                <div class="dropdown-menu dropdown-menu-right">\
+                                    '+html_action+'\
+                                </div>\
+                            </div>\
+                        ';
                     },
                 },
             ]

@@ -5,13 +5,18 @@ $this->load->view("layout/header");
 <style type="text/css">
 	.timeEnd,
 	.dateEnd {
-		background-color: #ebedf2 !important;
+		background-color: #F8FAFC !important;
 	}
 
 	.timePlan {
-		background-color: #ebedf2 !important;
+		background-color: #F8FAFC !important;
 		/*display: none;*/
 	}
+	#sample_1 > thead, #sample_2 > thead{ background-color: #fff;}
+	#sample_2_wrapper { margin-top: 0;}
+	div.dt-buttons{ right: 0 !important;}
+    button.dt-button { margin-right: 0 !important;}
+    table#sample_1.dataTable.no-footer { border-bottom: none !important;}
 </style>
 <div class="m-content">
 	<?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
@@ -33,65 +38,67 @@ $this->load->view("layout/header");
 				<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
 				<input type="hidden" name="location_id" value="<?= $location_id; ?>">
 				<div class="m-portlet__body">
-					<div class="row">
-						<div class="row col-md-12">
-							<div class="col-md-2"><label>Select Model</label></div>
-							<div class="col-md-2"><label>Start Date</label></div>
-							<div class="col-md-2"><label>Start Time</label></div>
-							<div class="col-md-2"><label>End Date</label></div>
-							<div class="col-md-2"><label>End Time</label></div>
-							<div class="col-md-2"><label>Total Planned Production</label></div>
-						</div>
-						<div class="boxList" style="width:100%;">
-							<div class="row col-md-12" id="rowId_1">
-								<div class="col-md-2">
-									<div class="form-group">
-										<input type="hidden" value="<?= (!empty($edit_data) ? $edit_data->id : ''); ?>" name="id[]">
-										<select class="form-control model-id m-input" id="modelId_1" onchange="functionModelChange('1')" name="mould_id[]">
-											<option value="">Select Model</option>
-											<?php if (!empty($mould_list)) : ?>
-												<?php foreach ($mould_list as $key => $value) : ?>
-													<option value="<?= $value->mould_id; ?>" <?= (!empty($edit_data) && $edit_data->mould_id == $value->mould_id ? 'selected' : ''); ?>><?= $value->mould_name; ?></option>
-												<?php endforeach; ?>
-											<?php endif; ?>
-										</select>
-									</div>
-								</div>
-								<div class="col-md-2">
+
+					<table id="sample_2" class="table table-bordered resourceTbl" style="width:100%;">
+						<thead>
+							<tr>
+								<th>Select Model</th>
+								<th>Start Date</th>
+								<th>Start Time</th>
+								<th>End Date</th>
+								<th>End Time</th>
+								<th>Total Planned Production</th>
+								<th>Action</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr id="rowId_1">
+								<td>
+									<input type="hidden" value="<?= (!empty($edit_data) ? $edit_data->id : ''); ?>" name="id[]">
+									<select class="form-control model-id m-input" id="modelId_1" onchange="functionModelChange('1')" name="mould_id[]">
+										<option value="">Select Model</option>
+										<?php if (!empty($mould_list)) : ?>
+											<?php foreach ($mould_list as $key => $value) : ?>
+												<option value="<?= $value->mould_id; ?>" <?= (!empty($edit_data) && $edit_data->mould_id == $value->mould_id ? 'selected' : ''); ?>><?= $value->mould_name; ?></option>
+											<?php endforeach; ?>
+										<?php endif; ?>
+									</select>
+								</td>
+								<td>
 									<div class='input-group date' id='datefilter'>
-										<input type='text' name="start_date[]" onchange="functionModelChange('1')" class="form-control m-input startDate_1" value="<?= (!empty($edit_data) && $edit_data->start_date != '0000-00-00' ? date('d-m-Y', strtotime($edit_data->start_date)) : date('d-m-Y')); ?>" readonly placeholder="DD-MM-YYYY" data-date-format="DD-MM-YYYY" />
+										<input type='text' name="start_date[]" onmouseup="functionModelChange('1')" onkeyup="functionModelChange('1')" class="form-control m-input startDate_1" value="<?= (!empty($edit_data) && $edit_data->start_date != '0000-00-00' ? date('d-m-Y', strtotime($edit_data->start_date)) : date('d-m-Y')); ?>" readonly  placeholder="DD-MM-YYYY" data-date-format="DD-MM-YYYY"/>
 										<span class="input-group-addon">
 											<i class="la la-calendar"></i>
 										</span>
 									</div>
-								</div>
-								<div class="col-md-2">
-									<div class="form-group">
-										<input class="form-control m-input startTime_1" onchange="functionModelChange('1')" id="start_time" type="text" value="<?= (!empty($edit_data) ? $edit_data->start_time : ''); ?>" name="start_time[]" required="" placeholder="00:00:00">
+								</td>
+								<td>
+									<div class="">
+										<input class="form-control m-input startTime_1" id="start_time" type="text" value="<?= (!empty($edit_data) ? $edit_data->start_time : ''); ?>" name="start_time[]" onmouseup="functionModelChange('1')" onkeyup="functionModelChange('1')" required="" placeholder="00:00:00" >
 									</div>
-								</div>
-								<div class="col-md-2">
-									<div class='input-group date' id='datefilter1'>
-										<input type='text' name="end_date[]" onchange="functionModelChange('1')" class="form-control m-input dateEnd endDate_1" value="<?= (!empty($edit_data) && $edit_data->end_date != '0000-00-00' ? date('d-m-Y', strtotime($edit_data->end_date)) : date('d-m-Y')); ?>" readonly placeholder="DD-MM-YYYY" data-date-format="dd-mm-yyyy" />
+								</td>
+								<td>
+									<div class='input-group date'>
+										<input type='text' name="end_date[]" onchange="functionModelChange('1')" class="dateEnd form-control m-input endDate_1" value="<?= (!empty($edit_data) && $edit_data->end_date != '0000-00-00' ? date('d-m-Y', strtotime($edit_data->end_date)) : date('d-m-Y')); ?>" readonly  placeholder="DD-MM-YYYY" data-date-format="dd-mm-yyyy"/>
 										<span class="input-group-addon">
 											<i class="la la-calendar"></i>
 										</span>
 									</div>
-								</div>
-								<div class="col-md-2">
-									<div class="form-group">
-										<input class="form-control m-input timeEnd endTime_1" onchange="functionModelChange('1')" id="end_time" type="text" value="<?= (!empty($edit_data) ? $edit_data->end_time : ''); ?>" name="end_time[]" readonly placeholder="00:00:00">
+								</td>
+								<td>
+									<div class="">
+										<input class="timeEnd form-control m-input endTime_1" onchange="functionModelChange('1')" id="end_time" type="text" value="<?= (!empty($edit_data) ? $edit_data->end_time : ''); ?>" name="end_time[]" placeholder="00:00:00" readonly >
 									</div>
-								</div>
-								<div class="col-md-2">
-									<div class="form-group" style="display: flex;">
-										<input type='number' class="form-control m-input timePlan" name="total_plan_production[]" id="totalProduction_1" value="<?= (!empty($edit_data) ? $edit_data->total_plan_production : 0); ?>" readonly />
-										<i style="float: left;cursor: pointer;" class="fa fa-close mt-3 ml-3 unitkpideleterow" onclick="functionDeleteRow('1')" data-id="" data-rel="checkboxOptionTable"></i>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
+								</td>
+								<td>
+									<input type='number' class="form-control m-input timePlan" name="total_plan_production[]" id="totalProduction_1" min="0"  value="<?= (!empty($edit_data) ? $edit_data->total_plan_production : 0); ?>" readonly />
+								</td>
+								<td align="center">
+									<img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="unitkpideleterow" onclick="functionDeleteRow('1')" data-rel="checkboxOptionTable">
+								</td>
+							</tr>
+						</tbody>
+					</table>
 				</div>
 				<div class="m-portlet__foot m-portlet__foot--fit">
                     <div class="m-form__actions">
@@ -199,7 +206,9 @@ $this->load->view("layout/header");
 								<td style="background-color: <?=($row->planned_status == 'Active' ? 'green' : ($row->planned_status == 'Planned' ? '#b6b606' : ($row->planned_status == 'Stopped' ? 'red' : '#808080')))?>; color:#FFF;text-align:center;" >
 
 									<?php if($row->planned_status == 'Active' && $row->production_status == 1) : ?>
-										<label class="m-checkbox" style="color: #FFFFFF !important;" id="stoppedId_<?=$row->id?>" title="Stop" ><input type="checkbox" class="status_btn" <?=$row->production_status == 1 ? 'checked' : '';?> rel="<?=$row->id?>" >Active<span></span></label>
+										<label class="m-checkbox" style="color: #FFFFFF !important;" id="stoppedId_<?=$row->id?>" title="Stop" >
+											<input type="checkbox" class="status_btn" <?=$row->production_status == 1 ? 'checked' : '';?> rel="<?=$row->id?>" >Active<span></span>
+										</label>
 									<?php else: ?>
 										<span >
 											<?php if(!empty($row->remark) && $row->remark != "") : ?>
@@ -221,7 +230,7 @@ $this->load->view("layout/header");
 								</td>
 								<td >
 									<?php if(empty($check_plan_exteded) && $row->plan_active_status == 2 && !empty($plan_status)) : ?>
-										<a class="btn action_btn extend_plan_btn ml-2" title="Extend Plan" rel="<?=$row->id;?>" rel1="<?=date('d-m-Y',strtotime($row->end_date));?>" data-id1="<?=$row->end_time;?>" ><i class="flaticon-edit-1 editIcon" title="Edit"></i> Extend Plan</a>
+										<a class="btn action_btn extend_plan_btn ml-2" title="Extend Plan" rel="<?=$row->id;?>" rel1="<?=date('d-m-Y',strtotime($row->end_date));?>" data-id1="<?=$row->end_time;?>" ><img src="<?= site_url(); ?>assets/image_used/edit.svg" class="editIcon" title="Edit" /> Extend Plan</a>
 									<?php endif; ?>
 									
 									<?php if($row->extend_status == 1  && !empty($plan_status)) : ?>
@@ -234,14 +243,14 @@ $this->load->view("layout/header");
 											<!-- <span style="color: red;">Plan Expired</span> -->
 										<?php else : ?>
 											<?php if($row->extend_status == 0 && count($plan_status) > 0 && $row->planned_status == 'Planned') : ?>
-												<a class="btn action_btn" href="<?=site_url('admin/settings/digital_twin/DigitaltwinController/deleteplanProduction/');?><?=$row->id;?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon" title="Delete"></i></a>
+												<a class="btn action_btn" href="<?=site_url('admin/settings/digital_twin/DigitaltwinController/deleteplanProduction/');?><?=$row->id;?>" onclick="return confirm('Are you sure want to delete?')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteIcon" title="Delete" /></a>
 											<?php endif; ?>
 										<?php endif; ?>
 									<?php endif; ?>
 
 									<!-- @Nilesh@03042025##-plan status stopped delete button shows  -->
 									<?php if($row->planned_status == 'Stopped' && $row->production_status != 1) : ?>
-										<a href="<?=site_url('admin/things-connect/machine/plan/delete/');?><?=$row->id;?>?location_id=<?=$row->location_id;?>" title="Delete Plan" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon control_icons"></i></a>
+										<a href="<?=site_url('admin/things-connect/machine/plan/delete/');?><?=$row->id;?>?location_id=<?=$row->location_id;?>" title="Delete Plan" onclick="return confirm('Are you sure want to delete?')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteIcon control_icons" /></a>
 									<?php endif; ?>
 									<!-- end -->
 								</td>
@@ -347,11 +356,24 @@ $this->load->view("layout/header");
 <script type="text/javascript">
 	$(".model-id").select2({placeholder:'Select Model'});
 	$('#sample_1').dataTable({
+		"bSort":false,
+        "ordering": false,
 		order: [],
-		dom: 'Bfrtip',
+		dom: 'fBrtlip',
 		buttons: [
-			'excel'
-		],
+            //'excel'
+            {
+                extend: 'excelHtml5',
+                text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+                titleAttr: 'Excel'
+            },
+        ],
+        "language": {
+            "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+            "searchPlaceholder": "Search",
+            "lengthMenu": '_MENU_ items per page',
+            "info": '_START_ - _END_ of _TOTAL_ items',
+        },
 		"drawCallback": function(settings) {
 			$(".company_status_change").bootstrapSwitch();
 		},
@@ -411,9 +433,54 @@ $this->load->view("layout/header");
 		var startd = new Date(date.getTime() + 5 * 60000);
 		var endd = new Date(date.getTime() + 10 * 60000);
 
-		var rowHtml = '<div class="row col-md-12" id="rowId_' + j + '" ><div class="col-md-2"><div class="form-group"><input type="hidden" value="<?= (!empty($edit_data) ? $edit_data->id : ''); ?>" name="id[]"><select class="form-control m-input model-id" id="modelId_' + j + '" onchange="functionModelChange(' + j + ')" name="mould_id[]" ><option value="">Select Model</option><?php if (!empty($mould_list)) : ?><?php foreach ($mould_list as $key => $value) : ?><option value="<?= $value->mould_id; ?>" ><?= $value->mould_name; ?></option><?php endforeach; ?><?php endif; ?></select></div></div><div class="col-md-2"><div class="input-group date datefilter" id="datefilter"><input type="text" name="start_date[]" onchange="functionModelChange(' + j + ')" class="form-control m-input startDate_' + j + '" value="<?= date('m/d/Y'); ?>" readonly  placeholder="DD/MM/YYYY"/><span class="input-group-addon"><i class="la la-calendar"></i></span></div></div><div class="col-md-2"><div class="form-group"><input class="form-control m-input start_time startTime_' + j + '" onchange="functionModelChange(' + j + ')" id="start_time" type="text" value="" name="start_time[]" required="" placeholder="00:00:00" ></div></div><div class="col-md-2"><div class="input-group date datefilter1" id="datefilter1"><input type="text" onchange="functionModelChange(' + j + ')" name="end_date[]" class="form-control m-input dateEnd endDate_' + j + '" value="<?= date('d-m-Y'); ?>" readonly  placeholder="DD-MM-YYYY"/><span class="input-group-addon"><i class="la la-calendar"></i></span></div></div><div class="col-md-2"><div class="form-group"  ><input class="form-control m-input end_time timeEnd endTime_' + j + '" onchange="functionModelChange(' + j + ')" id="end_time" type="text" value="" name="end_time[]" required="" placeholder="00:00:00" ></div></div><div class="col-md-2"><div class="form-group" style="display: flex;" ><input type="number" class="form-control m-input timePlan" id="totalProduction_' + j + '" name="total_plan_production[]"  value="0"   placeholder=""/><i style="float: left;cursor: pointer;" class="fa fa-close mt-3 ml-3 unitkpideleterow" onclick="functionDeleteRow(' + j + ')" data-id="" data-rel="checkboxOptionTable"></i></div></div></div>';
-		$(".boxList").append(rowHtml);
-		$(".model-id").select2({placeholder:'Select Model'});
+		//var rowHtml = '<div class="row col-md-12" id="rowId_' + j + '" ><div class="col-md-2"><div class="form-group"><input type="hidden" value="<?= (!empty($edit_data) ? $edit_data->id : ''); ?>" name="id[]"><select class="form-control m-input model-id" id="modelId_' + j + '" onchange="functionModelChange(' + j + ')" name="mould_id[]" ><option value="">Select Model</option><?php if (!empty($mould_list)) : ?><?php foreach ($mould_list as $key => $value) : ?><option value="<?= $value->mould_id; ?>" ><?= $value->mould_name; ?></option><?php endforeach; ?><?php endif; ?></select></div></div><div class="col-md-2"><div class="input-group date datefilter" id="datefilter"><input type="text" name="start_date[]" onchange="functionModelChange(' + j + ')" class="form-control m-input startDate_' + j + '" value="<?= date('m/d/Y'); ?>" readonly  placeholder="DD/MM/YYYY"/><span class="input-group-addon"><i class="la la-calendar"></i></span></div></div><div class="col-md-2"><div class="form-group"><input class="form-control m-input start_time startTime_' + j + '" onchange="functionModelChange(' + j + ')" id="start_time" type="text" value="" name="start_time[]" required="" placeholder="00:00:00" ></div></div><div class="col-md-2"><div class="input-group date datefilter1" id="datefilter1"><input type="text" onchange="functionModelChange(' + j + ')" name="end_date[]" class="form-control m-input dateEnd endDate_' + j + '" value="<?= date('d-m-Y'); ?>" readonly  placeholder="DD-MM-YYYY"/><span class="input-group-addon"><i class="la la-calendar"></i></span></div></div><div class="col-md-2"><div class="form-group"  ><input class="form-control m-input end_time timeEnd endTime_' + j + '" onchange="functionModelChange(' + j + ')" id="end_time" type="text" value="" name="end_time[]" required="" placeholder="00:00:00" ></div></div><div class="col-md-2"><div class="form-group" style="display: flex;" ><input type="number" class="form-control m-input timePlan" id="totalProduction_' + j + '" name="total_plan_production[]"  value="0"   placeholder=""/><i style="float: left;cursor: pointer;" class="fa fa-close mt-3 ml-3 unitkpideleterow" onclick="functionDeleteRow(' + j + ')" data-id="" data-rel="checkboxOptionTable"></i></div></div></div>';
+		var rowHtml = 	`<tr id="rowId_` + j + `">
+							<td>
+								<input type="hidden" value="<?= (!empty($edit_data) ? $edit_data->id : ''); ?>" name="id[]">
+								<select class="form-control modelId_1 m-input" id="modelId_`+j+`" onchange="functionModelChange(`+j+`)" name="mould_id[]">
+									<option value="">Select Model</option>
+									<?php if (!empty($mould_list)) : ?>
+										<?php foreach ($mould_list as $key => $value) : ?>
+											<option value="<?= $value->mould_id; ?>" <?= (!empty($edit_data) && $edit_data->mould_id == $value->mould_id ? 'selected' : ''); ?>><?= $value->mould_name; ?></option>
+										<?php endforeach; ?>
+									<?php endif; ?>
+								</select>
+							</td>
+							<td>
+								<div class='input-group date datefilter' id='datefilter'>
+									<input type='text' name="start_date[]" onmouseup="functionModelChange(`+j+`)" onkeyup="functionModelChange(`+j+`)" class="form-control m-input startDate_1" value="<?= (!empty($edit_data) && $edit_data->start_date != '0000-00-00' ? date('d-m-Y', strtotime($edit_data->start_date)) : date('d-m-Y')); ?>" readonly  placeholder="DD-MM-YYYY" data-date-format="DD-MM-YYYY"/>
+									<span class="input-group-addon">
+										<i class="la la-calendar"></i>
+									</span>
+								</div>
+							</td>
+							<td>
+								<div class="">
+									<input class="form-control m-input start_time startTime_`+j+`" id="start_time" type="text" value="<?= (!empty($edit_data) ? $edit_data->start_time : ''); ?>" name="start_time[]" onmouseup="functionModelChange(`+j+`)" onkeyup="functionModelChange(`+j+`)" name="start_time[]" required="" placeholder="00:00:00" >
+								</div>
+							</td>
+							<td>
+								<div class='input-group date'>
+									<input type='text' name="end_date[]" onchange="functionModelChange(`+j+`)" class="dateEnd form-control m-input endDate_1" value="<?= (!empty($edit_data) && $edit_data->end_date != '0000-00-00' ? date('d-m-Y', strtotime($edit_data->end_date)) : date('d-m-Y')); ?>" readonly  placeholder="DD-MM-YYYY" data-date-format="dd-mm-yyyy"/>
+									<span class="input-group-addon">
+										<i class="la la-calendar"></i>
+									</span>
+								</div>
+							</td>
+							<td>
+								<div class="">
+									<input class="timeEnd form-control m-input endTime_`+j+`" onchange="functionModelChange(`+j+`)" id="end_time" type="text" value="<?= (!empty($edit_data) ? $edit_data->end_time : ''); ?>" name="end_time[]" placeholder="00:00:00" readonly >
+								</div>
+							</td>
+							<td>
+								<input type='number' class="form-control m-input timePlan" name="total_plan_production[]" id="totalProduction_`+j+`" min="0"  value="<?= (!empty($edit_data) ? $edit_data->total_plan_production : 0); ?>" readonly />
+							</td>
+							<td align="center">
+								<img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="unitkpideleterow" onclick="functionDeleteRow(` + j + `)" data-id="" data-rel="checkboxOptionTable">
+							</td>
+						</tr>`;
+		$("#sample_2 > tbody").append(rowHtml);
+		$(".modelId_1").select2({placeholder:'Select Model'});
 		$('.start_time').timepicker({
 			defaultTime: startd,
 			minuteStep: 1,

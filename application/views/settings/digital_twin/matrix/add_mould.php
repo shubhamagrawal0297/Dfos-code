@@ -100,7 +100,7 @@ $this->load->view("layout/header");
 									</label>
 								</td>
 								<td align="center">
-									<img src="https://devn.dfos.co/dev-dfos/bhavesh/assets/image_used/Delete.svg?&gt;" class="unitkpideleterow" data-rel="checkboxOptionTable" data-id="<?=(!empty($edit_data) ? $edit_data->mould_id : '');?>">
+									<img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="unitkpideleterow" data-rel="checkboxOptionTable" data-id="<?=(!empty($edit_data) ? $edit_data->mould_id : '');?>">
 								</td>
 							</tr>
 						</tbody>
@@ -176,7 +176,13 @@ $this->load->view("layout/header");
 								<td><?=$row->ict_frequency ?? 0;?></td>
 								<?php if($user_role != 8) : ?>
 									<td>
-										<input type="checkbox" value="<?=$row->model_status;?>" <?=($row->model_status == 1 ? "checked" : "");?> onclick="model_status(this);" id="model_status" style="width:18px;height:18px;" rel="<?=$row->mould_id?>" name="model_status">
+										<span class="m-switch m-switch--outline m-switch--warning">
+											<label>
+												<input type="checkbox" class="model_status" name="model_status" rel="<?=$row->mould_id?>" <?=($row->model_status == 1 ? "checked" : "");?> id="model_status">
+												<span></span>
+											</label>
+										</span>
+										<!-- <input type="checkbox" value="<?=$row->model_status;?>" <?=($row->model_status == 1 ? "checked" : "");?> onclick="model_status(this);" id="model_status" style="width:18px;height:18px;" rel="<?=$row->mould_id?>" name="model_status"> -->
 									</td>
 								<?php endif;?>
 									<!-- <td>
@@ -262,7 +268,7 @@ $this->load->view("layout/header");
 								</label>
 							</td>
 							<td align="center">
-								<img src="https://devn.dfos.co/dev-dfos/bhavesh/assets/image_used/Delete.svg?&gt;" class="unitkpideleterow" data-rel="checkboxOptionTable" data-id="">
+								<img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="unitkpideleterow" data-rel="checkboxOptionTable" data-id="">
 							</td>
 						</tr>`;
     	$("#sample_2").append(rowHtml);
@@ -307,10 +313,17 @@ $this->load->view("layout/header");
     }
 
 	// @Nilesh@16082024##- model status chagnes 
-	function model_status(thisStatus) {
-		var model_id = $(thisStatus).attr("rel");
-		var $this = $(thisStatus);
-		status = thisStatus.checked == true ? 'Enable' : 'Disable';
+	//function model_status(thisStatus) {
+	$(document).on('change', '.model_status', function(e) {
+		e.preventDefault(); // Prevent immediate toggle
+    	var $this = $(this);
+		var status_state = e.target.checked; // Use the `state` parameter to determine the status
+    	var status = status_state == true ? 'Enable' : 'Disable';
+    	var model_id = $this.attr("rel");
+
+		//var model_id = $(thisStatus).attr("rel");
+		//var $this = $(thisStatus);
+		//status = thisStatus.checked == true ? 'Enable' : 'Disable';
 		var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
 
 		// SweetAlert confirmation dialog
@@ -342,7 +355,7 @@ $this->load->view("layout/header");
 						);
 					},
 					error: function(xhr, status, error) {
-						$this.prop("checked", !$this.is(":checked"));
+						$this.prop('checked', !status_state);
 						Swal.fire(
 							'Error!',
 							'An error occurred while updating model statuts.',
@@ -352,10 +365,10 @@ $this->load->view("layout/header");
 				});
 			} else {
 				// User cancelled the change, revert the checkbox to its previous state
-				$this.prop("checked", !$this.is(":checked"));
+				$this.prop('checked', !status_state);
 			}
 		});
-    }
+    });
 	// end
 </script>
 
