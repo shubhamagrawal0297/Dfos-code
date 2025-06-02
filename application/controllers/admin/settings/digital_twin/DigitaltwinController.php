@@ -672,6 +672,8 @@ class DigitaltwinController extends CI_Controller {
         $this->data['production_type'] = $this->SitefunctionIot->get_data_by_id("companies","company_id",$this->company_id,"production_planning_type",array(),"","","","row");
         $this->data['locations'] = $this->Sitefunction->getIdWiseData("locations","location_id",$location_id);
         $this->data['type'] = $type;
+        $this->data['active_twin'] = 'machine';
+        $this->data['active_machine'] = 'model';
         $this->load->view("settings/digital_twin/matrix/add_mould",$this->data);
     }
     /*Nilesh 05/10/2023*/
@@ -1259,6 +1261,8 @@ class DigitaltwinController extends CI_Controller {
         $this->data['plan_list'] = $this->ThingsConnectModel->get_location_planning($location_id,'time');
         $this->data['locations'] = $this->Sitefunction->getIdWiseData("locations","location_id",$location_id);
         $this->data['production_type'] = $this->SitefunctionIot->get_data_by_id("companies","company_id",$this->company_id,"production_planning_type",array(),"","","","row");
+        $this->data['active_twin'] = 'machine';
+        $this->data['active_machine'] = 'time';
         $this->load->view("settings/digital_twin/matrix/add_production",$this->data);
     }
     public function addShiftBaseProduction($location_id){
@@ -1281,6 +1285,8 @@ class DigitaltwinController extends CI_Controller {
         $this->data['production_type'] = $this->SitefunctionIot->get_data_by_id("companies","company_id",$this->company_id,"production_planning_type",array(),"","","","row");
         $this->data['shift_list'] = $this->SitefunctionIot->get_data_by_id("tbl_shift","company_id",$this->company_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"));
         // echo "<pre>";print_r($this->data['shift_list']);exit();
+        $this->data['active_twin'] = 'machine';
+        $this->data['active_machine'] = 'shift';
         $this->load->view("settings/digital_twin/matrix/add_production_shift_wise",$this->data);
     }
     public function planProductionStore(){
@@ -1441,7 +1447,8 @@ class DigitaltwinController extends CI_Controller {
             $this->data['back_url'] = site_url('admin/digital-twin-new/machines');
         }
         $this->data['type'] = $type;
-
+        $this->data['active_twin'] = 'machine';
+        $this->data['active_machine'] = 'quantity';
         $this->load->view("settings/digital_twin/matrix/add_production_quantity_base",$this->data);
     }
     public function extend_plan(){
