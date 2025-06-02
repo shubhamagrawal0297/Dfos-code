@@ -31,6 +31,8 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
     .image-cell {
         display: flex;
         align-items: center;
+        max-width:300px!important;
+        overflow: scroll!important;
     }
     .dt-buttons {
         margin-left: 5px;
