@@ -250,7 +250,10 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
 
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
-
+<?php
+//@mitesh@02062025#RaiseTicketImagePreview
+$this->load->view("layout/image_preview");
+?>
 <script src="<?=site_url();?>assets/demo/demo3/custom/components/forms/widgets/select2.js" type="text/javascript"></script>
 <script src="<?=site_url();?>assets/demo/demo3/custom/components/forms/widgets/bootstrap-datepicker.js" type="text/javascript"></script>
 <script>
@@ -336,7 +339,8 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
                         if (detail.service_image && Array.isArray(detail.service_image)) {
                             // Generate HTML for each image
                             return detail.service_image.map(url => 
-                                `<img src="${url}" alt="Service Image" style="width:70px; height:70px; margin-right:5px;">`
+                                //@mitesh@02062025#RaiseTicketImagePreview
+                                `<img onclick="showDetails('${url}')" src="${url}" alt="Service Image" style="width:70px; height:70px; margin-right:5px;">`
                             ).join('');
                         }
                         return ''; // Fallback if no images are available
@@ -354,7 +358,8 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
                     data: null, title: 'CLOSURE ATTACHMENT',
                     render: function(data, type, detail, meta) {
                         if(detail.issue_attachment){
-                            return `<img src="${detail.issue_attachment}" alt="Service Image" style="width:70px; height:70px; margin-right:5px;">`;
+                            //@mitesh@02062025#RaiseTicketImagePreview
+                            return `<img onclick="showDetails('${detail.issue_attachment}')"  src="${detail.issue_attachment}" alt="Service Image" style="width:70px; height:70px; margin-right:5px;">`;
                         }
                         return '';
                     },
