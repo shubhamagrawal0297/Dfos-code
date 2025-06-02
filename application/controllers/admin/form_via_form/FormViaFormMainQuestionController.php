@@ -5551,6 +5551,12 @@ class FormViaFormMainQuestionController extends CI_Controller
                         }
                         $answer = trim($worksheet->getCell($rowname)->getValue());
                         $sNo = trim($worksheet->getCell($sNo)->getValue());
+
+                        if($i == 11 && !$sNo) //@mitesh@02062025#Prevent Red color text line having s No = "", Text is ** Only one blank row to maintain between Part purchased from outside vendor & Complaint handling
+                        {
+                            $answer = "";
+                        }
+
                         //if($answer!='') {
                         if ($sNo != '') {
                             $insert_answer = array(
@@ -5758,7 +5764,22 @@ class FormViaFormMainQuestionController extends CI_Controller
                         } else {
                             $sNo = 'G' . $j2;
                             $rowname = 'J' . $j2; //remarks for revision history
-                            $answer = trim($worksheet->getCell($rowname)->getValue());
+                            $serialNo = trim($worksheet->getCell($sNo)->getValue());
+
+                            //@mitesh@02062025#Prevent Red color text line having s No = "",
+                            /*Text is To Remember:
+                            // ** Serial Number to be mentioned
+                            // ** No Merging
+                            // ** Date format should only use "-"
+                            */
+                            if($serialNo != '')  
+                            {
+                                $answer = trim($worksheet->getCell($rowname)->getValue());
+                            }
+                            else
+                            {
+                                $answer = "";
+                            }
                         }
                         //$answer = trim($worksheet->getCell($rowname)->getValue()); 
                         $sNo = trim($worksheet->getCell($sNo)->getValue());
