@@ -30,9 +30,9 @@
 
 	}
 	.btn-workingdays.active {
-		background-color: #f8fafc !important;
+		background-color: #FAFBFF !important;
 		color: #333;
-		border-color: #f8fafc;
+		border-color: #BBC5CB;
 	}
 	.btn-workingdays:hover {
 		background-color: #5670f1 !important;
