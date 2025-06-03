@@ -31,31 +31,16 @@ $this->load->view("layout/header");
 		background-color: #F8FAFC !important;
 		color: #6C7D91 !important;
 	}
+	.datepicker {
+  		z-index: 1200 !important; /* higher than .modal (1050) and .modal-backdrop (1040) */
+	}
 </style>
 <div class="m-content">
-	<div class="row">
-		<div class="col-md-12">
-			<div class="m-portlet m-portlet--tab">
-                <div class="m-portlet__head">
-                    <div class="m-portlet__head-caption">
-                		<div class="m-portlet__head-title" style="width:100%;" >
-                            <span class="m-portlet__head-icon m--hide">
-                                <i class="la la-gear"></i>
-                            </span>
-                            <h3 class="m-portlet__head-text">
-                            	<a class="btn btn-blueButton" href="<?=site_url('admin/line/model/plan/')?><?=$line_id?>">Model Planning</a>
-                            	<?php if(!empty($production_type) && $production_type->production_planning_type == 'shift') : ?>
-                            		<a class="btn btn-success" href="<?=site_url('admin/line/shift-base-plan/')?><?=$line_id?>">Shift Based Production Planning</a>
-                            	<?php endif; ?>
-                            	<a style="float: right;" href="<?=site_url('admin/line/model/plan/');?><?=$line_id?>" class="btn btn-blueButton "> Back</a>
-                            </h3>
-                        </div>
-                    </div>
-                </div>
-            </div>
-		</div>
-	</div>
-	<div class="m-portlet m-portlet--tab">
+	<?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
+    <!-- Sub header @Nilesh -->
+    <?php $this->load->view('settings/digital_twin/matrix/digital_twin_plan_submenu'); ?>
+    <!-- End Sub header @Nilesh -->
+	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
 		<div class="m-portlet__head">
 			<div class="m-portlet__head-caption">
 				<div class="m-portlet__head-title" style="width:100%;">
@@ -64,109 +49,113 @@ $this->load->view("layout/header");
 					</span>
 					<h3 class="m-portlet__head-text">
 						<span><?=$line_data ? $line_data->line_name : '';?> / Shift Based Production Planning Add</span>
+						<a href="javascript:void(0)" onclick="functionModelChange('1')" title="Click here to Calculate End Date and Time" class="btn btn-white hidden" style="position: absolute; right: 38px; margin-top:-7px; background-color: #F8FAFC"><img src="<?=site_url();?>assets/image_used/calculator.svg" width="16px" style="margin-right: 8px;">Calculate</a>
 					</h3>
 				</div>
 			</div>
 		</div>
-		<?php $this->load->view("layout/flash_messages"); ?>
-		<form class="m-login__form m-form" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/planProductionStoreLineWise');?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
-			<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
-			<input type="hidden" name="line_id" value="<?=$line_id;?>">
-			<input type="hidden" name="plan_production_type" value="shift">
-			<input type="hidden" name="total_npa" id="npaCount_1" value="0">
-			<div class="m-portlet__body">
-				<div class="row">
-					<div class="row col-md-12">
-						<div class="col-md-2 colwith"><label>Plan Date</label></div>
-						<div class="col-md-2 colwith"><label>Model</label></div>
-						<div class="col-md-2 colwith"><label>Shift</label></div>
-						<div class="col-md-2 colwith"><label>Start Date</label></div>
-						<div class="col-md-2 colwith"><label>Start Time</label></div>
-						<div class="col-md-2 colwith"><label>End Date</label></div>
-						<div class="col-md-2 colwith"><label>End Time</label></div>
-						<div class="col-md-2 colwith"><label>Total Planned Production</label></div>
-					</div>
-					<div class="boxList" style="width:100%;" >
-						<div class="row col-md-12" id="rowId_1">
-							<div class="col-md-2 colwith">
-								<div class='input-group date' id='plandate'>
-									<input type='text' name="plandate[]" class="form-control m-input plantdate_1" value="<?=(!empty($edit_data) && $edit_data->plan_date != '0000-00-00' ? date('d-m-Y',strtotime($edit_data->plan_date)) : date('d-m-Y'));?>" readonly  placeholder="DD-MM-YYYY"/>
-									<span class="input-group-addon">
-										<i class="la la-calendar"></i>
-									</span>
-								</div>
-							</div>
-							<div class="col-md-2 colwith">
-								<div class="form-group">
-									<input type="hidden" value="<?=(!empty($edit_data) ? $edit_data->id : '');?>" name="id[]">
-									<!-- onchange="functionModelChange('1')" -->
-									<select class="form-control m-input model-id" id="modelId_1"  name="mould_id[]" required >
-										<option value="">Select Model</option>
-										<?php if(!empty($mould_list)) : ?>
-											<?php foreach ($mould_list as $key => $value) : ?>
-												<option value="<?=$value->mould_id;?>" <?=(!empty($edit_data) && $edit_data->mould_id == $value->mould_id ? 'selected' : '');?>><?=$value->mould_name;?></option>
-											<?php endforeach; ?>
-										<?php endif; ?>
-									</select>
-								</div>
-							</div>
-							<div class="col-md-2 colwith">
-								<div class="form-group">
-									<select class="form-control m-input" onchange="functionShiftUpdate('1')" id="shiftid_1" name="shift_id[]" required >
-										<option value="">All Shift</option>
-										<?php if(!empty($shift_list)) : ?>
-											<?php foreach ($shift_list as $skey => $svalue) : ?>
-												<option value="<?=$svalue->shift_id;?>" <?=(!empty($edit_data) && $edit_data->shift_id == $svalue->shift_id ? 'selected' : '');?>><?=$svalue->shift_name;?></option>
-											<?php endforeach; ?>
-										<?php endif; ?>
-									</select>
-								</div>
-							</div>
-							<div class="col-md-2 colwith">
-								<div class='input-group date' id='datefilter'>
-									<input type='text' name="start_date[]" class="form-control m-input startDate_1" value="<?=(!empty($edit_data) && $edit_data->start_date != '0000-00-00' ? date('d-m-Y',strtotime($edit_data->start_date)) : date('d-m-Y'));?>" readonly  placeholder="DD-MM-YYYY"/>
-									<span class="input-group-addon">
-										<i class="la la-calendar"></i>
-									</span>
-								</div>
-							</div>
-							<div class="col-md-2 colwith">
-								<div class="form-group">
-									<input class="form-control m-input startTime_1" onchange="functionCheckStartDate('1')" id="start_time" type="text" value="<?=(!empty($edit_data) ? $edit_data->start_time : '');?>" name="start_time[]" required="" placeholder="00:00:00"  >
-								</div>
-							</div>
-							<div class="col-md-2 colwith">
-								<div class='input-group date' id='datefilter1'>
-									<input type='text' name="end_date[]" class="form-control m-input endDate_1" value="<?=(!empty($edit_data) && $edit_data->end_date != '0000-00-00' ? date('d-m-Y',strtotime($edit_data->end_date)) : date('d-m-Y'));?>" readonly  placeholder="DD-MM-YYYY"/>
-									<span class="input-group-addon">
-										<i class="la la-calendar"></i>
-									</span>
-								</div>
-							</div>
-							<div class="col-md-2 colwith">
-								<div class="form-group"  >
-									<input class="form-control m-input endTime_1" onchange="functionCheckEndTime('1')" id="end_time" type="text" value="<?=(!empty($edit_data) ? $edit_data->end_time : '');?>" name="end_time[]" required="" placeholder="00:00:00" >
-								</div>
-							</div>
-							<div class="col-md-2 colwith">
-								<div class="form-group" style="display: flex;" >
-									<i class="fa fa-calculator" id="getPlan" onclick="functionModelChange('1')" style="font-size: 30px;color: #555696;margin-top: 3px;cursor: pointer;" title="Get Plan Production" ></i>
-									<input type='number' class="form-control m-input timePlan" name="total_plan_production[]" id="totalProduction_1"  value="<?=(!empty($edit_data) ? $edit_data->total_plan_production : '');?>"  readonly required />
-									<i style="float: left;cursor: pointer;" class="fa fa-close mt-3 ml-3 unitkpideleterow" onclick="functionDeleteRow('1')" data-id="" data-rel="checkboxOptionTable"></i>
-								</div>
-							</div>
+		<div class="m-portlet__body" style="padding: 1rem 2.2rem !important;">
+			<?php $this->load->view("layout/flash_messages"); ?>
+			<form class="m-login__form m-form" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/planProductionStoreLineWise');?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
+				<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
+				<input type="hidden" name="line_id" value="<?=$line_id;?>">
+				<input type="hidden" name="plan_production_type" value="shift">
+				<input type="hidden" name="total_npa" id="npaCount_1" value="0">
+
+				<div class="table-responsive">
+					<table id="sample_2" class="table table-bordered  hidden" style="width:100%;">
+						<thead>
+							<tr>
+								<th>Plan Date</th>
+								<th>Model/Product/SKU</th>
+								<th>Shift</th>
+								<th>Start Date</th>
+								<th>Start Time</th>
+								<th>End Date</th>
+								<th>End Time</th>
+								<th>Total Planned Production</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td>
+									<div class='input-group date' id='plandate'>
+										<input type='text' name="plandate[]" class="form-control m-input plantdate_1" value="<?=(!empty($edit_data) && $edit_data->plan_date != '0000-00-00' ? date('d-m-Y',strtotime($edit_data->plan_date)) : date('d-m-Y'));?>" readonly  placeholder="DD-MM-YYYY"/>
+										<span class="input-group-addon">
+											<i class="la la-calendar"></i>
+										</span>
+									</div>
+								</td>
+								<td>
+									<div class="form-group">
+										<input type="hidden" value="<?=(!empty($edit_data) ? $edit_data->id : '');?>" name="id[]">
+										<!-- onchange="functionModelChange('1')" -->
+										<select class="form-control m-input model-id" id="modelId_1"  name="mould_id[]" required >
+											<option value="">Select Model</option>
+											<?php if(!empty($mould_list)) : ?>
+												<?php foreach ($mould_list as $key => $value) : ?>
+													<option value="<?=$value->mould_id;?>" <?=(!empty($edit_data) && $edit_data->mould_id == $value->mould_id ? 'selected' : '');?>><?=$value->mould_name;?></option>
+												<?php endforeach; ?>
+											<?php endif; ?>
+										</select>
+									</div>
+								</td>
+								<td>
+									<div class="form-group">
+										<select class="form-control m-input" onchange="functionShiftUpdate('1')" id="shiftid_1" name="shift_id[]" required >
+											<option value="">All Shift</option>
+											<?php if(!empty($shift_list)) : ?>
+												<?php foreach ($shift_list as $skey => $svalue) : ?>
+													<option value="<?=$svalue->shift_id;?>" <?=(!empty($edit_data) && $edit_data->shift_id == $svalue->shift_id ? 'selected' : '');?>><?=$svalue->shift_name;?></option>
+												<?php endforeach; ?>
+											<?php endif; ?>
+										</select>
+									</div>
+								</td>
+								<td>
+									<div class='input-group date' id='datefilter'>
+										<input type='text' name="start_date[]" class="form-control m-input startDate_1" value="<?=(!empty($edit_data) && $edit_data->start_date != '0000-00-00' ? date('d-m-Y',strtotime($edit_data->start_date)) : date('d-m-Y'));?>" readonly  placeholder="DD-MM-YYYY"/>
+										<span class="input-group-addon">
+											<i class="la la-calendar"></i>
+										</span>
+									</div>
+								</td>
+								<td>
+									<div class="form-group">
+										<input class="form-control m-input startTime_1" onchange="functionCheckStartDate('1')" id="start_time" type="text" value="<?=(!empty($edit_data) ? $edit_data->start_time : '');?>" name="start_time[]" required="" placeholder="00:00:00"  >
+									</div>
+								</td>
+								<td>
+									<div class='input-group date' id='datefilter1'>
+										<input type='text' name="end_date[]" class="form-control m-input endDate_1" value="<?=(!empty($edit_data) && $edit_data->end_date != '0000-00-00' ? date('d-m-Y',strtotime($edit_data->end_date)) : date('d-m-Y'));?>" readonly  placeholder="DD-MM-YYYY"/>
+										<span class="input-group-addon">
+											<i class="la la-calendar"></i>
+										</span>
+									</div>
+								</td>
+								<td>
+									<div class="form-group"  >
+										<input class="form-control m-input endTime_1" onchange="functionCheckEndTime('1')" id="end_time" type="text" value="<?=(!empty($edit_data) ? $edit_data->end_time : '');?>" name="end_time[]" required="" placeholder="00:00:00" >
+									</div>
+								</td>
+								<td>
+									<div class="form-group" style="display: flex;" >
+										<!-- <i class="fa fa-calculator" id="getPlan" onclick="functionModelChange('1')" style="font-size: 30px;color: #555696;margin-top: 3px;cursor: pointer;" title="Get Plan Production" ></i> -->
+										<input type='number' class="form-control m-input timePlan" name="total_plan_production[]" id="totalProduction_1"  value="<?=(!empty($edit_data) ? $edit_data->total_plan_production : '');?>"  readonly required />
+										<!-- <i style="float: left;cursor: pointer;" class="fa fa-close mt-3 ml-3 unitkpideleterow" onclick="functionDeleteRow('1')" data-id="" data-rel="checkboxOptionTable"></i> -->
+									</div>
+								</td>
+							</tr>
+						</tbody>
+					</table>
+					<div class="row mt-4 mb-4">
+						<div class="col-8 text-left">
+							<!-- <strong style="text-decoration: underline;cursor: pointer;" class="addNewRow" data-rel="checkboxOptionTable" >Add New Value</strong> -->
 						</div>
-					</div>
-				</div>
-				<div class="row">
-					<div class="col-8 text-left">
-						<!-- <strong style="text-decoration: underline;cursor: pointer;" class="addNewRow" data-rel="checkboxOptionTable" >Add New Value</strong> -->
-					</div>
-					<div class="col-4 text-right">
-						<button type="Submit" class="btn btn-success">
-							Submit
-						</button>
-						<a href="<?=site_url();?>admin/digital/twin?machine=2" class="btn btn-secondary"> Cancel</a>
+						<div class="col-4 text-right">
+							<a href="<?=site_url();?>admin/line/shift-base-plan/<?=$line_id;?>" class="btn btn-secondary hidden"> Cancel</a>
+							<button type="Submit" class="btn btn-success hidden">Submit</button>
+						</div>
 					</div>
 				</div>
 			</div>
@@ -318,20 +307,39 @@ $this->load->view("layout/header");
             <div class="modal-body">
                 <form method="post" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/extend_plan');?>">
                 	<input type="hidden" name="planning_id" id="planning_id" value="">
-                	<div class="form-group">
-                		<div class='input-group date' id='plan_end_date'>
-			            <input type='text' name="plan_end_date" class="form-control m-input plan_end_date" value="<?=date('d-m-Y');?>" readonly  placeholder="DD-MM-YYYY"/>
-                            <span class="input-group-addon">
-                                <i class="la la-calendar"></i>
-                            </span>
-                        </div>
-                	</div>
-                	<div class="form-group">
-                		<input class="form-control m-input plan_end_time" id="plan_end_time" type="text" value="" name="plan_end_time" required="" placeholder="00:00:00" >
-                	</div>
-                	<div class="form-group text-right">
-                		<input type="submit" class="btn btn-primary" name="Update" value="Update" />
-                	</div>
+					<div class="m-portlet__body">
+						<div class="row">
+							<div class="col-md-12">
+								<div class="form-group">
+									<div class='input-group date' id='plan_end_date'>
+									<input type='text' name="plan_end_date" class="form-control m-input plan_end_date" value="<?=date('d-m-Y');?>" readonly  placeholder="DD-MM-YYYY"/>
+										<span class="input-group-addon">
+											<i class="la la-calendar"></i>
+										</span>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-md-12">
+								<div class="form-group">
+									<input class="form-control m-input plan_end_time" id="plan_end_time" type="text" value="" name="plan_end_time" required="" placeholder="00:00:00" >
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="m-portlet__foot m-portlet__foot--fit">
+						<div class="m-form__actions">
+							<div class="row">
+								<div class="col-md-12">
+									<div class="form-group text-right">
+										<input type="submit" class="btn btn-success" name="Update" value="Update" />
+										<button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
                 </form>
             </div>
         </div>
@@ -353,13 +361,28 @@ $this->load->view("layout/header");
 				<form method="get" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/updatePlanStatus');?>">
 					<input type="hidden" id="plan_id_input" name="planned_id" value="" >
 					<input type="hidden" id="status_input" name="status" value="" >
-					<div class="form-group">
-						<label for="remark">Add a remark:</label>
-						<input class="form-control m-input" type="text" name="remark" id="remark" required />		
+					<div class="m-portlet__body">
+						<div class="row">
+							<div class="col-md-12">
+								<div class="form-group">
+									<label for="remark">Add a remark:</label>
+									<input class="form-control m-input" type="text" name="remark" id="remark" required />		
+								</div>
+							</div>
+						</div>
 					</div>
-					<div class="form-group text-right">
-                		<input type="submit" class="btn btn-primary" name="Update" value="Update" />
-                	</div>
+					<div class="m-portlet__foot m-portlet__foot--fit">
+						<div class="m-form__actions">
+							<div class="row">
+								<div class="col-md-12">
+									<div class="form-group text-right">
+										<input type="submit" class="btn btn-success" name="Update" value="Update" />
+										<button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
 				</form>				
             </div>
         </div>
@@ -379,14 +402,27 @@ $this->load->view("layout/header");
                 </button>
             </div>
             <div class="modal-body">
-				<div class="form-group">
-					<label id="remark-lb" style="font-size: 16px !important;color: #808080;" ></label>		
+				<div class="m-portlet__body">
+					<div class="row">
+						<div class="col-md-12">
+							<div class="form-group">
+								<label id="remark-lb" style="font-size: 16px !important;color: #808080;" ></label>		
+							</div>
+						</div>
+					</div>
+            	</div>
+			</div>
+			<div class="m-portlet__foot m-portlet__foot--fit">
+				<div class="m-form__actions">
+					<div class="row">
+						<div class="col-md-12">
+							<div class="form-group text-right">
+								<!-- <input type="submit" class="btn btn-success" name="Update" value="Update" /> -->
+								<button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+							</div>
+						</div>
+					</div>
 				</div>
-            </div>
-			<div class="modal-footer">
-				<button type="button" class="btn btn-secondary" data-dismiss="modal">
-					Close
-				</button>
 			</div>
         </div>
     </div>
@@ -394,26 +430,51 @@ $this->load->view("layout/header");
 <!-- end -->			
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
+<style>
+	#sample_2 > thead{
+		background-color: #FFF!important;
+	}
+	#sample_2 th{
+		border-left: 1px solid #f4f5f8 !important;
+    	border-right: 1px solid #f4f5f8 !important;
+	}
+	#sample_2 td{
+		border: 1px solid #f4f5f8 !important;
+	}
+	.m-portlet{
+		/* background-color: #ffffff !important; */
+	}
+	div.dt-buttons{
+        right: 0 !important;
+    }
+	table.dataTable.no-footer{
+		border-bottom: none;
+	}
+</style>
 <script type="text/javascript">
+	$('.hidden').css('visibility', 'visible'); // Show the select after initializing Select2
 	$(".model-id").select2({placeholder:'Select Model'});
 	// window.onbeforeunload = function(e) {
 	//   	return 'Dialog text here.';
 	// };
     $('#sample_1').dataTable({
         order: [],
-        dom: 'Bfrtip',
+        dom: 'fBrtlip',
+        scrollX: true,
         buttons: [
-            'excel'
-        ],
-        "drawCallback": function( settings ) {
-            $(".company_status_change").bootstrapSwitch();
-        },
-        aoColumnDefs: [
+            //'excel'
             {
-                bSortable: false,
-                aTargets: [ -1 ]
-            }
-        ]
+                extend: 'excelHtml5',
+                text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+                titleAttr: 'Excel'
+            },
+        ],
+        "language": {
+            "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+            "searchPlaceholder": "Search",
+            "lengthMenu": '_MENU_ items per page',
+            "info": '_START_ - _END_ of _TOTAL_ items',
+        }
     });
     $('#start_time').timepicker({minuteStep: 1,secondStep: 1,showSeconds: true,showMeridian: false});
     $('#end_time').timepicker({minuteStep: 1,secondStep: 1,showSeconds: true,showMeridian: false});
@@ -773,31 +834,7 @@ $this->load->view("layout/header");
     		});
     	}
     }
-    // $("#sample_1").on("click", ".status_btn", function(e, state){
-    // 	var status = e.target.checked;
-    // 	var planned_id = $(this).attr('rel');
-    // 	status = status == true ? 'Active' : 'InActive';
-    // 	if(confirm("Are you sure want to "+status+"?")){
-    //         $.ajax({
-    //             type: 'get',
-    //             url: site_url+'admin/settings/digital_twin/DigitaltwinController/changePlanStatus',
-    //             data:{status:status,planned_id:planned_id},   
-    //             success:function(res){
-    //             	var response = JSON.parse(res);
-    //             	if(response == "success"){
-    //             		$("#stoppedId_"+planned_id).html('<label class="" style="color:red;">Stopped</label>');
-    //             	}
-    //             }
-    //         });
-    //     }else{
-    //         if(status == true){
-    //             $(this).prop( "checked", false ).change();
-    //         }else{
-    //             $(this).prop( "checked", true ).change();
-    //         }
-    //     }
 
-    // });
 
 	$("#sample_1").on("click", ".status_btn", function(e, state){
     	var status = e.target.checked;
@@ -821,6 +858,33 @@ $this->load->view("layout/header");
     	var planned_id = $(this).attr('rel');
 		var end_time = $(this).data('id1');
 		var end_date = $(this).attr('rel1');
+
+		var enddate1 = new Date(end_date +' '+ end_time);
+
+		// console.log(new Date(enddate1));
+		// Tue Jun 03 2025 16:26:54 GMT+0530 (India Standard Time)
+		// Sun Apr 06 2025 07:00:00 GMT+0530 (India Standard Time)
+		// Sun Apr 06 2025 00:00:00 GMT+0530 (India Standard Time)
+
+		$('#plan_end_date').datepicker({
+			format: 'dd-mm-yyyy',
+			changeMonth: true,
+			changeYear: true,
+			"setDate": moment(enddate1).format('DD-MM-YYYY'),
+			todayHighlight: true,
+			todayBtn: "linked",
+			clearBtn: true,
+			todayHighlight: true,
+			orientation: "bottom left",
+			startDate: new Date(),
+			templates: {
+				leftArrow: '<i class="la la-angle-left"></i>',
+				rightArrow: '<i class="la la-angle-right"></i>'
+			}
+		});
+
+		$('#plan_end_time').timepicker({minuteStep: 1,secondStep: 1,showSeconds: true,showMeridian: false});
+
 		// alert(end_date);
     	$("#planning_id").val(planned_id);
 		$(".plan_end_date").val(end_date);

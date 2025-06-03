@@ -56,7 +56,7 @@ $this->load->view("layout/header");
 		</div>
 	</div> -->
 	
-	<div class="m-portlet m-portlet--mobile" style="background-color: #ffffff !important;">
+	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
 		<div class="m-portlet__head">
 			<div class="m-portlet__head-caption">
 				<div class="m-portlet__head-title" style="width:100%;">
@@ -67,7 +67,7 @@ $this->load->view("layout/header");
 						<span><?=$line_data ? $line_data->line_name : '';?> / Quantity Based Production Planning Add</span>
 					</h3>
 					<!-- <a href="javascript:void(0)" onclick="functionModelChange('1')" class="btn btn-add hidden" title="Click here to Calculate End Date and Time" style="float: right; margin-top: 16px;" >Calculate</a> -->
-					<button type="button"  class="btn btn-add   hidden addNewRow" style="float: right; margin-top: 16px;" onclick="functionModelChange('1')" ><img src="<?=site_url();?>assets/image_used/Group 1182.svg"  style="margin-right: 8px;">Calculate</button>
+					<button type="button"  class="btn btn-add   hidden addNewRow" style="float: right; margin-top: 16px;" onclick="functionModelChange('1')" ><img src="<?=site_url();?>assets/image_used/calculator.svg"  style="margin-right: 8px;">Calculate</button>
 				</div>
 			</div>
 		</div>
@@ -183,7 +183,7 @@ $this->load->view("layout/header");
 							<!-- <strong style="text-decoration: underline;cursor: pointer;" class="addNewRow" data-rel="checkboxOptionTable" >Add New Value</strong> -->
 						</div>
 						<div class="col-4 text-right">
-							<a href="<?=site_url();?>admin/digital-twin-new/lines" class="btn btn-secondary hidden"> Cancel</a>
+							<a href="<?=site_url();?>admin/line/quantity-base-plan/<?=$line_id;?>" class="btn btn-secondary hidden"> Cancel</a>
 							<button type="Submit" class="btn btn-success hidden">Submit</button>
 						</div>
 					</div>
@@ -443,7 +443,7 @@ $this->load->view("layout/header");
 						<div class="row">
 							<div class="col-md-12">
 								<div class="form-group text-right">
-									<button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+									<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
 								</div>
 							</div>
 						</div>
@@ -484,7 +484,7 @@ $this->load->view("layout/header");
 	$(".model-id").select2({placeholder:'Select Model'});
 	// console.log(moment().add(5, 'minutes').format('hh:mm:ss'));
     $('#sample_1').dataTable({
-       order: [],
+       	order: [],
         dom: 'fBrtlip',
         scrollX: true,
         buttons: [
