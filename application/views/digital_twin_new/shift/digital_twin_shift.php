@@ -41,11 +41,7 @@ $this->load->view("layout/header");
             <!-- <button type="button" class="btn btn-primary" id="btnAddShift" style="float:right;margin-bottom: 4px;">Add Shift</button> -->
             <!-- <a class="btn btn-blueButton mr-2" style="float: right;" href="<?=site_url('admin/shift/holidys/add')?>">Yearly Holidays Calender</a> -->
             <button type="button" class="btn btn-white hidden" id="btnAddShift" style="position: absolute; right: 20px; z-index:1; padding: 12px 18px;"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Add Shift</button>
-<<<<<<< HEAD
             <a class="btn btn-white hidden" style="position: absolute; right: 172px; z-index:1; width: 270px !important; padding: 9.5px 30px !important;" href="<?=site_url('admin/shift/holidys/add')?>"><img src="<?=site_url();?>assets/image_used/Group 1183.svg" style="margin-right: 5px;" width="50px">Yearly Holidays Calender</a>
-=======
-            <a class="btn btn-white mright-6 hidden" style="position: absolute; right: 95px; z-index:1; width: 270px !important; padding: 9.5px 30px !important;" href="<?=site_url('admin/shift/holidys/add')?>"><img src="<?=site_url();?>assets/image_used/Group 1183.svg" style="margin-right: 5px;" width="50px">Yearly Holidays Calender</a>
->>>>>>> 0d9716ee5126a1658b036e0b9c60e8bdeb8b8c9e
             <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
                 <thead>
                     <tr>

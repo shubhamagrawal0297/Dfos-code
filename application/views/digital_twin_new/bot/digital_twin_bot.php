@@ -64,7 +64,7 @@ $this->load->view("layout/header");
 <style>
     div.dt-buttons{
         /* right: 0 !important; */
-        right: calc(10vw);
+        right: 148px;
     }
 </style>
 <script type="text/javascript">
