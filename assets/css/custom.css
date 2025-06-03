@@ -542,3 +542,4 @@ button.btn-add {
     padding-left: 35px;
     line-height: 24px;
 }
+.btn-calculate {position: absolute; right: 38px; margin-top:-7px; background-color: #F8FAFC !important; }

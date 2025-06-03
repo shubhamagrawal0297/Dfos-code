@@ -19458,13 +19458,13 @@ body.m-portlet--fullscreen {
   .m-checkbox.m-checkbox--brand > span {
     border: 1px solid #bdc3d4; }
     .m-checkbox.m-checkbox--brand > span:after {
-      border: solid #716aca; }
+      border: solid #fff; }
   .m-checkbox.m-checkbox--brand > input:checked ~ span {
     border: 1px solid #716aca; }
   .m-checkbox.m-checkbox--brand > input:disabled ~ span:after {
     border-color: #716aca; }
   .m-checkbox.m-checkbox--brand > input:checked ~ span {
-    border: 1px solid #716aca; }
+    border: 1px solid #716aca;  background-color: #5570F1;}
   .m-checkbox.m-checkbox--brand > input:disabled ~ span {
     opacity: 0.6 ;
     filter: alpha(opacity=60) ; }

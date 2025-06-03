@@ -13,9 +13,6 @@ $this->load->view("layout/header");
     table#sample_1.dataTable.no-footer { border-bottom: none !important;}
 	#sample_2_wrapper { margin-top: 0;}
 	#sample_2 th:nth-child(8) { min-width: 115px; }
-	.file-upload-button { position: relative; }
-	.file-upload-button input[type="file"] { position: absolute; left: 0; top: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
-	.file-upload-button:after { content: attr(data-text); color: #6C7D91; background-color: #F8FAFC; padding: 8.52px 15.9px; border-radius: 4px; display: inline-block; }
 </style>
 <div class="m-content">
 	<?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
