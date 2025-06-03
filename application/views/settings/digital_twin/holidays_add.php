@@ -67,8 +67,10 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 		padding: 24px !important;
 	}
 	#sample_new_1 {
-		border-bottom: 0px solid #111 !important;
+		border-bottom: 1px solid #E1E2E9 !important;
+		border-top: 1px solid #E1E2E9 !important;
 	}
+	.addNewRow { margin-top: 16px; margin-bottom: 13px;}
 </style>
 <div class="m-content">
 	<?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
@@ -92,60 +94,63 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 				<!-- <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/store_holidays');?>" id="userInsert1">  -->
 					<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
 					<input type="hidden" name="company_id" value="<?=$company_id?>">
-					<div class="row">
-						<div class="col-md-12">
-							<div class="table-responsive tbl-padding">
-								<table id="sample_new_1" class="table-bordered display nowrap hidden" style="width:100%;">
-									<thead>
-										<tr>
-											<!-- <th>Year</th> -->
-											<th>Date</th>
-											<th>Remark</th>
-											<th>Action</th>
-										</tr>
-									</thead>
-									<tbody>
-										<?php if(!empty($holiday_list)) {
-											foreach ($holiday_list as $key => $row) { ?>
-											<tr>
-											<!--   <td>
-													
-													<input type="text" class="form-control m-input" value="<?=!empty($row->holiday_year) ? $row->holiday_year : '';?>" name="holiday_year[]" placeholder="year" >
-												</td> -->
-												<td>
-													<input type="hidden" name="id[]" value="<?=$row->id;?>" >
-													<div class="position-relative"><input type="text" name="holiday_date[]" class="form-control m-input datepicker txt-box " value="<?=!empty($row->holiday_date) ? date('m/d/Y',strtotime($row->holiday_date)) : '';?>" onkeydown="event.preventDefault()" required  ><img src="<?=site_url();?>assets/image_used/Group 1183.svg" class="time-input-icon" width="20px"></div>
-												</td>
-												<td>
-													<input type="text" name="holiday_remark[]" class="form-control m-input"  value="<?=!empty($row->holiday_remark) ? $row->holiday_remark : '';?>" placeholder="remark">
-												</td>
-												<td>
-												<!-- <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 removebooleantag" data-id="<?=$row->id;?>" data-rel="checkboxOptionTable"></i> -->
-												<i style="float: left;cursor: pointer;" class="ml-3 removebooleantag" data-id="<?=$row->id;?>" data-rel="checkboxOptionTable"><img src="<?=site_url();?>assets/image_used/Delete.svg" width="15px"></i>
-												</td>
-											</tr>
-											<?php } }else{ ?>
-											<tr>
-											<!--   <td>
-													<input type="text" class="form-control m-input" name="holiday_year[]" placeholder="year" >
-												</td> -->
-												<td>
-													<div class="position-relative"><input type="text" name="holiday_date[]" onkeydown="event.preventDefault()" required class="form-control m-input datepicker txt-box "><img src="<?=site_url();?>assets/image_used/Group 1183.svg" class="time-input-icon" width="20px"></div>
-												</td>
-												<td>
-													<input type="text" name="holiday_remark[]" class="form-control m-input" value="" placeholder="remark">
-												</td>
-												<td>
-												<!-- <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 removebooleantag" data-id="" data-rel="checkboxOptionTable"></i> -->
-												<i style="float: left;cursor: pointer;" class="ml-3 removebooleantag" data-id="" data-rel="checkboxOptionTable"><img src="<?=site_url();?>assets/image_used/Delete.svg" width="15px"></i>
-												</td>
-											</tr>
-										<?php }?>
-									</tbody>
-								</table>
+					<div class="tbl-padding">
+						<table id="sample_new_1" class="table table-bordered display resourceTbl dataTable hidden" style="width:100%;">
+							<thead>
+								<tr>
+									<!-- <th>Year</th> -->
+									<th>Date</th>
+									<th>Remark</th>
+									<th>Action</th>
+								</tr>
+							</thead>
+							<tbody>
+								<?php if(!empty($holiday_list)) {
+									foreach ($holiday_list as $key => $row) { ?>
+									<tr>
+									<!--   <td>
+											
+											<input type="text" class="form-control m-input" value="<?=!empty($row->holiday_year) ? $row->holiday_year : '';?>" name="holiday_year[]" placeholder="year" >
+										</td> -->
+										<td>
+											<input type="hidden" name="id[]" value="<?=$row->id;?>" >
+											<div class="position-relative"><input type="text" name="holiday_date[]" class="form-control m-input datepicker txt-box " value="<?=!empty($row->holiday_date) ? date('m/d/Y',strtotime($row->holiday_date)) : '';?>" onkeydown="event.preventDefault()" required  ><img src="<?=site_url();?>assets/image_used/Group 1183.svg" class="time-input-icon" width="20px"></div>
+										</td>
+										<td>
+											<input type="text" name="holiday_remark[]" class="form-control m-input"  value="<?=!empty($row->holiday_remark) ? $row->holiday_remark : '';?>" placeholder="remark">
+										</td>
+										<td>
+										<!-- <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 removebooleantag" data-id="<?=$row->id;?>" data-rel="checkboxOptionTable"></i> -->
+										<i style="float: left;cursor: pointer;" class="ml-3 removebooleantag" data-id="<?=$row->id;?>" data-rel="checkboxOptionTable"><img src="<?=site_url();?>assets/image_used/Delete.svg" width="15px"></i>
+										</td>
+									</tr>
+									<?php } }else{ ?>
+									<tr>
+									<!--   <td>
+											<input type="text" class="form-control m-input" name="holiday_year[]" placeholder="year" >
+										</td> -->
+										<td>
+											<div class="position-relative"><input type="text" name="holiday_date[]" onkeydown="event.preventDefault()" required class="form-control m-input datepicker txt-box "><img src="<?=site_url();?>assets/image_used/Group 1183.svg" class="time-input-icon" width="20px"></div>
+										</td>
+										<td>
+											<input type="text" name="holiday_remark[]" class="form-control m-input" value="" placeholder="remark">
+										</td>
+										<td>
+										<!-- <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 removebooleantag" data-id="" data-rel="checkboxOptionTable"></i> -->
+										<i style="float: left;cursor: pointer;" class="ml-3 removebooleantag" data-id="" data-rel="checkboxOptionTable"><img src="<?=site_url();?>assets/image_used/Delete.svg" width="15px"></i>
+										</td>
+									</tr>
+								<?php }?>
+							</tbody>
+						</table>
+						<div class="row">
+							<div class="col-md-12">
+									<button type="button" class="btn btn-add addcloneTableRow addNewRow hidden" id="btnAddUser" data-rel="checkboxOptionTable" fdprocessedid="3y4wwt"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Add New</button>
+									<!-- <button type="button" class="cloneTableRow btn btn-add addNewRow" data-rel="checkboxOptionTable"><img src="<?= site_url(); ?>assets/image_used/Group 1182.svg" style="margin-right:6px;">Add New</button> -->
 							</div>
 						</div>
 					</div>
+					
 				<!-- </form> -->
 			</div>
 			<div class="m-portlet__foot m-portlet__foot--fit">
@@ -154,7 +159,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 						<div class="col-12">
 							<!-- <strong style="text-decoration: underline;cursor: pointer;margin-right: 20px;" class="addcloneTableRow hidden" data-rel="checkboxOptionTable" >Add New Value</strong> -->
 							<!-- <a class="addcloneTableRow btn add-new-btn hidden" data-rel="checkboxOptionTable" ><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Add New</a> -->
-							<button type="button" class="btn btn-add addcloneTableRow addNewRow hidden" id="btnAddUser" data-rel="checkboxOptionTable" fdprocessedid="3y4wwt"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Add New</button>
+							<!-- <button type="button" class="btn btn-add addcloneTableRow addNewRow hidden" id="btnAddUser" data-rel="checkboxOptionTable" fdprocessedid="3y4wwt"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Add New</button> -->
 							<button type="Submit" class="btn btn-success hidden">
 								Submit
 							</button>
