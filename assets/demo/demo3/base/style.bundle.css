@@ -21928,7 +21928,7 @@ body.m-portlet--fullscreen {
 .input-group .input-group-addon {
   color: #575962;
   border-color: #ebedf2;
-  background-color: #f4f5f8; }
+  background-color: #F8FAFC; }
   .input-group .input-group-addon > i {
     color: #a4a2bb; }
 
@@ -26292,7 +26292,7 @@ select.m-bootstrap-select {
 
 .select2-container--default .select2-selection--single .select2-selection__rendered {
   position: relative;
-  padding: 0.65rem 1.25rem;
+  padding: 10px 7px;
   line-height: 1.25; }
   .select2-container--default .select2-selection--single .select2-selection__rendered .select2-selection__clear {
     border: 0;
