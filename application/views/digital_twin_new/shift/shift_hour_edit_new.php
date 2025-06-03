@@ -53,9 +53,9 @@
     .margin-0 {
         margin-bottom: 0rem !important;
     }
-    select.form-control:not([size]):not([multiple]) {
+    /* select.form-control:not([size]):not([multiple]) {
         height: calc(2.55rem + 3px) !important;
-    }
+    } */
     .form-control[readonly] {
         border-color: #E1E2E9 !important;
         background-color: #F8FAFC !important;
