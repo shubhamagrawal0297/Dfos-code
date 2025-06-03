@@ -8,7 +8,7 @@ $this->load->view("layout/header");
     .buttons-excel{ margin-left: 10px; }
     th{text-transform: uppercase;}
     .control_icons{ cursor: pointer; }
-    div.dt-buttons{ right: calc(10.6vw) !important;}
+    div.dt-buttons{ right: 150px !important;}
 </style>
 <div class="m-content">
     <?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
