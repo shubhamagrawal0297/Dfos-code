@@ -9,73 +9,48 @@
 	} */
 
 	.btn-workingdays {
-		color: #333;
-		background-color: #f0f0f0;
-		border-radius: 20px;
-		border-color: lightgrey;
+		/* color: #333;
+		background-color: #FFFFFF;
+		border-color: #BBC5CB;
+		width: 66px;
+		height: 28px;
+		border-radius: 28px;
+		border-width: 0.5px;
+		padding: 6px; */
+		color: #6E7079;
+		background-color: #FFFFFF;
+		border-color: #BBC5CB;
+		height: 28px;
+		border-radius: 28px;
+		border-width: 0.5px;
+		padding: 2.5px 18.5px;
+		line-height: 22px;
+		text-align: center;
+		font-size: 12px !important;
+
 	}
 	.btn-workingdays.active {
-		background-color: #605c5c  !important;
-		color: white;
-		border-color: #605c5c;
+		background-color: #F8FAFC !important;
+		color: #6E7079;
+		border-color: #BBC5CB;
 	}
 	.btn-workingdays:hover {
-		/* background-color: #007bff  !important;
+		background-color: #5670f1 !important;
 		color: white;
-		border-color: #007bff; */
-		background-color: #605c5c  !important;
-		color: white;
-		border-color: #605c5c;
-
+		border-color: #5670f1;
 	}
 	#shiftAddEditView .modal-content{
         width: 75% !important;
         left: 100px !important;
     }
 
-	/* Hide native checkbox */
-	.custom-checkbox-label input[type="checkbox"] {
-		display: none;
+	#submit_shift .m-checkbox > span {
+		border: 1px solid #CFD3D4;
+		border-radius: 8px;
+		height: 24px;
+		width: 24px;
 	}
 
-	/* Circle design */
-	.custom-checkbox {
-		display: inline-block;
-		height: 20px;
-		width: 20px;
-		border-radius: 50%;
-		background-color: #ccc;
-		margin-right: 10px;
-		vertical-align: middle;
-		position: relative;
-		transition: all 0.3s ease;
-	}
-
-	/* When checkbox is checked */
-	.custom-checkbox-label input[type="checkbox"]:checked + .custom-checkbox {
-		background-color: #6e6e72; /* green */
-		box-shadow: 0 0 0 2px #6e6e72;
-	}
-
-	/* Checkmark */
-	.custom-checkbox::after {
-		content: '';
-		position: absolute;
-		top: 3px;
-		left: 7px;
-		width: 6px;
-		height: 11px;
-		border: solid white;
-		border-width: 0 2px 2px 0;
-		transform: rotate(45deg);
-		opacity: 0;
-		transition: all 0.2s ease;
-	}
-
-	/* Show checkmark when checked */
-	.custom-checkbox-label input[type="checkbox"]:checked + .custom-checkbox::after {
-		opacity: 1;
-	}
 	.position-relative {
     	position: relative;
 	}
@@ -86,6 +61,20 @@
 		top: 50%;
 		transform: translateY(-50%);
 		pointer-events: none;
+	}
+	#submit_shift label.m-checkbox {
+		margin-top: 2px;
+		margin-bottom: 3px !important;
+		line-height: 24px;
+		padding-left: 35px;
+	}
+	.form-control[readonly] {
+        border-color: #E1E2E9 !important;
+        background-color: #F8FAFC !important;
+    }
+	.note-text{
+		font-size: 12px;
+    	color: #6E7079;
 	}
 </style>
 
@@ -164,6 +153,7 @@
 						Total Hours <span class="required-star">*</span>
 					</label>
 					<input class="form-control m-input" id="total_hours" type="number" value="<?=(!empty($shift_edit) ? ceil($shift_edit->total_hours) : 1);?>" name="total_hours" min="1" max="24" required="" readonly>
+					<span class="note-text">Automatically calculated based on start and end times</span>
                 </div>
             </div>
         </div>
@@ -172,17 +162,17 @@
 			<div class="col-md-12">
 				<div class="form-group">
 					<label for="working_days" class="form-label text-left">Working Days <span class="required-star">*</span></label>
-					<div class="d-flex flex-wrap" id="working_days_group" style="gap: 5px;">
+					<div class="d-flex flex-wrap" id="working_days_group" style="gap: 11px;">
 						<?php
-						$dayShort = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+						$dayShort = ['MON','TUE','WED','THU','FRI','SAT','SUN'];
 						$dayFull = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 						$active_days = !empty($shift_edit) && !empty($shift_edit->working_days) ? explode(",", $shift_edit->working_days) : [];
 
 						foreach ($dayFull as $i => $fullDay) {
 							$isActive = in_array($fullDay, $active_days) ? 'active' : '';
 							$isChecked = in_array($fullDay, $active_days) ? 'checked' : '';
-							echo '<label class="btn btn-workingdays m-1 '.$isActive.'">
-									<input type="checkbox" name="working_days[]" value="'.$fullDay.'" class="d-none" '.$isChecked.'> '.$dayShort[$i].'
+							echo '<label class="btn btn-workingdays '.$isActive.'">
+									<input type="checkbox" name="working_days[]" value="'.$fullDay.'" class="d-none" '.$isChecked.'> <span>'.$dayShort[$i].'</span>
 								</label>';
 						}
 						?>
@@ -193,22 +183,24 @@
 		<div class="row">
             <div class="col-md-12">
 				<div class="form-group">
-					<label class="custom-checkbox-label">
-						<input type="checkbox" value="1" id="checkAll" name="checkAll" <?=(!empty($shift_edit) && $shift_edit->all_days == '1' ? 'checked' : '');?>>
-						<span class="custom-checkbox"></span>
-						All Working Days
-					</label>
+					<div class="m-checkbox-list">
+						<label class="m-checkbox m-checkbox--brand">
+							<input type="checkbox" value="1" id="checkAll" name="checkAll" <?=(!empty($shift_edit) && $shift_edit->all_days == '1' ? 'checked' : '');?>>All Working Days
+							<span></span>
+						</label>
+					</div>
 				</div>
 
-				<!-- <?php if(empty($shift_edit)) : ?>
+				<?php if(empty($shift_edit)) : ?>
 				<div class="form-group">
-					<label class="custom-checkbox-label">
-						<input type="checkbox" value="1" id="auto_population" name="auto_population" checked>
-						<span class="custom-checkbox"></span>
-						Auto Population Shift Hour?
-					</label>
+					<div class="m-checkbox-list">
+						<label class="m-checkbox m-checkbox--brand">
+							<input type="checkbox" value="1" id="auto_population" name="auto_population" checked>Auto Population Shift Hour?
+							<span></span>
+						</label>
+					</div>
 				</div>
-				<?php endif; ?> -->
+				<?php endif; ?>
 			</div>
 		</div>
 		

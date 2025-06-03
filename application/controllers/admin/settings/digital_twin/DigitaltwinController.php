@@ -395,6 +395,7 @@ class DigitaltwinController extends CI_Controller {
         $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
         $this->data['company_id'] = $this->company_id;
         $this->data['holiday_list'] = $this->Sitefunction->getIdWiseDataAllData("tbl_shift_holidays","company_id",$this->company_id);
+        $this->data['active_twin'] = 'shift'; // @maulik@02062025 - add this line to show shift tab highlighted 
         $this->load->view('settings/digital_twin/holidays_add',$this->data);
     }
     public function store_holidays(){
