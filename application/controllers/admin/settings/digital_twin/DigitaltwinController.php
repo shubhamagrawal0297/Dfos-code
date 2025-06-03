@@ -825,6 +825,8 @@ class DigitaltwinController extends CI_Controller {
         $this->data['plan_list'] = $this->ThingsConnectModel->line_wise_plan($line_id,"time");
         $this->data['line_data'] = $this->SitefunctionIot->get_data_by_id("lines","line_id",$line_id,"*",array(),"","","","row");
         $this->data['production_type'] = $this->SitefunctionIot->get_data_by_id("companies","company_id",$this->company_id,"production_planning_type",array(),"","","","row");
+        $this->data['active_plan'] = 'plan_time';
+        $this->data['active_twin'] = 'line';
         $this->load->view("settings/digital_twin/matrix/line_plan_time_base_add",$this->data);
     }
     /*Plan Production Store Line Wise */
@@ -963,6 +965,9 @@ class DigitaltwinController extends CI_Controller {
         $this->data['shift_list'] = $this->SitefunctionIot->get_data_by_id("tbl_shift","company_id",$this->company_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"));
 
         $this->data['line_data'] = $this->SitefunctionIot->get_data_by_id("lines","line_id",$line_id,"*",array(),"","","","row");
+
+        $this->data['active_twin'] = 'line';
+        $this->data['active_plan'] = 'plan_shift';
 
         $this->load->view("settings/digital_twin/matrix/line_plan_shift_base_add",$this->data);
     }

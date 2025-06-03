@@ -69,7 +69,7 @@ $this->load->view("layout/header");
 		</div>
 	</div> -->
 	<!-- Nilesh 25/04/2023 -->
-	<div class="m-portlet m-portlet--mobile" style="background-color: #ffffff !important;">
+	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
 		<div class="m-portlet__head">
 			<div class="m-portlet__head-caption">
 				<div class="m-portlet__head-title">
@@ -160,7 +160,7 @@ $this->load->view("layout/header");
 
 							</div>
 							<div class="col-4 text-right">
-								<a href="<?=site_url();?>admin/digital-twin-new/lines" class="btn btn-secondary hidden"> Cancel</a>
+								<a href="<?=site_url();?>admin/line/model/plan/<?=$line_id;?>" class="btn btn-secondary hidden"> Cancel</a>
 								<button type="Submit" class="btn btn-success hidden">Submit</button>
 							</div>
 						</div>
