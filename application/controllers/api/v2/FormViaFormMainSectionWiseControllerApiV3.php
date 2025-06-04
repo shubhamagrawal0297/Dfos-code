@@ -692,6 +692,9 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             $isAuditEditMode = $this->input->post('isAuditEditMode');//@kiran@23052025 - Audit submitted as Edit mode from activity screen
             //end
 
+            //@kiran@26052025 - 385905 - Audit Level Edit in Secondary form (repeat section) as well same as main form - API
+            $last_section_repeat_id = $this->input->post('last_section_repeat_id');
+
             if(!$user_id || !$fvf_main_form_id || !$form_answer_json)
             {
                 $status = 'incomplete';
@@ -755,7 +758,8 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             }
             //end
 
-            if($linked_mainaudit_id && !$formdata->is_allow_multiple_audit):
+            //@kiran28052025 - added isFreshAudit in ifcondtion - 385905 - Audit Level Edit in Secondary form (repeat section) as well same as main form - API
+            if($linked_mainaudit_id && !$formdata->is_allow_multiple_audit && $isFreshAudit):
                 $checkAudited = $this->db->query("SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE fvf_main_form_id = {$fvf_main_form_id} AND linked_mainaudit_id = {$linked_mainaudit_id} AND deleted_at ='0000-00-00 00:00:00' AND is_draft_save !=1 LIMIT 1")->row();
                 if($checkAudited):
 
@@ -1098,7 +1102,9 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
 
                 foreach ($question_array as $key_q => $value_question) {
                     
-                    $section_repeat_id = $key_q;
+                    //$section_repeat_id = $key_q; //Line commented @kiran@27052025
+                    //@kiran@27052025 - 385905 - Audit Level Edit in Secondary form (repeat section) as well same as main form - API
+                    $section_repeat_id = $last_section_repeat_id ? ( (int)$last_section_repeat_id + (int)$key_q) : $key_q;
 
                     foreach ($value_question as $key_qvalue => $value) {
 
@@ -1166,7 +1172,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                             "is_na"=>$value->is_na ? 'NA' : null,
                             "linked_mainaudit_id"=>$linked_mainaudit_id ? $linked_mainaudit_id : 0,
                             "is_secondary_audit"=>$is_secondary_audit ? $is_secondary_audit : 0,
-                            "created_at"=>CURRENT_DATETIME,
+                            //"created_at"=>CURRENT_DATETIME,//@kiran@30052024 - Created_at only add on insert data
                             "monthyear" => $requireYearMonth,
                             "location_latlong"=>$value->location_latlong,
                             //"deleted_at"=>"0000-00-00 00:00:00" //@mitesh@29072024-repeat section delete
@@ -1337,6 +1343,9 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
 
                         if($insertAnswersFlag)
                         {
+                            //@kiran@30052024 - Created_at only add on insert data
+                            $insert_ar['created_at'] = CURRENT_DATETIME;
+                            
                             $audited_id = $this->Sitefunction->insertData("form_via_form_main_audit_answers",$insert_ar);
 
                             //@kiran@13122024#trycatchauditsubmit - Check if the query failed

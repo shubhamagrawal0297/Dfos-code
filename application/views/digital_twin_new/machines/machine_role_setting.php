@@ -1,6 +1,7 @@
 <style type="text/css">
 	div#sample_2_wrapper{
 		width: 100% !important;
+		margin-top: 0 !important;
 	}
 	#sample_2 th:nth-child(1) {
         min-width: 150px;
@@ -26,7 +27,7 @@
 				<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
 				<input type="hidden" name="machine_id" value="<?=$machine_id;?>">
 				<div class="m-portlet__body">
-					<table class="table table-bordered resourceTbl" id="sample_2" style="width: 100% !important;">
+					<table class="table table-bordered resourceTbl mb-0" id="sample_2" style="width: 100% !important;">
                         <thead>
                             <tr>
                                 <th>Assign Operator</th>

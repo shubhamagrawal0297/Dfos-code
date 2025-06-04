@@ -8,7 +8,7 @@ $this->load->view("layout/header");
     .buttons-excel{ margin-left: 10px; }
     th{text-transform: uppercase;}
     .control_icons{ cursor: pointer; }
-    div.dt-buttons{ right: calc(10.6vw) !important;}
+    div.dt-buttons{ right: 150px !important;}
 </style>
 <div class="m-content">
     <?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
@@ -26,7 +26,7 @@ $this->load->view("layout/header");
                 <thead>
                     <tr>
                         <th>ID</th>
-                        <th>Action</th>
+                        
                         
                         <th>SKU</th>
                         <th>SKU Code</th>
@@ -47,6 +47,7 @@ $this->load->view("layout/header");
                         <th>Consumption</th>
                         <th>Avg Consumption</th>
                         <th>Status</th>
+                        <th>Action</th>
                     </tr>
                 </thead>
             </table>
@@ -155,32 +156,7 @@ $(document).ready(function(){
         },
         'columns': [
             { data: 'material_id'},
-            {
-                data: '',
-                class:'text-center',
-                render: function(data, type, detail, meta) {
-                    var html_action = '';
-                    var deletemsg = "'Are you sure want to delete?'";
-                    
-                    html_action += `<a class="dropdown-item mapMaterial" rel="${detail.material_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/programming-arrow.svg?>" alt="Machine Map"> Machine Map </a>`;
-                    html_action += `<a class="dropdown-item" href="${site_url}admin/digital-twin-new/materials-delete/${detail.material_id}" onclick="return confirm(${deletemsg})"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>`;
-                    html_action += `<a class="dropdown-item" href="${site_url}admin/material/edit?material_id=${detail.material_id}"><img src="<?= site_url(); ?>assets/image_used/Metrix.svg?>" alt="Edit"> Add/Edit info </a>`;
-                    if(detail.material_qrcode_url && detail.material_qrcode_url){
-                        html_action += `<a class="dropdown-item qrCode" rel="${detail.material_qrcode_url}" href="#"><img src="<?= site_url(); ?>assets/image_used/Qr.svg?>" alt="QR"> QR Details </a>`;
-                    }
-
-                    return '\
-						<div class="dropdown">\
-							<a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
-                                <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">\
-                            </a>\
-						  	<div class="dropdown-menu dropdown-menu-right">\
-						    	'+html_action+'\
-						  	</div>\
-						</div>\
-                    ';
-                },
-            },
+            
             /*{
                 data:'',
                 render: function (data, type, detail, meta) {
@@ -246,7 +222,33 @@ $(document).ready(function(){
 
                     /*return `<input data-switch="true" class="material_compatibility make-switch" rel="${detail.material_id}" type="checkbox" data-on-text="Enable" data-off-text="Disable" ${is_checkd} data-on-color="brand" >`;*/
                 },
-            }
+            },
+            {
+                data: '',
+                class:'text-center',
+                render: function(data, type, detail, meta) {
+                    var html_action = '';
+                    var deletemsg = "'Are you sure want to delete?'";
+                    
+                    html_action += `<a class="dropdown-item mapMaterial" rel="${detail.material_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/programming-arrow.svg?>" alt="Machine Map"> Machine Map </a>`;
+                    html_action += `<a class="dropdown-item" href="${site_url}admin/digital-twin-new/materials-delete/${detail.material_id}" onclick="return confirm(${deletemsg})"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>`;
+                    html_action += `<a class="dropdown-item" href="${site_url}admin/material/edit?material_id=${detail.material_id}"><img src="<?= site_url(); ?>assets/image_used/Metrix.svg?>" alt="Edit"> Add/Edit info </a>`;
+                    if(detail.material_qrcode_url && detail.material_qrcode_url){
+                        html_action += `<a class="dropdown-item qrCode" rel="${detail.material_qrcode_url}" href="#"><img src="<?= site_url(); ?>assets/image_used/Qr.svg?>" alt="QR"> QR Details </a>`;
+                    }
+
+                    return '\
+						<div class="dropdown">\
+							<a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
+                                <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">\
+                            </a>\
+						  	<div class="dropdown-menu dropdown-menu-right">\
+						    	'+html_action+'\
+						  	</div>\
+						</div>\
+                    ';
+                },
+            },
         ]
     });
 //}

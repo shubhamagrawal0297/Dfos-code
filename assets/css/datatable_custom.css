@@ -104,7 +104,7 @@ button.dt-button:hover:not(.disabled), div.dt-button:hover:not(.disabled), a.dt-
     .dataTables_wrapper { margin-top: 20px;}
     .dataTables_wrapper .dataTables_filter { margin-bottom: 10px;}
     .dataTables_wrapper .dataTables_filter input { background-color: #fff !important; border-radius: 4px !important; padding: 9px 10px 10px 26px !important; width: calc(15vw); border: transparent !important; font-size: 14px; color: #6C7D91;}
-    div.dt-buttons { position: relative; float: right !important; right: calc(21vw);}
+    div.dt-buttons { position: relative; float: right !important; right: 301px;}
     table.dataTable thead th, table.dataTable thead td { border-bottom: 1px solid #E1E2E9;}
     /* .table-bordered th, .table-bordered td { border: 1px solid #E1E2E9 !important;} */
     .table-bordered th, .table-bordered td { border-left: none !important; border-right: none !important;}
@@ -154,7 +154,11 @@ button.dt-button:hover:not(.disabled), div.dt-button:hover:not(.disabled), a.dt-
     .copyBtn { border: .2px solid #E1E1E1;
     padding: 3px;
     background-color: #FAFBFF !important;
-    border-radius: 3px; }
+    border-radius: 3px;
+    -webkit-border-radius: 3px;
+    -moz-border-radius: 3px;
+    -ms-border-radius: 3px;
+    -o-border-radius: 3px; }
     .copyBtn img { width: 17px; height: 17px;}
     .resourceTbl th,.resourceTbl td{ border-left: 1px solid #E1E2E9 !important; border-right: 1px solid #E1E2E9 !important; padding: 10px !important;} 
     .resourceTbl.no-footer{ border-bottom: 1px solid #E1E2E9 !important;}
@@ -162,3 +166,19 @@ button.dt-button:hover:not(.disabled), div.dt-button:hover:not(.disabled), a.dt-
     .resourceTbl .m-checkbox > span { border: 1px solid #CFD3D4; border-radius: 8px; height: 24px; width: 24px;}
     .resourceTbl label.m-checkbox { margin-top: 2px; margin-bottom: 3px !important; line-height: 24px; padding-left: 35px;}
     table.dataTable label{ margin-bottom: 0;}
+    .resourceTbl .select2-container--default .select2-selection--single, .resourceTbl .select2-container--default .select2-selection--multiple { 
+        border-radius: 3px;
+        -webkit-border-radius: 3px;
+        -moz-border-radius: 3px;
+        -ms-border-radius: 3px;
+        -o-border-radius: 3px;
+    }
+    .resourceTbl input.form-control { border-radius: 3px;
+        -webkit-border-radius: 3px;
+        -moz-border-radius: 3px;
+        -ms-border-radius: 3px;
+        -o-border-radius: 3px; }
+
+    .file-upload-button { position: relative; }
+	.file-upload-button input[type="file"] { position: absolute; left: 0; top: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+	.file-upload-button:after { content: attr(data-text); color: #6C7D91; background-color: #F8FAFC; padding: 8.52px 15.9px; border-radius: 4px; display: inline-block; }

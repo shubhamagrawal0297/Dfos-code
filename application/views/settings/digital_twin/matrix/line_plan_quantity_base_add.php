@@ -3,6 +3,7 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
 $this->load->view("layout/header");
 ?>
 <style type="text/css">
+	#sample_2_wrapper { margin-top: 0;}
 	.timeEnd, .dateEnd, .confidence{
 		background-color: #ebedf2 !important;
 	}
@@ -60,25 +61,23 @@ $this->load->view("layout/header");
 		<div class="m-portlet__head">
 			<div class="m-portlet__head-caption">
 				<div class="m-portlet__head-title" style="width:100%;">
-					<span class="m-portlet__head-icon m--hide">
-						<i class="la la-gear"></i>
-					</span>
 					<h3 class="m-portlet__head-text">
 						<span><?=$line_data ? $line_data->line_name : '';?> / Quantity Based Production Planning Add</span>
 					</h3>
+					<a href="javascript:void(0)" onclick="functionModelChange('1')" title="Click here to Calculate End Date and Time" class="btn btn-white hidden btn-calculate"><img src="<?=site_url();?>assets/image_used/calculator.svg" width="16px" style="margin-right: 8px;">Calculate</a>
 					<!-- <a href="javascript:void(0)" onclick="functionModelChange('1')" class="btn btn-add hidden" title="Click here to Calculate End Date and Time" style="float: right; margin-top: 16px;" >Calculate</a> -->
-					<button type="button"  class="btn btn-add   hidden addNewRow" style="float: right; margin-top: 16px;" onclick="functionModelChange('1')" ><img src="<?=site_url();?>assets/image_used/calculator.svg"  style="margin-right: 8px;">Calculate</button>
+					<!-- <button type="button"  class="btn btn-add   hidden addNewRow" style="float: right; margin-top: 16px;" onclick="functionModelChange('1')" ><img src="<?=site_url();?>assets/image_used/calculator.svg"  style="margin-right: 8px;">Calculate</button> -->
 				</div>
 			</div>
 		</div>
-		<div class="m-portlet__body" style="padding: 1rem 2.2rem !important;">
+		<div class="m-portlet__body">
 			<?php $this->load->view("layout/flash_messages"); ?>
 			<form class="m-login__form m-form" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/planProductionStoreLineWise');?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
 				<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
 				<input type="hidden" name="line_id" value="<?=$line_id;?>">
 				<input type="hidden" name="total_npa" id="total_npa" value="0">
 				<input type="hidden" name="plan_production_type" value="quantity" >
-				<div class="table-responsive">
+				<div class="m-portlet__body">
 					<table id="sample_2" class="table table-bordered  hidden" style="width:100%;">
 						<thead>
 							<tr>
@@ -178,13 +177,16 @@ $this->load->view("layout/header");
 							</tr> -->
 						</tbody>
 					</table>
-					<div class="row mt-4 mb-4">
-						<div class="col-8 text-left">
-							<!-- <strong style="text-decoration: underline;cursor: pointer;" class="addNewRow" data-rel="checkboxOptionTable" >Add New Value</strong> -->
-						</div>
-						<div class="col-4 text-right">
-							<a href="<?=site_url();?>admin/line/quantity-base-plan/<?=$line_id;?>" class="btn btn-secondary hidden"> Cancel</a>
-							<button type="Submit" class="btn btn-success hidden">Submit</button>
+				</div>
+				<div class="m-portlet__foot m-portlet__foot--fit">
+					<div class="m-form__actions">
+						<div class="row">
+							<div class="col-12">
+								<button type="Submit" class="btn btn-success">
+									Submit
+								</button>
+								<button type="button" onclick="window.location.href='<?=site_url();?>admin/line/quantity-base-plan/<?=$line_id;?>'" class="btn btn-secondary">Cancel</button>
+							</div>
 						</div>
 					</div>
 				</div>

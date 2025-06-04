@@ -428,6 +428,10 @@ button.dt-button:active:not(.disabled):hover:not(.disabled), button.dt-button.ac
   width: 110.88px;
   padding: 10.47px 9.86px;
   border-radius: 4px;
+  -webkit-border-radius: 4px;
+    -moz-border-radius: 4px;
+    -ms-border-radius: 4px;
+    -o-border-radius: 4px;
   font-size: 14px;
   float: right;
   border: none;
@@ -452,6 +456,10 @@ button.dt-button:active:not(.disabled):hover:not(.disabled), button.dt-button.ac
   line-height: 15px;
   color: #6C7D91;
   border-radius: 4px;
+  -webkit-border-radius: 4px;
+  -moz-border-radius: 4px;
+  -ms-border-radius: 4px;
+  -o-border-radius: 4px;
 }
 .btn-add img {
     width: 13px;
@@ -466,6 +474,10 @@ button.btn-add {
     height: 41px;
     padding: 10px;
     border-radius: 6px;
+    -webkit-border-radius: 6px;
+    -moz-border-radius: 6px;
+    -ms-border-radius: 6px;
+    -o-border-radius: 6px;
     color: #45464E;
 }
 .hidden {
@@ -477,6 +489,10 @@ button.btn-add {
     height: 23px;
     padding: 1.5px 13px 3px;
     border-radius: 4px;
+    -webkit-border-radius: 4px;
+    -moz-border-radius: 4px;
+    -ms-border-radius: 4px;
+    -o-border-radius: 4px;
     color: #6C7D91;}
 .btn-tblExport img { width: 12px; height: 12px;}
 .btn-tblExportRef img { width: 12px; height: 12px;}
@@ -486,6 +502,10 @@ button.btn-add {
     height: 23px;
     padding: 1.5px 13px 3px;
     border-radius: 4px;
+    -webkit-border-radius: 4px;
+    -moz-border-radius: 4px;
+    -ms-border-radius: 4px;
+    -o-border-radius: 4px;
     color: #6C7D91;
     margin-left: 10px;
   }
@@ -511,6 +531,10 @@ button.btn-add {
   .m-checkbox-inline .m-checkbox > span {
       border: 1px solid #CFD3D4;
       border-radius: 8px;
+      -webkit-border-radius: 8px;
+      -moz-border-radius: 8px;
+      -ms-border-radius: 8px;
+      -o-border-radius: 8px;
       height: 24px;
       width: 24px;
   }
@@ -518,3 +542,4 @@ button.btn-add {
     padding-left: 35px;
     line-height: 24px;
 }
+.btn-calculate {position: absolute; right: 38px; margin-top:-7px; background-color: #F8FAFC !important; }

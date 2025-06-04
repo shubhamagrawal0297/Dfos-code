@@ -756,7 +756,7 @@ class ReasonMasterController extends CI_Controller
     public function modelBulkUpload(){
         // $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
         $location_id = $this->input->get("location_id");
-        $this->load->view("reason_master/model/bulk_upload",array("location_id"=>$location_id ?? ""));
+        $this->load->view("reason_master/model/bulk_upload",array("location_id"=>$location_id ?? "", "active_twin"=>"machine"));
     }
     /*check string or numeric value */
     public function isNumeric($value) {

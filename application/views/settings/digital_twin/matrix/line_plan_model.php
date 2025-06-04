@@ -8,7 +8,8 @@ $this->load->view("layout/header");
     /* #sample_2 th:nth-child(3), #sample_2 th:nth-child(8) { min-width: 150px; } */
     /* #sample_2 th:nth-child(4) { min-width: 200px; } */
     /* #sample_2 th:nth-child(6), #sample_2 th:nth-child(7), #sample_2 th:nth-child(9), #sample_2 th:nth-child(9), #sample_2 th:nth-child(10) { min-width: 100px; } */
-
+	#sample_2_wrapper { margin-top: 0;}
+	#sample_2 th:nth-child(8) { min-width: 100px; }
 	.btn-success{
         background-color: #5670F1 !important;
         border-color: transparent !important;
@@ -73,24 +74,21 @@ $this->load->view("layout/header");
 		<div class="m-portlet__head">
 			<div class="m-portlet__head-caption">
 				<div class="m-portlet__head-title">
-					<span class="m-portlet__head-icon m--hide">
-						<i class="la la-gear"></i>
-					</span>
 					<h3 class="m-portlet__head-text">
 						<span><?=$line_data ? $line_data->line_name : '';?> / Model Planning Add</span>
 					</h3>
 				</div>
 			</div>
 		</div>
-		<div class="m-portlet__body" style="padding: 2.2rem 2.2rem !important;">
+		<div class="m-portlet__body">
 			<!-- <div class="row"> -->
 				<!-- <div class="col-md-12 " style="margin: 16px 20px;"> -->
 					<?php $this->load->view("layout/flash_messages"); ?>
 					<form class="m-login__form m-form" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/lineModelAdd');?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
 						<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
 						<input type="hidden" name="line_id" value="<?=$line_id;?>">
-						<div class="table-responsive">
-							<table id="sample_2" class="table table-bordered  hidden">
+						<div class="m-portlet__body">
+							<table id="sample_2" class="table table-bordered hidden">
 								<thead>
 									<tr>
 										<th>Model/Product/SKU</th>
@@ -141,7 +139,10 @@ $this->load->view("layout/header");
 													<img src="<?=site_url();?>/uploads/model_image/<?=$edit_data->model_image;?>" width="100px" >
 												</a>
 											<?php endif; ?>
-											<input type="file" accept="image/*" class="form-control m-input"  name="model_image[]">
+											<!-- <input type="file" accept="image/*" class="form-control m-input"  name="model_image[]"> -->
+											<label for="file-upload" class="file-upload-button" data-text="Choose File">
+												<input type="file" accept="image/*" class="form-control m-input"  name="model_image[]" id="file-upload" />
+											</label>
 										</td>
 										<td align="center">
 											<!-- <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 unitkpideleterow" data-id="<?=(!empty($edit_data) ? $edit_data->mould_id : '');?>" data-rel="checkboxOptionTable"></i> -->
@@ -152,16 +153,17 @@ $this->load->view("layout/header");
 								</tbody>
 							</table>
 						</div>
-						<div class="row mt-4">
-							<div class="col-8 text-left">
-								<!-- <strong style="text-decoration: underline;cursor: pointer;" class="addNewRow" data-rel="checkboxOptionTable" >Add New Value</strong> -->
-
-								<button type="button" class="btn btn-add   hidden addNewRow" id="btnAddUser"><img src="<?=site_url();?>assets/image_used/Group 1182.svg"  style="margin-right: 8px;">Add New</button>
-
-							</div>
-							<div class="col-4 text-right">
-								<a href="<?=site_url();?>admin/line/model/plan/<?=$line_id;?>" class="btn btn-secondary hidden"> Cancel</a>
-								<button type="Submit" class="btn btn-success hidden">Submit</button>
+						<div class="m-portlet__foot m-portlet__foot--fit">
+							<div class="m-form__actions">
+								<div class="row">
+									<div class="col-12">
+										<button type="button" class="btn btn-add addNewRow" id="btnAddUser" data-rel="checkboxOptionTable"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" style="margin-right: 6px;">Add New</button>
+										<button type="Submit" class="btn btn-success">
+											Submit
+										</button>
+										<button type="button" onclick="window.location.href='<?=site_url();?>admin/line/model/plan/<?=$line_id;?>'" class="btn btn-secondary">Cancel</button>
+									</div>
+								</div>
 							</div>
 						</div>
 					</form>
@@ -263,6 +265,8 @@ $this->load->view("layout/header");
 <script type="text/javascript">
 	$('.hidden').css('visibility', 'visible'); // Show the select after initializing Select2
     $('#sample_1').dataTable({
+		"bSort":false,
+        "ordering": false,
         order: [],
         dom: 'fBrtlip',
         scrollX: true,

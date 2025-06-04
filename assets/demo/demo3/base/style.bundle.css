@@ -19458,13 +19458,13 @@ body.m-portlet--fullscreen {
   .m-checkbox.m-checkbox--brand > span {
     border: 1px solid #bdc3d4; }
     .m-checkbox.m-checkbox--brand > span:after {
-      border: solid #716aca; }
+      border: solid #fff; }
   .m-checkbox.m-checkbox--brand > input:checked ~ span {
     border: 1px solid #716aca; }
   .m-checkbox.m-checkbox--brand > input:disabled ~ span:after {
     border-color: #716aca; }
   .m-checkbox.m-checkbox--brand > input:checked ~ span {
-    border: 1px solid #716aca; }
+    border: 1px solid #716aca;  background-color: #5570F1;}
   .m-checkbox.m-checkbox--brand > input:disabled ~ span {
     opacity: 0.6 ;
     filter: alpha(opacity=60) ; }
@@ -21928,7 +21928,7 @@ body.m-portlet--fullscreen {
 .input-group .input-group-addon {
   color: #575962;
   border-color: #ebedf2;
-  background-color: #f4f5f8; }
+  background-color: #F8FAFC; }
   .input-group .input-group-addon > i {
     color: #a4a2bb; }
 
@@ -26292,7 +26292,7 @@ select.m-bootstrap-select {
 
 .select2-container--default .select2-selection--single .select2-selection__rendered {
   position: relative;
-  padding: 0.65rem 1.25rem;
+  padding: 10px 7px;
   line-height: 1.25; }
   .select2-container--default .select2-selection--single .select2-selection__rendered .select2-selection__clear {
     border: 0;

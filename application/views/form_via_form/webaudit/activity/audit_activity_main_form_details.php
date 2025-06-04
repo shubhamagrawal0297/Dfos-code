@@ -175,7 +175,9 @@ if (!empty($secondary_forms)) {
                     <span class="m-accordion__item-mode">
                         <?php
                         //if(isset($page_screen) && $page_screen == 'secondary_form')
-                        if (isset($page_screen) && ($page_screen == 'secondary_form' || $page_screen == 'ncclosure_secondary')) //@kiran@30072024#ncsecondaryclosure
+
+                        //@mitesh@27052025#AllowEditSecondaryForm - $page_screen Value changed from secondary_form to task_to_me_secondary
+                        if (isset($page_screen) && ($page_screen == 'task_to_me_secondary' || $page_screen == 'ncclosure_secondary')) //@kiran@30072024#ncsecondaryclosure
                         {
                             //@mitesh-27062024-- if this page called from secondary form detail page then following details will be attached
                             if ($secondary_form->is_allow_multiple_audit) {
@@ -251,7 +253,9 @@ if (!empty($secondary_forms)) {
                     <span class="m-accordion__item-mode">
                         <?php
                         //if(isset($page_screen) && $page_screen == 'secondary_form')
-                        if (isset($page_screen) && ($page_screen == 'secondary_form' || $page_screen == 'ncclosure_secondary')) //@kiran@30072024#ncsecondaryclosure
+
+                        //@mitesh@27052025#AllowEditSecondaryForm - $page_screen Value changed from secondary_form to task_to_me_secondary
+                        if (isset($page_screen) && ($page_screen == 'task_to_me_secondary' || $page_screen == 'ncclosure_secondary')) //@kiran@30072024#ncsecondaryclosure
                         {
                             //@mitesh-27062024-- if this page called from secondary form detail page then following details will be attached
                             if ($secondary_form->is_allow_multiple_audit) {
@@ -361,6 +365,7 @@ if (!empty($secondary_forms)) {
                 url: site_url + 'admin/form_via_form/webaudit/v3web/FormWebActivityController/activityDataFormDetail/' + audit_id,
                 data: {
                     fvf_section_id: <?= $fvf_section_id ?? 0; ?>,
+                    linked_mainaudit_id: <?= $secondary_form->linked_mainaudit_id ?? 0; ?>,
                     page_screen: "<?= isset($page_screen) ? $page_screen : ''; ?>",
                     current_url: "<?= base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']) ?>"
                 }, //@kiran@08052024
