@@ -50,7 +50,7 @@ $this->load->view("layout/header");
 			<form class="m-login__form m-form" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/planProductionStoreLineWise');?>" method="post" id="planForm" enctype="multipart/form-data" novalidate>
 				<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
 				<input type="hidden" name="line_id" value="<?=$line_id;?>">
-				<div class="table-responsive">
+				<div class="m-portlet__body">
 					<table id="sample_2" class="table table-bordered  hidden" style="width:100%;">
 						<thead>
 							<tr>
@@ -110,13 +110,23 @@ $this->load->view("layout/header");
 							</tr>
 						</tbody>
 					</table>
-					<div class="row mt-4 mb-4">
+					<!-- <div class="row mt-4 mb-4">
 						<div class="col-8 text-left">
-							<!-- <strong style="text-decoration: underline;cursor: pointer;" class="addNewRow" data-rel="checkboxOptionTable" >Add New Value</strong> -->
+							<strong style="text-decoration: underline;cursor: pointer;" class="addNewRow" data-rel="checkboxOptionTable" >Add New Value</strong>
 						</div>
 						<div class="col-4 text-right">
 							<a href="<?=site_url();?>admin/line/time-base-plan/<?=$line_id;?>" class="btn btn-secondary hidden"> Cancel</a>
 							<button type="Submit" class="btn btn-success hidden">Submit</button>
+						</div>
+					</div> -->
+				</div>
+				<div class="m-portlet__foot m-portlet__foot--fit">
+					<div class="m-form__actions">
+						<div class="row">					
+							<div class="col-12">
+								<a href="<?=site_url();?>admin/line/time-base-plan/<?=$line_id;?>" class="btn btn-secondary hidden"> Cancel</a>
+								<button type="Submit" class="btn btn-success hidden">Submit</button>
+							</div>
 						</div>
 					</div>
 				</div>
