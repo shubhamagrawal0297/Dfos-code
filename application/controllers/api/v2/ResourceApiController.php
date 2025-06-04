@@ -102,7 +102,7 @@ class ResourceApiController extends REST_Controller {
             $module_data = $this->Sitefunction->fetchData("modules",array("module_id"=>$location_data->form_module_id,"deleted_at"=>"0000-00-00 00:00:00"),"module_name,module_type,module_id")[0] ?? "";
             if($module_data):
                 if($module_data->module_type == 'form_via_form'):
-                    $form_data = $this->Sitefunction->fetchData("form_via_form_main_forms",array("fvf_main_form_id"=>$location_data->form_id,"deleted_at"=>"0000-00-00 00:00:00"),"fvf_main_form_id as form_id,fvf_main_form_name as form_name,is_section_wise_audit,module_id,is_section_show,is_section_shift_audit,is_section_shift_timecheck")[0] ?? "";
+                    $form_data = $this->Sitefunction->fetchData("form_via_form_main_forms",array("fvf_main_form_id"=>$location_data->form_id,"deleted_at"=>"0000-00-00 00:00:00"),"fvf_main_form_id as form_id,fvf_main_form_name as form_name,is_section_wise_audit,module_id,is_section_show,is_section_shift_audit,is_section_shift_timecheck,fvf_main_form_id")[0] ?? "";
                 endif;
                 if($module_data->module_type == 'facility_reservations'):
                     $form_data = $this->Sitefunction->fetchData("facilities",array("id"=>$location_data->form_id,"deleted_at"=>NULL),"id as form_id,name as form_name,module_id")[0] ?? "";
@@ -116,6 +116,7 @@ class ResourceApiController extends REST_Controller {
                     $form_data->fvf_section_id = "";
                     if($form_data->is_section_wise_audit):
                         /* @kiran@2-5-23, please check if the last audit of the form is a draft or not. If it is a draft audit, then pass the audit ID of the last audit. At the application end, the section list will always open with remaining sections marked as yellow and completed sections marked as green. */
+                        /*//code commented @kiran@29052025-386213 - Shift Section Audit was working on Resource QR only, it is to be implemnte on checkhseet QR as well. Module based shift creation was static, it is to be made dynamic.
                         if($form_data->is_section_shift_audit == 1){
                             $lastauditq = $this->db->query("SELECT created_at,fvf_main_audit_id,is_draft_save FROM form_via_form_main_audits WHERE fvf_main_form_id = ".$form_data->form_id." AND deleted_at = '0000-00-00 00:00:00' ORDER BY created_at DESC LIMIT 0,1");
                             $lastaudit_data = $lastauditq->num_rows() > 0 ? $lastauditq->row() : "";
@@ -138,8 +139,15 @@ class ResourceApiController extends REST_Controller {
                                 }
                                 //End@kiran@kiran@10042024
                             endif;
-                        }
+                        }*/
                         //End
+
+                        //@kiran@29052025 - 386213 - Shift Section Audit was working on Resource QR only, it is to be implemnte on checkhseet QR as well. Module based shift creation was static, it is to be made dynamic.
+                        if($form_data && $form_data->is_section_shift_audit == 1){
+                            $auditID = $this->FormViaFormMainModel->getShiftLastAuditID($form_data);
+                            $form_data->fvf_main_audit_id = $auditID ?? "";
+                        }
+                        //end
 
                         if($form_data->is_section_show != 1){
                             $sectionData = $this->FormViaFormMainModel->nextSectionIdApi(array("fvf_main_form_id"=>$form_data->form_id,"user_id"=>$user_id,"fvf_main_audit_id"=>$form_data->fvf_main_audit_id ?? ""));
