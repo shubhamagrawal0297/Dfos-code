@@ -62,4 +62,3 @@ uploads_zips/*
 .vscode/
 #React
 build/
-.htaccess
