@@ -1752,6 +1752,27 @@
             </div>
         </div>
         <!-- /.Audit Question Div -->
+
+        <!-- @kiran@03062025 - Remove required attribute from all answer fields for this question on page load (edit mode) -->
+        <?php if(isset($isNa) && ($isNa == 1 || $isNa === '1')): ?>
+        <script>
+            document.addEventListener("DOMContentLoaded", function() {
+                setTimeout(function() {
+                    var questionDiv = document.querySelector('.question_div_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>');
+                    if (questionDiv) {
+                        // Remove required from all input, select, textarea fields with .required_input class
+                        var fields = questionDiv.querySelectorAll('input.required_input, select.required_input, textarea.required_input');
+                        fields.forEach(function(el) {
+                            el.removeAttribute('required');
+                            el.setAttribute('data-custom-validation', 'true');
+                        });
+                    }
+                }, 200); // Delay to ensure DOM is ready (increase if needed)
+            });
+        </script>
+        <?php endif; ?>
+        <!-- end@kiran -->
+         
     <?php
         $question_count++;
     } //Question data loop ends

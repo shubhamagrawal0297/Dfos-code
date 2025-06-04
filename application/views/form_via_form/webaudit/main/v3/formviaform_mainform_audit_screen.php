@@ -1098,12 +1098,24 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             $("#numberidv_" + questionSelector).attr('style', 'border-color:lightgray !important');
 
             //Range Slider
+            // if ($("#vrange_slider_" + questionSelector).length) {
+            //     var minval = $('#vrange_slider_' + questionSelector).data('slider').min;
+            //     $('#vrange_slider_' + questionSelector).slider('setValue', minval);
+            //     $('#vrange_slider_' + questionSelector).removeClass('slide_changed');
+            //     $('#vrange_slider_' + questionSelector).trigger('slideStart');
+            //     rangeslidervalue();
+            // }
+            //@kiran@03062025 - Bug :- On click of NA, range slider value should be set to minimum value
             if ($("#vrange_slider_" + questionSelector).length) {
-                var minval = $('#vrange_slider_' + questionSelector).data('slider').min;
-                $('#vrange_slider_' + questionSelector).slider('setValue', minval);
-                $('#vrange_slider_' + questionSelector).removeClass('slide_changed');
-                $('#vrange_slider_' + questionSelector).trigger('slideStart');
-                rangeslidervalue();
+                var sliderElem = $('#vrange_slider_' + questionSelector);
+                var sliderData = sliderElem.data('slider');
+                if (sliderData && typeof sliderData.min !== 'undefined') {
+                    var minval = sliderData.min;
+                    sliderElem.slider('setValue', minval);
+                    sliderElem.removeClass('slide_changed');
+                    sliderElem.trigger('slideStart');
+                    rangeslidervalue();
+                }
             }
         }
     }
@@ -2231,7 +2243,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         if (!sliderInteracted.hasOwnProperty(sliderId)) {
                             continue;
                         }
-                        if (!sliderInteracted[sliderId]) {
+                        var is_na = $('#is_na_id_' + id_v).val();// Check if NA is marked for this question @kiran@03062025
+                        if (!sliderInteracted[sliderId] && is_na != 1) {
                             $(".error_" + id_v).show();
                             hasError = true;
                         } else {
