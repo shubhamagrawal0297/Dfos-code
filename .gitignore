@@ -7,6 +7,8 @@
 !*/cache/.htaccess
 /cache/*
 
+.htaccess
+
 #codeigniter 3
 /vendor/
 
