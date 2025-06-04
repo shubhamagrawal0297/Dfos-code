@@ -7,10 +7,12 @@
 
     <div class="row col-md-12">
         <?php
+        $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_id? ($last_section_repeat_id+1):($uniqueSectionCount+1);
+    
         if ($value_sec->is_repeat_section) { //Repeatsection if condition start
             //$repeat_label = !empty($value_sec->is_repeat_label)?$value_sec->is_repeat_label:'Repeat Section';
         ?>
-            <span class="mb-1 ml-1"><span class="repeatCountNumber<?= $value_sec->fvf_section_id; ?> repeatCount"><?= ($uniqueSectionCount + 1) ?></span></span>
+            <span class="mb-1 ml-1"><span class="repeatCountNumber<?= $value_sec->fvf_section_id; ?> repeatCount"><?= ($repeatSectionCounter) ?></span></span>
         <?php
         } //Repeatsection if condition ends
         ?>
@@ -139,7 +141,8 @@
         ?>
 
         <!-- Audit Question Div -->
-        <div class="<?= $columnstyle; ?> audit-question-div mt-1" id="is_process_termination_<?= $question_count; ?>">
+        <!-- //@mitesh@26052025 id=is_process_termination_1" changed with class and repeat-section-count attribute so it can works find for repeat section part-->
+        <div class="<?= $columnstyle; ?> audit-question-div mt-1 is_process_termination_<?= $question_count; ?>" repeat-section-count="<?= $uniqueSectionCount ?>">
             <div class="form-group m-form__group row">
                 <!-- Question Div -->
                 <div class="question-div question_div_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>">
@@ -432,9 +435,11 @@
                             ?>
                         <?php
                         } else if ($value->fvf_main_field_type == "Dropdown") {
+                        //@mitesh@27022025#ProcessTermination - added data-question-sequence attribute 
                         ?>
                             <select
                                 data-questionid="<?= $value->fvf_main_field_id; ?>"
+                                data-question-sequence="<?= $question_count+1 ?>"
                                 data-fieldtype='dropdown'
                                 class="required_input form-control DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> dropdownAnswertype type_dropdown dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> dropdownAnswerType_<?= $value->fvf_main_field_id; ?> question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                 id="dropdownAnswerType_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
@@ -1031,7 +1036,7 @@
                                 <div class="border-top-0">
                                     <div class="range_sliderdiv">
                                         <input
-                                            class="required_input ex5 total_score"
+                                            class="required_input ex5 total_score range_slider"
                                             id="vrange_slider_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                             type="text"
                                             name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
@@ -1115,7 +1120,7 @@
                                 ?>
                                 <input
                                     type="hidden"
-                                    class="question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
+                                    class="hidden_value question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                     name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
                                     value="<?= $queAnswer ?>"
                                     id="audit_temp_file_id_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>">
@@ -1179,9 +1184,9 @@
                                     <?php
                                     }
                                     ?>
-                                    <input type="hidden" class="question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>" name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][]" value="<?= $queAnswer ?>" id="audit_temp_image_id_ma_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>">
+                                    <input type="hidden" class="hidden_value question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>" name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][]" value="<?= $queAnswer ?>" id="audit_temp_image_id_ma_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>">
 
-                                    <input type="hidden" value="<?= $queAnswer ?>" class="question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> audit_temp_image_file_cls" id="audit_temp_image_file_id_ma_<?= $value->fvf_main_field_id; ?>">
+                                    <input type="hidden" value="<?= $queAnswer ?>" class="hidden_value question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> audit_temp_image_file_cls" id="audit_temp_image_file_id_ma_<?= $value->fvf_main_field_id; ?>">
                                     <input
                                         type="file"
                                         multiple
@@ -1353,7 +1358,7 @@
                                 <?php if ($value->is_na) { #MarkAsNA 
                                 ?>
                                     <span
-                                        class="icon-flag NAMarked_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
+                                        class="icon-flag na-icon NAMarked_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                         onclick="return isNAMarked(this,'<?= $value->fvf_main_field_id; ?>','<?= $value->fvf_main_field_type ?>','<?= $uniqueSectionCount ?>')">
                                         NA
                                     </span>
@@ -1420,20 +1425,19 @@
                                 if ($value->enable_attachment) {
                                 ?>
                                     <div id="AnswerAttachmentDiv_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>" class="mt-3">
-                                        <label class="form-label">Attachment 22
-
-                                                <?php
+                                        <label class="form-label">Attachment
+                                            <?php
                                             $helpText = "";
                                             if(isset($value->is_attachment_mandatory_required) && $value->is_attachment_mandatory_required==1)
                                             {
-                                                $helpText = "{$value->attachment_upload_limit} Atta required";
+                                                $helpText = "{$value->attachment_upload_limit} Attachment required";
                                             }
                                             else
                                             {
                                                 $helpText = "Maximum {$value->attachment_upload_limit} image";
                                             }
                                             ?>
-                                            <span class="sub-label">(<?=$helpText ?>)</span>
+                                            <!-- <span class="sub-label">(<?=$helpText ?>)</span> -->
 
                                             <span class="req-star cursor-pointer label_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>" title="Attachment mandatory"><?= ($value->enable_attachment == 1 && !$answerAttachmentFile) ? "*" : ""; ?></span>
                                             <?php

@@ -273,5 +273,85 @@ class BotModel extends CI_Model{
         $dagRunID = (string) $audit_date_utc . $miliseconds . $randomNo;
         return $dagRunID;
     }
+
+    //@kiran@22052025#botcallsubmit - BOT call on audit submit
+    public function auditSubmitStaticBot($arg){
+        try{
+            $audit_id = $arg['audit_id'];
+            if(!$audit_id){
+                return false;
+            }
+
+            $botCredData = $this->botCredentials();
+            $apiUser = $botCredData['username'];
+            $apiPass = $botCredData['password'];
+
+            //@kiran@16052025 - Duplicate dag_run_id in airflow resolved
+            $dag_run_id = $this->getDagRunID(CURRENT_DATETIME);
+            $audit_date_utc = gmdate('Y-m-d\TH:i:s\Z',strtotime(CURRENT_DATETIME));
+            $audit_date_utc_interval = $audit_date_utc;
+            $botUrl = 'https://airflowprod.dfos.co:8080/api/v1/dags/php_api_hit/dagRuns'; //Fixed
+            $param_conf = (object)$arg;
+            
+            //Mention api urls which is going to called on this bot
+            $param_conf->call_api_urls = [
+                site_url()."api/v3/audit/bot-call-submit"
+            ];
+
+            //Token validation
+            $authToken = $this->Sitefunction->encrypt($dag_run_id);
+            $param_conf->dag_run_id = $dag_run_id;
+            $param_conf->token = $authToken;
+
+            $data = (object) array(
+                "dag_run_id" => $dag_run_id,
+                "data_interval_start" => $audit_date_utc_interval,
+                "data_interval_end" => $audit_date_utc_interval,
+                "execution_date" => $audit_date_utc,
+                "logical_date" => $audit_date_utc,
+                "note" => 'This bot is called on audit submit api'
+            );
+            $data->conf = $param_conf;
+            $dataJson = json_encode($data);
+            $ch = curl_init($botUrl);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER ,true);
+            curl_setopt($ch, CURLOPT_ENCODING ,'');
+            curl_setopt($ch, CURLOPT_MAXREDIRS ,10);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 10); // Set timeout to 10 seconds
+            curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+            if($apiUser && $apiPass):
+                curl_setopt($ch, CURLOPT_USERPWD, "$apiUser:$apiPass");
+            endif;
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $dataJson);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+                'Content-Type: application/json',
+            ));
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            $response = curl_exec($ch);
+
+            //@kiran@18092024 - BOT Log to be stored in DB
+            // Log the attempt regardless of success/failure
+            $responseData = $response ? json_decode($response) : null;
+            $logArg = array(
+                'bot_name' => 'Audit Submit Fixed bot',
+                'bot_url' => $botUrl,
+                'bot_data' => $dataJson,
+                "dag_run_id" => $data->dag_run_id,
+                "response_status" => $responseData->status ?? 'ERROR'
+            );
+            $this->storeAirflowLog($logArg);
+            
+            if(curl_errno($ch)){
+                return false;//curl_error($ch) // There are some errors in api
+            }
+            curl_close($ch);
+            
+            return true;
+
+        } catch(Exception $e){
+            return false;
+        }
+    }
 }
 ?>
