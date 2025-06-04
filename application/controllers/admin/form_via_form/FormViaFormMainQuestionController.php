@@ -1,7 +1,6 @@
-<?php if (!defined('BASEPATH'))
+<?php
+if (!defined('BASEPATH'))
     exit('No direct script access allowed');
-
-require 'vendor/autoload.php';
 
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -9,6 +8,9 @@ use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
+if (file_exists(FCPATH . 'vendor/autoload.php')) {
+    require FCPATH . 'vendor/autoload.php';
+}
 
 
 class FormViaFormMainQuestionController extends CI_Controller
