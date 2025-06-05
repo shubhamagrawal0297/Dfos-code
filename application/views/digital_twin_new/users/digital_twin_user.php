@@ -104,7 +104,7 @@ $showLogHistoryIcon = $this->user_role == 2?true:false;#2 = Company Admin
                 <a href="<?=site_url();?>admin/user/csv_upload" class="btn btn-white hidden" style="position: absolute; right: 173px; z-index:1"><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</a>
             <?php endif; ?>
             <!-- @bhavesh@24032025 - module selection filter part -->
-            <div class="col-3 pl-0 hidden" style="display: flex; position: absolute; margin-left: calc(16vw); maragin-top: -22px; z-index: 1;">
+            <div class="col-4 pl-0 hidden" style="display: flex; position: absolute; margin-left: calc(16vw); maragin-top: -22px; z-index: 1;">
                 <div class="form-group col-md-8 pl-0 mb-0 moduleSelect">
                     <!-- <label>Module</label> -->
                     <select class="name form-control" name="module[]" id="moduleSelect" style="width: 100%;" multiple="multiple">

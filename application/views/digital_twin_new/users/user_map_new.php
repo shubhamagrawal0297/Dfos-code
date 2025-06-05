@@ -8,6 +8,9 @@
 	.modal-dialog{
 		max-width: 700px;
 	}
+	.select2-search__field {
+		width: 100% !important;
+	}
 </style>
 <div id="validationMessageContainer" class="col-md-12"></div>
 <?php /*
@@ -241,7 +244,7 @@
             <div class="col-md-6">
                 <div class="form-group">
                     <label class="form-label">Resources</label>
-                    <select class="form-control m-select2" placeholder="Resources" id="user_resources" name="user_resources[]" style="width:100%;" multiple>
+                    <select class="form-control m-select2" id="user_resources" name="user_resources[]" style="width:100%;" multiple>
 						<?php foreach ($resource_list as $key => $value) { 
 							$selected_resources = isset($user_data) && $user_data->user_resources ? explode(',',$user_data->user_resources) : array();
 						?>

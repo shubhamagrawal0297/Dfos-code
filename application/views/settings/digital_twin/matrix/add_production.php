@@ -12,6 +12,8 @@ $this->load->view("layout/header");
 		background-color: #F8FAFC !important;
 		/*display: none;*/
 	}
+	#sample_1 th:nth-child(2), #sample_1 th:nth-child(3), #sample_1 th:nth-child(15) { min-width: 140px; }
+	#sample_1 th:nth-child(12), #sample_1 th:nth-child(13),#sample_1 th:nth-child(14), #sample_1 th:nth-child(11) { min-width: 75px; }
 	#sample_1 > thead, #sample_2 > thead{ background-color: #fff;}
 	#sample_2_wrapper { margin-top: 0;}
 	div.dt-buttons{ right: 0 !important;}
@@ -120,7 +122,7 @@ $this->load->view("layout/header");
 	<div class="m-portlet m-portlet--mobile">
 		<div class="m-portlet__body">
 			<!--begin: Datatable -->
-			<table id="sample_1" class=" table-bordered display nowrap table-responsive" style="width:100%">
+			<table id="sample_1" class=" table-bordered display table-responsive" style="width:100%">
 				<thead>
 					<tr>
 						<th>Sr.No</th>
@@ -276,19 +278,37 @@ $this->load->view("layout/header");
 			<div class="modal-body">
 				<form method="post" action="<?= site_url('admin/settings/digital_twin/DigitaltwinController/extend_plan'); ?>">
 					<input type="hidden" name="planning_id" id="planning_id" value="">
-					<div class="form-group">
-						<div class='input-group date' id='plan_end_date'>
-							<input type='text' name="plan_end_date" class="form-control m-input plan_end_date" value="<?= date('d-m-Y'); ?>" readonly placeholder="DD-MM-YYYY" />
-							<span class="input-group-addon">
-								<i class="la la-calendar"></i>
-							</span>
+					<div class="m-portlet__body">
+						<div class="row">
+							<div class="col-md-12">
+								<div class="form-group input-group date">
+									<label class="form-label">Plan end date</label>
+									<input type='text' name="plan_end_date" class="form-control m-input plan_end_date" value="<?= date('d-m-Y'); ?>" readonly placeholder="DD-MM-YYYY" />
+									<span class="input-group-addon">
+										<i class="la la-calendar"></i>
+									</span>
+								</div>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-md-12">
+								<div class="form-group">
+									<label class="form-label">Plan end time</label>
+									<input class="form-control m-input plan_end_time" id="plan_end_time" type="text" value="" name="plan_end_time" required="" placeholder="00:00:00">
+								</div>
+							</div>
 						</div>
 					</div>
-					<div class="form-group">
-						<input class="form-control m-input plan_end_time" id="plan_end_time" type="text" value="" name="plan_end_time" required="" placeholder="00:00:00">
-					</div>
-					<div class="form-group text-right">
-						<input type="submit" class="btn btn-primary" name="Update" value="Update" />
+					<div class="m-portlet__foot m-portlet__foot--fit">
+						<div class="m-form__actions">
+							<div class="row">
+								<div class="col-12">
+									<button type="Submit" class="btn btn-success">
+										Submit
+									</button>
+								</div>
+							</div>
+						</div>
 					</div>
 				</form>
 			</div>
@@ -311,13 +331,27 @@ $this->load->view("layout/header");
 				<form method="get" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/updatePlanStatus');?>">
 					<input type="hidden" id="plan_id_input" name="planned_id" value="" >
 					<input type="hidden" id="status_input" name="status" value="" >
-					<div class="form-group">
-						<label for="remark">Add a remark:</label>
-						<input class="form-control m-input" type="text" name="remark" id="remark" required />		
+					<div class="m-portlet__body">
+						<div class="row">
+							<div class="col-md-12">
+								<div class="form-group">
+									<label class="form-label">Add a remark</label>
+									<input class="form-control m-input" type="text" name="remark" id="remark" required />
+								</div>
+							</div>
+						</div>
 					</div>
-					<div class="form-group text-right">
-                		<input type="submit" class="btn btn-primary" name="Update" value="Update" />
-                	</div>
+					<div class="m-portlet__foot m-portlet__foot--fit">
+						<div class="m-form__actions">
+							<div class="row">
+								<div class="col-12">
+									<button type="Submit" class="btn btn-success">
+										Submit
+									</button>
+								</div>
+							</div>
+						</div>
+					</div>
 				</form>				
             </div>
         </div>

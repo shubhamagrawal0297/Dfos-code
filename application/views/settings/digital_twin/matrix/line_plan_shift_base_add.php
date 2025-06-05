@@ -163,7 +163,7 @@ $this->load->view("layout/header");
 	</div>
 	<div class="m-portlet m-portlet--mobile">
 		<div class="m-portlet__body table-responsive">
-			<table id="sample_1" class=" table-bordered display nowrap" style="width:100%">
+			<table id="sample_1" class=" table-bordered display" style="width:100%">
 				<thead>
 					<tr> 
 						<th>Sr.No</th>
@@ -450,6 +450,8 @@ $this->load->view("layout/header");
 	table.dataTable.no-footer{
 		border-bottom: none;
 	}
+	#sample_1 th:nth-child(4), #sample_1 th:nth-child(5), #sample_1 th:nth-child(17) { min-width: 140px; }
+	#sample_1 th:nth-child(15), #sample_1 th:nth-child(13),#sample_1 th:nth-child(14), #sample_1 th:nth-child(16) { min-width: 75px; }
 </style>
 <script type="text/javascript">
 	$('.hidden').css('visibility', 'visible'); // Show the select after initializing Select2
@@ -458,6 +460,8 @@ $this->load->view("layout/header");
 	//   	return 'Dialog text here.';
 	// };
     $('#sample_1').dataTable({
+		"bSort":false,
+        "ordering": false,
         order: [],
         dom: 'fBrtlip',
         scrollX: true,

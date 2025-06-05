@@ -103,7 +103,7 @@ button.dt-button:hover:not(.disabled), div.dt-button:hover:not(.disabled), a.dt-
     .dataTables_wrapper .dataTables_scroll { background-color: #fff; border-radius: 10px;}
     .dataTables_wrapper { margin-top: 20px;}
     .dataTables_wrapper .dataTables_filter { margin-bottom: 10px;}
-    .dataTables_wrapper .dataTables_filter input { background-color: #fff !important; border-radius: 4px !important; padding: 9px 10px 10px 26px !important; width: calc(15vw); border: transparent !important; font-size: 14px; color: #6C7D91;}
+    .dataTables_wrapper .dataTables_filter input { background-color: #fff !important; border-radius: 4px !important; padding: 9px 10px 10px 26px !important; width: calc(15vw); border: transparent !important; font-size: 14px; color: #6C7D91; height: 38px;}
     div.dt-buttons { position: relative; float: right !important; right: 301px;}
     table.dataTable thead th, table.dataTable thead td { border-bottom: 1px solid #E1E2E9;}
     /* .table-bordered th, .table-bordered td { border: 1px solid #E1E2E9 !important;} */
@@ -182,3 +182,6 @@ button.dt-button:hover:not(.disabled), div.dt-button:hover:not(.disabled), a.dt-
     .file-upload-button { position: relative; }
 	.file-upload-button input[type="file"] { position: absolute; left: 0; top: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
 	.file-upload-button:after { content: attr(data-text); color: #6C7D91; background-color: #F8FAFC; padding: 8.52px 15.9px; border-radius: 4px; display: inline-block; }
+    table.dataTable thead .sorting_asc {
+        background-image: none !important;
+    }
