@@ -138,6 +138,7 @@
 								<th id="mxwidcol">Date</th>
 								<th id="mxwidcol">Hour</th>
 								<th id="mxwidcol">Machine Name</th>
+								<th id="mxwidcol">Model/SKU</th>
 								<th align="right">Uptime</th>
 								<th align="right">Available Minutes</th>
 								<th align="right">NPA</th>
@@ -155,6 +156,7 @@
 								<th>Total</th> <!-- Empty for the action column -->
 								<th></th>
 								<th></th> <!-- Total will be inserted here for 'hours' -->
+								<th></th>
 								<th></th>
 								<th></th> <!-- Total will be inserted here for 'uptime' -->
 								<!-- <th></th> -->
@@ -461,6 +463,7 @@
                 {data: 'shift_date'},
                 {data: 'hours'},
 				{data: 'machine_name'},
+				{data: 'model_name'},
 				{data: 'uptime',className: 'text-right'},
 				{data: 'available_minutes',className: 'text-right'},
 				{data: 'npa',className: 'text-right'},
@@ -512,12 +515,12 @@
 				// end
 
 				// Update the footer with the total values
-				$(api.column(4).footer()).html(samVal(4).toFixed(2));
+				// $(api.column(4).footer()).html(samVal(4).toFixed(2));
 				$(api.column(5).footer()).html(samVal(5).toFixed(2));
 				$(api.column(6).footer()).html(samVal(6).toFixed(2));
 				$(api.column(7).footer()).html(samVal(7).toFixed(2));
 				$(api.column(8).footer()).html(samVal(8).toFixed(2));
-				// $(api.column(9).footer()).html(samVal(9).toFixed(2));
+				$(api.column(9).footer()).html(samVal(9).toFixed(2));
 			}
         });
     }
