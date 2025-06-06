@@ -920,39 +920,36 @@ Class Form_task_model extends CI_Model {
         // @gunjan@30102024 -  added f.checksheet_masking_name,f.is_checksheet_display_type,f.is_checksheet_question column for checksheet masking
 
         //@kiran@05062025#ncauditsclosurestatus- 386659 - The NC Audits tab displays the status based on the NC closure form workflow status.
-        $checkClosureSecondaryStatus = " 1 != 1 ";
-        if($_SERVER['HTTP_HOST'] == HERO_URL){
-            $checkClosureSecondaryStatus = "
-                ans.closureform_audit_id IS NOT NULL 
-                AND ans.closureform_audit_id != ''
-                AND EXISTS (
+        $checkClosureSecondaryStatus = "
+            ans.closureform_audit_id IS NOT NULL 
+            AND ans.closureform_audit_id != ''
+            AND EXISTS (
+                SELECT 1
+                FROM form_via_form_ifblock_status st
+                LEFT JOIN form_via_form_main_audits adt ON 
+                    adt.linked_mainaudit_id = st.audit_id 
+                    AND adt.fvf_main_form_id = st.form_id 
+                    AND adt.deleted_at = '0000-00-00 00:00:00'
+                LEFT JOIN form_via_form_main_forms fvf ON 
+                    fvf.fvf_main_form_id = st.form_id
+                WHERE 
+                #st.audit_id IN (GROUP_CONCAT(ans.closureform_audit_id))
+                EXISTS (
                     SELECT 1
-                    FROM form_via_form_ifblock_status st
-                    LEFT JOIN form_via_form_main_audits adt ON 
-                        adt.linked_mainaudit_id = st.audit_id 
-                        AND adt.fvf_main_form_id = st.form_id 
-                        AND adt.deleted_at = '0000-00-00 00:00:00'
-                    LEFT JOIN form_via_form_main_forms fvf ON 
-                        fvf.fvf_main_form_id = st.form_id
-                    WHERE 
-                    #st.audit_id IN (GROUP_CONCAT(ans.closureform_audit_id))
-                    EXISTS (
-                        SELECT 1
-                        FROM form_via_form_main_audit_answers cfa
-                        WHERE cfa.fvf_main_audit_id = ans.fvf_main_audit_id
-                        AND cfa.closureform_audit_id = st.audit_id
-                    )
-                    AND st.is_auditable = 1
-                    AND st.is_terminate = 0
-                    AND adt.fvf_main_audit_id IS NULL
-                    AND (
-                        FIND_IN_SET('{$arg->user_id}', fvf.assigned_users) != 0 
-                        AND (st.ifblock_users IS NULL OR FIND_IN_SET('{$arg->user_id}', st.ifblock_users) != 0)
-                    )
-                    LIMIT 1
+                    FROM form_via_form_main_audit_answers cfa
+                    WHERE cfa.fvf_main_audit_id = ans.fvf_main_audit_id
+                    AND cfa.closureform_audit_id = st.audit_id
                 )
-            ";
-        }
+                AND st.is_auditable = 1
+                AND st.is_terminate = 0
+                AND adt.fvf_main_audit_id IS NULL
+                AND (
+                    FIND_IN_SET('{$arg->user_id}', fvf.assigned_users) != 0 
+                    AND (st.ifblock_users IS NULL OR FIND_IN_SET('{$arg->user_id}', st.ifblock_users) != 0)
+                )
+                LIMIT 1
+            )
+        ";
         //end@kiran@05062025
         
         $this->db->select("
