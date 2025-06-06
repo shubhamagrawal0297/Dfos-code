@@ -6,6 +6,8 @@
     $cl_remark = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"remark");
     $cl_action = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"action");
     $cl_sub_reason = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"sub_reason");
+    // echo $this->db->last_query();
+    $cl_model = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"model_plan");
 
     $is_sub_reason_show = $this->ThingsConnectReportModel->get_sub_reasons_by_company($this->company_id); 
 ?>
@@ -49,6 +51,9 @@
             <table class="table table-bordered display nowrap" style="width:100%" id="sample_2">
                 <thead>
                     <tr>
+                    <?php if($cl_model->is_display): ?>
+                        <th><?=$cl_model->columnName;?></th>
+                    <?php endif;?>
                     <?php if($cl_downtime_min->is_display): ?>
                         <th><?=$cl_downtime_min->columnName;?></th>
                     <?php endif;?>
@@ -85,6 +90,16 @@
 
                         ?>
                     <tr>
+                        <?php if($cl_model->is_display): ?>
+                            <td>
+                                <select class="form-control m-input" name="model_id[]" >
+                                    <option value="">Select Model</option>
+                                    <?php if(!empty($active_model)) : ?>
+                                        <option value="<?=$active_model->model_id;?>" <?=$row->model_id == $active_model->model_id ? 'selected' : '';?>  ><?=$active_model->model_name;?></option>
+                                    <?php endif; ?>
+                                </select>
+                            </td>
+                        <?php endif;?>
                         <?php if($cl_downtime_min->is_display): ?>
                             <td>
                                 <input type="hidden" name="id[]" value="<?=$row->id;?>">
@@ -151,6 +166,16 @@
                     <?php } ?>
                     <?php }else { ?>
                     <tr>
+                        <?php if($cl_model->is_display): ?>
+                            <td>
+                                <select class="form-control m-input" name="model_id[]" >
+                                    <option value="">Select Model</option>
+                                    <?php if(!empty($active_model)) : ?>
+                                        <option value="<?=$active_model->model_id;?>" selected ><?=$active_model->model_name;?></option>
+                                    <?php endif; ?>
+                                </select>
+                            </td>
+                        <?php endif;?>
                         <?php if($cl_downtime_min->is_display): ?>
                             <td>
                                 <input type="hidden" name="id[]" value="">
@@ -241,6 +266,11 @@
         // alert(q_countar);
 
         var row_html = '<tr>';
+
+        <?php if($cl_model->is_display): ?>
+            row_html += '<td><select class="form-control m-input" name="model_id[]" ><option value="">Select Model</option><?php if(!empty($active_model)) : ?><option value="<?=$active_model->model_id;?>" selected ><?=$active_model->model_name;?></option><?php endif; ?></select></td>';
+        <?php endif;?>
+
         <?php if($cl_downtime_min->is_display): ?>
             row_html += '<td><input type="hidden" name="id[]" value=""><input type="hidden" class="form-control m-input" value="" name="total_downtime[]" readonly ><input type="number" class="form-control m-input" value="0" name="downtime_minutes[]" min="0" required ></td>';
         <?php endif;?>

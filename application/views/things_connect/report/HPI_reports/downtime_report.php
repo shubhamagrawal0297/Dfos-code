@@ -451,7 +451,7 @@
 								if(detail.planned_downtime <= 0){
 									html_action += `<input type="checkbox" class="rowCheckbox" data-id="${detail.downtime}" data-id2="${detail.hours}" data-id3="${detail.shift_date}" rel="${detail.machine_id}" />`;
 								}
-								html_action += `<a class="btn action_btn editModal" data-id="${detail.downtime}" data-id2="${detail.hours}" data-id3="${detail.shift_date}" rel="${detail.machine_id}" href="javascript:void(0)" title="Edit" ><i class="flaticon-edit-1"></i></a>`;
+								html_action += `<a class="btn action_btn editModal" data-id="${detail.downtime}" data-id2="${detail.hours}" data-id3="${detail.shift_date}", data-id4="${detail.model_id}" rel="${detail.machine_id}" href="javascript:void(0)" title="Edit" ><i class="flaticon-edit-1"></i></a>`;
 							}
                             // html_action += `<a href="${detail.machine_id}" class=" ml-2" target="_blank" title="Qrcode" style="padding: 15px 10px 12px 10px;"><img src="${detail.machine_id}" width="30"></a>`;
                         }
@@ -529,6 +529,7 @@
 		var hours = $(this).attr("data-id2");
 		var resource_id = $(this).attr("rel");
 		var fromdate = $(this).attr("data-id3");
+		var model_id = $(this).attr("data-id4");
 
 		var filterFrom = $('input[name=fromdate').val();
 		var filterTo = $('input[name=todate').val();
@@ -537,7 +538,7 @@
 		$.ajax({
 			type: 'get',
 			url: site_url+'admin/things_connect/ThingsConnectReportController/downtimeAdd',
-			data:{resource_id:resource_id,fromdate:fromdate,total_downtime:total_downtime,hours:hours,machine_ids:machine_ids,filterFrom:filterFrom,filterTo:filterTo},   
+			data:{resource_id:resource_id,fromdate:fromdate,total_downtime:total_downtime,hours:hours,machine_ids:machine_ids,filterFrom:filterFrom,filterTo:filterTo,model_id:model_id},   
 			success:function(data){
 			$(".rejection_div").html(data);
 				$('#downtimeReasonModel').modal('toggle');
