@@ -2149,10 +2149,10 @@ class FormViaFormMainQuestionController extends CI_Controller
             "question_info3",
             "question_info4",
             "question_info5",
-            "is_hide_question",
-            "critical_point_mapping",
-            "question_info_display",
-            "image_attachment",
+            "is_hide_question",//15
+            "critical_point_mapping", //16
+           // "question_info_display", //17
+           "image_attachment",  //18
             "image_attachment_mandatory",
             "show_external_view",
             "is_remark",
