@@ -554,6 +554,16 @@ class FormViaFormWebAuditNewController extends CI_Controller
         }
         //end
 
+        //@gunjan@23062025# for PQCS and NPD Upload
+        if ($redirect == 'pqcs_upload') {
+            $linkedMainForm = $this->db->where('fvf_main_form_id', $fvf_main_form_id)
+                ->get('form_via_form_main_forms')          
+                ->row();
+            $linkedMainForm = $linkedMainForm->linked_main_form;
+            $redirect_url = site_url() . "admin/formviaform/main/field/excel-upload/".$linkedMainForm;
+        }
+        //end
+
         //@kiran@30072024#ncsecondaryclosure
         if ($redirect == 'ncclosure_secondary') {
             $redirect_url = $_SERVER['HTTP_REFERER'];
