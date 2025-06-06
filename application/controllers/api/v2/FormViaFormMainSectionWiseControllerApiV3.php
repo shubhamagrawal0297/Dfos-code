@@ -1554,7 +1554,8 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 "auditor_id" => $user_id,
                 "is_final_audited" => $is_final_audited,
                 "fvf_section_id" => $fvf_section_id,
-                "isAuditEditMode" => $isAuditEditMode ? $isAuditEditMode : ''
+                "isAuditEditMode" => $isAuditEditMode ? $isAuditEditMode : '',
+                "nc_id" => $nc_id ? $nc_id : '', //@kiran@05062025#ncauditsclosurestatus- 386659 The NC Audits tab displays the status
             ]);
             //end@kiran
 

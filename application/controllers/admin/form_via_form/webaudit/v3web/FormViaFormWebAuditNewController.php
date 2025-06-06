@@ -554,6 +554,11 @@ class FormViaFormWebAuditNewController extends CI_Controller
         }
         //end
 
+        //@kiran@06062025#ncauditsclosurestatus
+        if ($redirect == 'tasktome_ncaudits_detail') {
+            $redirect_url = site_url() . "admin/web/formviaform/nc/closure-list";
+        }
+        //end@kiran
         //@gunjan@23062025# for PQCS and NPD Upload
         if ($redirect == 'pqcs_upload') {
             $linkedMainForm = $this->db->where('fvf_main_form_id', $fvf_main_form_id)

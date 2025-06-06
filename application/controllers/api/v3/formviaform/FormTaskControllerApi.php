@@ -234,7 +234,7 @@ class FormTaskControllerApi extends REST_Controller {
                 //@kiran@30072024#ncsecondaryclosure
                 $audit->next_ncsecondary_name = '';
                 if ($audit->nc_secondary_users && $audit_id):
-                    $audit->next_ncsecondary_name = $this->Form_task_model->getNextClosureSecondaryFormName(["answer_id"=>$audit->answer_id,"user_id"=>$user_id]);
+                    $audit->next_ncsecondary_name = $this->Form_task_model->getNextClosureSecondaryFormName(["answer_id"=>$audit->answer_id,"user_id"=>$user_id,"closureform_audit_id"=>$audit->closureform_audit_id]);
                 endif;
                 //End@kiran@30072024#ncsecondaryclosure
 
