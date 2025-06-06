@@ -9,7 +9,7 @@ $rererenceAnswerId = (isset($_GET['reference_answer_id']) && $_GET['reference_an
 #Load CSS File
 $this->load->view("form_via_form/webaudit/main/v3/question_form_css");
 
-$repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_id? ($last_section_repeat_id+1):($uniqueSectionCount+1);
+$repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_id ? ($last_section_repeat_id + 1) : ($uniqueSectionCount + 1);
 ?>
 <div class="m-content">
     <!-- Row 1 -->
@@ -161,9 +161,9 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                     ?>
                         <input type="hidden" name="deleted_answer_ids" value="">
                         <!--@kiran@23052025-Pass flag in submit api on audit edit-->
-                        <?php if($is_audit_edit == 1):?>
-                            <input type="hidden" name="is_audit_edit" value="1"> 
-                        <?php endif;?>
+                        <?php if ($is_audit_edit == 1): ?>
+                            <input type="hidden" name="is_audit_edit" value="1">
+                        <?php endif; ?>
                         <!-- end -->
                     <?php
                     }
@@ -281,7 +281,7 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                                 <?php
                                 $add_pt1_class = ($is_draft_audit && $sectionLoop > 1) ? 'pt-1' : '';
 
-                                if ( true
+                                if (true
                                     // ($is_draft_audit || $is_clone_icon) && $sectionLoop == 1 ||
                                     // (!$is_draft_audit && !$is_clone_icon) ||
                                     // ($is_clone_icon && $sectionLoop > 1 && $isDifferentSection)
@@ -675,7 +675,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     function repeatSectionNumberBinding(section_id) {
         //this function will bind repeat section count with latest number 1,2,3 etc 
         //while Repeat section button click and delete section button click
-        var currentCounter = "<?=$repeatSectionCounter?>";
+        var currentCounter = "<?= $repeatSectionCounter ?>";
         var updatedCounter = currentCounter;
         $(".repeatCountNumber" + section_id).each(function(index) {
             $(this).html(parseInt(currentCounter) + index);
@@ -684,18 +684,18 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         $(".repeatCountNumberBtn" + section_id).html(updatedCounter);
 
         //@mitesh@27022025#ProcessTermination - Bind dyanmic index number to achive process termination flow 
-        $("[class*='is_process_termination_']").each(function (index) {
+        $("[class*='is_process_termination_']").each(function(index) {
             const $el = $(this);
             const classesToRemove = $el.attr("class")
                 .split(" ")
                 .filter(cls => cls.startsWith("is_process_termination_"));
 
             $el.removeClass(classesToRemove.join(" "));
-            $el.addClass("is_process_termination_"+(index + 1));
+            $el.addClass("is_process_termination_" + (index + 1));
 
-            $el.find("select").attr("data-question-sequence",((index + 2)));//@mitesh@27022025#ProcessTermination - Bind dropdown dyanmic index number
+            $el.find("select").attr("data-question-sequence", ((index + 2))); //@mitesh@27022025#ProcessTermination - Bind dropdown dyanmic index number
 
-            numberid = (index+1);
+            numberid = (index + 1);
         });
     }
 
@@ -1015,6 +1015,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         let na_value = naValueSelector.val();
         let ansopdiv = $(".answer_extra_options_" + questionSelector);
 
+
         if (na_value != 0) {
             naValueSelector.val(0);
             $(".NAMarked_" + questionSelector).removeClass("active-icon");
@@ -1034,6 +1035,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             let remarkCheck = $(".answer_remark_add_" + questionSelector).attr("data-remark");
             hideShowRemark(remarkCheck, question_id, cloneId, ''); //When is_remark_mandatory == 1 then this will auto select Remark button and open the remark text box. else work as it is
         } else {
+
             naValueSelector.val(1);
             $(".NAMarked_" + questionSelector).addClass("active-icon");
             $(".question_" + questionSelector).val(""); //Add this common class to each input,textarea so that its value will be blank on click of NA
@@ -1098,12 +1100,24 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             $("#numberidv_" + questionSelector).attr('style', 'border-color:lightgray !important');
 
             //Range Slider
+            // if ($("#vrange_slider_" + questionSelector).length) {
+            //     var minval = $('#vrange_slider_' + questionSelector).data('slider').min;
+            //     $('#vrange_slider_' + questionSelector).slider('setValue', minval);
+            //     $('#vrange_slider_' + questionSelector).removeClass('slide_changed');
+            //     $('#vrange_slider_' + questionSelector).trigger('slideStart');
+            //     rangeslidervalue();
+            // }
+            //@kiran@03062025 - Bug :- On click of NA, range slider value should be set to minimum value
             if ($("#vrange_slider_" + questionSelector).length) {
-                var minval = $('#vrange_slider_' + questionSelector).data('slider').min;
-                $('#vrange_slider_' + questionSelector).slider('setValue', minval);
-                $('#vrange_slider_' + questionSelector).removeClass('slide_changed');
-                $('#vrange_slider_' + questionSelector).trigger('slideStart');
-                rangeslidervalue();
+                var sliderElem = $('#vrange_slider_' + questionSelector);
+                var sliderData = sliderElem.data('slider');
+                if (sliderData && typeof sliderData.min !== 'undefined') {
+                    var minval = sliderData.min;
+                    sliderElem.slider('setValue', minval);
+                    sliderElem.removeClass('slide_changed');
+                    sliderElem.trigger('slideStart');
+                    rangeslidervalue();
+                }
             }
         }
     }
@@ -1275,7 +1289,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
         questionSeqId = $(thiselement).attr("data-question-sequence"); //@mitesh@27022025#ProcessTermination - get dynamic assigned value of attr data-question-sequence
 
-        if (is_process_termination == 1) { 
+        if (is_process_termination == 1) {
             for (var i = questionSeqId; i <= numberid; i++) {
                 const $section = $(".is_process_termination_" + i);
 
@@ -1288,23 +1302,20 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 $section.find('label.error').hide();
 
                 // Disable and adjust required fields in the current section
-                $section.find("[required]").each(function () { 
+                $section.find("[required]").each(function() {
                     const $el = $(this);
 
                     // If checkbox, uncheck it
                     if ($el.is(':checkbox') || $el.is(':radio')) { //@mitesh@27022025#ProcessTermination
-                        if($el.prop("checked")) //If checkbox is checked then trigger click and uncheck it
+                        if ($el.prop("checked")) //If checkbox is checked then trigger click and uncheck it
                         {
                             $el.trigger("click").prop('checked', false);
-                        }                        
-                    }
-                    else if ($el.is('select')) { //@mitesh@27022025#ProcessTermination
-                        if($el.val()) 
-                        {
+                        }
+                    } else if ($el.is('select')) { //@mitesh@27022025#ProcessTermination
+                        if ($el.val()) {
                             $el.val("").trigger("change");
-                        }                        
-                    }
-                     else {
+                        }
+                    } else {
                         $el.val(""); // Clear value for other input types
                     }
 
@@ -1314,37 +1325,36 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         .css("pointer-events", "none");
                 });
 
-                $section.find(".radio-view-button").each(function () { //Radio - View as button - Remove additonally applied style
+                $section.find(".radio-view-button").each(function() { //Radio - View as button - Remove additonally applied style
                     const $el = $(this);
                     $el.removeAttr("style");
                 });
 
-                $section.find(".range_slider").each(function () { //Set range slider value to 0
+                $section.find(".range_slider").each(function() { //Set range slider value to 0
                     const $el = $(this);
                     $el.slider('setValue', "0");
                     $el.val("");
                 });
 
-                $section.find(".hidden_value").each(function () { //Added hidden_value class to hidden inputs 
+                $section.find(".hidden_value").each(function() { //Added hidden_value class to hidden inputs 
                     const $el = $(this);
                     $el.val("");
                 });
 
-                $section.find("[type=file]").each(function () { //Added hidden_value class to hidden inputs 
+                $section.find("[type=file]").each(function() { //Added hidden_value class to hidden inputs 
                     const $el = $(this);
-                    if ($el.attr("data-max_upload_limit") !== undefined)
-                    {
-                        $el.attr("data-multi_imageupload_limit",$el.attr("data-max_upload_limit"));
+                    if ($el.attr("data-max_upload_limit") !== undefined) {
+                        $el.attr("data-multi_imageupload_limit", $el.attr("data-max_upload_limit"));
                     }
                     $el.val("");
                 });
 
-                $section.find(".imagepreviewdiv").each(function () { //Added hidden_value class to hidden inputs 
+                $section.find(".imagepreviewdiv").each(function() { //Added hidden_value class to hidden inputs 
                     const $el = $(this);
                     $el.html("");
                 });
 
-                $section.find("[type=radio]").each(function () { //@mitesh@27022025#ProcessTermination
+                $section.find("[type=radio]").each(function() { //@mitesh@27022025#ProcessTermination
                     const $el = $(this);
                     $el.prop('checked', false);
                     $el
@@ -1355,25 +1365,32 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
                 // Mark section as disabled
                 $section.addClass("disabledbutton");
-                $section.closest(".sectionQuestions").find(".section-delete-btn").attr("disabled",true); //@mitesh@27022025#ProcessTermination - disabled repeat section button
+                $section.closest(".sectionQuestions").find(".section-delete-btn").attr("disabled", true); //@mitesh@27022025#ProcessTermination - disabled repeat section button
             }
-            
+
             // Set the termination value
             $("#is_process_termination_val").val(1);
-            $(".btn-repeat-section").css("pointer-events","none").attr("disabled",true); //@mitesh@27022025#ProcessTermination - disabled delete repeat section button
-        }
-        else {
+            $(".btn-repeat-section").css("pointer-events", "none").attr("disabled", true); //@mitesh@27022025#ProcessTermination - disabled delete repeat section button
+        } else {
             for (let i = questionSeqId; i <= numberid; i++) {
                 const $section = $(".is_process_termination_" + i);
+                const hasNAActiveIcon = $section.find("span.icon-flag.na-icon.active-icon").length > 0;
+                // console.log($section);
+
+                //NAMarked
 
                 // Restore inputs with data-custom-validation
                 $section.find("[data-custom-validation]").each(function() {
+
+                    if (hasNAActiveIcon) {
+                        return;
+                    }
                     $(this).removeAttr("data-custom-validation")
                         .attr("required", true)
                         .css("pointer-events", "all");
                 });
 
-                $section.find("[type=radio]").each(function () { //@mitesh@27022025#ProcessTermination
+                $section.find("[type=radio]").each(function() { //@mitesh@27022025#ProcessTermination
                     const $el = $(this);
                     $el
                         .removeAttr("data-custom-validation", "true")
@@ -1385,12 +1402,12 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
                 // Remove disabled class
                 $section.removeClass("disabledbutton");
-                $section.closest(".sectionQuestions").find(".section-delete-btn").attr("disabled",false); //@mitesh@27022025#ProcessTermination - enable delete repeated section button
+                $section.closest(".sectionQuestions").find(".section-delete-btn").attr("disabled", false); //@mitesh@27022025#ProcessTermination - enable delete repeated section button
             }
 
             // Set the hidden field once, outside the loop
             $("#is_process_termination_val").val(0);
-            $(".btn-repeat-section").css("pointer-events","all").attr("disabled",false); //@mitesh@27022025#ProcessTermination - enable repeat section button
+            $(".btn-repeat-section").css("pointer-events", "all").attr("disabled", false); //@mitesh@27022025#ProcessTermination - enable repeat section button
         }
 
         var remarkCheck = option_data_json.is_option_remark_required;
@@ -2199,7 +2216,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     }
 
 
-    function checkHiddenAnswerValues(event,is_process_termination_val) { //@mitesh@27022025#ProcessTermination - is_process_termination_val parameter added
+    function checkHiddenAnswerValues(event, is_process_termination_val) { //@mitesh@27022025#ProcessTermination - is_process_termination_val parameter added
         return new Promise(function(resolve, reject) {
             if (!isDraftClicked) {
                 let hasError = false;
@@ -2224,14 +2241,14 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 });
 
                 //@mitesh@27022025#ProcessTermination
-                if(is_process_termination_val!=1)
-                {
+                if (is_process_termination_val != 1) {
                     for (var sliderId in sliderInteracted) {
                         var id_v = sliderId.replace(/vrange_slider_/g, '');
                         if (!sliderInteracted.hasOwnProperty(sliderId)) {
                             continue;
                         }
-                        if (!sliderInteracted[sliderId]) {
+                        var is_na = $('#is_na_id_' + id_v).val(); // Check if NA is marked for this question @kiran@03062025
+                        if (!sliderInteracted[sliderId] && is_na != 1) {
                             $(".error_" + id_v).show();
                             hasError = true;
                         } else {
@@ -2258,16 +2275,15 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
     $(function() {
 
-        $(".dropdownAnswertype").each(function(){ //@mitesh@22052025 - When there is preselected values in dropdown then call dropdownselected event for further processing
-            if($(this).val())
-            {
+        $(".dropdownAnswertype").each(function() { //@mitesh@22052025 - When there is preselected values in dropdown then call dropdownselected event for further processing
+            if ($(this).val()) {
                 var drpDownSelector = $(this).attr('id');
                 var questionId = $(this).attr('data-questionid');
                 var questionCount = $(this).attr('data-question-count');
                 var is_answer_remark_required = $(this).attr('is_answer_remark_required');
                 var answerRemark = $(this).attr('answerRemark');
                 var uniqueSectionCount = $(this).attr('uniqueSectionCount');
-                callDrpdownOptionSelected("#"+drpDownSelector, questionId, questionCount, is_answer_remark_required, answerRemark, 'onload', uniqueSectionCount);
+                callDrpdownOptionSelected("#" + drpDownSelector, questionId, questionCount, is_answer_remark_required, answerRemark, 'onload', uniqueSectionCount);
             }
         });
 
@@ -2353,8 +2369,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             is_error = 0;
             event.preventDefault();
             var is_process_termination_val = $("#is_process_termination_val").val()
-                
-            checkHiddenAnswerValues(event,is_process_termination_val).then(function(response) { //@mitesh@27022025#ProcessTermination - is_process_termination_val argument passed
+
+            checkHiddenAnswerValues(event, is_process_termination_val).then(function(response) { //@mitesh@27022025#ProcessTermination - is_process_termination_val argument passed
                 $('.checkbox-cls label.error').each(function() {
                     $(this).appendTo($(this).parent()); //To align chcekbox input validation error
                 });

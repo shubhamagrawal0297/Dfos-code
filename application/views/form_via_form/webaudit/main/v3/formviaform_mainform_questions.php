@@ -1438,17 +1438,19 @@
                                 if ($value->enable_attachment) {
                                 ?>
                                     <div id="AnswerAttachmentDiv_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>" class="mt-3">
-                                        <label class="form-label">Attachment 22
-
+                                        <label class="form-label">Attachment
                                             <?php
                                             $helpText = "";
-                                            if (isset($value->is_attachment_mandatory_required) && $value->is_attachment_mandatory_required == 1) {
-                                                $helpText = "{$value->attachment_upload_limit} Atta required";
-                                            } else {
+                                            if(isset($value->is_attachment_mandatory_required) && $value->is_attachment_mandatory_required==1)
+                                            {
+                                                $helpText = "{$value->attachment_upload_limit} Attachment required";
+                                            }
+                                            else
+                                            {
                                                 $helpText = "Maximum {$value->attachment_upload_limit} image";
                                             }
                                             ?>
-                                            <span class="sub-label">(<?= $helpText ?>)</span>
+                                            <!-- <span class="sub-label">(<?=$helpText ?>)</span> -->
 
                                             <span class="req-star cursor-pointer label_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>" title="Attachment mandatory"><?= ($value->enable_attachment == 1 && !$answerAttachmentFile) ? "*" : ""; ?></span>
                                             <?php
@@ -1763,6 +1765,27 @@
             </div>
         </div>
         <!-- /.Audit Question Div -->
+
+        <!-- @kiran@03062025 - Remove required attribute from all answer fields for this question on page load (edit mode) -->
+        <?php if(isset($isNa) && ($isNa == 1 || $isNa === '1')): ?>
+        <script>
+            document.addEventListener("DOMContentLoaded", function() {
+                setTimeout(function() {
+                    var questionDiv = document.querySelector('.question_div_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>');
+                    if (questionDiv) {
+                        // Remove required from all input, select, textarea fields with .required_input class
+                        var fields = questionDiv.querySelectorAll('input.required_input, select.required_input, textarea.required_input');
+                        fields.forEach(function(el) {
+                            el.removeAttribute('required');
+                            el.setAttribute('data-custom-validation', 'true');
+                        });
+                    }
+                }, 200); // Delay to ensure DOM is ready (increase if needed)
+            });
+        </script>
+        <?php endif; ?>
+        <!-- end@kiran -->
+         
     <?php
         $question_count++;
     } //Question data loop ends
