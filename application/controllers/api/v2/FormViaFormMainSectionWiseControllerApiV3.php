@@ -695,6 +695,9 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             //@kiran@26052025 - 385905 - Audit Level Edit in Secondary form (repeat section) as well same as main form - API
             $last_section_repeat_id = $this->input->post('last_section_repeat_id');
 
+            //@kiran@06062025#allowauditresubmit - 386658 - Re-submit this audit
+            $is_resubmit_icon = $this->input->post('is_resubmit_icon');
+
             if(!$user_id || !$fvf_main_form_id || !$form_answer_json)
             {
                 $status = 'incomplete';
@@ -1028,6 +1031,9 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 //@kiran@19032025 - Feature - Flag source audit ID while cloning an audit
                 $insert_audit['clone_reference_audit_id'] = $clone_reference_audit_id ? $clone_reference_audit_id : null;
                 //end
+
+                //@kiran@06062025#allowauditresubmit - 386658 - Default disable resubmit option
+                $insert_audit['enable_audit_resubmission'] = 0;
 
                 $fvf_main_audit_id = $this->Sitefunction->insertData("form_via_form_main_audits",$insert_audit);
 
@@ -1527,6 +1533,12 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             //@kiran@17102024#answerreferenceaudit
             if($reference_answer_id && $isFreshAudit == 1){
                 $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$reference_answer_id,['reference_audit_id' => $fvf_main_audit_id]);
+            }
+            //end
+
+            //@kiran@06062025#allowauditresubmit - 386658 - Default disable resubmit option in refenece audit
+            if($is_resubmit_icon == 1 && $isFreshAudit == 1 && $clone_reference_audit_id){
+                $this->Sitefunction->updateData("form_via_form_main_audits","fvf_main_audit_id",$clone_reference_audit_id,['enable_audit_resubmission' => 0]);
             }
             //end
 
