@@ -549,3 +549,11 @@ button.btn-add {
     -ms-border-radius: 5px;
     -o-border-radius: 5px;
     border-radius: 5px; }
+/* Style when input has text (not showing placeholder) */
+input.m-input:not(:placeholder-shown) {
+    background-color: #F8FAFC;
+    color: #6E7079;
+}
+input.m-input:placeholder-shown {
+    color: #AEAEAE;
+}

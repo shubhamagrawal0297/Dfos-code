@@ -227,7 +227,12 @@
 							}
 						?>
 					</select>
-                    <label><input type="checkbox" id="checkAllModules" name="checkAllModules"> Select All</label>
+					<div class="m-checkbox-inline mt-1">
+						<label class="m-checkbox m-checkbox--brand">
+							<input type="checkbox" id="checkAllModules" name="checkAllModules">Select All
+							<span></span>
+						</label>
+					</div>
                 </div>
             </div>
 
@@ -253,13 +258,23 @@
 						}
 						?>
 					</select>
-					<label><input type="checkbox" id="checkAll" name="checkAll"> Select All</label>
+					<div class="m-checkbox-inline mt-1">
+						<label class="m-checkbox m-checkbox--brand">
+							<input type="checkbox" id="checkAll" name="checkAll">Select All
+							<span></span>
+						</label>
+					</div>
                 </div>
             </div>
 
             <div class="col-md-6" id="manpowerDiv">
                 <div class="form-group">
-                    <label><input type="checkbox" id="is_man_power_planning" name="is_man_power_planning" value="1" <?=!empty($user_data) && $user_data->is_man_power_planning == 1 ? "checked" : '';?> > Manpower Planning</label>
+					<div class="m-checkbox-inline">
+						<label class="m-checkbox m-checkbox--brand">
+							<input type="checkbox" id="is_man_power_planning" value="1" name="is_man_power_planning" <?=!empty($user_data) && $user_data->is_man_power_planning == 1 ? "checked" : '';?> >Manpower Planning
+							<span></span>
+						</label>
+					</div>
                 </div>
             </div>
         </div>
@@ -292,10 +307,20 @@
 						<?php endforeach;?>
 					</select>
 					<!-- @kiran@07042025 - 380511 - Select All Option for Modules For Admin Purpose -->
-					<label class="mt-2"><input type="checkbox" class="checkbox" id="checkAllAdminModules" name="checkAllAdminModules"> Select All</label>
+					<div class="m-checkbox-inline mt-1">
+						<label class="m-checkbox m-checkbox--brand">
+							<input type="checkbox" id="checkAllAdminModules" name="checkAllAdminModules">Select All
+							<span></span>
+						</label>
+
+						<label class="m-checkbox m-checkbox--brand">
+							<input type="checkbox" id="moduleMarkNA" name="module_marked_na" value="1" <?=$user_data->user_admin_modules == '00000' ? 'checked' : '';?>>Marked as NA
+							<span></span>
+						</label>
+					</div>
 					<!-- end -->
 					<!-- @kiran@05052025 - Improvement - Add option to select NA in admin for module purpose -->
-					<label class="mt-2 ml-2"><input type="checkbox" class="checkbox" id="moduleMarkNA" name="module_marked_na" value="1" <?=$user_data->user_admin_modules == '00000' ? 'checked' : '';?>> Marked as NA</label>
+					
 					<!-- end -->
                 </div>
             </div>

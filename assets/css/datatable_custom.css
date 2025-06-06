@@ -125,15 +125,6 @@ button.dt-button:hover:not(.disabled), div.dt-button:hover:not(.disabled), a.dt-
         border-bottom: none;
     }
     table.dataTable thead .sorting_asc { background-position-y: 14px;}
-
-    /* Style when input has text (not showing placeholder) */
-    input.m-input:not(:placeholder-shown) {
-        background-color: #F8FAFC;
-        color: #6E7079;
-    }
-    input.m-input:placeholder-shown {
-        color: #AEAEAE;
-    }
     #plantlisttable thead th, #plantlisttable td {
         border-top: none;
         border-bottom: none;
