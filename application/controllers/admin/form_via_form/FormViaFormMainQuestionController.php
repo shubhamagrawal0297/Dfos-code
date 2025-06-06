@@ -2149,10 +2149,10 @@ class FormViaFormMainQuestionController extends CI_Controller
             "question_info3",
             "question_info4",
             "question_info5",
-            "is_hide_question",
-            "critical_point_mapping",
-            "question_info_display",
-            "image_attachment",
+            "is_hide_question",//15
+            "critical_point_mapping", //16
+           // "question_info_display", //17
+           "image_attachment",  //18
             "image_attachment_mandatory",
             "show_external_view",
             "is_remark",
@@ -5945,7 +5945,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             $this->session->set_flashdata('success', 'Excel Imported Successfully'); //echo "last555";
             $backUrl=site_url().'admin/formviaform/main/field/excel-upload/'.$fvf_main_form_id; //@gunjan@23052025 - Added redirection url
             //redirect(site_url().'admin/web/formviaform/main/draft/section/list/'.$linkedFormID.'/'.$auditID.'?is_informationform=1&redirect=workflow_list');exit;
-            echo site_url() . 'admin/web/formviaform/main/draft/section/list/' . $linkedFormID . '/' . $auditID . '?is_informationform=1&redirect=workflow_list&backUrl='.$backUrl;
+            echo site_url() . 'admin/web/formviaform/main/draft/section/list/' . $linkedFormID . '/' . $auditID . '?is_informationform=1&redirect=pqcs_upload&backUrl='.$backUrl;
             exit;
         } else {
             $this->session->set_flashdata('error', 'Something went wrong');
@@ -15272,7 +15272,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             $auditID = $auditIDDetails['0']->fvf_main_audit_id;
             $this->session->set_flashdata('success', 'Excel Imported Successfully'); //echo "last555";
             $backUrl=site_url().'admin/formviaform/main/field/excel-upload/'.$fvf_main_form_id; //@gunjan@23052025 - Added redirection url
-            echo site_url() . 'admin/web/formviaform/main/draft/section/list/' . $linkedFormID . '/' . $auditID . '?is_informationform=1&redirect=workflow_list&backUrl='.$backUrl;
+            echo site_url() . 'admin/web/formviaform/main/draft/section/list/' . $linkedFormID . '/' . $auditID . '?is_informationform=1&redirect=pqcs_upload&backUrl='.$backUrl;
             exit;
         } else {
             $this->session->set_flashdata('error', 'Something went wrong');
