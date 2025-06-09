@@ -18,6 +18,11 @@ $this->load->view("layout/header");
 	/* #sample_1 tbody td{
 		min-width:140px;
 	} */
+
+	.datepicker table tr td.disabled{
+		background-color: #F8FAFC !important;
+	}
+
 	#sample_1 th:nth-child(1) { min-width: 40px; }
 	#sample_1 th:nth-child(2), #sample_1 th:nth-child(3), #sample_1 th:nth-child(16) { min-width: 140px; }
 	#sample_1 th:nth-child(12), #sample_1 th:nth-child(13),#sample_1 th:nth-child(14), #sample_1 th:nth-child(15) { min-width: 75px; }

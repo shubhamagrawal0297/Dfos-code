@@ -12,6 +12,10 @@ $this->load->view("layout/header");
 		background-color: #F8FAFC !important;
 		/*display: none;*/
 	}
+
+	.datepicker table tr td.disabled{
+		background-color: #F8FAFC !important;
+	}
 	#sample_1 th:nth-child(2), #sample_1 th:nth-child(3), #sample_1 th:nth-child(15) { min-width: 140px; }
 	#sample_1 th:nth-child(12), #sample_1 th:nth-child(13),#sample_1 th:nth-child(14), #sample_1 th:nth-child(11) { min-width: 75px; }
 	#sample_1 > thead, #sample_2 > thead{ background-color: #fff;}
@@ -532,6 +536,7 @@ $this->load->view("layout/header");
 			clearBtn: true,
 			todayHighlight: true,
 			orientation: "bottom left",
+			startDate: new Date(), // Disable past dates
 			templates: {
 				leftArrow: '<i class="la la-angle-left"></i>',
 				rightArrow: '<i class="la la-angle-right"></i>'

@@ -26,6 +26,9 @@ $this->load->view("layout/header");
 		background-color: #F8FAFC !important;
 		color: #6C7D91 !important;
 	}
+	.datepicker table tr td.disabled{
+		background-color: #F8FAFC !important;
+	}
 </style>
 <div class="m-content">
 	<?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
@@ -533,6 +536,7 @@ $this->load->view("layout/header");
         clearBtn: true,
         todayHighlight: true,
         orientation: "bottom left",
+		startDate: new Date(), // Disable past dates
         templates: {
             leftArrow: '<i class="la la-angle-left"></i>',
             rightArrow: '<i class="la la-angle-right"></i>'
@@ -558,6 +562,7 @@ $this->load->view("layout/header");
 	        clearBtn: true,
 	        todayHighlight: true,
 	        orientation: "bottom left",
+			startDate: new Date(), // Disable past dates
 	        templates: {
 	            leftArrow: '<i class="la la-angle-left"></i>',
 	            rightArrow: '<i class="la la-angle-right"></i>'

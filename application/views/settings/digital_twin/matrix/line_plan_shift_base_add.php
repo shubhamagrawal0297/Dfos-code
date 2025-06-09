@@ -13,7 +13,7 @@ $this->load->view("layout/header");
     	padding-left: 4px;
 	}
 	.datepicker table tr td.disabled{
-		background-color: #edeef3 !important;
+		background-color: #F8FAFC !important;
 	}
 	.select2-dropdown {
 	  z-index: 3;
@@ -490,6 +490,7 @@ $this->load->view("layout/header");
         clearBtn: true,
         todayHighlight: true,
         orientation: "bottom left",
+		startDate: new Date(), // Disable past dates
         templates: {
             leftArrow: '<i class="la la-angle-left"></i>',
             rightArrow: '<i class="la la-angle-right"></i>'
@@ -503,6 +504,7 @@ $this->load->view("layout/header");
         clearBtn: true,
         todayHighlight: true,
         orientation: "bottom left",
+		startDate: new Date(), // Disable past dates
         templates: {
             leftArrow: '<i class="la la-angle-left"></i>',
             rightArrow: '<i class="la la-angle-right"></i>'
@@ -516,6 +518,7 @@ $this->load->view("layout/header");
         clearBtn: true,
         todayHighlight: true,
         orientation: "bottom left",
+		startDate: new Date(), // Disable past dates
         templates: {
             leftArrow: '<i class="la la-angle-left"></i>',
             rightArrow: '<i class="la la-angle-right"></i>'
@@ -539,6 +542,7 @@ $this->load->view("layout/header");
 	        clearBtn: true,
 	        todayHighlight: true,
 	        orientation: "bottom left",
+			startDate: new Date(), // Disable past dates
 	        templates: {
 	            leftArrow: '<i class="la la-angle-left"></i>',
 	            rightArrow: '<i class="la la-angle-right"></i>'
@@ -552,6 +556,7 @@ $this->load->view("layout/header");
 	        clearBtn: true,
 	        todayHighlight: true,
 	        orientation: "bottom left",
+			startDate: new Date(), // Disable past dates
 	        templates: {
 	            leftArrow: '<i class="la la-angle-left"></i>',
 	            rightArrow: '<i class="la la-angle-right"></i>'
@@ -620,6 +625,7 @@ $this->load->view("layout/header");
 				        clearBtn: true,
 				        todayHighlight: true,
 				        orientation: "bottom left",
+						startDate: new Date(), // Disable past dates
 				        templates: {
 				            leftArrow: '<i class="la la-angle-left"></i>',
 				            rightArrow: '<i class="la la-angle-right"></i>'
@@ -637,6 +643,7 @@ $this->load->view("layout/header");
 				        clearBtn: true,
 				        todayHighlight: true,
 				        orientation: "bottom left",
+						startDate: new Date(), // Disable past dates
 				        templates: {
 				            leftArrow: '<i class="la la-angle-left"></i>',
 				            rightArrow: '<i class="la la-angle-right"></i>'
@@ -659,6 +666,7 @@ $this->load->view("layout/header");
 		        clearBtn: true,
 		        todayHighlight: true,
 		        orientation: "bottom left",
+				startDate: new Date(), // Disable past dates
 		        templates: {
 		            leftArrow: '<i class="la la-angle-left"></i>',
 		            rightArrow: '<i class="la la-angle-right"></i>'
@@ -671,6 +679,7 @@ $this->load->view("layout/header");
 		        clearBtn: true,
 		        todayHighlight: true,
 		        orientation: "bottom left",
+				startDate: new Date(), // Disable past dates
 		        templates: {
 		            leftArrow: '<i class="la la-angle-left"></i>',
 		            rightArrow: '<i class="la la-angle-right"></i>'
@@ -785,6 +794,7 @@ $this->load->view("layout/header");
 					        clearBtn: true,
 					        todayHighlight: true,
 					        orientation: "bottom left",
+							startDate: new Date(), // Disable past dates
 					        templates: {
 					            leftArrow: '<i class="la la-angle-left"></i>',
 					            rightArrow: '<i class="la la-angle-right"></i>'
@@ -799,6 +809,7 @@ $this->load->view("layout/header");
 					        clearBtn: true,
 					        todayHighlight: true,
 					        orientation: "bottom left",
+							startDate: new Date(), // Disable past dates
 					        templates: {
 					            leftArrow: '<i class="la la-angle-left"></i>',
 					            rightArrow: '<i class="la la-angle-right"></i>'
