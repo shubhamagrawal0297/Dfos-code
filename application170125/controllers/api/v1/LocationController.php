@@ -23,7 +23,8 @@ class LocationController extends REST_Controller {
         if($user_id)
         {
             $headers = $this->input->request_headers();
-
+            //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
             if (array_key_exists('Authorization', $headers) && !empty($headers['Authorization'])) 
             {
                 $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
@@ -81,7 +82,8 @@ class LocationController extends REST_Controller {
         if($module_id)
         {
             $headers = $this->input->request_headers();
-
+            //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
             if (array_key_exists('Authorization', $headers) && !empty($headers['Authorization'])) 
             {
                 $location_data = $this->ModuleModel->getModuleResourceList($module_id);
@@ -122,6 +124,8 @@ class LocationController extends REST_Controller {
         if($resource_id)
         {
             $headers = $this->input->request_headers();
+                        //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
             if (array_key_exists('Authorization', $headers) && !empty($headers['Authorization'])) 
             {
                 $where_array = array("resource_id"=>$resource_id,"limit"=>$limit);
