@@ -66,7 +66,7 @@ $this->load->view("layout/header");
 							<tr id="rowId_1">
 								<td>
 									<div class="input-group date">
-										<input class="form-control m-input plandate" type="text" value="<?=(!empty($edit_data) && $edit_data->plan_date != '0000-00-00' ? date('d-m-Y',strtotime($edit_data->plan_date)) : date('d-m-Y'));?>" name="plandate[]" placeholder="DD-MM-YYYY" readonly >
+										<input class="form-control m-input plandate" id="plandate" type="text" value="<?=(!empty($edit_data) && $edit_data->plan_date != '0000-00-00' ? date('d-m-Y',strtotime($edit_data->plan_date)) : date('d-m-Y'));?>" name="plandate[]" placeholder="DD-MM-YYYY" readonly >
 										<span class="input-group-addon">
 											<i class="la la-calendar"></i>
 										</span>
@@ -106,7 +106,7 @@ $this->load->view("layout/header");
 									</div>
 								</td>
 								<td>
-									<div class='input-group date datefilter1'>
+									<div class='input-group date datefilter1' id="datefilter1">
 										<input type='text' name="end_date[]" class="dateEnd form-control m-input endDate_1" value="<?=(!empty($edit_data) && $edit_data->end_date != '0000-00-00' ? date('d-m-Y',strtotime($edit_data->end_date)) : date('d-m-Y'));?>" readonly  placeholder="DD-MM-YYYY" data-date-format="dd-mm-yyyy"/>
 										<span class="input-group-addon">
 											<i class="la la-calendar"></i>
@@ -429,32 +429,35 @@ $this->load->view("layout/header");
         clearBtn: true,
         todayHighlight: true,
         orientation: "bottom left",
+		startDate: new Date(), // Disable past dates
         templates: {
             leftArrow: '<i class="la la-angle-left"></i>',
             rightArrow: '<i class="la la-angle-right"></i>'
         }
     });
     $('#datefilter').datepicker({
-        format: 'dd-mm-yyyy',
+       	format: 'dd-mm-yyyy',
 	    changeMonth: true,
 		changeYear: true,
         todayBtn: "linked",
         clearBtn: true,
         todayHighlight: true,
         orientation: "bottom left",
+		startDate: new Date(), // Disable past dates
         templates: {
             leftArrow: '<i class="la la-angle-left"></i>',
             rightArrow: '<i class="la la-angle-right"></i>'
         }
     });
     $('#datefilter1').datepicker({
-        format: 'dd-mm-yyyy',
+       	format: 'dd-mm-yyyy',
 	    changeMonth: true,
 		changeYear: true,
         todayBtn: "linked",
         clearBtn: true,
         todayHighlight: true,
         orientation: "bottom left",
+		startDate: new Date(), // Disable past dates
         templates: {
             leftArrow: '<i class="la la-angle-left"></i>',
             rightArrow: '<i class="la la-angle-right"></i>'
@@ -657,6 +660,8 @@ $this->load->view("layout/header");
 				        }
 				    });
 
+					console.log(moment(shiftstartdate).format('DD-MM-YYYY'));
+
 				    $(startDateid).val(moment(shiftstartdate).format('DD-MM-YYYY'));
 				    $(endDateid).val(moment(shiftenddate).format('DD-MM-YYYY'));
 	            }
@@ -792,31 +797,31 @@ $this->load->view("layout/header");
                 		$(endDate).datepicker("destroy");
                 		$(startDate).datepicker({
                 			format: 'dd-mm-yyyy',
-						    changeMonth: true,
+							changeMonth: true,
 							changeYear: true,
-				        	"setDate": new Date(),
-					        todayBtn: "linked",
-					        clearBtn: true,
-					        todayHighlight: true,
-					        orientation: "bottom left",
-					        templates: {
-					            leftArrow: '<i class="la la-angle-left"></i>',
-					            rightArrow: '<i class="la la-angle-right"></i>'
-					        }
+							todayBtn: "linked",
+							clearBtn: true,
+							todayHighlight: true,
+							orientation: "bottom left",
+							startDate: new Date(), // Disable past dates
+							templates: {
+								leftArrow: '<i class="la la-angle-left"></i>',
+								rightArrow: '<i class="la la-angle-right"></i>'
+							}
 					    });
 				    	$(endDate).datepicker({
 				    		format: 'dd-mm-yyyy',
-						    changeMonth: true,
+							changeMonth: true,
 							changeYear: true,
-				    		"setDate": new Date(),
-					        todayBtn: "linked",
-					        clearBtn: true,
-					        todayHighlight: true,
-					        orientation: "bottom left",
-					        templates: {
-					            leftArrow: '<i class="la la-angle-left"></i>',
-					            rightArrow: '<i class="la la-angle-right"></i>'
-					        }
+							todayBtn: "linked",
+							clearBtn: true,
+							todayHighlight: true,
+							orientation: "bottom left",
+							startDate: new Date(), // Disable past dates
+							templates: {
+								leftArrow: '<i class="la la-angle-left"></i>',
+								rightArrow: '<i class="la la-angle-right"></i>'
+							}
 					    });
   					}else{
   						if(called_count == 0){
