@@ -13,6 +13,9 @@
         width: stretch; /* Older Safari */
         margin-right: 10px;
     }
+    .btn-div:last-child {
+        margin-right: 0;
+    }
     .btn-twin-header{
         display: flex;
     }

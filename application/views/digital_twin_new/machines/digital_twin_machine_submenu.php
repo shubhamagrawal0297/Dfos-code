@@ -1,6 +1,11 @@
 <?php $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE']; ?>
 <div class="row mb-0 p-4 bg-white ml-0 mr-0" style="margin-top: 20px;">
     <div class="col-md-12 btn-twin-header pl-0 pr-0">
+        <div class="btn-div">
+            <a href="<?=site_url('admin/mould/add/')?><?=$location_id?>?type=<?=$type;?>" class="btn btn-twins <?=$active_machine == 'model' ? 'btn-success' : 'btn-default';?>">
+                <?=(isset($user_role) && $user_role == 8 ? '' : 'Add')?> Models
+            </a>
+        </div>
         <?php if(!empty($production_type) && $production_type->production_planning_type == 'quantity') : ?>
         <div class="btn-div">
             <a href="<?=site_url('admin/production/quantity/add/')?><?=$location_id?>?type=<?=$type;?>" class="btn btn-twins <?=$active_machine == 'quantity' ? 'btn-success': 'btn-default';?> ">
@@ -22,11 +27,6 @@
             </a>
         </div>
         <?php endif; ?>
-        <div class="btn-div">
-            <a href="<?=site_url('admin/mould/add/')?><?=$location_id?>?type=<?=$type;?>" class="btn btn-twins <?=$active_machine == 'model' ? 'btn-success' : 'btn-default';?>">
-                <?=(isset($user_role) && $user_role == 8 ? '' : 'Add')?> Models
-            </a>
-        </div>
     </div>
 </div>
 <!-- <a style="float: right;" href="<?=$back_url;?>" class="btn btn-blueButton "> Back</a> -->

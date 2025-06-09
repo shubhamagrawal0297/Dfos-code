@@ -13,16 +13,20 @@ $this->load->view("layout/header");
     	padding-left: 4px;
 	}
 	.datepicker table tr td.disabled{
-		background-color: #edeef3 !important;
+		background-color: #F8FAFC !important;
 	}
 	.datepicker{
 		z-index: 100000 !important;
 	}
+	#sample_1 th:nth-child(3), #sample_1 th:nth-child(4), #sample_1 th:nth-child(17) { min-width: 140px; }
+	#sample_1 th:nth-child(2),#sample_1 th:nth-child(16), #sample_1 th:nth-child(13),#sample_1 th:nth-child(14), #sample_1 th:nth-child(15) { min-width: 75px; }
 	div.dt-buttons{ right: 0 !important;}
     button.dt-button { margin-right: 0 !important;}
     table#sample_1.dataTable.no-footer { border-bottom: none !important;}
 	#sample_2_wrapper { margin-top: 0;}
 	#sample_1 > thead, #sample_2 > thead{ background-color: #fff;}
+	#sample_2 th:nth-child(3), #sample_2 th:nth-child(2) { min-width: 150px; }
+	#sample_2 th:nth-child(8) { min-width: 100px; }
 </style>
 <div class="m-content">
 	<?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
@@ -66,7 +70,7 @@ $this->load->view("layout/header");
 							<tr id="rowId_1">
 								<td>
 									<div class="input-group date">
-										<input class="form-control m-input plandate" id="plandate" type="text" value="<?=(!empty($edit_data) && $edit_data->plan_date != '0000-00-00' ? date('d-m-Y',strtotime($edit_data->plan_date)) : date('d-m-Y'));?>" name="plandate[]" placeholder="DD-MM-YYYY" readonly >
+										<input class="form-control m-input plandate" type="text" value="<?=(!empty($edit_data) && $edit_data->plan_date != '0000-00-00' ? date('d-m-Y',strtotime($edit_data->plan_date)) : date('d-m-Y'));?>" name="plandate[]" placeholder="DD-MM-YYYY" readonly >
 										<span class="input-group-addon">
 											<i class="la la-calendar"></i>
 										</span>
@@ -83,7 +87,7 @@ $this->load->view("layout/header");
 									</select>
 								</td>
 								<td>
-									<select class="form-control m-input" onchange="functionShiftUpdate('1')" id="shiftid_1" name="shift_id[]" required >
+									<select class="form-control m-input shiftSelect" onchange="functionShiftUpdate('1')" id="shiftid_1" name="shift_id[]" required >
 										<option value="">All Shift</option>
 										<?php if(!empty($shift_list)) : ?>
 											<?php foreach ($shift_list as $skey => $svalue) : ?>
@@ -106,7 +110,7 @@ $this->load->view("layout/header");
 									</div>
 								</td>
 								<td>
-									<div class='input-group date datefilter1' id="datefilter1">
+									<div class='input-group date datefilter1'>
 										<input type='text' name="end_date[]" class="dateEnd form-control m-input endDate_1" value="<?=(!empty($edit_data) && $edit_data->end_date != '0000-00-00' ? date('d-m-Y',strtotime($edit_data->end_date)) : date('d-m-Y'));?>" readonly  placeholder="DD-MM-YYYY" data-date-format="dd-mm-yyyy"/>
 										<span class="input-group-addon">
 											<i class="la la-calendar"></i>
@@ -148,7 +152,7 @@ $this->load->view("layout/header");
 
 	<div class="m-portlet m-portlet--mobile">
 		<div class="m-portlet__body">
-			<table id="sample_1" class="table-bordered display nowrap table-responsive" style="width:100%">
+			<table id="sample_1" class="table-bordered display table-responsive" style="width:100%">
 				<thead>
 					<tr> 
 						<th>Sr.No</th>
@@ -306,20 +310,38 @@ $this->load->view("layout/header");
             <div class="modal-body">
                 <form method="post" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/extend_plan');?>">
                 	<input type="hidden" name="planning_id" id="planning_id" value="">
-                	<div class="form-group">
-                		<div class='input-group date' id='plan_end_date'>
-			            <input type='text' name="plan_end_date" class="form-control m-input plan_end_date" value="<?=date('d-m-Y');?>" readonly  placeholder="DD-MM-YYYY"/>
-                            <span class="input-group-addon">
-                                <i class="la la-calendar"></i>
-                            </span>
-                        </div>
-                	</div>
-                	<div class="form-group">
-                		<input class="form-control m-input plan_end_time" id="plan_end_time" type="text" value="" name="plan_end_time" required="" placeholder="00:00:00" >
-                	</div>
-                	<div class="form-group text-right">
-                		<input type="submit" class="btn btn-primary" name="Update" value="Update" />
-                	</div>
+					<div class="m-portlet__body">
+						<div class="row">
+							<div class="col-md-12">
+								<div class="form-group input-group date" id="plan_start_date">
+									<label class="form-label">Plan end date</label>
+									<input type='text' name="plan_end_date" class="form-control m-input plan_end_date" value="<?=date('d-m-Y');?>" readonly  placeholder="DD-MM-YYYY"/>
+									<span class="input-group-addon">
+										<i class="la la-calendar"></i>
+									</span>
+								</div>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-md-12">
+								<div class="form-group">
+									<label class="form-label">Plan end time</label>
+									<input class="form-control m-input plan_end_time" id="plan_end_time" type="text" value="" name="plan_end_time" required="" placeholder="00:00:00" >
+								</div>
+							</div>
+						</div>
+					</div>
+                	<div class="m-portlet__foot m-portlet__foot--fit">
+						<div class="m-form__actions">
+							<div class="row">
+								<div class="col-12">
+									<button type="Submit" class="btn btn-success">
+										Submit
+									</button>
+								</div>
+							</div>
+						</div>
+					</div>
                 </form>
             </div>
         </div>
@@ -341,13 +363,27 @@ $this->load->view("layout/header");
 				<form method="get" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/updatePlanStatus');?>">
 					<input type="hidden" id="plan_id_input" name="planned_id" value="" >
 					<input type="hidden" id="status_input" name="status" value="" >
-					<div class="form-group">
-						<label for="remark">Add a remark:</label>
-						<input class="form-control m-input" type="text" name="remark" id="remark" required />		
+					<div class"m-portlet__body">
+						<div class="row">
+							<div class="col-md-12">
+								<div class="form-group">
+									<label for="remark">Add a remark:</label>
+									<input class="form-control m-input" type="text" name="remark" id="remark" required />
+								</div>
+							</div>
+						</div>
 					</div>
-					<div class="form-group text-right">
-                		<input type="submit" class="btn btn-primary" name="Update" value="Update" />
-                	</div>
+                	<div class="m-portlet__foot m-portlet__foot--fit">
+						<div class="m-form__actions">
+							<div class="row">
+								<div class="col-12">
+									<button type="Submit" class="btn btn-success">
+										Submit
+									</button>
+								</div>
+							</div>
+						</div>
+					</div>
 				</form>				
             </div>
         </div>
@@ -386,6 +422,7 @@ $this->load->view("layout/header");
 <script type="text/javascript">
 	
 	$(".model-id").select2({placeholder:'Select Model'});
+	$(".shiftSelect").select2({placeholder:'Select Model'});
 	// window.onbeforeunload = function(e) {
 	//   	return 'Dialog text here.';
 	// };
@@ -450,7 +487,7 @@ $this->load->view("layout/header");
         }
     });
     $('#datefilter1').datepicker({
-       	format: 'dd-mm-yyyy',
+        format: 'dd-mm-yyyy',
 	    changeMonth: true,
 		changeYear: true,
         todayBtn: "linked",
@@ -483,7 +520,7 @@ $this->load->view("layout/header");
     	//var rowHtml = '<div class="row col-md-12" id="rowId_'+j+'" ><div class="col-md-2 colwith"><div class="input-group date datefilter1" id="plandate"><input type="text" name="plandate[]" class="form-control m-input plantdate_'+j+'" value="" readonly  placeholder="MM/DD/YYYY"/><span class="input-group-addon"><i class="la la-calendar"></i></span></div></div><div class="col-md-2 colwith"><div class="form-group"><input type="hidden" value="" name="id[]"><select class="form-control m-input model-id" id="modelId_'+j+'" name="mould_id[]" required ><option value="">Select Model</option><?php if(!empty($mould_list)) : ?><?php foreach ($mould_list as $key => $value) : ?><option value="<?=$value->mould_id;?>" ><?=$value->mould_name;?></option><?php endforeach; ?><?php endif; ?></select></div></div><div class="col-md-2 colwith"><div class="form-group"><select class="form-control m-input" id="shiftid_'+j+'" name="shift_id[]" onchange="functionShiftUpdate('+j+')" required><option value="">All Shift</option><?php if(!empty($shift_list)) : ?><?php foreach ($shift_list as $skey => $svalue) : ?><option value="<?=$svalue->shift_id;?>"><?=$svalue->shift_name;?></option><?php endforeach; ?><?php endif; ?></select></div></div><div class="col-md-2 colwith"><div class="input-group date datefilter" id="datefilter"><input type="text" name="start_date[]" class="form-control m-input startDate_'+j+'" value="" readonly  placeholder="DD-MM-YYYY"/><span class="input-group-addon"><i class="la la-calendar"></i></span></div></div><div class="col-md-2 colwith"><div class="form-group"><input class="form-control m-input start_time startTime_'+j+'" onchange="functionCheckStartDate('+j+')" id="start_time" type="text" value="" name="start_time[]" required="" placeholder="00:00:00" ></div></div><div class="col-md-2 colwith"><div class="input-group date datefilter1" id="datefilter1"><input type="text" name="end_date[]" class="form-control m-input endDate_'+j+'" value="" readonly  placeholder="DD-MM-YYYY"/><span class="input-group-addon"><i class="la la-calendar"></i></span></div></div><div class="col-md-2 colwith"><div class="form-group"  ><input class="form-control m-input end_time endTime_'+j+'" onchange="functionCheckEndTime('+j+')" id="end_time" type="text" value="" name="end_time[]" required="" placeholder="00:00:00" ></div></div><div class="col-md-2 colwith"><div class="form-group" style="display: flex;" ><input type="hidden" name="total_npa[]" value="0" id="npaCount_'+j+'"><i class="fa fa-calculator" id="getPlan" onclick="functionModelChange('+j+')" style="font-size: 30px;color: #555696;margin-top: 3px;cursor: pointer;" title="Get Plan Production" ></i><input type="number" class="form-control m-input timePlan" id="totalProduction_'+j+'" name="total_plan_production[]"  value="0"   placeholder="" required /><i style="float: left;cursor: pointer;" class="fa fa-close mt-3 ml-3 unitkpideleterow" onclick="functionDeleteRow('+j+')" data-id="" data-rel="checkboxOptionTable"></i></div></div></div>';
 		var rowHtml = `<tr id="rowId_`+j+`">
 								<td>
-									<div class="input-group date datefilter1">
+									<div class="input-group date datefilter1" id="plandate">
 										<input class="form-control m-input plantdate_`+j+`" type="text" value="<?=(!empty($edit_data) && $edit_data->plan_date != '0000-00-00' ? date('d-m-Y',strtotime($edit_data->plan_date)) : date('d-m-Y'));?>" name="plandate[]" placeholder="DD-MM-YYYY" readonly >
 										<span class="input-group-addon">
 											<i class="la la-calendar"></i>
@@ -501,7 +538,7 @@ $this->load->view("layout/header");
 									</select>
 								</td>
 								<td>
-									<select class="form-control m-input" onchange="functionShiftUpdate(`+j+`)" id="shiftid_`+j+`" name="shift_id[]" required >
+									<select class="form-control m-input shiftSelect" onchange="functionShiftUpdate(`+j+`)" id="shiftid_`+j+`" name="shift_id[]" required >
 										<option value="">All Shift</option>
 										<?php if(!empty($shift_list)) : ?>
 											<?php foreach ($shift_list as $skey => $svalue) : ?>
@@ -524,7 +561,7 @@ $this->load->view("layout/header");
 									</div>
 								</td>
 								<td>
-									<div class='input-group date'>
+									<div class='input-group date datefilter1' id='datefilter1'>
 										<input type='text' name="end_date[]" class="dateEnd form-control m-input endDate_`+j+`" value="<?=(!empty($edit_data) && $edit_data->end_date != '0000-00-00' ? date('d-m-Y',strtotime($edit_data->end_date)) : date('d-m-Y'));?>" readonly  placeholder="DD-MM-YYYY" data-date-format="dd-mm-yyyy"/>
 										<span class="input-group-addon">
 											<i class="la la-calendar"></i>
@@ -546,6 +583,7 @@ $this->load->view("layout/header");
 							</tr>`;
     	$("#sample_2 > tbody").append(rowHtml);
     	$(".model-id").select2({placeholder:'Select Model'});
+		$(".shiftSelect").select2({placeholder:'Select Shift'});
     	$('.start_time').timepicker({minuteStep: 1,secondStep: 1,showSeconds: true,showMeridian: false});
     	$('.end_time').timepicker({minuteStep: 1,secondStep: 1,showSeconds: true,showMeridian: false});
     	$('.datefilter').datepicker({
@@ -562,6 +600,7 @@ $this->load->view("layout/header");
 	        }
 	    });
     	$('.datefilter1').datepicker({
+			startDate: new Date(),
 	        format: 'dd-mm-yyyy',
 	    	changeMonth: true,
 			changeYear: true,

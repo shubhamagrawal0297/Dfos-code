@@ -29,6 +29,9 @@ class SubResourceController extends CI_Controller
         $data['resource_id'] = $resource_id;
         $data['subresource_list'] = $this->SubResourceModel->getSubResourceList($resource_id);
         // echo '<pre>';print_r($data['subresource_list']); echo '</pre>';exit;
+        $data['location_id'] = $resource_id;
+        $data['active_twin'] = 'machine';
+        $data['active_info'] = 'resource';
         $this->load->view('settings/infra/infraSettings/resource/subresource/subresource_list', $data);
     }
 

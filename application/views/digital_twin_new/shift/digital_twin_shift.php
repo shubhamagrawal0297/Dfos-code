@@ -46,12 +46,12 @@ $this->load->view("layout/header");
                 <thead>
                     <tr>
                         <th>ID</th>
-                        <th>Action</th>
                         <th>Shift Name</th>
                         <th>Start Time</th>
                         <th>End Time</th>
                         <th>Total Hours</th>
                         <th>Working Days</th>
+                        <th>Action</th>
                     </tr>
                 </thead>
             </table>
@@ -145,17 +145,24 @@ function ajaxTableLoad(is_filter=null){
         },
         'columns': [
             { data: 'shift_id', width: '20%'},
+            { data: 'shift_name' },
+            { data: 'start_time' },
+            { data: 'end_time' },
+            { data: 'total_hours' },
+            // { data: 'working_days' },
             {
-                // data:'',
-                // render: function (data, type, detail, meta) {
-                //     var html_action = '';
-                //     var deletemsg = "'Are you sure want to delete?'";
-                //     html_action +=  `<i rel="${detail.shift_id}" class="flaticon-edit-1 editShiftBtn control_icons" title="Edit"></i>`;
-                //     html_action +=  `<i rel="${detail.shift_id}" class="ml-2 fa fa-clock-o editShiftHour deleteIcon control_icons" title="Shift Dashboard Setting"></i>`;
-                //     html_action +=  `<a href="${site_url}admin/digital-twin-new/shift-delete/${detail.shift_id}" onclick="return confirm(${deletemsg})"><i class="fa fa-trash-o deleteIcon control_icons" title="Delete"></i></a>`;
-                //     return html_action;
-                // },
-
+                data: 'working_days',
+                render: function (data, type, row, meta) {
+                    if (!data) return '';
+                    var days = data.split(',');
+                    var html = '';
+                    days.forEach(function(day) {
+                        html += `<span class="weekday-badge">${day.trim().substring(0, 3).toUpperCase()}</span> `;
+                    });
+                    return html;
+                }
+            },
+            {
                 data:'',
                 // class:'text-center',
                 render: function (data, type, detail, meta) {
@@ -179,23 +186,6 @@ function ajaxTableLoad(is_filter=null){
                 width: '20%'
 
             },
-            { data: 'shift_name' },
-            { data: 'start_time' },
-            { data: 'end_time' },
-            { data: 'total_hours' },
-            // { data: 'working_days' },
-            {
-                data: 'working_days',
-                render: function (data, type, row, meta) {
-                    if (!data) return '';
-                    var days = data.split(',');
-                    var html = '';
-                    days.forEach(function(day) {
-                        html += `<span class="weekday-badge">${day.trim().substring(0, 3).toUpperCase()}</span> `;
-                    });
-                    return html;
-                }
-            }
         ]
     });
 }

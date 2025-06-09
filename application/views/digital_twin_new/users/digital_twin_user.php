@@ -91,7 +91,10 @@ $showLogHistoryIcon = $this->user_role == 2?true:false;#2 = Company Admin
     .hidden {
         visibility: hidden;
     }
-    
+    .dataTables_scroll{ display: inline-grid; }
+    input.select2-search__field:placeholder-shown {
+        /* background-color: red !important; */
+    }
 </style>
 <div class="m-content">
     <?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
@@ -104,7 +107,7 @@ $showLogHistoryIcon = $this->user_role == 2?true:false;#2 = Company Admin
                 <a href="<?=site_url();?>admin/user/csv_upload" class="btn btn-white hidden" style="position: absolute; right: 173px; z-index:1"><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</a>
             <?php endif; ?>
             <!-- @bhavesh@24032025 - module selection filter part -->
-            <div class="col-3 pl-0 hidden" style="display: flex; position: absolute; margin-left: calc(16vw); maragin-top: -22px; z-index: 1;">
+            <div class="col-4 pl-0 hidden" style="display: flex; position: absolute; margin-left: calc(16vw); maragin-top: -22px; z-index: 1;">
                 <div class="form-group col-md-8 pl-0 mb-0 moduleSelect">
                     <!-- <label>Module</label> -->
                     <select class="name form-control" name="module[]" id="moduleSelect" style="width: 100%;" multiple="multiple">
@@ -123,7 +126,6 @@ $showLogHistoryIcon = $this->user_role == 2?true:false;#2 = Company Admin
                 <thead>
                     <tr>
                         <th>ID</th>
-                        <th>Action</th>
                         <!-- <th>Action</th> -->
                         <th>Name</th>
                         <th>Email</th>
@@ -142,10 +144,11 @@ $showLogHistoryIcon = $this->user_role == 2?true:false;#2 = Company Admin
                         <th <?= $isMFAAvailable ? '' : 'style="background-color: lightgrey;"' ?>>MFA</th> <!--@maulik@27092024 ##MFA-->
                         <th <?= $is90DaysPasswordAvailable ? '' : 'style="background-color: lightgrey;"' ?>>90 Days Password</th> <!--@gunjan@29102024 ##enable 90 days password update-->
                         <!-- //@kiran@25032025#ssoMultiEmail -->
-                        <?php if($user_role == 2):?>
+                        <?php //if($user_role == 2):?>
                             <th>Login Via Only SSO</th>
-                        <?php endif;?>
+                        <?php //endif;?>
                         <!-- End -->
+                        <th>Action</th>
                     </tr>
                 </head>
             </table>
@@ -155,7 +158,7 @@ $showLogHistoryIcon = $this->user_role == 2?true:false;#2 = Company Admin
 
 <!-- Models View -->
 <div class="modal fade" id="map-usermodel" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog" style="max-width:780px;">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">
@@ -317,61 +320,7 @@ $(document).ready(function(){
         'deferRender': true,
         'columns': [
             { data: 'user_id'},
-            {
-                data: '',
-                class:'text-center',
-                render: function(data, type, detail, meta) {
-                    var html_action = '';
-                    let isEditIconAvailable = `<?=$isEditIconAvailable ? true : false;?>`;
-                    let isDeleteAvailable = `<?=$isDeleteAvailable ? true : false;?>`;
-                    let isMappingAvailable = `<?=$isMappingAvailable ? true : false;?>`;
-                    let isAssignSiteAvailable = `<?=$isAssignSiteAvailable ? true : false;?>`;
-                    let isAssignPlantAvailable = `<?=$isAssignPlantAvailable ? true : false;?>`;
-                    let showLogHistoryIcon = `<?=$showLogHistoryIcon ? true : false;?>`;
-                    var deletemsg = "'Are you sure want to delete?'";
-
-                    if(isEditIconAvailable){
-                        //html_action +=  `<i rel="${detail.user_id}" class="flaticon-edit-1 editUserBtn control_icons" title="Edit"></i>`;
-                        html_action += `<a class="dropdown-item editUserBtn" rel="${detail.user_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>`;
-                    }
-                    if(isMappingAvailable){
-                        //html_action += `<i class="fa fa-sitemap mapUser control_icons ml-2" rel="${detail.user_id}" style="font-size: 20px;cursor: pointer;color: black;" title="Machine Map"></i>`;
-                        html_action += `<a class="dropdown-item mapUser" rel="${detail.user_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Map"> Map </a>`;
-                    }
-                    if(showLogHistoryIcon){
-                        //html_action +=  `<a target="_blank" href="<?=site_url('admin/digital-twin-new/show-log/')?>${detail.user_id}"><i class="fa fa-history logHistoryBtn control_icons ml-2" title="Show User Log History" style="font-size: 20px;cursor: pointer;color: black;"></i></a>`;
-                        html_action += `<a class="dropdown-item" target="_blank" href="<?=site_url('admin/digital-twin-new/show-log/')?>${detail.user_id}"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Log" rel="${detail.user_id}" class="logHistoryBtn"> Log </a>`;
-                    }
-                    if(detail.user_qrcode && detail.user_qrcode_url){
-                        //html_action += `<a href="${detail.user_qrcode_url}" class=" ml-2" target="_blank" style="padding: 15px 10px 12px 0px;"><img src="${detail.user_qrcode_url}" width="39" style="margin-bottom:3%"></a>`;
-                        //target="_blank" href="${detail.user_qrcode_url}"
-                        html_action += `<a class="dropdown-item qrCode" rel="${detail.user_qrcode_url}" href="#"><img src="<?= site_url(); ?>assets/image_used/Qr.svg?>" alt="QR"> QR Details </a>`;
-                    }
-                    if(isAssignSiteAvailable){
-                        //html_action += `<button class="btn btn-secondary mapSitebtn" rel="${detail.user_id}">Assign Site</button>`;
-                        html_action += `<a class="dropdown-item mapSitebtn" rel="${detail.user_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Tag.svg?>" alt="Assign Site"> Assign Site </a>`;
-                    }
-                    if(isAssignPlantAvailable){
-                        //html_action += `<button class="btn btn-secondary ml-2 mapPlantbtn" rel="${detail.user_id}">Assign Plant</button>`;
-                        html_action += `<a class="dropdown-item mapPlantbtn" rel="${detail.user_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Metrix.svg?>" alt="Add Plant"> Add Plant </a>`;
-                    }
-                    if(isDeleteAvailable){
-                        //html_action +=  `<a href="${site_url}admin/user/delete/${detail.user_id}" onclick="return confirm(${deletemsg})"><i class="fa fa-trash-o deleteIcon control_icons" title="Delete"></i></a>`;
-                        html_action += `<a class="dropdown-item" href="${site_url}admin/user/delete/${detail.user_id}" onclick="return confirm(${deletemsg})"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>`;
-                    }
-
-                    return '\
-						<div class="dropdown">\
-							<a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
-                                <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">\
-                            </a>\
-						  	<div class="dropdown-menu dropdown-menu-right">\
-						    	'+html_action+'\
-						  	</div>\
-						</div>\
-                    ';
-                },
-            },
+            
             /*{
                 data:'',
                 render: function (data, type, detail, meta) {
@@ -572,7 +521,7 @@ $(document).ready(function(){
             //@kiran@25032025#ssoMultiEmail
             {
                 data: '',
-                visible: <?= $user_role == 2 ? 'true' : 'false'; ?>,
+                //visible: <?= $user_role == 2 ? 'true' : 'false'; ?>,
                 render: function(data, type, detail, meta) {
                     // if(detail.user_role != "7"){//line commented @kiran@28042025-Improvement - Allow normal user SSO option : Admin
                     //     return '';
@@ -598,8 +547,70 @@ $(document).ready(function(){
                 },
             },
             //End@kiran
+            {
+                data: '',
+                class:'text-center',
+                render: function(data, type, detail, meta) {
+                    var html_action = '';
+                    let isEditIconAvailable = `<?=$isEditIconAvailable ? true : false;?>`;
+                    let isDeleteAvailable = `<?=$isDeleteAvailable ? true : false;?>`;
+                    let isMappingAvailable = `<?=$isMappingAvailable ? true : false;?>`;
+                    let isAssignSiteAvailable = `<?=$isAssignSiteAvailable ? true : false;?>`;
+                    let isAssignPlantAvailable = `<?=$isAssignPlantAvailable ? true : false;?>`;
+                    let showLogHistoryIcon = `<?=$showLogHistoryIcon ? true : false;?>`;
+                    var deletemsg = "'Are you sure want to delete?'";
+
+                    if(isEditIconAvailable){
+                        //html_action +=  `<i rel="${detail.user_id}" class="flaticon-edit-1 editUserBtn control_icons" title="Edit"></i>`;
+                        html_action += `<a class="dropdown-item editUserBtn" rel="${detail.user_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>`;
+                    }
+                    if(isMappingAvailable){
+                        //html_action += `<i class="fa fa-sitemap mapUser control_icons ml-2" rel="${detail.user_id}" style="font-size: 20px;cursor: pointer;color: black;" title="Machine Map"></i>`;
+                        html_action += `<a class="dropdown-item mapUser" rel="${detail.user_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Map"> Map </a>`;
+                    }
+                    if(showLogHistoryIcon){
+                        //html_action +=  `<a target="_blank" href="<?=site_url('admin/digital-twin-new/show-log/')?>${detail.user_id}"><i class="fa fa-history logHistoryBtn control_icons ml-2" title="Show User Log History" style="font-size: 20px;cursor: pointer;color: black;"></i></a>`;
+                        html_action += `<a class="dropdown-item" target="_blank" href="<?=site_url('admin/digital-twin-new/show-log/')?>${detail.user_id}"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Log" rel="${detail.user_id}" class="logHistoryBtn"> Log </a>`;
+                    }
+                    if(detail.user_qrcode && detail.user_qrcode_url){
+                        //html_action += `<a href="${detail.user_qrcode_url}" class=" ml-2" target="_blank" style="padding: 15px 10px 12px 0px;"><img src="${detail.user_qrcode_url}" width="39" style="margin-bottom:3%"></a>`;
+                        //target="_blank" href="${detail.user_qrcode_url}"
+                        html_action += `<a class="dropdown-item qrCode" rel="${detail.user_qrcode_url}" href="#"><img src="<?= site_url(); ?>assets/image_used/Qr.svg?>" alt="QR"> QR Details </a>`;
+                    }
+                    if(isAssignSiteAvailable){
+                        //html_action += `<button class="btn btn-secondary mapSitebtn" rel="${detail.user_id}">Assign Site</button>`;
+                        html_action += `<a class="dropdown-item mapSitebtn" rel="${detail.user_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Tag.svg?>" alt="Assign Site"> Assign Site </a>`;
+                    }
+                    if(isAssignPlantAvailable){
+                        //html_action += `<button class="btn btn-secondary ml-2 mapPlantbtn" rel="${detail.user_id}">Assign Plant</button>`;
+                        html_action += `<a class="dropdown-item mapPlantbtn" rel="${detail.user_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Metrix.svg?>" alt="Add Plant"> Add Plant </a>`;
+                    }
+                    if(isDeleteAvailable){
+                        //html_action +=  `<a href="${site_url}admin/user/delete/${detail.user_id}" onclick="return confirm(${deletemsg})"><i class="fa fa-trash-o deleteIcon control_icons" title="Delete"></i></a>`;
+                        html_action += `<a class="dropdown-item" href="${site_url}admin/user/delete/${detail.user_id}" onclick="return confirm(${deletemsg})"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>`;
+                    }
+
+                    return '\
+						<div class="dropdown">\
+							<a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
+                                <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">\
+                            </a>\
+						  	<div class="dropdown-menu dropdown-menu-right">\
+						    	'+html_action+'\
+						  	</div>\
+						</div>\
+                    ';
+                },
+            },
+            //End Action Column
         ]
     });
+
+    // Remove sensitive columns based on role
+    <?php if($user_role != 2):?>
+        //unset($columns[3], $columns[4]);
+        table.column(16).visible(false);
+    <?php endif; ?>
 
     //@bhavesh24032025 - module filter apply button.
     $(document).on('click', '#btnFilterModule', function(){
@@ -1048,6 +1059,24 @@ $("#sample_1").on("click", ".qrCode", function(){
     $('#qrCodeModel').modal('toggle');
 });
 
+// Use Select2's event to ensure the container exists
+$('#moduleSelect').on('select2:select', function() {
+    var height = $(".select2-container").height();
+    height = height ? height - 38.5 : 0; // Fallback to 0 if height is not defined
+    console.log("Height when selected:", height);
+    // Move dataTable container to avoid overlapping with Select2
+    $(".dataTables_scroll").css("margin-top", height + "px");
+
+});
+$('#moduleSelect').on('select2:unselect', function() {
+    var height = $(".select2-container").height();
+    height = height ? height - 38.5 : 0; // Fallback to 0 if height is not defined
+    console.log("Height when remove:", height);
+    // Move dataTable container to avoid overlapping with Select2
+    $(".dataTables_scroll").css("margin-top", height + "px");
+    // Reset padding-left for search field
+    $(".select2-search__field").css("padding-left", 10 + "px");
+});
 </script>
 
  <!-- @maulik@28102024 - ## seemore user module -->

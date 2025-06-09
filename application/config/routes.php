@@ -3788,3 +3788,7 @@ $route['admin/Dcode'] = 'Welcome/reactDemo';
 //@kiran@22052025#botcallsubmit - BOT call on audit submit
 $route['api/v3/audit/bot-call-submit'] = 'api/v3/formviaform/BotAuditSubmissionController/botHandleSubmission';
 //end
+
+//@bhavesh@04062025 - Machine Add/Edit Info break into multiple pages
+$route['admin/vendor/info'] = 'admin/settings/infra/infraSettings/LocationController/locationVendorInfoAdd';
+$route['admin/xkonnect/info'] = 'admin/settings/infra/infraSettings/LocationController/locationXKonnectInfoAdd';

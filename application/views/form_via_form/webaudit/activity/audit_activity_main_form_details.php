@@ -296,10 +296,11 @@ if (!empty($secondary_forms)) {
             if (isset($page_screen) && $page_screen == 'audit_detail') {
                 $redirectionUrl = "javascript:void(0)";
             } else {
-                $redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $secondary_form->fvf_main_form_id . "?linked_mainaudit_id=" . $secondary_form->linked_mainaudit_id . "&redirect=tasktome_secondary&reference_screen_name=secondary_form&is_detailbtn_form=1";
+                //@kiran@06062025#ncauditsclosurestatus- 386659 - redirect parameter value changed from tasktome_secondary to tasktome_ncaudits_detail
+                $redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $secondary_form->fvf_main_form_id . "?linked_mainaudit_id=" . $secondary_form->linked_mainaudit_id . "&redirect=tasktome_ncaudits_detail&reference_screen_name=secondary_form&is_detailbtn_form=1";
                 if ($secondary_form->is_section_wise_audit) {
                     if ($secondary_form->is_section_show) {
-                        $redirectionUrl = site_url() . "admin/web/formviaform/main/section/" . $secondary_form->fvf_main_form_id . "?linked_mainaudit_id=" . $secondary_form->linked_mainaudit_id . "&redirect=tasktome_secondary&reference_screen_name=secondary_form&is_detailbtn_form=1";
+                        $redirectionUrl = site_url() . "admin/web/formviaform/main/section/" . $secondary_form->fvf_main_form_id . "?linked_mainaudit_id=" . $secondary_form->linked_mainaudit_id . "&redirect=tasktome_ncaudits_detail&reference_screen_name=secondary_form&is_detailbtn_form=1";
                     }
                     if ($secondary_form->fvf_section_id && !$secondary_form->is_section_show) {
                         $redirectionUrl .= "&fvf_section_id=" . $secondary_form->fvf_section_id;
