@@ -488,5 +488,6 @@
     
     .select2-container {
         box-sizing: border-box;
+        width: 100%;
     }
 </style>
