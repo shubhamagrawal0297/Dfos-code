@@ -519,7 +519,7 @@ if ($mainform_data->is_secondary == 1) {
                 $.ajax({
                     xhr: function() {
                         var xhr = new window.XMLHttpRequest();
-                        xhr.upload.addEventListener("progressPqcs2", function(evt) {
+                        xhr.upload.addEventListener("progress", function(evt) {
                             if (evt.lengthComputable) {
                                 var percentComplete = evt.loaded / evt.total * 100;
                                 $('#progressPqcs2').css('width', percentComplete + '%');
@@ -551,7 +551,7 @@ if ($mainform_data->is_secondary == 1) {
                 $.ajax({
                     xhr: function() {
                         var xhr = new window.XMLHttpRequest();
-                        xhr.upload.addEventListener("progressPqcsNdp", function(evt) {
+                        xhr.upload.addEventListener("progress", function(evt) {
                             if (evt.lengthComputable) {
                                 var percentComplete = evt.loaded / evt.total * 100;
                                 $('#progressPqcsNdp').css('width', percentComplete + '%');
@@ -583,7 +583,7 @@ if ($mainform_data->is_secondary == 1) {
                 $.ajax({
                     xhr: function() {
                         var xhr = new window.XMLHttpRequest();
-                        xhr.upload.addEventListener("progressPqcs2npd", function(evt) {
+                        xhr.upload.addEventListener("progress", function(evt) {
                             if (evt.lengthComputable) {
                                 var percentComplete = evt.loaded / evt.total * 100;
                                 $('#progressPqcs2npd').css('width', percentComplete + '%');
