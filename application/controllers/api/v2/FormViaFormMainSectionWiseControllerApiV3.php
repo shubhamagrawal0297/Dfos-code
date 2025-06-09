@@ -1571,6 +1571,16 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             ]);
             //end@kiran
 
+            //@kiran@9062025#allowauditresubmit - 386659 - The NC Audits tab displays the status based on the NC closure form workflow status
+            if($is_resubmit_icon == 1 && $clone_reference_audit_id){
+                $updateData = array(
+                    "deleted_at" => CURRENT_DATETIME,
+                );
+                $this->Sitefunction->updateData("form_via_form_main_audits","fvf_main_audit_id",$clone_reference_audit_id,$updateData);
+                $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_audit_id",$clone_reference_audit_id,$updateData);
+            }
+            //end@kiran@9062025
+
             //@kiran@13122024#trycatchauditsubmit - Audit Submission done (Final submit)
             $this->db->trans_commit();
 
