@@ -9,6 +9,19 @@
     var fvf_schedule_id = "<?= $fvf_schedule_id; ?>";
     var sitecount = "<?= !empty($sitecount) ? $sitecount : ''; ?>";
     var plantlist = "<?= !empty($plantlist) ? count($plantlist) : 0; ?>";
+
+    <?php
+    //@mitesh@09062025#CloneWithInfraData
+    $infra_answers = $other_data ? $other_data->audit_data : '';
+    if(isset($is_clone_icon) && $is_clone_icon==1)
+    {
+        ?>
+        is_fvf_main_plant = "<?=$infra_answers && isset($infra_answers->plant_id) ? $infra_answers->plant_id : ''?>";
+        is_fvf_main_area = "<?=$infra_answers && isset($infra_answers->area_id) ? $infra_answers->area_id : ''?>";
+        is_fvf_main_resource = "<?=$infra_answers && isset($infra_answers->resource_id) ? $infra_answers->resource_id : ''?>";
+        <?php
+    }
+    ?>
     //End -- Variable for Setup Infra
 
     // Plant Selection Start
@@ -18,7 +31,7 @@
             var site_id = $("#infra_siteid").val();
             $("#infra_plantid").empty();
             $("#infra_areaid").empty();
-            plantlistInfra(site_id);
+            plantlistInfra(site_id,is_fvf_main_plant); //@mitesh@09062025#CloneWithInfraData - Plant Id passed as argument
         }
         $("#infra_siteid").on("change", function (e) {
             var site_id = $(this).val();
@@ -27,7 +40,7 @@
             plantlistInfra(site_id);
         }).trigger(trigger);
 
-        function plantlistInfra(site_id) {
+        function plantlistInfra(site_id,plant_id=null) { //@mitesh@09062025#CloneWithInfraData - Plant ID with default null value added as parameter
             $.ajax({
                 type: 'GET',
                 url: site_url + "admin/web/formviaform/infra/plantlist?is_open_url=<?= $is_open_url ?>",
@@ -50,6 +63,11 @@
                         plants_dp.append("<option value=\"" + value.plant_id + "\">" + value
                             .plant_name + "</option>");
                     });
+
+                    if(plant_id) //@mitesh@09062025#CloneWithInfraData
+                    {
+                        $("#infra_plantid").val(plant_id).trigger("change");
+                    }
 
                     if (is_fvf_main_area != 0 && plantcount == 1) {
                         arealistInfra(data[0].plant_id);
@@ -97,6 +115,11 @@
                         area_dp.append("<option value=\"" + value.department_id + "\">" + value
                             .department_name + "</option>");
                     });
+
+                    if(is_fvf_main_area) //@mitesh@09062025#CloneWithInfraData
+                    {
+                        $("#infra_areaid").val(is_fvf_main_area).trigger("change");
+                    }
 
                     if (is_fvf_main_line != 0 && typeof areacount != 'undefined' && areacount == 1) {
                         linelistInfra(data[0].department_id);
@@ -267,6 +290,11 @@
                         resource_dp.append("<option value=\"" + value.resource_id + "\">" + value
                             .resource_name + "</option>");
                     });
+
+                    if(is_fvf_main_resource) //@mitesh@09062025#CloneWithInfraData
+                    {
+                        $("#infra_resourceid").val(is_fvf_main_resource).trigger("change");
+                    }
 
                     if (is_fvf_main_subresource != 0 && typeof resourcecount != 'undefined' && resourcecount ==
                         1) {

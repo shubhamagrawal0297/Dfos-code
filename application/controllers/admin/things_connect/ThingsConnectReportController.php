@@ -383,17 +383,22 @@
             $filterTo = $this->input->get("filterTo");
             $report_type = $this->input->get("report_type");
             $balance_production = $this->input->get("balance_production");
+            $model_id = $this->input->get("model_id");
             $hours = $this->input->get("hours");
             if(!empty($resource_id)){
                 $this->data['model_list'] = $this->Sitefunction->getIdWiseDataAllData("tbl_mould_planning","location_id",$resource_id);
                 $this->data['rejection_list'] = $this->ThingsConnectModel->get_reason_data($resource_id,"downtime");
                 $hours_arr = explode("-",$hours);
 
+                $this->data['active_model'] = $this->SitefunctionIot->get_data_by_id("tbl_mould_planning","mould_id",$model_id,"mould_id AS model_id,mould_name AS model_name",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
+
+                // echo $this->db->last_query();
+                // echo "<pre>";print_r($this->data['active_model']);exit;
+
                 $this->data['hours_start'] = $hours_arr[0] ?? "00:00:00";
                 $this->data['hours_end'] = $hours_arr[1] ?? "00:00:00";
 
                 $this->data['dataList'] = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$resource_id,"*",array("DATE(rejection_date)"=>date('Y-m-d',strtotime($active_date)),"shift_hours_start"=>$this->data['hours_start'],"shift_hours_end"=>$this->data['hours_end']));
-                // echo $this->db->last_query();exit();
                 $this->data['report_type'] = $report_type;
                 $this->data['balance_production'] = $balance_production;
                 $this->data['active_date'] = $active_date;
@@ -443,6 +448,9 @@
             $starthour = !empty($hours_start) ? $hours_start : '00:00:00';
             $endhour = !empty($hours_end) ? $hours_end : '00:00:00';
             $where_arr = array("DATE(report_date)"=>$fromdate,"shift_hour_start"=>$starthour,"shift_hour_end"=>$endhour);
+
+            $model_id = $this->input->post("model_id");
+
             $rejectiontotal = 0;
             if(!empty($resource_id) && !empty($downtime_minutes[0]) && !empty($rejection_id)){
                 foreach ($downtime_minutes as $key => $downtime_min) {
@@ -452,6 +460,7 @@
                         "resource_id" => $resource_id,
                         "hour_id" => 0,
                         "rejection_id" => !empty($rejection_id[$key]) ? $rejection_id[$key] : 0,
+                        "model_id" => !empty($model_id[$key]) ? $model_id[$key] : 0,
                         "sub_reason_id" => !empty($sub_reason_id[$key]) ? $sub_reason_id[$key] : 0,
                         "station_master_id" => !empty($station_master_id[$key]) ? $station_master_id[$key] : 0,
                         "rejection_date" => date('Y-m-d',strtotime($fromdate)),

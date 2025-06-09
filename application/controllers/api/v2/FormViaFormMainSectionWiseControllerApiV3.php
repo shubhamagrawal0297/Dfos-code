@@ -1172,7 +1172,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                             "is_na"=>$value->is_na ? 'NA' : null,
                             "linked_mainaudit_id"=>$linked_mainaudit_id ? $linked_mainaudit_id : 0,
                             "is_secondary_audit"=>$is_secondary_audit ? $is_secondary_audit : 0,
-                            "created_at"=>CURRENT_DATETIME,
+                            //"created_at"=>CURRENT_DATETIME,//@kiran@30052024 - Created_at only add on insert data
                             "monthyear" => $requireYearMonth,
                             "location_latlong"=>$value->location_latlong,
                             //"deleted_at"=>"0000-00-00 00:00:00" //@mitesh@29072024-repeat section delete
@@ -1343,6 +1343,9 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
 
                         if($insertAnswersFlag)
                         {
+                            //@kiran@30052024 - Created_at only add on insert data
+                            $insert_ar['created_at'] = CURRENT_DATETIME;
+                            
                             $audited_id = $this->Sitefunction->insertData("form_via_form_main_audit_answers",$insert_ar);
 
                             //@kiran@13122024#trycatchauditsubmit - Check if the query failed
@@ -1551,7 +1554,8 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 "auditor_id" => $user_id,
                 "is_final_audited" => $is_final_audited,
                 "fvf_section_id" => $fvf_section_id,
-                "isAuditEditMode" => $isAuditEditMode ? $isAuditEditMode : ''
+                "isAuditEditMode" => $isAuditEditMode ? $isAuditEditMode : '',
+                "nc_id" => $nc_id ? $nc_id : '', //@kiran@05062025#ncauditsclosurestatus- 386659 The NC Audits tab displays the status
             ]);
             //end@kiran
 
