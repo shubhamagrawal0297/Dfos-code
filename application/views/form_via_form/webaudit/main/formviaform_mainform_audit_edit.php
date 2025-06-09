@@ -1697,6 +1697,11 @@
             var fvf_main_field_option_id = $("#dropdownAnswerType option:selected").attr('optionid');
             let answer = getAnswerValue();
 
+            //@kiran@03062024#EditAuditNcButton - If answer is empty then return false
+            if(answer == null || answer == undefined || answer == '') {
+                return false;
+            }
+
             let requestData = {
                 fvf_main_field_id: fvf_main_field_id,
                 fvf_main_form_id: fvf_main_form_id,
@@ -1781,11 +1786,36 @@
         
         // #@mitesh@30052025#EditAuditNcButton
         function markAsNCchecked(thiselement,question_id){
+            //@kiran@03062024#EditAuditNcButton - Prevent NC marking if NA is active
+            if ($("#is_na_id").val() == 1) {
+                return false;
+            }
+            //end
             $(thiselement).toggleClass("active-icon");
             if ($(thiselement).hasClass("active-icon")) {
-                $("#is_nc_marked").val(1);
+                // $("#is_nc_marked").val(1);
+                // $('.responsbility-div-normal').show();
+                // $('select[name="task_responsibility_id"]').attr("required", true);
+
+                $('.responsbility-div-workflow').hide();
+                $('select[name="task_responsibility_id_workflow"]').attr("required", false);
                 $('.responsbility-div-normal').show();
                 $('select[name="task_responsibility_id"]').attr("required", true);
+                $('#workflow_userids' + question_id).val('');
+                $('#workflow_type' + question_id).val('');
+                $("#workflow_ncform_id" + question_id).val('');
+                $("#workflow_data_div").hide();
+                <?php
+                if ($audit_data->is_targetdate_required) { //Show target date only when flag is enalbed
+                ?>
+                    $(".targetdate").show();
+                <?php
+                }
+                ?>
+                $('.targetdate input[name="task_target_date"]').val("").attr("disabled", false);
+                checkNCworkflow(question_id, 1);
+                $('#is_nc_marked').val(1);
+                
             } else {
                 $("#is_nc_marked").val(0);
                 $('.responsbility-div-normal').hide();
