@@ -3,7 +3,6 @@
 <style>
     .fixsize {
         /* width: 324.112px !important; */
-        width: 100% !important;
     }
 </style>
 <!-- @mitesh07052025#FeatureAuditEdit - section_div_{section_id} class added, -->

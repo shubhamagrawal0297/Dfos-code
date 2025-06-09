@@ -485,5 +485,8 @@
 		text-decoration: none!important;
         margin-left: 8px;
 	}
-
+    
+    .select2-container {
+        box-sizing: border-box;
+    }
 </style>
