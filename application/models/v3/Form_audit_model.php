@@ -1279,7 +1279,7 @@ class Form_audit_model extends CI_Model
         $mainansData = null;
         if ($audit->fvf_form_main_question) :
             //@kiran@19032025 - Feature - Display Serial no. in NC Card
-            $this->db->select("q.question_prefix,aa.answer", false)
+            $this->db->select("q.question_prefix,aa.answer,q.fvf_main_field_type", false)
                 ->from('form_via_form_main_audit_answers aa')
                 ->join('form_via_form_main_fields q', 'q.fvf_main_field_id = aa.fvf_main_field_id', 'inner')
                 ->where('aa.deleted_at', '0000-00-00 00:00:00')
@@ -1298,6 +1298,27 @@ class Form_audit_model extends CI_Model
                 }
                 //end
             $mainansData = $this->db->get()->result_array();
+            
+            //@kiran@09062025#imageinactivity - Feature - Multimage answer to be shown in Activity & TTM Screens - API
+            if(!empty($mainansData)) :
+                foreach ($mainansData as &$row) :
+                    if ($row['fvf_main_field_type'] == 'MultipleImage' && !empty($row['answer'])) :
+                        $images = explode(',', $row['answer']);
+                        if(!empty($images)):
+                            $images = array_map(function($img) use ($audit) {
+                                $image_url_multi = $this->ImageUpload->getAnswerImageUrl($img, $audit->created_at);
+                                if($image_url_multi) {
+                                    return $image_url_multi;
+                                }
+                            }, $images);
+                            $row['answer'] = implode(',', $images);
+                        endif;
+                    endif;
+                endforeach;
+                unset($row); // Unset reference to avoid issues
+            endif;
+            //end@kiran@09062025#imageinactivity
+
         endif;
 
         return $mainansData;
