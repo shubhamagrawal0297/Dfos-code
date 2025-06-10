@@ -155,6 +155,9 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                     <input type="hidden" name="audit_duration" value="<?= time(); ?>">
                     <input type="hidden" name="form_unique_number" value="<?= $form_unique_number; ?>">
 
+                    <!-- //@kiran@06062025#allowauditresubmit - 386658 - 386658 - User clicked on resubmit button -->
+                    <input type="hidden" name="is_resubmit_icon" value="<?= $is_resubmit_icon; ?>">
+
                     <?php
                     // start@mitesh07052025#FeatureAuditEdit
                     if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit) && $is_audit_edit ==  1)) {

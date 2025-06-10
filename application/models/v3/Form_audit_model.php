@@ -54,6 +54,7 @@ class Form_audit_model extends CI_Model
             la.location_name as resource_name,
             a.process_cate_auditcolor,
             f.enable_edit_auditing,
+            a.enable_audit_resubmission,
             CONCAT(ur.firstname," ",ur.lastname) as audited_by', false);
 
         $this->db->from('form_via_form_main_audits a');
