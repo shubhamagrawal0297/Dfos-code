@@ -76,10 +76,10 @@ $showLogHistoryIcon = $this->user_role == 2?true:false;#2 = Company Admin
 // ));
 ?>
 <style type="text/css">
-    #sample_1 th:nth-child(5) { min-width: 250px; }
-    #sample_1 th:nth-child(3), #sample_1 th:nth-child(8) { min-width: 150px; }
-    #sample_1 th:nth-child(4) { min-width: 200px; }
-    #sample_1 th:nth-child(6), #sample_1 th:nth-child(7), #sample_1 th:nth-child(9), #sample_1 th:nth-child(9), #sample_1 th:nth-child(10) { min-width: 100px; }
+    #sample_1 th:nth-child(4) { min-width: 250px; }
+    #sample_1 th:nth-child(2), #sample_1 th:nth-child(7) { min-width: 150px; }
+    #sample_1 th:nth-child(3) { min-width: 200px; }
+    #sample_1 th:nth-child(5), #sample_1 th:nth-child(6), #sample_1 th:nth-child(8), #sample_1 th:nth-child(9) { min-width: 100px; }
     .buttons-excel{ margin-left: 10px; }
     th{text-transform: uppercase;}
     .control_icons{ cursor: pointer; }
@@ -122,7 +122,7 @@ $showLogHistoryIcon = $this->user_role == 2?true:false;#2 = Company Admin
                 </div>
             </div>
             <!-- @bhavesh@24032025 - End -->
-            <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
+            <table id="sample_1" class="table-bordered display hidden" style="width:100%">
                 <thead>
                     <tr>
                         <th>ID</th>
