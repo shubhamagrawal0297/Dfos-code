@@ -304,7 +304,8 @@ $this->load->view("layout/header");
 									<?php endif; ?>
 									
 									<?php if($row->extend_status == 1  && !empty($plan_status)) : ?>
-										<span style="color: green;"><strong>Plan Extended</strong></span>
+										<!-- <span style="color: green;"><strong>Plan Extended</strong></span> -->
+										<button class="btn btn-success extended_plan_show ml-2" title="Plan Extended" rel="<?=$row->id;?>" rel1="<?=date('d-m-Y',strtotime($row->end_date));?>" data-id1="<?=$row->end_time;?>" >Plan Extended</button>
 									<?php endif; ?>
 									<?php if($user_role == 2 || $user_role == 8 || $user_role == 5 || $user_role == 7) : ?>
 
@@ -454,6 +455,55 @@ $this->load->view("layout/header");
 						</div>
 					</div>
 				</div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- end -->
+
+<!-- @Nilesh@10062025## plan extednded model show -->
+<div class="modal fade" id="planned-extended-show-model" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    Planning Duration Already Extended
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form method="post" action="<?=site_url('admin/settings/digital_twin/DigitaltwinController/extend_plan');?>">
+                	<!-- <input type="hidden" name="planning_id" id="planning_id" value=""> -->
+					<div class="m-portlet__body">
+						<div class="row">
+							<div class="col-md-12">
+								<div class="form-group">
+									<label for="remark">Plan End Date</label>
+									<input type='text' name="extended_date" class="form-control m-input extended_date" value="" disabled />
+								</div>
+							</div>
+						</div>
+						<div class="row">
+							<div class="col-md-12">
+								<div class="form-group">
+									<label for="remark">Plan End Time</label>
+									<input class="form-control m-input extended_time" id="extended_time" type="text" value="" name="extended_time" required="" disabled placeholder="00:00:00" >
+								</div>
+							</div>
+						</div>
+					</div>
+                	<div class="m-portlet__foot m-portlet__foot--fit">
+						<div class="m-form__actions">
+							<div class="row">
+								<div class="col-12">
+									<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+									<!-- <button type="Submit" class="btn btn-success">Submit</button> -->
+								</div>
+							</div>
+						</div>
+					</div>
+                </form>
             </div>
         </div>
     </div>
@@ -724,6 +774,16 @@ $this->load->view("layout/header");
 		$(".plan_end_date").val(end_date);
 		$(".plan_end_time").val(end_time);
     	$('#planned-extend-model').modal('toggle');
+    });
+	$(".extended_plan_show").on("click", function(){
+        var planned_id = $(this).attr('rel');
+        var end_time = $(this).data('id1');
+        var end_date = $(this).attr('rel1');
+        // alert(end_date);
+        //$("#planning_id").val(planned_id);
+        $(".extended_date").val(end_date);
+        $(".extended_time").val(end_time);
+        $('#planned-extended-show-model').modal('toggle');
     });
 </script>
 <script src="<?=site_url();?>assets/demo/demo3/custom/components/forms/widgets/bootstrap-switch.js" type="text/javascript"></script>
