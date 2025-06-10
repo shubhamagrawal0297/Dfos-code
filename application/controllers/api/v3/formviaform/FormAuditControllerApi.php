@@ -282,7 +282,16 @@ class FormAuditControllerApi extends REST_Controller
                 //End
 
                 //@kiran@03012024-Activity main-answer
-                $argans = (object) array("fvf_main_audit_id" => $audit->fvf_main_audit_id, "fvf_form_main_question" => $audit->fvf_form_main_question, "sku_id" => $audit->sku_id, "resource_id" => $audit->resource_id, "is_display_resource" => $audit->is_display_resource, "resource_label" => $infraLabel->resource, "sku_label" => $audit->sku_question);
+                $argans = (object) array(
+                    "fvf_main_audit_id" => $audit->fvf_main_audit_id, 
+                    "fvf_form_main_question" => $audit->fvf_form_main_question, 
+                    "sku_id" => $audit->sku_id, 
+                    "resource_id" => $audit->resource_id, 
+                    "is_display_resource" => $audit->is_display_resource, 
+                    "resource_label" => $infraLabel->resource, 
+                    "sku_label" => $audit->sku_question,
+                    "created_at"=>$audit->created_at //@kiran@09062025#imageinactivity
+                );
                 //@kiran@28032024 - Resource from audit list function
                 $argans->resource_name = $audit->resource_name;
                 $argans->answer_prefix = $audit->answer_prefix;
