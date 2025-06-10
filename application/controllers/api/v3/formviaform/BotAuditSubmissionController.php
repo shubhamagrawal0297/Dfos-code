@@ -25,6 +25,8 @@ class BotAuditSubmissionController extends REST_Controller {
             $token = $this->input->post("token");
             $dag_run_id = $this->input->post("dag_run_id");
 
+            $nc_id = $this->input->post("nc_id");//@kiran@05062025#ncauditsclosurestatus
+
             $param_req = ['dag_run_id','audit_id'];
             $param_error = $this->authorizationcheck->checkRequiredParameters($param_req,'post');
             if ($param_error) :
@@ -112,6 +114,13 @@ class BotAuditSubmissionController extends REST_Controller {
                 }
             }
             //End@kiran@21052025
+
+            //@kiran@05062025#ncauditsclosurestatus - 386659 - The NC Audits tab displays the status based on the NC closure form workflow status
+            if($nc_id && $isFreshAudit == 1){
+                $updatencaudit = array("closureform_audit_id"=>$audit_id);
+                $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$nc_id,$updatencaudit);
+            }
+            //end
             
             $response = [
                 'status' => 'success',
