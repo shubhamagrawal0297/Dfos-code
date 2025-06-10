@@ -557,3 +557,32 @@ input.m-input:not(:placeholder-shown) {
 input.m-input:placeholder-shown {
     color: #AEAEAE;
 }
+.active-color {
+    color: #519C66;
+    background-color: #32936F29 !important;
+}
+.stopped-color {
+    background-color: #FDEAE9 !important;
+    color: #E72B2B;
+}
+.expired-color {
+    background-color: #F1F1F1 !important;
+    color: #8D8E8E;
+}
+.planned-color {
+    background-color: #FFF2E2 !important;
+    color: #1C1D22;
+}
+.btn-status {
+    text-align: center;
+    border-radius: 8px;
+    padding: 4px 14px;
+    font-size: 12px;
+    width: 82px;
+}
+.viewDetailBtn {
+    padding: 4px 7px;
+    width: 90px;
+    color: #5570F1;
+    background-color: #E4E8FD;
+}
