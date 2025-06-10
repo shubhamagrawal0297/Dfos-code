@@ -247,7 +247,7 @@ $this->load->view("layout/header");
 								<!-- <td style="background-color: <?=($row->planned_status == 'Active' ? 'green' : ($row->planned_status == 'Planned' ? '#b6b606' : ($row->planned_status == 'Stopped' ? 'red' : '#808080')))?>; color:#FFF;text-align:center;" > -->
 								<td>
 									<?php if($row->planned_status == 'Active' && $row->production_status == 1) : ?>
-										<button type="button" id="stoppedId_<?=$row->id?>" rel="<?=$row->id?>" class="btn btn-status active-color status_btn">Active</button>
+										<button type="button" id="stoppedId_<?=$row->id?>" rel="<?=$row->id?>" class="btn btn-status active-color">Active</button>
 										<!-- <label class="m-checkbox" style="color: #FFFFFF !important;" id="stoppedId_<?=$row->id?>" title="Stop" ><input type="checkbox" class="status_btn" <?=$row->production_status == 1 ? 'checked' : '';?> rel="<?=$row->id?>" >Active<span></span></label> -->
 									<?php else: ?>
 										<button type="button" <?php if(!empty($row->remark) && $row->remark != "") : ?> id="show-remark" rel="<?=$row->remark ?? '';?>" <?php endif;?> class="btn btn-status <?= (!empty($row->remark) && $row->remark != "") ? 'plan_stopped stopped-color' : ($row->planned_status == 'Planned' ? 'planned-color' : 'expired-color')  ?> "><?=$row->planned_status;?></button>
@@ -278,6 +278,8 @@ $this->load->view("layout/header");
 											<?php if(empty($check_plan_exteded) && $row->plan_active_status == 2 && !empty($plan_status)) : ?>
 												<a class="dropdown-item extend_plan_btn" title="Extend Plan" rel="<?=$row->id;?>" rel1="<?=date('d-m-Y',strtotime($row->end_date));?>" data-id1="<?=$row->end_time;?>" ><img src="<?= site_url(); ?>assets/image_used/extend.svg?>"> Extend </a>
 												<!-- <a class="btn action_btn extend_plan_btn ml-2" title="Extend Plan" rel="<?=$row->id;?>" rel1="<?=date('d-m-Y',strtotime($row->end_date));?>" data-id1="<?=$row->end_time;?>" ><i class="flaticon-edit-1 editIcon" title="Edit"></i> Extend Plan</a> -->
+												
+												<a class="dropdown-item status_btn" title="Stop" rel="<?=$row->id;?>" ><img src="<?= site_url(); ?>assets/image_used/stop-circle.svg?>"> Stop </a>
 											<?php endif; ?>
 											<?php if($row->extend_status == 1  && !empty($plan_status)) : ?>
 												<a class="dropdown-item extended_plan_show" title="Plan Extended" rel="<?=$row->id;?>" rel1="<?=date('d-m-Y',strtotime($row->end_date));?>" data-id1="<?=$row->end_time;?>" ><img src="<?= site_url(); ?>assets/image_used/extend.svg?>"> Plan Extended </a>
@@ -291,42 +293,14 @@ $this->load->view("layout/header");
 											<?php endif; ?>
 											<!-- @Nilesh@03042025##-plan status stopped delete button shows  -->
 											<?php if($row->planned_status == 'Stopped' && $row->production_status != 1) : ?>
+												<a class="dropdown-item plan_stopped" title="View Remark" id="show-remark" rel="<?=$row->remark ?? '';?>" ><img src="<?= site_url(); ?>assets/image_used/view.svg?>"> View Remark </a>
+
 												<a class="dropdown-item" href="<?=site_url('admin/things-connect/machine/plan/delete/');?><?=$row->id;?>?location_id=<?=$row->location_id;?>" onclick="return confirm('Are you sure want to delete?')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
 												<!-- <a href="<?=site_url('admin/things-connect/machine/plan/delete/');?><?=$row->id;?>?location_id=<?=$row->location_id;?>" title="Delete Plan" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon control_icons"></i></a> -->
 											<?php endif; ?>
 											<!-- end -->
                                         </div>
                                     </div>
-									
-									<?php /*
-									<?php if(empty($check_plan_exteded) && $row->plan_active_status == 2 && !empty($plan_status)) : ?>
-										<a class="btn action_btn extend_plan_btn ml-2" title="Extend Plan" rel="<?=$row->id;?>" rel1="<?=date('d-m-Y',strtotime($row->end_date));?>" data-id1="<?=$row->end_time;?>" ><i class="flaticon-edit-1 editIcon" title="Edit"></i> Extend Plan</a>
-									<?php endif; ?>
-									
-									<?php if($row->extend_status == 1  && !empty($plan_status)) : ?>
-										<?php 
-											// $extend_data = $this->SitefunctionIot->get_data_by_id("tbl_production_planning_log","planning_id",$row->id,"*",array(),"","","","row"); 	
-										?>
-										<button class="btn btn-success extended_plan_show ml-2" title="Plan Extended" rel="<?=$row->id;?>" rel1="<?=date('d-m-Y',strtotime($row->end_date));?>" data-id1="<?=$row->end_time;?>" >Plan Extended</button>
-										<!-- <span style="color: green;"><strong>Plan Extended</strong></span> -->
-									<?php endif; ?>
-									<?php if($user_role == 2 || $user_role == 8 || $user_role == 5 || $user_role == 7) : ?>
-
-										<?php if($row->production_status == 1 && empty($plan_status)) : ?>
-											<!-- <span style="color: red;">Plan Expired</span> -->
-										<?php else : ?>
-											<?php if($row->extend_status == 0 && count($plan_status) > 0 && $row->planned_status == 'Planned') : ?>
-												<a class="btn action_btn" href="<?=site_url('admin/settings/digital_twin/DigitaltwinController/deleteplanProduction/');?><?=$row->id;?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon" title="Delete"></i></a>
-											<?php endif; ?>
-										<?php endif; ?>
-									<?php endif; ?>
-
-									<!-- @Nilesh@03042025##-plan status stopped delete button shows  -->
-									<?php if($row->planned_status == 'Stopped' && $row->production_status != 1) : ?>
-										<a href="<?=site_url('admin/things-connect/machine/plan/delete/');?><?=$row->id;?>?location_id=<?=$row->location_id;?>" title="Delete Plan" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon control_icons"></i></a>
-									<?php endif; ?>
-									<!-- end -->
-									*/ ?>
 								</td>
 							</tr>
 						<?php } ?>

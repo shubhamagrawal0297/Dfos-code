@@ -133,17 +133,18 @@ $this->load->view("layout/header");
 						<th title="Field #3">Resource</th>
 						<th title="Field #2">Model Name</th>
 						<th>QR Code</th>
-						<th>Planned Production</th>
+						<!-- <th>Planned Production</th>
 						<th>Planned Production / Sec</th>
 						<th>Production Weight (In Gram)</th>
 						<th>Production Weight (gm/min)</th>
 						<th>NPA</th>
-						<th>Available Min</th>
+						<th>Available Min</th> -->
 						<th>Start Date</th>
 						<th>Start Time</th>
 						<th>End Date</th>
 						<th>End Time</th>
 						<th>Created At</th>
+						<th>View Detail</th>
 						<th>Status</th>
 						<th>Stoptime</th>
 						<th>Action</th>
@@ -198,25 +199,38 @@ $this->load->view("layout/header");
 										<a href="<?= $qr_code; ?>" class=" ml-2" target="_blank" style="padding: 15px 10px 12px 10px;"><img src="<?= $qr_code; ?>" width="30"></a>
 									<?php endif; ?>
 								</td>
-								<td><?= $row->total_plan_production; ?></td>
+								<!-- <td><?= $row->total_plan_production; ?></td>
 								<td><?= $tt_prod; ?></td>
 								<td><?= !empty($production_weight) ? $production_weight : 0; ?></td>
 								<td><?= !empty($production_weight) ? round($production_weight / $minutesDiff, 7) : 0; ?></td>
 								<td><?= $row->plan_npa; ?></td>
-								<td><?= $total_minutes_active; ?></td>
+								<td><?= $total_minutes_active; ?></td> -->
 								<td><?= date('d-m-Y', strtotime($row->start_date)); ?></td>
 								<td><?= $row->start_time; ?></td>
 								<td><?= date('d-m-Y', strtotime($row->end_date)); ?></td>
 								<td><?= $row->end_time; ?></td>
 								<td><?= date('d-m-Y H:i:s', strtotime($row->created_at)); ?></td>
-								<td style="background-color: <?=($row->planned_status == 'Active' ? 'green' : ($row->planned_status == 'Planned' ? '#b6b606' : ($row->planned_status == 'Stopped' ? 'red' : '#808080')))?>; color:#FFF;text-align:center;" >
-
+								<td>
+									<button type="button" 
+									class="btn btn-status viewDetailBtn" 
+									rel_tpp="<?=$row->total_plan_production;?>"
+									rel_pps="<?=$tt_prod;?>"
+									rel_ppw="<?=!empty($production_weight) ? $production_weight : 0;?>"
+									rel_pwm="<?=!empty($production_weight) ? round($production_weight / $minutesDiff ,7) : 0;?>"
+									rel_tam="<?=$total_minutes_active;?>"
+									rel_pn="<?=$row->plan_npa;?>" >
+									View Details</button>
+								</td>
+								<!-- <td style="background-color: <?=($row->planned_status == 'Active' ? 'green' : ($row->planned_status == 'Planned' ? '#b6b606' : ($row->planned_status == 'Stopped' ? 'red' : '#808080')))?>; color:#FFF;text-align:center;" > -->
+								<td>
 									<?php if($row->planned_status == 'Active' && $row->production_status == 1) : ?>
-										<label class="m-checkbox" style="color: #FFFFFF !important;" id="stoppedId_<?=$row->id?>" title="Stop" >
+										<button type="button" id="stoppedId_<?=$row->id?>" rel="<?=$row->id?>" class="btn btn-status active-color">Active</button>
+										<!-- <label class="m-checkbox" style="color: #FFFFFF !important;" id="stoppedId_<?=$row->id?>" title="Stop" >
 											<input type="checkbox" class="status_btn" <?=$row->production_status == 1 ? 'checked' : '';?> rel="<?=$row->id?>" >Active<span></span>
-										</label>
+										</label> -->
 									<?php else: ?>
-										<span >
+										<button type="button" <?php if(!empty($row->remark) && $row->remark != "") : ?> title="<?=$row->remark ?? '';?>" id="show-remark" rel="<?=$row->remark ?? '';?>" <?php endif;?> class="btn btn-status <?= (!empty($row->remark) && $row->remark != "") ? 'plan_stopped stopped-color' : ($row->planned_status == 'Planned' ? 'planned-color' : 'expired-color')  ?> "><?=$row->planned_status;?></button>
+										<!-- <span >
 											<?php if(!empty($row->remark) && $row->remark != "") : ?>
 												<i class="fa fa-info-circle plan_stopped" rel="<?=$row->remark ?? '';?>" title="<?=$row->remark ?? '';?>" id="show-remark" style="cursor: pointer; font-size: 24px;"></i>  
 												&nbsp;
@@ -226,7 +240,7 @@ $this->load->view("layout/header");
 													<?=$row->planned_status;?>
 												</strong>
 											</span>
-										</span>
+										</span> -->
 									<?php endif; ?>
 								</td>
 								<td>
@@ -235,31 +249,37 @@ $this->load->view("layout/header");
 									<?php endif; ?>
 								</td>
 								<td >
-									<?php if(empty($check_plan_exteded) && $row->plan_active_status == 2 && !empty($plan_status)) : ?>
-										<a class="btn action_btn extend_plan_btn ml-2" title="Extend Plan" rel="<?=$row->id;?>" rel1="<?=date('d-m-Y',strtotime($row->end_date));?>" data-id1="<?=$row->end_time;?>" ><img src="<?= site_url(); ?>assets/image_used/edit.svg" class="editIcon" title="Edit" /> Extend Plan</a>
-									<?php endif; ?>
-									
-									<?php if($row->extend_status == 1  && !empty($plan_status)) : ?>
-										<!-- <span style="color: green;"><strong>Plan Extended</strong></span> -->
-										<button class="btn btn-success extended_plan_show ml-2" title="Plan Extended" rel="<?=$row->id;?>" rel1="<?=date('d-m-Y',strtotime($row->end_date));?>" data-id1="<?=$row->end_time;?>" >Plan Extended</button>
-									<?php endif; ?>
+									<div class="dropdown">
+                                        <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
+                                            <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">
+                                        </a>
+                                        <div class="dropdown-menu dropdown-menu-right">
+											<?php if(empty($check_plan_exteded) && $row->plan_active_status == 2 && !empty($plan_status)) : ?>
+												<a class="dropdown-item extend_plan_btn" title="Extend Plan" rel="<?=$row->id;?>" rel1="<?=date('d-m-Y',strtotime($row->end_date));?>" data-id1="<?=$row->end_time;?>" ><img src="<?= site_url(); ?>assets/image_used/extend.svg?>"> Extend </a>
+												<!-- <a class="btn action_btn extend_plan_btn ml-2" title="Extend Plan" rel="<?=$row->id;?>" rel1="<?=date('d-m-Y',strtotime($row->end_date));?>" data-id1="<?=$row->end_time;?>" ><img src="<?= site_url(); ?>assets/image_used/edit.svg" class="editIcon" title="Edit" /> Extend Plan</a> -->
 
-									<?php if($user_role == 2 || $user_role == 8  || $user_role == 5 || $user_role == 7) : ?>
-
-										<?php if($row->production_status == 1 && empty($plan_status)) : ?>
-											<!-- <span style="color: red;">Plan Expired</span> -->
-										<?php else : ?>
-											<?php if($row->extend_status == 0 && count($plan_status) > 0 && $row->planned_status == 'Planned') : ?>
-												<a class="btn action_btn" href="<?=site_url('admin/settings/digital_twin/DigitaltwinController/deleteplanProduction/');?><?=$row->id;?>" onclick="return confirm('Are you sure want to delete?')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteIcon" title="Delete" /></a>
+												<a class="dropdown-item status_btn" title="Stop" rel="<?=$row->id;?>" ><img src="<?= site_url(); ?>assets/image_used/stop-circle.svg?>"> Stop </a>
 											<?php endif; ?>
-										<?php endif; ?>
-									<?php endif; ?>
+											<?php if($row->extend_status == 1  && !empty($plan_status)) : ?>
+												<a class="dropdown-item extended_plan_show" title="Plan Extended" rel="<?=$row->id;?>" rel1="<?=date('d-m-Y',strtotime($row->end_date));?>" data-id1="<?=$row->end_time;?>" ><img src="<?= site_url(); ?>assets/image_used/extend.svg?>"> Plan Extended </a>
+												<!-- <button class="btn btn-success extended_plan_show ml-2" title="Plan Extended" rel="<?=$row->id;?>" rel1="<?=date('d-m-Y',strtotime($row->end_date));?>" data-id1="<?=$row->end_time;?>" >Plan Extended</button> -->
+											<?php endif; ?>
+											<?php if($user_role == 2 || $user_role == 8 || $user_role == 5 || $user_role == 7) : ?>
+												<?php if($row->extend_status == 0 && count($plan_status) > 0 && $row->planned_status == 'Planned') : ?>
+													<a class="dropdown-item" href="<?=site_url('admin/settings/digital_twin/DigitaltwinController/deleteplanProduction/');?><?=$row->id;?>" onclick="return confirm('Are you sure want to delete?')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
+													<!-- <a class="btn action_btn" href="<?=site_url('admin/settings/digital_twin/DigitaltwinController/deleteplanProduction/');?><?=$row->id;?>" onclick="return confirm('Are you sure want to delete?')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteIcon" title="Delete" /></a> -->
+												<?php endif; ?>
+											<?php endif; ?>
+											<!-- @Nilesh@03042025##-plan status stopped delete button shows  -->
+											<?php if($row->planned_status == 'Stopped' && $row->production_status != 1) : ?>
+												<a class="dropdown-item plan_stopped" title="<?=$row->remark ?? '';?>" id="show-remark" rel="<?=$row->remark ?? '';?>" ><img src="<?= site_url(); ?>assets/image_used/view.svg?>"> View Remark </a>
 
-									<!-- @Nilesh@03042025##-plan status stopped delete button shows  -->
-									<?php if($row->planned_status == 'Stopped' && $row->production_status != 1) : ?>
-										<a href="<?=site_url('admin/things-connect/machine/plan/delete/');?><?=$row->id;?>?location_id=<?=$row->location_id;?>" title="Delete Plan" onclick="return confirm('Are you sure want to delete?')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteIcon control_icons" /></a>
-									<?php endif; ?>
-									<!-- end -->
+												<a class="dropdown-item" href="<?=site_url('admin/things-connect/machine/plan/delete/');?><?=$row->id;?>?location_id=<?=$row->location_id;?>" onclick="return confirm('Are you sure want to delete?')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
+												<!-- <a href="<?=site_url('admin/things-connect/machine/plan/delete/');?><?=$row->id;?>?location_id=<?=$row->location_id;?>" title="Delete Plan" onclick="return confirm('Are you sure want to delete?')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteIcon control_icons" /></a> -->
+											<?php endif; ?>
+											<!-- end -->
+                                        </div>
+                                    </div>
 								</td>
 							</tr>
 						<?php } ?>
@@ -286,8 +306,8 @@ $this->load->view("layout/header");
 					<div class="m-portlet__body">
 						<div class="row">
 							<div class="col-md-12">
+								<label class="form-label">Plan end date</label>
 								<div class="form-group input-group date">
-									<label class="form-label">Plan end date</label>
 									<input type='text' name="plan_end_date" class="form-control m-input plan_end_date" value="<?= date('d-m-Y'); ?>" readonly placeholder="DD-MM-YYYY" />
 									<span class="input-group-addon">
 										<i class="la la-calendar"></i>
@@ -375,15 +395,23 @@ $this->load->view("layout/header");
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span>
                 </button>
             </div>
-            <div class="modal-body">
-				<div class="form-group">
-					<label id="remark-lb" style="font-size: 16px !important;color: #808080;" ></label>		
+			<div class="m-portlet__body">
+				<div class="row">
+					<div class="col-md-12">
+						<div class="form-group">
+							<label id="remark-lb" style="font-size: 16px !important;color: #808080;" ></label>	
+						</div>
+					</div>
 				</div>
-            </div>
-			<div class="modal-footer">
-				<button type="button" class="btn btn-secondary" data-dismiss="modal">
-					Close
-				</button>
+			</div>
+			<div class="m-portlet__foot m-portlet__foot--fit">
+				<div class="m-form__actions">
+					<div class="row">
+						<div class="col-12">
+							<button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+						</div>
+					</div>
+				</div>
 			</div>
         </div>
     </div>
@@ -438,6 +466,47 @@ $this->load->view("layout/header");
     </div>
 </div>
 <!-- end -->
+<!-- @bhavesh@10062025 view detail -->
+ <div class="modal fade" id="viewDetailModel" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" style="max-width: 70%;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    View Details
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+				<div class="m-portlet__body">
+					<table id="sample_6" class="table table-bordered resourceTbl table-responsive" style="width:100%">
+						<thead>
+							<tr>
+								<th>Planned Production</th>
+								<th>Planned Production / Sec</th>
+								<th>Production Weight (In Gram)</th>
+								<th>Production Weight (gm/min)</th>
+								<th>NPA</th>
+								<th>Available Min</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td class="total_plan_production"></td>
+								<td class="total_plan_production_sec"></td>
+								<td class="production_weight"></td>
+								<td class="production_weight_min"></td>
+								<td class="plan_npa"></td>
+								<td class="total_available_min"></td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- -->
 
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
@@ -772,6 +841,24 @@ $this->load->view("layout/header");
         $(".extended_date").val(end_date);
         $(".extended_time").val(end_time);
         $('#planned-extended-show-model').modal('toggle');
+    });
+
+	//@bhavesh@10062025 - view detail button click
+	$(".viewDetailBtn").on("click", function(){
+		var total_plan_production = $(this).attr('rel_tpp');
+		var total_plan_production_sec = $(this).attr('rel_pps');
+		var production_weight = $(this).attr('rel_ppw');
+		var production_weight_min = $(this).attr('rel_pwm');
+		var total_available_min = $(this).attr('rel_tam');
+		var plan_npa = $(this).attr('rel_pn');
+
+		$(".total_plan_production").text(total_plan_production);
+		$(".total_plan_production_sec").text(total_plan_production_sec);
+		$(".production_weight").text(production_weight);
+		$(".production_weight_min").text(production_weight_min);
+		$(".total_available_min").text(total_available_min);
+		$(".plan_npa").text(plan_npa);
+    	$('#viewDetailModel').modal('toggle');
     });
 </script>
 

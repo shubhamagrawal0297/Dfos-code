@@ -2098,6 +2098,7 @@ tbody.collapse.show {
   border-top: 1px solid #e9ecef; }
 
 .dropdown-item {
+  cursor: pointer;
   display: block;
   width: 100%;
   padding: 0.25rem 1.5rem;
