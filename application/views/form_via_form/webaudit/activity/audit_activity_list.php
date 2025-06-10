@@ -10,6 +10,10 @@
 		color:inherit;
 		margin-bottom:0px;
     }
+	/* @mitesh@10062025#Activity_List_Image_Preview */
+	strong,b{
+		color: #000000bd;
+	}
 </style>
 <div class="m-content">
 <?php $this->load->view("layout/flash_messages"); ?>
