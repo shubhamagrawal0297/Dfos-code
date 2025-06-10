@@ -70,7 +70,7 @@ $this->load->view("layout/header");
 							<tr id="rowId_1">
 								<td>
 									<div class="input-group date">
-										<input class="form-control m-input plandate" id="plandate" type="text" value="<?=(!empty($edit_data) && $edit_data->plan_date != '0000-00-00' ? date('d-m-Y',strtotime($edit_data->plan_date)) : date('d-m-Y'));?>" name="plandate[]" placeholder="DD-MM-YYYY" readonly >
+										<input class="form-control m-input plandate plantdate_1" id="plandate" type="text" value="<?=(!empty($edit_data) && $edit_data->plan_date != '0000-00-00' ? date('d-m-Y',strtotime($edit_data->plan_date)) : date('d-m-Y'));?>" name="plandate[]" placeholder="DD-MM-YYYY" readonly >
 										<span class="input-group-addon">
 											<i class="la la-calendar"></i>
 										</span>

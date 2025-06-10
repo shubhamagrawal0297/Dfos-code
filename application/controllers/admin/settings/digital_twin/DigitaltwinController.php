@@ -2350,10 +2350,15 @@ class DigitaltwinController extends CI_Controller {
         $enddatetime = strtotime($end_date.' '.$end_time);
         if($shift_id){
             $shift = $this->Sitefunction->getIdWiseData("tbl_shift","shift_id",$shift_id);
+            // echo "<pre>";print_r($shift);exit;
+
             $shiftStart = $this->SitefunctionIot->get_id_wise_shift($this->company_id,"asc");
             $shiftEnd = $this->SitefunctionIot->get_id_wise_shift($this->company_id,"desc");
+            // echo "<pre>";print_r($shiftEnd);exit;
 
-            $total_hours = $this->SitefunctionIot->get_data_by_id("tbl_shift","company_id",$this->company_id,"SUM(total_hours) as total_hours",array(),"","","","row");
+            $total_hours = $this->SitefunctionIot->get_data_by_id("tbl_shift","company_id",$this->company_id,"SUM(total_hours) as total_hours",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
+
+            // echo "<pre>";print_r($total_hours);exit;
             $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? $total_hours->total_hours : 0;
 
             $startTime = !empty($shiftStart->start_time) ? $shiftStart->start_time : '00:00:00';
@@ -2383,8 +2388,8 @@ class DigitaltwinController extends CI_Controller {
                 exit();
             }
             if(strtotime($shift_start_date_new) <= $enddatetime && $enddatetime > strtotime($shift_end_date_new)){
-                echo json_encode("Invalid date time selected Please select date time according to shift time.ENDTIME");
-                exit();
+                // echo json_encode("Invalid date time selected Please select date time according to shift time.ENDTIME");
+                // exit();
             }
         }
         // $checkdate = $this->db->query("SELECT * FROM tbl_production_planning WHERE location_id = ".$resource_id." AND production_status = 1 AND (((DATE('".$start_date."') BETWEEN start_date AND end_date) AND (TIME('".$start_time."') BETWEEN start_time AND end_time)) OR ((DATE('".$end_date."') BETWEEN start_date AND end_date) AND (TIME('".$end_time."') BETWEEN start_time AND end_time)))");
