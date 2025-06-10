@@ -1,5 +1,9 @@
 <?php foreach($activity_list as $data)
 { 
+    // echo "<pre>";
+    // print_r($data);
+    // echo "</pre>";
+
     if($activity_type == 2)
     { //Draft Audit
         $url = site_url()."admin/web/formviaform/main/draft/section/list/".$data->fvf_main_form_id."/".$data->fvf_main_audit_id;
@@ -43,8 +47,45 @@
                             foreach($data->answer_json as $ans)
                             {
                                 ?>
-                                <b><?=$ans->question_prefix?$ans->question_prefix:$dynamic_labels->app_answer?></b> <?=nl2br($ans->answer)?><br>
+                                 
                                 <?php
+                                if($ans->fvf_main_field_type!="MultipleImage")
+                                {   //@mitesh@10062025#Activity_List_Image_Preview
+                                ?>
+                                    <b><?=$ans->question_prefix?$ans->question_prefix:$dynamic_labels->app_answer?></b>
+                                    <?=nl2br($ans->answer)?><br>
+                                <?php
+                                }
+                                else
+                                {   //@mitesh@10062025#Activity_List_Image_Preview
+                                    $images = explode(",",$ans->answer);
+                                    ?>
+                                    <div style="display: flex; overflow-x: auto; max-width: 100%;" class="mt-2">
+                                        <b><?=$ans->question_prefix?$ans->question_prefix:$dynamic_labels->app_answer?></b>
+                                        <div style="display: flex; gap: 10px; padding: 0px 10px 0px 10px;">
+                                            <?php
+                                            foreach($images as $img)
+                                            {
+                                                if($img)
+                                                {
+                                                ?>
+                                                <img 
+                                                    src="<?=$img?>" 
+                                                    alt="Image" 
+                                                    width="20" 
+                                                    height="20"
+                                                    title="Click here to preview"
+                                                    class="cursor_pointer"
+                                                    onclick="event.stopPropagation();showDetails('<?= $img; ?>')"
+                                                />
+                                                <?php
+                                                }
+                                            }
+                                            ?>
+                                        </div>
+                                    </div>
+                                    <?php
+                                }
                             }
                         ?>
                         </p>
