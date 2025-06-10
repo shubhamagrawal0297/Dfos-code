@@ -542,7 +542,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     for ($sCount = 0; $sCount < $totalSections; $sCount++) {
     ?>
         $('.DynamicSelect_' + <?= $sCount ?>).select2({
-            placeholder: "--- Select ---"
+            placeholder: "--- Select ---",
+            width:'style'
         });
     <?php
     }
@@ -635,7 +636,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 if (res.status) {
                     $('#cloneAppendDiv' + section_id + '_' + section_repeat_no).append(res.view);
                     $('.DynamicSelect_' + nextRepeatSectionNumber).select2({
-                        placeholder: "--- Select Value ---"
+                        placeholder: "--- Select Value ---",
+                        width:'style'
                     });
                     repeatSectionCount[section_id] = repeatSectionCount[section_id] + 1; //increase repeat section count for related section id
                     repeatSectionNumberBinding(section_id);
@@ -1854,7 +1856,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         hiddenQuestionSelector.html(res.view);
                         if (res.data[0].answer_type == "Dropdown") {
                             $('.DynamicSelectHidden').select2({
-                                placeholder: "--- Select Value ---"
+                                placeholder: "--- Select Value ---",
+                                width:'style'
                             });
                         }
                         // @mitesh@22042024#scoring_in_hidden_question
