@@ -86,6 +86,11 @@
         min-width: 15%;
         margin-top:10px;
     }
+
+    /* @mitesh@10062025#Activity_List_Image_Preview */
+    strong,b{
+        color: #000000bd;
+    }
 </style>
 <div class="filter row">
     <?php if ($no_header_enable == 1) {

@@ -282,7 +282,16 @@ class FormAuditControllerApi extends REST_Controller
                 //End
 
                 //@kiran@03012024-Activity main-answer
-                $argans = (object) array("fvf_main_audit_id" => $audit->fvf_main_audit_id, "fvf_form_main_question" => $audit->fvf_form_main_question, "sku_id" => $audit->sku_id, "resource_id" => $audit->resource_id, "is_display_resource" => $audit->is_display_resource, "resource_label" => $infraLabel->resource, "sku_label" => $audit->sku_question);
+                $argans = (object) array(
+                    "fvf_main_audit_id" => $audit->fvf_main_audit_id, 
+                    "fvf_form_main_question" => $audit->fvf_form_main_question, 
+                    "sku_id" => $audit->sku_id, 
+                    "resource_id" => $audit->resource_id, 
+                    "is_display_resource" => $audit->is_display_resource, 
+                    "resource_label" => $infraLabel->resource, 
+                    "sku_label" => $audit->sku_question,
+                    "created_at"=>$audit->created_at //@kiran@09062025#imageinactivity
+                );
                 //@kiran@28032024 - Resource from audit list function
                 $argans->resource_name = $audit->resource_name;
                 $argans->answer_prefix = $audit->answer_prefix;
@@ -294,6 +303,10 @@ class FormAuditControllerApi extends REST_Controller
                 $audit->answer = $auditansData->answer;
                 $audit->answer_json = $auditansData->answer_json;//@mitesh@31032025#378599 - DisplayPrefixInBold
                 //End@kiran@03012024
+
+                //@kiran@06062025#allowauditresubmit - 386658 Only show when login user is auditor and activity type is not a draft
+                $audit->enable_audit_resubmission = ($audit->enable_audit_resubmission && $user_id == $audit->user_id && $activity_type != 2) ? $audit->enable_audit_resubmission : 0;
+                //end
 
                 //Checksheet-Name dynamic
                 if ($audit->is_checksheet_display_type == 2 && $audit->checksheet_masking_name):
