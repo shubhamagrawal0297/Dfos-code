@@ -435,7 +435,12 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $is_audit_edit = $is_audit_edit ? 1 : 0; //@Mitesh05052025#FeatureAuditEdit
         $data['is_audit_edit'] = $is_audit_edit;//@Mitesh05052025#FeatureAuditEdit
 
-        $url = site_url() . "api/v3/formviaform/questions?fvf_main_form_id=" . $fvf_main_form_id . "&user_id=" . $this->user_id . "&fvf_section_id=" . $fvf_section_id . "&fvf_main_audit_id=" . $fvf_main_audit_id . "&is_clone_icon=" . $is_clone_icon . "&is_draft_audit=$is_draft_audit&linked_mainaudit_id=$linked_mainaudit_id&is_open_url=$is_open_url"; //@mitesh@saveasdraft@30072024 -- added lined_main_audit_id to check if linked main audit id draft exist or not - to show draft popup 
+        //@kiran@06062025#allowauditresubmit - 386658 - 386658 - User clicked on resubmit button
+        $is_resubmit_icon = $this->input->get('is_resubmit_icon');
+        $is_resubmit_icon = $is_resubmit_icon ? 1 : 0;
+        $data['is_resubmit_icon'] = $is_resubmit_icon;
+
+        $url = site_url() . "api/v3/formviaform/questions?fvf_main_form_id=" . $fvf_main_form_id . "&user_id=" . $this->user_id . "&fvf_section_id=" . $fvf_section_id . "&fvf_main_audit_id=" . $fvf_main_audit_id . "&is_clone_icon=" . $is_clone_icon . "&is_draft_audit=$is_draft_audit&linked_mainaudit_id=$linked_mainaudit_id&is_open_url=$is_open_url&is_resubmit_icon=$is_resubmit_icon"; //@mitesh@saveasdraft@30072024 -- added lined_main_audit_id to check if linked main audit id draft exist or not - to show draft popup 
         $apidata = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
 
         //echo "<pre>";print_r($apidata);die;
@@ -1083,6 +1088,10 @@ class FormViaFormWebAuditNewController extends CI_Controller
         //@kiran@23052025 - Pass flag in submit api on audit edit
         $is_audit_edit = $this->input->post('is_audit_edit');
 
+        //@kiran@06062025#allowauditresubmit - 386658 - User clicked on resubmit button
+        $is_resubmit_icon = $this->input->post('is_resubmit_icon');
+
+
         if (empty($is_secondary_audit)) {
             $is_secondary_audit = 0;
         }
@@ -1325,6 +1334,9 @@ class FormViaFormWebAuditNewController extends CI_Controller
         //@kiran@23052025-Pass flag in submit api on audit edit
         $post_data['isAuditEditMode'] = $is_audit_edit;
 
+        //@kiran@06062025#allowauditresubmit - 386658 - User clicked on resubmit button
+        $post_data['is_resubmit_icon'] = $is_resubmit_icon;
+
         //@mitesh@27052025#ExternalAPI_Decode_Json
         if($externalJsonData)
         {
@@ -1363,7 +1375,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
             $post_data['externalJsonData'] = json_encode($data2);
         }
         //end@mitesh@27052025#ExternalAPI_Decode_Json
-
+        
         $url = site_url() . "api/v3/formviaform/mainform/audit/insert/repeatsection";
         $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization, "return_status");
 

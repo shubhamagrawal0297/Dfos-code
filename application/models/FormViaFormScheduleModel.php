@@ -126,6 +126,18 @@ Class FormViaFormScheduleModel extends CI_Model
     }
 
     public function getTotalAuditsSchedule($array_arg){
+        //@kiran@10062025 - Bug :- Backdated Schedules: Some Users are able to see backdated schedules, and in some cases, are even able to perform audits on those, which should ideally be restricted.
+        if($array_arg['shift_id']){
+            $shiftData = $this->db->select('shift_id')
+                ->where('shift_id', $array_arg['shift_id'])
+                ->where('deleted_at', '0000-00-00 00:00:00')
+                ->where('end_day', '1')
+                ->get('tbl_shift');
+            if($shiftData->num_rows() > 0){
+                $array_arg['schedule_startdate'] = date('Y-m-d', strtotime('-1 day', strtotime($array_arg['schedule_startdate'])));
+            }
+        }
+        //end@kiran@10062025
         $this->db->select('fvf_main_audit_id,created_at');
         $this->db->where("DATE(created_at) BETWEEN '".$array_arg['schedule_startdate']."' AND '".$array_arg['schedule_enddate']."'");
         $this->db->where('fvf_main_form_id',$array_arg['fvf_main_form_id']);
@@ -691,10 +703,11 @@ Class FormViaFormScheduleModel extends CI_Model
 
             $return_response['is_daily_frequency'] = 0;
             if($scheduledata->fvf_schedule_frequency == 'Daily' && $scheduledata->fvf_schedule_frequency_daily):
-                $array_check = array("schedule_startdate"=>$scheduledata->startdate,"schedule_enddate"=>$scheduledata->enddate,"fvf_schedule_id"=>$scheduledata->fvf_schedule_id,"fvf_main_form_id"=>$scheduledata->fvf_main_form_id);
+                $array_check = array("schedule_startdate"=>$scheduledata->startdate,"schedule_enddate"=>$scheduledata->enddate,"fvf_schedule_id"=>$scheduledata->fvf_schedule_id,"fvf_main_form_id"=>$scheduledata->fvf_main_form_id,"shift_id"=>$scheduledata->shift_id);
                 $return_response['audit_done_today'] = $this->FormViaFormScheduleModel->getTotalAuditsSchedule($array_check);
                 $return_response['audit_total_today'] = $scheduledata->fvf_schedule_frequency_daily;
-                if($scheduledata->fvf_schedule_frequency_daily > $return_response['audit_done_today'] && $return_response['schedule_audit_status'] == 'Completed'):
+                //@kiran@10062025 - Bug :- Backdated Schedules: Some Users are able to see backdated schedules, and in some cases, are even able to perform audits on those, which should ideally be restricted. (Current Date comparison added)
+                if($scheduledata->fvf_schedule_frequency_daily > $return_response['audit_done_today'] && $return_response['schedule_audit_status'] == 'Completed' && $date == date('Y-m-d',strtotime(CURRENT_DATETIME))):
                     $return_response['is_daily_frequency'] = 1;
                 endif;
             endif;
