@@ -283,7 +283,28 @@ $(document).ready(function(){
             {
                 extend: 'excelHtml5',
                 text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
-                titleAttr: 'Excel'
+                titleAttr: 'Excel',
+                exportOptions: {
+                    columns: ':lt(11)', // Export first 11 columns (ID, Name, Email, Modules, User Role, User Type, Designation, Role Type, DOJ, Employee ID, Status)
+                    //columns: ':gt(11)', // Export all columns except the first 11 (ID, Name, Email, Modules, User Role, User Type, Designation, Role Type, DOJ, Employee ID, Status)
+                    //columns: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], // Export all columns
+                    //columns: ':not(:last-child)', // Export all columns except the last one (Action column)
+                    //columns: [0, 1, 3] // Only export columns at index 0, 1, and 3
+                    format: {
+                        body: function(data, row, column, node) {
+                            // Get the actual DOM node instead of HTML string
+                            var cellContent = $(node).text().trim();    
+                            // Check switch state
+                            if ($('.user_status_change').is(':checked') && column === 10) {
+                                return cellContent + ' Active '; // Append 'Active' if switch is checked
+                            }
+                            if ($('.user_status_change').not(':checked') && column === 10) {
+                                return cellContent + ' Disabled '; // Append 'Disabled' if switch is not checked
+                            }
+                            return cellContent;
+                        }
+                    }
+                },
             },
         ],
         "language": {
