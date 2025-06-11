@@ -631,6 +631,7 @@ class ComputerVisionController extends CI_Controller
                 $data['parameter_dataType'] = $this->Sitefunction->getIdWiseDataAllData("iot_parameter_dataType", "deleted_at", '0000-00-00 00:00:00');
                 $data['resourceSensorTags'] = $this->Sitefunction->fetchData("ank_tags", array("resource_id" => $location_id, "tag_classification" => "Sensor", "parameter_name" => "analog", "deleted_at" => '0000-00-00 00:00:00'));
                 $data['resource_data'] = $this->Sitefunction->getIdWiseData("locations", "location_id", $location_id);
+                $data['active_twin'] = 'machine';
                 $this->load->view('computer_vision/tag_list_new', $data);
             } else {
                 redirect('/', 'refresh');

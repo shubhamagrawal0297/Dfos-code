@@ -198,6 +198,7 @@ $this->load->view("layout/header");
 			
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
+<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
 <script type="text/javascript">
     $('#sample_1').dataTable({
 		"bSort":false,
@@ -209,7 +210,23 @@ $this->load->view("layout/header");
             {
                 extend: 'excelHtml5',
                 text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
-                titleAttr: 'Excel'
+                titleAttr: 'Excel',
+				exportOptions: {
+                    format: {
+                        body: function(data, row, column, node) {
+                            // Get the actual DOM node instead of HTML string
+                            var cellContent = $(node).text().trim();    
+                            // Check switch state
+                            if ($('.model_status').is(':checked') && column === 11) {
+                                return cellContent + ' Active '; // Append 'Active' if switch is checked
+                            }
+                            if ($('.model_status').not(':checked') && column === 11) {
+                                return cellContent + ' Disabled '; // Append 'Disabled' if switch is not checked
+                            }
+                            return cellContent;
+                        }
+                    }
+                },
             },
         ],
         "language": {

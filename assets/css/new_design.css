@@ -261,3 +261,4 @@
         color: #5570F1;
         background-color: #E4E8FD;
     }
+    #sample_1 > thead, #sample_2 > thead{ background-color: #fff !important;}

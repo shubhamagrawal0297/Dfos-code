@@ -220,7 +220,7 @@ $this->load->view("layout/header");
 						<th>Created At</th>
 						<th>View Detail</th>
 						<th>Status</th>
-						<th>Stoptime</th>
+						<!-- <th>Stoptime</th> -->
 						<th>Action</th>
 					</tr>
 				</thead>
@@ -290,16 +290,16 @@ $this->load->view("layout/header");
 									<?php if($row->planned_status == 'Active' && $row->production_status == 1) : ?>
 										<button type="button" id="stoppedId_<?=$row->id?>" rel="<?=$row->id?>" class="btn btn-status active-color">Active</button>
 									<?php else: ?>
-										<button type="button" <?php if(!empty($row->remark) && $row->remark != "") : ?> id="show-remark" rel="<?=$row->remark ?? '';?>" <?php endif;?> class="btn btn-status <?= (!empty($row->remark) && $row->remark != "") ? 'plan_stopped stopped-color' : ($row->planned_status == 'Planned' ? 'planned-color' : 'expired-color')  ?> "><?=$row->planned_status;?></button>
+										<button type="button" <?php if(!empty($row->remark) && $row->remark != "") : ?> id="show-remark" rel="<?=$row->remark ?? '';?>" <?php endif;?> class="btn btn-status <?= (!empty($row->remark) && $row->remark != "") ? 'stopped-color' : ($row->planned_status == 'Planned' ? 'planned-color' : 'expired-color')  ?> "><?=$row->planned_status;?></button>
 									<?php endif; ?>
 
 								</td>
 
-								<td>
+								<!-- <td>
 									<?php if($row->production_status != 1) : ?>
 										<?=date('d-m-Y H:i:s',strtotime($row->updated_at));?>
 									<?php endif; ?>
-								</td>
+								</td> -->
 								<td >
 
 									<div class="dropdown">
@@ -324,7 +324,7 @@ $this->load->view("layout/header");
 													<?php endif; ?>
 												<?php endif; ?>
 												<?php if($row->planned_status == 'Stopped' && $row->production_status != 1) : ?>
-													<a class="dropdown-item plan_stopped" title="<?=$row->remark ?? '';?>" id="show-remark" rel="<?=$row->remark ?? '';?>" ><img src="<?= site_url(); ?>assets/image_used/view.svg?>"> View Remark </a>
+													<a class="dropdown-item plan_stopped" title="<?=$row->remark ?? '';?>" id="show-remark" rel_time="<?=date('d-m-Y H:i:s',strtotime($row->updated_at));?>" rel="<?=$row->remark ?? '';?>" ><img src="<?= site_url(); ?>assets/image_used/view.svg?>"> View Remark </a>
 													<a class="dropdown-item" href="<?=site_url('admin/settings/digital_twin/DigitaltwinController/deleteplanProduction/');?><?=$row->id;?>" onclick="return confirm('Are you sure want to delete?')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
 												<?php endif; ?>
 											<?php endif; ?>
@@ -452,7 +452,16 @@ $this->load->view("layout/header");
 					<div class="row">
 						<div class="col-md-12">
 							<div class="form-group">
-								<label id="remark-lb" style="font-size: 16px !important;color: #808080;" ></label>		
+								<label>Add a remark</label>		
+								<input id="remark-lb" class="form-control m-input" type="text" value="" disabled placeholder="Remark" >
+							</div>
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-md-12">
+							<div class="form-group">
+								<label for="remark">Stopped date and time</label>
+								<input class="form-control m-input stopedTime" type="text" value="" disabled placeholder="00:00:00" >
 							</div>
 						</div>
 					</div>
@@ -571,6 +580,7 @@ $this->load->view("layout/header");
 			
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
+<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js" integrity="sha512-CryKbMe7sjSCDPl18jtJI5DR5jtkUWxPXWaLCst6QjH8wxDexfRJic2WRmRXmstr2Y8SxDDWuBO6CQC6IE4KTA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <style>
 	#sample_2 > thead{
@@ -610,7 +620,10 @@ $this->load->view("layout/header");
             {
                 extend: 'excelHtml5',
                 text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
-                titleAttr: 'Excel'
+                titleAttr: 'Excel',
+				exportOptions: {
+                    columns: ':not(:last-child)', // Export all columns except the last one (Action column)
+                }
             },
         ],
         "language": {
@@ -792,7 +805,9 @@ $this->load->view("layout/header");
 
 	$("#sample_1").on("click", ".plan_stopped", function(){
 		var remark = $(this).attr('rel');
-		$("#remark-lb").text("Remark : " + remark);
+		var stopTime = $(this).attr('rel_time');
+		$("#remark-lb").val(remark);
+		$(".stopedTime").val(stopTime);
 		$('#planned-stopped-remakr-model').modal('toggle');
 		// alert(remark);
 	});
@@ -866,7 +881,6 @@ $this->load->view("layout/header");
 		$(".plan_npa").text(plan_npa);
     	$('#viewDetailModel').modal('toggle');
     });
-
 
 </script>
 <script src="<?=site_url();?>assets/demo/demo3/custom/components/forms/widgets/bootstrap-switch.js" type="text/javascript"></script>

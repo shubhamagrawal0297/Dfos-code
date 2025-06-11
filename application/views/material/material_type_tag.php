@@ -115,6 +115,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
             
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
+<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
 <script type="text/javascript">
     $('#sample_1').dataTable({
         "bSort":false,
@@ -126,7 +127,10 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
             {
                 extend: 'excelHtml5',
                 text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
-                titleAttr: 'Excel'
+                titleAttr: 'Excel',
+                exportOptions: {
+                    columns: ':not(:last-child)', // Export all columns except the last one (Action column)
+                }
             },
         ],
         "language": {
@@ -155,7 +159,10 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
                 {
                     extend: 'excelHtml5',
                     text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
-                    titleAttr: 'Excel'
+                    titleAttr: 'Excel',
+                    exportOptions: {
+                        columns: ':not(:last-child)', // Export all columns except the last one (Action column)
+                    }
                 },
             ],
             "language": {

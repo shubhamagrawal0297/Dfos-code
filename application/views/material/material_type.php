@@ -4,7 +4,6 @@ $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
 $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 ?>
 <style>
-    #sample_1 > thead, #sample_2 > thead{ background-color: #fff;}
     .action-switch {
         float: right;
         margin-top: -50px;
@@ -295,6 +294,8 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
+<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
+
 <script type="text/javascript">
     $("#sub_sku_map").select2();
     $('#sample_1').dataTable({
@@ -307,7 +308,10 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
             {
                 extend: 'excelHtml5',
                 text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
-                titleAttr: 'Excel'
+                titleAttr: 'Excel',
+                exportOptions: {
+                    columns: ':not(:last-child)', // Export all columns except the last one (Action column)
+                }
             },
         ],
         "language": {

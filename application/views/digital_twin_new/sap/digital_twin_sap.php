@@ -57,6 +57,7 @@ $this->load->view("layout/header");
 
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
+<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
 <style>
     div.dt-buttons{
         /* right: 0 !important; */
@@ -80,7 +81,10 @@ function ajaxTableLoad(is_filter=null){
             {
                 extend: 'excelHtml5',
                 text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
-                titleAttr: 'Excel'
+                titleAttr: 'Excel',
+                exportOptions: {
+                    columns: ':not(:last-child)', // Export all columns except the last one (Action column)
+                }
             },
 
         ],

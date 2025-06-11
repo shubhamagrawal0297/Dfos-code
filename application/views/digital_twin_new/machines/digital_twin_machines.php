@@ -314,6 +314,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
 
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
+<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
 <!-- <script src="https://devn.dfos.co/app/assets/demo/demo3/custom/components/forms/widgets/select2.js" type="text/javascript"></script> -->
 <script type="text/javascript">
     var user_role = '<?= $user_role; ?>';
@@ -336,7 +337,28 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                 {
                     extend: 'excelHtml5',
                     text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
-                    titleAttr: 'Excel'
+                    titleAttr: 'Excel',
+                    exportOptions: {
+                        columns: ':lt(6)', // Export only the first 6 columns (ID, QR, Name, Modules, Status, Show QR)
+                        //columns: ':gt(11)', // Export all columns except the first 11 (ID, Name, Email, Modules, User Role, User Type, Designation, Role Type, DOJ, Employee ID, Status)
+                        //columns: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], // Export all columns
+                        //columns: ':not(:last-child)', // Export all columns except the last one (Action column)
+                        //columns: [0, 1, 3] // Only export columns at index 0, 1, and 3
+                        format: {
+                            body: function(data, row, column, node) {
+                                // Get the actual DOM node instead of HTML string
+                                var cellContent = $(node).text().trim();    
+                                // Check switch state
+                                if ($('.resource_status').is(':checked') && column === 4) {
+                                    return cellContent + ' Active '; // Append 'Active' if switch is checked
+                                }
+                                if ($('.resource_status').not(':checked') && column === 4) {
+                                    return cellContent + ' Disabled '; // Append 'Disabled' if switch is not checked
+                                }
+                                return cellContent;
+                            }
+                        }
+                    },
                 },
             ],
             "language": {

@@ -88,7 +88,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 <?php } ?>
 
 <?php $this->load->view("layout/footer"); ?>
-
+<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
 
 <script src="<?= site_url(); ?>assets/demo/demo3/custom/components/forms/widgets/select2.js" type="text/javascript"></script>
 

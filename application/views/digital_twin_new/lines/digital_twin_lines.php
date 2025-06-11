@@ -92,6 +92,7 @@ $this->load->view("layout/header");
 
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
+<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
 <style>
     div.dt-buttons{
         right: 0 !important;
@@ -117,7 +118,21 @@ function ajaxTableLoad(is_filter=null){
             {
                 extend: 'excelHtml5',
                 text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
-                titleAttr: 'Excel'
+                titleAttr: 'Excel',
+                exportOptions: {
+                    columns: [0, 1, 3, 4, 5, 6], // Export only specific columns (ID, Line Name, Area, Plant, Operator, Resource)
+                    //columns: ':not(:last-child)', // Export all columns except the last one (Action column)
+                    format: {
+                        body: function(data, row, column, node) {
+                            if (column === 4 || column === 5) {
+                                // If the column is Operator or Resource, format it as an Excel formula to force text
+                                // This is useful if the data might be interpreted as a number or date
+                                return '="' + data + '"';  // Excel formula to force text
+                            }
+                            return data;
+                        }
+                    }
+                }
             },
         ],
         "language": {

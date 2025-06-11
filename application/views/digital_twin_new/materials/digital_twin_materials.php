@@ -113,7 +113,7 @@ $this->load->view("layout/header");
 
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
-
+<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
 <script type="text/javascript">
 $(document).ready(function(){
     //ajaxTableLoad();
@@ -130,7 +130,11 @@ $(document).ready(function(){
             {
                 extend: 'excelHtml5',
                 text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
-                titleAttr: 'Excel'
+                titleAttr: 'Excel',
+                exportOptions: {
+                    columns: ':lt(14)',  
+                    //columns: ':not(:last-child)', // Export all columns except the last one (Action column)
+                }
             },
         ],
         "language": {

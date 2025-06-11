@@ -70,7 +70,7 @@ $this->load->view("layout/header");
 		</div>
 	</div> -->
 	<!-- Nilesh 25/04/2023 -->
-	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
+	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12 hidden">
 		<div class="m-portlet__head">
 			<div class="m-portlet__head-caption">
 				<div class="m-portlet__head-title">
@@ -241,6 +241,7 @@ $this->load->view("layout/header");
 			
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
+<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
 <style>
 	#sample_2 > thead{
 		background-color: #FFF!important;

@@ -24,8 +24,8 @@ $this->load->view("layout/header");
 	}
 
 	#sample_1 th:nth-child(1) { min-width: 40px; }
-	#sample_1 th:nth-child(2), #sample_1 th:nth-child(3), #sample_1 th:nth-child(16) { min-width: 140px; }
-	#sample_1 th:nth-child(12), #sample_1 th:nth-child(13),#sample_1 th:nth-child(14), #sample_1 th:nth-child(15) { min-width: 75px; }
+	#sample_1 th:nth-child(2), #sample_1 th:nth-child(3),  #sample_1 th:nth-child(9), #sample_1 th:nth-child(16) { min-width: 140px; }
+	#sample_1 th:nth-child(5),  #sample_1 th:nth-child(7), #sample_1 th:nth-child(12), #sample_1 th:nth-child(13),#sample_1 th:nth-child(14), #sample_1 th:nth-child(15) { min-width: 75px; }
 	#sample_1 > thead, #sample_2 > thead, #sample_6 > thead{ background-color: #fff; }
 	#sample_2_wrapper { margin-top: 0;}
 	div.dt-buttons{ right: 0 !important;}
@@ -177,7 +177,7 @@ $this->load->view("layout/header");
 						<th>Created At</th>
 						<th>View Detail</th>
 						<th>Status</th>
-						<th>Stoptime</th>
+						<!-- <th>Stoptime</th> -->
 						<th>Action</th>
 					</tr>
 				</thead>
@@ -250,7 +250,7 @@ $this->load->view("layout/header");
 										<button type="button" id="stoppedId_<?=$row->id?>" rel="<?=$row->id?>" class="btn btn-status active-color">Active</button>
 										<!-- <label class="m-checkbox" style="color: #FFFFFF !important;" id="stoppedId_<?=$row->id?>" title="Stop" ><input type="checkbox" class="status_btn" <?=$row->production_status == 1 ? 'checked' : '';?> rel="<?=$row->id?>" >Active<span></span></label> -->
 									<?php else: ?>
-										<button type="button" <?php if(!empty($row->remark) && $row->remark != "") : ?> id="show-remark" rel="<?=$row->remark ?? '';?>" <?php endif;?> class="btn btn-status <?= (!empty($row->remark) && $row->remark != "") ? 'plan_stopped stopped-color' : ($row->planned_status == 'Planned' ? 'planned-color' : 'expired-color')  ?> "><?=$row->planned_status;?></button>
+										<button type="button" <?php if(!empty($row->remark) && $row->remark != "") : ?> id="show-remark" rel="<?=$row->remark ?? '';?>" <?php endif;?> class="btn btn-status <?= (!empty($row->remark) && $row->remark != "") ? 'stopped-color' : ($row->planned_status == 'Planned' ? 'planned-color' : 'expired-color')  ?> "><?=$row->planned_status;?></button>
 										<!-- <span >
 											<?php if(!empty($row->remark) && $row->remark != "") : ?>
 												<i class="fa fa-info-circle plan_stopped" rel="<?=$row->remark ?? '';?>" title="<?=$row->remark ?? '';?>" id="show-remark" style="cursor: pointer; font-size: 24px;"></i>  
@@ -264,11 +264,11 @@ $this->load->view("layout/header");
 										</span> -->
 									<?php endif; ?>
 								</td>
-								<td>
+								<!-- <td>
 									<?php if($row->production_status != 1) : ?>
 										<?=date('d-m-Y H:i:s',strtotime($row->updated_at));?>
 									<?php endif; ?>
-								</td>
+								</td> -->
 								<td >
 									<div class="dropdown">
                                         <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
@@ -293,7 +293,7 @@ $this->load->view("layout/header");
 											<?php endif; ?>
 											<!-- @Nilesh@03042025##-plan status stopped delete button shows  -->
 											<?php if($row->planned_status == 'Stopped' && $row->production_status != 1) : ?>
-												<a class="dropdown-item plan_stopped" title="View Remark" id="show-remark" rel="<?=$row->remark ?? '';?>" ><img src="<?= site_url(); ?>assets/image_used/view.svg?>"> View Remark </a>
+												<a class="dropdown-item plan_stopped" title="View Remark" id="show-remark" rel_time="<?=date('d-m-Y H:i:s',strtotime($row->updated_at));?>" rel="<?=$row->remark ?? '';?>" ><img src="<?= site_url(); ?>assets/image_used/view.svg?>"> View Remark </a>
 
 												<a class="dropdown-item" href="<?=site_url('admin/things-connect/machine/plan/delete/');?><?=$row->id;?>?location_id=<?=$row->location_id;?>" onclick="return confirm('Are you sure want to delete?')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
 												<!-- <a href="<?=site_url('admin/things-connect/machine/plan/delete/');?><?=$row->id;?>?location_id=<?=$row->location_id;?>" title="Delete Plan" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon control_icons"></i></a> -->
@@ -421,7 +421,16 @@ $this->load->view("layout/header");
 					<div class="row">
 						<div class="col-md-12">
 							<div class="form-group">
-								<label id="remark-lb" style="font-size: 16px !important;color: #808080;" ></label>		
+								<label>Add a remark</label>		
+								<input id="remark-lb" class="form-control m-input" type="text" value="" disabled placeholder="Remark" >
+							</div>
+						</div>
+					</div>
+					<div class="row">
+						<div class="col-md-12">
+							<div class="form-group">
+								<label for="remark">Stopped date and time</label>
+								<input class="form-control m-input stopedTime" type="text" value="" disabled placeholder="00:00:00" >
 							</div>
 						</div>
 					</div>
@@ -544,6 +553,7 @@ $this->load->view("layout/header");
 
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
+<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js" integrity="sha512-CryKbMe7sjSCDPl18jtJI5DR5jtkUWxPXWaLCst6QjH8wxDexfRJic2WRmRXmstr2Y8SxDDWuBO6CQC6IE4KTA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script type="text/javascript">
 	$(".model-id").select2({placeholder:'Select Model'});
@@ -558,7 +568,10 @@ $this->load->view("layout/header");
             {
                 extend: 'excelHtml5',
                 text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
-                titleAttr: 'Excel'
+                titleAttr: 'Excel',
+				exportOptions: {
+                    columns: ':not(:last-child)', // Export all columns except the last one (Action column)
+                }
             },
         ],
         "language": {
@@ -779,7 +792,11 @@ $this->load->view("layout/header");
 
 	$("#sample_1").on("click", ".plan_stopped", function(){
 		var remark = $(this).attr('rel');
-		$("#remark-lb").text("Remark : " + remark);
+		var stopTime = $(this).attr('rel_time');
+		$("#remark-lb").val(remark);
+		$(".stopedTime").val(stopTime);
+		// $(".stopedTime").val(moment(stopTime).format('DD-MM-YYYY HH:mm:ss'));
+		// $(".stopedTime").val(moment(stopTime).format('HH:mm:ss'));
 		$('#planned-stopped-remakr-model').modal('toggle');
 		// alert(remark);
 	});
