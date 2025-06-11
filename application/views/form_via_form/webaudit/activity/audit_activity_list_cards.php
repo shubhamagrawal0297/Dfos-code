@@ -43,8 +43,14 @@
                             foreach($data->answer_json as $ans)
                             {
                                 ?>
-                                <b><?=$ans->question_prefix?$ans->question_prefix:$dynamic_labels->app_answer?></b> <?=nl2br($ans->answer)?><br>
                                 <?php
+                                if($ans->fvf_main_field_type!="MultipleImage")
+                                {   //@mitesh@10062025#Activity_List_Image_Preview
+                                ?>
+                                    <b><?=$ans->question_prefix?$ans->question_prefix:$dynamic_labels->app_answer?></b>
+                                    <?=nl2br($ans->answer)?><br>
+                                <?php
+                                }
                             }
                         ?>
                         </p>
@@ -76,18 +82,64 @@
                     <br><strong><?=$dynamic_labels->audit_date_list?></strong> <?=(new DateTime($data->created_at))->format('d F Y \a\t h:i a')?>
                     <?php } ?>
 
+                    <!-- @mitesh@31032025 DisplayPrefixInBold-->
+                    <?php if($data->answer_json ){
+                        ?>
+                            <?php 
+                            foreach($data->answer_json as $ans)
+                            {
+                                ?>
+                                <?php
+                                if($ans->fvf_main_field_type=="MultipleImage")
+                                {   //@mitesh@10062025#Activity_List_Image_Preview
+                                    $images = explode(",",$ans->answer);
+                                    ?>
+                                    <p><b><?=$ans->question_prefix?$ans->question_prefix:$dynamic_labels->app_answer?></b></p>
+                                    <div style="display: flex; overflow-x: auto; max-width: 100%;" class="mb-2">
+                                        
+                                        <div style="display: flex; gap: 10px; padding-right: 10px;">
+                                            <?php
+                                            foreach($images as $img)
+                                            {
+                                                if($img)
+                                                {
+                                                ?>
+                                                <img 
+                                                    src="<?=$img?>" 
+                                                    alt="Image" 
+                                                    width="20" 
+                                                    height="20"
+                                                    title="Click here to preview"
+                                                    class="cursor_pointer"
+                                                    style="border-radius:4px"
+                                                    onclick="event.stopPropagation();showDetails('<?= $img; ?>')"
+                                                />
+                                                <?php
+                                                }
+                                            }
+                                            ?>
+                                        </div>
+                                    </div>
+                                    <?php
+                                }
+                            }
+                        ?>
+                        <?php
+                        ?>
+                    <?php } ?>
+
                     <?php if(($activity_type == 1 || $activity_type == 3) && $data->is_clone_icon == 1){ //Audited audit List - Show clone icon if assigned to checksheet ?>
                     <br>
                     <?php
                     $redirectionUrl = site_url().'admin/web/formviaform/main/formfields/'.$data->fvf_main_form_id."?fvf_main_audit_id=".$data->fvf_main_audit_id."&is_clone_icon=1&backbtn=" . base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']);
                     set_audit_previous_url_cookie(current_url().'?'.$_SERVER['QUERY_STRING']);
                     ?>
-                    <a target="_blank" href="<?=$redirectionUrl?>" title="Clone Audit" class="btn btn-sm btn-primary mt-5 clone-icon-btn">
+                    <a target="_blank" href="<?=$redirectionUrl?>" title="Clone Audit" class="btn btn-sm btn-primary mt-2 clone-icon-btn">
                         <i class="fa fa-copy"></i>
                     </a>
                     <?php } elseif($activity_type == 2){ //Draft Audit List - Show Delete Draft icon ?>
                     <br>
-                    <a href="javascript:void(0)" title="Delete Draft" class="btn btn-sm btn-danger mt-5 delete-draft-btn" data-audit-id="<?=$data->fvf_main_audit_id?>"><i class="fa fa-trash"></i></a>
+                    <a href="javascript:void(0)" title="Delete Draft" class="btn btn-sm btn-danger mt-2 delete-draft-btn" data-audit-id="<?=$data->fvf_main_audit_id?>"><i class="fa fa-trash"></i></a>
                     <?php } ?>
 
                     <?php //@kiran@06062025#allowauditresubmit - 386658
@@ -106,7 +158,7 @@
                     {
                         $url = site_url()."admin/web/formviaform/main/draft/section/list/".$data->fvf_main_form_id."/".$data->fvf_main_audit_id."?is_audit_edit=1";
                     ?>
-                        <a target="_blank" href="<?=$url?>" title="Edit Audit" class="btn btn-sm btn-primary mt-5 clone-icon-btn">
+                        <a target="_blank" href="<?=$url?>" title="Edit Audit" class="btn btn-sm btn-primary mt-2 clone-icon-btn">
                             <i class="fa fa-edit"></i>
                         </a>
                     <?php
