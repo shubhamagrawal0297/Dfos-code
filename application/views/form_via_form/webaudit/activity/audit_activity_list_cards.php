@@ -128,43 +128,45 @@
                         ?>
                     <?php } ?>
 
-                    <?php if(($activity_type == 1 || $activity_type == 3) && $data->is_clone_icon == 1){ //Audited audit List - Show clone icon if assigned to checksheet ?>
-                    <br>
-                    <?php
-                    $redirectionUrl = site_url().'admin/web/formviaform/main/formfields/'.$data->fvf_main_form_id."?fvf_main_audit_id=".$data->fvf_main_audit_id."&is_clone_icon=1&backbtn=" . base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']);
-                    set_audit_previous_url_cookie(current_url().'?'.$_SERVER['QUERY_STRING']);
-                    ?>
-                    <a target="_blank" href="<?=$redirectionUrl?>" title="Clone Audit" class="btn btn-sm btn-primary mt-2 clone-icon-btn">
-                        <i class="fa fa-copy"></i>
-                    </a>
-                    <?php } elseif($activity_type == 2){ //Draft Audit List - Show Delete Draft icon ?>
-                    <br>
-                    <a href="javascript:void(0)" title="Delete Draft" class="btn btn-sm btn-danger mt-2 delete-draft-btn" data-audit-id="<?=$data->fvf_main_audit_id?>"><i class="fa fa-trash"></i></a>
-                    <?php } ?>
-
-                    <?php //@kiran@06062025#allowauditresubmit - 386658
-                    if($data->enable_audit_resubmission == 1):
-                        $resubmitUrl = site_url().'admin/web/formviaform/main/formfields/'.$data->fvf_main_form_id."?fvf_main_audit_id=".$data->fvf_main_audit_id."&is_clone_icon=1&is_resubmit_icon=1&backbtn=" . base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']);
-                    ?>
-                        <a target="_blank" href="<?=$resubmitUrl?>" title="Re-submit Audit" class="btn btn-sm btn-primary mt-5 clone-icon-btn">
-                            <i class="fa fa-repeat"></i>
-                            <span>Re-submit</span>
+                    <div class="mt-2">
+                        <?php if(($activity_type == 1 || $activity_type == 3) && $data->is_clone_icon == 1){ //Audited audit List - Show clone icon if assigned to checksheet ?>
+                        <br>
+                        <?php
+                        $redirectionUrl = site_url().'admin/web/formviaform/main/formfields/'.$data->fvf_main_form_id."?fvf_main_audit_id=".$data->fvf_main_audit_id."&is_clone_icon=1&backbtn=" . base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']);
+                        set_audit_previous_url_cookie(current_url().'?'.$_SERVER['QUERY_STRING']);
+                        ?>
+                        <a target="_blank" href="<?=$redirectionUrl?>" title="Clone Audit" class="btn btn-sm btn-primary clone-icon-btn">
+                            <i class="fa fa-copy"></i>
                         </a>
-                    <?php endif;?>
+                        <?php } elseif($activity_type == 2){ //Draft Audit List - Show Delete Draft icon ?>
+                        <br>
+                        <a href="javascript:void(0)" title="Delete Draft" class="btn btn-sm btn-danger delete-draft-btn" data-audit-id="<?=$data->fvf_main_audit_id?>"><i class="fa fa-trash"></i></a>
+                        <?php } ?>
 
-                    <?php
-                    #start@mitesh@05042025#FeatureAuditEdit
-                    if(($data->enable_edit_auditing == 1) && ($activity_type == 1 || $activity_type == 3) )
-                    {
-                        $url = site_url()."admin/web/formviaform/main/draft/section/list/".$data->fvf_main_form_id."/".$data->fvf_main_audit_id."?is_audit_edit=1";
-                    ?>
-                        <a target="_blank" href="<?=$url?>" title="Edit Audit" class="btn btn-sm btn-primary mt-2 clone-icon-btn">
-                            <i class="fa fa-edit"></i>
-                        </a>
-                    <?php
-                    }
-                    #end@mitesh@05042025#FeatureAuditEdit
-                    ?>
+                        <?php //@kiran@06062025#allowauditresubmit - 386658
+                        if($data->enable_audit_resubmission == 1):
+                            $resubmitUrl = site_url().'admin/web/formviaform/main/formfields/'.$data->fvf_main_form_id."?fvf_main_audit_id=".$data->fvf_main_audit_id."&is_clone_icon=1&is_resubmit_icon=1&backbtn=" . base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']);
+                        ?>
+                            <a target="_blank" href="<?=$resubmitUrl?>" title="Re-submit Audit" class="btn btn-sm btn-primary clone-icon-btn">
+                                <i class="fa fa-repeat"></i>
+                                <span>Re-submit</span>
+                            </a>
+                        <?php endif;?>
+
+                        <?php
+                        #start@mitesh@05042025#FeatureAuditEdit
+                        if(($data->enable_edit_auditing == 1) && ($activity_type == 1 || $activity_type == 3) )
+                        {
+                            $url = site_url()."admin/web/formviaform/main/draft/section/list/".$data->fvf_main_form_id."/".$data->fvf_main_audit_id."?is_audit_edit=1";
+                        ?>
+                            <a target="_blank" href="<?=$url?>" title="Edit Audit" class="btn btn-sm btn-primary clone-icon-btn">
+                                <i class="fa fa-edit"></i>
+                            </a>
+                        <?php
+                        }
+                        #end@mitesh@05042025#FeatureAuditEdit
+                        ?>
+                    </div>
                 </p>
             </div>
         </div>
