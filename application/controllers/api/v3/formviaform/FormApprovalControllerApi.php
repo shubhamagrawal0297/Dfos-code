@@ -83,7 +83,11 @@ class FormApprovalControllerApi extends REST_Controller {
                 //End-process-categorization
 
                 //@kiran@03012024-Activity main-answer
-                $argans = (object)array("fvf_main_audit_id"=>$audit->fvf_main_audit_id,"fvf_form_main_question"=>$audit->fvf_form_main_question,"sku_id"=>$audit->sku_id,"resource_id"=>$audit->resource_id,"is_display_resource"=>$audit->is_display_resource,"resource_label"=>$infraLabel->resource,"sku_label"=>$audit->sku_question);
+                $argans = (object)array(
+                    "fvf_main_audit_id"=>$audit->fvf_main_audit_id,"fvf_form_main_question"=>$audit->fvf_form_main_question,"sku_id"=>$audit->sku_id,"resource_id"=>$audit->resource_id,"is_display_resource"=>$audit->is_display_resource,"resource_label"=>$infraLabel->resource,
+                    "sku_label"=>$audit->sku_question,
+                    "created_at"=>$audit->audit_date //@kiran@09062025#imageinactivity
+                );
                 $auditansData = $this->Form_audit_model->getAuditResourceAnswerApi($argans);
                 $audit->resource_name = $auditansData->resource_name;
                 $audit->resource_label = $auditansData->resource_label;
@@ -491,6 +495,13 @@ class FormApprovalControllerApi extends REST_Controller {
                         "approver_id" => $user_id,
                         "approved_at" => CURRENT_DATETIME
                     );
+
+                    //@kiran@06062025#allowauditresubmit - 386658 - Allow edit answer based on approval status (Audit level) Show re-submit button in activity list screen in case of audit approval marked as status"Reject"
+                    if($approve_status == 2){//Rejected
+                        $audit_approve["enable_audit_resubmission"] = 1; // This column displays a re-submit button in the activity list
+                    }
+                    //end
+                    
                     $up_res = $this->Sitefunction->updateData("form_via_form_main_audits", "fvf_main_audit_id", $fvf_main_audit_id, $audit_approve);
                 endif;
                 //End
@@ -501,6 +512,13 @@ class FormApprovalControllerApi extends REST_Controller {
                     "approver_id"=>$user_id,
                     "approved_at"=>CURRENT_DATETIME
                 );
+
+                //@kiran@06062025#allowauditresubmit - 386658 - Allow edit answer based on approval status (Audit level) Show re-submit button in activity list screen in case of audit approval marked as status"Reject"
+                if($approve_status == 2){//Rejected
+                    $audit_approve["enable_audit_resubmission"] = 1; // This column displays a re-submit button in the activity list
+                }
+                //end
+                
                 $up_res = $this->Sitefunction->updateData("form_via_form_main_audits","fvf_main_audit_id",$fvf_main_audit_id,$audit_approve);
             }
             // @maulik@07052025 #isBotMendatory if found empty then bot will call else not call

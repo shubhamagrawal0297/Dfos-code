@@ -192,7 +192,11 @@ class FormTaskControllerApi extends REST_Controller {
                 $audit->resource_label = "";
                 $audit->sku_label = "";
                 if($audit->type_flag == 1):
-                    $argans = (object)array("fvf_main_audit_id"=>$audit->audit_id,"fvf_form_main_question"=>$audit->fvf_form_main_question,"sku_id"=>$audit->sku_id,"resource_id"=>$audit->resource_id,"is_display_resource"=>$audit->is_display_resource,"resource_label"=>$infraLabel->resource,"sku_label"=>$audit->sku_question);
+                    $argans = (object)array(
+                        "fvf_main_audit_id"=>$audit->audit_id,"fvf_form_main_question"=>$audit->fvf_form_main_question,"sku_id"=>$audit->sku_id,
+                        "resource_id"=>$audit->resource_id,"is_display_resource"=>$audit->is_display_resource,"resource_label"=>$infraLabel->resource,"sku_label"=>$audit->sku_question,
+                        "created_at"=>$audit->audit_date //@kiran@09062025#imageinactivity
+                    );
                     $argans->screen_name = 'nclist';//@kiran@19032025 - Feature - Display Serial no. in NC Card
                     $argans->answer_id = !$audit_id ? $audit->answer_id : null;//@kiran@27032025 - Feature - Display Serial no. in NC Card
                     $auditansData = $this->Form_audit_model->getAuditResourceAnswerApi($argans);
@@ -333,7 +337,8 @@ class FormTaskControllerApi extends REST_Controller {
                     "is_display_resource"=>$audit->is_display_resource,
                     "resource_label"=>$infraLabel->resource,
                     "sku_label"=>$audit->sku_question,
-                    "screen_name"=>"nclist" //@kiran@19032025 - Feature - Display Serial no. in NC Card
+                    "screen_name"=>"nclist", //@kiran@19032025 - Feature - Display Serial no. in NC Card
+                    "created_at"=>$audit->audit_date //@kiran@09062025#imageinactivity
                 );
 
                 // @gunjan@02092024 - proxy date based on is_fvf_main_proxydate
@@ -884,7 +889,12 @@ class FormTaskControllerApi extends REST_Controller {
                 //End-process-categorization
 
                 //@kiran@03012024-Activity main-answer
-                $argans = (object)array("fvf_main_audit_id"=>$audit->fvf_main_audit_id,"fvf_form_main_question"=>$audit->fvf_form_main_question,"sku_id"=>$audit->sku_id,"resource_id"=>$audit->resource_id,"is_display_resource"=>$audit->is_display_resource,"resource_label"=>$infraLabel->resource,"sku_label"=>$audit->sku_question);
+                $argans = (object)array(
+                    "fvf_main_audit_id"=>$audit->fvf_main_audit_id,"fvf_form_main_question"=>$audit->fvf_form_main_question,"sku_id"=>$audit->sku_id,
+                    "resource_id"=>$audit->resource_id,"is_display_resource"=>$audit->is_display_resource,"resource_label"=>$infraLabel->resource,
+                    "sku_label"=>$audit->sku_question,
+                    "created_at"=>$audit->created_at //@kiran@09062025#imageinactivity
+                );
                 $auditansData = $this->Form_audit_model->getAuditResourceAnswerApi($argans);
                 $audit->resource_name = $auditansData->resource_name;
                 $audit->resource_label = $auditansData->resource_label;

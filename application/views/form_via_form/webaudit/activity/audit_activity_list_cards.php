@@ -90,6 +90,16 @@
                     <a href="javascript:void(0)" title="Delete Draft" class="btn btn-sm btn-danger mt-5 delete-draft-btn" data-audit-id="<?=$data->fvf_main_audit_id?>"><i class="fa fa-trash"></i></a>
                     <?php } ?>
 
+                    <?php //@kiran@06062025#allowauditresubmit - 386658
+                    if($data->enable_audit_resubmission == 1):
+                        $resubmitUrl = site_url().'admin/web/formviaform/main/formfields/'.$data->fvf_main_form_id."?fvf_main_audit_id=".$data->fvf_main_audit_id."&is_clone_icon=1&is_resubmit_icon=1&backbtn=" . base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']);
+                    ?>
+                        <a target="_blank" href="<?=$resubmitUrl?>" title="Re-submit Audit" class="btn btn-sm btn-primary mt-5 clone-icon-btn">
+                            <i class="fa fa-repeat"></i>
+                            <span>Re-submit</span>
+                        </a>
+                    <?php endif;?>
+
                     <?php
                     #start@mitesh@05042025#FeatureAuditEdit
                     if(($data->enable_edit_auditing == 1) && ($activity_type == 1 || $activity_type == 3) )
