@@ -42,8 +42,11 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 		text-decoration: none!important;
 	}
 </style>
-<div class="m-content" style="height: 500px;overflow-y: scroll;">
-	<div class="row">
+<!-- <div class="m-content" style="height: 650px;overflow-y: scroll;"> -->
+<!-- 10062025@uditprajapati scroll issue resolve -->
+<div class="m-content" >
+
+<div class="row">
 		<div class="col-md-12">
 			<div class="AuditView" style="border-radius: 0;text-align: center;">
 				<?php
