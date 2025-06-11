@@ -2,10 +2,11 @@
 $this->load->view("layout/header");
 ?>
 <style type="text/css">
+    #sample_1 tbody td { max-width: 200px !important;}
     #sample_1 th:nth-child(5) { min-width: 250px; }
     #sample_1 th:nth-child(3), #sample_1 th:nth-child(8) { min-width: 150px; }
     #sample_1 th:nth-child(4) { min-width: 200px; }
-    #sample_1 th:nth-child(6), #sample_1 th:nth-child(7), #sample_1 th:nth-child(9), #sample_1 th:nth-child(9), #sample_1 th:nth-child(10) { min-width: 100px; }
+    #sample_1 th:nth-child(6), #sample_1 th:nth-child(7), #sample_1 th:nth-child(9), #sample_1 th:nth-child(10) { min-width: 100px; }
     .buttons-excel{ margin-left: 10px; }
     th{text-transform: uppercase;}
     .control_icons{ cursor: pointer; }
@@ -158,8 +159,6 @@ function ajaxTableLoad(is_filter=null){
                     ';
                 },
             },
-            
-            
         ]
     });
 }

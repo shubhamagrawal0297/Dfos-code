@@ -176,3 +176,6 @@ button.dt-button:hover:not(.disabled), div.dt-button:hover:not(.disabled), a.dt-
     table.dataTable thead .sorting_asc {
         background-image: none !important;
     }
+    tbody tr td {
+        word-wrap: break-word;
+    }
