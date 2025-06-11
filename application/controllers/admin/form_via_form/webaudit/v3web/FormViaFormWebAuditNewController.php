@@ -520,6 +520,12 @@ class FormViaFormWebAuditNewController extends CI_Controller
         }
         // end@Mitesh05052025#FeatureAuditEdit
 
+        //@mitesh@11062025#ScheduleIdInDraft = if fvf_schedule_id and if we are getting it from audit data then assign it for drafted audit to work smoothly
+        if(!$fvf_schedule_id && isset($other_data->audit_data) && $other_data->audit_data->fvf_schedule_id)
+        {
+            $fvf_schedule_id = $other_data->audit_data->fvf_schedule_id;
+        }
+
         $data['user_id'] = $this->user_id; //@mitesh@30072024 - To pass user_id in drilldown api
         $data['fvf_main_form_id'] = $fvf_main_form_id;
         $data['sectionlist'] = $apidata->section_data;   //echo "<pre>"; print_r($apidata->section_data);die();
