@@ -98,7 +98,7 @@
 
 
 
-
+/**** Custom CSS for forms and buttons ****/
     .m-form__actions .btn-success, .m-form__actions .btn-secondary{
         width: 110.88px;
         padding: 10.47px 9.86px;
@@ -217,7 +217,7 @@
         padding-left: 35px;
         line-height: 24px;
     }
-    .btn-calculate {position: absolute; right: 38px; margin-top:-7px; background-color: #F8FAFC !important; }
+    .btn-calculate {position: absolute; right: 38px; margin-top:16px; background-color: #F8FAFC !important; }
     .rounded-5 {
         -webkit-border-radius: 5px;
         -moz-border-radius: 5px;
@@ -262,3 +262,127 @@
         background-color: #E4E8FD;
     }
     #sample_1 > thead, #sample_2 > thead{ background-color: #fff !important;}
+
+
+
+
+
+
+
+
+
+    /***** New Design CSS from bundle style css file *****/
+    label {
+        margin-bottom: 8px; }
+    .table-striped tbody tr:nth-of-type(odd) {
+        /* background-color: #f4f5f8; */ }
+    .modal .modal-content .modal-header {
+        padding: 24px 24px 20px 24px; }
+    .modal .modal-content .modal-body {
+        padding: 0px; }
+    .modal .modal-content .modal-footer {
+        padding: 24px; }
+    .m-portlet__body {
+        padding: 24px 24px 11px 24px;
+    }
+    .m-portlet__foot {
+        border-top: 1px solid #E1E2E9;
+        padding: 24px;
+    }
+    body{ font-size: 14px; }
+    .m-radio > span:after {
+        border: solid #5570F1;
+        background: #5570F1; }
+    .m-radio > input:checked ~ span {
+        border: 1px solid #5570F1; }
+    .m-form .m-form__actions {
+        padding: 0; }
+    .row {
+        border-radius: 5px; }
+    .form-control { padding: 10px; border: 1px solid #E1E2E9;
+        border-radius: 7px;}
+    select.form-control:not([size]):not([multiple]) {
+        height: calc(2.55rem + 8px); }
+    .dropdown-item { border-bottom: 1px solid #E1E2E9;  }
+    .modal-open .modal { background-color: #F4F5FA25; }
+    .modal-header .close {
+        padding: 14px 7px 8px;
+        margin: -6px 0px 0px auto;
+        border-radius: 8px;
+        background-color: #F8FAFC; }
+    
+    @media (min-width: 576px) {
+        .modal-dialog {
+            margin: 100px auto; }
+    }
+    .dropdown-menu {
+        border-radius: 5px; }
+    .dropdown-menu > .dropdown-item {
+        padding: 12px; font-size: 14px; }
+    .modal .modal-content {
+        border-radius: 12px; }
+    .modal .modal-content .modal-header .modal-title {
+      font-weight: 600;
+      font-size: 18px; }
+    .modal .modal-content .modal-header .close:before {
+        font-size: 18px; }
+    .modal .modal-content .modal-header .modal-title {
+        color: #45464E; }
+    label.form-label {
+        color: #45464E;
+    }
+    .m-switch input:empty ~ span {
+        height: 20px;
+        width: 40px;
+        -webkit-border-radius: 20px;
+        -moz-border-radius: 20px;
+        -ms-border-radius: 20px;
+        -o-border-radius: 20px;
+        border-radius: 20px; }
+    .m-switch input:empty ~ span:before,
+    .m-switch input:empty ~ span:after {
+        width: 40px;
+        -webkit-border-radius: 20px;
+        -moz-border-radius: 20px;
+        -ms-border-radius: 20px;
+        -o-border-radius: 20px;
+        border-radius: 20px; }
+    .m-switch input:empty ~ span:after {
+        height: 16px;
+        width: 16px;
+        top: 2px;
+        bottom: 2px;}
+    .m-switch input:checked ~ span:after {
+        margin-left: 20px; }
+    .m-switch input:empty ~ span:after {
+        background-color: rgba(187, 197, 203, 1); }
+    
+    .m-switch.m-switch--outline.m-switch--warning input:empty ~ span:before {
+        background-color: rgba(85, 112, 241, 0.12); }
+    .m-switch.m-switch--outline.m-switch--warning input:checked ~ span:before {
+        background-color: rgba(85, 112, 241, 0.4) }
+    .m-switch.m-switch--outline.m-switch--warning input:checked ~ span:after {
+        background-color: rgba(85, 112, 241, 1);}
+    .m-form .m-form__actions {
+        padding: 0; }
+    .select2-container--default .select2-selection--single,
+    .select2-container--default .select2-selection--multiple {
+        -webkit-border-radius: 7px;
+        -moz-border-radius: 7px;
+        -ms-border-radius: 7px;
+        -o-border-radius: 7px;
+        border-radius: 7px; }
+    .select2-container--default .select2-selection--multiple,
+    .select2-container--default .select2-selection--single {
+        border: 1px solid #E1E2E9; }
+    .m-body .m-content {
+        padding: 20px 20px; }
+    .m-checkbox.m-checkbox--brand > input:checked ~ span {
+        border: 1px solid #716aca;  background-color: #5570F1;}
+    .m-checkbox.m-checkbox--brand > span:after {
+      border: solid #fff; }
+    .btn.m-btn--hover-accent:hover, .btn.m-btn--hover-accent.active, .btn.m-btn--hover-accent:active, .btn.m-btn--hover-accent:focus,
+    .show > .btn.m-btn--hover-accent.dropdown-toggle {
+        border-color: transparent !important;
+        color: #ffffff !important;
+        background-color: transparent !important; } 

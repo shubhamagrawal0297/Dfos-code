@@ -26,7 +26,7 @@ $this->load->view("layout/header");
 	}
 	.radioDiv{ min-width: 20%; }
 	.showOnCounter, .fieldType, .virtualStatus{ display: none; }
-	.dropdownIcon, .addLimit {
+	.dropdownIcon {
 	    margin-left: 9px;
 	    font-size: 20px !important;
 	    cursor: pointer;
@@ -197,11 +197,18 @@ $this->load->view("layout/header");
 							</div>
 							<div class="col-md-3 virtualStatus">
 								<div class="form-group">
-									<div class="form-check">
+									<label for="ip_addres" class="form-label">Virtual Production Status</label>
+									<span class="m-switch m-switch--outline m-switch--warning" style="display: block;">
+										<label>
+											<input type="checkbox" id="virtual_production_status" name="virtual_production_status[1]" <?=isset($tag_id) && $edit_data->virtual_production_status == '1' ? 'checked' : ''; ?> >
+											<span></span>
+										</label>
+									</span>
+									<!-- <div class="form-check">
 										<input class="form-check-input" name="virtual_production_status[1]" type="checkbox" id="virtual_production_status" <?=isset($tag_id) && $edit_data->virtual_production_status == '1' ? 'checked' : ''; ?> >
 										<label class="form-check-label" for="virtual_production_status">
 										Virtual Production Status</label>
-									</div>
+									</div> -->
 								</div>
 							</div>
 							<div class="col-md-3">
@@ -212,11 +219,16 @@ $this->load->view("layout/header");
 							</div>
 							<div class="col-md-3 idealCycleStatus">
 								<div class="form-group">
-									<div class="form-check">
-										<input class="form-check-input" name="cycle_time_status[1]" type="checkbox" id="cycle_time_status" <?=isset($tag_id) && $edit_data->cycle_time_status == '1' ? 'checked' : ''; ?> >
-										<label class="form-check-label" for="cycle_time_status">
-										Cycle Time</label>
-									</div>
+									<label for="ip_addres" class="form-label">Cycle Time</label>
+									<span class="m-switch m-switch--outline m-switch--warning" style="display: block;">
+										<label>
+											<input type="checkbox" id="cycle_time_status" name="cycle_time_status[1]" <?=isset($tag_id) && $edit_data->cycle_time_status == '1' ? 'checked' : ''; ?> >
+											<span></span>
+										</label>
+									</span>
+									<!-- <input class="form-check-input" name="cycle_time_status[1]" type="checkbox" id="cycle_time_status" <?=isset($tag_id) && $edit_data->cycle_time_status == '1' ? 'checked' : ''; ?> >
+									<label class="form-check-label" for="cycle_time_status">
+									Cycle Time</label> -->
 								</div>
 							</div>
 						</div>
@@ -254,7 +266,6 @@ $this->load->view("layout/header");
 			<table id="sample_1" class="table-bordered display nowrap table-responsive hidden" style="width:100%">
 					<thead>
 					<tr>
-						<th title="Field #4">Action</th>
 						<th>Tag Column</th>
 						<th title="Field #2">Parameter Name</th>
 						<th>Parameter Type</th>
@@ -266,7 +277,7 @@ $this->load->view("layout/header");
 						<th>PLC address</th>
 						<th>Measurement  Unit</th>
 						<th>IP</th>
-						
+						<th title="Field #4">Action</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -290,6 +301,24 @@ $this->load->view("layout/header");
 					?>
 					<tr>
 						<td>
+							<span title="<?=($value->is_disable_flow == "1" ? 'Disable For Flow':'');?>" style="color: <?=($value->is_disable_flow == "1" ? 'red;':'#575962');?>"><?="tag".$value->tag_id?></span>
+						</td>
+						<td><span style="color:<?=$color_code;?>;" title="<?=$code_title;?>" ><?=$value->tag_type?></span></td>
+						<td>
+							<?=strtoupper($value->parameter_name)?>
+							<?php if($value->cycle_time_status == 1) : ?>
+								(<span style="color: green;" >Cycle Time Status</span>)
+							<?php endif; ?>
+						</td>
+						<td><?= ($value->parameter_datatype) ? $parameter_dataType->p_name : ''?></td>
+						<td><?= ($value->tag_classification) ? $value->tag_classification : ''?></td>
+						<td><?=$value->data_type?></td>
+						<td><?=$value->data_length?></td>
+						<td><?=$location_data[0]->location_name?></td>
+						<td><?=(!empty($value->plc_address) ? $value->plc_address : '');?></td>
+						<td><?=(!empty($value->measurement_unit) ? $value->measurement_unit : '');?></td>
+						<td><?=($value->ip_address ?? '');?></td>
+						<td>
 							<div class="dropdown">
                                 <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
                                     <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">
@@ -301,24 +330,39 @@ $this->load->view("layout/header");
                                     <a title="Delete" class="dropdown-item" href="<?=site_url();?>admin/tagsDelete/<?=$value->tag_id;?>" onclick="return confirm('Are you sure want to delete?')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
 
 									<?php if($value->parameter_name == 'analog'):?>
-									<a title="Add Limit" class="dropdown-item addLimit" href="javascript:void(0)" data-toggle="modal" data-target="#addLimit-<?=$value->tag_id?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>"> Add Limit </a>
+									<a title="Add Limit" class="dropdown-item addLimitNew" href="javascript:void(0)" rel-name="<?=$value->parameter_name; ?>" rel-resource="<?=$value->resource_id; ?>" rel-tag="<?=$value->tag_id?>"><img src="<?= site_url(); ?>assets/image_used/card-add.svg?>"> Add Limit </a>
 									<!-- <a href="javascript:void(0)" title="Add Limit"><i class="fa fa-thermometer-4 control_icons addLimit" data-toggle="modal" data-target="#addLimit-<?=$value->tag_id?>"></i></a> -->
-									<a title="Control Limit History" class="dropdown-item" href="<?=site_url('admin/resource/allocation/view');?>/<?=$value->tag_id;?>?location=<?=$value->resource_id; ?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>"> Control Limit </a>
+									<a title="Control Limit History" class="dropdown-item" href="<?=site_url('admin/resource/allocation/view');?>/<?=$value->tag_id;?>?location=<?=$value->resource_id; ?>"><img src="<?= site_url(); ?>assets/image_used/control-limit.svg?>"> Control History </a>
 									<!-- <a href="<?=site_url('admin/resource/allocation/view');?>/<?=$value->tag_id;?>?location=<?=$value->resource_id; ?>" title="Control Limit History" ><i class="fa fa-history editIcon control_icons" aria-hidden="true"></i></a> -->
 									<?php endif;?>
 
 									<?php if($value->parameter_name == 'boolean'):?>
-									<a title="Add Limit" class="dropdown-item" href="javascript:void(0)" data-toggle="modal" data-target="#addLimitBoolean-<?=$value->tag_id?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>"> Add Limit </a>
+									<a title="Add Limit" class="dropdown-item addLimitBoolean" href="javascript:void(0)" rel-name="<?=$value->parameter_name; ?>" rel-resource="<?=$value->resource_id; ?>" rel-tag="<?=$value->tag_id?>"><img src="<?= site_url(); ?>assets/image_used/card-add.svg?>"> Add Limit </a>
 									<!-- <a href="javascript:void(0)" title="Add Limit"><i class="fa fa-thermometer-4 control_icons addLimit" data-toggle="modal" data-target="#addLimitBoolean-<?=$value->tag_id?>"></i></a> -->
-									<a title="Possible values" class="dropdown-item" href="javascript:void(0)" data-toggle="modal" data-toggle="modal" data-target="#addLimit-<?=$value->tag_id?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>"> Possible values </a>
+									<a title="Possible values" class="dropdown-item possibleValueBoolean" href="javascript:void(0)" rel-name="<?=$value->parameter_name; ?>" rel-resource="<?=$value->resource_id; ?>" rel-tag="<?=$value->tag_id?>"><img src="<?= site_url(); ?>assets/image_used/possible-value.svg?>"> Possible values </a>
 									<!-- <a href="javascript:void(0)" title="Possible values"><i class="fa fa-file-text control_icons addLimit" data-toggle="modal" data-target="#addLimit-<?=$value->tag_id?>"></i></a> -->
 									<?php endif;?>
 
 									<?php if($value->field_type == 'dropdown'):?>
-									<a title="Add Dropdown Values" class="dropdown-item dropdownIcon" href="javascript:void(0)" rel="dropdown-type-<?=$value->tag_id?>" data-toggle="modal" data-target="#dropdown-type-<?=$value->tag_id?>"><img src="<?= site_url(); ?>assets/image_used/view.svg?>"> Add Dropdown Values </a>
+									<a title="Add Dropdown Values" class="dropdown-item dropdownType" href="javascript:void(0)" rel-name="<?=$value->parameter_name; ?>" rel-resource="<?=$value->resource_id; ?>" rel-tag="<?=$value->tag_id?>"><img src="<?= site_url(); ?>assets/image_used/view.svg?>"> Add Dropdown Values </a>
 									<!-- <a href="javascript:void(0)" title="Add Dropdown Values"><i class="fa fa-angle-double-down dropdownIcon control_icons" rel="dropdown-type-<?=$value->tag_id?>" data-toggle="modal" data-target="#dropdown-type-<?=$value->tag_id?>" ></i></a> -->
 									<?php endif;?>
-									
+									<?php if($value->parameter_name == 'counter'):?>
+									<a title="Activate For Report" class="dropdown-item" href="javascript:void(0)">
+										<label class="m-checkbox m-checkbox--brand">
+											<input type="checkbox" name="counterProductionTag" class="counterProductionTag" value="1" data-rel="<?=$value->tag_id;?>"  data-resource="<?=$value->resource_id?>" <?=($value->is_productive == 1) ? 'checked' : ''?> > Activate Report
+											<span></span>
+										</label>
+										<!-- <input type="checkbox" name="counterProductionTag" value="1" class="form-group ml-3 counterProductionTag" data-rel="<?=$value->tag_id;?>" title="Activate For Report" data-resource="<?=$value->resource_id?>" <?=($value->is_productive == 1) ? 'checked' : ''?> /> -->
+									</a>
+									<?php endif;?>
+									<a title="Disable For Flow" class="dropdown-item" href="javascript:void(0)">
+										<label class="m-checkbox m-checkbox--brand">
+											<input type="checkbox" name="disable_flow" class="disable_flow" value="1" data-rel="<?=$value->tag_id;?>" data-resource="<?=$value->resource_id?>" <?=($value->is_disable_flow == "1") ? 'checked' : ''?> > Disable Flow
+											<span></span>
+										</label>
+										<!-- <input type="checkbox" name="disable_flow" value="1" class="form-group ml-3 disable_flow" data-rel="<?=$value->tag_id;?>" title="Disable For Flow" data-resource="<?=$value->resource_id?>" <?=($value->is_disable_flow == "1") ? 'checked' : ''?> /> -->
+									</a>									
                                 </div>
                             </div>
 
@@ -676,25 +720,6 @@ $this->load->view("layout/header");
 							<input type="checkbox" name="disable_flow" value="1" class="form-group ml-3 disable_flow" data-rel="<?=$value->tag_id;?>" title="Disable For Flow" data-resource="<?=$value->resource_id?>" <?=($value->is_disable_flow == "1") ? 'checked' : ''?> />
 							*/?>
 						</td>
-						
-						<td>
-							<span title="<?=($value->is_disable_flow == "1" ? 'Disable For Flow':'');?>" style="color: <?=($value->is_disable_flow == "1" ? 'red;':'#575962');?>"><?="tag".$value->tag_id?></span>
-						</td>
-						<td><span style="color:<?=$color_code;?>;" title="<?=$code_title;?>" ><?=$value->tag_type?></span></td>
-						<td>
-							<?=strtoupper($value->parameter_name)?>
-							<?php if($value->cycle_time_status == 1) : ?>
-								(<span style="color: green;" >Cycle Time Status</span>)
-							<?php endif; ?>
-						</td>
-						<td><?= ($value->parameter_datatype) ? $parameter_dataType->p_name : ''?></td>
-						<td><?= ($value->tag_classification) ? $value->tag_classification : ''?></td>
-						<td><?=$value->data_type?></td>
-						<td><?=$value->data_length?></td>
-						<td><?=$location_data[0]->location_name?></td>
-						<td><?=(!empty($value->plc_address) ? $value->plc_address : '');?></td>
-						<td><?=(!empty($value->measurement_unit) ? $value->measurement_unit : '');?></td>
-						<td><?=($value->ip_address ?? '');?></td>
 					</tr>
 					<?php
 							}
@@ -706,7 +731,97 @@ $this->load->view("layout/header");
 	</div>
 			
 
-</div>			
+</div>	
+
+<!-- Add Limit Modal -->
+<div class="modal fade" id="addLimitModel" tabindex="-1" role="dialog" aria-hidden="true">
+	<div class="modal-dialog modal-lg" role="document" style="max-width:1000px;">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title">
+				<?=!empty($resource_data) ? $resource_data->location_name.' / ' : '';?><?=$value->tag_type?>
+				</h5>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">
+					&times;
+					</span>
+				</button>
+				<!-- <a href="<?=site_url('admin/resource/allocation/view');?>/<?=$value->tag_id;?>?location=<?=$value->resource_id; ?>" title="Control Limit History" class="btn btn-default" style="float: right;margin-right: 0px;margin-top: -18px;margin-left: 6px;" ><i class="fa fa-history editIcon" aria-hidden="true"></i></a> -->
+			</div>
+			<div class="modal-body">
+                <div class="addLimit-div addLimitDiv">
+                </div>
+            </div>
+		</div>
+	</div>
+</div>
+<!-- Add New Tag Modal End -->
+<!-- Add Boolean Limit Modal -->
+<div class="modal fade" id="addBooleanLimitModel" tabindex="-1" role="dialog" aria-hidden="true">
+	<div class="modal-dialog">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title">
+				<?=!empty($resource_data) ? $resource_data->location_name.' / ' : '';?><?=$value->tag_type?>
+				</h5>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">
+					&times;
+					</span>
+				</button>
+			</div>
+			<div class="modal-body">
+                <div class="addBooleanLimit-div addLimitDiv">
+                </div>
+            </div>
+		</div>
+	</div>
+</div>
+<!-- Add Boolean Limit Modal End -->
+<!-- Add Possible Values Model for Boolean -->
+<div class="modal fade" id="possibleValueBooleanModel" tabindex="-1" role="dialog" aria-hidden="true">
+	<div class="modal-dialog modal-lg">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title">
+				<?=$value->tag_type?> / Possible values
+				</h5>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">
+					&times;
+					</span>
+				</button>
+			</div>
+			<div class="modal-body">
+                <div class="possibleValueBoolean-div">
+                </div>
+            </div>
+		</div>
+	</div>
+</div>
+<!-- Add Dropdown Values Model for Dropdown Field End -->
+<div class="modal fade" id="dropdownTypeModel" tabindex="-1" role="dialog" aria-hidden="true">
+	<div class="modal-dialog">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title">
+				Add DropDown
+				</h5>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">
+					&times;
+					</span>
+				</button>
+			</div>
+			<div class="modal-body">
+                <div class="dropdownType-div">
+                </div>
+            </div>
+		</div>
+	</div>
+</div>
+
+
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
@@ -839,8 +954,15 @@ $this->load->view("layout/header");
             "lengthMenu": '_MENU_ items per page',
             "info": '_START_ - _END_ of _TOTAL_ items',
         },
+		// your DataTable options
+		initComplete: function() {
+			// Initialize dropdowns after table is loaded
+			//initDropdowns();
+		},
         "drawCallback": function( settings ) {
 	        $(".checksheet_status_change").bootstrapSwitch();
+			// Reinitialize dropdowns after each table redraw
+        	//initDropdowns();
 	    },
         aoColumnDefs: [
             {
@@ -879,7 +1001,7 @@ $this->load->view("layout/header");
 			newNumb = parseInt(lastNumb) + 1;
 		}
 
-		$('.newCreate').append('<div class="multiUser row col-md-12" style="padding-bottom: 40px;"><button class="removeUser btn btn-danger" style="z-index:10;margin-left: auto;">X</button>'+$('.userCreate').html()+'<hr style="width:100%;"></div>');
+		$('.newCreate').append('<div class="multiUser row col-md-12" style="padding-bottom: 40px;"><button class="removeUser btn btn-danger" style="z-index:10;margin-left: auto;">X</button>'+$('.userCreate').html()+'</div>');
 		$('.newCreate').find('input[name="user_type"]').remove();
 		$('.newCreate').find('input[name="user_role"]').remove();
 		var length = $('.multiUser').length;
@@ -917,9 +1039,9 @@ $this->load->view("layout/header");
 	});
 
 	// Add click event handler to remove button
-$(document).on('click', '.removeUser', function () {
-  $(this).closest('.multiUser').remove();
-});
+	$(document).on('click', '.removeUser', function () {
+		$(this).closest('.multiUser').remove();
+	});
 
 	$(document).on('change', '[name^="parameter_name"]', function(){
 		var parmaterType = $(this).val();
@@ -1316,13 +1438,7 @@ $(document).on('click', '.removeUser', function () {
     });
 </script>
 <script type="text/javascript">
-	$(".addNewKpiRow").click(function(){
-        var data_id = $(this).data("id");
-        var table_id = "#table_"+data_id;
-
-        var table_html = '<tr><td><input type="text" class="form-control m-input" name="actual_val[]" ></td><td><input type="text" class="form-control m-input" name="alias[]" ></td><td><input type="text" class="form-control m-input" name="discription[]" ></td><td><input type="text" class="form-control m-input" name="target_min[]" value="" ></td><td><i style="float: left;cursor: pointer;" class="fa fa-close ml-3 removeLabel" onclick="functionRemoveLabel(this)" data-id="" data-rel="'+data_id+'"></i></td></tr>';
-        $(table_id).append(table_html);
-    });
+	
     function functionRemoveLabel(fields){
     	var data_id = $(fields).data("rel");
     	var id = $(fields).attr("data-id");
@@ -1364,7 +1480,165 @@ $(document).on('click', '.removeUser', function () {
 	            }
 	        });
     	}else{
-    		$('#addLimit-'+tag_id).modal('toggle');
+			$('[name="limitForm"]')[0].reset();
+			$('[name="limitForm"]').find('[name="islinespeed"]').prop('checked', false);
+			$('[name="limitForm"]').find('[name="linespeed_limit"]').val('');
+    		//$('#addLimit-'+tag_id).modal('toggle');
     	}
     });
+
+
+	//@bhavesh12062025 - code changes for modal 
+	$(document).on("click", ".addLimitNew", function () {
+        var resource_id = $(this).attr("rel-resource");
+		var rel_name = $(this).attr("rel-name");
+		var tag_id = $(this).attr("rel-tag");
+
+        $.ajax({
+            type: 'get',
+            url: site_url + 'admin/computervision/ComputerVisionController/addLimitView',
+            data: {
+                tag_id: tag_id,
+				resource_id: resource_id,
+				parameter_name: rel_name
+            },
+            success: function (data) {
+                $(".addLimit-div").html(data);
+                $('#addLimitModel').modal('toggle');
+            }
+        });
+    });
+	
+	$(document).on("click", ".addLimitBoolean", function () {
+        var resource_id = $(this).attr("rel-resource");
+		var rel_name = $(this).attr("rel-name");
+		var tag_id = $(this).attr("rel-tag");
+
+        $.ajax({
+            type: 'get',
+            url: site_url + 'admin/computervision/ComputerVisionController/addBooleanLimitView',
+            data: {
+                tag_id: tag_id,
+				resource_id: resource_id,
+				parameter_name: rel_name
+            },
+            success: function (data) {
+                $(".addBooleanLimit-div").html(data);
+                $('#addBooleanLimitModel').modal('toggle');
+            }
+        });
+    });
+
+	$(document).on("click", ".possibleValueBoolean", function () {
+        var resource_id = $(this).attr("rel-resource");
+		var rel_name = $(this).attr("rel-name");
+		var tag_id = $(this).attr("rel-tag");
+
+        $.ajax({
+            type: 'get',
+            url: site_url + 'admin/computervision/ComputerVisionController/possibleValueBooleanView',
+            data: {
+                tag_id: tag_id,
+				resource_id: resource_id,
+				parameter_name: rel_name
+            },
+            success: function (data) {
+                $(".possibleValueBoolean-div").html(data);
+                $('#possibleValueBooleanModel').modal('toggle');
+            }
+        });
+    });
+
+	$(document).on("click", ".dropdownType", function () {
+        var resource_id = $(this).attr("rel-resource");
+		var rel_name = $(this).attr("rel-name");
+		var tag_id = $(this).attr("rel-tag");
+
+        $.ajax({
+            type: 'get',
+            url: site_url + 'admin/computervision/ComputerVisionController/dropdownTypeView',
+            data: {
+                tag_id: tag_id,
+				resource_id: resource_id,
+				parameter_name: rel_name
+            },
+            success: function (data) {
+                $(".dropdownType-div").html(data);
+                $('#dropdownTypeModel').modal('toggle');
+            }
+        });
+    });
+
+	// Custom dropdown initialization function
+	function initDropdowns() {
+		$('.dropdown').each(function() {
+			var $dropdown = $(this);
+			var $toggle = $dropdown.find('[data-toggle="dropdown"]');
+			var $menu = $dropdown.find('.dropdown-menu');
+			
+			// Move menu to body for better positioning
+			$menu.detach().appendTo('body').data('parent', $dropdown);
+			
+			// Click handler for toggle button
+			$toggle.off('click.dropdownFix').on('click.dropdownFix', function(e) {
+				e.preventDefault();
+				e.stopPropagation();
+				
+				// Hide all other dropdowns
+				$('.dropdown-menu').not($menu).hide();
+				
+				// Position the menu
+				var offset = $toggle.offset();
+
+				var toggleOffset = $toggle.offset();
+				var toggleHeight = $toggle.outerHeight();
+				var menuHeight = $menu.outerHeight();
+				var windowHeight = $(window).height();
+				var scrollTop = $(window).scrollTop();
+				
+				// Calculate space below and above the toggle
+				var spaceBelow = windowHeight - (toggleOffset.top - scrollTop) - toggleHeight;
+				var spaceAbove = toggleOffset.top - scrollTop;
+
+				if (spaceBelow > menuHeight || spaceBelow > spaceAbove) {
+					// Enough space below - position downward
+					var top = toggleOffset.top + toggleHeight;
+				} else {
+					// Not enough space below - position upward
+					var top = toggleOffset.top - menuHeight;
+				}
+
+				$menu.css({
+					'position': 'absolute',
+					'top': top,
+					'left': toggleOffset.left,
+					'display': 'block',
+					'z-index': 1050
+				});
+				
+				// $menu.css({
+				// 	'position': 'absolute',
+				// 	'top': offset.top + $toggle.outerHeight(),
+				// 	'left': offset.left + $toggle.outerWidth() - $menu.outerWidth(),
+				// 	'display': 'block',
+				// 	'z-index': 1050
+				// });
+			});
+		});
+		
+		// Close dropdown when clicking outside
+		$(document).off('click.dropdownFix').on('click.dropdownFix', function(e) {
+			if (!$(e.target).closest('.dropdown, .dropdown-menu').length) {
+				$('.dropdown-menu').hide();
+			}
+		});
+		
+		// Prevent closing when clicking inside dropdown
+		$('.dropdown-menu').off('click.inner').on('click.inner', function(e) {
+			e.stopPropagation();
+		});
+	}
+
+	// Initial initialization
+    //initDropdowns();
 </script>

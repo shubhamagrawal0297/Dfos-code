@@ -3475,4 +3475,67 @@ class ComputerVisionController extends CI_Controller
         // echo "<pre>";print_r($data);exit();
         $this->load->view('computer_vision/time_report/down_time_report_filter', $data);
     }
+
+    public function addLimitView()
+    {
+        $tag_id = $this->input->get("tag_id");
+        $resource_id = $this->input->get("resource_id");
+        $parameter_name = $this->input->get("parameter_name");
+        if (!$tag_id) {
+            return "";
+        }
+        //$tag_limitControl = $this->Sitefunction->getIdWiseData("analog_control_limits","tag_id",$value->tag_id);
+        $data['parameter_name'] = $parameter_name;
+        $data['resource_id'] = $resource_id;
+        $data['tag_id'] = $tag_id;
+        //$data['tag_limitControl'] = $tag_limitControl;
+        $data['resourceSensorTags'] = $this->Sitefunction->fetchData("ank_tags", array("resource_id" => $resource_id, "tag_classification" => "Sensor", "parameter_name" => "analog", "deleted_at" => '0000-00-00 00:00:00'));
+
+        $this->load->view("computer_vision/addLimitView", $data);
+    }
+    
+    public function addBooleanLimitView()
+    {
+        $tag_id = $this->input->get("tag_id");
+        $resource_id = $this->input->get("resource_id");
+        $parameter_name = $this->input->get("parameter_name");
+        if (!$tag_id) {
+            return "";
+        }
+        $data['parameter_name'] = $parameter_name;
+        $data['resource_id'] = $resource_id;
+        $data['tag_id'] = $tag_id;
+
+        $this->load->view("computer_vision/addBooleanLimitView", $data);
+    }
+    
+    public function possibleValueBooleanView()
+    {
+        $tag_id = $this->input->get("tag_id");
+        $resource_id = $this->input->get("resource_id");
+        $parameter_name = $this->input->get("parameter_name");
+        if (!$resource_id) {
+            return "";
+        }
+        $data['parameter_name'] = $parameter_name;
+        $data['resource_id'] = $resource_id;
+        $data['tag_id'] = $tag_id;
+        $this->load->view("computer_vision/possibleValueBooleanView", $data);
+    }
+
+    public function dropdownTypeView()
+    {
+        $tag_id = $this->input->get("tag_id");
+        $resource_id = $this->input->get("resource_id");
+        $parameter_name = $this->input->get("parameter_name");
+        if (!$resource_id) {
+            return "";
+        }
+        $data['parameter_name'] = $parameter_name;
+        $data['resource_id'] = $resource_id;
+        $data['tag_id'] = $tag_id;
+        $this->load->view("computer_vision/dropdownTypeView", $data);
+    }
+
+    
 }

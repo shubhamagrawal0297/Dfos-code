@@ -1085,7 +1085,7 @@ $("#sample_1").on("click", ".qrCode", function(){
 $('#moduleSelect').on('select2:select', function() {
     var height = $(".select2-container").height();
     height = height ? height - 38.5 : 0; // Fallback to 0 if height is not defined
-    console.log("Height when selected:", height);
+    //console.log("Height when selected:", height);
     // Move dataTable container to avoid overlapping with Select2
     $(".dataTables_scroll").css("margin-top", height + "px");
 
@@ -1093,7 +1093,7 @@ $('#moduleSelect').on('select2:select', function() {
 $('#moduleSelect').on('select2:unselect', function() {
     var height = $(".select2-container").height();
     height = height ? height - 38.5 : 0; // Fallback to 0 if height is not defined
-    console.log("Height when remove:", height);
+    //console.log("Height when remove:", height);
     // Move dataTable container to avoid overlapping with Select2
     $(".dataTables_scroll").css("margin-top", height + "px");
     // Reset padding-left for search field
