@@ -1976,6 +1976,7 @@ if ($audit_data->is_nc_marked){
                 $('.targetdate input[name="task_target_date"]').val("").attr("disabled", false);
                 checkNCworkflow(question_id, is_not_ok_flag,"B");
                 $('#is_nc_marked').val(1);
+                $(".ncmarked").addClass("active-icon");
             } else {
                 $('.responsbility-div-workflow').hide();
                 $('select[name="task_responsibility_id_workflow"]').attr("required", false);
@@ -1985,6 +1986,7 @@ if ($audit_data->is_nc_marked){
                 $("#workflow_data_div").hide();
                 $(".targetdate").hide();
                 $('#is_nc_marked').val(0);
+                $(".ncmarked").removeClass("active-icon");
             }
         } catch (e) {
             console.log('nc workflow does not exist')
