@@ -363,7 +363,6 @@ class FormCloneNewController extends CI_Controller {
             ->select('fvf_main_form_id,linked_main_form,is_secondary,is_informationform,company_id')
             ->where('linked_main_form', $formData->fvf_main_form_id)
             ->where('is_informationform', 1)
-            ->where('deleted_at', '0000-00-00 00:00:00') //@kiran@15052025#informationformdeletechange - Improvement: Remove Default deleted_at Flag from Information Form Storage
             ->get()
             ->result();
         if (!$infoforms) {

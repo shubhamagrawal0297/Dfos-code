@@ -844,7 +844,7 @@ class FormViaFormGuiController extends CI_Controller
                         $insert_data['fvf_main_form_name'] = $_POST['information_form_name'][$nodeID] ?? null;
                         $insert_data['linked_main_form'] = $inserted_id;
                         $insert_data['is_informationform'] = 1;
-                        $insert_data['deleted_at'] = '0000-00-00 00:00:00'; //@kiran@15052025#informationformdeletechange - Improvement: Remove Default deleted_at Flag from Information Form Storage
+                        $insert_data['deleted_at'] = CURRENT_DATETIME;
                         $insert_data['is_total_score'] = 0;
                         $insert_data['created_at'] = CURRENT_DATETIME;
                         $informationFormId = $this->Sitefunction->insertData("form_via_form_main_forms", $insert_data);
