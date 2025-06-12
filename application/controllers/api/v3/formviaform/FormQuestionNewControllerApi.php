@@ -392,6 +392,13 @@ class FormQuestionNewControllerApi extends REST_Controller
                                     $fieldop->is_parent_question = 1; //Hide Question Available Based on this parameter hide question api being called on app end
                                 endif;
 
+                                //@kiran@12062025 - Process termination question level check termination node added or not
+                                $is_terminationflow = $this->Sitefunction->fetchDataSingleRow("form_via_form_node_connector",array("nodeName"=>'non-conformity',"left_node_id"=>$question->fvf_main_form_id,"deleted_at"=>"0000-00-00 00:00:00"),"left_node_id");
+                                if(!$is_terminationflow){
+                                    $fieldop->is_process_termination = '0';
+                                }
+                                //end
+
                             endif;
                             $fieldop->option_questions = $optionQuestionsAr ?? [];
                             $fieldNewData[] = $fieldop;
