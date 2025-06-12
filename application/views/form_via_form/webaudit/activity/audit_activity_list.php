@@ -10,6 +10,10 @@
 		color:inherit;
 		margin-bottom:0px;
     }
+	/* @mitesh@10062025#Activity_List_Image_Preview */
+	strong,b{
+		color: #000000bd;
+	}
 </style>
 <div class="m-content">
 <?php $this->load->view("layout/flash_messages"); ?>
@@ -244,3 +248,7 @@
 </script>
 <!-- Added by @mitesh@24072024 -->
 <script src="<?=site_url();?>assets/externaljscss/gui-flow/sweetalert2@9.js"></script> 
+<?php
+//@mitesh@10062025#Activity_List_Image_Preview
+$this->load->view("layout/image_preview");
+?>
