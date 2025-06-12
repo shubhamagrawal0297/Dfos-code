@@ -65,6 +65,7 @@ class Form_audit_model extends CI_Model
         $this->db->where("a.deleted_at", '0000-00-00 00:00:00');
         $this->db->where("f.deleted_at", '0000-00-00 00:00:00'); //@kiran@23052024#informationForm
         $this->db->where("a.nc_id", NULL);
+        $this->db->where('f.is_informationform',0);//@kiran@15052025#informationformdeletechange - Improvement: Remove Default deleted_at Flag from Information Form Storage
 
         //@kiran@01052024 - During section wise submission if different users are assigned in different sections. In activity tab - My submissions, the submissions are visible to the user who has filled the section and submitted the form first.
         //@kiran@02072024 - normal user able to see all the audits on search issue resolved - in array added
