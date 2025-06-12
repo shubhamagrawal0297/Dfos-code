@@ -54,6 +54,7 @@ class Form_audit_model extends CI_Model
             la.location_name as resource_name,
             a.process_cate_auditcolor,
             f.enable_edit_auditing,
+            a.enable_audit_resubmission,
             CONCAT(ur.firstname," ",ur.lastname) as audited_by', false);
 
         $this->db->from('form_via_form_main_audits a');
@@ -211,7 +212,7 @@ class Form_audit_model extends CI_Model
 
     public function getAuditDetailApi($arg)
     {
-        $this->db->select('a.*, f.fvf_main_form_name,f.edit_option_disable, f.nc_form_id, u.user_id, CONCAT(u.firstname," ",u.lastname) as audited_by_name, u.company_id,a.user_id as auditor_id,f.approver_users,f.is_fvf_main_site,f.is_fvf_main_plant,f.is_fvf_main_area,f.is_fvf_main_line,f.is_fvf_main_resource,f.is_fvf_main_subresource,f.is_fvf_main_proxydate,f.is_allow_share_report'); // @maulik@27012025 ## is_allow_share_report // @maulik@11072024 - add f.is_fvf_main_proxydate parameter
+        $this->db->select('a.*, f.fvf_main_form_name,f.edit_option_disable, f.nc_form_id, u.user_id, CONCAT(u.firstname," ",u.lastname) as audited_by_name, u.company_id,a.user_id as auditor_id,f.approver_users,f.is_fvf_main_site,f.is_fvf_main_plant,f.is_fvf_main_area,f.is_fvf_main_line,f.is_fvf_main_resource,f.is_fvf_main_subresource,f.is_fvf_main_proxydate,f.is_allow_share_report,f.enable_edit_auditing,f.is_secondary'); // @maulik@27012025 ## is_allow_share_report // @maulik@11072024 - add f.is_fvf_main_proxydate parameter
         $this->db->from('form_via_form_main_audits a');
         $this->db->join('form_via_form_main_forms f', 'a.fvf_main_form_id = f.fvf_main_form_id', 'left');
         $this->db->join('users u', 'a.user_id = u.user_id', 'left');
@@ -242,6 +243,11 @@ class Form_audit_model extends CI_Model
         if ($auditData->edit_option_disable == 1) :
             $is_edit_icon_new = 0;
         endif;
+
+        //@kiran@23052025 - Edit option in Draft for submitted value (green marked)
+        if($auditData->is_draft_save == 1){
+            $is_edit_icon_new = 1;
+        }
 
         foreach ($sections as $section) {
 
@@ -294,9 +300,9 @@ class Form_audit_model extends CI_Model
                 //end
 
                 $value->is_edit_icon = $is_edit_icon_new;
-                // add Bluetooth @kiran@29012024
+                // add Bluetooth @kiran@29012024 //@kiran@16052025 - Improvement - Linked answer type answer edit enable
                 //@kiran@03052024 - Edit icon auditor condition based on answers table user_id
-                $edit_arr = array("Textbox", "Number", "Dropdown", "Checkbox", "Radio", "User", "Resource", "Date", "DateTime", "Scoring", "no_answer_type", "Time", "Bluetooth","MultipleImage", "Attachment");//@mitesh@17022025 - MultipleImage added in edit list //@kiran@19022025 - Edit enabled for Attachment
+                $edit_arr = array("Textbox", "Number", "Dropdown", "Checkbox", "Radio", "User", "Resource", "Date", "DateTime", "Scoring", "no_answer_type", "Time", "Bluetooth","MultipleImage", "Attachment","Linked");//@mitesh@17022025 - MultipleImage added in edit list //@kiran@19022025 - Edit enabled for Attachment
                 if ($arg->user_id != $value->user_id && !$arg->is_supplier_report) :
                     $value->is_edit_icon = "0";
                 endif;
@@ -305,12 +311,12 @@ class Form_audit_model extends CI_Model
                 endif;
 
                 // if nc marked for number and radio type answer then disable edit #vipin@08feb2024
-                if ($value->is_nc_marked == '1' && in_array($value->fvf_main_field_type, array("Number", "Radio", "Dropdown"))) {
-                    $value->is_edit_icon = "0";
-                }
+                // if ($value->is_nc_marked == '1' && in_array($value->fvf_main_field_type, array("Number", "Radio", "Dropdown"))) {
+                //     $value->is_edit_icon = "0";
+                // }
 
-                //@kiran@07052025 - Remove edit icon on NC close
-                if($value->is_nc_marked == 1 && $value->task_status == 2){
+                //@kiran@07052025 - Remove edit icon on NC close //@kiran@28052025 - Improvement - Remove edit icon on NC raised questions
+                if($value->is_nc_marked == '1'){
                     $value->is_edit_icon = "0";
                 }
                 //end
@@ -444,6 +450,26 @@ class Form_audit_model extends CI_Model
             $section->section_nc_status = (!empty($ncCountClosed) && count($ncCountClosed) == count($ncCountPending)) ? 2 : (!empty($ncCountPending) ? 1 : 0);
             //End
 
+            //@kiran@26052025 - 385905 - Audit Level Edit in Secondary form (repeat section) as well same as main form - API
+            $section->allow_add_repeat_section = "0";
+            $section->last_section_repeat_id = "0";
+            if($arg->screen_name == 'task_to_me_secondary' && $auditData->is_secondary == 1 && $section->section_auditor_id == $arg->user_id && $auditData->enable_edit_auditing == 1){
+                $section->allow_add_repeat_section = "1";
+                //Find Latest Section repeat ID
+                $latestRepeatData = $this->db->select_max('section_repeat_id')
+                    ->from('form_via_form_main_audit_answers')
+                    ->where('fvf_main_audit_id', $arg->fvf_main_audit_id)
+                    ->where('fvf_section_id', $section->fvf_section_id)
+                    ->where('deleted_at', '0000-00-00 00:00:00')
+                    ->get()
+                    ->row();
+                if ($latestRepeatData && $latestRepeatData->section_repeat_id !== '') {
+                    $section->last_section_repeat_id = (string)($latestRepeatData->section_repeat_id + 1);
+                }
+                //end
+            }
+            //end
+
             $detailData[] = $return_array;
         }
 
@@ -506,7 +532,7 @@ class Form_audit_model extends CI_Model
     }
     function getAuditedSections($audit_id, $form_id, $fvf_section_id = null)
     {
-        $this->db->select('fs.fvf_section_id, fs.fvf_section_name,a.fvf_main_audit_id,a.section_repeat_id');
+        $this->db->select('fs.fvf_section_id, fs.fvf_section_name,a.fvf_main_audit_id,a.section_repeat_id,fs.is_repeat_section,a.user_id as section_auditor_id,fs.is_repeat_label,a.section_repeat_id');
         $this->db->from('form_via_form_main_audit_answers a');
         $this->db->join('form_via_form_main_sections fs', 'fs.fvf_section_id = a.fvf_section_id');
         $this->db->where([
@@ -1255,7 +1281,7 @@ class Form_audit_model extends CI_Model
         $mainansData = null;
         if ($audit->fvf_form_main_question) :
             //@kiran@19032025 - Feature - Display Serial no. in NC Card
-            $this->db->select("q.question_prefix,aa.answer", false)
+            $this->db->select("q.question_prefix,aa.answer,q.fvf_main_field_type", false)
                 ->from('form_via_form_main_audit_answers aa')
                 ->join('form_via_form_main_fields q', 'q.fvf_main_field_id = aa.fvf_main_field_id', 'inner')
                 ->where('aa.deleted_at', '0000-00-00 00:00:00')
@@ -1274,6 +1300,27 @@ class Form_audit_model extends CI_Model
                 }
                 //end
             $mainansData = $this->db->get()->result_array();
+            
+            //@kiran@09062025#imageinactivity - Feature - Multimage answer to be shown in Activity & TTM Screens - API
+            if(!empty($mainansData)) :
+                foreach ($mainansData as &$row) :
+                    if ($row['fvf_main_field_type'] == 'MultipleImage' && !empty($row['answer'])) :
+                        $images = explode(',', $row['answer']);
+                        if(!empty($images)):
+                            $images = array_map(function($img) use ($audit) {
+                                $image_url_multi = $this->ImageUpload->getAnswerImageUrl($img, $audit->created_at);
+                                if($image_url_multi) {
+                                    return $image_url_multi;
+                                }
+                            }, $images);
+                            $row['answer'] = implode(',', $images);
+                        endif;
+                    endif;
+                endforeach;
+                unset($row); // Unset reference to avoid issues
+            endif;
+            //end@kiran@09062025#imageinactivity
+
         endif;
 
         return $mainansData;
@@ -1485,4 +1532,49 @@ class Form_audit_model extends CI_Model
         return $query->row();
     }
     //@end
+
+    //@kiran@21052025 - 382872 - In the form via form tables, I need a column: previous_form_audit_id so there is a link between audit ids between adjacent forms instead of just the linked_mainaudit_id.
+    public function findPreviousFormAuditID($arg){
+        $fvf_main_form_id = $arg['fvf_main_form_id'];
+        $linked_main_form = $arg['linked_main_form'];
+        $linked_mainaudit_id = $arg['linked_mainaudit_id'];
+        // First get the previous form ID
+        $previousFormData = $this->db->select('pr.left_node_id AS previous_form_id', false)
+            ->from('form_via_form_node_connector cr')
+            ->join(
+                'form_via_form_node_connector pr',
+                'pr.fvf_main_form_id = '.$linked_main_form.' AND pr.node2 = cr.node1 AND pr.nodeName = "secondary_form"',
+                'inner'
+            )
+            ->where('cr.fvf_main_form_id', $linked_main_form)
+            ->where('cr.left_node_id', $fvf_main_form_id)
+            ->limit(1)
+            ->get()
+            ->row();
+        if ($previousFormData && isset($previousFormData->previous_form_id)) {
+            // Now find the audit ID from form_via_form_main_audits
+            $auditData = $this->db->select('*')
+                ->from('form_via_form_main_audits')
+                ->where('fvf_main_form_id', $previousFormData->previous_form_id)
+                ->group_start() // Open bracket for OR condition
+                    ->where('linked_mainaudit_id', $linked_mainaudit_id)
+                    ->or_where('fvf_main_audit_id', $linked_mainaudit_id)
+                ->group_end() // Close bracket for OR condition
+                ->limit(1)
+                ->get()
+                ->row();
+            if ($auditData) {
+                return [
+                    "previous_audit_id"=>$auditData->fvf_main_audit_id,"previous_form_id"=>$auditData->fvf_main_form_id
+                ];
+            } else {
+                return null;
+            }
+        } else {
+            // No previous form found
+            return null;
+        }
+    }
+    //end@kiran
+
 }

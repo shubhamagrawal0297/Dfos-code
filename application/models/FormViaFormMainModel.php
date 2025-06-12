@@ -1417,7 +1417,7 @@ Class FormViaFormMainModel extends CI_Model
     }
 
     //@mitesh@22072024
-    public function checkIfAuditHasAnyDraftAnswer($array_arg){
+    public function checkIfAuditHasAnyDraftAnswer_12052025_kiran($array_arg){
         $query = "SELECT COUNT('is_draft_answer') AS total_drafted_answer FROM $this->table_form_via_form_main_audit_answers WHERE fvf_main_audit_id=".$array_arg['fvf_main_audit_id']." AND is_draft_answer=1 AND deleted_at = '0000-00-00 00:00:00'";
         if(isset($array_arg['fvf_section_id']) && $array_arg['fvf_section_id'])
         {
@@ -1433,6 +1433,32 @@ Class FormViaFormMainModel extends CI_Model
                 return 0;
             }
         }else{
+            return 0;
+        }
+    }
+
+    //@kiran@12052025 - Bug: Audit status remains as "Draft" even after all sections are completed.
+    public function checkIfAuditHasAnyDraftAnswer($array_arg) {
+        $this->db->select('COUNT(a.is_draft_answer) AS total_drafted_answer');
+        $this->db->from($this->table_form_via_form_main_audit_answers . ' a');
+        $this->db->join('form_via_form_main_fields f', 'f.fvf_main_field_id = a.fvf_main_field_id');
+        
+        $this->db->where('a.fvf_main_audit_id', $array_arg['fvf_main_audit_id']);
+        $this->db->where('a.is_draft_answer', 1);
+        $this->db->where('a.deleted_at', '0000-00-00 00:00:00');
+        $this->db->where('f.deleted_at', '0000-00-00 00:00:00');
+        
+        // Optional: Filter by section ID if provided
+        if (isset($array_arg['fvf_section_id']) && $array_arg['fvf_section_id']) {
+            $this->db->where('a.fvf_section_id', $array_arg['fvf_section_id']);
+        }
+        
+        $query = $this->db->get();
+        
+        if ($query->num_rows() > 0) {
+            $row = $query->row();
+            return ($row->total_drafted_answer) ? $row->total_drafted_answer : 0;
+        } else {
             return 0;
         }
     }
@@ -2774,7 +2800,7 @@ Class FormViaFormMainModel extends CI_Model
         return  $this->db->affected_rows();
     }
     
-    function getShiftTimeAudit($module_id,$lastAuditTime){
+    function getShiftTimeAudit_29052025_kiran($module_id,$lastAuditTime){
         $auditShift = $this->db->query("SELECT * FROM tbl_shift WHERE module_id = {$module_id} AND deleted_at = '0000-00-00 00:00:00' ORDER BY end_day DESC")->result();
         if(!empty($auditShift)):
             $newShifts = array();
@@ -2804,6 +2830,38 @@ Class FormViaFormMainModel extends CI_Model
         return false;
     }
 
+    //@kiran@29052025 - 386213 - Shift Section Audit was working on Resource QR only, it is to be implemnte on checkhseet QR as well. Module based shift creation was static, it is to be made dynamic.
+    function getShiftTimeAudit($module_id, $lastAuditTimestamp) {
+        $auditShift = $this->db->query("SELECT * FROM tbl_shift WHERE module_id = {$module_id} AND deleted_at = '0000-00-00 00:00:00' ORDER BY end_day DESC")->result();
+        if (!empty($auditShift)) {
+            $newShifts = array();
+            foreach ($auditShift as $shift) {
+                $auditDate = date('Y-m-d', $lastAuditTimestamp);
+                if ($shift->end_day == 1) {
+                    // Overnight shift: start today, end next day
+                    $firstShift = clone $shift;
+                    $firstShift->shift_start_datetime = $auditDate . ' ' . $shift->start_time;
+                    $firstShift->shift_end_datetime = date('Y-m-d', strtotime($auditDate . ' +1 day')) . ' ' . $shift->end_time;
+                    $newShifts[] = $firstShift;
+                } else {
+                    // Normal shift: start and end same day
+                    $firstShift = clone $shift;
+                    $firstShift->shift_start_datetime = $auditDate . ' ' . $shift->start_time;
+                    $firstShift->shift_end_datetime = $auditDate . ' ' . $shift->end_time;
+                    $newShifts[] = $firstShift;
+                }
+            }
+            // Find the shift window that contains the last audit timestamp
+            $matchedShift = array_filter($newShifts, function($shift) use ($lastAuditTimestamp) {
+                $start = strtotime($shift->shift_start_datetime);
+                $end = strtotime($shift->shift_end_datetime);
+                return $lastAuditTimestamp >= $start && $lastAuditTimestamp <= $end;
+            });
+            return !empty($matchedShift) ? array_values($matchedShift)[0] : false;
+        }
+        return false;
+    }
+
     public function updateformnamevalue($fieldname,$form_name_id,$data,$formtable){
         $this->db->where($fieldname, $form_name_id);
         $this->db->update($formtable, $data);
@@ -2828,7 +2886,7 @@ Class FormViaFormMainModel extends CI_Model
 
 
     //@kiran@07112024 - Feature - On scanning the Checksheet QR code, open the existing draft audit if the is_shift_wise_audit check is enabled. - API
-    public function getShiftLastAuditID($form_data){
+    public function getShiftLastAuditID_29052025_kiran($form_data){
         //please check if the last audit of the form is a draft or not. If it is a draft audit, then pass the audit ID of the last audit. At the application end, the section list will always open with remaining sections marked as yellow and completed sections marked as green.
         $lastauditq = $this->db->query("SELECT created_at,fvf_main_audit_id,is_draft_save FROM form_via_form_main_audits WHERE fvf_main_form_id = ".$form_data->fvf_main_form_id." AND deleted_at = '0000-00-00 00:00:00' ORDER BY created_at DESC LIMIT 0,1");
         if(!$lastauditq->num_rows() > 0){
@@ -2844,6 +2902,33 @@ Class FormViaFormMainModel extends CI_Model
                 if($auditShift && ($currentTime >= $auditShift->start_time && $currentTime <= $auditShift->end_time)){
                     // Set the audit ID of the last audit , in app existing draft audit will be open on click of Checksheet
                     return $lastaudit_data->fvf_main_audit_id ?? '';
+                }
+            }else{
+                return $lastaudit_data->fvf_main_audit_id ?? '';
+            }
+        }
+        return "";
+    }
+
+    //@kiran@29052025 - 386213 - Shift Section Audit was working on Resource QR only, it is to be implemnte on checkhseet QR as well. Module based shift creation was static, it is to be made dynamic.
+    public function getShiftLastAuditID($form_data){
+        $lastauditq = $this->db->query("SELECT created_at,fvf_main_audit_id,is_draft_save FROM form_via_form_main_audits WHERE fvf_main_form_id = ".$form_data->fvf_main_form_id." AND deleted_at = '0000-00-00 00:00:00' ORDER BY created_at DESC LIMIT 0,1");
+        if(!$lastauditq->num_rows() > 0){
+            return "";
+        }
+        $lastaudit_data = $lastauditq->row();
+        if($lastaudit_data->is_draft_save == 1){
+            if($form_data->is_section_shift_timecheck == 1){
+                $currentTimestamp = time();
+                $lastAuditTimestamp = strtotime($lastaudit_data->created_at);
+                $auditShift = $this->getShiftTimeAudit($form_data->module_id, $lastAuditTimestamp);
+                // Check if the current datetime is within the shift window of the last audit
+                if($auditShift) {
+                    $shiftStart = strtotime($auditShift->shift_start_datetime);
+                    $shiftEnd = strtotime($auditShift->shift_end_datetime);
+                    if($currentTimestamp >= $shiftStart && $currentTimestamp <= $shiftEnd){
+                        return $lastaudit_data->fvf_main_audit_id ?? '';
+                    }
                 }
             }else{
                 return $lastaudit_data->fvf_main_audit_id ?? '';

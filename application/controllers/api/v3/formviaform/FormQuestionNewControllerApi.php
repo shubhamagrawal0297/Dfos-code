@@ -193,7 +193,8 @@ class FormQuestionNewControllerApi extends REST_Controller
                 $answersArray = $this->Sitefunction->fetchData("form_via_form_main_audit_answers", ["fvf_main_audit_id" => $fvf_main_audit_id], "fvf_main_field_id,answer,is_value,answer_remark,task_responsibility_id,nc_remark,task_target_date,answer_image,fvf_main_field_type,is_nc_marked,fvf_main_ans_id,fvf_main_field_option_id,is_improvement,is_rnc,answer_number_value,is_nc_hold,created_at,is_na,workflow_type,workflow_userids,workflow_ncform_id,location_latlong,answer_attachment,section_repeat_id");
             endif;
             if ($fvf_main_audit_id):
-                $auditData = $this->Sitefunction->fetchData("form_via_form_main_audits", array("fvf_main_audit_id" => $fvf_main_audit_id), "site_id,plant_id,area_id,line_id,sku_id,resource_id,resource_question,fvf_main_audit_id,subresource_id,subresource_question,proxy_date,proxydate_question,form_unique_number,linked_mainaudit_id")[0] ?? null;
+                //@mitesh@11062025#ScheduleIdInDraft = fvf_schedule_id column added below
+                $auditData = $this->Sitefunction->fetchData("form_via_form_main_audits", array("fvf_main_audit_id" => $fvf_main_audit_id), "site_id,plant_id,area_id,line_id,sku_id,resource_id,resource_question,fvf_main_audit_id,subresource_id,subresource_question,proxy_date,proxydate_question,form_unique_number,linked_mainaudit_id,fvf_schedule_id")[0] ?? null;
                 $form_unique_number = $auditData->form_unique_number; //@kiran@11072023 - Section wise audit Watermark pass form-unique-number
             endif;
 
@@ -570,7 +571,14 @@ class FormQuestionNewControllerApi extends REST_Controller
                 "infra_label" => $infra_label,
 
                 "fvf_main_resources" => $fvf_main_resources ? $fvf_main_resources : [],
-                "fvf_main_subresources" => []
+                "fvf_main_subresources" => [],
+                "drilldown_enabled_answer_types" => [ //@mitesh@20052025#DrillDownSelectedValuesJsonDynamic
+                    "DrillDown",
+                    "Api",
+                    "Number",
+                    "Date",
+                    "DateTime"
+                ]
             );
 
             //@kiran@02082024#saveasdraftapikiran - Show draft alert if draft already exists for this form
@@ -1150,7 +1158,7 @@ class FormQuestionNewControllerApi extends REST_Controller
     }
 
     //@kiran@10042025#sectionAnswerReferenceRequired - 377717 - Warning message pop up “PQCS audit pending which is available under General details” should come when user is opening “Summary” or “SCP Member” field - API
-    private function showAlertForRequiredSection($section, $requiredSectionData, $fvf_main_audit_id = null) {
+    private function showAlertForRequiredSection_12062025_kiran($section, $requiredSectionData, $fvf_main_audit_id = null) {
         // Initialize alert properties
         $section->is_section_alert = 0;
         $section->section_alert_message = null;
@@ -1202,6 +1210,69 @@ class FormQuestionNewControllerApi extends REST_Controller
                 $message = "Please submit {$requiredSectionData->fvf_section_name} before submitting {$section->fvf_section_name}";
             }
             $this->setSectionAlert($section, $message);
+        }
+    }
+    //@kiran@12062025 - 377717 - Warning message pop up “PQCS audit pending which is available under General details” should come when user is opening “Summary” or “SCP Member” field - API
+    private function showAlertForRequiredSection($section, $requiredSectionData, $fvf_main_audit_id = null) {
+        // Initialize alert properties to default values
+        $section->is_section_alert = 0;
+        $section->section_alert_message = null;
+        
+        // Early return if there's no required section or data is missing
+        if (!$section->required_section_id || !$requiredSectionData) return false;
+        
+        // Case 1: When no audit ID is provided - show basic dependency message
+        if (!$fvf_main_audit_id) {
+            $this->setSectionAlert($section, "Please submit {$requiredSectionData->fvf_section_name} before submitting {$section->fvf_section_name}");
+            return;
+        }
+        
+        // Check if the required section has been audited/completed
+        $isAudited = $this->db->select('ans.fvf_main_audit_id')
+            ->from("form_via_form_main_audit_answers ans")
+            ->join("form_via_form_main_fields fs", "fs.fvf_main_field_id = ans.fvf_main_field_id")
+            ->where('fs.fvf_main_form_id', $requiredSectionData->fvf_main_form_id)
+            ->where('ans.fvf_section_id', $requiredSectionData->fvf_section_id)
+            ->where("ans.fvf_main_audit_id", $fvf_main_audit_id)
+            ->get()->row();
+            
+        // Case 2: Required section not completed - show basic dependency message
+        if (!$isAudited) {
+            $this->setSectionAlert($section, "Please submit {$requiredSectionData->fvf_section_name} before submitting {$section->fvf_section_name}");
+            return;
+        }
+        
+        // Case 3: Check for pending reference audits (if this section requires them)
+        if ($section->is_referenceaudit_filled == 1) {
+            // Check if reference audit exists for the required section
+            $hasReference = $this->db->select('ans.reference_audit_id')
+                ->from("form_via_form_main_audit_answers ans")
+                ->join("form_via_form_main_fields fs", "fs.fvf_main_field_id = ans.fvf_main_field_id")
+                ->where('fs.fvf_main_form_id', $requiredSectionData->fvf_main_form_id)
+                ->where('ans.fvf_section_id', $requiredSectionData->fvf_section_id)
+                ->where("ans.fvf_main_audit_id", $fvf_main_audit_id)
+                ->where('fs.is_answer_reference_audit', 1)
+                ->where('ans.reference_audit_id !=', null)
+                ->get()->row();
+                
+            // If reference audit is missing, show specific warning
+            if (!$hasReference) {
+                // Get the question name for the reference audit field
+                $referenceQn = $this->Sitefunction->fetchDataSingleRow(
+                    "form_via_form_main_fields",
+                    [
+                        "fvf_section_id" => $requiredSectionData->fvf_section_id,
+                        "fvf_main_form_id" => $requiredSectionData->fvf_main_form_id,
+                        "is_answer_reference_audit" => 1,
+                        "deleted_at" => '0000-00-00 00:00:00'
+                    ],
+                    'fvf_main_field_name'
+                );
+                
+                // Use custom field name or fallback to "PQCS audit"
+                $refName = $referenceQn ? $referenceQn->fvf_main_field_name : 'PQCS audit';
+                $this->setSectionAlert($section, "{$refName} pending which is available under {$requiredSectionData->fvf_section_name}");
+            }
         }
     }
     /** Helper method to set section alert properties */

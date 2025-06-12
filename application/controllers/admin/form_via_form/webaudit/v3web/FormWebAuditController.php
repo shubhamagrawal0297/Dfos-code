@@ -237,6 +237,18 @@ class FormWebAuditController extends CI_Controller
         }
         //@end@maulik
 
+        //@mitesh@mixpanel
+        $this->MixPanelModal->trackActivity(
+            $this->user_id,
+            'Form Click',
+            array(
+                "Form Name" => $mainFormlist->fvf_main_form_name,
+                "Form Id" => $mainFormlist->fvf_main_form_id,
+                "Section Wise Audit" => $mainFormlist->is_section_wise_audit,
+                "Section Show" => $mainFormlist->is_section_show
+            )
+        );
+
         $this->load->view('form_via_form/webaudit/main/formviaform_mainform_fields_style_4', $data);
     }
 

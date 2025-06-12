@@ -5,8 +5,8 @@ class Post_controller_check_password
     public function check_password_compulsion()
     {
         $CI =& get_instance();
-        $user_id = $CI->session->userdata('is_user_logged_in')['USER_ID'];
-        $user_role = $CI->session->userdata('is_user_logged_in')['USER_ROLE'];
+        $user_id = $CI->session->userdata('is_user_logged_in')['USER_ID'] ?? null;
+        $user_role = $CI->session->userdata('is_user_logged_in')['USER_ROLE'] ?? null;
         if($user_role > 2){
             $current_uri = $CI->uri->uri_string();
             $CI->load->model('AuditDashModel');

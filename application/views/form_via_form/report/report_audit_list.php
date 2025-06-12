@@ -14,11 +14,19 @@ $qr_code_clm = $this->ReportColumnDynamicModel->findReportColumnName($report_col
 $audited_by_clm = $this->ReportColumnDynamicModel->findReportColumnName($report_columns, "audited_by");
 $group_id = $this->session->userdata("is_user_logged_in")['group_id'];// @maulik @20112024 ##userpersona
 // @maulik @20112024 ##userpersona
-$isAuditDeleteAvailable = $this->UserPersona->getAccessLevelData(array(
-    "group_id" => $group_id, 
-    "screen_slug"=>'audit_report',
-    "access_level_slug"=>'audit_report_audit_delete'
-));
+
+$isAuditDeleteAvailable = $user_role == 2 ? true : false; //@kiran@23052025 bug- Delete option not showing Audit Report - Enable the delete option for Company Admins. For IT Admins, enable it only when a group is assigned and the delete option is permitted.
+
+if(!empty($group_id) )
+{
+    $isAuditDeleteAvailable = $this->UserPersona->getAccessLevelData(array(
+        "group_id" => $group_id, 
+        "screen_slug"=>'audit_report',
+        "access_level_slug"=>'audit_report_audit_delete'
+    ));
+}
+
+
 ?>
 <?php $this->load->view("layout/header"); ?>
 
@@ -438,10 +446,9 @@ var uploadPath = "<?=MAIN_UPLOAD_PATH;?>";
         var qr_code_clm = '<?= $qr_code_clm->is_display; ?>';
         var audited_by_clm = '<?= $audited_by_clm->is_display; ?>';
         
-
-        // if (user_role != 2) {
-        //     table.api().columns([0]).visible(false);
-        // }
+        if (!isAuditDeleteAvailable) {//@kiran@23052025
+            table.api().columns([0]).visible(false);
+        }
         if (id_clm == 0) {
             table.api().columns([1]).visible(false);
         }

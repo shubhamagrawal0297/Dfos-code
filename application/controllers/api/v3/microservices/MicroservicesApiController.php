@@ -34,7 +34,8 @@ class MicroservicesApiController extends REST_Controller
         $fvf_schedule_enddate = $data['endDate'];
         $fvf_schedule_frequency = $data['Frequency'];
         $fvf_schedule_description = $data['schedule_description'];
-        $fvf_schedule_frequency_days = '1';
+        //$fvf_schedule_frequency_days = '1';
+        $fvf_schedule_frequency_days = isset($data['fvf_schedule_frequency_days']) ? $data['fvf_schedule_frequency_days'] : '1';  
         $fvf_schedule_frequency_daily = '1';
         $company_id = $data['Company_ID'];
         $module_id = $data['Module_id'];
@@ -81,7 +82,7 @@ class MicroservicesApiController extends REST_Controller
             "shift_id" => $shift_id ?? 0,
             "resource_id" => $resource_id ? $resource_id : 0,
             "subresource_id" => $subresource_id ? $subresource_id : 0,
-            "fvf_schedule_frequency_daily" => $fvf_schedule_frequency_daily ?? 1,
+            "fvf_schedule_frequency_daily" => $fvf_schedule_frequency_daily ?? 1, //@gunjan@23052025 - Added fvf_schedule_frequency_daily as per json or else it will be 1
             "schedule_description" => $fvf_schedule_description,
             "reference_audit_id" => $reference_audit_id, //@gunjan@19112024 - added reference_audit_id column to store reference_audit_id
             "schedule_json_data" => $schedule_json_data //@gunjan@28112024 - added schedule_json_data column to store schedule json data
@@ -915,9 +916,8 @@ class MicroservicesApiController extends REST_Controller
             $condValue = $_GET['condValue'] ?? null;
             $user_id =  $_GET['user_id']; 
 
-
             // Validate required inputs
-            if (!$table || !$field || !$value || !$condField || !$condValue) {
+            if (!$table || !$field || !isset($value) || !$condField || !$condValue) {
                 http_response_code(400);
                 echo json_encode(['status' => 'error', 'message' => 'Missing required parameters.']);
                 exit;
@@ -971,5 +971,58 @@ class MicroservicesApiController extends REST_Controller
  
     }
 
+    //@maulik@19052025 - Api to change task status 
+    public function changeTaskStatus_post()
+    {
+        try {
+            $user_id = trim($this->input->post("user_id"));
+            $nc_id = $this->input->post("nc_id");
+            
+            $param_req = ['nc_id', 'user_id'];
+            $param_error = $this->authorizationcheck->checkRequiredParameters($param_req, 'post');
+            if ($param_error):
+                $this->response($param_error, 403);
+            endif;
+ 
+            if ($nc_id != '' && $user_id != '') {
+                $headers = $this->input->request_headers();
+                $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
+
+                if (!empty($headers['Authorization'])) 
+                {
+                    $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
+                    if($decodedToken){
+                        $update_data = array(
+                            "task_status" => 1, 
+                            "task_completion_at" => "0000-00-00 00:00:00", 
+                            "task_completion_date" => '0000-00-00'
+                        );
+        
+                        $this->Sitefunction->updateData("form_via_form_main_audit_answers", "fvf_main_ans_id", $nc_id, $update_data);
+                        $status = "success";
+                        $message = "Task Status updated successfully.";
+                    } else {
+                        $status = "invalid";
+                        $message = SESSION_EXPIRE_MSG;
+                    }
+                } else {
+                    $status = "error";
+                    $message = "header request failed";
+                }
+            } else {
+                $status = "error";
+                $message = "Something went wrong.Try again later";
+            }
+    
+    
+            $this->response(array('status' => $status, 'message' => $message), 200);
+            
+        } catch (Exception $e) {
+            $this->response([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ], 400);
+        }
+    }
     
 }

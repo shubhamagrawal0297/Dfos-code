@@ -246,7 +246,17 @@ if ($mainform_data->is_informationform == 1) {
 <div class="m-content">
     <div class="col-md-12 d-flex flex-column flex-md-row align-items-center justify-content-between">
         <!-- BACK Button (left) -->
-        <a href="<?= site_url(); ?>admin/formviaform/gui/flow" class="btn btn-secondary mb-2 mb-md-0">BACK</a>
+        <!-- <a href="<?= site_url(); ?>admin/formviaform/gui/flow" class="btn btn-secondary mb-2 mb-md-0">BACK</a> -->
+         <?php 
+         if (isset($_GET['backUrl']) && $_GET['backUrl']) {#it will redirect to Excel upload page //@gunjan@23052025
+            $url_back = $_GET['backUrl']; 
+        } 
+        else
+        {
+            $url_back = site_url().'admin/formviaform/gui/flow';
+        }
+         ?>
+        <a href="<?= $url_back; ?>" class="btn btn-secondary mb-2 mb-md-0">BACK</a>
 
         <!-- Section Name (center) -->
         <h4 class="mx-auto mb-2 mb-md-0" style="color: darkblue;"><?= $mainform_data->fvf_main_form_name; ?></h4>

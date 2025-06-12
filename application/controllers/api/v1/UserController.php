@@ -338,12 +338,13 @@ class UserController extends REST_Controller
     public function login_post()
     {
         header("Access-Control-Allow-Origin: *");
-        $email = trim($this->input->post('email'));
-        $password = trim($this->input->post('password'));
-        $is_admin = trim($this->input->post('is_admin'));
-        $device_type = trim($this->input->post('device_type'));
-        $device_token = trim($this->input->post('device_token'));
-        $ip_address = trim($this->input->post('ip_address'));
+        // Use NULL coalescing operator to provide empty string as default
+        $email = trim($this->input->post('email') ?? '');
+        $password = trim($this->input->post('password') ?? '');
+        $is_admin = trim($this->input->post('is_admin') ?? '');
+        $device_type = trim($this->input->post('device_type') ?? '');
+        $device_token = trim($this->input->post('device_token') ?? '');
+        $ip_address = trim($this->input->post('ip_address') ?? '');
         if ($ip_address == '') {
             $ip_address = getIpAddress();
         }
@@ -979,6 +980,12 @@ class UserController extends REST_Controller
                 //@kiran@03042025#companyselectscreenapp - Feature - Company Listing to be shown if IT Admin mapped with multiple companies - API
                 $res->is_companyselect_screen = $this->User->isCompanySelectScreenShow($res);
 
+                //@kiran@16052025 - Reset Password and MFA related functionality disable for social login
+                $res->is_new_password = '0';
+                $res->enable_mfa = '0';
+                $res->enable_password = '0';
+                //end
+
                 $status = "success";
                 $message = "Login Successfully.";
                 $techfiles = $res;
@@ -1108,10 +1115,10 @@ class UserController extends REST_Controller
                     }
 
                     if ($firstname != '') {
-                        $update_data['firstname'] = $firstname;
+                        //$update_data['firstname'] = $firstname;//@kiran@26052025 - 385906 - Edit Profile First name & last name to be disabled - API
                     }
                     if ($lastname != '') {
-                        $update_data['lastname'] = $lastname;
+                        //$update_data['lastname'] = $lastname;//@kiran@26052025 - 385906 - Edit Profile First name & last name to be disabled - API
                     }
 
                     $update_data['selected_module_id'] = $selected_module_id;
@@ -1403,6 +1410,12 @@ class UserController extends REST_Controller
         //@kiran@03042025#companyselectscreenapp - Feature - Company Listing to be shown if IT Admin mapped with multiple companies - API
         $res->is_companyselect_screen = $this->User->isCompanySelectScreenShow($res);
 
+        //@kiran@16052025 - Reset Password and MFA related functionality disable for social login
+        $res->is_new_password = '0';
+        $res->enable_mfa = '0';
+        $res->enable_password = '0';
+        //end
+
         $status = "success";
         $message = "Login Successfully.";
         $techfiles = $res;
@@ -1536,6 +1549,12 @@ class UserController extends REST_Controller
 
                 //@kiran@03042025#companyselectscreenapp - Feature - Company Listing to be shown if IT Admin mapped with multiple companies - API
                 $res->is_companyselect_screen = $this->User->isCompanySelectScreenShow($res);
+
+                //@kiran@16052025 - Reset Password and MFA related functionality disable for social login
+                $res->is_new_password = '0';
+                $res->enable_mfa = '0';
+                $res->enable_password = '0';
+                //end
 
                 $status = "success";
                 $message = "Login Successfully.";

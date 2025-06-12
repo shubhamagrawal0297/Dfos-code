@@ -237,7 +237,7 @@ class FormViaFormGuiNewController extends CI_Controller {
             $info_audit_url = site_url()."admin/web/formviaform/main/formfields/".$informationForm->fvf_main_form_id."?redirect=workflow_list";//New Audit
             $information_audit_status = 0;
             if($checkAudited->is_draft_save == 1){//Draft
-                $info_audit_url = site_url()."admin/web/formviaform/main/draft/section/list/".$informationForm->fvf_main_form_id."/".$checkAudited->fvf_main_audit_id."?is_informationform=1&redirect=workflow_list";
+                $info_audit_url = site_url()."admin/web/formviaform/main/draft/section/list/".$informationForm->fvf_main_form_id."/".$checkAudited->fvf_main_audit_id."?is_informationform=1&redirect=pqcs_upload"; //@gunjan@050620252 - rename redirect=workflow_list with redirect=pqcs_upload
             }elseif($checkAudited){//Audit Detail
                 $info_audit_url = site_url()."admin/web/formviaform/main/auditedform/list/detail/".$checkAudited->fvf_main_audit_id."?is_informationform=1";
                 $information_audit_status = 1;
@@ -445,6 +445,17 @@ class FormViaFormGuiNewController extends CI_Controller {
             
             if (isset($api_response->status) && $api_response->status === "success") {
                 // Success scenario
+
+                //@mitesh@mixpanel
+                $this->MixPanelModal->trackActivity(
+                    $this->user_id,
+                    'Send To Master',
+                    array(
+                        "Form Id" => $form_id,
+                        "Base URL" => $baseUrl
+                    )
+                );
+
                 $update_clm = array("is_sendtomaster" => 1);
                 $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $form_id, $update_clm);
                 echo json_encode([

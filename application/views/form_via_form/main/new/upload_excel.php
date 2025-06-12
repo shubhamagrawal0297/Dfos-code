@@ -53,6 +53,15 @@ if ($mainform_data->is_secondary == 1) {
         </a>
     <?php
     }
+    else if(((($_SERVER['HTTP_HOST'] == HERO_URL && in_array($modDept, [2])) || ($_SERVER['HTTP_HOST'] == 'qa.dfos.co' && in_array($modDept, [70, 71])))) && ($workflowApproveStatus == 10 || $workflowApproveStatus == 3) && ($auditCount>0 || $mainFormAuditCount>0))#3 = Draft, 10 = NPD Draft,70 and 71 for QA and 13 for Hero = NPD PQCS Vendor only
+    {
+    ?>
+        <!-- @mitesh@14042025#DeletePQCSWorkFlow -->
+        <a onclick="showSweetAlert('<?=site_url('admin/formviaform/main/pqcs/delete/'.base64_encode($fvf_main_form_id))?>')" href="javascript:void(0)" class="btn btn-danger float-right delete-pqcs">
+            Delete PQCS
+        </a>
+    <?php
+    }
     ?>
     <!--  create section -->
     <!-- <div class="row" style="padding-top: 19px;display:<?php if($_SERVER['HTTP_HOST'] == 'dfos.azurewebsites.net' && ($modDept=='2')){ echo "none";} else{ echo "block"; } ?>"> -->
@@ -510,7 +519,7 @@ if ($mainform_data->is_secondary == 1) {
                 $.ajax({
                     xhr: function() {
                         var xhr = new window.XMLHttpRequest();
-                        xhr.upload.addEventListener("progressPqcs2", function(evt) {
+                        xhr.upload.addEventListener("progress", function(evt) {
                             if (evt.lengthComputable) {
                                 var percentComplete = evt.loaded / evt.total * 100;
                                 $('#progressPqcs2').css('width', percentComplete + '%');
@@ -542,7 +551,7 @@ if ($mainform_data->is_secondary == 1) {
                 $.ajax({
                     xhr: function() {
                         var xhr = new window.XMLHttpRequest();
-                        xhr.upload.addEventListener("progressPqcsNdp", function(evt) {
+                        xhr.upload.addEventListener("progress", function(evt) {
                             if (evt.lengthComputable) {
                                 var percentComplete = evt.loaded / evt.total * 100;
                                 $('#progressPqcsNdp').css('width', percentComplete + '%');
@@ -574,7 +583,7 @@ if ($mainform_data->is_secondary == 1) {
                 $.ajax({
                     xhr: function() {
                         var xhr = new window.XMLHttpRequest();
-                        xhr.upload.addEventListener("progressPqcs2npd", function(evt) {
+                        xhr.upload.addEventListener("progress", function(evt) {
                             if (evt.lengthComputable) {
                                 var percentComplete = evt.loaded / evt.total * 100;
                                 $('#progressPqcs2npd').css('width', percentComplete + '%');

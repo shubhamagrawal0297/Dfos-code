@@ -42,8 +42,11 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 		text-decoration: none!important;
 	}
 </style>
-<div class="m-content" style="height: 500px;overflow-y: scroll;">
-	<div class="row">
+<!-- <div class="m-content" style="height: 650px;overflow-y: scroll;"> -->
+<!-- 10062025@uditprajapati scroll issue resolve -->
+<div class="m-content" >
+
+<div class="row">
 		<div class="col-md-12">
 			<div class="AuditView" style="border-radius: 0;text-align: center;">
 				<?php
@@ -55,7 +58,11 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 				//End
 
 				if (isset($_GET['backbtn']) && $_GET['backbtn']) {#it will set incase of reference_audit (Drilldown feature) //@mitesh@21102024
-					$url_back = base64_decode($_GET['backbtn']);
+					$url_back = base64_decode($_GET['backbtn']); 
+				} 
+
+				if (isset($_GET['backUrl']) && $_GET['backUrl']) {#it will redirect to Excel upload page //@gunjan@23052025
+					$url_back = $_GET['backUrl']; 
 				} 
 
 				?>

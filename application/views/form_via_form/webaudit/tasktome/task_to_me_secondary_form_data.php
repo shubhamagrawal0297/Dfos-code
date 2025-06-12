@@ -28,9 +28,12 @@ if ($secondary_form_list) {
                                     <?php 
                                     foreach($data->answer_json as $ans)
                                     {
+                                        if($ans->fvf_main_field_type!="MultipleImage")
+                                        {   //@mitesh@10062025#Activity_List_Image_Preview
                                         ?>
-                                        <b><?=$ans->question_prefix?$ans->question_prefix:$dynamic_labels->app_answer?></b> <?=nl2br($ans->answer)?><br>
+                                            <b><?=$ans->question_prefix?$ans->question_prefix:$dynamic_labels->app_answer?></b> <?=nl2br($ans->answer)?><br>
                                         <?php
+                                        }
                                     }
                                 ?>
                                 </p>
@@ -48,6 +51,51 @@ if ($secondary_form_list) {
 
                             <?php if (isset($dynamic_labels->audit_date_list)) { ?>
                                 <strong><?= $dynamic_labels->audit_date_list ?></strong> <?= (new DateTime($data->created_at))->format('d F Y \a\t h:i a') ?>
+                            <?php } ?>
+
+                            <?php if($data->answer_json ){
+                                ?>
+                                    <?php 
+                                    foreach($data->answer_json as $ans)
+                                    {
+                                        ?>
+                                        <?php
+                                        if($ans->fvf_main_field_type=="MultipleImage")
+                                        {   //@mitesh@10062025#Activity_List_Image_Preview
+                                            $images = explode(",",$ans->answer);
+                                            ?>
+                                            <p><b><?=$ans->question_prefix?$ans->question_prefix:$dynamic_labels->app_answer?></b></p>
+                                            <div style="display: flex; overflow-x: auto; max-width: 100%;" class="mb-2">
+                                                
+                                                <div style="display: flex; gap: 10px; padding-right: 10px;">
+                                                    <?php
+                                                    foreach($images as $img)
+                                                    {
+                                                        if($img)
+                                                        {
+                                                        ?>
+                                                        <img 
+                                                            src="<?=$img?>" 
+                                                            alt="Image" 
+                                                            width="20" 
+                                                            height="20"
+                                                            title="Click here to preview"
+                                                            class="cursor_pointer"
+                                                            style="border-radius:4px"
+                                                            onclick="event.preventDefault();event.stopPropagation();showDetails('<?= $img; ?>')"
+                                                        />
+                                                        <?php
+                                                        }
+                                                    }
+                                                    ?>
+                                                </div>
+                                            </div>
+                                            <?php
+                                        }
+                                    }
+                                ?>
+                                <?php
+                                ?>
                             <?php } ?>
 
                         </p>

@@ -1446,7 +1446,9 @@ if (!$isQuestionCreationAvailable):
 
                                                                                     <div class="col-md-3">
                                                                                         <label class="round-switch">
-                                                                                            <input type="checkbox" id="is_info_display_view_<?= $qvalue->question_id ?>" onchange="displayCheckbox('<?= $qvalue->question_id ?>')" name="is_info_display_view[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_info_display_view == 1) ? "checked" : ''; ?>>
+                                                                                            <!-- on change removed @mitesh@20052025 -->
+                                                                                            <!-- <input type="checkbox" id="is_info_display_view_<?= $qvalue->question_id ?>" onchange="displayCheckbox('<?= $qvalue->question_id ?>')" name="is_info_display_view[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_info_display_view == 1) ? "checked" : ''; ?>> -->
+                                                                                            <input type="checkbox" id="is_info_display_view_<?= $qvalue->question_id ?>" name="is_info_display_view[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_info_display_view == 1) ? "checked" : ''; ?>>
                                                                                             <span class="round-slider"></span>
                                                                                         </label>
                                                                                         &nbsp; Display Info In Question&nbsp;&nbsp;&nbsp;
@@ -1823,11 +1825,7 @@ if (!$isQuestionCreationAvailable):
                                                                                         Question Information
                                                                                     </label>
                                                                                     <!--@gunjan@12072024-Add checkbox for Question Information2-->
-                                                                                    <input type="checkbox" style="float:left;margin-left:20px;display:<?php if ($qvalue->is_info_display_view == 1) {
-                                                                                                                                                            echo "block";
-                                                                                                                                                        } else {
-                                                                                                                                                            echo "none";
-                                                                                                                                                        } ?>" id="informationCheckbox1_<?= $qvalue->question_id ?>" name="informationCheckbox1[<?= $qvalue->question_id ?>]" <?= isset($data['info1']['flag']) && $data['info1']['flag'] == '1' ? 'checked' : ''; ?>>
+                                                                                    <input type="checkbox" style="float:left;margin-left:20px;" id="informationCheckbox1_<?= $qvalue->question_id ?>" name="informationCheckbox1[<?= $qvalue->question_id ?>]" <?= isset($data['info1']['flag']) && $data['info1']['flag'] == '1' ? 'checked' : ''; ?>>
                                                                                     <!--@end-->
                                                                                     <!--@gunjan@12072024-Add color option for Question Information1-->
                                                                                     <!-- <label class="form-label">Select color</label> -->
@@ -1841,11 +1839,7 @@ if (!$isQuestionCreationAvailable):
                                                                                         Question Information 2
                                                                                     </label>
                                                                                     <!--@gunjan@12072024-Add checkbox for Question Information2-->
-                                                                                    <input type="checkbox" style="float:left;margin-left:20px;display:<?php if ($qvalue->is_info_display_view == 1) {
-                                                                                                                                                            echo "block";
-                                                                                                                                                        } else {
-                                                                                                                                                            echo "none";
-                                                                                                                                                        } ?>" id="informationCheckbox2_<?= $qvalue->question_id ?>" name="informationCheckbox2[<?= $qvalue->question_id ?>]" <?= isset($data['info2']['flag']) && $data['info2']['flag'] == '1' ? 'checked' : ''; ?>>
+                                                                                    <input type="checkbox" style="float:left;margin-left:20px;" id="informationCheckbox2_<?= $qvalue->question_id ?>" name="informationCheckbox2[<?= $qvalue->question_id ?>]" <?= isset($data['info2']['flag']) && $data['info2']['flag'] == '1' ? 'checked' : ''; ?>>
                                                                                     <!--@end-->
 
                                                                                     <!--@gunjan@12072024-Add color option for Question Information2-->
@@ -1859,11 +1853,7 @@ if (!$isQuestionCreationAvailable):
                                                                                         Question Information 3
                                                                                     </label>
                                                                                     <!--@gunjan@12072024-Add checkbox for Question Information3-->
-                                                                                    <input type="checkbox" style="margin-left:20px;float:left;display:<?php if ($qvalue->is_info_display_view == 1) {
-                                                                                                                                                            echo "block";
-                                                                                                                                                        } else {
-                                                                                                                                                            echo "none";
-                                                                                                                                                        } ?>" id="informationCheckbox3_<?= $qvalue->question_id ?>" name="informationCheckbox3[<?= $qvalue->question_id ?>]" <?= isset($data['info3']['flag']) && $data['info3']['flag'] == '1' ? 'checked' : ''; ?>>
+                                                                                    <input type="checkbox" style="margin-left:20px;float:left;" id="informationCheckbox3_<?= $qvalue->question_id ?>" name="informationCheckbox3[<?= $qvalue->question_id ?>]" <?= isset($data['info3']['flag']) && $data['info3']['flag'] == '1' ? 'checked' : ''; ?>>
                                                                                     <!--@end-->
 
                                                                                     <!--@gunjan@12072024-Add color option for Question Information3-->
@@ -1876,11 +1866,7 @@ if (!$isQuestionCreationAvailable):
                                                                                         Question Information 4
                                                                                     </label>
                                                                                     <!--@gunjan@12072024-Add checkbox for Question Information4-->
-                                                                                    <input type="checkbox" style="float:left;margin-left:20px;display:<?php if ($qvalue->is_info_display_view == 1) {
-                                                                                                                                                            echo "block";
-                                                                                                                                                        } else {
-                                                                                                                                                            echo "none";
-                                                                                                                                                        } ?>" id="informationCheckbox4_<?= $qvalue->question_id ?>" name="informationCheckbox4[<?= $qvalue->question_id ?>]" <?= isset($data['info4']['flag']) && $data['info4']['flag'] == '1' ? 'checked' : ''; ?>>
+                                                                                    <input type="checkbox" style="float:left;margin-left:20px;" id="informationCheckbox4_<?= $qvalue->question_id ?>" name="informationCheckbox4[<?= $qvalue->question_id ?>]" <?= isset($data['info4']['flag']) && $data['info4']['flag'] == '1' ? 'checked' : ''; ?>>
                                                                                     <!--@end-->
 
                                                                                     <!--@gunjan@12072024-Add color option for Question Information4-->
@@ -1893,11 +1879,7 @@ if (!$isQuestionCreationAvailable):
                                                                                         Question Information 5
                                                                                     </label>
                                                                                     <!--@gunjan@12072024-Add checkbox for Question Information5-->
-                                                                                    <input type="checkbox" style="float:left;margin-left:20px;display:<?php if ($qvalue->is_info_display_view == 1) {
-                                                                                                                                                            echo "block";
-                                                                                                                                                        } else {
-                                                                                                                                                            echo "none";
-                                                                                                                                                        } ?>" id="informationCheckbox5_<?= $qvalue->question_id ?>" name="informationCheckbox5[<?= $qvalue->question_id ?>]" <?= isset($data['info5']['flag']) && $data['info5']['flag'] == '1' ? 'checked' : ''; ?>>
+                                                                                    <input type="checkbox" style="float:left;margin-left:20px;" id="informationCheckbox5_<?= $qvalue->question_id ?>" name="informationCheckbox5[<?= $qvalue->question_id ?>]" <?= isset($data['info5']['flag']) && $data['info5']['flag'] == '1' ? 'checked' : ''; ?>>
                                                                                     <!--@end-->
 
                                                                                     <!--@gunjan@12072024-Add color option for Question Information5-->

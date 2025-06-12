@@ -3776,3 +3776,10 @@ $route['api/v3/single_table'] = "api/v3/microservices/MicroservicesApiController
 
 //@udit@13052025 - a dynamic Api to get data from join table  
 $route['api/v3/join_table'] = "api/v3/microservices/MicroservicesApiController/joinTable";
+
+//@maulik@19052025 - Api to change task status  
+$route['api/v3/changeTaskStatus'] = "api/v3/microservices/MicroservicesApiController/changeTaskStatus";
+
+//@kiran@22052025#botcallsubmit - BOT call on audit submit
+$route['api/v3/audit/bot-call-submit'] = 'api/v3/formviaform/BotAuditSubmissionController/botHandleSubmission';
+//end
