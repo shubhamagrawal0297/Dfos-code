@@ -17,27 +17,27 @@
         let apiurl = `${site_url}admin/form_via_form/webaudit/FormViaFormWebController/ifblockStatusBgApi`;
     }
     
-    if (last_audit_id) {
-        console.log(is_heroserver);
-        if(!is_heroserver){
-            setTimeout(ifblockFunction,1000);
-        }
-    }
-    function ifblockFunction() {
-        $.ajax({
-            url: apiurl,
-            type: "POST",
-            async: true,
-            global: false,
-            data: { fvf_main_audit_id: last_audit_id,is_open_url:is_openurl},
-            success: function (res) {
-                console.log(res);
-            },
-            error: function (xhr, status, error) {
-                console.log(error);
-            }
-        });
-    }
+    // if (last_audit_id) {
+    //     console.log(is_heroserver);
+    //     if(!is_heroserver){
+    //         setTimeout(ifblockFunction,1000);
+    //     }
+    // }
+    // function ifblockFunction() {
+    //     $.ajax({
+    //         url: apiurl,
+    //         type: "POST",
+    //         async: true,
+    //         global: false,
+    //         data: { fvf_main_audit_id: last_audit_id,is_open_url:is_openurl},
+    //         success: function (res) {
+    //             console.log(res);
+    //         },
+    //         error: function (xhr, status, error) {
+    //             console.log(error);
+    //         }
+    //     });
+    // }
 
     /*let last_audit_id = `<?=$this->session->userdata("last_auditid");?>`;
     let apiurl = `${site_url}api/v2/formviaform/secondary/ifblock-status-new`;

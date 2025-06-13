@@ -155,6 +155,9 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                     <input type="hidden" name="audit_duration" value="<?= time(); ?>">
                     <input type="hidden" name="form_unique_number" value="<?= $form_unique_number; ?>">
 
+                    <!-- //@kiran@06062025#allowauditresubmit - 386658 - 386658 - User clicked on resubmit button -->
+                    <input type="hidden" name="is_resubmit_icon" value="<?= $is_resubmit_icon; ?>">
+
                     <?php
                     // start@mitesh07052025#FeatureAuditEdit
                     if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit) && $is_audit_edit ==  1)) {
@@ -539,7 +542,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     for ($sCount = 0; $sCount < $totalSections; $sCount++) {
     ?>
         $('.DynamicSelect_' + <?= $sCount ?>).select2({
-            placeholder: "--- Select ---"
+            placeholder: "--- Select ---",
+            width:'style'
         });
     <?php
     }
@@ -632,7 +636,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 if (res.status) {
                     $('#cloneAppendDiv' + section_id + '_' + section_repeat_no).append(res.view);
                     $('.DynamicSelect_' + nextRepeatSectionNumber).select2({
-                        placeholder: "--- Select Value ---"
+                        placeholder: "--- Select Value ---",
+                        width:'style'
                     });
                     repeatSectionCount[section_id] = repeatSectionCount[section_id] + 1; //increase repeat section count for related section id
                     repeatSectionNumberBinding(section_id);
@@ -1851,7 +1856,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         hiddenQuestionSelector.html(res.view);
                         if (res.data[0].answer_type == "Dropdown") {
                             $('.DynamicSelectHidden').select2({
-                                placeholder: "--- Select Value ---"
+                                placeholder: "--- Select Value ---",
+                                width:'style'
                             });
                         }
                         // @mitesh@22042024#scoring_in_hidden_question

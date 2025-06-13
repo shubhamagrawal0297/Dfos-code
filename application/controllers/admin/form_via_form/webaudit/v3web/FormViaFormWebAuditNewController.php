@@ -435,7 +435,12 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $is_audit_edit = $is_audit_edit ? 1 : 0; //@Mitesh05052025#FeatureAuditEdit
         $data['is_audit_edit'] = $is_audit_edit;//@Mitesh05052025#FeatureAuditEdit
 
-        $url = site_url() . "api/v3/formviaform/questions?fvf_main_form_id=" . $fvf_main_form_id . "&user_id=" . $this->user_id . "&fvf_section_id=" . $fvf_section_id . "&fvf_main_audit_id=" . $fvf_main_audit_id . "&is_clone_icon=" . $is_clone_icon . "&is_draft_audit=$is_draft_audit&linked_mainaudit_id=$linked_mainaudit_id&is_open_url=$is_open_url"; //@mitesh@saveasdraft@30072024 -- added lined_main_audit_id to check if linked main audit id draft exist or not - to show draft popup 
+        //@kiran@06062025#allowauditresubmit - 386658 - 386658 - User clicked on resubmit button
+        $is_resubmit_icon = $this->input->get('is_resubmit_icon');
+        $is_resubmit_icon = $is_resubmit_icon ? 1 : 0;
+        $data['is_resubmit_icon'] = $is_resubmit_icon;
+
+        $url = site_url() . "api/v3/formviaform/questions?fvf_main_form_id=" . $fvf_main_form_id . "&user_id=" . $this->user_id . "&fvf_section_id=" . $fvf_section_id . "&fvf_main_audit_id=" . $fvf_main_audit_id . "&is_clone_icon=" . $is_clone_icon . "&is_draft_audit=$is_draft_audit&linked_mainaudit_id=$linked_mainaudit_id&is_open_url=$is_open_url&is_resubmit_icon=$is_resubmit_icon"; //@mitesh@saveasdraft@30072024 -- added lined_main_audit_id to check if linked main audit id draft exist or not - to show draft popup 
         $apidata = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
 
         //echo "<pre>";print_r($apidata);die;
@@ -515,6 +520,12 @@ class FormViaFormWebAuditNewController extends CI_Controller
         }
         // end@Mitesh05052025#FeatureAuditEdit
 
+        //@mitesh@11062025#ScheduleIdInDraft = if fvf_schedule_id and if we are getting it from audit data then assign it for drafted audit to work smoothly
+        if(!$fvf_schedule_id && isset($other_data->audit_data) && $other_data->audit_data->fvf_schedule_id)
+        {
+            $fvf_schedule_id = $other_data->audit_data->fvf_schedule_id;
+        }
+
         $data['user_id'] = $this->user_id; //@mitesh@30072024 - To pass user_id in drilldown api
         $data['fvf_main_form_id'] = $fvf_main_form_id;
         $data['sectionlist'] = $apidata->section_data;   //echo "<pre>"; print_r($apidata->section_data);die();
@@ -551,6 +562,21 @@ class FormViaFormWebAuditNewController extends CI_Controller
         //@kiran@23052024#informationForm
         if ($redirect == 'workflow_list') {
             $redirect_url = site_url() . "admin/formviaform/gui/flow";
+        }
+        //end
+
+        //@kiran@06062025#ncauditsclosurestatus
+        if ($redirect == 'tasktome_ncaudits_detail') {
+            $redirect_url = $backbtn ? base64_decode($backbtn) : $_SERVER['HTTP_REFERER'];
+        }
+        //end@kiran
+        //@gunjan@05062025# for PQCS and NPD Upload
+        if ($redirect == 'pqcs_upload') {
+            $linkedMainForm = $this->db->where('fvf_main_form_id', $fvf_main_form_id)
+                ->get('form_via_form_main_forms')          
+                ->row();
+            $linkedMainForm = $linkedMainForm->linked_main_form;
+            $redirect_url = site_url() . "admin/formviaform/main/field/excel-upload/".$linkedMainForm;
         }
         //end
 
@@ -1068,6 +1094,10 @@ class FormViaFormWebAuditNewController extends CI_Controller
         //@kiran@23052025 - Pass flag in submit api on audit edit
         $is_audit_edit = $this->input->post('is_audit_edit');
 
+        //@kiran@06062025#allowauditresubmit - 386658 - User clicked on resubmit button
+        $is_resubmit_icon = $this->input->post('is_resubmit_icon');
+
+
         if (empty($is_secondary_audit)) {
             $is_secondary_audit = 0;
         }
@@ -1310,6 +1340,9 @@ class FormViaFormWebAuditNewController extends CI_Controller
         //@kiran@23052025-Pass flag in submit api on audit edit
         $post_data['isAuditEditMode'] = $is_audit_edit;
 
+        //@kiran@06062025#allowauditresubmit - 386658 - User clicked on resubmit button
+        $post_data['is_resubmit_icon'] = $is_resubmit_icon;
+
         //@mitesh@27052025#ExternalAPI_Decode_Json
         if($externalJsonData)
         {
@@ -1348,7 +1381,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
             $post_data['externalJsonData'] = json_encode($data2);
         }
         //end@mitesh@27052025#ExternalAPI_Decode_Json
-
+        
         $url = site_url() . "api/v3/formviaform/mainform/audit/insert/repeatsection";
         $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization, "return_status");
 
@@ -1477,7 +1510,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
                         redirect($responseRedirection);
                     }
                 } else {
-                    $responseRedirection = "admin/web/formviaform/main/auditedforms?is_draft=1";
+                    //@mitesh@12062025#When user submit from draft then it should redirect to draft section list only
+                    $responseRedirection = "admin/web/formviaform/main/draft/section/list/" . $fvf_main_form_id . "/" . $api_responsedata->fvf_main_audit_id;
                     if ($isAjaxCall) {
                         $errorMessage = "";
                         $ajaxResponse['status'] = true;

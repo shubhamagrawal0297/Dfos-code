@@ -1781,6 +1781,19 @@ class FormViaFormGuiController extends CI_Controller
             }
             //end@kiran@31052024#botApiImplementation
 
+            //@kiran@12062025 - Delete non-conformity node //If non-conformity node is deleted then delete all the conditions related to it
+            if ($connectorData->nodeName == 'non-conformity' && $connectorData->left_node_id) {
+                //Delete Form-level non-conformity conditions
+                $this->db->query("DELETE FROM form_via_form_processcate_conditions WHERE left_form_id = {$connectorData->left_node_id} AND form_id = {$connectorData->fvf_main_form_id} AND process_type = 2");
+                //Option-level
+                $this->db->query("UPDATE form_via_form_main_field_options mfo
+                    JOIN form_via_form_main_fields mf
+                    ON mfo.fvf_main_field_id = mf.fvf_main_field_id
+                    SET is_process_termination = NULL
+                    WHERE mf.fvf_main_form_id =" . $connectorData->left_node_id);
+            }
+            //End@kiran@12062025
+
             //echo '<pre>'; print_r($connectorData);die();
             $this->db->where('fvf_main_form_id', $fvf_main_form_id);
             $this->db->where('node1', $node1);

@@ -54,6 +54,7 @@ class Form_audit_model extends CI_Model
             la.location_name as resource_name,
             a.process_cate_auditcolor,
             f.enable_edit_auditing,
+            a.enable_audit_resubmission,
             CONCAT(ur.firstname," ",ur.lastname) as audited_by', false);
 
         $this->db->from('form_via_form_main_audits a');
@@ -64,6 +65,7 @@ class Form_audit_model extends CI_Model
         $this->db->where("a.deleted_at", '0000-00-00 00:00:00');
         $this->db->where("f.deleted_at", '0000-00-00 00:00:00'); //@kiran@23052024#informationForm
         $this->db->where("a.nc_id", NULL);
+        $this->db->where('f.is_informationform',0);
 
         //@kiran@01052024 - During section wise submission if different users are assigned in different sections. In activity tab - My submissions, the submissions are visible to the user who has filled the section and submitted the form first.
         //@kiran@02072024 - normal user able to see all the audits on search issue resolved - in array added
@@ -922,20 +924,50 @@ class Form_audit_model extends CI_Model
         if (!$arg->filter_status || $arg->filter_status == 1) { //Pending
             $this->db->where("a.approve_status", 0);
             $this->db->where("a.approval_type !=", 0); //@kiran@24052024 - Remove non-approval based audits from approval list
+
+            //@kiran@12062025 - Code commented 387261 - Audit approval in TTM to be implemented at audit id level.
+            // $this->db->where("
+            //     (a.area_id > 0 AND a.area_id IN (SELECT area_id FROM user_areas WHERE user_id = {$arg->user_id}) 
+            //     OR FIND_IN_SET({$arg->user_id}, f.approver_users) 
+            //     OR FIND_IN_SET({$arg->user_id}, (
+            //         SELECT approver_id 
+            //         FROM form_via_form_main_approvers 
+            //         WHERE form_id = a.fvf_main_form_id AND deleted_at = '0000-00-00 00:00:00' AND approver_id NOT IN (
+            //             SELECT approver_id 
+            //             FROM form_via_form_main_audit_approvers 
+            //             WHERE audit_id = a.fvf_main_audit_id
+            //         )
+            //         ORDER BY seq_no ASC LIMIT 1
+            //     ))
+            // )");
+            //@kiran@12062025 - 387261 - Audit approval in TTM to be implemented at audit id level.
             $this->db->where("
-                (a.area_id > 0 AND a.area_id IN (SELECT area_id FROM user_areas WHERE user_id = {$arg->user_id}) 
-                OR FIND_IN_SET({$arg->user_id}, f.approver_users) 
-                OR FIND_IN_SET({$arg->user_id}, (
-                    SELECT approver_id 
-                    FROM form_via_form_main_approvers 
-                    WHERE form_id = a.fvf_main_form_id AND deleted_at = '0000-00-00 00:00:00' AND approver_id NOT IN (
-                        SELECT approver_id 
-                        FROM form_via_form_main_audit_approvers 
-                        WHERE audit_id = a.fvf_main_audit_id
+            (
+                (
+                    a.audit_approvers IS NOT NULL AND a.audit_approvers != '' AND FIND_IN_SET({$arg->user_id}, a.audit_approvers)
+                )
+                OR
+                ( 
+                    (a.audit_approvers IS NULL OR a.audit_approvers = '') 
+                    AND 
+                    ( 
+                        (a.area_id > 0 AND a.area_id IN (SELECT area_id FROM user_areas WHERE user_id = {$arg->user_id}) )
+                        OR FIND_IN_SET({$arg->user_id}, f.approver_users)
+                        OR FIND_IN_SET({$arg->user_id}, (
+                            SELECT approver_id 
+                            FROM form_via_form_main_approvers 
+                            WHERE form_id = a.fvf_main_form_id AND deleted_at = '0000-00-00 00:00:00' AND approver_id NOT IN (
+                            SELECT approver_id 
+                            FROM form_via_form_main_audit_approvers 
+                            WHERE audit_id = a.fvf_main_audit_id
+                            )
+                            ORDER BY seq_no ASC LIMIT 1
+                        ) )
                     )
-                    ORDER BY seq_no ASC LIMIT 1
-                ))
-            )");
+                )
+            )
+            ");
+            //end@kiran@12062025
         } else {
             if ($arg->filter_status == 2) : //Approved
                 $this->db->where("( (a.approve_status = 1 AND a.approver_id = {$arg->user_id}) OR a.fvf_main_audit_id IN (SELECT audit_id FROM form_via_form_main_audit_approvers WHERE audit_id = a.fvf_main_audit_id AND approve_status = 1 AND approver_id = {$arg->user_id} ) )"); //Approved
@@ -1279,7 +1311,7 @@ class Form_audit_model extends CI_Model
         $mainansData = null;
         if ($audit->fvf_form_main_question) :
             //@kiran@19032025 - Feature - Display Serial no. in NC Card
-            $this->db->select("q.question_prefix,aa.answer", false)
+            $this->db->select("q.question_prefix,aa.answer,q.fvf_main_field_type", false)
                 ->from('form_via_form_main_audit_answers aa')
                 ->join('form_via_form_main_fields q', 'q.fvf_main_field_id = aa.fvf_main_field_id', 'inner')
                 ->where('aa.deleted_at', '0000-00-00 00:00:00')
@@ -1298,6 +1330,27 @@ class Form_audit_model extends CI_Model
                 }
                 //end
             $mainansData = $this->db->get()->result_array();
+            
+            //@kiran@09062025#imageinactivity - Feature - Multimage answer to be shown in Activity & TTM Screens - API
+            if(!empty($mainansData)) :
+                foreach ($mainansData as &$row) :
+                    if ($row['fvf_main_field_type'] == 'MultipleImage' && !empty($row['answer'])) :
+                        $images = explode(',', $row['answer']);
+                        if(!empty($images)):
+                            $images = array_map(function($img) use ($audit) {
+                                $image_url_multi = $this->ImageUpload->getAnswerImageUrl($img, $audit->created_at);
+                                if($image_url_multi) {
+                                    return $image_url_multi;
+                                }
+                            }, $images);
+                            $row['answer'] = implode(',', $images);
+                        endif;
+                    endif;
+                endforeach;
+                unset($row); // Unset reference to avoid issues
+            endif;
+            //end@kiran@09062025#imageinactivity
+
         endif;
 
         return $mainansData;

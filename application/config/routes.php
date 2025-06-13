@@ -3783,3 +3783,7 @@ $route['api/v3/changeTaskStatus'] = "api/v3/microservices/MicroservicesApiContro
 //@kiran@22052025#botcallsubmit - BOT call on audit submit
 $route['api/v3/audit/bot-call-submit'] = 'api/v3/formviaform/BotAuditSubmissionController/botHandleSubmission';
 //end
+
+//@udit@12062025 - a dynamic Api to update any field using dynamic condition    
+$route['api/v3/update_audit_approvers'] = "api/v3/microservices/MicroservicesApiController/updateAuditApprovers";
+
