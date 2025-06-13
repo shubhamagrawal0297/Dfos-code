@@ -164,7 +164,7 @@ padding-right: 142.8625px !important;
 			<!-- <div id="tabular-view" style="<?= ($screen === 'tabular_view') ? '' : 'display:block;' ?>"> -->
 				<h4 class="card-title"><?= $data->form_name ?></h4>
 				<form action="<?= site_url(); ?>admin/web/formviaform/auditStatus" method="post">
-				<table id="sample_1" class="table-bordered display nowrap dataTable no-footer" style="width: 100%;" role="grid">
+				<table id="sample_1" class="table-responsive table-bordered display nowrap dataTable no-footer" style="width: 100%;" role="grid">
 					<thead>
 						<tr>
 							<th></th>
