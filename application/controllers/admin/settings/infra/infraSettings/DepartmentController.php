@@ -110,6 +110,12 @@ class DepartmentController extends CI_Controller {
                 $url = "admin/department/list/".$_POST['plant_id'];
             }
 
+            //@kiran@13062025
+            if($this->input->post('return_url')){
+                $url = $this->input->post('return_url');
+                unset($insertData['return_url']);
+            }
+
             $department_id = $_POST['department_id'];
             $insertData['updated_at'] = CURRENT_DATETIME;                
             $id = $this->Sitefunction->updateData("departments","department_id",$department_id,$insertData);
