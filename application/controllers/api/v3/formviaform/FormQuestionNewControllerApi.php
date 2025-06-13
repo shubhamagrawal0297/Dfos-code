@@ -392,6 +392,13 @@ class FormQuestionNewControllerApi extends REST_Controller
                                     $fieldop->is_parent_question = 1; //Hide Question Available Based on this parameter hide question api being called on app end
                                 endif;
 
+                                //@kiran@12062025 - Process termination question level check termination node added or not
+                                $is_terminationflow = $this->Sitefunction->fetchDataSingleRow("form_via_form_node_connector",array("nodeName"=>'non-conformity',"left_node_id"=>$question->fvf_main_form_id,"deleted_at"=>"0000-00-00 00:00:00"),"left_node_id");
+                                if(!$is_terminationflow){
+                                    $fieldop->is_process_termination = '0';
+                                }
+                                //end
+
                             endif;
                             $fieldop->option_questions = $optionQuestionsAr ?? [];
                             $fieldNewData[] = $fieldop;
@@ -1158,7 +1165,7 @@ class FormQuestionNewControllerApi extends REST_Controller
     }
 
     //@kiran@10042025#sectionAnswerReferenceRequired - 377717 - Warning message pop up “PQCS audit pending which is available under General details” should come when user is opening “Summary” or “SCP Member” field - API
-    private function showAlertForRequiredSection($section, $requiredSectionData, $fvf_main_audit_id = null) {
+    private function showAlertForRequiredSection_12062025_kiran($section, $requiredSectionData, $fvf_main_audit_id = null) {
         // Initialize alert properties
         $section->is_section_alert = 0;
         $section->section_alert_message = null;
@@ -1210,6 +1217,69 @@ class FormQuestionNewControllerApi extends REST_Controller
                 $message = "Please submit {$requiredSectionData->fvf_section_name} before submitting {$section->fvf_section_name}";
             }
             $this->setSectionAlert($section, $message);
+        }
+    }
+    //@kiran@12062025 - 377717 - Warning message pop up “PQCS audit pending which is available under General details” should come when user is opening “Summary” or “SCP Member” field - API
+    private function showAlertForRequiredSection($section, $requiredSectionData, $fvf_main_audit_id = null) {
+        // Initialize alert properties to default values
+        $section->is_section_alert = 0;
+        $section->section_alert_message = null;
+        
+        // Early return if there's no required section or data is missing
+        if (!$section->required_section_id || !$requiredSectionData) return false;
+        
+        // Case 1: When no audit ID is provided - show basic dependency message
+        if (!$fvf_main_audit_id) {
+            $this->setSectionAlert($section, "Please submit {$requiredSectionData->fvf_section_name} before submitting {$section->fvf_section_name}");
+            return;
+        }
+        
+        // Check if the required section has been audited/completed
+        $isAudited = $this->db->select('ans.fvf_main_audit_id')
+            ->from("form_via_form_main_audit_answers ans")
+            ->join("form_via_form_main_fields fs", "fs.fvf_main_field_id = ans.fvf_main_field_id")
+            ->where('fs.fvf_main_form_id', $requiredSectionData->fvf_main_form_id)
+            ->where('ans.fvf_section_id', $requiredSectionData->fvf_section_id)
+            ->where("ans.fvf_main_audit_id", $fvf_main_audit_id)
+            ->get()->row();
+            
+        // Case 2: Required section not completed - show basic dependency message
+        if (!$isAudited) {
+            $this->setSectionAlert($section, "Please submit {$requiredSectionData->fvf_section_name} before submitting {$section->fvf_section_name}");
+            return;
+        }
+        
+        // Case 3: Check for pending reference audits (if this section requires them)
+        if ($section->is_referenceaudit_filled == 1) {
+            // Check if reference audit exists for the required section
+            $hasReference = $this->db->select('ans.reference_audit_id')
+                ->from("form_via_form_main_audit_answers ans")
+                ->join("form_via_form_main_fields fs", "fs.fvf_main_field_id = ans.fvf_main_field_id")
+                ->where('fs.fvf_main_form_id', $requiredSectionData->fvf_main_form_id)
+                ->where('ans.fvf_section_id', $requiredSectionData->fvf_section_id)
+                ->where("ans.fvf_main_audit_id", $fvf_main_audit_id)
+                ->where('fs.is_answer_reference_audit', 1)
+                ->where('ans.reference_audit_id !=', null)
+                ->get()->row();
+                
+            // If reference audit is missing, show specific warning
+            if (!$hasReference) {
+                // Get the question name for the reference audit field
+                $referenceQn = $this->Sitefunction->fetchDataSingleRow(
+                    "form_via_form_main_fields",
+                    [
+                        "fvf_section_id" => $requiredSectionData->fvf_section_id,
+                        "fvf_main_form_id" => $requiredSectionData->fvf_main_form_id,
+                        "is_answer_reference_audit" => 1,
+                        "deleted_at" => '0000-00-00 00:00:00'
+                    ],
+                    'fvf_main_field_name'
+                );
+                
+                // Use custom field name or fallback to "PQCS audit"
+                $refName = $referenceQn ? $referenceQn->fvf_main_field_name : 'PQCS audit';
+                $this->setSectionAlert($section, "{$refName} pending which is available under {$requiredSectionData->fvf_section_name}");
+            }
         }
     }
     /** Helper method to set section alert properties */

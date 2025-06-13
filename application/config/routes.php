@@ -3792,3 +3792,6 @@ $route['api/v3/audit/bot-call-submit'] = 'api/v3/formviaform/BotAuditSubmissionC
 //@bhavesh@04062025 - Machine Add/Edit Info break into multiple pages
 $route['admin/vendor/info'] = 'admin/settings/infra/infraSettings/LocationController/locationVendorInfoAdd';
 $route['admin/xkonnect/info'] = 'admin/settings/infra/infraSettings/LocationController/locationXKonnectInfoAdd';
+//@udit@12062025 - a dynamic Api to update any field using dynamic condition    
+$route['api/v3/update_audit_approvers'] = "api/v3/microservices/MicroservicesApiController/updateAuditApprovers";
+
