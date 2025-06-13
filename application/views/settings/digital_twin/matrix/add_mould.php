@@ -29,7 +29,7 @@ $this->load->view("layout/header");
 			<div class="m-portlet__head-caption">
 				<div class="m-portlet__head-title">
 					<h3 class="m-portlet__head-text"><?=$locations ? $locations->location_name : '';?> / Add Models</h3>
-					<a href="<?=site_url('admin/model/bulk/upload');?>?location_id=<?=$location_id;?>" class="btn btn-white hidden" style="position: absolute; right: 38px; margin-top:-7px; background-color: #F8FAFC"><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</a>
+					<a href="<?=site_url('admin/model/bulk/upload');?>?location_id=<?=$location_id;?>" class="btn btn-white hidden" style="position: absolute; right: 38px; margin-top:14px; background-color: #F8FAFC"><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</a>
 				</div>
 				<!-- <div class="action-switch">
 					<a href="<?= site_url('admin/digital-twin-new/materials'); ?>" class="btn btn-secondary">Back</a>
@@ -197,8 +197,8 @@ $this->load->view("layout/header");
 </div>
 			
 <?php $this->load->view("layout/footer");?>
-<?php $this->load->view("layout/DatatableJsCss");?>
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
+<?php $this->load->view("layout/DatatableJsCss");?>
 <script type="text/javascript">
     $('#sample_1').dataTable({
 		"bSort":false,

@@ -535,8 +535,8 @@ $this->load->view("layout/header");
 <!-- end -->
 
 <?php $this->load->view("layout/footer");?>
-<?php $this->load->view("layout/DatatableJsCss");?>
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
+<?php $this->load->view("layout/DatatableJsCss");?>
 <style>
 	#sample_2 > thead{
 		background-color: #FFF!important;

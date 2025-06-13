@@ -518,8 +518,8 @@ $this->load->view("layout/header");
 <!-- -->
 
 <?php $this->load->view("layout/footer"); ?>
-<?php $this->load->view("layout/DatatableJsCss"); ?>
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
+<?php $this->load->view("layout/DatatableJsCss"); ?>
 <script type="text/javascript">
 	$(".model-id").select2({placeholder:'Select Model'});
 	$('#sample_1').dataTable({

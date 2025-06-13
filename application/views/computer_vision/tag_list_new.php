@@ -823,8 +823,8 @@ $this->load->view("layout/header");
 
 
 <?php $this->load->view("layout/footer");?>
-<?php $this->load->view("layout/DatatableJsCss");?>
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
+<?php $this->load->view("layout/DatatableJsCss");?>
 <script src="<?=site_url();?>assets/demo/demo3/custom/components/forms/widgets/select2.js" type="text/javascript"></script>
 <script src="<?=site_url();?>assets/demo/demo3/custom/components/forms/widgets/bootstrap-switch.js" type="text/javascript"></script>
 <style type="text/css">
@@ -944,7 +944,7 @@ $this->load->view("layout/header");
                 text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
                 titleAttr: 'Excel',
                 exportOptions: {
-                    //columns: ':not(:last-child)', // Export all columns except the last one (Action column)
+                    columns: ':not(:last-child)', // Export all columns except the last one (Action column)
                 }
             },
         ],

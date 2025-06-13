@@ -18,9 +18,9 @@ $this->load->view("layout/header");
     <?php $this->load->view('digital_twin_new/sap/digital_twin_api_submenu'); ?>
     <!-- End Sub header @Nilesh -->
     <div class="m-portlet m-portlet--mobile">
-        <div class="m-portlet__body">
+        <div class="m-portlet__body hidden">
             <!-- <button type="button" class="btn btn-primary" id="btnAddBot" style="float:right;margin-bottom: 4px;">Add BOT</button>  -->
-            <button type="button" class="btn btn-white hidden" id="btnAddBot" style="position: absolute; right: 20px; z-index:1; padding: 12px 18px;"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Create BOT</button>
+            <button type="button" class="btn btn-white" id="btnAddBot" style="position: absolute; right: 20px; z-index:1; padding: 12px 18px;"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Create BOT</button>
 
             <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
                 <thead>
@@ -60,8 +60,8 @@ $this->load->view("layout/header");
 <!-- end  -->
 
 <?php $this->load->view("layout/footer");?>
-<?php $this->load->view("layout/DatatableJsCss");?>
 <link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
+<?php $this->load->view("layout/DatatableJsCss");?>
 <style>
     div.dt-buttons{
         /* right: 0 !important; */
