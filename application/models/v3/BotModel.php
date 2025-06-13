@@ -307,10 +307,10 @@ class BotModel extends CI_Model{
 
             $data = (object) array(
                 "dag_run_id" => $dag_run_id,
-                "data_interval_start" => $audit_date_utc_interval,
-                "data_interval_end" => $audit_date_utc_interval,
-                "execution_date" => $audit_date_utc,
-                "logical_date" => $audit_date_utc,
+                //"data_interval_start" => $audit_date_utc_interval,//@kiran@13062025-Remove dates from bot call confirmed with aviral
+                //"data_interval_end" => $audit_date_utc_interval,//@kiran@13062025-Remove dates from bot call confirmed with aviral
+                //"execution_date" => $audit_date_utc,//@kiran@13062025-Remove dates from bot call confirmed with aviral
+                //"logical_date" => $audit_date_utc,//@kiran@13062025-Remove dates from bot call confirmed with aviral
                 "note" => 'This bot is called on audit submit api'
             );
             $data->conf = $param_conf;
