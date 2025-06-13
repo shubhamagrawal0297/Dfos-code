@@ -136,6 +136,12 @@ class DepartmentController extends CI_Controller {
             
         }else{
             
+            //@kiran@13062025
+            if($this->input->post('return_url')){
+                $url = $this->input->post('return_url');
+                unset($insertData['return_url']);
+            }
+            
             if(isset($_POST['department_list_menu'])){
                 unset($insertData['department_list_menu']);
             }
