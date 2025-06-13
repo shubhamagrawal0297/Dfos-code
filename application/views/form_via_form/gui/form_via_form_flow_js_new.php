@@ -486,7 +486,28 @@
             }
             else
             {
-                removeNode(connection.output_id, connection.input_id);
+                //removeNode(connection.output_id, connection.input_id);//@kiran@12062025 - line commented to avoid removing node from flowy
+                //@kiran@12062025 - Added confirmation before removing connection
+                Swal.fire({
+                    title: 'Are you sure you want to delete this connection?',
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes, delete it!',
+                    cancelButtonText: 'No, cancel'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        removeNode(connection.output_id, connection.input_id);
+                    }
+                    else
+                    {
+                        window.location.reload();//reloaded the page in case of cancel the button becase it removes the node from flowy but not from database so if we reload the page the data will be shown as same as before
+                        editor.addConnection(
+                            connection.output_id,
+                            connection.input_id,
+                            connection.output_class,
+                            connection.input_class
+                        );
+                    }
+                });
             }
         })
  
