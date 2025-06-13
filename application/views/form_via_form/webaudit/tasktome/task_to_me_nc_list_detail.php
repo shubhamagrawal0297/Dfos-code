@@ -222,21 +222,11 @@
 										<a href="<?= $redirectUrl; ?>" style="color:#283da7;"><?= $data->question_name ?></a>
 									</td>
 									
-									<!-- @mitesh@31032025 DisplayPrefixInBold-->
-									<?php if($data->answer_json ){
-										?>
-										<p>
-											<?php 
-											foreach($data->answer_json as $ans)
-											{
-												?>
-												<b><?=$ans->question_prefix?$ans->question_prefix:$dynamic_labels->app_answer?></b> <?=nl2br($ans->answer)?><br>
-												<?php
-											}
-										?>
-										</p>
-										<?php
-										?>
+									<!-- @uditprajapati@13062024-Add answer column in table -->
+									<?php if($data->answer) {?>
+									<td>
+									<?= $data->answer ?>
+									</td>
 									<?php } ?>
 
 									<?php if (isset($dynamic_labels->submitted_by_list) && $dynamic_labels->submitted_by_list !== '') { ?>
