@@ -1035,6 +1035,16 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 //@kiran@06062025#allowauditresubmit - 386658 - Default disable resubmit option
                 $insert_audit['enable_audit_resubmission'] = 0;
 
+                //@kiran@13062025#allowauditresubmit - 386658 - Schedule ID to be stored from reference audit Data in case of Re-submit Audit
+                if($clone_reference_audit_id && $is_resubmit_icon == 1){
+                    $cloneAuditData = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_audits",["fvf_main_audit_id"=>$clone_reference_audit_id],"fvf_schedule_id,fvf_schedule_interval_id");
+                    if($cloneAuditData){
+                        $insert_audit['fvf_schedule_id'] = $cloneAuditData->fvf_schedule_id;
+                        $insert_audit['fvf_schedule_interval_id'] = $cloneAuditData->fvf_schedule_interval_id;
+                    }
+                }
+                //end@kiran
+
                 $fvf_main_audit_id = $this->Sitefunction->insertData("form_via_form_main_audits",$insert_audit);
 
                 //@kiran@13122024#trycatchauditsubmit - Function check is there any database error
