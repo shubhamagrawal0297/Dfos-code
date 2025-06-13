@@ -91,6 +91,12 @@ class PlantController extends CI_Controller {
                 unset($insertData['plant_list_menu']);
             }
 
+            //@kiran@13062025
+            if($this->input->post('return_url')){
+                $url = $this->input->post('return_url');
+                unset($data_insert['return_url']);
+            }
+
             $data_insert['updated_at'] = CURRENT_DATETIME;                
             $data_insert_id = $this->Sitefunction->updateData("plants","plant_id",$id,$data_insert);
             //@maulik@mixpanel-13/11/2024
@@ -109,6 +115,12 @@ class PlantController extends CI_Controller {
         }
         else
         {
+            //@kiran@13062025
+            if($this->input->post('return_url')){
+                $url = $this->input->post('return_url');
+                unset($data_insert['return_url']);
+            }
+            
             $data_insert['created_at'] = CURRENT_DATETIME;
             $data_insert_id = $this->Sitefunction->insertData("plants",$data_insert);
             $this->session->set_flashdata('success', 'Inserted Successfully.');
