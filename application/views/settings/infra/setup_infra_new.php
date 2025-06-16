@@ -272,7 +272,7 @@ $isDeleteIconAvailable = $this->UserPersona->getAccessLevelData(array(
             <div class="modal-header">
                 <h5 class="modal-title" id="exampleModalLabel">Add Plant</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                <span aria-hidden="true">&times;</span>
+                    <span aria-hidden="true">&times;</span>
                 </button>
             </div>
             <form class="m-form m-form--fit m-form--label-align-right" id="plant_form" method="post" action="<?=site_url();?>admin/plant/insert">
@@ -282,6 +282,7 @@ $isDeleteIconAvailable = $this->UserPersona->getAccessLevelData(array(
                 <div class="modal-body">
                     <input type="hidden" name="plant_id" value="">
                     <input type="hidden" name="site_id" value="">
+                    <input type="hidden" name="return_url" value="<?=site_url();?>admin/infra/view/new"> <!--//@kiran@13062025-->
 
                     <div class="m-portlet__body">
                         <div class="form-group m-form__group row">
@@ -323,6 +324,7 @@ $isDeleteIconAvailable = $this->UserPersona->getAccessLevelData(array(
                     <input type="hidden" name="site_id" value="">
                     <input type="hidden" name="plant_id" value="">
                     <input type="hidden" name="department_id" value="">
+                    <input type="hidden" name="return_url" value="<?=site_url();?>admin/infra/view/new"> <!--//@kiran@13062025-->
                     <div class="m-portlet__body">
                             
                         <div class="form-group m-form__group row">
