@@ -20,6 +20,23 @@ $this->load->view("layout/header");
         padding-bottom: 3px;
         margin-bottom: 5px;
     }
+
+    .styled-textarea {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid #ccc;
+        border-radius: 10px;
+        font-size: 16px;
+        resize: vertical;
+        box-shadow: inset 0 1px 2px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+    }
+
+    .styled-textarea:focus {
+        border-color: #4A90E2;
+        box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.2);
+        outline: none;
+    }
 </style>
 <link href="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.css" rel="stylesheet">
 
@@ -45,23 +62,23 @@ $this->load->view("layout/header");
                 <input type="hidden" name="module_id" value="<?= $module_id ?>">
                 <input type="hidden" name="id" value="<?= ($edit_data->id ?? 0)?>">
                 <div class="row">
-                    <div class="col-md-3 form-group">
+                    <div class="col-md-6 form-group">
                         <label for="info_title">Title</label>
                         <input class="form-control form-control-inline" type="text" id="info_title" name="info_title" value="<?= ($edit_data->info_title ?? '') ?>" placeholder="Enter Title" autocomplete="off" required>
                     </div>
                     <div class="col-md-6 form-group">
-                        <label for="info_description">Description</label>
-                        <input class="form-control form-control-inline" type="text" id="info_description" name="info_description" value="<?= ($edit_data->info_description ?? '') ?>" placeholder="Enter Description" autocomplete="off" required>
-                    </div>
-                    <div class="col-md-3 form-group">
                         <label>Attachment File</label>
-                        <input type="file" name="attachment_file" class="form-control form-control-inline" value="" <?=!$edit_data ? 'required' : '';?> />
+                        <input type="file" name="attachment_file" class="form-control form-control-inline" value="" />
                         <?php
                         if($edit_data && $edit_data->info_attachment):
                             $filePath = site_url().IMAGES_UPLOAD_DISPLAY_PATH.$edit_data->info_attachment_file_path;
                             echo "<a href='{$filePath}' target='_blank'>View file</a>";
                         endif;
                         ?>
+                    </div>
+                    <div class="col-md-12 form-group">
+                        <label for="info_description">Description</label>
+                        <textarea class="form-control form-control-inline styled-textarea" id="info_description" name="info_description" rows="5" cols="10" placeholder="Enter Description" required><?= ($edit_data->info_description ?? '') ?></textarea>
                     </div>
                 </div>
                 <div class="col-12 mt-3 text-right">
@@ -78,26 +95,26 @@ $this->load->view("layout/header");
             <table id="sample_1" class=" table-bordered display nowrap" style="width:100%">
                 <thead>
                     <tr>
-                        <th>Action</th>
                         <th>Module Name</th>
                         <th>Title</th>
                         <th>Description</th>
                         <th>Attachment File</th>
+                        <th>Action</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php foreach($list as $row):?>
                         <tr>
+                            <td><?= $module_details->module_name ?? '' ?></td>
+                            <td><?=$row->info_title;?></td>
+                            <td><?=$row->info_description;?></td>
+                            <td><?=$row->info_attachment ? '<a href="'.site_url().IMAGES_UPLOAD_DISPLAY_PATH.$row->info_attachment_file_path.'" target="_blank">View File</a>' : ''?></td>
                             <td>
                                 <a href="<?=site_url();?>admin/module/info/<?= $module_id ?>?id=<?=$row->id;?>">
                                     <i class="flaticon-edit-1 editIcon"></i>
                                 </a>
                                 <a href="<?=site_url();?>admin/module/info/data/delete/<?=$row->id;?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon"></i></a>
                             </td>
-                            <td><?= $module_details->module_name ?? '' ?></td>
-                            <td><?=$row->info_title;?></td>
-                            <td><?=$row->info_description;?></td>
-                            <td><?=$row->info_attachment ? '<a href="'.site_url().IMAGES_UPLOAD_DISPLAY_PATH.$row->info_attachment_file_path.'" target="_blank">View File</a>' : ''?></td>
                         </tr>
                     <?php endforeach;?>
                 </tbody>
