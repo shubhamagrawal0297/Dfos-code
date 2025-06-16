@@ -56,148 +56,127 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
 </div>
 <!-- end -->
 <div class="m-content">
-    <div class="row">
-        <div class="col-md-12">
-            <div class="m-portlet m-portlet--tab">
-                <div class="m-portlet__head">
-                    <div class="m-portlet__head-caption">
-                        <div class="m-portlet__head-title" style="width: 100%;">
-                            <span class="m-portlet__head-icon m--hide">
-                                <i class="la la-gear"></i>
-                            </span>
-                            <h3 class="m-portlet__head-text">
-                                Raise Ticket
-                            </h3>
+    <!-- @Nilesh New Ui desgin start -->
+    <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
+        <div class="m-portlet__head">
+            <div class="m-portlet__head-caption">
+                <div class="m-portlet__head-title">
+                    <h3 class="m-portlet__head-text">Raise Ticket</h3>
+                </div>
+            </div>
+        </div>
+        <?php $this->load->view("layout/flash_messages"); ?>
+        <div class="m-portlet__body">
+            <form class="m-form m-form--fit m-form--label-align-right" action="<?=site_url();?>admin/TicketController/addServiceTicket" method="post" enctype="multipart/form-data" id=ticketForm>
+
+                <div class="m-portlet__body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-group m-form__group row">
+                                <label for="example-text-input" class="form-label">
+                                    Name*
+                                </label>
+                                <input required type="text" name="name" class="form-control" value="<?= $username ?>" readonly> <!-- @maulik@30102024 - ## show logged in user name -->
+                            </div>
+                        </div>       
+                        <div class="col-md-4">
+                            <div class="form-group m-form__group row">
+                                <label for="example-text-input" class="form-label">
+                                    Contact Number*
+                                </label>
+                                <!-- @maulik@23122024 - ## contact no must be 10 digit only -->
+                                <input type="Number" id="contact_number" name="contact_number" class="form-control" oninput="validateContactNo()" required>
+                                <div id="contactNoError" class="error"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group m-form__group row">
+                                <!-- //@mitesh@24102024 Add hidden values for mixpanel  -->
+                                <input type="hidden" name="module_name">
+                                <input type="hidden" name="module_type">
+
+                                <label for="example-text-input" class="form-label">
+                                    Module Name
+                                </label>
+                                <select class="form-control" id="sel1" name="module_id">
+                                    <option value="">Select Module</option>    
+                                    <?php foreach ($module_list as $value) { ?>
+                                    <option module-type="<?=$value->module_type?>" value="<?=$value->module_id?>"><?=$value->module_name?></option>    
+                                    <?php } ?>                                        
+                                    <option value="0">Others</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6" style="display: none;">
+                            <div class="form-group m-form__group row">
+                                <label for="example-text-input" class="form-label">
+                                    Email ID
+                                </label>
+                                <input type="email" name="email_id" value="<?=$email;?>" class="form-control" readonly="readonly" style="background-color: #eeeeee;" >
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="form-group m-form__group row">
+                                <label for="example-text-input" class="form-label">
+                                    Image
+                                </label>
+                                <input type="file" name="service_images[]" accept="image/png, image/gif, image/jpeg"  multiple class="form-control" id="imgInp"> <!-- @maulik@30102024 - ## allow multiple image upload -->
+                                <!-- <input type="file" name="imageFile" accept="image/png, image/gif, image/jpeg" class="form-control" id="imgInp" > -->
+                                <img id="blah" src="#" width="100PX" alt="" />
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group m-form__group row">
+                                <label for="example-text-input" class="form-label">
+                                    Subject*
+                                </label>
+                                <input type="text" name="subject" required class="form-control">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group m-form__group row">
+                                <label for="example-text-input" class="form-label">
+                                    Description*
+                                </label>
+                                <input type="text" name="description" class="form-control" required />
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+                <!-- <div class="m-portlet__foot m-portlet__foot--fit">
+                    <div class="m-form__actions">
+                        <div class="row">
+                            <div class="col-4"></div>
+                            <div class="col-10">
+                                <button type="Submit" id="btn-submit" class="btn btn-success">
+                                    Submit
+                                </button>
+                                <a  href="javascript:void(0);" type="reset" class="btn btn-secondary" onclick="resetForm();">
+                                    Cancel
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div> -->
+                <div class="m-portlet__foot m-portlet__foot--fit">
+                    <div class="m-form__actions">
+                        <div class="row">
+                            <div class="col-12 text-right">
+                                <!-- <button type="Submit" class="btn btn-success">Submit</button> -->
+                                <button type="Submit" class="btn btn-success">Submit</button>
+                                <button type="button" onclick="resetForm();" class="btn btn-secondary">Cancel</button>
+                            </div>
                         </div>
                     </div>
                 </div>
-
-                <?php $this->load->view("layout/flash_messages"); ?>
-                <!--begin::Form-->
-                <form class="m-form m-form--fit m-form--label-align-right" action="<?=site_url();?>admin/TicketController/addServiceTicket" method="post" enctype="multipart/form-data" id=ticketForm>
-
-                    <div class="m-portlet__body">
-                        <div class="m-form__heading">
-                            <h3 class="m-form__heading-title" style="font-weight: bold;font-size: 1.6rem;">
-                               Raise Ticket
-                            </h3>
-                        </div>
-                        <div class="row col-md-12 mt-3">
-                            <div class="col-md-6">
-                                <div class="form-group m-form__group row">
-                                    <label for="example-text-input" class="form-label">
-                                        Name*
-                                    </label>
-                                    <input required type="text" name="name" class="form-control" value="<?= $username ?>" readonly> <!-- @maulik@30102024 - ## show logged in user name -->
-                                </div>
-                            </div>
-                            
-                            <div class="col-md-6">
-                                <div class="form-group m-form__group row">
-                                    <label for="example-text-input" class="form-label">
-                                        Contact Number*
-                                    </label>
-                                    <!-- @maulik@23122024 - ## contact no must be 10 digit only -->
-                                    <input type="Number" id="contact_number" name="contact_number" class="form-control" oninput="validateContactNo()" required>
-                                    <div id="contactNoError" class="error"></div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="row col-md-12 mt-3">
-                            <div class="col-md-6">
-                                <div class="form-group m-form__group row">
-                                    <!-- //@mitesh@24102024 Add hidden values for mixpanel  -->
-                                    <input type="hidden" name="module_name">
-                                    <input type="hidden" name="module_type">
-
-                                    <label for="example-text-input" class="form-label">
-                                        Module Name
-                                    </label>
-                                    <select class="form-control" id="sel1" name="module_id">
-                                        <option value="">Select Module</option>    
-                                        <?php foreach ($module_list as $value) { ?>
-                                        <option module-type="<?=$value->module_type?>" value="<?=$value->module_id?>"><?=$value->module_name?></option>    
-                                        <?php } ?>                                        
-                                        <option value="0">Others</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="col-md-6" style="display: none;">
-                                <div class="form-group m-form__group row">
-                                    <label for="example-text-input" class="form-label">
-                                        Email ID
-                                    </label>
-                                    <input type="email" name="email_id" value="<?=$email;?>" class="form-control" readonly="readonly" style="background-color: #eeeeee;" >
-                                </div>
-                            </div>
-                            
-                            <div class="col-md-6">
-                                <div class="form-group m-form__group row">
-                                    <label for="example-text-input" class="form-label">
-                                        Image
-                                    </label>
-                                    <input type="file" name="service_images[]" accept="image/png, image/gif, image/jpeg"  multiple class="form-control" id="imgInp"> <!-- @maulik@30102024 - ## allow multiple image upload -->
-                                    <!-- <input type="file" name="imageFile" accept="image/png, image/gif, image/jpeg" class="form-control" id="imgInp" > -->
-                                    <img id="blah" src="#" width="100PX" alt="" />
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row col-md-12 mt-3">
-                            
-                            
-                            <!-- <div class="col-md-6">
-                                <div class="form-group m-form__group row">
-                                    <label for="example-text-input" class="form-label">
-                                        Image
-                                    </label>
-                                    <input type="file" name="imageFile" accept="image/png, image/gif, image/jpeg"  class="form-control" id="imgInp" >
-                                    <img id="blah" src="#" width="100PX" alt="" />
-                                </div>
-                            </div> -->
-                        </div>
-
-                        <div class="row col-md-12 mt-3">
-                            <div class="col-md-12">
-                                <div class="form-group m-form__group row">
-                                    <label for="example-text-input" class="form-label">
-                                        Subject*
-                                    </label>
-                                    <input type="text" name="subject" required class="form-control">
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row col-md-12 mt-3">
-                            <div class="col-md-12">
-                                <div class="form-group m-form__group row">
-                                    <label for="example-text-input" class="form-label">
-                                        Description*
-                                    </label>
-                                    <textarea name="description" rows="5" class="form-control" required></textarea>
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
-                    <div class="m-portlet__foot m-portlet__foot--fit">
-                        <div class="m-form__actions">
-                            <div class="row">
-                                <div class="col-4"></div>
-                                <div class="col-10">
-                                    <button type="Submit" id="btn-submit" class="btn btn-success">
-                                        Submit
-                                    </button>
-                                    <a  href="javascript:void(0);" type="reset" class="btn btn-secondary" onclick="resetForm();">
-                                        Cancel
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </form>
-            </div>
+            </form>
         </div>
     </div>
+    <!-- end -->
 
     <div class="m-portlet m-portlet--mobile">
         <div class="m-portlet__body">
