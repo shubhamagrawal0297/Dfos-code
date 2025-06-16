@@ -3780,10 +3780,18 @@ $route['api/v3/join_table'] = "api/v3/microservices/MicroservicesApiController/j
 //@maulik@19052025 - Api to change task status  
 $route['api/v3/changeTaskStatus'] = "api/v3/microservices/MicroservicesApiController/changeTaskStatus";
 
+//@maulik@19052025 - Api to change task status  
+$route['api/v3/changeTaskStatus'] = "api/v3/microservices/MicroservicesApiController/changeTaskStatus";
+
+//@bhavesh - React implementation
+$route['admin/Dcode'] = 'Welcome/reactDemo';
 //@kiran@22052025#botcallsubmit - BOT call on audit submit
 $route['api/v3/audit/bot-call-submit'] = 'api/v3/formviaform/BotAuditSubmissionController/botHandleSubmission';
 //end
 
+//@bhavesh@04062025 - Machine Add/Edit Info break into multiple pages
+$route['admin/vendor/info'] = 'admin/settings/infra/infraSettings/LocationController/locationVendorInfoAdd';
+$route['admin/xkonnect/info'] = 'admin/settings/infra/infraSettings/LocationController/locationXKonnectInfoAdd';
 //@udit@12062025 - a dynamic Api to update any field using dynamic condition    
 $route['api/v3/update_audit_approvers'] = "api/v3/microservices/MicroservicesApiController/updateAuditApprovers";
 

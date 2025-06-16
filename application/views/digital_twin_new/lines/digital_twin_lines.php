@@ -8,21 +8,24 @@ $this->load->view("layout/header");
     .resourceOperatorBtn {
         font-size: 20px;
     }
+    #sample_1 td:nth-child(6),#sample_1 td:nth-child(7) { max-width: 100px !important; }
 </style>
 <div class="m-content">
     <?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
     <div class="m-portlet m-portlet--mobile">
         <?php $this->load->view("layout/flash_messages"); ?>
         <div class="m-portlet__body">
-            <table id="sample_1" class="table-bordered display nowrap" style="width:100%">
+            <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
                 <thead>
                     <tr>
-                        <th>Line ID</th>
-                        <th>Action</th>
-                        <th>Name</th>
+                        <th>ID</th>
+                        <th>Line Name</th>
+                        <th>Add Metrix</th>
                         <th>Area</th>
-                        <th>Plant ID</th>
                         <th>Plant</th>
+                        <th>Operator</th>
+                        <th>Resource</th>
+                        <th>Action</th>
                     </tr>
                 </thead>
             </table>
@@ -89,22 +92,56 @@ $this->load->view("layout/header");
 <!-- end -->
 
 <?php $this->load->view("layout/footer");?>
+<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
 <?php $this->load->view("layout/DatatableJsCss");?>
-
+<style>
+    div.dt-buttons{
+        right: 0 !important;
+    }
+    button.dt-button{
+        margin-right : 0 !important;
+    }
+</style>
 <script type="text/javascript">
 var user_role = '<?=$user_role;?>';
 $(document).ready(function(){
+    $('.hidden').css('visibility', 'visible');
     ajaxTableLoad();
 });
 function ajaxTableLoad(is_filter=null){
     $('#sample_1').DataTable().destroy();
     $('#sample_1').dataTable({
         order: [],
-        dom: 'lBfrtip',
+        dom: 'fBrtlip',
         scrollX: true,
         buttons: [
-            'excel'
+            //'excel'
+            {
+                extend: 'excelHtml5',
+                text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+                titleAttr: 'Excel',
+                exportOptions: {
+                    columns: [0, 1, 3, 4, 5, 6], // Export only specific columns (ID, Line Name, Area, Plant, Operator, Resource)
+                    //columns: ':not(:last-child)', // Export all columns except the last one (Action column)
+                    format: {
+                        body: function(data, row, column, node) {
+                            if (column === 4 || column === 5) {
+                                // If the column is Operator or Resource, format it as an Excel formula to force text
+                                // This is useful if the data might be interpreted as a number or date
+                                return '="' + data + '"';  // Excel formula to force text
+                            }
+                            return data;
+                        }
+                    }
+                }
+            },
         ],
+        "language": {
+            "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+            "searchPlaceholder": "Search",
+            "lengthMenu": '_MENU_ items per page',
+            "info": '_START_ - _END_ of _TOTAL_ items',
+        },
         pageLength: 50,
         "drawCallback": function( settings ) {
             //
@@ -122,32 +159,54 @@ function ajaxTableLoad(is_filter=null){
         },
         'columns': [
             { data: 'line_id'},
+            { data: 'line_name' },
             {
                 data:'',
+                class:'text-center',
+                render: function (data, type, detail, meta) {
+                    var html_action = '';
+                    if(detail.machine_status == 1){
+                        // html_action += `<a href="${site_url}admin/line/model/plan/${detail.line_id}" class="btn btn-blueButton ml-2 mb-2">Add Matrix</a>`;
+
+                        html_action += `<a class="" href="${site_url}admin/line/model/plan/${detail.line_id}" title="Add Matrix" ><img src="<?= site_url(); ?>assets/image_used/Vector.svg?>" alt="Add Matrix" class="deleteIcon ml-0" style="width: 17px; height: 17px;"></a>`;
+                    }
+                    return html_action;
+                },
+            },
+            { data: 'area_name' },
+            { data: 'plant_name' },
+            { data: 'operator_assigned'},
+            { data: 'resource'},
+            {
+                data:'',
+                class:'text-center',
                 render: function (data, type, detail, meta) {
                     
                     var html_action = '';
 
                     if(user_role != 5){
-                        var deletemsg = "'Are you sure want to delete?'";
-                        html_action +=  `<a href="${site_url}admin/digital-twin-new/line-delete/${detail.line_id}" onclick="return confirm(${deletemsg})"><i class="fa fa-trash-o deleteIcon control_icons" title="Delete"></i></a>`;
+                        html_action += `<a class="dropdown-item resourceOperatorBtn" rel="${detail.line_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Operator" style="width: 17px; height: 17px;"> Map Operator </a>`;
+
+                        html_action += `<a class="dropdown-item mapLine" rel="${detail.line_id}" dep_id="${detail.department_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Map" style="width: 17px; height: 17px;"> Map Line </a>`;
                     }
 
-                    // html_action += `<i class="fa fa-sitemap mapLine control_icons ml-2" rel="${detail.line_id}" dep_id="${detail.department_id}" style="font-size: 20px;cursor: pointer;color: black;" title="Machine Map"></i>`;
                     if(user_role != 5){
-                        html_action += `<i class="fa fa-sitemap mapLine control_icons ml-2" rel="${detail.line_id}" dep_id="${detail.department_id}" style="font-size: 20px;cursor: pointer;color: black;" title="Machine Map"></i>`;
-                        html_action += `<i class="fa fa-users resourceOperatorBtn control_icons ml-2" rel="${detail.line_id}" title="Operator" ></i>`;
+                        var deletemsg = "'Are you sure want to delete?'";
+
+                        html_action += `<a class="dropdown-item" href="${site_url}admin/digital-twin-new/line-delete/${detail.line_id}" onclick="return confirm(${deletemsg})"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Delete </a>`;
                     }
-                    if(detail.machine_status == 1){
-                        html_action += `<a href="${site_url}admin/line/model/plan/${detail.line_id}" class="btn btn-blueButton ml-2 mb-2">Add Matrix</a>`;
-                    }
-                    return html_action;
+                    return '\
+						<div class="dropdown">\
+							<a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
+                                <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">\
+                            </a>\
+						  	<div class="dropdown-menu dropdown-menu-right">\
+						    	'+html_action+'\
+						  	</div>\
+						</div>\
+                    ';
                 },
             },
-            { data: 'line_name' },
-            { data: 'area_name' },
-            { data: 'plant_id' },
-            { data: 'plant_name' }
         ]
     });
 }

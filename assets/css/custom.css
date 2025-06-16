@@ -3,15 +3,20 @@
   src: url('fonts/Avenir/AvenirLTStd-Roman.otf'); /* IE9 Compat Modes */
 }
 
-html, body {
+@font-face {
+  font-family: 'Poppins';
+  src: url('../fonts/poppins/v21/pxiEyp8kv8JHgFVrJJfecg.woff2') format('woff2');
+}
+
+html, .btn, body {
   /*font-family: Arial, Helvetica, sans-serif;*/
-  font-family: Avenir;
+  font-family: Poppins !important;
 }
 .btn.m-btn--custom{
-  font-family: Avenir;
+  font-family: Poppins;
 }
 .form-control{
-  font-family: Avenir;
+  font-family: Poppins;
 }
 #alert{
   margin: 0px;
@@ -211,7 +216,7 @@ div#m_login{
   font-size: 1.3rem;
 }
 .form-control{
-  font-size: 1.1rem;
+  font-size: 14px;
 }
 .m-login.m-login--1 .m-login__content .m-login__msg{
   font-size: 1.4rem;
@@ -275,7 +280,7 @@ li.paginate_button.active {
 
 /* Css (29062020) */
 .form-control[readonly], .form-control{
-  border-color: lightgray !important;
+  border-color: #E1E2E9 !important;
 }
 label{
   font-size: 14px !important;
@@ -289,8 +294,13 @@ label{
     border-left: 4px solid transparent;
     border-right: 4px solid transparent;
 }
-.select2-selection{
-  border:1px solid lightgray !important;
+.moduleSelect .select2-selection{
+  border:none !important;
+  border-radius: 4px;
+  -webkit-border-radius: 4px;
+  -moz-border-radius: 4px;
+  -ms-border-radius: 4px;
+  -o-border-radius: 4px;
 }
 .required-star{
   color: red;

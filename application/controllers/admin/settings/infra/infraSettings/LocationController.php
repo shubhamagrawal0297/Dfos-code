@@ -90,6 +90,7 @@ class LocationController extends CI_Controller
         $data['module_list'] = $module_list;
 
         $data['plantadmins'] = $this->User->getPlantAdmins($this->company_id);
+        $data['active_twin'] = 'machine';
         $this->load->view('settings/infra/infraSettings/location/location_csv', $data);
     }
 
@@ -458,7 +459,7 @@ class LocationController extends CI_Controller
         $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
 
         $location_id = $this->input->get("location_id");
-
+        $data['location_id'] = $location_id;
         //get data according to map of modules with form #vipin@28mar2023
         $data['location_data'] = $this->db->select('locations.*,group_concat(ram.module_id) as module_id_list,group_concat(ram.form_id) as form_id_list', false)->join('resource_assigned_modules as ram', 'locations.location_id = ram.resource_id', 'left')->get_where('locations', array('location_id' => $location_id))->row();
 
@@ -470,8 +471,51 @@ class LocationController extends CI_Controller
         $moduleqry = $this->db->query("SELECT module_id,module_name,module_type FROM modules WHERE company_id = " . $this->company_id . " AND module_status = 0 AND module_type IN ('form_via_form','facility_reservations') AND module_id IN (select module_id from machine_maps where location_id = $location_id) AND deleted_at = '0000-00-00 00:00:00' ");
 
         $data['modules'] = $moduleqry->num_rows() > 0 ? $moduleqry->result() : array();
-
+        $data['active_twin'] = 'machine';
+        $data['active_info'] = 'basic';
         $this->load->view('settings/infra/infraSettings/location/location_additional_info_add', $data);
+    }
+    public function locationVendorInfoAdd()
+    {
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
+
+        $location_id = $this->input->get("location_id");
+        $data['location_id'] = $location_id;
+        //get data according to map of modules with form #vipin@28mar2023
+        $data['location_data'] = $this->db->select('locations.*,group_concat(ram.module_id) as module_id_list,group_concat(ram.form_id) as form_id_list', false)->join('resource_assigned_modules as ram', 'locations.location_id = ram.resource_id', 'left')->get_where('locations', array('location_id' => $location_id))->row();
+
+        $data['asset_types'] = $this->Sitefunction->getTableData("resource_asset_types");
+
+        $this->load->model("SubResourceModel");
+        $data['subresource_list'] = $this->SubResourceModel->getSubResourceListDropdown($location_id);
+        //get modules list mapped with machine changes on #vipin@28mar2023
+        $moduleqry = $this->db->query("SELECT module_id,module_name,module_type FROM modules WHERE company_id = " . $this->company_id . " AND module_status = 0 AND module_type IN ('form_via_form','facility_reservations') AND module_id IN (select module_id from machine_maps where location_id = $location_id) AND deleted_at = '0000-00-00 00:00:00' ");
+
+        $data['modules'] = $moduleqry->num_rows() > 0 ? $moduleqry->result() : array();
+        $data['active_twin'] = 'machine';
+        $data['active_info'] = 'vendor';
+        $this->load->view('settings/infra/infraSettings/location/location_vendor_info_add', $data);
+    }
+    public function locationXKonnectInfoAdd()
+    {
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@14112024#brokenaccesscontrol, You can pass specific roles here if needed
+
+        $location_id = $this->input->get("location_id");
+        $data['location_id'] = $location_id;
+        //get data according to map of modules with form #vipin@28mar2023
+        $data['location_data'] = $this->db->select('locations.*,group_concat(ram.module_id) as module_id_list,group_concat(ram.form_id) as form_id_list', false)->join('resource_assigned_modules as ram', 'locations.location_id = ram.resource_id', 'left')->get_where('locations', array('location_id' => $location_id))->row();
+
+        $data['asset_types'] = $this->Sitefunction->getTableData("resource_asset_types");
+
+        $this->load->model("SubResourceModel");
+        $data['subresource_list'] = $this->SubResourceModel->getSubResourceListDropdown($location_id);
+        //get modules list mapped with machine changes on #vipin@28mar2023
+        $moduleqry = $this->db->query("SELECT module_id,module_name,module_type FROM modules WHERE company_id = " . $this->company_id . " AND module_status = 0 AND module_type IN ('form_via_form','facility_reservations') AND module_id IN (select module_id from machine_maps where location_id = $location_id) AND deleted_at = '0000-00-00 00:00:00' ");
+
+        $data['modules'] = $moduleqry->num_rows() > 0 ? $moduleqry->result() : array();
+        $data['active_twin'] = 'machine';
+        $data['active_info'] = 'xkonnect';
+        $this->load->view('settings/infra/infraSettings/location/location_xkonnect_info_add', $data);
     }
 
     function moduleForms()
@@ -561,8 +605,93 @@ class LocationController extends CI_Controller
 
         $purchase_date = $purchase_date ? date("Y-m-d", strtotime($purchase_date)) : "0000-00-00";
         $calibration_duedate = $calibration_duedate ? date("Y-m-d", strtotime($calibration_duedate)) : null;
+        $update_data = array();
+        if(!empty($resource_id)){
+            $update_data['resource_id'] = $resource_id;
+        }
+        if(!empty($resource_status)){
+            $update_data['resource_status'] = $resource_status;
+        }
+        if(!empty($resource_asset_type_id)){
+            $update_data['resource_asset_type_id'] = $resource_asset_type_id;
+        }
+        if(!empty($invoice_number)){
+            $update_data['invoice_number'] = $invoice_number;
+        }
+        if(!empty($cost)){
+            $update_data['cost'] = $cost;
+        }
+        if(!empty($asset_current_location)){
+            $update_data['asset_current_location'] = $asset_current_location;
+        }
+        if(!empty($vendor_phone_number)){
+            $update_data['vendor_phone_number'] = $vendor_phone_number;
+        }
+        if(!empty($vendor_ID)){
+            $update_data['vendor_ID'] = $vendor_ID;
+        }
+        if(!empty($asset_location_latitude)){
+            $update_data['asset_location_latitude'] = $asset_location_latitude;
+        }
+        if(!empty($asset_location_longitude)){
+            $update_data['asset_location_longitude'] = $asset_location_longitude;
+        }
+        if(!empty($primary_category)){
+            $update_data['primary_category'] = $primary_category;
+        }
+        if(!empty($secondary_category)){
+            $update_data['secondary_category'] = $secondary_category;
+        }
+        if(!empty($machine_planned_time)){
+            $update_data['machine_planned_time'] = $machine_planned_time;
+        }
+        if(!empty($hourly_target)){
+            $update_data['hourly_target'] = $hourly_target;
+        }
+        if(!empty($po_number)){
+            $update_data['po_number'] = $po_number;
+        }
+        if(!empty($gateway_id)){
+            $update_data['gateway_id'] = $gateway_id;
+        }
+        if(!empty($gateway_mac_id)){
+            $update_data['gateway_mac_id'] = $gateway_mac_id;
+        }
+        if(!empty($gateway_ip)){
+            $update_data['gateway_ip'] = $gateway_ip;
+        }
+        if(!empty($flow_name)){
+            $update_data['flow_name'] = $flow_name;
+        }
+        if(!empty($ivm_flow_url)){
+            $update_data['ivm_flow_url'] = $ivm_flow_url;
+        }
+        if(!empty($ivm_flow_name)){
+            $update_data['ivm_flow_name'] = $ivm_flow_name;
+        }
+        if(!empty($data_source)){
+            $update_data['data_source'] = $data_source;
+        }
+        if(!empty($data_source_communication_details)){
+            $update_data['data_source_communication_details'] = $data_source_communication_details;
+        }
+        if(!empty($authentication_detail)){
+            $update_data['authentication_detail'] = $authentication_detail;
+        }
+        if(!empty($data_source_tag_address)){
+            $update_data['data_source_tag_address'] = $data_source_tag_address;
+        }
+        if(!empty($data_push_row_table)){
+            $update_data['data_push_row_table'] = $data_push_row_table;
+        }
+        if(!empty($calibration_duedate)){
+            $update_data['calibration_duedate'] = $calibration_duedate;
+        }
+        if(!empty($asset_specification)){
+            $update_data['asset_specification'] = $asset_specification;
+        }
 
-        $update_data = array(
+        /*$update_data = array(
             "resource_id" => $resource_id,
             "resource_status" => $resource_status,
             "resource_asset_type_id" => $resource_asset_type_id,
@@ -596,7 +725,7 @@ class LocationController extends CI_Controller
             // "form_module_id"=>$form_module_id ?? NULL,
             // "form_id"=>$form_id ?? NULL,
             "asset_specification" => $asset_specification ?? NULL
-        );
+        );*/
 
         if (isset($_FILES['resource_photo']) && $_FILES['resource_photo'] != '' && $_FILES['resource_photo']['name'] != '') {
             $upload_path = 'uploads/resource/resource_photo/';

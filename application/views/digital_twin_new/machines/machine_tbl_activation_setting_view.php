@@ -7,110 +7,125 @@
         content: none !important;
     }
     .custom-file-control:lang(en)::before{
-        content: "Import" !important;
+        content: " " !important;
     }
     #file2{
-        min-width: 70px !important;
-        width: 50px !important;
+        /* min-width: 70px !important;
+        width: 50px !important; */
     }
     .custom-file-control::before{
-        color: #fff !important;
+        /* color: #fff !important;
         background-color: #00a963 !important;
         border-color: #00a963 !important;
         border-radius: 4px !important;
-        cursor: pointer !important;
+        cursor: pointer !important; */
     }
+    table.dataTable.no-footer{ border-bottom: none !important; margin-bottom: 21px;}
 </style>
-<table class="table-bordered display nowrap" style="width:100%" id="sample_2">
-    <thead>
-        <tr>
-            <th>Sr No.</th>
-            <th>Table Name</th>
-            <th>Action</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td>1</td>
-            <td>plc_floattable_<?=$machine_id;?></td>
-            <td id="tdid_row" style="display:inline-flex;">
-                <?php 
-                $tablename_row = "plc_floattable_".$machine_id;
-                $checkTabl = $this->SitefunctionIot->checkTableExists($tablename_row); 
-                    $is_checkd_row =  $checkTabl ? 'checked' : '';
-                    if(!$checkTabl){
-                        echo "<span>Deleted</span>";
-                    }else{
-                ?>
-                <button class="btn btn-danger btn-export" title="Export File?" rel="<?=$machine_id;?>" data-rel="row" >Export File</button>&nbsp;&nbsp;
-                
-                <button class="btn btn-danger btn-tag-ref" title="Export Tag Reference?" rel="<?=$machine_id;?>" data-rel="row" >Export Tag Reference</button>&nbsp;&nbsp;
-              <!--   <label class="custom-file">
-                    <input type="file" id="file2" class="custom-file-input" accept="application/vnd.ms-excel"  rel="<?=$machine_id;?>" >
-                    <span class="custom-file-control form-control"></span>
-                </label> -->
-                
-                <!-- </div> -->
-                <!-- <button class="btn btn-primary drop_btn" title="Delete?" rel="<?=$machine_id;?>" data-rel="row" >Delete</button> -->
-                <?php } ?>
-            </td>
-        </tr>
-        <tr>
-            <td>2</td>
-            <td>plc_floattable_<?=$machine_id;?>_dashboard</td>
-            <td id="tdid_dashboard">
-                <?php 
-                    $tablename_dashboard = "plc_floattable_".$machine_id."_dashboard";
-                    $checkTablDH = $this->SitefunctionIot->checkTableExists($tablename_dashboard); 
-                    $is_checkd_dh =  $checkTablDH ? 'checked' : '';
-                    if(!$checkTablDH){
-                        echo "<span>Deleted</span>";
-                    }else{
-                ?>
-                    <button class="btn btn-primary drop_btn" title="Delete?" rel="<?=$machine_id;?>" data-rel="dashboard" >Delete</button>
-                    <!-- <input data-switch="true" class="table_status make-switch" rel="<?=$machine_id;?>" data-rel="dashboard" type="checkbox" data-on-text="Active" data-off-text="InActive" <?=$is_checkd_dh;?> data-on-color="brand" > -->
-                 <?php } ?>
-            </td>
-        </tr>
-        <tr>
-            <td>3</td>
-            <td>plc_floattable_<?=$machine_id;?>_boolean_dashboard</td>
-            <td id="tdid_boolean_dashboard">
-                <?php 
-                    $tablename_bdashboard = "plc_floattable_".$machine_id."_boolean_dashboard";
-                    $checkTablBD = $this->SitefunctionIot->checkTableExists($tablename_bdashboard); 
-                    $is_checkd_bdh =  $checkTablBD ? 'checked' : '';
-                    if(!$is_checkd_bdh){
-                        echo "<span>Deleted</span>";
-                    }else{
-                ?>
-                    <button class="btn btn-primary drop_btn" title="Delete?" rel="<?=$machine_id;?>" data-rel="boolean_dashboard" >Delete</button>
-                <!-- <input data-switch="true" class="table_status make-switch" rel="<?=$machine_id;?>" data-rel="boolean_dashboard" type="checkbox" data-on-text="Active" data-off-text="InActive" <?=$is_checkd_bdh;?> data-on-color="brand" > -->
-                <?php } ?>
-            </td>
-        </tr>
-        <tr>
-            <td>3</td>
-            <td>plc_floattable_<?=$machine_id;?>_countbool</td>
-            <td id="tdid_countbool" >
-                <?php 
-                    $tablename_countbool = "plc_floattable_".$machine_id."_countbool";
-                    $checkTablCB = $this->SitefunctionIot->checkTableExists($tablename_countbool); 
-                    $is_checkd_cb =  $checkTablCB ? 'checked' : '';
-                    if(!$is_checkd_cb){
-                        echo "<span>Deleted</span>";
-                    }else{
-                ?>
-                    <button class="btn btn-primary drop_btn" title="Delete?" rel="<?=$machine_id;?>" data-rel="countbool" >Delete</button>
-                    <!-- <input data-switch="true" class="table_status make-switch" rel="<?=$machine_id;?>" data-rel="countbool" type="checkbox" data-on-text="Active" data-off-text="InActive" <?=$is_checkd_cb;?> data-on-color="brand" > -->
-                <?php } ?>
-            </td>
-        </tr>
-    </tbody>
-</table>
+<div class="modal-body">
+	<div class="row">
+        <div class="col-md-12">
+            <div class="m-portlet__body">
+                <table class="table table-bordered" style="width:100%" id="sample_2">
+                    <thead>
+                        <tr>
+                            <th>Sr No.</th>
+                            <th>Table Name</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td>plc_floattable_<?=$machine_id;?></td>
+                            <td id="tdid_row" style="display:inline-flex;">
+                                <?php 
+                                $tablename_row = "plc_floattable_".$machine_id;
+                                $checkTabl = $this->SitefunctionIot->checkTableExists($tablename_row); 
+                                    $is_checkd_row =  $checkTabl ? 'checked' : '';
+                                    if(!$checkTabl){
+                                        echo "<span>Deleted</span>";
+                                    }else{
+                                ?>
+                                <button type="button" class="btn btn-tblExport btn-export" title="Export File?" rel="<?=$machine_id;?>" data-rel="row"><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Export File</button>
+                                <!-- <button class="btn btn-danger btn-export" title="Export File?" rel="<?=$machine_id;?>" data-rel="row" >Export File</button>&nbsp;&nbsp; -->
+                                <button type="button" class="btn btn-tblExportRef btn-tag-ref" title="Export Tag Reference?" rel="<?=$machine_id;?>" data-rel="row"><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Export Tag Reference</button>
+                                <!-- <button class="btn btn-danger btn-tag-ref" title="Export Tag Reference?" rel="<?=$machine_id;?>" data-rel="row" >Export Tag Reference</button>&nbsp;&nbsp; -->
+                                <?php } ?>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>plc_floattable_<?=$machine_id;?>_dashboard</td>
+                            <td id="tdid_dashboard">
+                                <?php 
+                                    $tablename_dashboard = "plc_floattable_".$machine_id."_dashboard";
+                                    $checkTablDH = $this->SitefunctionIot->checkTableExists($tablename_dashboard); 
+                                    $is_checkd_dh =  $checkTablDH ? 'checked' : '';
+                                    if(!$checkTablDH){
+                                        echo "<span>Deleted</span>";
+                                    }else{
+                                ?>
+                                    <button class="btn btn-primary drop_btn" title="Delete?" rel="<?=$machine_id;?>" data-rel="dashboard" >Delete</button>
+                                    <!-- <input data-switch="true" class="table_status make-switch" rel="<?=$machine_id;?>" data-rel="dashboard" type="checkbox" data-on-text="Active" data-off-text="InActive" <?=$is_checkd_dh;?> data-on-color="brand" > -->
+                                <?php } ?>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>plc_floattable_<?=$machine_id;?>_boolean_dashboard</td>
+                            <td id="tdid_boolean_dashboard">
+                                <?php 
+                                    $tablename_bdashboard = "plc_floattable_".$machine_id."_boolean_dashboard";
+                                    $checkTablBD = $this->SitefunctionIot->checkTableExists($tablename_bdashboard); 
+                                    $is_checkd_bdh =  $checkTablBD ? 'checked' : '';
+                                    if(!$is_checkd_bdh){
+                                        echo "<span>Deleted</span>";
+                                    }else{
+                                ?>
+                                    <button class="btn btn-primary drop_btn" title="Delete?" rel="<?=$machine_id;?>" data-rel="boolean_dashboard" >Delete</button>
+                                <!-- <input data-switch="true" class="table_status make-switch" rel="<?=$machine_id;?>" data-rel="boolean_dashboard" type="checkbox" data-on-text="Active" data-off-text="InActive" <?=$is_checkd_bdh;?> data-on-color="brand" > -->
+                                <?php } ?>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>plc_floattable_<?=$machine_id;?>_countbool</td>
+                            <td id="tdid_countbool" >
+                                <?php 
+                                    $tablename_countbool = "plc_floattable_".$machine_id."_countbool";
+                                    $checkTablCB = $this->SitefunctionIot->checkTableExists($tablename_countbool); 
+                                    $is_checkd_cb =  $checkTablCB ? 'checked' : '';
+                                    if(!$is_checkd_cb){
+                                        echo "<span>Deleted</span>";
+                                    }else{
+                                ?>
+                                    <button class="btn btn-primary drop_btn" title="Delete?" rel="<?=$machine_id;?>" data-rel="countbool" >Delete</button>
+                                    <!-- <input data-switch="true" class="table_status make-switch" rel="<?=$machine_id;?>" data-rel="countbool" type="checkbox" data-on-text="Active" data-off-text="InActive" <?=$is_checkd_cb;?> data-on-color="brand" > -->
+                                <?php } ?>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="m-portlet__foot m-portlet__foot--fit">
+                <div class="m-form__actions">
+                    <div class="row">
+                        <div class="col-12">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 
 <script type="text/javascript">
     $('#sample_2').DataTable({
+        "bSort":false,
+        "ordering": false,
         searching: false, 
         paging: false, 
         info: false,

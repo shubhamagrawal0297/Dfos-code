@@ -384,6 +384,7 @@ class UserController extends CI_Controller
             $data['company_department_list'] = $this->Sitefunction->getIdWiseDataAllData("company_department", "company_id", $company_id);
             // get module list #vipin@05Oct2023
             $data['module_list'] = $this->ModuleModel->getModulesFromCompanyIds(array('id' => $this->company_id));
+            $data['active_twin'] = 'man';
             $this->load->view('user/user_csv_upload', $data);
         } else {
             redirect("login", 'refresh');

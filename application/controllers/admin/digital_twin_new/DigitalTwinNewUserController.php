@@ -275,7 +275,7 @@ class DigitalTwinNewUserController extends CI_Controller
         // die;
 
         $data['log_data'] = $result;
-
+        $data['active_twin'] = 'man';
         $this->load->view("digital_twin_new/users/user_log", $data);
     }
 }
