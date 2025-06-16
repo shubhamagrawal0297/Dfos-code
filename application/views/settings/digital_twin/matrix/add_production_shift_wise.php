@@ -40,7 +40,7 @@ $this->load->view("layout/header");
 				<div class="m-portlet__head-title">
 					<h3 class="m-portlet__head-text"><?=$locations ? $locations->location_name : '';?> / Shift Based Production Planning Add</h3>
 					<!-- <i class="fa fa-calculator" id="getPlan" onclick="functionModelChange('1')" style="font-size: 30px;color: #555696;margin-top: 3px;cursor: pointer;" title="Get Plan Production" ></i> -->
-					<a href="javascript:void(0)" id="getPlan" onclick="functionModelChange('1')" title="Get Plan Production" class="btn btn-white hidden" style="position: absolute; right: 38px; margin-top:-7px; background-color: #F8FAFC"><img src="<?=site_url();?>assets/image_used/calculator.svg" width="16px" style="margin-right: 8px;">Calculate</a>
+					<a href="javascript:void(0)" id="getPlan" onclick="functionModelChange('1')" title="Get Plan Production" class="btn btn-white btn-calculate"><img src="<?=site_url();?>assets/image_used/calculator.svg" width="16px" style="margin-right: 8px;">Calculate</a>
 				</div>
 			</div>
 		</div>
