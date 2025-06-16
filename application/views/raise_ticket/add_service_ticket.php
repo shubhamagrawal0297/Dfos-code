@@ -37,6 +37,12 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
     .dt-buttons {
         margin-left: 5px;
     }
+
+    .btn-success {
+        background-color: #5670F1 !important;
+        border-color: transparent !important;
+    }
+   
 </style>
 <!-- // @maulik@25-11-2024 - ## raise ticket ui changes -->
 <div class="modal fade" id="ticketClosureModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
@@ -68,29 +74,28 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
         <?php $this->load->view("layout/flash_messages"); ?>
         <div class="m-portlet__body">
             <form class="m-form m-form--fit m-form--label-align-right" action="<?=site_url();?>admin/TicketController/addServiceTicket" method="post" enctype="multipart/form-data" id=ticketForm>
-
                 <div class="m-portlet__body">
                     <div class="row">
                         <div class="col-md-4">
-                            <div class="form-group m-form__group row">
+                            <div class="form-group">
                                 <label for="example-text-input" class="form-label">
-                                    Name*
+                                    Name<span id="alert">*</span>
                                 </label>
-                                <input required type="text" name="name" class="form-control" value="<?= $username ?>" readonly> <!-- @maulik@30102024 - ## show logged in user name -->
+                                <input required type="text" name="name" class="form-control m-input" value="<?= $username ?>" readonly> <!-- @maulik@30102024 - ## show logged in user name -->
                             </div>
                         </div>       
                         <div class="col-md-4">
-                            <div class="form-group m-form__group row">
+                            <div class="form-group">
                                 <label for="example-text-input" class="form-label">
-                                    Contact Number*
+                                    Contact Number<span id="alert">*</span>
                                 </label>
                                 <!-- @maulik@23122024 - ## contact no must be 10 digit only -->
-                                <input type="Number" id="contact_number" name="contact_number" class="form-control" oninput="validateContactNo()" required>
+                                <input type="Number" id="contact_number" name="contact_number" class="form-control m-input" oninput="validateContactNo()" required>
                                 <div id="contactNoError" class="error"></div>
                             </div>
                         </div>
                         <div class="col-md-4">
-                            <div class="form-group m-form__group row">
+                            <div class="form-group">
                                 <!-- //@mitesh@24102024 Add hidden values for mixpanel  -->
                                 <input type="hidden" name="module_name">
                                 <input type="hidden" name="module_type">
@@ -98,7 +103,7 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
                                 <label for="example-text-input" class="form-label">
                                     Module Name
                                 </label>
-                                <select class="form-control" id="sel1" name="module_id">
+                                <select class="form-control m-input" id="sel1" name="module_id">
                                     <option value="">Select Module</option>    
                                     <?php foreach ($module_list as $value) { ?>
                                     <option module-type="<?=$value->module_type?>" value="<?=$value->module_id?>"><?=$value->module_name?></option>    
@@ -110,63 +115,46 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
                     </div>
                     <div class="row">
                         <div class="col-md-6" style="display: none;">
-                            <div class="form-group m-form__group row">
+                            <div class="form-group ">
                                 <label for="example-text-input" class="form-label">
                                     Email ID
                                 </label>
-                                <input type="email" name="email_id" value="<?=$email;?>" class="form-control" readonly="readonly" style="background-color: #eeeeee;" >
+                                <input type="email" name="email_id" value="<?=$email;?>" class="form-control m-input" readonly="readonly" style="background-color: #eeeeee;" >
                             </div>
                         </div>
                         
                         <div class="col-md-4">
-                            <div class="form-group m-form__group row">
+                            <div class="form-group">
                                 <label for="example-text-input" class="form-label">
                                     Image
                                 </label>
-                                <input type="file" name="service_images[]" accept="image/png, image/gif, image/jpeg"  multiple class="form-control" id="imgInp"> <!-- @maulik@30102024 - ## allow multiple image upload -->
-                                <!-- <input type="file" name="imageFile" accept="image/png, image/gif, image/jpeg" class="form-control" id="imgInp" > -->
+                                <input type="file" name="service_images[]" accept="image/png, image/gif, image/jpeg"  multiple class="form-control m-input" id="imgInp">
                                 <img id="blah" src="#" width="100PX" alt="" />
                             </div>
                         </div>
                         <div class="col-md-4">
-                            <div class="form-group m-form__group row">
+                            <div class="form-group">
                                 <label for="example-text-input" class="form-label">
-                                    Subject*
+                                    Subject<span id="alert">*</span>
                                 </label>
-                                <input type="text" name="subject" required class="form-control">
+                                <input type="text" name="subject" required class="form-control m-input">
                             </div>
                         </div>
                         <div class="col-md-4">
-                            <div class="form-group m-form__group row">
+                            <div class="form-group">
                                 <label for="example-text-input" class="form-label">
-                                    Description*
+                                    Description<span id="alert">*</span>
                                 </label>
-                                <input type="text" name="description" class="form-control" required />
+                                <input type="text" name="description" class="form-control m-input" required />
                             </div>
                         </div>
                         
                     </div>
                 </div>
-                <!-- <div class="m-portlet__foot m-portlet__foot--fit">
-                    <div class="m-form__actions">
-                        <div class="row">
-                            <div class="col-4"></div>
-                            <div class="col-10">
-                                <button type="Submit" id="btn-submit" class="btn btn-success">
-                                    Submit
-                                </button>
-                                <a  href="javascript:void(0);" type="reset" class="btn btn-secondary" onclick="resetForm();">
-                                    Cancel
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div> -->
                 <div class="m-portlet__foot m-portlet__foot--fit">
                     <div class="m-form__actions">
                         <div class="row">
                             <div class="col-12 text-right">
-                                <!-- <button type="Submit" class="btn btn-success">Submit</button> -->
                                 <button type="Submit" class="btn btn-success">Submit</button>
                                 <button type="button" onclick="resetForm();" class="btn btn-secondary">Cancel</button>
                             </div>
@@ -180,7 +168,7 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
 
     <div class="m-portlet m-portlet--mobile">
         <div class="m-portlet__body">
-            <div class="datefilter row mb-3">
+            <!-- <div class="datefilter row mb-3">
                 <div class="col-md-8"></div>
                 <div class="col-md-3">
 					<label>Date</label>
@@ -194,8 +182,21 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
                 <div class="col-md-1 mt-4">
 					<button class="btn btn-primary applydatefilter mt-2">Apply</button>
 				</div>
+            </div> -->
+            <div class="col-4 pl-0 hidden" style="display: flex; position: absolute; margin-left: calc(16vw); maragin-top: -22px; z-index: 1;">
+                <div class="form-group col-md-8 pl-0 mb-0 moduleSelect">
+                    <input class="form-control form-control-inline" size="16" type="hidden" name="fromdate" id="fromdate" value="<?=(!empty($search_data->formdate) && $search_data->formdate != '' ? date('d-m-Y',strtotime($search_data->formdate)) : '');?>" />
+					<input class="form-control form-control-inline" size="16" type="hidden" name="todate" id="todate" value="<?=(!empty($search_data) && $search_data->todate != '' ? date('d-m-Y',strtotime($search_data->todate)) : '');?>"  />
+					<div id="datepicker_todate" style="background: #fff; cursor: pointer;padding: 8px 14px; border: 1px solid #ccc; width: 100%">
+					    <i class="fa fa-calendar"></i>&nbsp;
+					    <span></span> <i class="fa fa-caret-down"></i>
+					</div>
+                </div> 
+                <div>
+                    <button class="btn btn-success applydatefilter " style="padding: 9px 30px;">Apply</button>
+                </div>
             </div>
-            <table id="sample_1" class="table-responsive table-bordered display nowrap" style="width:100%">
+            <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
                 <thead>
                     <tr>
                        
@@ -230,6 +231,7 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
 </div>
 
 <?php $this->load->view("layout/footer");?>
+<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
 <?php $this->load->view("layout/DatatableJsCss");?>
 <?php
 //@mitesh@02062025#RaiseTicketImagePreview
@@ -237,6 +239,13 @@ $this->load->view("layout/image_preview");
 ?>
 <script src="<?=site_url();?>assets/demo/demo3/custom/components/forms/widgets/select2.js" type="text/javascript"></script>
 <script src="<?=site_url();?>assets/demo/demo3/custom/components/forms/widgets/bootstrap-datepicker.js" type="text/javascript"></script>
+
+<style>
+    div.dt-buttons{
+        right: 0;
+    }
+</style>
+
 <script>
     $("#sel1").select2({
         placeholder:"Select Module"
@@ -284,16 +293,29 @@ $this->load->view("layout/image_preview");
         $('#sample_1').DataTable().clear().destroy();
         $('#sample_1').dataTable({
             order: [],
-            dom: 'lBfrtip',
+            dom: 'fBrtlip',
+            scrollX: true,
             buttons: [
-                'excel'
+                //'excel'
+                {
+                    extend: 'excelHtml5',
+                    text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+                    titleAttr: 'Excel',
+                    exportOptions: {
+                        columns: ':lt(14)',  
+                        //columns: ':not(:last-child)', // Export all columns except the last one (Action column)
+                    }
+                },
             ],
-            pageLength: 10,
-            "drawCallback": function(settings) {
-                // $(".audit_date_cls").datepicker();
+            "language": {
+                "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+                "searchPlaceholder": "Search",
+                "lengthMenu": '_MENU_ items per page',
+                "info": '_START_ - _END_ of _TOTAL_ items',
             },
-            "lengthMenu": [10, 50, 100, 200, 500, 1000],
-            "bSort": false,
+            pageLength: 10,
+            "lengthMenu": [ 10, 50 , 100 , 200 , 500 ],
+            "bSort":false,
             'processing': true,
             'serverSide': true,
             "ordering": false,
@@ -333,7 +355,21 @@ $this->load->view("layout/image_preview");
                     }
                     
                 },
-                { data: 'status_name'},
+                // { data: 'status_name'},
+                { 
+                    data: null, // title: 'CLOSURE ATTACHMENT',
+                    render: function(data, type, detail, meta) {
+                        var html_action = '';
+                        if(detail.status_name == 'Pending'){
+                            html_action += ``;
+                            html_action += `<button type="button" class="btn btn-status planned-color">Pending</button>`;
+                        }
+                        if(detail.status_name == 'Completed'){
+                            html_action += `<button type="button" style="width:94px;" class="btn btn-status active-color">Completed</button>`;
+                        }
+                        return html_action;
+                    },
+                },
                 { data: 'closed_remark'},
                 { 
                     data: null, title: 'CLOSURE ATTACHMENT',
@@ -348,29 +384,33 @@ $this->load->view("layout/image_preview");
                 { data: 'created_at'},
                 { data: 'closed_at'},
                 {
-                    data: null, 
+                    data:'',
+                    class:'text-center',
                     title: 'ACTION',
                     visible: "<?= $isActionAvailable ? true : false ?>",
-                    render: function(data, type, detail, meta) {
+                    render: function (data, type, detail, meta) {
+                        
                         var html_action = '';
                         if (detail.is_escalation_show == 1 && detail.is_escalation_send == 0 && detail.status == 1) {
-                            html_action += `<a href="<?= site_url(); ?>admin/TicketController/serviceTicketEscalation/${detail.id}" class="btn btn-primary" name="escalation_btn" id="escalation_btn" style="color: white; margin-bottom:5px;">
-                                Escalation
-                            </a>`;
+                            html_action += `<a class="dropdown-item" href="${site_url}admin/TicketController/serviceTicketEscalation/${detail.id}" ><img src="<?= site_url(); ?>assets/image_used/Tag.svg?>" alt="Escalation" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Escalation </a>`;
                         }
+
                         if (detail.status == 1) {
-                            html_action += `<a href="#" name="close_ticket" class="btn btn-primary showTicketClosurePopup"
-                                data-ticket-id="${detail.id}">
-                                Close Ticket
-                            </a>`;
+                            html_action += `<a class="dropdown-item showTicketClosurePopup" name="close_ticket" data-ticket-id="${detail.id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Table Action.svg?>" alt="Close Ticket" style="width: 17px; height: 17px;"> Close Ticket </a>`;
                         }
-                        return html_action;
+                        return '\
+                            <div class="dropdown">\
+                                <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
+                                    <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">\
+                                </a>\
+                                <div class="dropdown-menu dropdown-menu-right">\
+                                    '+html_action+'\
+                                </div>\
+                            </div>\
+                        ';
                     },
                 }
             ],
-            "drawCallback": function(settings) {
-        
-            },
         });
     }
 </script>

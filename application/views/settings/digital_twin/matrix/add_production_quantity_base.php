@@ -506,7 +506,7 @@ $this->load->view("layout/header");
 <!-- end -->
 
 <!-- @bhavesh@10062025 view detail -->
- <div class="modal fade" id="viewDetailModel" tabindex="-1" role="dialog" aria-hidden="true">
+<div class="modal fade" id="viewDetailModel" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-lg" style="max-width: 80%;">
         <div class="modal-content">
             <div class="modal-header">
