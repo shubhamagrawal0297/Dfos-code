@@ -99,6 +99,7 @@
     tbody tr td {
         word-wrap: break-word;
     }
+    .dataTables_scrollBody{ min-height: 100px;}
 
 
 
