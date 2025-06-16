@@ -3787,3 +3787,8 @@ $route['api/v3/audit/bot-call-submit'] = 'api/v3/formviaform/BotAuditSubmissionC
 //@udit@12062025 - a dynamic Api to update any field using dynamic condition    
 $route['api/v3/update_audit_approvers'] = "api/v3/microservices/MicroservicesApiController/updateAuditApprovers";
 
+// NIlesh@13062025## module info add/edit screen 
+$route['admin/module/info/(:any)'] = 'admin/module/ModuleController/moduleInfoEdit/$1';
+$route['admin/module/info/data/store'] = 'admin/module/ModuleController/moduleInfoStore';
+$route['admin/module/info/data/delete/(:num)'] = 'admin/module/ModuleController/moduleInfoDelete/$1';
+// end
