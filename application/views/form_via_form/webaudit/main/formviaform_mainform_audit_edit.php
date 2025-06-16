@@ -710,8 +710,9 @@
                 <?php } ?>
 
                 <!-- #@mitesh@30052025#EditAuditNcButton -->
-                <div class="question-flags-icons" style="display: <?=$audit_data->is_nc_flag==1?'block':'none'?>;">
+                <div class="question-flags-icons">
                     <span
+                        style="display: <?=$audit_data->is_nc_flag==1?'block':'none'?>;"
                         title="Mark as NC"
                         class="icon-flag ncmarked ml-0"
                         data-question-id="<?= $audit_data->fvf_main_field_id; ?>"
@@ -720,6 +721,14 @@
                         onclick="return markAsNCchecked(this,'<?= $audit_data->fvf_main_field_id; ?>')">
                         <?= $audit_data->fvf_main_field_nc_name?$audit_data->fvf_main_field_nc_name:'NC'; ?>
                     </span>
+                    <?php if ($audit_data->is_na) : ?>
+                        <input id="is_na_id" name="is_na" type="hidden" value="0">
+                        <span 
+                            style="display: <?= $audit_data->is_na ? 'block' : 'none' ?>;"
+                            class="icon-flag NAMarked"
+                            onclick="return isNAMarked(this,'<?= $audit_data->fvf_main_ans_id ?>')">NA
+                        </span>
+                    <?php endif; ?>
                 </div>
                 
                 <?php //if($audit_data->is_nc_marked) { 
@@ -792,13 +801,6 @@
                 <?php //} 
                 ?>
 
-                <div class="question-flags-icons" style="display: <?= $audit_data->is_na ? 'block' : 'none' ?>;">
-                    <?php if ($audit_data->is_na) : ?>
-                        <input id="is_na_id" name="is_na" type="hidden" value="0">
-                        <span class="icon-flag NAMarked"
-                            onclick="return isNAMarked(this,'<?= $audit_data->fvf_main_ans_id ?>')">NA</span>
-                    <?php endif; ?>
-                </div>
                 <label id="showErrMsg" class="error" for="errorMsg" style="display: none;"></label>
                 <!-- @mitesh@04072024 -->
                 <div id="AnswerNumberDiv<?= $audit_data->fvf_main_field_id; ?>" class="mt-3" style="display: <?= $audit_data->is_number_value ? 'block' : 'none'; ?>;">
@@ -1554,6 +1556,9 @@
             });
 
         } else {
+            select_element.find(".ncmarked").removeClass("active-icon");  //@mitesh@16062025
+            select_element.find('#is_nc_marked').val(0);
+            
             select_element.find('#is_na_id').val(1);
 
             /*Number NA Question*/
