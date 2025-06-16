@@ -113,7 +113,7 @@ class BotModel extends CI_Model{
             
             //@kiran@18092024 - BOT Log to be stored in DB
             $responseData = $response ? json_decode($response) : '';
-            $logArg = array('bot_name'=>$botData->bot_name,'bot_url'=>$botData->bot_url,'bot_data'=>$dataJson,"dag_run_id"=>$data->dag_run_id,"response_status"=>$responseData->status ?? '');
+            $logArg = array('bot_name'=>$botData->bot_name,'bot_url'=>$botData->bot_url,'bot_data'=>$dataJson,"dag_run_id"=>$data->dag_run_id,"response_status"=>$responseData->status ?? '', "response_data"=>$response ?? '');
             $this->storeAirflowLog($logArg);
 
             if(curl_errno($ch)){
@@ -220,7 +220,7 @@ class BotModel extends CI_Model{
 
             //@kiran@18092024 - BOT Log to be stored in DB
             $responseData = $response ? json_decode($response) : '';
-            $logArg = array('bot_name'=>$botData->bot_name,'bot_url'=>$botData->bot_url,'bot_data'=>$dataJson,"dag_run_id"=>$data->dag_run_id,"response_status"=>$responseData->status ?? '');
+            $logArg = array('bot_name'=>$botData->bot_name,'bot_url'=>$botData->bot_url,'bot_data'=>$dataJson,"dag_run_id"=>$data->dag_run_id,"response_status"=>$responseData->status ?? '',"response_data"=>$response ?? '');
             $this->storeAirflowLog($logArg);
 
             if(curl_errno($ch)){
@@ -242,6 +242,7 @@ class BotModel extends CI_Model{
             $bot_data = $arg['bot_data'];
             $dag_run_id = $arg['dag_run_id'];
             $response_status = $arg['response_status'];
+            $response_data = $arg['response_data'] ?? ''; //@kiran@13062025 - Improvement - Airflow log to be stored at product end
             if(!$bot_url){
                 return false;
             }
@@ -251,6 +252,7 @@ class BotModel extends CI_Model{
                 "dag_run_id"=>$dag_run_id,
                 "bot_data"=>$bot_data ?? null,
                 "response_status"=>$response_status,
+                "response_data" => $response_data,
                 "created_at"=>CURRENT_DATETIME
             );
             $this->db->set($data);
@@ -305,10 +307,10 @@ class BotModel extends CI_Model{
 
             $data = (object) array(
                 "dag_run_id" => $dag_run_id,
-                "data_interval_start" => $audit_date_utc_interval,
-                "data_interval_end" => $audit_date_utc_interval,
-                "execution_date" => $audit_date_utc,
-                "logical_date" => $audit_date_utc,
+                //"data_interval_start" => $audit_date_utc_interval,//@kiran@13062025-Remove dates from bot call confirmed with aviral
+                //"data_interval_end" => $audit_date_utc_interval,//@kiran@13062025-Remove dates from bot call confirmed with aviral
+                //"execution_date" => $audit_date_utc,//@kiran@13062025-Remove dates from bot call confirmed with aviral
+                //"logical_date" => $audit_date_utc,//@kiran@13062025-Remove dates from bot call confirmed with aviral
                 "note" => 'This bot is called on audit submit api'
             );
             $data->conf = $param_conf;
@@ -329,7 +331,7 @@ class BotModel extends CI_Model{
             ));
             curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
             $response = curl_exec($ch);
-
+            
             //@kiran@18092024 - BOT Log to be stored in DB
             // Log the attempt regardless of success/failure
             $responseData = $response ? json_decode($response) : null;
@@ -338,7 +340,8 @@ class BotModel extends CI_Model{
                 'bot_url' => $botUrl,
                 'bot_data' => $dataJson,
                 "dag_run_id" => $data->dag_run_id,
-                "response_status" => $responseData->status ?? 'ERROR'
+                "response_status" => $responseData->status ?? 'ERROR',
+                "response_data"=>$response ?? ''
             );
             $this->storeAirflowLog($logArg);
             
