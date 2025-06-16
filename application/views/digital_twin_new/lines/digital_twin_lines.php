@@ -8,6 +8,7 @@ $this->load->view("layout/header");
     .resourceOperatorBtn {
         font-size: 20px;
     }
+    #sample_1 td:nth-child(6),#sample_1 td:nth-child(7) { max-width: 100px !important; }
 </style>
 <div class="m-content">
     <?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
@@ -174,8 +175,8 @@ function ajaxTableLoad(is_filter=null){
             },
             { data: 'area_name' },
             { data: 'plant_name' },
-            { data: 'operator_assigned' },
-            { data: 'resource' },
+            { data: 'operator_assigned'},
+            { data: 'resource'},
             {
                 data:'',
                 class:'text-center',

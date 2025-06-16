@@ -93,7 +93,7 @@ $this->load->view("layout/header");
   </div>
 </div>
 <div class="modal fade" id="qrCodeModel" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog" style="max-width: 400px;">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">

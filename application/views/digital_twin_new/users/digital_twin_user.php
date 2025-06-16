@@ -95,6 +95,21 @@ $showLogHistoryIcon = $this->user_role == 2?true:false;#2 = Company Admin
     input.select2-search__field:placeholder-shown {
         /* background-color: red !important; */
     }
+
+    /* Ensure modal and select2 dropdown have proper z-index */
+    .modal {
+        /* overflow: visible !important; Prevent clipping */
+    }
+
+    .select2-container {
+        z-index: 1060 !important; /* Higher than modal's z-index */
+    }
+
+    /* Fix for dropdown positioning */
+    .select2-dropdown {
+        position: fixed !important;
+        margin-left: calc(51vw);
+    }
 </style>
 <div class="m-content">
     <?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
@@ -145,7 +160,7 @@ $showLogHistoryIcon = $this->user_role == 2?true:false;#2 = Company Admin
                         <th <?= $is90DaysPasswordAvailable ? '' : 'style="background-color: lightgrey;"' ?>>90 Days Password</th> <!--@gunjan@29102024 ##enable 90 days password update-->
                         <!-- //@kiran@25032025#ssoMultiEmail -->
                         <?php //if($user_role == 2):?>
-                            <th>Login Via Only SSO</th>
+                            <th>SSO Login</th>
                         <?php //endif;?>
                         <!-- End -->
                         <th>Action</th>
@@ -232,7 +247,7 @@ $showLogHistoryIcon = $this->user_role == 2?true:false;#2 = Company Admin
   </div>
 </div>
 <div class="modal fade" id="qrCodeModel" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog" style="width: 400px;">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">
