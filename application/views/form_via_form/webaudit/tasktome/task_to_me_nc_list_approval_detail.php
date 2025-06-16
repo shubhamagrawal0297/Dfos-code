@@ -164,7 +164,7 @@ padding-right: 142.8625px !important;
 			<!-- <div id="tabular-view" style="<?= ($screen === 'tabular_view') ? '' : 'display:block;' ?>"> -->
 				<h4 class="card-title"><?= $data->form_name ?></h4>
 				<form action="<?= site_url(); ?>admin/web/formviaform/auditStatus" method="post">
-				<table id="sample_1" class="table-bordered display nowrap dataTable no-footer" style="width: 100%;" role="grid">
+				<table id="sample_1" class="table-responsive table-bordered display nowrap dataTable no-footer" style="width: 100%;" role="grid">
 					<thead>
 						<tr>
 							<th></th>
@@ -247,39 +247,13 @@ padding-right: 142.8625px !important;
 								<td>
 								<?= $data->question_name ?>
 								</td>
-								
-								<!-- @mitesh@31032025 DisplayPrefixInBold-->
-								<?php if($data->answer_json ){
-								?>
-								<p>
-									<?php 
-									foreach($data->answer_json as $ans)
-									{
-										?>
-										<b><?=$ans->question_prefix?$ans->question_prefix:$dynamic_labels->app_answer?></b> <?=nl2br($ans->answer)?><br>
-										<?php
-									}
-								?>
-								</p>
-								<?php
-								?>
-							<?php } ?>
-
-								<!-- @mitesh@31032025 DisplayPrefixInBold-->
-								<?php if($data->answer_json ) { ?>
-								<p>
-									<?php 
-									foreach($data->answer_json as $ans)
-									{
-										?>
-										<b><?=$ans->question_prefix?$ans->question_prefix:$dynamic_labels->app_answer?></b> <?=nl2br($ans->answer)?><br>
-										<?php
-									}
-								?>
-								</p>
-								<?php
-								?>
+								<!-- @uditprajapati@13062024-Add answer column in table -->
+                                <?php if($data->answer) {?>
+								<td>
+								<?= $data->answer ?>
+								</td>
 								<?php } ?>
+							
                                 
 								<?php if (isset($dynamic_labels->submitted_by_list) && $dynamic_labels->submitted_by_list !== '') { ?>
 									<td><?= $data->audited_by ?></td>
