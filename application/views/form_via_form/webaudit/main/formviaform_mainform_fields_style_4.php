@@ -371,7 +371,14 @@ if ($is_open_url) {
 							<table class="main_table">
 							</table>
 						</div>
+						<?php
+						if(isset($other_data) && isset($other_data->is_api_validation) && $other_data->is_api_validation != 1)
+						{ //@mitesh@17062025#RemoveAddNewRowButtonInCaseOfIsAPIValidation=1
+						?>
 						<button type="button" class="btn float-right m-12 add-new-row-btn" onclick="cloneForm()">Add New Row</button>
+						<?php
+						}
+						?>
 					</div>
 					<?php if (!$other_data->is_hide_submit_btn) : ?>
 						<div class="m-portlet__foot m-portlet__foot--fit footer_div">
