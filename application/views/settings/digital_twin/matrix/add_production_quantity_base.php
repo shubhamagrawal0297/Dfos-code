@@ -150,9 +150,6 @@ $this->load->view("layout/header");
 			</form>
 		</div>
 	</div>
-
-	
-
 	<div class="m-portlet m-portlet--mobile">
 		<div class="m-portlet__body">
 			<!--begin: Datatable -->
@@ -727,6 +724,7 @@ $this->load->view("layout/header");
 								if(dataGet.status == 'error'){
 									alert(dataGet.error_message);
 								}else{
+									// console.log(dataGet);
 									if(dataGet.newtime != ''){
 										$(startTime).val(dataGet.newtime);
 									}
