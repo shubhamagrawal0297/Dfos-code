@@ -1,4 +1,9 @@
 <?php $this->load->view("layout/header"); ?>
+<style>
+    .dt-buttons {
+        right: 0px !important;
+    }
+</style>
 <div class="m-content">
     <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
         <div class="m-portlet__head">
@@ -20,48 +25,49 @@
                 <?php if (isset($global_tag_id)) { ?>
                     <input type="hidden" name="global_tag_id" value="<?= $global_tag_id; ?>">
                 <?php } ?>
-
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label for="example-email-input" class="form-label">
-                                Tag Name <span class="required-star">*</span>
-                            </label>
-                            <input class="form-control m-input" type="text" value="<?= isset($global_tag_id) ? $edit_data->global_tag_name : ''; ?>" id="example-email-input" name="global_tag_name" required="">
+                <div class="m-portlet__body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="example-email-input" class="form-label">
+                                    Tag Name <span class="required-star">*</span>
+                                </label>
+                                <input class="form-control m-input" type="text" value="<?= isset($global_tag_id) ? $edit_data->global_tag_name : ''; ?>" id="example-email-input" name="global_tag_name" required="">
+                            </div>
                         </div>
-                    </div>
 
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label for="example-email-input" class="form-label">
-                                Tag Type <span class="required-star">*</span>
-                            </label>
-                            <select name="global_tag_type" id="global_tag_type" class="form-control m-select2" required="">
-                                <option></option>
-                                <option value="question" <?= isset($global_tag_id) && $edit_data->global_tag_type == 'question' ? 'selected' : ''; ?>>
-                                    Question
-                                </option>
-                                <option value="checksheet" <?= isset($global_tag_id) && $edit_data->global_tag_type == 'checksheet' ? 'selected' : ''; ?>>
-                                    Checksheet
-                                </option>
-                                <option value="section" <?= isset($global_tag_id) && $edit_data->global_tag_type == 'section' ? 'selected' : ''; ?>>
-                                    Section
-                                </option>
-                            </select>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="example-email-input" class="form-label">
+                                    Tag Type <span class="required-star">*</span>
+                                </label>
+                                <select name="global_tag_type" id="global_tag_type" class="form-control m-select2" required="" style="width:100%;">
+                                    <option></option>
+                                    <option value="question" <?= isset($global_tag_id) && $edit_data->global_tag_type == 'question' ? 'selected' : ''; ?>>
+                                        Question
+                                    </option>
+                                    <option value="checksheet" <?= isset($global_tag_id) && $edit_data->global_tag_type == 'checksheet' ? 'selected' : ''; ?>>
+                                        Checksheet
+                                    </option>
+                                    <option value="section" <?= isset($global_tag_id) && $edit_data->global_tag_type == 'section' ? 'selected' : ''; ?>>
+                                        Section
+                                    </option>
+                                </select>
+                            </div>
                         </div>
-                    </div>
 
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label for="example-email-input" class="form-label">
-                                Tag Module <span class="required-star">*</span>
-                            </label>
-                            <select name="module_id[]" id="module_id" class="form-control m-select2" required="" multiple>
-                                <option value="">Select Tag Module Type</option>
-                                <?php foreach ($module_list as $key => $mvalue) { ?>
-                                    <option value="<?= $mvalue->module_id; ?>" <?= isset($global_tag_id) && in_array($mvalue->module_id, explode(',', $edit_data->module_id)) ? "selected" : ""; ?>><?= $mvalue->module_name; ?></option>
-                                <?php } ?>
-                            </select>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="example-email-input" class="form-label">
+                                    Tag Module <span class="required-star">*</span>
+                                </label>
+                                <select name="module_id[]" id="module_id" class="form-control m-select2" required="" multiple style="width:100%;">
+                                    <option value="">Select Tag Module Type</option>
+                                    <?php foreach ($module_list as $key => $mvalue) { ?>
+                                        <option value="<?= $mvalue->module_id; ?>" <?= isset($global_tag_id) && in_array($mvalue->module_id, explode(',', $edit_data->module_id)) ? "selected" : ""; ?>><?= $mvalue->module_name; ?></option>
+                                    <?php } ?>
+                                </select>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -89,14 +95,14 @@
     <div class="m-portlet m-portlet--mobile">
         <div class="m-portlet__body">
             <!-- Remove reset button form here  #Maulik@22-03-2024 -->
-            <table id="sample_1" class="table-bordered display nowrap" style="width:100%">
+            <table id="sample_1" class="table-bordered display hidden">
                 <thead>
                     <tr>
                         <th>Tag Name</th>
                         <th>Tag Type</th>
                         <th>Tag Module</th>
                         <th>Tag Module Type</th>
-                        <th>Action</th>
+                        <th class="text-center">Action</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -117,12 +123,26 @@
                                 <td><?= $value->global_tag_type; ?></td>
                                 <td><?= (!empty($module_data) ? $module_data['moduleName'] : ''); ?></td>
                                 <td><?= $value->global_tag_module_type; ?></td>
-                                <td>
-                                    <a href="<?= site_url(); ?>admin/global/question/tag/list?global_tag_id=<?= $value->global_tag_id; ?>"><i class="flaticon-edit-1 editIcon"></i></a>
-                                    <!-- <a href="<?= site_url(); ?>admin/global/question/tag/delete/<?= $value->global_tag_id; ?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon"></i></a> -->
-                                    <!-- @Maulik@18062024 - remove data from controls when clicking on delete after click on edit -->
-                                    <a href="<?= site_url(); ?>admin/global/question/tag/delete/<?= $value->global_tag_id; ?>" onclick="return confirmDelete();" id="deleteIcon"><i class="fa fa-trash-o deleteIcon"></i></a>
+
+                                <td class="text-center">
+                                    <div class="dropdown">
+                                        <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
+                                            <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">
+                                        </a>
+                                        <div class="dropdown-menu dropdown-menu-right">
+
+                                            <a class="dropdown-item" href="<?= site_url(); ?>admin/global/question/tag/list?global_tag_id=<?= $value->global_tag_id; ?>">
+                                                <img src="<?= site_url(); ?>assets/image_used/edit.svg" alt="Edit"> Edit
+                                            </a>
+                                            <a class="dropdown-item" href="<?= site_url(); ?>admin/global/question/tag/list?global_tag_id=<?= $value->global_tag_id; ?>" onclick="return confirm('Are you sure want to delete?')">
+                                                <img src="<?= site_url(); ?>assets/image_used/Delete.svg" alt="Delete" class="deleteIcon ml-0"> Delete
+                                            </a>
+
+
+                                        </div>
+                                    </div>
                                 </td>
+                              
                             </tr>
                     <?php
                         }
@@ -139,34 +159,34 @@
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 <script type="text/javascript">
     $('#sample_1').dataTable({
-        dom: 'Bfrtip',
+        "bSort": false,
+        "ordering": false,
         order: [],
-        buttons: [{
-                extend: 'excel',
-                text: 'Export to Excel'
-            } //'excel'
+        dom: 'fBrtlip',
+        buttons: [
+            //'excel'
+            {
+                extend: 'excelHtml5',
+                text: '<img src="<?= site_url(); ?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+                titleAttr: 'Excel',
+                exportOptions: {
+                    columns: ':not(:last-child)', // Export all columns except the last one (Action column)
+                }
+            },
         ],
+        "language": {
+            "search": '<img src="<?= site_url(); ?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+            "searchPlaceholder": "Search",
+            "lengthMenu": '_MENU_ items per page',
+            "info": '_START_ - _END_ of _TOTAL_ items',
+        },
+        "drawCallback": function(settings) {
+            $(".company_status_change").bootstrapSwitch();
+        },
         aoColumnDefs: [{
             bSortable: false,
             aTargets: [-1]
         }]
-    });
-    $(document).on('click', '.resetFilter', function() {
-        $('#sample_1').DataTable().destroy();
-
-        $("#sample_1").DataTable({
-            dom: 'Bfrtip',
-            order: [],
-            buttons: [{
-                    extend: 'excel',
-                    text: 'Export to Excel'
-                } //'excel'
-            ],
-            aoColumnDefs: [{
-                bSortable: false,
-                aTargets: [-1]
-            }]
-        });
     });
 </script>
 
