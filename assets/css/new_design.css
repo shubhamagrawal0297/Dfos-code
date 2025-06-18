@@ -391,3 +391,18 @@
         border-color: transparent !important;
         color: #ffffff !important;
         background-color: transparent !important; } 
+    .datepicker table tr td.disabled{
+		background-color: #F8FAFC !important;
+	}
+
+
+
+    /* Added for datepicker and timepicker by @bhavesh-18062025 */
+    /* Add to your stylesheet - temporary debug rule */
+    .bootstrap-timepicker-widget, 
+    .datepicker-dropdown {
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        /* background: red !important; Make it obvious */
+    }

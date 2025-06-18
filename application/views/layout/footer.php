@@ -366,7 +366,7 @@
 	}
 
 
-
+	
 	//@bhavesh@18062025 - Dropdown Manager with Full Interaction Support
 	// Dropdown Manager with Full Interaction Support
 	// Robust Dropdown Manager with Error Handling
@@ -378,7 +378,8 @@
 				this.setupModalIntegration();
 				this.setupItemHandlers();
 				this.setupDocumentClickHandler();
-				console.log('DropdownManager initialized successfully');
+				//this.setupPickerWidgets(); // New method for pickers
+				//console.log('DropdownManager initialized successfully');
 			} catch (error) {
 				console.error('Initialization error:', error);
 			}
@@ -396,15 +397,11 @@
 		setupDropdowns: function() {
 			// Verify dropdown elements exist
 			if ($('.dropdown').length === 0) {
-				console.warn('No dropdown elements found');
+				//console.warn('No dropdown elements found');
 				return;
 			}
 
 			$('.dropdown').each(function() {
-				// var $dropdown = $(this);
-				// var $toggle = $dropdown.find('.dropdown-toggle');
-				// var $menu = $dropdown.find('.dropdown-menu');
-
 				var $dropdown = $(this);
 				var $toggle = $dropdown.find('[data-toggle="dropdown"]');
 				var $menu = $dropdown.find('.dropdown-menu');
@@ -419,7 +416,7 @@
 					// Safe toggle handler
 					$toggle.off('click.dropdown').on('click.dropdown', function(e) {
 						e.preventDefault();
-						console.log('Dropdown toggle clicked');
+						//console.log('Dropdown toggle clicked');
 
 						// Close other dropdowns
 						$('.dropdown-menu').not($menu).hide();
@@ -433,10 +430,69 @@
 						}
 					});
 				} else {
-					console.warn('Dropdown elements missing in:', $dropdown);
+					//console.warn('Dropdown elements missing in:', $dropdown);
 				}
 			});
 		},
+
+		// Add this new method for picker widgets
+		/*setupPickerWidgets: function() {
+			// Timepicker with proper body attachment
+			$('#end_time').timepicker({
+				defaultTime: '00:00:00',
+				minuteStep: 1,
+				secondStep: 1,
+				showSeconds: true,
+				showMeridian: false,
+				modalBackdrop: false,
+				appendTo: 'body' // Explicitly append to body
+			}).on('show.timepicker', function(e) {
+				console.log('Timepicker DOM element exists:', $('.bootstrap-timepicker-widget').length > 0);
+				// var widget = $('.bootstrap-timepicker-widget');
+				// widget.css({
+				// 	'z-index': '99999',
+				// 	'display': 'block',
+				// 	'position': 'fixed' // Changed from absolute to fixed
+				// });
+
+				// $('.bootstrap-timepicker-widget')
+				// 	.css({
+				// 		'display': 'block !important',
+				// 		'opacity': '1 !important',
+				// 		'visibility': 'visible !important'
+				// 	})
+				// 	.show();
+				
+				// console.log('Current display value:', 
+				// 	$('.bootstrap-timepicker-widget').css('display'));
+
+				// Bring to front when shown
+            	$('.bootstrap-timepicker-widget').css('z-index', '99999');
+
+			});
+
+			// Datepicker with explicit container
+			$('.datepicker').datepicker({
+				format: 'yyyy-mm-dd',
+				autoclose: true,
+				todayHighlight: true,
+				container: 'body' // Explicit container
+			}).on('show', function(e) {
+				// Bring to front when shown
+            	//$('.datepicker-dropdown').css('z-index', '99999');
+
+				$('.datepicker-dropdown').css({
+					'z-index': '99999',
+					'position': 'fixed'
+				});
+			});
+
+			// Prevent picker clicks from triggering dropdown close
+			$(document).on('click', '.bootstrap-timepicker-widget, .datepicker-dropdown', function(e) {
+				e.stopPropagation();
+				e.stopImmediatePropagation(); // Add this
+			});
+		},*/
 
 		// NEW METHOD: Handle clicks outside dropdowns
 		setupDocumentClickHandler: function() {
@@ -463,9 +519,9 @@
 				var scrollY = window.scrollY || document.documentElement.scrollTop;
 				var windowHeight = window.innerHeight;
 				
-				/*var topPosition = (spaceBelow > menuHeight) 
-					? toggleRect.bottom + window.scrollY 
-					: toggleRect.top + window.scrollY - menuHeight;*/
+				// var topPosition = (spaceBelow > menuHeight) 
+				// 	? toggleRect.bottom + window.scrollY 
+				// 	: toggleRect.top + window.scrollY - menuHeight;
 
 				// Determine best position (prioritize below if possible)
 				let topPosition;
@@ -507,6 +563,8 @@
 			// Safe modal handlers
 			$(document).on('show.bs.modal.dropdownGlobal', '.modal', function() {
 				$('.dropdown-menu').hide();
+				// Hide any visible pickers when modal opens
+            	//$('.bootstrap-timepicker-widget, .datepicker-dropdown').hide();
 			});
 
 			$(document).on('hidden.bs.modal.dropdownGlobal', '.modal', function() {
@@ -553,7 +611,7 @@
 	$(document).ready(function() {
 		// Verify jQuery is loaded
 		if (typeof jQuery === 'undefined') {
-			console.error('jQuery is not loaded');
+			//console.error('jQuery is not loaded');
 			return;
 		}
 		
@@ -577,6 +635,6 @@
 	}
 	// Close dropdowns when clicking outside
 	//@bhavesh@18062025 - End Dropdown Manager with Full Interaction Support
-
+	
 
 </script>
