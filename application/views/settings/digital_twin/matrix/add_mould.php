@@ -287,7 +287,7 @@ $this->load->view("layout/header");
 						</tr>`;
     	$("#sample_2").append(rowHtml);
     });
-    $("#sample_2").on('click','.unitkpideleterow',function(){
+    $(document).on('click','.unitkpideleterow',function(){
         var id = $(this).attr("data-id");
         if(typeof id !='undefined' && id != ''){
             var confirm_action = confirm("Are you sure to delete!");

@@ -375,7 +375,7 @@ $selected_resources = $user_data->user_resources; // PHP array
 	// // @maulik@29-08-2024 ##Userpersona
 	$('#user_group').select2({
 		placeholder:"Select Group",
-		dropdownParent: $('#map-usermodel'),
+		//dropdownParent: $('#map-usermodel'),
     });
 	// end@maulik
 

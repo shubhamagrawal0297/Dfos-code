@@ -194,7 +194,7 @@ function ajaxTableLoad(is_filter=null){
     });
 }
 
-$("#sample_1").on("click", ".editShiftHour", function(){
+$(document).on("click", ".editShiftHour", function(){
     var shift_id = $(this).attr("rel");
     $.ajax({
         type: 'get',
@@ -211,7 +211,7 @@ $("#btnAddShift").on("click",function(e){
     e.preventDefault();
     addEditShift();
 });
-$("#sample_1").on("click", ".editShiftBtn", function(e){
+$(document).on("click", ".editShiftBtn", function(e){
     e.preventDefault();
     var shift_id = $(this).attr("rel");
     addEditShift(shift_id);

@@ -408,7 +408,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
     });
 
 
-    $("#sample_1").on("click", ".mapMaterial", function() {
+    $(document).on("click", ".mapMaterial", function() {
         var material_id = $(this).attr("rel");
         $.ajax({
             type: 'get',
