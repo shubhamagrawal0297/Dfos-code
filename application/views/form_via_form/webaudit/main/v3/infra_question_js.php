@@ -9,16 +9,18 @@
     var fvf_schedule_id = "<?= $fvf_schedule_id; ?>";
     var sitecount = "<?= !empty($sitecount) ? $sitecount : ''; ?>";
     var plantlist = "<?= !empty($plantlist) ? count($plantlist) : 0; ?>";
-
+    var fvf_main_resource_id;
+    var fvf_main_plant_id;
+    var fvf_main_area_id;
     <?php
     //@mitesh@09062025#CloneWithInfraData
     $infra_answers = $other_data ? $other_data->audit_data : '';
     if(isset($is_clone_icon) && $is_clone_icon==1)
     {
         ?>
-        is_fvf_main_plant = "<?=$infra_answers && isset($infra_answers->plant_id) ? $infra_answers->plant_id : ''?>";
-        is_fvf_main_area = "<?=$infra_answers && isset($infra_answers->area_id) ? $infra_answers->area_id : ''?>";
-        is_fvf_main_resource = "<?=$infra_answers && isset($infra_answers->resource_id) ? $infra_answers->resource_id : ''?>";
+        fvf_main_plant_id = "<?=$infra_answers && isset($infra_answers->plant_id) ? $infra_answers->plant_id : ''?>";
+        fvf_main_area_id = "<?=$infra_answers && isset($infra_answers->area_id) ? $infra_answers->area_id : ''?>";
+        fvf_main_resource_id = "<?=$infra_answers && isset($infra_answers->resource_id) ? $infra_answers->resource_id : ''?>";
         <?php
     }
     ?>
@@ -31,7 +33,7 @@
             var site_id = $("#infra_siteid").val();
             $("#infra_plantid").empty();
             $("#infra_areaid").empty();
-            plantlistInfra(site_id,is_fvf_main_plant); //@mitesh@09062025#CloneWithInfraData - Plant Id passed as argument
+            plantlistInfra(site_id,fvf_main_plant_id); //@mitesh@09062025#CloneWithInfraData - Plant Id passed as argument
         }
         $("#infra_siteid").on("change", function (e) {
             var site_id = $(this).val();
@@ -116,9 +118,9 @@
                             .department_name + "</option>");
                     });
 
-                    if(is_fvf_main_area) //@mitesh@09062025#CloneWithInfraData
+                    if(fvf_main_area_id) //@mitesh@09062025#CloneWithInfraData
                     {
-                        $("#infra_areaid").val(is_fvf_main_area).trigger("change");
+                        $("#infra_areaid").val(fvf_main_area_id).trigger("change");
                     }
 
                     if (is_fvf_main_line != 0 && typeof areacount != 'undefined' && areacount == 1) {
@@ -291,9 +293,9 @@
                             .resource_name + "</option>");
                     });
 
-                    if(is_fvf_main_resource) //@mitesh@09062025#CloneWithInfraData
+                    if(fvf_main_resource_id) //@mitesh@09062025#CloneWithInfraData
                     {
-                        $("#infra_resourceid").val(is_fvf_main_resource).trigger("change");
+                        $("#infra_resourceid").val(fvf_main_resource_id).trigger("change");
                     }
 
                     if (is_fvf_main_subresource != 0 && typeof resourcecount != 'undefined' && resourcecount ==
