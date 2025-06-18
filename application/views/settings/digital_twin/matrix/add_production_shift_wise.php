@@ -40,7 +40,7 @@ $this->load->view("layout/header");
 				<div class="m-portlet__head-title">
 					<h3 class="m-portlet__head-text"><?=$locations ? $locations->location_name : '';?> / Shift Based Production Planning Add</h3>
 					<!-- <i class="fa fa-calculator" id="getPlan" onclick="functionModelChange('1')" style="font-size: 30px;color: #555696;margin-top: 3px;cursor: pointer;" title="Get Plan Production" ></i> -->
-					<a href="javascript:void(0)" id="getPlan" onclick="functionModelChange('1')" title="Get Plan Production" class="btn btn-white hidden" style="position: absolute; right: 38px; margin-top:-7px; background-color: #F8FAFC"><img src="<?=site_url();?>assets/image_used/calculator.svg" width="16px" style="margin-right: 8px;">Calculate</a>
+					<a href="javascript:void(0)" id="getPlan" onclick="functionModelChange('1')" title="Get Plan Production" class="btn btn-white btn-calculate"><img src="<?=site_url();?>assets/image_used/calculator.svg" width="16px" style="margin-right: 8px;">Calculate</a>
 				</div>
 			</div>
 		</div>
@@ -290,9 +290,10 @@ $this->load->view("layout/header");
 
 												<a class="dropdown-item status_btn" title="Stop" rel="<?=$row->id;?>" ><img src="<?= site_url(); ?>assets/image_used/stop-circle.svg?>"> Stop </a>
 											<?php endif; ?>
-											<?php if($row->extend_status == 1  && !empty($plan_status)) : ?>
+											<?php if($row->extend_status == 1  && !empty($plan_status) && $row->planned_status != 'Stopped') : ?>
 												<a class="dropdown-item extended_plan_show" title="Plan Extended" rel="<?=$row->id;?>" rel1="<?=date('d-m-Y',strtotime($row->end_date));?>" data-id1="<?=$row->end_time;?>" ><img src="<?= site_url(); ?>assets/image_used/extend.svg?>"> Plan Extended </a>
 												<!-- <button class="btn btn-success extended_plan_show ml-2" title="Plan Extended" rel="<?=$row->id;?>" rel1="<?=date('d-m-Y',strtotime($row->end_date));?>" data-id1="<?=$row->end_time;?>" >Plan Extended</button> -->
+												<a class="dropdown-item status_btn" title="Stop" rel="<?=$row->id;?>" ><img src="<?= site_url(); ?>assets/image_used/stop-circle.svg?>"> Stop </a>
 											<?php endif; ?>
 											<?php if($user_role == 2 || $user_role == 8 || $user_role == 5 || $user_role == 7) : ?>
 												<?php if($row->extend_status == 0 && count($plan_status) > 0 && $row->planned_status == 'Planned') : ?>

@@ -1340,14 +1340,14 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
 
         <?php if (in_array($user_role, array(2, 7))) : ?>
                 <!-- @Maulik@24122024 - ## change setup infra icon -->
-                <li class="m-menu__item dashboardMenu" aria-haspopup="true">
+                <!-- <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                     <a href="<?= site_url(); ?>admin/Dcode" class="m-menu__link">
                         <img src="<?= site_url(); ?>assets/image_used/setup-infra.png" alt="Dcode" class="m-menu__link-icon" style="width: 30px; height: 30px;">
                         <span class="m-menu__link-text">
                             Dcode
                         </span>
                     </a>
-                </li>
+                </li> -->
             <?php endif; ?>
 
     </ul>
