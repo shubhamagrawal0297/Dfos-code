@@ -585,7 +585,8 @@ class FormQuestionNewControllerApi extends REST_Controller
                     "Number",
                     "Date",
                     "DateTime"
-                ]
+                ],
+                "is_api_validation"=>$formData->is_api_validation //@mitesh@17062025#RemoveAddNewRowButtonInCaseOfIsAPIValidation=1
             );
 
             //@kiran@02082024#saveasdraftapikiran - Show draft alert if draft already exists for this form

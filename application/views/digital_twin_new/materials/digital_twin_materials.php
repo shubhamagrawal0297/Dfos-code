@@ -280,7 +280,7 @@ $(document).on('change', '.material_compatibility', function(e) {
 
 });
 
-$("#sample_1").on("click", ".mapMaterial", function(){
+$(document).on("click", ".mapMaterial", function(){
     var material_id = $(this).attr("rel");
     $.ajax({
         type: 'get',
@@ -301,7 +301,7 @@ $("#btnAddMaterialtag").on("click",function(e){
     e.preventDefault();
     window.location.href = site_url + "admin/material/type/tag";
 });
-$("#sample_1").on("click", ".editMaterialBtn", function(e){
+$(document).on("click", ".editMaterialBtn", function(e){
     e.preventDefault();
     var material_id = $(this).attr("rel");
     addEditMaterial(material_id);
@@ -318,7 +318,7 @@ function addEditMaterial(material_id=null){
     });
 }
 //@bhavesh-22052205 - Qrcode display in modal
-$("#sample_1").on("click", ".qrCode", function(){
+$(document).on("click", ".qrCode", function(){
     var userQr = $(this).attr("rel");
     $(".userQrCodeDiv").html('<img src="'+userQr+'" alt="QR code" style="width:100%" />');
     $('#qrCodeModel').modal('toggle');

@@ -146,7 +146,7 @@ $("#btnAddBot").on("click",function(e){
     e.preventDefault();
     addEditBot();
 });
-$("#sample_1").on("click", ".editBotBtn", function(e){
+$(document).on("click", ".editBotBtn", function(e){
     e.preventDefault();
     var bot_id = $(this).attr("rel");
     addEditBot(bot_id);

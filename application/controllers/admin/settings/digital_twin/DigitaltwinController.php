@@ -881,12 +881,13 @@ class DigitaltwinController extends CI_Controller {
                 );
                 if(!empty($plan_production_type) && ($plan_production_type == 'quantity' || $plan_production_type == 'shift')){
                     // $plan_npa = $this->DigitalTwinModel->get_npa_diff($mouldId,$dataArray['start_time'],$dataArray['start_date'],$dataArray['end_time'],$dataArray['end_date'],$this->company_id);
-                    if(!empty($total_npa) && $total_npa > 0){
-                        $dataArray['plan_npa'] = $total_npa; 
-                    }else{
-                        $plan_npa = $this->calculateend_npa($mouldId,$total_plan_production[$key],$start_time[$key],$start_date[$key]);
-                        $dataArray['plan_npa'] = !empty($plan_npa) ? $plan_npa : 0;
-                    } 
+                    $dataArray['plan_npa'] = $total_npa ?? 0; 
+                    // if(!empty($total_npa) && $total_npa > 0){
+                    //     $dataArray['plan_npa'] = $total_npa; 
+                    // }else{
+                    //     $plan_npa = $this->calculateend_npa($mouldId,$total_plan_production[$key],$start_time[$key],$start_date[$key]);
+                    //     $dataArray['plan_npa'] = !empty($plan_npa) ? $plan_npa : 0;
+                    // } 
                 }else{
                     $plan_npa = $this->DigitalTwinModel->get_npa_diff($mouldId,$start_time[$key],$start_date[$key],$end_time[$key],$end_date[$key],$this->company_id);
                     $dataArray['plan_npa'] = !empty($plan_npa) ? $plan_npa : 0;
@@ -1374,12 +1375,7 @@ class DigitaltwinController extends CI_Controller {
                     if($plan_production_type == 'shift'){
                         $dataArray['plan_npa'] = $total_npa[$key] ?? 0; 
                     }else{
-                        if(!empty($total_npa) && $total_npa > 0){
-                            $dataArray['plan_npa'] = $total_npa; 
-                        }else{
-                            $plan_npa = $this->calculateend_npa($mouldId,$total_plan_production[$key],$start_time[$key],$start_date[$key]);
-                            $dataArray['plan_npa'] = !empty($plan_npa) ? $plan_npa : 0;
-                        }
+                        $dataArray['plan_npa'] = $total_npa; 
                     }
                     
 
