@@ -121,6 +121,16 @@ class BotAuditSubmissionController extends REST_Controller {
                 $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$nc_id,$updatencaudit);
             }
             //end
+
+            //@kiran@19062025 - 387970 - Need to call this dag and pass audit id and url on any form audit, edit of an audit, or deletion in an audit:
+            if($is_final_audited == 1){
+                $this->load->model('v3/BotModel');
+                $postdata = $this->input->post();
+                unset($postdata['token']);
+                $postdata['url'] = site_url();
+                $this->BotModel->auditSubmitCombinedTableBotStatic($postdata);
+            }
+            //end
             
             $response = [
                 'status' => 'success',
