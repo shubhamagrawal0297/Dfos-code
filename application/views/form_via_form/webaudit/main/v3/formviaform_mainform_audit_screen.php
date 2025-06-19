@@ -838,6 +838,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
     //Execute on click on NC button
     function markAsNCchecked(thiselement, question_id, cloneId = '0', taskResposiblityId = false, callFrom = "", setNCbuttonActive = null, workFlowData = null) {
+        
+        $("#loading_ajax").show();
+
         workFlowData = workFlowData ? (JSON.parse(workFlowData)) : '';
         let questionSelector = question_id + "_" + cloneId;
         let qndiv = $('.question_ans_options_' + questionSelector);
@@ -881,6 +884,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             if (!taskResposiblityId) {
                 ncmarkedDiv.hide();
             }
+
+            $("#loading_ajax").hide();
+            
             return false;
         } else {
             ncmarkedDiv.show();
@@ -907,6 +913,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             data: requestData,
             dataType: 'json',
             beforeSend: function() {
+                $("#loading_ajax").show();
                 $(ncmarkedDiv).find('.action-workflow-div').hide(); //NC Details Div with Action Node Data
                 $(ncmarkedDiv).find('.action-div-normal').hide(); // NC Details Div without Action Node Data (When no Action Node data found)
             },
@@ -981,6 +988,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                             '.m_datepicker_date_targetdate').prop('required', false);
                     }
                 }
+            },
+            complete:function(){
+                $("#loading_ajax").hide();
             }
         });
         //Check Action Node - End #ActionNodeCheck
@@ -2504,50 +2514,52 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                             return false;
                         }
 
-                        $.ajax({
-                            url: actionUrl, // Replace with your server endpoint URL
-                            type: 'POST', // HTTP method (POST or GET)
-                            data: formData, // Data to be sent to the server
-                            dataType: 'json', // Expected response type
-                            success: function(response) {
-                                // response = JSON.parse(response);
-                                if (response.csrf_token) {
-                                    $("#fvfAuditForminput[name=csrf_token]").val(response.csrf_token);
-                                }
-
-                                if (response.redirection_url) {
-                                    if (response.redirection_url == "backStep2") {
-                                        window.history.go(-2);
-                                    } else {
-                                        // Check if the redirection URL starts with "https://" or "http://"
-                                        if (response.redirection_url.startsWith("https://") || response.redirection_url.startsWith("http://")) {
-                                            window.location.href = response.redirection_url; // Use the URL as is
-                                        } else {
-                                            // Prepend the base URL if it's not an absolute URL
-                                            window.location.href = "<?= site_url() ?>" + response.redirection_url;
-                                        }
+                        setTimeout(function(){
+                            $.ajax({
+                                url: actionUrl, // Replace with your server endpoint URL
+                                type: 'POST', // HTTP method (POST or GET)
+                                data: formData, // Data to be sent to the server
+                                dataType: 'json', // Expected response type
+                                success: function(response) {
+                                    // response = JSON.parse(response);
+                                    if (response.csrf_token) {
+                                        $("#fvfAuditForminput[name=csrf_token]").val(response.csrf_token);
                                     }
-                                } else {
-                                    swal.fire(response.message);
+
+                                    if (response.redirection_url) {
+                                        if (response.redirection_url == "backStep2") {
+                                            window.history.go(-2);
+                                        } else {
+                                            // Check if the redirection URL starts with "https://" or "http://"
+                                            if (response.redirection_url.startsWith("https://") || response.redirection_url.startsWith("http://")) {
+                                                window.location.href = response.redirection_url; // Use the URL as is
+                                            } else {
+                                                // Prepend the base URL if it's not an absolute URL
+                                                window.location.href = "<?= site_url() ?>" + response.redirection_url;
+                                            }
+                                        }
+                                    } else {
+                                        swal.fire(response.message);
+                                        // Re-enable the buttons
+                                        submitBtn.prop('disabled', false);
+                                        $("#draftBtn").prop('disabled', false);
+                                    }
+
+                                },
+                                error: function(xhr, status, error) {
+                                    // Handle AJAX errors
+                                    // console.log(xhr);
+                                    // console.log(status);
+                                    // console.log(error);
+
+                                    // swal.fire("An error occurred: " + error);
+                                    swal.fire("Something went wrong! Please reload the page and try again");
                                     // Re-enable the buttons
                                     submitBtn.prop('disabled', false);
                                     $("#draftBtn").prop('disabled', false);
                                 }
-
-                            },
-                            error: function(xhr, status, error) {
-                                // Handle AJAX errors
-                                // console.log(xhr);
-                                // console.log(status);
-                                // console.log(error);
-
-                                // swal.fire("An error occurred: " + error);
-                                swal.fire("Something went wrong! Please reload the page and try again");
-                                // Re-enable the buttons
-                                submitBtn.prop('disabled', false);
-                                $("#draftBtn").prop('disabled', false);
-                            }
-                        });
+                            });
+                        },100);
                         //} //Commented by @mitesh@20032025#SaveAsDraftIssue
                     }
                 }
