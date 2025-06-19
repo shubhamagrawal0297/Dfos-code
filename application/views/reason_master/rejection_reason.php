@@ -46,7 +46,9 @@ $this->load->view("layout/header");
 
 </style>
 <div class="m-content">
-	<div class="row">
+	
+	<?php $this->load->view('reason_master/master_header'); ?>
+	<!-- <div class="row">
 		<div class="col-md-12">
 			<div class="m-portlet m-portlet--tab">
 				<div class="m-portlet__head">
@@ -68,7 +70,7 @@ $this->load->view("layout/header");
 				</div>
 			</div>
 		</div>
-	</div>
+	</div> -->
 	<div class="row">
 		<div class="col-md-12">
 			<div class="m-portlet m-portlet--tab">
