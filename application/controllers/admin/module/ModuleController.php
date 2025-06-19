@@ -5,6 +5,7 @@ class ModuleController extends CI_Controller
     public function __construct()
     {
         parent::__construct();
+
         // error_reporting(E_ALL);
         // ini_set('display_errors', '1');
         $this->load->model('User');
@@ -16,11 +17,15 @@ class ModuleController extends CI_Controller
         $this->load->model('LocationModel');
         $this->load->model('IOTModel');
         $this->load->model('ThingsConnectModel');
+        
         $this->load->helper('directory');
+       
         if (!isset($this->session->userdata("is_user_logged_in")['USER_ID'])) {
             redirect("login", 'refresh');
             die();
+            
         }
+        
         $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
         $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
         $this->Authorization = $this->AuditDashModel->getUserAuthToken($this->user_id);
@@ -5100,5 +5105,114 @@ class ModuleController extends CI_Controller
                 write_file($indexPath, $indexContent);
             }
         }
+    }
+
+     /*@Nilesh @13062025 Add/Edit Module Info */
+    public function moduleInfoEdit($module_id)
+    {
+        $id = $this->input->get("id");
+        #brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+
+        if (!$module_id) {
+            redirect('admin/module/new/list', 'refresh');
+        }
+
+        $edit_data = $this->SitefunctionIot->get_data_by_id("module_info","id",$id,"*",array(),"","","","row");
+
+        $data['edit_data'] = $edit_data;
+        $data['module_id'] = $module_id;
+
+        $data['list'] = $this->SitefunctionIot->get_data_by_id("module_info","module_id",$module_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"));
+        $data['module_details'] = $this->Sitefunction->fetchData('modules', array("module_id" => $module_id),"module_id,module_name,created_at")[0] ?? '';
+
+        // echo "<pre>";print_r($this->data['module_details']);exit;
+        $this->load->view("module/module_new/module_info", $data);
+    }
+
+    // @Nilesh@13062025## module info store 
+    public function moduleInfostore()
+    {
+        $module_id = $this->input->post('module_id');
+        $info_id = $this->input->post('id');
+        $info_title = $this->input->post('info_title');
+        $info_description = $this->input->post('info_description');
+        
+        //@Nilesh@13062025#moduledetailnewrow
+        $alreadyData = null;
+        if($info_id){
+            $alreadyData = $this->SitefunctionIot->get_data_by_id("module_info","id",$info_id,"*",array(),"","","","row");
+
+        }
+        //End
+
+        #brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+
+        if ($alreadyData) {
+            $update_module_details_data = array(
+                "module_id" => $module_id ?? 0,
+                "company_id" => $this->company_id,
+                "info_title" => $info_title ?? null,
+                "info_description" => $info_description ?? null,
+                "updated_at" => CURRENT_DATETIME,
+            );
+            
+            //@Nilesh@01042025#moduledetailnewrow
+            if (isset($_FILES['attachment_file']) && $_FILES['attachment_file']) {
+                $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/'.$module_id.'/module-attachments/';
+                $argFile = (object)array("fileName" => 'attachment_file',"upload_path" => $upload_path);
+                $payment_temp_file = $this->ImageUpload->imageUploadNew($argFile);
+                if ($payment_temp_file) {
+                    $update_module_details_data['info_attachment'] = $payment_temp_file;
+                    $update_module_details_data['info_attachment_file_path'] = $this->company_id . '/'.$module_id.'/module-attachments/'.$payment_temp_file;
+                }
+            }
+            //end
+
+            $this->SitefunctionIot->updateData("module_info", "id", $info_id, $update_module_details_data);
+            $this->session->set_flashdata('success', 'Updated Successfully.');
+        } else {
+            $insert_data = array(
+                "module_id" => $module_id ?? 0,
+                "company_id" => $this->company_id,
+                "info_title" => $info_title ?? null,
+                "info_description" => $info_description ?? null,
+                "created_at" => CURRENT_DATETIME,
+                "updated_at" => CURRENT_DATETIME,
+            );
+
+            //@Nilesh@13062025#moduledetailnewrow
+            if (isset($_FILES['attachment_file']) && $_FILES['attachment_file']) {
+                $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/'.$module_id.'/module-attachments/';
+                $argFile = (object)array("fileName" => 'attachment_file',"upload_path" => $upload_path);
+                $payment_temp_file = $this->ImageUpload->imageUploadNew($argFile);
+                if ($payment_temp_file) {
+                    $insert_data['info_attachment'] = $payment_temp_file;
+                    $insert_data['info_attachment_file_path'] = $this->company_id . '/'.$module_id.'/module-attachments/'.$payment_temp_file;
+                }
+            }
+            //end
+
+            $this->SitefunctionIot->insertData("module_info", $insert_data);
+            $this->session->set_flashdata('success', 'Inserted Successfully.');
+        }
+        redirect("admin/module/info/".$module_id);
+    }
+
+    // @Nilesh@13062025## delete module info data
+    public function moduleInfoDelete($id) {
+        if(!$id){
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+        $moduleData = $this->SitefunctionIot->get_data_by_id("module_info","id",$id,"*",array(),"","","","row") ?? FALSE;
+        if(!$moduleData){
+            $this->session->set_flashdata('error', 'Record not found.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+        $deleteData = array("deleted_at" => CURRENT_DATETIME);
+        $this->SitefunctionIot->updateData("module_info", "id", $id, $deleteData);
+        $this->session->set_flashdata('success', 'Deleted Successfully.');
+        redirect("admin/module/info/".$moduleData->module_id);
     }
 }

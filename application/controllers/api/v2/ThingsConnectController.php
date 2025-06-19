@@ -43,6 +43,8 @@ class ThingsConnectController extends REST_Controller {
         }
         
         $headers = $this->input->request_headers();
+         //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';
@@ -247,6 +249,8 @@ class ThingsConnectController extends REST_Controller {
         if(!empty($location_id))
         {
             $headers = $this->input->request_headers();
+            //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
             if (array_key_exists('Authorization', $headers) && !empty($headers['Authorization'])) 
             {
                 $data_array = $this->ThingsConnectModel->model_active_list($location_id);
@@ -290,6 +294,8 @@ class ThingsConnectController extends REST_Controller {
         if(!empty($planning_id) && !empty($plan_end_date) && !empty($plan_end_time))
         {
             $headers = $this->input->request_headers();
+                      //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
             if (array_key_exists('Authorization', $headers) && !empty($headers['Authorization'])) 
             {
 

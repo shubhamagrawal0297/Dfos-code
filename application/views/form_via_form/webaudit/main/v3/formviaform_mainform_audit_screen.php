@@ -2214,6 +2214,14 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 showSeconds: true, //@kiran@31052024
                 autoclose: true
             })
+            .on('show.timepicker', function() { //@mitesh@16062025
+                // Make the hour, minute, and second inputs inside the popup readonly
+                setTimeout(function() {
+                    $('.bootstrap-timepicker-widget input.bootstrap-timepicker-hour').attr('readonly', true);
+                    $('.bootstrap-timepicker-widget input.bootstrap-timepicker-minute').attr('readonly', true);
+                    $('.bootstrap-timepicker-widget input.bootstrap-timepicker-second').attr('readonly', true);
+                }, 10);
+            });
         });
     }
 

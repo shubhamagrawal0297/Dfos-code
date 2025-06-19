@@ -306,7 +306,7 @@ $this->load->view("layout/header");
     	// var rowHtml = '<div class="row col-md-12" id="rowId_'+j+'" ><div class="col-md-3"><div class="form-group"><input type="hidden" value="" name="id[]"><input type="text" class="form-control m-input" name="mould_name[]"    placeholder="Model Name"/></div></div><div class="col-md-2"><div class="form-group"><input type="number" class="form-control m-input" min="1" name="no_of_cavities[]"    placeholder="No. Of Cavities"/></div></div><div class="col-md-2"><div class="form-group"><input type="number" class="form-control m-input" min="1" name="active_cavities[]"    placeholder="No. of Active Cavities"/></div></div><div class="col-md-3"><div class="form-group" style="display: flex;" ><input type="number" class="form-control m-input" min="1" name="ideal_cycle_time[]"    placeholder="Ideal Cycle Time"/></div></div><div class="col-md-2"><div class="form-group" style="display: flex;"><input type="number" class="form-control m-input" name="ict_frequency[]" min="0" value="0" placeholder="No. of Active Cavities"/><i style="float: left;cursor: pointer;" class="fa fa-close mt-3 ml-3 unitkpideleterow" data-id="" data-rel="checkboxOptionTable" onclick="functionDeleteRow('+j+')" ></i></div></div></div>';
     	// $(".boxList").append(rowHtml);
     });
-    $("#sample_2").on('click','.unitkpideleterow',function(){
+    $(document).on('click','.unitkpideleterow',function(){
         var id = $(this).attr("data-id");
         if(typeof id !='undefined' && id != ''){
             var confirm_action = confirm("Are you sure to delete!");

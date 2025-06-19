@@ -697,6 +697,7 @@ class ComputerVisionController extends CI_Controller
                 $this->data['history_list'] = $this->Sitefunction->getIdWiseDataAllData("analog_control_limits_log", "limit_id", $this->data['control_limit']->id);
             }
             // echo "<pre>";print_r($this->data);exit();
+            $this->data['active_twin'] = 'machine';
         }
         $this->load->view('computer_vision/control_limit_log', $this->data);
     }

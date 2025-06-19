@@ -364,4 +364,277 @@
 			// scrollBottomBtn.style.visibility = "hidden";
 		}
 	}
+
+
+	
+	//@bhavesh@18062025 - Dropdown Manager with Full Interaction Support
+	// Dropdown Manager with Full Interaction Support
+	// Robust Dropdown Manager with Error Handling
+	var DropdownManager = {
+		init: function() {
+			try {
+				this.cleanupEventHandlers();
+				this.setupDropdowns();
+				this.setupModalIntegration();
+				this.setupItemHandlers();
+				this.setupDocumentClickHandler();
+				//this.setupPickerWidgets(); // New method for pickers
+				//console.log('DropdownManager initialized successfully');
+			} catch (error) {
+				console.error('Initialization error:', error);
+			}
+		},
+
+		cleanupEventHandlers: function() {
+			// Safely remove existing handlers
+			if ($('.dropdown-toggle').length) {
+				$('.dropdown-toggle').off('.dropdown');
+			}
+			$(document).off('.dropdownGlobal');
+			$(document).off('click.dropdownOutsideClick'); // Clean up our new handler
+		},
+
+		setupDropdowns: function() {
+			// Verify dropdown elements exist
+			if ($('.dropdown').length === 0) {
+				//console.warn('No dropdown elements found');
+				return;
+			}
+
+			$('.dropdown').each(function() {
+				var $dropdown = $(this);
+				var $toggle = $dropdown.find('[data-toggle="dropdown"]');
+				var $menu = $dropdown.find('.dropdown-menu');
+
+				// Verify elements exist before manipulation
+				if ($toggle.length && $menu.length) {
+					// Move menu to body if not already there
+					if (!$menu.parent().is('body')) {
+						$menu.detach().appendTo('body').data('parent', $dropdown);
+					}
+
+					// Safe toggle handler
+					$toggle.off('click.dropdown').on('click.dropdown', function(e) {
+						e.preventDefault();
+						//console.log('Dropdown toggle clicked');
+
+						// Close other dropdowns
+						$('.dropdown-menu').not($menu).hide();
+
+						// Toggle with existence check
+						if ($menu.length) {
+							$menu.toggle();
+							if ($menu.is(':visible')) {
+								DropdownManager.positionMenu($toggle, $menu);
+							}
+						}
+					});
+				} else {
+					//console.warn('Dropdown elements missing in:', $dropdown);
+				}
+			});
+		},
+
+		// Add this new method for picker widgets
+		/*setupPickerWidgets: function() {
+			// Timepicker with proper body attachment
+			$('#end_time').timepicker({
+				defaultTime: '00:00:00',
+				minuteStep: 1,
+				secondStep: 1,
+				showSeconds: true,
+				showMeridian: false,
+				modalBackdrop: false,
+				appendTo: 'body' // Explicitly append to body
+			}).on('show.timepicker', function(e) {
+				console.log('Timepicker DOM element exists:', $('.bootstrap-timepicker-widget').length > 0);
+				// var widget = $('.bootstrap-timepicker-widget');
+				// widget.css({
+				// 	'z-index': '99999',
+				// 	'display': 'block',
+				// 	'position': 'fixed' // Changed from absolute to fixed
+				// });
+
+				// $('.bootstrap-timepicker-widget')
+				// 	.css({
+				// 		'display': 'block !important',
+				// 		'opacity': '1 !important',
+				// 		'visibility': 'visible !important'
+				// 	})
+				// 	.show();
+				
+				// console.log('Current display value:', 
+				// 	$('.bootstrap-timepicker-widget').css('display'));
+
+				// Bring to front when shown
+            	$('.bootstrap-timepicker-widget').css('z-index', '99999');
+
+			});
+
+			// Datepicker with explicit container
+			$('.datepicker').datepicker({
+				format: 'yyyy-mm-dd',
+				autoclose: true,
+				todayHighlight: true,
+				container: 'body' // Explicit container
+			}).on('show', function(e) {
+				// Bring to front when shown
+            	//$('.datepicker-dropdown').css('z-index', '99999');
+
+				$('.datepicker-dropdown').css({
+					'z-index': '99999',
+					'position': 'fixed'
+				});
+			});
+
+			// Prevent picker clicks from triggering dropdown close
+			$(document).on('click', '.bootstrap-timepicker-widget, .datepicker-dropdown', function(e) {
+				e.stopPropagation();
+				e.stopImmediatePropagation(); // Add this
+			});
+		},*/
+
+		// NEW METHOD: Handle clicks outside dropdowns
+		setupDocumentClickHandler: function() {
+			$(document).off('click.dropdownOutsideClick').on('click.dropdownOutsideClick', function(e) {
+				// Check if click is outside any dropdown toggle or menu
+				if (!$(e.target).closest('.dropdown, .dropdown-menu').length) {
+					$('.dropdown-menu').hide();
+				}
+			});
+		},
+
+		positionMenu: function($toggle, $menu) {
+			try {
+				// Verify elements exist
+				if (!$toggle.length || !$menu.length) {
+					console.warn('Cannot position - elements missing');
+					return;
+				}
+
+				var toggleRect = $toggle[0].getBoundingClientRect();
+				var menuHeight = $menu.outerHeight();
+				var spaceBelow = window.innerHeight - toggleRect.bottom;
+				var spaceAbove = toggleRect.top;
+				var scrollY = window.scrollY || document.documentElement.scrollTop;
+				var windowHeight = window.innerHeight;
+				
+				// var topPosition = (spaceBelow > menuHeight) 
+				// 	? toggleRect.bottom + window.scrollY 
+				// 	: toggleRect.top + window.scrollY - menuHeight;
+
+				// Determine best position (prioritize below if possible)
+				let topPosition;
+				if (spaceBelow > menuHeight || spaceBelow > spaceAbove) {
+					// Position below toggle (preferred)
+					topPosition = toggleRect.bottom + scrollY;
+				} else {
+					// Position above toggle (fallback)
+					topPosition = toggleRect.top + scrollY - menuHeight;
+					
+					// If still not enough space above, adjust to fit
+					if (topPosition < scrollY) {
+						// Show what fits at the top
+						menuHeight = Math.min(menuHeight, spaceAbove);
+						topPosition = scrollY;
+						$menu.css('max-height', spaceAbove + 'px');
+						$menu.css('overflow-y', 'auto');
+					}
+				}
+				
+				// Safely set styles
+				$menu.css({
+					'position': 'absolute',
+					'top': topPosition + 'px',
+					'left': (toggleRect.left + window.scrollX - 120) + 'px',
+					'z-index': 1070,
+					'max-height': windowHeight * 0.8 + 'px' // Never exceed 80% of viewport
+				});
+				// Add scroll if needed (after measuring final height)
+				if ($menu[0].scrollHeight > $menu.innerHeight()) {
+					$menu.css('overflow-y', 'auto');
+				}
+			} catch (error) {
+				console.error('Positioning error:', error);
+			}
+		},
+
+		setupModalIntegration: function() {
+			// Safe modal handlers
+			$(document).on('show.bs.modal.dropdownGlobal', '.modal', function() {
+				$('.dropdown-menu').hide();
+				// Hide any visible pickers when modal opens
+            	//$('.bootstrap-timepicker-widget, .datepicker-dropdown').hide();
+			});
+
+			$(document).on('hidden.bs.modal.dropdownGlobal', '.modal', function() {
+				setTimeout(function() {
+					DropdownManager.init();
+				}, 100);
+			});
+		},
+
+		setupItemHandlers: function() {
+			// Safe item handler with existence check
+			$(document).on('click.dropdownGlobal', '.dropdown-menu a', function(e) {
+				var $item = $(this);
+				var $menu = $item.closest('.dropdown-menu');
+				
+				// Handle regular links
+				if ($item.attr('href') && $item.attr('href') !== '#') {
+					return true; // Allow default navigation
+				}
+				
+				// Handle modal triggers
+				if ($item.data('toggle') === 'modal') {
+					e.preventDefault();
+					var target = $item.attr('data-target');
+					if (target && $(target).length) {
+						$menu.hide();
+						$(target).modal('show');
+					}
+					return false;
+				}
+				
+				// Default handling
+				e.preventDefault();
+				if ($menu.length) {
+					$menu.hide();
+				}
+				
+				// Add your custom click handling here
+			});
+		}
+	};
+
+	// Safe initialization
+	$(document).ready(function() {
+		// Verify jQuery is loaded
+		if (typeof jQuery === 'undefined') {
+			//console.error('jQuery is not loaded');
+			return;
+		}
+		
+		DropdownManager.init();
+		
+		// Safe AJAX complete handler
+		$(document).ajaxComplete(function() {
+			setTimeout(function() {
+				DropdownManager.init();
+			}, 100);
+		});
+	});
+
+	// Safe DataTables integration
+	if ($.fn.DataTable && $('#sample_1').length) {
+		$('#sample_1').on('draw.dt', function() {
+			setTimeout(function() {
+				DropdownManager.init();
+			}, 100);
+		});
+	}
+	// Close dropdowns when clicking outside
+	//@bhavesh@18062025 - End Dropdown Manager with Full Interaction Support
+	
+
 </script>

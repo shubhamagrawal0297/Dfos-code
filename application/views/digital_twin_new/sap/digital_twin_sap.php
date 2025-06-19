@@ -143,7 +143,7 @@ $("#btnAddSap").on("click",function(e){
     e.preventDefault();
     addEditSap();
 });
-$("#sample_1").on("click", ".editSapBtn", function(e){
+$(document).on("click", ".editSapBtn", function(e){
     e.preventDefault();
     var sap_id = $(this).attr("rel");
     addEditSap(sap_id);

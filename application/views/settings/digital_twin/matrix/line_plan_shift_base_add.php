@@ -979,7 +979,7 @@ $this->load->view("layout/header");
     }
 
 
-	$("#sample_1").on("click", ".status_btn", function(e, state){
+	$(document).on("click", ".status_btn", function(e, state){
     	var status = e.target.checked;
     	var planned_id = $(this).attr('rel');
     	status = status == true ? 'Active' : 'InActive';
@@ -990,7 +990,7 @@ $this->load->view("layout/header");
 		return false;
     });
 
-	$("#sample_1").on("click", ".plan_stopped", function(){
+	$(document).on("click", ".plan_stopped", function(){
 		var remark = $(this).attr('rel');
 		var stopTime = $(this).attr('rel_time');
 		$("#remark-lb").val(remark);
