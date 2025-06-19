@@ -152,7 +152,7 @@ $this->load->view("layout/header");
 
 	<div class="m-portlet m-portlet--mobile">
 		<div class="m-portlet__body">
-			<table id="sample_1" class="table-bordered display table-responsive" style="width:100%">
+			<table id="sample_1" class="table-bordered display hidden" style="width:100%">
 				<thead>
 					<tr> 
 						<th>Sr.No</th>
