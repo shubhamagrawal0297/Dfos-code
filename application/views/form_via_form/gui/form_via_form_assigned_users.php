@@ -109,7 +109,7 @@
 
 <script type="text/javascript">
     $('#assigned_users_list').select2({
-        //dropdownParent: $('#users_mainform_model'),
+        dropdownParent: $('#users_mainform_model'),
         width: 'resolve'
     });
 

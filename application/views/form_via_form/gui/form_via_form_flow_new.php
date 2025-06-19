@@ -1581,7 +1581,7 @@ $this->load->view("layout/header");
     function bindSelect2() {
         $('#clone_destination').select2({
             placeholder: "Select CheckSheet",
-            //dropdownParent: $("#clone_chesheet_modal")
+            dropdownParent: $("#clone_chesheet_modal")
         });
     }
 </script>

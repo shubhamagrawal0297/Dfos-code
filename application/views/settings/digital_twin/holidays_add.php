@@ -230,7 +230,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
-<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
+<?php $this->load->view("layout/newDesignJsCss");?>
 <script type="text/javascript">
 	$( ".datepicker" ).datepicker();
 	$('#sample_new_1').dataTable({
