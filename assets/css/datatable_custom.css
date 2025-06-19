@@ -86,7 +86,7 @@ button.dt-button:hover:not(.disabled), div.dt-button:hover:not(.disabled), a.dt-
 /* Added for datepicker and timepicker by @bhavesh-18062025 */
 /* Add to your stylesheet - temporary debug rule */
 .bootstrap-timepicker-widget, 
-.datepicker-dropdown {
+.datepicker-dropdown, .daterangepicker {
     display: block !important;
     visibility: visible !important;
     opacity: 1 !important;
