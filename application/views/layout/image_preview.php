@@ -22,7 +22,7 @@
     <!-- /.modal-dialog -->
 </div>
 <script>
-    function showDetails(record, showDownloadbtn = true) {
+    function showDetails(record, showDownloadbtn = true, eventFrom = null) {
         $(".image_upload_preview, .downloadImageButton").attr('src', record);
         if (showDownloadbtn) {
             $(".downloadImageButton").show();
@@ -31,6 +31,15 @@
         }
 
         $("#imagePreviewModal").modal('show');
+
+        if(eventFrom)
+        {
+            $.ajax({
+                url: site_url+"admin/mixpanel-image-preview",
+                method:'POST',
+                data:{eventFrom:eventFrom}
+            });
+        }
     }
 
     $(document).ready(function() {

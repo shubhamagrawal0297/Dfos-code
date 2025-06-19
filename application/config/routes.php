@@ -3800,3 +3800,6 @@ $route['admin/module/info/(:any)'] = 'admin/module/ModuleController/moduleInfoEd
 $route['admin/module/info/data/store'] = 'admin/module/ModuleController/moduleInfoStore';
 $route['admin/module/info/data/delete/(:num)'] = 'admin/module/ModuleController/moduleInfoDelete/$1';
 // end
+
+//@mitesh@19062025#MixPanelForImageClick
+$route['admin/mixpanel-image-preview'] = 'admin/DashboardController/triggerMixPanelForImagePreview';

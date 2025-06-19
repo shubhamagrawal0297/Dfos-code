@@ -6301,4 +6301,21 @@ class DashboardController extends CI_Controller
             }
         }
     }
+
+    //@mitesh@19062025#MixPanelForImageClick
+    public function triggerMixPanelForImagePreview()
+    {
+        $eventFrom = $this->input->post('eventFrom');
+        $this->MixPanelModal->trackActivity(
+            $this->user_id,
+            'Image Preview',
+            array(
+                "Module ID" => $this->module_id,
+                "Company ID" =>  $this->company_id,
+                "Screen" =>  $eventFrom
+            )
+        );
+
+        echo 'Image Preview From '.$eventFrom;
+    }
 }
