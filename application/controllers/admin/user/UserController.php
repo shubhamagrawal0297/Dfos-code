@@ -2129,6 +2129,14 @@ class UserController extends CI_Controller
             $user_designation = isset($data[13]) ? addslashes($data[13]) : '';
             $role_type = isset($data[14]) ? addslashes($data[14]) : '';
             $doj = isset($data[15]) ? addslashes($data[15]) : '';
+          
+            //@mitesh@17062025
+            $date = DateTime::createFromFormat('d/m/Y', $doj);
+            if ($date) {
+                $doj =  $date->format('Y-m-d H:i:s');
+            } else {
+                $doj = "";
+            }
 
             // @maulik@26-07-2024 - append emp_id prefix with emp id
             $prefix = $this->Sitefunction->fetchData("companies", array("company_id" => $company_id))[0] ?? "";
@@ -2156,7 +2164,7 @@ class UserController extends CI_Controller
                 "is_new_password" => 1,  //@gunjan@26092024 - is_new_password check is on while uploading bulk users for password validation
                 "user_designation" => $user_designation ?? null,  //@maulik@16122024 - add field user designation, role type and date of joining
                 "role_type" => $role_type ?? null,  //@maulik@16122024 - add field user designation, role type and date of joining
-                "date_of_joining" => !empty($doj) ? date('Y-m-d H:i:s', strtotime($doj)) : null  //@maulik@16122024 - add field user designation, role type and date of joining
+                "date_of_joining" => !empty($doj) ? $doj : null  //@maulik@16122024 - add field user designation, role type and date of joining
             );
 
 

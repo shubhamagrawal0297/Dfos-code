@@ -978,6 +978,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
 
             if ($isAjaxCall) {
                 $ajaxResponse['message'] = $errorMessage;
+                $ajaxResponse['redirect_from'] = 1;
                 $ajaxResponse['redirection_url'] = site_url() . "admin/web/formviaform/main/formlist";
                 $this->sendSaveAuditAjaxResponse($ajaxResponse);
             } else {
@@ -1110,6 +1111,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
             $errorMessage = "Requested form is not found. Please check and try again";
             if ($isAjaxCall) {
                 $ajaxResponse['message'] = $errorMessage;
+                $ajaxResponse['redirect_from'] = 2;
                 $ajaxResponse['redirection_url'] = $_SERVER['HTTP_REFERER'];
                 $this->sendSaveAuditAjaxResponse($ajaxResponse);
             } else {
@@ -1388,6 +1390,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         if ($api_response && $api_response->status == "error") {
             if ($isAjaxCall) {
                 $ajaxResponse['message'] = $api_response->message;
+                $ajaxResponse['redirect_from'] = 3;
                 $ajaxResponse['redirection_url'] = "";
                 $this->sendSaveAuditAjaxResponse($ajaxResponse);
             } else {
@@ -1397,7 +1400,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         }
 
         $api_responsedata = $api_response->Root;
-
+        log_message("info","Audit API Response = ".json_encode($api_responsedata));
         // echo "<pre>";
         // print_r($api_responsedata);die;
         if ($backbtn) {
@@ -1444,6 +1447,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
             if ($isAjaxCall) {
                 $ajaxResponse['status'] = true;
                 $ajaxResponse['message'] = $api_response->message;
+                $ajaxResponse['redirect_from'] = 4;
                 $ajaxResponse['redirection_url'] = site_url($openURLRedirection);
                 $this->sendSaveAuditAjaxResponse($ajaxResponse);
             } else {
@@ -1461,6 +1465,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                     if ($isAjaxCall) {
                         $ajaxResponse['status'] = true;
                         $ajaxResponse['message'] = $api_response->message;
+                        $ajaxResponse['redirect_from'] = 5;
                         $ajaxResponse['redirection_url'] = site_url($responseRedirection);
                         $this->sendSaveAuditAjaxResponse($ajaxResponse);
                     } else {
@@ -1471,6 +1476,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                     if ($isAjaxCall) {
                         $ajaxResponse['status'] = true;
                         $ajaxResponse['message'] = $api_response->message;
+                        $ajaxResponse['redirect_from'] = 6;
                         $ajaxResponse['redirection_url'] = site_url($responseRedirection);
                         $this->sendSaveAuditAjaxResponse($ajaxResponse);
                     } else {
@@ -1489,6 +1495,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 if ($isAjaxCall) {
                     $ajaxResponse['status'] = true;
                     $ajaxResponse['message'] = $api_response->message;
+                    $ajaxResponse['redirect_from'] = 7;
                     $ajaxResponse['redirection_url'] = site_url($redirectionUrl);
                     $this->sendSaveAuditAjaxResponse($ajaxResponse);
                 } else {
@@ -1504,6 +1511,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                     if ($isAjaxCall) {
                         $ajaxResponse['status'] = true;
                         $ajaxResponse['message'] = $api_response->message;
+                        $ajaxResponse['redirect_from'] = 8;
                         $ajaxResponse['redirection_url'] = site_url($responseRedirection);
                         $this->sendSaveAuditAjaxResponse($ajaxResponse);
                     } else {
@@ -1516,6 +1524,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                         $errorMessage = "";
                         $ajaxResponse['status'] = true;
                         $ajaxResponse['message'] = $errorMessage;
+                        $ajaxResponse['redirect_from'] = 9;
                         $ajaxResponse['redirection_url'] = site_url($responseRedirection);
                         $this->sendSaveAuditAjaxResponse($ajaxResponse);
                     } else {
@@ -1529,6 +1538,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                     $errorMessage = "";
                     $ajaxResponse['status'] = true;
                     $ajaxResponse['message'] = $errorMessage;
+                    $ajaxResponse['redirect_from'] = 10;
                     $ajaxResponse['redirection_url'] = site_url($redirect_url);
                     $this->sendSaveAuditAjaxResponse($ajaxResponse);
                 } else {
@@ -1540,6 +1550,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                     $errorMessage = "";
                     $ajaxResponse['status'] = true;
                     $ajaxResponse['message'] = $errorMessage;
+                    $ajaxResponse['redirect_from'] = 11;
                     $ajaxResponse['redirection_url'] = site_url($responseRedirection);
                     $this->sendSaveAuditAjaxResponse($ajaxResponse);
                 } else {
@@ -1554,6 +1565,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
             if ($isAjaxCall) {
                 $ajaxResponse['status'] = true;
                 $ajaxResponse['message'] = $successMessage;
+                $ajaxResponse['redirect_from'] = 12;
                 $ajaxResponse['redirection_url'] = "backStep2";
                 $this->sendSaveAuditAjaxResponse($ajaxResponse);
             } else {
@@ -1592,6 +1604,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 if ($isAjaxCall) {
                     $ajaxResponse['status'] = true;
                     $ajaxResponse['message'] = $successMessage;
+                    $ajaxResponse['redirect_from'] = 13;
                     $ajaxResponse['redirection_url'] = site_url($ncRedirectionUrl);
                     $this->sendSaveAuditAjaxResponse($ajaxResponse);
                 } else {
@@ -1602,6 +1615,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 if ($isAjaxCall) {
                     $ajaxResponse['status'] = true;
                     $ajaxResponse['message'] = $api_response->message;
+                    $ajaxResponse['redirect_from'] = 14;
                     $ajaxResponse['redirection_url'] = $backUrl;
                     $this->sendSaveAuditAjaxResponse($ajaxResponse);
                 } else {
@@ -1612,6 +1626,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 if ($isAjaxCall) {
                     $ajaxResponse['status'] = true;
                     $ajaxResponse['message'] = $api_response->message;
+                    $ajaxResponse['redirect_from'] = 15;
                     $ajaxResponse['redirection_url'] = "backStep2";
                     $this->sendSaveAuditAjaxResponse($ajaxResponse);
                 } else {
@@ -1648,9 +1663,20 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 }
             }
 
+            if($api_responsedata->is_section_show && $api_responsedata->is_final_audited)
+            {
+                #@mitesh@19062025
+                /*
+                If Form is Seconday form of Closure Form and is_section_show=1, Then after submitting all section details
+                User should be redirect to the detail screen
+                */
+                $previous_url = "admin/web/formviaform/main/auditedform/list/detail/". ($api_responsedata->linked_mainaudit_id ? $api_responsedata->linked_mainaudit_id : $api_responsedata->fvf_main_audit_id);
+            }
+
             if ($isAjaxCall) {
                 $ajaxResponse['status'] = true;
                 $ajaxResponse['message'] = $successMessage;
+                $ajaxResponse['redirect_from'] = 16;
                 $ajaxResponse['redirection_url'] = $previous_url;
                 $this->sendSaveAuditAjaxResponse($ajaxResponse);
             } else {
@@ -1664,6 +1690,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
             if ($isAjaxCall) {
                 $ajaxResponse['status'] = true;
                 $ajaxResponse['message'] = $successMessage;
+                $ajaxResponse['redirect_from'] = 17;
                 $ajaxResponse['redirection_url'] = site_url($responseRedirection);
                 $this->sendSaveAuditAjaxResponse($ajaxResponse);
             } else {
@@ -1678,6 +1705,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 if ($isAjaxCall) {
                     $ajaxResponse['status'] = true;
                     $ajaxResponse['message'] = $successMessage;
+                    $ajaxResponse['redirect_from'] = 18;
                     $ajaxResponse['redirection_url'] = site_url($ncRedirectionUrl);
                     $this->sendSaveAuditAjaxResponse($ajaxResponse);
                 } else {
@@ -1688,6 +1716,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 if ($isAjaxCall) {
                     $ajaxResponse['status'] = true;
                     $ajaxResponse['message'] = $successMessage;
+                    $ajaxResponse['redirect_from'] = 19;
                     $ajaxResponse['redirection_url'] = $redirect_url;
                     $this->sendSaveAuditAjaxResponse($ajaxResponse);
                 } else {
@@ -1700,6 +1729,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                     if ($isAjaxCall) {
                         $ajaxResponse['status'] = true;
                         $ajaxResponse['message'] = $successMessage;
+                        $ajaxResponse['redirect_from'] = 20;
                         $ajaxResponse['redirection_url'] = site_url($responseRedirection);
                         $this->sendSaveAuditAjaxResponse($ajaxResponse);
                     } else {
@@ -1715,6 +1745,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                         if ($isAjaxCall) {
                             $ajaxResponse['status'] = true;
                             $ajaxResponse['message'] = $successMessage;
+                            $ajaxResponse['redirect_from'] = 21;
                             $ajaxResponse['redirection_url'] = site_url($responseRedirection);
                             $this->sendSaveAuditAjaxResponse($ajaxResponse);
                         } else {
@@ -1726,6 +1757,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                         if ($isAjaxCall) {
                             $ajaxResponse['status'] = true;
                             $ajaxResponse['message'] = $successMessage;
+                            $ajaxResponse['redirect_from'] = 22;
                             $ajaxResponse['redirection_url'] = site_url($responseRedirection);
                             $this->sendSaveAuditAjaxResponse($ajaxResponse);
                         } else {
@@ -1756,6 +1788,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
 
     public function sendSaveAuditAjaxResponse($ajaxResponse)
     {
+        log_message("info","Audit Final Response = ".json_encode($ajaxResponse));
         if($ajaxResponse['status'] && $ajaxResponse['message'])
         {
             http_response_code(200); //@kiran@19022025 - Bug : Open URL is not working

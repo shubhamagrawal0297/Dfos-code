@@ -62,3 +62,6 @@ uploads_zips/*
 .vscode/
 #React
 build/
+
+#@mitesh@19062025#LoadBalancer
+.htaccess
