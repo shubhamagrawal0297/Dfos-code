@@ -271,11 +271,11 @@
 
   	$("#start_day").select2({
     	placeholder: "Select Start Day",
-		dropdownParent: $("#shiftAddEditView")
+		//dropdownParent: $("#shiftAddEditView")
 	});
 	$("#end_day").select2({
 		placeholder: "Select End Day",
-		dropdownParent: $("#shiftAddEditView")
+		//dropdownParent: $("#shiftAddEditView")
 	});
 
 	// Add onchange event using jQuery
