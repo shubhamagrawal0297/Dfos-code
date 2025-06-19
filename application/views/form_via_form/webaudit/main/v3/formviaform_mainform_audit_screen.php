@@ -989,6 +989,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     }
                 }
             },
+            error:function(){
+                $("#loading_ajax").hide();
+            },
             complete:function(){
                 $("#loading_ajax").hide();
             }
