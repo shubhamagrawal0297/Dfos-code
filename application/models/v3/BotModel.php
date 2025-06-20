@@ -180,9 +180,7 @@ class BotModel extends CI_Model{
             if($arg['next_form_json']){
                 $param_conf->conf = $arg['next_form_json'];
             }
-            if($arg['url']){
-                $param_conf->url = $arg['url'];
-            }
+            $param_conf->url = site_url();
             //End
             
             //@kiran@16052025 - Duplicate dag_run_id in airflow resolved

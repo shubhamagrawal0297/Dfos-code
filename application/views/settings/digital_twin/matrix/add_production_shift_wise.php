@@ -551,7 +551,7 @@ $this->load->view("layout/header");
 <!-- -->
 
 <?php $this->load->view("layout/footer");?>
-<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
+<?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
 <script type="text/javascript">
 	

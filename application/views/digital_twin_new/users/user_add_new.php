@@ -302,7 +302,7 @@
 <script type="text/javascript">
     $("#role_type").select2({
         placeholder: "Select Role",
-        dropdownParent: $('#userAddEditView'),
+        //dropdownParent: $('#userAddEditView'),
     });
     $(".date_of_joining").datepicker({
         dateFormat: "dd/mm/yy" // Sets the date format to day/month/year

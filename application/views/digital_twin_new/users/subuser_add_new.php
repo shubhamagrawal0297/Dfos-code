@@ -71,7 +71,7 @@
     // @maulik@23072024 - Assign company dropdown is not searchable
     $("#company_id").select2({
       placeholder:"Select Company",
-      dropdownParent: $("#userAddEditView")
+      //dropdownParent: $("#userAddEditView")
     });
     // end@maulik
   });
