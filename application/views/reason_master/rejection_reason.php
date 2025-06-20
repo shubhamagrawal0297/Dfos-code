@@ -44,6 +44,10 @@ $this->load->view("layout/header");
 		margin: 5px; /* Add some spacing */
 	}
 
+	div.dt-buttons{
+		right: 0 !important;
+	}
+
 </style>
 <div class="m-content">
 	<?php $this->load->view('reason_master/master_header'); ?>
@@ -176,7 +180,7 @@ $this->load->view("layout/header");
                     <div class="m-form__actions">
                         <div class="row">
                             <div class="col-12">
-								<button type="button" class="btn btn-add addNewKpiRow" id="btnAddUser" data-rel="checkboxOptionTable"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" style="margin-right: 6px;">Add New Value</button>
+								<button type="button" class="btn btn-add addNewKpiRow" id="btnAddUser" data-rel="checkboxOptionTable"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" style="margin-right: 6px;">Add New</button>
                                 <button type="Submit" class="btn btn-success">
                                     Submit
                                 </button>
@@ -222,8 +226,15 @@ $this->load->view("layout/header");
 								<td><?= $location_name; ?></td>
 								<td><?= date("d/m/Y H:i:s", strtotime($row->created_at)); ?></td>
 								<td>
-									<a href="<?= site_url('admin/reason/master'); ?>?reason_id=<?= $row->id; ?>"><i class="flaticon-edit-1 editIcon" title="Edit"></i></a>
-									<a class="btn action_btn" href="<?= site_url('admin/reason_master/ReasonMasterController/deleteRejectionReason/'); ?><?= $row->id; ?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon" title="Delete"></i></a>
+									<div class="dropdown">
+										<a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
+                                			<img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">
+                            			</a>
+						  				<div class="dropdown-menu dropdown-menu-right">
+											<a class="dropdown-item editSapBtn" href="<?= site_url('admin/reason/master'); ?>?reason_id=<?= $row->id; ?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit" style="width: 17px; height: 17px;"> Edit </a>
+											<a class="dropdown-item" href="<?= site_url('admin/reason_master/ReasonMasterController/deleteRejectionReason/'); ?><?= $row->id; ?>" onclick="return confirm('Are you sure want to delete?'')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Delete </a>
+						  				</div>
+									</div>
 								</td>
 							</tr>
 						<?php } ?>
@@ -242,7 +253,7 @@ $this->load->view("layout/header");
 	$(".resource-id").select2({
 		placeholder: "Select Resources"
 	});
-	$(".m-select2").select2();
+	$("#planned_reason_1").select2();
 	$(".module-id").select2();
 	$('#sample_1').dataTable({
 		"bSort":false,
@@ -336,12 +347,13 @@ $this->load->view("layout/header");
 		q_countar++;
 
 		var moduleIdd = "module_id_"+q_countar;
-		var row_html = '<tr><td><input type="hidden" value="" name="id[' + q_countar + ']"><input type="text" class="form-control m-input" value="" name="rejection_reason[' + q_countar + ']" placeholder="Rejection Reason..." required ></td><td><select class="form-control m-input" id="planned_reason_1" name="planned_reason[' + q_countar + ']" ><option value="1" >Planned Downtime </option><option value="0" selected >Unplanned Downtime </option></select></td><td><select class="form-control m-input m-select2 module-id" id="' + moduleIdd + '" name="module_id[' + q_countar + ']" onchange="functionModuleChange(this,' + q_countar + ')" required ><option value="">Select Module </option><?php foreach ($module_list as $mkey => $mrow) : ?><option value="<?=$mrow->module_id;?>"><?=$mrow->module_name;?></option><?php endforeach ?></select></td><td><select class="form-control m-input m-select2 resource-id" id="resourced_id_' + q_countar + '" name="resource_id[' + q_countar + '][]" multiple required ><?php foreach ($location_list as $key => $lrow) : ?><option value="<?= $lrow->location_id; ?>"><?= $lrow->location_name; ?></option><?php endforeach ?></select><label><input type="checkbox" id="checkAll" onchange="checkAllFunction(this,'+q_countar+')" name="checkAll"> Select All</label></td><td id="col-sm"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="remove_kpi" data-rel="checkboxOptionTable" data-id=""></td></tr>';
+		var row_html = '<tr><td><input type="hidden" value="" name="id[' + q_countar + ']"><input type="text" class="form-control m-input" value="" name="rejection_reason[' + q_countar + ']" placeholder="Rejection Reason..." required ></td><td><select class="form-control m-input" id="planned_reason_' + q_countar + '" name="planned_reason[' + q_countar + ']" ><option value="1" >Planned Downtime </option><option value="0" selected >Unplanned Downtime </option></select></td><td><select class="form-control m-input m-select2 module-id" id="' + moduleIdd + '" name="module_id[' + q_countar + ']" onchange="functionModuleChange(this,' + q_countar + ')" required ><option value="">Select Module </option><?php foreach ($module_list as $mkey => $mrow) : ?><option value="<?=$mrow->module_id;?>"><?=$mrow->module_name;?></option><?php endforeach ?></select></td><td><select class="form-control m-input m-select2 resource-id" id="resourced_id_' + q_countar + '" name="resource_id[' + q_countar + '][]" multiple required ><?php foreach ($location_list as $key => $lrow) : ?><option value="<?= $lrow->location_id; ?>"><?= $lrow->location_name; ?></option><?php endforeach ?></select><label><input type="checkbox" id="checkAll" onchange="checkAllFunction(this,'+q_countar+')" name="checkAll"> Select All</label></td><td id="col-sm"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="remove_kpi" data-rel="checkboxOptionTable" data-id=""></td></tr>';
 
 
 		$("#sample_2").append(row_html);
 		$(".resource-id").select2({placeholder : 'Select Location'});
 		$("#" + moduleIdd).select2();
+		$("#planned_reason_" + q_countar).select2();
 	});
 	$("#sample_2").on('click', '.remove_kpi', function() {
 		var id = $(this).attr("data-id");
