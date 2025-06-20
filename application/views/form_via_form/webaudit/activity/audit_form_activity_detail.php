@@ -514,7 +514,7 @@ $this->load->view("layout/image_preview");
                 //@shraddha@23052024- search functionality
                 $(".DynamicSelect").select2({
                     placeholder: "Select Here",
-                    //dropdownParent: $(`#auditEditModel<?= $other_data->fvf_main_audit_id; ?>`)
+                    dropdownParent: $(`#auditEditModel<?= $other_data->fvf_main_audit_id; ?>`)
                 }); //end
             }
         });

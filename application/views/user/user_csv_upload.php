@@ -95,7 +95,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 <?php } ?>
 
 <?php $this->load->view("layout/footer"); ?>
-<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
+<?php $this->load->view("layout/newDesignJsCss");?>
 <?php //this->load->view("layout/kendoui/KendoDatatableJsCss");
 ?>
 <?php //$this->load->view("layout/kendoui/KendoDatatableIntialize");
