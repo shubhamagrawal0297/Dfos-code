@@ -69,6 +69,12 @@
             <tbody>
                 <tr class="screen-type">
                     <td style="width: 140px;">Screen Name</td>
+                    <td>Add</td>
+                    <td>Edit</td>
+                    <td>Delete</td>
+                    <td>View</td>
+                    <td>Special Permission</td>
+                    <td>Active Permission</td>
                     <td>Controls</td>
                 </tr>
 
@@ -76,6 +82,12 @@
                     <?php foreach ($screen_data as $screen) : ?>
                         <tr>
                             <td><?= $screen->name ?? '' ?></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
                             <td>
                                 <?php if (isset($access_level_data[$screen->id]) && !empty($access_level_data[$screen->id])) : ?>
                                     <?php foreach ($access_level_data[$screen->id] as $data) : ?>
