@@ -24,9 +24,9 @@ $this->load->view("layout/header");
 </style>
 <div class="m-content">
     <?php $this->load->view("layout/flash_messages"); ?>
-    <div class="row">
-        <div class="col-md-12">
-            <div class="m-portlet m-portlet--tab">
+    <!-- <div class="row">
+        <div class="col-md-12"> -->
+            <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
                 <div class="m-portlet__head">
                     <div class="m-portlet__head-caption">
                         <div class="m-portlet__head-title">
@@ -71,8 +71,8 @@ $this->load->view("layout/header");
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
+        <!-- </div>
+    </div> -->
 </div>
 <div class="modal fade" id="userGroupAddEditView" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog modal-lg" role="document">
