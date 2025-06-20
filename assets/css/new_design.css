@@ -401,6 +401,7 @@
     /* Add to your stylesheet - temporary debug rule */
     .bootstrap-timepicker-widget, 
     .datepicker-dropdown {
+        /* .daterangepicker */
         display: block !important;
         visibility: visible !important;
         opacity: 1 !important;
