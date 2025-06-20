@@ -191,7 +191,7 @@
             
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
-<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
+<?php $this->load->view("layout/newDesignJsCss");?>
 <!-- <script src="<?=site_url();?>assets/demo/demo3/custom/components/datatables/base/html-table.js" type="text/javascript"></script> -->
 <script type="text/javascript">
     $(document).ready(function() {

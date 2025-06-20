@@ -1718,6 +1718,7 @@ if ($audit_data->is_nc_marked){
                 data: requestData,
                 dataType: 'json',
                 beforeSend: function() {
+                    $("#loading_ajax").show();
                     $('.responsbility-div-workflow').hide();
                     $('#workflow_data_div').hide();
                 },
@@ -1764,6 +1765,12 @@ if ($audit_data->is_nc_marked){
                         //@mitesh@11062025
                         hideTaskResponsibilityDetails(question_id); 
                     }
+                },
+                error:function(){
+                    $("#loading_ajax").hide();
+                },
+                complete:function(){
+                    $("#loading_ajax").hide();
                 }
             });
         }

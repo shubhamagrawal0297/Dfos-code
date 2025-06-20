@@ -46,7 +46,7 @@
 <script type="text/javascript">
 	$('#site_ids').select2({
 		placeholder:"Select Site",
-		dropdownParent: $('#mapSitearea')
+		//dropdownParent: $('#mapSitearea')
     });
 </script>
 <script type="text/javascript">

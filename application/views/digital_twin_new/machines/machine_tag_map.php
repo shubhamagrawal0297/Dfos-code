@@ -44,7 +44,7 @@
 
 <script type="text/javascript">
     $('#tag_assigned').select2({
-        dropdownParent: $('#map-tagmodel'),
+        //dropdownParent: $('#map-tagmodel'),
         placeholder:"Select Tag",
         tags: true,
       //   createTag: function (params) {
