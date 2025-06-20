@@ -124,9 +124,9 @@ $this->load->view("layout/header");
 	</div>
 
 	<div class="m-portlet m-portlet--mobile">
-		<div class="m-portlet__body">
+		<div class="m-portlet__body table-responsive">
 			<!--begin: Datatable -->
-			<table id="sample_1" class=" table-bordered display hidden" style="width:100%">
+			<table id="sample_1" class="table-bordered display hidden" style="width:100%">
 				<thead>
 					<tr>
 						<th>Sr.No</th>
@@ -528,6 +528,7 @@ $this->load->view("layout/header");
         "ordering": false,
 		order: [],
 		dom: 'fBrtlip',
+		scrollX: true,
 		buttons: [
             //'excel'
             {
