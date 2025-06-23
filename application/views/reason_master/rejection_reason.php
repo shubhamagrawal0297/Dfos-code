@@ -8,14 +8,14 @@ $this->load->view("layout/header");
 		background-color: #ebedf2 !important;
 	}
 
-	#samplenew_1>thead {
+	/* #samplenew_1>thead {
 		border: 0;
 		background: rgb(17, 28, 49) !important;
 		color: white;
 		vertical-align: middle;
-	}
+	} */
 
-	#samplenew_1 thead th {
+	/* #samplenew_1 thead th {
 		max-width: 750px !important;
 		min-width: 250px !important;
 		white-space: normal;
@@ -37,16 +37,21 @@ $this->load->view("layout/header");
 		max-width: 750px !important;
 		min-width: 50px !important;
 		white-space: normal;
-	}
+	} */
 
 	.rowCheckbox {
 		transform: scale(1.5); /* Increase size */
 		margin: 5px; /* Add some spacing */
 	}
 
+	div.dt-buttons{
+		right: 0 !important;
+	}
+
 </style>
 <div class="m-content">
-	<div class="row">
+	<?php $this->load->view('reason_master/master_header'); ?>
+	<!-- <div class="row">
 		<div class="col-md-12">
 			<div class="m-portlet m-portlet--tab">
 				<div class="m-portlet__head">
@@ -68,151 +73,123 @@ $this->load->view("layout/header");
 				</div>
 			</div>
 		</div>
-	</div>
-	<div class="row">
-		<div class="col-md-12">
-			<div class="m-portlet m-portlet--tab">
-				<div class="m-portlet__head">
-					<div class="m-portlet__head-caption">
-						<div class="m-portlet__head-title" style="width:100%;">
-							<span class="m-portlet__head-icon m--hide">
-								<i class="la la-gear"></i>
-							</span>
-							<h3 class="m-portlet__head-text">
-								<span  style="float: left;margin-top:8px;" >Rejection Reason</span>
-								<a href="<?=site_url();?>admin/reason/master/csv_upload" class="btn" style="float: right;"><b><img src="<?=site_url();?>assets/image_used/excel_img.png" width="20px">Bulk Upload</b></a>
-							</h3>
-						</div>
-					</div>
+	</div> -->
+	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
+		<div class="m-portlet__head">
+			<div class="m-portlet__head-caption">
+				<div class="m-portlet__head-title" style="width:100%;">
+					<h3 class="m-portlet__head-text">
+						<span  style="float: left;margin-top:8px;" >Rejection Reason</span>
+						<a href="<?=site_url();?>admin/reason/master/csv_upload" class="btn btn-white hidden" style="float: right;"><img src="https://devn.dfos.co/dev-dfos/nilesh/assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</b></a>
+					</h3>
 				</div>
-				<?php $this->load->view("layout/flash_messages"); ?>
-				<form class="m-login__form m-form" action="<?= site_url('admin/reason_master/ReasonMasterController/rejectionStore'); ?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
-					<input type="hidden" name="reason_type" value="rejection">
-					<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
-					<div class="m-portlet__body ">
-						<table id="samplenew_1" class="table table-bordered display table-responsive">
-							<thead>
-								<tr>
-									<th>Reason</th>
-									<th>Planned/Unplanned Rejection</th>
-									<th>Module</th>
-									<th>Resources</th>
-									<th id="col-sm">Action</th>
-								</tr>
-							</thead>
-							<tbody>
-								<?php if (!empty($edit_data)) : ?>
-									<tr>
-										<td>
-											<input type="hidden" value="<?= (!empty($edit_data) ? $edit_data->id : ''); ?>" name="id[1]">
-											<input type="text" class="form-control m-input" value="<?= (!empty($edit_data) ? $edit_data->reason : ''); ?>" name="rejection_reason[1]" placeholder="Rejection Reason..." required >
-										</td>
-										<td>
-											<select class="form-control m-input" id="planned_reason_1" name="planned_reason[1]" >
-												<option value="1" <?=!empty($edit_data) && $edit_data->planned_reason == 1 ? 'selected' : '';?> >Planned Rejection </option>
-												<option value="0" <?=!empty($edit_data) && $edit_data->planned_reason == 0 ? 'selected' : '';?> >Unplanned Rejection </option>
-											</select>
-										</td>
-										<td>
-											<select class="form-control m-input m-select2 module-id" id="module_id_1" name="module_id[1]" onchange="functionModuleChange(this,1)" required >
-												<option value="">Select Module </option>
-												<?php foreach ($module_list as $mkey => $mrow) : ?>
-													<option value="<?=$mrow->module_id;?>" <?=!empty($edit_data) && $edit_data->module_id == $mrow->module_id ? 'selected' : '';?> ><?=$mrow->module_name;?></option>
-												<?php endforeach ?>
-											</select>
-										</td>
-										<td>
-											<select class="form-control m-input m-select2 resource-id" id="resourced_id_1" name="resource_id[1][]" multiple required>
-												<!-- <option value="">Select Location </option> -->
-												<?php $updteids = !empty($edit_data->resource_ids) ? explode(",", $edit_data->resource_ids) : array(); ?>
-												<?php foreach ($location_list as $key => $lrow) : ?>
-													<option value="<?= $lrow->location_id; ?>" <?= in_array($lrow->location_id, $updteids) ? 'selected' : ''; ?>><?= $lrow->location_name; ?></option>
-												<?php endforeach ?>
-											</select>
-											<label><input type="checkbox" onchange="checkAllFunction(this,1)" id="checkAll" name="checkAll"> Select All</label>
-										</td>
-										<td id="col-sm">
-											<i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="<?= (!empty($edit_data) ? $edit_data->id : ''); ?>" data-rel="checkboxOptionTable"></i>
-										</td>
-									</tr>
-								<?php else : ?>
-									<tr>
-										<td>
-											<input type="hidden" value="" name="id[1]">
-											<input type="text" class="form-control m-input" value="" name="rejection_reason[1]" placeholder="Rejection Reason..." required >
-										</td>
-										<td>
-											<select class="form-control m-input" id="planned_reason_1" name="planned_reason[1]" >
-												<option value="1" >Planned Rejection </option>
-												<option value="0" selected >Unplanned Rejection </option>
-											</select>
-										</td>
-										<td>
-											<select class="form-control m-input m-select2 module-id" id="module_id_1" name="module_id[1]" onchange="functionModuleChange(this,1)" required >
-												<option value="">Select Module </option>
-												<?php foreach ($module_list as $mkey => $mrow) : ?>
-													<option value="<?=$mrow->module_id;?>"><?=$mrow->module_name;?></option>
-												<?php endforeach ?>
-											</select>
-										</td>
-										<td>
-											<select class="form-control m-input m-select2 resource-id" id="resourced_id_1" name="resource_id[1][]" multiple required >
-												<!-- <option value="">Select Location </option> -->
-												<?php foreach ($location_list as $key => $lrow) : ?>
-													<option value="<?= $lrow->location_id; ?>"><?= $lrow->location_name; ?></option>
-												<?php endforeach ?>
-											</select>
-											<label><input type="checkbox" onchange="checkAllFunction(this,1)" id="checkAll" name="checkAll"> Select All</label>
-										</td>
-										<td id="col-sm">
-											<i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="" data-rel="checkboxOptionTable"></i>
-										</td>
-									</tr>
-								<?php endif; ?>
-							</tbody>
-						</table>
-						<!-- 	<div class="row">
-							<div class="row col-md-12">
-								<div class="col-md-4"><label>Reason</label></div>
-								<div class="col-md-4"><label>Resources</label></div>
-								<div class="col-md-2"><label>Action</label></div>
-							</div>
-							<div class="boxList" style="width:100%;" >
-								<div class="row col-md-12" id="rowId_1">
-									<div class="col-md-4">
-										<div class="form-group">
-											
-											
-										</div>
-									</div>
-									<div class="col-md-4">
-										<div class="form-group">
-											
-										</div>
-									</div>
-									<div class="col-md-2">
-										<div class="form-group" style="display: flex;" >
-											
-										</div>
-									</div>
-								</div>
-							</div>
-						</div> -->
-						<div class="row">
-							<div class="col-8 text-left">
-								<!-- <strong style="text-decoration: underline;cursor: pointer;" class="addNewRow" data-rel="checkboxOptionTable" >Add New Value</strong> -->
-								<strong style="text-decoration: underline;cursor: pointer;" class="addNewKpiRow" data-rel="checkboxOptionTable">Add New Value</strong>
-							</div>
-							<div class="col-4 text-right">
-								<button type="Submit" class="btn btn-success">
-									Submit
-								</button>
-								<!-- <a href="<?= site_url(); ?>admin/digital/twin?machine=2" class="btn btn-secondary"> Cancel</a> -->
-							</div>
-						</div>
-					</div>
-				</form>
 			</div>
+		</div>
+		<div class="m-portlet__body">
+			<?php $this->load->view("layout/flash_messages"); ?>
+			<form class="m-login__form m-form" action="<?= site_url('admin/reason_master/ReasonMasterController/rejectionStore'); ?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
+				<input type="hidden" name="reason_type" value="rejection">
+				<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+				<div class="m-portlet__body ">
+					<table id="sample_2" class="table table-bordered resourceTbl" style="width:100%;">
+						<thead>
+							<tr>
+								<th>Reason</th>
+								<th>Planned/Unplanned Rejection</th>
+								<th>Module</th>
+								<th>Resources</th>
+								<th id="col-sm">Action</th>
+							</tr>
+						</thead>
+						<tbody>
+							<?php if (!empty($edit_data)) : ?>
+								<tr>
+									<td>
+										<input type="hidden" value="<?= (!empty($edit_data) ? $edit_data->id : ''); ?>" name="id[1]">
+										<input type="text" class="form-control m-input" value="<?= (!empty($edit_data) ? $edit_data->reason : ''); ?>" name="rejection_reason[1]" placeholder="Rejection Reason..." required >
+									</td>
+									<td>
+										<select class="form-control m-input m-select2" id="planned_reason_1" name="planned_reason[1]" >
+											<option value="1" <?=!empty($edit_data) && $edit_data->planned_reason == 1 ? 'selected' : '';?> >Planned Rejection </option>
+											<option value="0" <?=!empty($edit_data) && $edit_data->planned_reason == 0 ? 'selected' : '';?> >Unplanned Rejection </option>
+										</select>
+									</td>
+									<td>
+										<select class="form-control m-input m-select2 module-id" id="module_id_1" name="module_id[1]" onchange="functionModuleChange(this,1)" required >
+											<option value="">Select Module </option>
+											<?php foreach ($module_list as $mkey => $mrow) : ?>
+												<option value="<?=$mrow->module_id;?>" <?=!empty($edit_data) && $edit_data->module_id == $mrow->module_id ? 'selected' : '';?> ><?=$mrow->module_name;?></option>
+											<?php endforeach ?>
+										</select>
+									</td>
+									<td>
+										<select class="form-control m-input m-select2 resource-id" id="resourced_id_1" name="resource_id[1][]" multiple required>
+											<!-- <option value="">Select Location </option> -->
+											<?php $updteids = !empty($edit_data->resource_ids) ? explode(",", $edit_data->resource_ids) : array(); ?>
+											<?php foreach ($location_list as $key => $lrow) : ?>
+												<option value="<?= $lrow->location_id; ?>" <?= in_array($lrow->location_id, $updteids) ? 'selected' : ''; ?>><?= $lrow->location_name; ?></option>
+											<?php endforeach ?>
+										</select>
+										<label><input type="checkbox" onchange="checkAllFunction(this,1)" id="checkAll" name="checkAll"> Select All</label>
+									</td>
+									<td id="col-sm">
+										<!-- <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="<?= (!empty($edit_data) ? $edit_data->id : ''); ?>" data-rel="checkboxOptionTable"></i> -->
+
+										<img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="remove_kpi" data-rel="checkboxOptionTable" data-id="<?=(!empty($edit_data) ? $edit_data->id : '');?>">
+									</td>
+								</tr>
+							<?php else : ?>
+								<tr>
+									<td>
+										<input type="hidden" value="" name="id[1]">
+										<input type="text" class="form-control m-input" value="" name="rejection_reason[1]" placeholder="Rejection Reason..." required >
+									</td>
+									<td>
+										<select class="form-control m-input m-select2" id="planned_reason_1" name="planned_reason[1]" >
+											<option value="1" >Planned Rejection </option>
+											<option value="0" selected >Unplanned Rejection </option>
+										</select>
+									</td>
+									<td>
+										<select class="form-control m-input m-select2 module-id" id="module_id_1" name="module_id[1]" onchange="functionModuleChange(this,1)" required >
+											<option value="">Select Module </option>
+											<?php foreach ($module_list as $mkey => $mrow) : ?>
+												<option value="<?=$mrow->module_id;?>"><?=$mrow->module_name;?></option>
+											<?php endforeach ?>
+										</select>
+									</td>
+									<td>
+										<select class="form-control m-input m-select2 resource-id" id="resourced_id_1" name="resource_id[1][]" multiple required >
+											<!-- <option value="">Select Location </option> -->
+											<?php foreach ($location_list as $key => $lrow) : ?>
+												<option value="<?= $lrow->location_id; ?>"><?= $lrow->location_name; ?></option>
+											<?php endforeach ?>
+										</select>
+										<label><input type="checkbox" onchange="checkAllFunction(this,1)" id="checkAll" name="checkAll"> Select All</label>
+									</td>
+									<td id="col-sm">
+										<!-- <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="" data-rel="checkboxOptionTable"></i> -->
+										<img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="remove_kpi" data-rel="checkboxOptionTable" data-id="">
+									</td>
+								</tr>
+							<?php endif; ?>
+						</tbody>
+					</table>
+				</div>
+				<div class="m-portlet__foot m-portlet__foot--fit">
+                    <div class="m-form__actions">
+                        <div class="row">
+                            <div class="col-12">
+								<button type="button" class="btn btn-add addNewKpiRow" id="btnAddUser" data-rel="checkboxOptionTable"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" style="margin-right: 6px;">Add New</button>
+                                <button type="Submit" class="btn btn-success">
+                                    Submit
+                                </button>
+                                <button type="button" onclick="window.location.href='<?=site_url('admin/reason/master/');?>'" class="btn btn-secondary">Cancel</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+			</form>
 		</div>
 	</div>
 	<div class="m-portlet m-portlet--mobile">
@@ -249,8 +226,15 @@ $this->load->view("layout/header");
 								<td><?= $location_name; ?></td>
 								<td><?= date("d/m/Y H:i:s", strtotime($row->created_at)); ?></td>
 								<td>
-									<a href="<?= site_url('admin/reason/master'); ?>?reason_id=<?= $row->id; ?>"><i class="flaticon-edit-1 editIcon" title="Edit"></i></a>
-									<a class="btn action_btn" href="<?= site_url('admin/reason_master/ReasonMasterController/deleteRejectionReason/'); ?><?= $row->id; ?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon" title="Delete"></i></a>
+									<div class="dropdown">
+										<a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
+                                			<img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">
+                            			</a>
+						  				<div class="dropdown-menu dropdown-menu-right">
+											<a class="dropdown-item editSapBtn" href="<?= site_url('admin/reason/master'); ?>?reason_id=<?= $row->id; ?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit" style="width: 17px; height: 17px;"> Edit </a>
+											<a class="dropdown-item" href="<?= site_url('admin/reason_master/ReasonMasterController/deleteRejectionReason/'); ?><?= $row->id; ?>" onclick="return confirm('Are you sure want to delete?'')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Delete </a>
+						  				</div>
+									</div>
 								</td>
 							</tr>
 						<?php } ?>
@@ -263,18 +247,30 @@ $this->load->view("layout/header");
 </div>
 
 <?php $this->load->view("layout/footer"); ?>
+<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 <script type="text/javascript">
 	$(".resource-id").select2({
 		placeholder: "Select Resources"
 	});
+	$("#planned_reason_1").select2();
 	$(".module-id").select2();
 	$('#sample_1').dataTable({
-		order: [],
-		dom: 'Bfrtip',
-		buttons: 
-		[
-			'excel',
+		"bSort":false,
+        "ordering": false,
+        order: [],
+        dom: 'fBrtlip',
+		dom: '<"top d-flex justify-content-between align-items-center"fB>rt<"bottom"lip>',
+        buttons: [
+            //'excel'
+            {
+                extend: 'excelHtml5',
+                text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+                titleAttr: 'Excel',
+				exportOptions: {
+                    columns: ':not(:last-child)', // Export all columns except the last one (Action column)
+                }
+            },
 			{
 				text: 'Delete', // Text for the custom button
 				className: 'btn-custom', // Add a custom class for styling
@@ -312,27 +308,22 @@ $this->load->view("layout/header");
 					}
 
 				}
-			}
-		],
-		"drawCallback": function(settings) {
-			$(".company_status_change").bootstrapSwitch();
-		},
-		aoColumnDefs: [
-		{
-            "bSortable": false,  // Disable sorting
-            "aTargets": [0]      // Target the first column (index 0)
-        },{
-			bSortable: false,
-			aTargets: [-1]
-		}]
+			},
+        ],
+        "language": {
+            "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+            "searchPlaceholder": "Search",
+            "lengthMenu": '_MENU_ items per page',
+            "info": '_START_ - _END_ of _TOTAL_ items',
+        },
 	});
-	$('#samplenew_1').dataTable({
-		"paging": false,
-		"ordering": false,
-		"info": false,
-		"searching": false
-	});
-
+	$('#sample_2').dataTable({
+        "paging":   false,
+        "ordering": false,
+        "info":     false,
+        "searching": false
+    });
+	
 	$(document).ready(function () {
 		// When checkAll checkbox is clicked
 		$('.checkAll').on('change', function () {
@@ -356,12 +347,15 @@ $this->load->view("layout/header");
 		q_countar++;
 
 		var moduleIdd = "module_id_"+q_countar;
-		var row_html = '<tr><td><input type="hidden" value="" name="id[' + q_countar + ']"><input type="text" class="form-control m-input" value="" name="rejection_reason[' + q_countar + ']" placeholder="Rejection Reason..." required ></td><td><select class="form-control m-input" id="planned_reason_1" name="planned_reason[' + q_countar + ']" ><option value="1" >Planned Downtime </option><option value="0" selected >Unplanned Downtime </option></select></td><td><select class="form-control m-input m-select2 module-id" id="' + moduleIdd + '" name="module_id[' + q_countar + ']" onchange="functionModuleChange(this,' + q_countar + ')" required ><option value="">Select Module </option><?php foreach ($module_list as $mkey => $mrow) : ?><option value="<?=$mrow->module_id;?>"><?=$mrow->module_name;?></option><?php endforeach ?></select></td><td><select class="form-control m-input m-select2 resource-id" id="resourced_id_' + q_countar + '" name="resource_id[' + q_countar + '][]" multiple required ><?php foreach ($location_list as $key => $lrow) : ?><option value="<?= $lrow->location_id; ?>"><?= $lrow->location_name; ?></option><?php endforeach ?></select><label><input type="checkbox" id="checkAll" onchange="checkAllFunction(this,'+q_countar+')" name="checkAll"> Select All</label></td><td id="col-sm"><i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="" data-rel="checkboxOptionTable"></i></td></tr>';
-		$("#samplenew_1").append(row_html);
+		var row_html = '<tr><td><input type="hidden" value="" name="id[' + q_countar + ']"><input type="text" class="form-control m-input" value="" name="rejection_reason[' + q_countar + ']" placeholder="Rejection Reason..." required ></td><td><select class="form-control m-input" id="planned_reason_' + q_countar + '" name="planned_reason[' + q_countar + ']" ><option value="1" >Planned Downtime </option><option value="0" selected >Unplanned Downtime </option></select></td><td><select class="form-control m-input m-select2 module-id" id="' + moduleIdd + '" name="module_id[' + q_countar + ']" onchange="functionModuleChange(this,' + q_countar + ')" required ><option value="">Select Module </option><?php foreach ($module_list as $mkey => $mrow) : ?><option value="<?=$mrow->module_id;?>"><?=$mrow->module_name;?></option><?php endforeach ?></select></td><td><select class="form-control m-input m-select2 resource-id" id="resourced_id_' + q_countar + '" name="resource_id[' + q_countar + '][]" multiple required ><?php foreach ($location_list as $key => $lrow) : ?><option value="<?= $lrow->location_id; ?>"><?= $lrow->location_name; ?></option><?php endforeach ?></select><label><input type="checkbox" id="checkAll" onchange="checkAllFunction(this,'+q_countar+')" name="checkAll"> Select All</label></td><td id="col-sm"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="remove_kpi" data-rel="checkboxOptionTable" data-id=""></td></tr>';
+
+
+		$("#sample_2").append(row_html);
 		$(".resource-id").select2({placeholder : 'Select Location'});
 		$("#" + moduleIdd).select2();
+		$("#planned_reason_" + q_countar).select2();
 	});
-	$("#samplenew_1").on('click', '.remove_kpi', function() {
+	$("#sample_2").on('click', '.remove_kpi', function() {
 		var id = $(this).attr("data-id");
 		if (typeof id != 'undefined' && id != '') {
 			var confirm_action = confirm("Are you sure to delete!");
