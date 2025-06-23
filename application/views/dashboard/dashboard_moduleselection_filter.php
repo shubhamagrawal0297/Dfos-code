@@ -222,7 +222,7 @@
                                                     <label for="example-email-input" class="form-label">
                                                         Module Type
                                                     </label>
-                                                    <select class="form-control m-input DynamicSelect"  required="" name="module_type" style="width: 100%;">
+                                                    <select class="form-control m-input DynamicSelect"  required="" name="module_type" style="width: 100%;height: 5%;">
                                                         <option selected disabled> Select Module Type</option>
                                                         <?php foreach ($moduletype_list  as $key => $value) { ?>
                                                             <option value="<?= $value->module_name ?>"><?= $value->display_module_name ?></option>
