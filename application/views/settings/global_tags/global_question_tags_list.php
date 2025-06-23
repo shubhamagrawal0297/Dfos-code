@@ -1,4 +1,10 @@
-<?php $this->load->view("layout/header");?>
+<?php $this->load->view("layout/header"); ?>
+<style>
+    .dt-buttons {
+        right: 0px !important;
+    }
+</style>
+
 <div class="m-content">
     <div class="row">
         <div class="col-md-12">
