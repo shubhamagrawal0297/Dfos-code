@@ -87,12 +87,12 @@
 	});
 	$('#user_areas').select2({
 		placeholder: "Select Area",
-		dropdownParent: $("#map-machinemodel")
+		//dropdownParent: $("#map-machinemodel")
 
 	});
 	$('#user_line').select2({
 		placeholder: "Select Line",
-		dropdownParent: $("#map-machinemodel")
+		//dropdownParent: $("#map-machinemodel")
 	});
 	$('#user_role_id').select2({});
 </script>

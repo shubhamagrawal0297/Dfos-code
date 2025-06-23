@@ -151,7 +151,7 @@ $this->load->view("layout/header");
 		</div>
 	</div>
 	<div class="m-portlet m-portlet--mobile">
-		<div class="m-portlet__body">
+		<div class="m-portlet__body table-responsive">
 			<!--begin: Datatable -->
 			<table id="sample_1" class="table-bordered display hidden" style="width:100%">
 				<thead>
@@ -550,7 +550,7 @@ $this->load->view("layout/header");
 <!-- -->
 
 <?php $this->load->view("layout/footer");?>
-<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
+<?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js" integrity="sha512-CryKbMe7sjSCDPl18jtJI5DR5jtkUWxPXWaLCst6QjH8wxDexfRJic2WRmRXmstr2Y8SxDDWuBO6CQC6IE4KTA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script type="text/javascript">
@@ -561,6 +561,7 @@ $this->load->view("layout/header");
         "ordering": false,
         order: [],
         dom: 'fBrtlip',
+		scrollX: true,
         buttons: [
             //'excel'
             {

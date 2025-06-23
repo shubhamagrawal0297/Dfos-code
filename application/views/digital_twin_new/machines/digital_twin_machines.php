@@ -313,7 +313,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
 <!-- end  -->
 
 <?php $this->load->view("layout/footer"); ?>
-<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
+<?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 <!-- <script src="https://devn.dfos.co/app/assets/demo/demo3/custom/components/forms/widgets/select2.js" type="text/javascript"></script> -->
 <script type="text/javascript">

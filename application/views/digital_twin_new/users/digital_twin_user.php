@@ -252,7 +252,7 @@ $showLogHistoryIcon = $this->user_role == 2?true:false;#2 = Company Admin
 <!-- end  -->
 
 <?php $this->load->view("layout/footer");?>
-<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
+<?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
 
 <script type="text/javascript">
