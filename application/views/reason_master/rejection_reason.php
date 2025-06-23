@@ -195,7 +195,12 @@ $this->load->view("layout/header");
 	<div class="m-portlet m-portlet--mobile">
 		<div class="m-portlet__body">
 			<!--begin: Datatable -->
-			<table id="sample_1" class=" table-bordered display nowrap" style="width:100%">
+			<div class="col-4 pl-0 hidden" style="display: flex; position: absolute; margin-left: calc(16vw); maragin-top: -22px; z-index: 1;">
+				<div>
+                    <button type="button" class="btn btn-success btn-custom" id="btnDelete" style="padding: 9px 30px;">Delete</button>
+                </div>
+			</div>
+			<table id="sample_1" class="table-bordered display hidden" style="width:100%">
 				<thead>
 					<tr>
 						<th><input type="checkbox" class="checkAll rowCheckbox" rel="" /> Sr.No</th>
@@ -247,7 +252,7 @@ $this->load->view("layout/header");
 </div>
 
 <?php $this->load->view("layout/footer"); ?>
-<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
+<?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 <script type="text/javascript">
 	$(".resource-id").select2({
@@ -256,59 +261,27 @@ $this->load->view("layout/header");
 	$("#planned_reason_1").select2();
 	$(".module-id").select2();
 	$('#sample_1').dataTable({
-		"bSort":false,
-        "ordering": false,
-        order: [],
+		order: [],
         dom: 'fBrtlip',
-		dom: '<"top d-flex justify-content-between align-items-center"fB>rt<"bottom"lip>',
+        scrollX: true,
         buttons: [
-            //'excel'
             {
                 extend: 'excelHtml5',
                 text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
                 titleAttr: 'Excel',
-				exportOptions: {
+                exportOptions: {
                     columns: ':not(:last-child)', // Export all columns except the last one (Action column)
+                    format: {
+                        body: function(data, row, column, node) {
+                            if (column === 3 || column === 4) {
+                                // For columns 3 and 4, format the data as text
+                                return '="' + data + '"';  // Excel formula to force text
+                            }
+                            return data;
+                        }
+                    }
                 }
             },
-			{
-				text: 'Delete', // Text for the custom button
-				className: 'btn-custom', // Add a custom class for styling
-				id: 'updateButton',
-				action: function (e, dt, node, config) {
-					// Define what happens when the button is clicked
-
-					// Select all checked checkboxes
-					const checkedCheckboxes = Array.from(document.querySelectorAll('.rowCheckbox:checked'));
-
-					// Map the checked checkboxes into an array of objects
-					const selectedData = checkedCheckboxes.map(cb => ({
-						mould_id: cb.getAttribute('rel') // `rel` attribute
-					}));
-
-					// Output the resulting array
-					
-
-					var reason_id = String(Array.from(document.querySelectorAll('.rowCheckbox:checked')).map(cb => cb.getAttribute('rel')));
-
-					// console.log(reason_id);
-					if (reason_id.length > 0) {
-						$.ajax({
-							type: 'get',
-							url: site_url + "admin/reason_master/ReasonMasterController/deleteMultiReason",
-							data: {
-								reason_id: reason_id
-							},
-							success: function(data) {
-								window.location.replace(site_url + "admin/reason/master");
-							}
-						});
-					} else {
-						alert("Please select at least one checkbox.");
-					}
-
-				}
-			},
         ],
         "language": {
             "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
@@ -316,6 +289,38 @@ $this->load->view("layout/header");
             "lengthMenu": '_MENU_ items per page',
             "info": '_START_ - _END_ of _TOTAL_ items',
         },
+        pageLength: 50,
+	});
+
+	$("#btnDelete").on("click", function(){
+		// Select all checked checkboxes
+		const checkedCheckboxes = Array.from(document.querySelectorAll('.rowCheckbox:checked'));
+
+		// Map the checked checkboxes into an array of objects
+		const selectedData = checkedCheckboxes.map(cb => ({
+			mould_id: cb.getAttribute('rel') // `rel` attribute
+		}));
+
+		// Output the resulting array
+		
+
+		var reason_id = String(Array.from(document.querySelectorAll('.rowCheckbox:checked')).map(cb => cb.getAttribute('rel')));
+
+		// console.log(reason_id);
+		if (reason_id.length > 0) {
+			$.ajax({
+				type: 'get',
+				url: site_url + "admin/reason_master/ReasonMasterController/deleteMultiReason",
+				data: {
+					reason_id: reason_id
+				},
+				success: function(data) {
+					window.location.replace(site_url + "admin/reason/master");
+				}
+			});
+		} else {
+			alert("Please select at least one checkbox.");
+		}
 	});
 	$('#sample_2').dataTable({
         "paging":   false,
