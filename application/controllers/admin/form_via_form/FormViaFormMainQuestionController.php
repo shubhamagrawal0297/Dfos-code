@@ -12450,34 +12450,35 @@ class FormViaFormMainQuestionController extends CI_Controller
     public function getGeneralSectionQuestion()
     {
         $question = [
-            [
-                'question_name' => 'Company Name (V. Code)',
-                'question_type' => 'Textbox',
-            ],
-            [
-                'question_name' => 'Audit location',
-                'question_type' => 'Textbox',
-            ],
-            [
-                'question_name' => 'Day and Date of Audit',
-                'question_type' => 'Textbox',
-            ],
-            [
-                'question_name' => 'Factory Name',
-                'question_type' => 'Textbox',
-            ],
-            [
-                'question_name' => 'Model Name',
-                'question_type' => 'Textbox',
-            ],
-            [
-                'question_name' => 'Part Name',
-                'question_type' => 'Textbox',
-            ],
-            [
-                'question_name' => 'Part No',
-                'question_type' => 'Textbox',
-            ],
+            //@gunjan@19062025 - question commented for PQCS2 for general section
+            // [
+            //     'question_name' => 'Company Name (V. Code)',
+            //     'question_type' => 'Textbox',
+            // ],
+            // [
+            //     'question_name' => 'Audit location',
+            //     'question_type' => 'Textbox',
+            // ],
+            // [
+            //     'question_name' => 'Day and Date of Audit',
+            //     'question_type' => 'Textbox',
+            // ],
+            // [
+            //     'question_name' => 'Factory Name',
+            //     'question_type' => 'Textbox',
+            // ],
+            // [
+            //     'question_name' => 'Model Name',
+            //     'question_type' => 'Textbox',
+            // ],
+            // [
+            //     'question_name' => 'Part Name',
+            //     'question_type' => 'Textbox',
+            // ],
+            // [
+            //     'question_name' => 'Part No',
+            //     'question_type' => 'Textbox',
+            // ], //@end
             [
                 'question_name' => 'Auditees Name',
                 'question_type' => 'Textbox',
