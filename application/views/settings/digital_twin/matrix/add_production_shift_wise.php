@@ -150,7 +150,7 @@ $this->load->view("layout/header");
 	</div>
 
 	<div class="m-portlet m-portlet--mobile">
-		<div class="m-portlet__body">
+		<div class="m-portlet__body table-responsive">
 			<table id="sample_1" class="table-bordered display hidden" style="width:100%">
 				<thead>
 					<tr> 
@@ -564,6 +564,7 @@ $this->load->view("layout/header");
         "ordering": false,
         order: [],
         dom: 'fBrtlip',
+		scrollX: true,
         buttons: [
             //'excel'
             {
