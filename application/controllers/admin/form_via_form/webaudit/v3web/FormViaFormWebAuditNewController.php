@@ -1670,7 +1670,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 If Form is Seconday form of Closure Form and is_section_show=1, Then after submitting all section details
                 User should be redirect to the detail screen
                 */
-                $previous_url = "admin/web/formviaform/main/auditedform/list/detail/". ($api_responsedata->linked_mainaudit_id ? $api_responsedata->linked_mainaudit_id : $api_responsedata->fvf_main_audit_id);
+                $previous_url = $ncRedirectionUrl?$ncRedirectionUrl:"admin/web/formviaform/main/auditedform/list/detail/". ($api_responsedata->linked_mainaudit_id ? $api_responsedata->linked_mainaudit_id : $api_responsedata->fvf_main_audit_id);
             }
 
             if ($isAjaxCall) {
