@@ -50,10 +50,10 @@ $this->load->view("layout/header");
                     
                 </div>
                 <div class="m-portlet__body">
-                    <div class="row col-md-12">
-                        <div class="col-md-3">
+                    <div class="row">
+                        <div class="col-md-3 mt-2 ml-4">
                             <div class="form-group">
-                                <label>Group</label>
+                                <!-- <label>Group</label> -->
                                 <select class="name form-control" name="name" id="name" style="width: 100%;">
                                     <!-- <option></option> -->
                                     <?php foreach($group_list as $group) :?>
