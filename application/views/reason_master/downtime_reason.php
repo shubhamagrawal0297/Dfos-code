@@ -67,7 +67,7 @@ $this->load->view("layout/header");
 				<div class="m-portlet__head-title" style="width:100%;">
 					<h3 class="m-portlet__head-text">
 						<span  style="float: left;margin-top:8px;" >Downtime Reason</span>
-						<a href="<?=site_url();?>admin/reason/master/downtime/reason/csv_upload" class="btn btn-white hidden" style="float: right;"><img src="https://devn.dfos.co/dev-dfos/nilesh/assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</b></a>
+						<a href="<?=site_url();?>admin/reason/master/downtime/reason/csv_upload" class="btn btn-white hidden" style="float: right;"><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</b></a>
 					</h3>
 				</div>
 			</div>

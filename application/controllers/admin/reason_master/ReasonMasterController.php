@@ -42,6 +42,17 @@ class ReasonMasterController extends CI_Controller
         $this->load->view("reason_master/station_master",$this->data);
         // echo "Station Master";
     }
+
+    // @Nilesh@24062025##delete station master option 
+    public function deleteStationMaster(){
+        // $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
+        $id = $this->input->get('id');
+        if(!empty($id) && $id > 0){
+            $this->SitefunctionIot->deleteData("tbl_station_master","id",$id);
+        }
+    }
+    // end
+
     /*  Module Department master list and add/edit view 
         Created At: 28Sep2023
         Created By: Vipin

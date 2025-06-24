@@ -365,7 +365,7 @@ $this->load->view("layout/image_preview");
                             html_action += `<button type="button" class="btn btn-status planned-color">Pending</button>`;
                         }
                         if(detail.status_name == 'Completed'){
-                            html_action += `<button type="button" style="width:94px;" class="btn btn-status active-color">Completed</button>`;
+                            html_action += `<button type="button" style="width:94px;" class="btn btn-status active-color">Closed</button>`;
                         }
                         return html_action;
                     },
@@ -380,6 +380,7 @@ $this->load->view("layout/image_preview");
                         }
                         return '';
                     },
+
                 },
                 { data: 'created_at'},
                 { data: 'closed_at'},

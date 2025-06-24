@@ -6,6 +6,7 @@
 		float: right;
 		margin-top: -50px;
 	}
+	#user_csv { padding: 8px;}
 </style>
 <div class="m-content">
 	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
@@ -30,13 +31,15 @@
 			<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>/admin/reason_master/ReasonMasterController/downtimeReasonInsertCSV" id="userInsert" novalidate enctype="multipart/form-data">
 				<div class="m-portlet__body">
 					<div class="row">
-						<div class="col-md-12">
-							<div class="form-group">
-								<!-- <label>Name</label> -->
-								<input type="file" name="user_csv" class="form-control m-input" required="" value="" accept=".csv" />
-								<a href="<?= site_url(); ?>sample_csv/downtime_reason_sample_csv.csv" download>Download sample file</a>
-							</div>
-						</div>
+						<div class="col-md-8">
+                            <div class="form-group">
+                                <label class="form-label">File</label>
+                                <input class="form-control m-input" type="file" accept=".csv" id="user_csv" name="user_csv" required="">
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <button type="button" onclick="window.location.href='<?php echo base_url(); ?>sample_csv/downtime_reason_sample_csv.csv'" download="" class="btn btn-secondary downloadBtn" style="margin-top: 30px;"><img src="<?=site_url();?>assets/image_used/import.svg">Download sample file</button>
+                        </div>
 					</div>
 				</div>
 				<div class="m-portlet__foot m-portlet__foot--fit">
