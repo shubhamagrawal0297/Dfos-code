@@ -102,6 +102,7 @@ class DynamicLabelingNewController extends CI_Controller {
         $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
         $dynamic_labels = $this->DynamicLabelingModel->getDynamicLabelCompany(array("company_id"=>$this->company_id));
         $this->data['dynamic_labels'] = $dynamic_labels;
+        $this->data['active_label'] = 'infra';
         $this->load->view('settings/dynamiclabeling/new/dynamic_company_labels',$this->data);
     }
 

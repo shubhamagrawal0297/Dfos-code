@@ -27,7 +27,7 @@ $this->load->view("layout/header");
     <?php $this->load->view("layout/flash_messages"); ?>
     <!-- <div class="row">
         <div class="col-md-12"> -->
-            <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
+            <div class="m-portlet m-portlet--mobile bg-white rounded-12">
                 <div class="m-portlet__head">
                     <div class="m-portlet__head-caption">
                         <div class="m-portlet__head-title">

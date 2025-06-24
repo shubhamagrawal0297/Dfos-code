@@ -14,9 +14,10 @@ $this->load->view("layout/header");
 </style>
 <?php } ?>
 <div class="m-content">
-    <div class="row">
-        <div class="col-md-12">
-            <div class="m-portlet m-portlet--tab">
+    <?php $this->load->view('settings/dynamiclabeling/new/dynamic_label_header'); ?>
+    <!-- <div class="row">
+        <div class="col-md-12"> -->
+            <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
                 <div class="m-portlet__head">
                     <div class="m-portlet__head-caption">
                         <div class="m-portlet__head-title">
@@ -66,12 +67,13 @@ $this->load->view("layout/header");
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
+        <!-- </div>
+    </div> -->
 </div>
 
 
 <?php $this->load->view("layout/footer");?>
+<?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
 <script type="text/javascript">
     $('#sample_1').dataTable({
