@@ -2675,9 +2675,18 @@ class FormViaFormReportController extends CI_Controller
                     array(
                         // "Module ID" => $this->module_id,
                         "Company ID" =>  $this->company_id,
-                        'Audit Id' => $fvf_main_audit_id,
+                        'Audit Id' => $fvf_main_audit_id[$i],
                     )
                 );
+
+                //@kiran@19062025#combinedtablebotcall - 387970 - Need to call this dag and pass audit id and url on any form audit, edit of an audit, or deletion in an audit
+                $this->load->model('v3/BotModel');
+                $botdataarg = array(
+                    "audit_id" => $fvf_main_audit_id[$i],
+                    "url" => site_url()
+                );
+                $this->BotModel->auditSubmitCombinedTableBotStatic($botdataarg);
+                //end
             }
             $this->session->set_flashdata('success', 'Deleted Successfully.');
             return true;
@@ -2743,6 +2752,16 @@ class FormViaFormReportController extends CI_Controller
                     'Audit Id' => $fvf_main_audit_id,
                 )
             );
+
+            //@kiran@19062025#combinedtablebotcall - 387970 - Need to call this dag and pass audit id and url on any form audit, edit of an audit, or deletion in an audit
+            $this->load->model('v3/BotModel');
+            $botdataarg = array(
+                "audit_id" => $fvf_main_audit_id,
+                "url" => site_url()
+            );
+            $this->BotModel->auditSubmitCombinedTableBotStatic($botdataarg);
+            //end
+
             $this->session->set_flashdata('success', "Audit#$fvf_main_audit_id Deleted Successfully.");//@mitesh@30102024 - Flash message changed
             redirect($_SERVER['HTTP_REFERER']);
         }
