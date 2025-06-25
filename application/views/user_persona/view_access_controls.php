@@ -135,35 +135,41 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <?php foreach ($access_level_datas as $title => $items): 
-                            $chunks = array_chunk($items, 6);
-                            ?>
-                            <?php foreach ($chunks as $i => $chunk): ?>
-                                <tr>
-                                    <td><?= $i === 0 ? htmlspecialchars($title) : '' ?></td>
-                                    <?php foreach ($chunk as $perm): ?>
-                                        <?php
-                                        // Check if this access level is assigned to the group
-                                        $checked = isset($assigned_levels[$perm->screen_id]) && is_array($assigned_levels[$perm->screen_id]) && in_array($perm->id, $assigned_levels[$perm->screen_id]) ? 'checked' : '';
-                                        ?>
-                                        <td>
-                                            <div class="m-checkbox-inline mt-1">
-                                            </div>
-                                            <label for="access_level_<?= $perm->id ?>" class="m-checkbox m-checkbox--brand">
-                                                <input type="hidden" name="data[<?= $perm->screen_id ?>][<?= $group_id ?>][<?= $perm->id ?>][screen_id]" value="<?= $perm->screen_id ?>">
-                                                <input type="hidden" name="data[<?= $perm->screen_id ?>][<?= $group_id ?>][<?= $perm->id ?>][group_id]" value="<?= $group_id ?>">
-                                                <input type="hidden" name="data[<?= $perm->screen_id ?>][<?= $group_id ?>][<?= $perm->id ?>][access_level_id]" value="<?= $perm->id ?>">
-                                                <input type="checkbox" name="data[<?= $perm->screen_id ?>][<?= $group_id ?>][<?= $perm->id ?>][is_checked]" id="access_level_<?= $perm->id ?>" value="1" <?= $checked ?>> <?= htmlspecialchars($perm->name) ?>
-                                                <span></span>
-                                            </label>
-                                        </td>
-                                    <?php endforeach; ?>
-                                    <?php for ($j = count($chunk); $j < 6; $j++): ?>
-                                        <td></td>
-                                    <?php endfor; ?>
-                                </tr>
+                        <?php if (isset($screen_data) && !empty($screen_data)) : ?>
+                            <?php foreach ($access_level_datas as $title => $items): 
+                                $chunks = array_chunk($items, 6);
+                                ?>
+                                <?php foreach ($chunks as $i => $chunk): ?>
+                                    <tr>
+                                        <td><?= $i === 0 ? htmlspecialchars($title) : '' ?></td>
+                                        <?php foreach ($chunk as $perm): ?>
+                                            <?php
+                                            // Check if this access level is assigned to the group
+                                            $checked = isset($assigned_levels[$perm->screen_id]) && is_array($assigned_levels[$perm->screen_id]) && in_array($perm->id, $assigned_levels[$perm->screen_id]) ? 'checked' : '';
+                                            ?>
+                                            <td>
+                                                <div class="m-checkbox-inline mt-1">
+                                                </div>
+                                                <label for="access_level_<?= $perm->id ?>" class="m-checkbox m-checkbox--brand">
+                                                    <input type="hidden" name="data[<?= $perm->screen_id ?>][<?= $group_id ?>][<?= $perm->id ?>][screen_id]" value="<?= $perm->screen_id ?>">
+                                                    <input type="hidden" name="data[<?= $perm->screen_id ?>][<?= $group_id ?>][<?= $perm->id ?>][group_id]" value="<?= $group_id ?>">
+                                                    <input type="hidden" name="data[<?= $perm->screen_id ?>][<?= $group_id ?>][<?= $perm->id ?>][access_level_id]" value="<?= $perm->id ?>">
+                                                    <input type="checkbox" name="data[<?= $perm->screen_id ?>][<?= $group_id ?>][<?= $perm->id ?>][is_checked]" id="access_level_<?= $perm->id ?>" value="1" <?= $checked ?>> <?= htmlspecialchars($perm->name) ?>
+                                                    <span></span>
+                                                </label>
+                                            </td>
+                                        <?php endforeach; ?>
+                                        <?php for ($j = count($chunk); $j < 6; $j++): ?>
+                                            <td></td>
+                                        <?php endfor; ?>
+                                    </tr>
+                                <?php endforeach; ?>
                             <?php endforeach; ?>
-                        <?php endforeach; ?>
+                        <?php else : ?>
+                            <tr>
+                                <td colspan="7" align="center">No record found</td>
+                            </tr>
+                        <?php endif; ?>
 
                         <?php /*if (isset($screen_data) && !empty($screen_data)) : ?>
                             <?php foreach ($screen_data as $screen) : ?>
@@ -272,4 +278,5 @@
             }
         }
     });*/
+
 </script>

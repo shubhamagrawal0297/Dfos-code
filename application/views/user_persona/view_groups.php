@@ -68,8 +68,8 @@ $this->load->view("layout/header");
                                                 <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">
                                             </a>
                                             <div class="dropdown-menu dropdown-menu-right">
-                                                <a title="Edit" class="dropdown-item editUserGroupBtn"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>
-                                                <a title="Delete" class="dropdown-item delete-group" href="<?= site_url()?>admin/user-persona/group/delete/<?= $group->id ?>" onclick="return confirm('Are you sure want to delete?')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
+                                                <a title="Edit" class="dropdown-item editUserGroupBtn" rel="<?= $group->id ?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>
+                                                <a title="Delete" class="dropdown-item delete-group" data-id="<?= $group->id ?>" href="<?= site_url()?>admin/user-persona/group/delete/<?= $group->id ?>" onclick="return confirm('Are you sure want to delete?')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
                                             </div>
                                         </div>
                                     </td>

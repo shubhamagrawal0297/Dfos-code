@@ -147,7 +147,7 @@ $this->load->view("layout/header");
                     }
                 });
             } else {
-                $('#tableContainer').html('');
+                //$('#tableContainer').html('');
             }
         }
 

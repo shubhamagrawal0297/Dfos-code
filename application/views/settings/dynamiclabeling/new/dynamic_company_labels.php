@@ -31,7 +31,7 @@ $this->load->view("layout/header");
                             <input type="hidden" name="label_type" value="infra">
                             <style type="text/css">.table th{ font-weight: bold;}</style>
                             <div class="m-portlet__body">
-                                <table class="table table-bordered" style="width:100%">
+                                <table class="table table-bordered resourceTbl" style="width:100%">
                                     <thead>
                                         <tr>
                                             <th>Label</th>
