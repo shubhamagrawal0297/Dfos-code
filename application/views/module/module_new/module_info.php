@@ -37,11 +37,15 @@ $this->load->view("layout/header");
         box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.2);
         outline: none;
     }
+    .action-switch {
+		float: right;
+		margin-top: -50px;
+	}
 </style>
 <link href="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.css" rel="stylesheet">
 
 <div class="m-content">
-    <a href="<?= site_url() ?>admin/module/edit/<?= $module_id ?>" class="btn btn-secondary mb-2">Back</a>
+    <!-- <a href="<?= site_url() ?>admin/module/edit/<?= $module_id ?>" class="btn btn-secondary mb-2">Back</a> -->
     <div class="m-portlet m-portlet--mobile">
         <?php $this->load->view("layout/flash_messages"); ?>
         <div class="m-portlet__head">
@@ -53,6 +57,9 @@ $this->load->view("layout/header");
                     <h3 class="m-portlet__head-text">
                         Module Info - <?= $module_details->module_name ?? '' ?>
                     </h3>
+                </div>
+                <div class="action-switch">
+                    <a href="<?= site_url('admin/module/list/new'); ?>" class="btn btn-secondary">Back</a>
                 </div>
             </div>
         </div>

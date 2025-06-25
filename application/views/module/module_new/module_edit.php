@@ -192,7 +192,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                 </h3>
                             </div>
                             <div>
-                                <a href="<?= site_url(); ?>admin/module/info/<?= $module_id ?>" class="btn btn-info back-btn" style="margin-right: 234px;"><img src="<?= site_url() ?>assets/image_used/module_details_icon.svg" style="height:16px;" /> Module Info</a>
+                                <!-- <a href="<?= site_url(); ?>admin/module/info/<?= $module_id ?>" class="btn btn-info back-btn" style="margin-right: 234px;"><img src="<?= site_url() ?>assets/image_used/module_details_icon.svg" style="height:16px;" /> Module Info</a> -->
                                 <a href="<?= site_url(); ?>admin/module/details/<?= $module_id ?>" class="btn btn-info back-btn" style="margin-right: 77px;"><img src="<?= site_url() ?>assets/image_used/module_details_icon.svg" style="height:16px;" /> Module Details</a>
                             </div>
                             <!-- <span>

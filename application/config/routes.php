@@ -3799,7 +3799,5 @@ $route['api/v3/update_audit_approvers'] = "api/v3/microservices/MicroservicesApi
 $route['admin/module/info/(:any)'] = 'admin/module/ModuleController/moduleInfoEdit/$1';
 $route['admin/module/info/data/store'] = 'admin/module/ModuleController/moduleInfoStore';
 $route['admin/module/info/data/delete/(:num)'] = 'admin/module/ModuleController/moduleInfoDelete/$1';
+$route['admin/module/info/data/view'] = 'admin/module/ModuleController/moduleInfoView';
 // end
-
-//@mitesh@19062025#MixPanelForImageClick
-$route['admin/mixpanel-image-preview'] = 'admin/DashboardController/triggerMixPanelForImagePreview';

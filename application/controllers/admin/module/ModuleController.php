@@ -5215,4 +5215,47 @@ class ModuleController extends CI_Controller
         $this->session->set_flashdata('success', 'Deleted Successfully.');
         redirect("admin/module/info/".$moduleData->module_id);
     }
+
+    // @Nilesh@25062025#module info view 
+    public function moduleInfoView(){
+        $this->data['module_list'] = $this->ModuleModel->get_module_list($this->company_id);
+        $this->load->view("module/module_new/module_info_view",$this->data);
+    }
+    // end
+
+    // @Nilesh@25062025# module info list filter 
+    public function moduleInfolistFilter()
+    {
+        $postData = $this->input->post();
+
+        ## Read value
+        $draw = $postData['draw'];
+        $start = $postData['start'];
+        $rowperpage = $postData['length']; // Rows display per page
+        $columnIndex = $postData['order'][0]['column']; // Column index
+        $columnName = $postData['columns'][$columnIndex]['data']; // Column name
+        $searchValue = $postData['search']['value']; // Search value 
+        $module_id = $postData['module_id'];
+
+        $arg_total = array("company_id" => $this->company_id, "searchValue" => $searchValue, "is_total" => 1,"module_id"=>$module_id);
+
+        $totalRecords = $this->ModuleModel->module_info_filter($arg_total);
+
+        $arg = array("company_id" => $this->company_id, "searchValue" => $searchValue, "module_id"=>$module_id, "is_limit" => 1, "rowperpage" => $rowperpage, "start" => $start);
+
+        $records = $this->ModuleModel->module_info_filter($arg);
+
+        $arg['is_limit'] = 0;
+        $arg['is_total'] = 1;
+        $totalRecordsWithFilter = $this->ModuleModel->module_info_filter($arg);
+
+        $response = array(
+            "draw" => intval($draw),
+            "iTotalRecords" => $totalRecords,
+            "iTotalDisplayRecords" => $totalRecordsWithFilter,
+            "aaData" => $records
+        );
+        echo json_encode($response);
+    }
+    // end
 }
