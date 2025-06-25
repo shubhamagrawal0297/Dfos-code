@@ -41,6 +41,9 @@ $this->load->view("layout/header");
 		float: right;
 		margin-top: -50px;
 	}
+    #sample_1>tbody>tr>td {
+        word-break: break-all;
+    }
 </style>
 <link href="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.css" rel="stylesheet">
 
@@ -98,7 +101,7 @@ $this->load->view("layout/header");
     
     <!-- //@Nilesh@13062025#moduledetailnewrow -->
     <div class="m-portlet m-portlet--mobile">
-        <div class="m-portlet__body">
+        <div class="m-portlet__body table-responsive">
             <table id="sample_1" class=" table-bordered display nowrap" style="width:100%">
                 <thead>
                     <tr>

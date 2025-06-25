@@ -11,6 +11,9 @@ $this->load->view("layout/header");
 		float: right;
 		margin-top: -50px;
 	}
+    #sample_1>tbody>tr>td {
+        word-break: break-all;
+    }
 </style>
 
 <div class="m-content">
@@ -31,7 +34,7 @@ $this->load->view("layout/header");
                 </div>
             </div>
         </div>
-        <div class="m-portlet__body">
+        <div class="m-portlet__body table-responsive">
             <div class="from-goup mb-4">
                 <select class="form-control m-input select2" id="module_id" name="module_id" style="width: 250px;" >
                     <option value="0">Select Module</option>
@@ -83,13 +86,13 @@ $this->load->view("layout/header");
             destroy: true, 
             order: [],
             dom: 'lBfrtip',
-            scrollX: true,
+            // scrollX: true,
             buttons: [
                 'excel'
             ],
-            scrollCollapse: true,
-            scrollY: '50vh',
-            scrollX: '50vh',
+            scrollY: false, //'50vh',       // Enable vertical scroll
+            scrollCollapse: true,  // Allow table to collapse if fewer rows
+            scrollX: false,        // Disable horizontal scroll
             pageLength: 10,
             "lengthMenu": [10, 50, 100, 200, 500, 1000, 2000],
             "bSort": false,
