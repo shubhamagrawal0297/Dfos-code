@@ -58,7 +58,7 @@
             </a>
         </div>
         <div class="btn-div">
-            <a href="<?=site_url();?>admin/digital-twin-new/areas" class="btn btn-twins <?=$active_label == 'ui' ? 'btn-success': 'btn-default';?>">
+            <a href="<?=site_url();?>admin/dynamiclabel/ui" class="btn btn-twins <?=$active_label == 'ui' ? 'btn-success': 'btn-default';?>">
                 UI Labels
             </a>
         </div>

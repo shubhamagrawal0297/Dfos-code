@@ -45,9 +45,9 @@ $this->load->view("layout/header");
                         <a href="<?= site_url();?>admin/user-persona/manage-groups" class="ml-2 hide-controls" title="Manage Groups"> <i class="fa fa-cog  editIcon mt-2" style="color: #0f4b7e;font-size: 30px;"></i> </a>
                     </div>*/ ?>
 
-                    <button title="Add Group" type="button" class="btn btn-white hidden mt-3" id="btnAddUserGroup" style="position: absolute; right: 190px; z-index:1; padding: 12px 18px; background-color: rgb(248, 250, 252); width: 125px;"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Add Group
+                    <button title="Add Group" type="button" class="btn btn-white hidden mt-3" id="btnAddUserGroup" style="position: absolute; right: 205px; z-index:1; padding: 12px 18px; background-color: rgb(248, 250, 252); width: 125px;"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Add Group
                     </button>
-                    <a title="Show Group" href="<?= site_url();?>admin/user-persona/manage-groups" class="btn btn-white hidden mt-3" style="position: absolute; right: 35px; z-index:1; background-color: rgb(248, 250, 252)"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Show Group</a>
+                    <a title="Show Group" href="<?= site_url();?>admin/user-persona/manage-groups" class="btn btn-white hidden mt-3" style="width: 160px; position: absolute; right: 35px; z-index:1; background-color: rgb(248, 250, 252)"><img src="<?=site_url();?>assets/image_used/user-edit.svg" width="16px" style="margin-right: 8px;">Manage groups</a>
                     
                     <?php /*
                     <div class="plusIcon">
@@ -55,7 +55,7 @@ $this->load->view("layout/header");
                         <!-- <a href="" id="btnAddUserGroup" class="ml-2 hide-controls" title="Add Groups"> <i class="fa fa-plus  editIcon mt-2" style="color: #0f4b7e"></i> </a> -->
                         <img src="<?= site_url() ;?>/assets/image_used/plus-icon.svg" id="btnAddUserGroup" class="ml-2 hide-controls" hight="25" width="25" alt="no img" style="margin-top:-7px;">
                     </div> */ ?>
-                    <div class="col-md-4" style="float: right; margin-right: 270px; margin-top: 15px;">
+                    <div class="col-md-4" style="float: right; margin-right: 285px; margin-top: 15px;">
                         <div class="form-group">
                             <!-- <label>Group</label> -->
                             <select class="name form-control" name="name" id="name" style="width: 100%;">
