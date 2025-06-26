@@ -376,28 +376,29 @@ class ModuleController extends CI_Controller
             die();
         }
 
-        if ($module_id == 1234 || $module_id == 12345 || $module_id == 123456) {
-            $module_type = "";
-            $module_name = "";
-            if ($module_id == 1234) {
-                $module_type = "general_module";
-                $module_name = "General Module";
-            }
-            if ($module_id == 12345) {
-                $module_type = "hectos";
-                $module_name = "Hectos";
-            }
-            if ($module_id == 123456) {
-                $module_type = "IOT";
-                $module_name = "IOT";
-            }
-            $module_group_id = $this->session->userdata("is_user_logged_in")['module_group_id'];
-            $module_group_id = $module_group_id ? $module_group_id : 0;
-            $module_data = array("module_id" => 1, "module_name" => $module_name, "module_type" => $module_type, "is_plant_asset" => 0);
-            $module_data = (object) $module_data;
-        } else {
-            $module_data = $this->CommonConnectionModel->getIdWiseData("modules", "module_id", $module_id);
-        }
+        //@kiran@26062025 - commented static module id related code
+        // if ($module_id == 1234 || $module_id == 12345 || $module_id == 123456) {
+        //     $module_type = "";
+        //     $module_name = "";
+        //     if ($module_id == 1234) {
+        //         $module_type = "general_module";
+        //         $module_name = "General Module";
+        //     }
+        //     if ($module_id == 12345) {
+        //         $module_type = "hectos";
+        //         $module_name = "Hectos";
+        //     }
+        //     if ($module_id == 123456) {
+        //         $module_type = "IOT";
+        //         $module_name = "IOT";
+        //     }
+        //     $module_group_id = $this->session->userdata("is_user_logged_in")['module_group_id'];
+        //     $module_group_id = $module_group_id ? $module_group_id : 0;
+        //     $module_data = array("module_id" => 1, "module_name" => $module_name, "module_type" => $module_type, "is_plant_asset" => 0);
+        //     $module_data = (object) $module_data;
+        // } else {
+        // }
+        $module_data = $this->CommonConnectionModel->getIdWiseData("modules", "module_id", $module_id);
 
         if ($module_data->module_type == "audit") {
             $dashboard_list = $this->ModuleModel->audit_dashboard_list($module_id);
