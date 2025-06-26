@@ -276,11 +276,11 @@ class TicketController extends CI_Controller
         $todate = $postData['todate'];
 
         if(!empty($fromdate) && !empty($todate)){
-            $fromdate = date("Y-m_d",strtotime($fromdate));
-            $todate = date("Y-m_d",strtotime($todate));
+            $fromdate = date("Y-m-d",strtotime($fromdate));
+            $todate = date("Y-m-d",strtotime($todate));
         }else{
-            $fromdate = date("Y-m_d");
-            $todate = date("Y-m_d");
+            $fromdate = date("Y-m-d");
+            $todate = date("Y-m-d");
         }
 
         // Call API for paginated data

@@ -87,6 +87,8 @@ Class ThingsConnectReportModel extends CI_Model
 
         // $this->db->where_in('p.machine_id', $arg['resource_id']);  // This is the WHERE clause
 
+        $this->db->having("(available_minutes > 0)");
+
         // @Nilesh@290425##planning active or inactive filter apply
         if(!empty($arg['planning_type']) && $arg['planning_type'] == 1){
             $this->db->where("(p.plan_production > 0)");
@@ -202,7 +204,7 @@ Class ThingsConnectReportModel extends CI_Model
         }
         // end
 
-        $sql = " SELECT p.shift, p.shift_date, TIME(p.starttime_working) AS shift_hour_start, TIME(p.endtime_working) AS shift_hour_end, CONCAT(TIME(p.starttime_working), ' - ', TIME(p.endtime_working)) AS hours, p.model_id,p.model_name, p.machine_id, p.machine_name,ROUND(SUM(p.plan_production)) AS plan_production, ROUND(SUM(p.actual_production)) AS actual_production, p.starttime_working, p.endtime_working FROM ".$arg['tablename']." AS p WHERE p.shift_date BETWEEN '".$arg['fromdate']."' AND '".$arg['todate']."' ".$searchvalue." ".$shift_filter." ".$planning_filter." AND (p.machine_id IN(".$resource_ids.")) GROUP BY p.starttime_working, p.machine_id ORDER BY p.starttime_working ASC ".$limit;
+        $sql = " SELECT p.shift, p.shift_date, TIME(p.starttime_working) AS shift_hour_start, TIME(p.endtime_working) AS shift_hour_end, CONCAT(TIME(p.starttime_working), ' - ', TIME(p.endtime_working)) AS hours, p.model_id,(CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN p.model_name ELSE 'No Plan' end) AS model_name, p.machine_id, p.machine_name,ROUND(SUM(p.plan_production)) AS plan_production, ROUND(SUM(p.actual_production)) AS actual_production, p.starttime_working, p.endtime_working FROM ".$arg['tablename']." AS p WHERE p.shift_date BETWEEN '".$arg['fromdate']."' AND '".$arg['todate']."' ".$searchvalue." ".$shift_filter." ".$planning_filter." AND (p.machine_id IN(".$resource_ids.")) GROUP BY p.starttime_working, p.machine_id,p.model_id ORDER BY p.starttime_working ASC ".$limit;
 
 
         $res = $this->db->query($sql);
@@ -544,7 +546,7 @@ Class ThingsConnectReportModel extends CI_Model
         if(!$this->db->table_exists($arg['tablename'])){
             return false;
         }
-        $this->db->select("p.shift, p.shift_date, TIME(p.starttime_working) AS shift_hour_start,TIME(p.endtime_working) AS shift_hour_end,CONCAT(TIME(p.starttime_working), ' - ', TIME(p.endtime_working)) AS hours, p.machine_id, p.machine_name,CASE WHEN (ROUND(SUM(p.uptime))/60) > 60 THEN  60 ELSE ROUND((SUM(p.uptime))/60) END AS uptime,CASE WHEN (ROUND(SUM(p.uptime))/60) >= 60 THEN 0 ELSE ROUND(SUM(p.downtime)) END AS downtime,(CASE WHEN (ROUND(SUM(p.uptime))/60) > 60 THEN  60 ELSE ROUND((SUM(p.uptime))/60) END) + (CASE WHEN (ROUND(SUM(p.uptime))/60) >= 60 THEN 0 ELSE ROUND(SUM(p.downtime)) END) AS available_minutes,ROUND(SUM(p.npa)) AS npa,p.starttime_working, p.endtime_working");
+        $this->db->select("p.shift, p.shift_date, TIME(p.starttime_working) AS shift_hour_start,TIME(p.endtime_working) AS shift_hour_end,CONCAT(TIME(p.starttime_working), ' - ', TIME(p.endtime_working)) AS hours, p.machine_id, p.machine_name,CASE WHEN (ROUND(SUM(p.uptime))/60) > 60 THEN  60 ELSE ROUND((SUM(p.uptime))/60) END AS uptime,CASE WHEN (ROUND(SUM(p.uptime))/60) >= 60 THEN 0 ELSE ROUND(SUM(p.downtime)) END AS downtime,(CASE WHEN (ROUND(SUM(p.uptime))/60) > 60 THEN  60 ELSE ROUND((SUM(p.uptime))/60) END) + (CASE WHEN (ROUND(SUM(p.uptime))/60) >= 60 THEN 0 ELSE ROUND(SUM(p.downtime)) END) AS available_minutes,ROUND(SUM(p.npa)) AS npa,p.starttime_working, p.endtime_working,p.model_id,(CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN p.model_name ELSE 'No Plan' end) AS model_name");
         $this->db->from($arg['tablename']." AS p");
 
         $this->db->where("(p.shift_date BETWEEN '".$arg['fromdate']."' AND '".$arg['todate']."')");
@@ -557,6 +559,9 @@ Class ThingsConnectReportModel extends CI_Model
         if(!empty($arg['shift'])){
             $this->db->where("p.shift", $arg['shift']);
         }
+
+        $this->db->having("(available_minutes > 0)");
+
         if($arg['searchValue']){
             $this->db->having("(p.shift LIKE '%".$arg['searchValue']."%' OR p.machine_name LIKE '%".$arg['searchValue']."%')");
         }
@@ -564,7 +569,7 @@ Class ThingsConnectReportModel extends CI_Model
             $this->db->limit($arg['rowperpage'], $arg['start']);
         }
 
-        $this->db->group_by("p.starttime_working,p.machine_id");
+        $this->db->group_by("p.starttime_working,p.machine_id,p.model_id");
         $this->db->order_by('p.starttime_working', 'ASC');
         $res = $this->db->get();
 
@@ -651,7 +656,9 @@ Class ThingsConnectReportModel extends CI_Model
             $shift_filter = "AND p.shift = '".$arg['shift']."'";
         }
 
-        $sql = " SELECT p.shift, p.shift_date, TIME(p.starttime_working) AS shift_hour_start, TIME(p.endtime_working) AS shift_hour_end,CONCAT(TIME(p.starttime_working), ' - ', TIME(p.endtime_working)) AS hours,p.model_id,p.model_name, p.machine_id, p.machine_name,ROUND(SUM(p.plan_production)) AS plan_production,SUM(CASE WHEN countbool_id IN ('-1','-2','-3') THEN 0 WHEN active_multipler = 0 THEN ROUND(actual_production)ELSE ROUND(actual_production) END)  AS actual_production,p.starttime_working, p.endtime_working FROM ".$arg['tablename']." AS p WHERE p.shift_date BETWEEN '".$arg['fromdate']."' AND '".$arg['todate']."' ".$searchvalue." ".$shift_filter."  AND (p.machine_id IN(".$resource_ids.")) GROUP BY p.starttime_working, p.machine_id ORDER BY p.starttime_working ASC ".$limit;
+        
+
+        $sql = " SELECT p.shift, p.shift_date, TIME(p.starttime_working) AS shift_hour_start, TIME(p.endtime_working) AS shift_hour_end,CONCAT(TIME(p.starttime_working), ' - ', TIME(p.endtime_working)) AS hours,p.model_id,(CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN p.model_name ELSE 'No Plan' end) AS model_name, p.machine_id, p.machine_name,ROUND(SUM(p.plan_production)) AS plan_production,SUM(CASE WHEN countbool_id IN ('-1','-2','-3') THEN 0 WHEN active_multipler = 0 THEN ROUND(actual_production)ELSE ROUND(actual_production) END)  AS actual_production,p.starttime_working, p.endtime_working FROM ".$arg['tablename']." AS p WHERE p.shift_date BETWEEN '".$arg['fromdate']."' AND '".$arg['todate']."' ".$searchvalue." ".$shift_filter."  AND (p.machine_id IN(".$resource_ids.")) GROUP BY p.starttime_working, p.machine_id, p.model_id ORDER BY p.starttime_working ASC ".$limit;
 
         // AND p.plan_production > 0 //@Nilesh@190325
 
