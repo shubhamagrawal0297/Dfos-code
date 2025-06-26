@@ -14,99 +14,74 @@ $this->load->view("layout/header");
 </style>
 <div class="m-content">
 	<?php $this->load->view('reason_master/master_header'); ?>
-	<!-- <div class="row">
-		<div class="col-md-12">
-			<div class="m-portlet m-portlet--tab">
-				<div class="m-portlet__head">
-					<div class="m-portlet__head-caption">
-						<div class="m-portlet__head-title" style="width:100%;">
-							<span class="m-portlet__head-icon m--hide">
-								<i class="la la-gear"></i>
-							</span>
-							<h3 class="m-portlet__head-text">
-								<a class="btn btn-blueButton" href="<?= site_url('admin/reason/master') ?>">Rejection Reason</a>
-								<a class="btn btn-blueButton" href="<?= site_url('admin/reason/master/downtime/reason/add') ?>">Downtime Reason</a>
-								<a class="btn btn-blueButton" href="<?= site_url('admin/station/master/add') ?>"><?= $stationMasterDynamicLabel ?></a>
-								<a class="btn btn-blueButton" href="<?= site_url('admin/model/add') ?>">Add Model Planning</a>
-								<a class="btn btn-success" href="<?= site_url('admin/model/interlock-mapping') ?>">Interlock Mapping</a>
-								<a class="btn btn-blueButton" href="<?= site_url('admin/department/master/add') ?>">Department Master</a>
-							</h3>
-						</div>
-					</div>
+	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
+		<div class="m-portlet__head">
+			<div class="m-portlet__head-caption">
+				<div class="m-portlet__head-title" style="width:100%;">
+					<span class="m-portlet__head-icon m--hide">
+						<i class="la la-gear"></i>
+					</span>
+					<h3 class="m-portlet__head-text">
+						Interlock Mapping
+					</h3>
 				</div>
 			</div>
 		</div>
-	</div> -->
-	<div class="row">
-		<div class="col-md-12">
-			<div class="m-portlet m-portlet--tab">
-				<div class="m-portlet__head">
-					<div class="m-portlet__head-caption">
-						<div class="m-portlet__head-title" style="width:100%;">
-							<span class="m-portlet__head-icon m--hide">
-								<i class="la la-gear"></i>
-							</span>
-							<h3 class="m-portlet__head-text">
-								Interlock Mapping
-							</h3>
+		<div class="m-portlet__body">
+			<?php $this->load->view("layout/flash_messages"); ?>
+			<form class="m-login__form m-form" action="<?= site_url('admin/reason_master/ReasonMasterController/modelMappingStore'); ?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
+				<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+				<div class="m-portlet__body">
+					<div class="row">
+						<div class="row col-md-12">
+							<div class="col-md-4"><label>Model</label></div>
+							<div class="col-md-4"><label>Part No.</label></div>
+							<div class="col-md-4"><label>Resource</label></div>
 						</div>
-					</div>
-				</div>
-				<?php $this->load->view("layout/flash_messages"); ?>
-				<form class="m-login__form m-form" action="<?= site_url('admin/reason_master/ReasonMasterController/modelMappingStore'); ?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
-					<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
-					<div class="m-portlet__body">
-						<div class="row">
-							<div class="row col-md-12">
-								<div class="col-md-4"><label>Model</label></div>
-								<div class="col-md-4"><label>Part No.</label></div>
-								<div class="col-md-4"><label>Resource</label></div>
-							</div>
-							<div class="boxList" style="width:100%;">
-								<div class="row col-md-12" id="rowId_1">
-									<div class="col-md-4">
-										<div class="form-group">
-											<input type="hidden" value="<?= (!empty($edit_data) ? $edit_data->id : ''); ?>" name="id[]">
-											<input type="text" class="form-control m-input" name="model_name[]" value="<?= (!empty($edit_data) && $edit_data->model_name != '' ? $edit_data->model_name : ''); ?>">
-											<!-- <select class="form-control m-input" name="model_id[]">
-												<option value="">Select Model</option>
-												<?php if (!empty($model_list)) : ?>
-													<?php foreach ($model_list as $key => $mrow) : ?>
-														<option value="<?= $mrow->mould_id; ?>" <?= (!empty($edit_data) && $edit_data->model_id == $mrow->mould_id ? 'selected' : ''); ?> ><?= $mrow->mould_name; ?></option>
-													<?php endforeach ?>
-												<?php endif; ?>
-											</select> -->
-										</div>
-									</div>
-									<div class="col-md-4">
-										<input type="text" class="form-control m-input" name="part_no[]" value="<?= (!empty($edit_data) && $edit_data->part_no != '' ? $edit_data->part_no : '') ?>">
-									</div>
-									<div class="col-md-4" style="display: flex;">
-										<select class="form-control m-input" name="location_id[]" id="location_id">
-											<option value=""></option>
-											<?php if (!empty($location_list)) : ?>
-												<?php foreach ($location_list as $key => $lrow) : ?>
-													<option value="<?= $lrow->location_id; ?>" <?= (!empty($edit_data) && $edit_data->location_id == $lrow->location_id ? 'selected' : ''); ?>><?= $lrow->location_name; ?></option>
+						<div class="boxList" style="width:100%;">
+							<div class="row col-md-12" id="rowId_1">
+								<div class="col-md-4">
+									<div class="form-group">
+										<input type="hidden" value="<?= (!empty($edit_data) ? $edit_data->id : ''); ?>" name="id[]">
+										<input type="text" class="form-control m-input" name="model_name[]" value="<?= (!empty($edit_data) && $edit_data->model_name != '' ? $edit_data->model_name : ''); ?>">
+										<!-- <select class="form-control m-input" name="model_id[]">
+											<option value="">Select Model</option>
+											<?php if (!empty($model_list)) : ?>
+												<?php foreach ($model_list as $key => $mrow) : ?>
+													<option value="<?= $mrow->mould_id; ?>" <?= (!empty($edit_data) && $edit_data->model_id == $mrow->mould_id ? 'selected' : ''); ?> ><?= $mrow->mould_name; ?></option>
 												<?php endforeach ?>
 											<?php endif; ?>
-										</select>
-										<i style="float: left;cursor: pointer;" class="fa fa-close mt-3 ml-3 unitkpideleterow" onclick="functionDeleteRow('1')" data-id="" data-rel="checkboxOptionTable"></i>
+										</select> -->
 									</div>
+								</div>
+								<div class="col-md-4">
+									<input type="text" class="form-control m-input" name="part_no[]" value="<?= (!empty($edit_data) && $edit_data->part_no != '' ? $edit_data->part_no : '') ?>">
+								</div>
+								<div class="col-md-4" style="display: flex;">
+									<select class="form-control m-input" name="location_id[]" id="location_id">
+										<option value=""></option>
+										<?php if (!empty($location_list)) : ?>
+											<?php foreach ($location_list as $key => $lrow) : ?>
+												<option value="<?= $lrow->location_id; ?>" <?= (!empty($edit_data) && $edit_data->location_id == $lrow->location_id ? 'selected' : ''); ?>><?= $lrow->location_name; ?></option>
+											<?php endforeach ?>
+										<?php endif; ?>
+									</select>
+									<i style="float: left;cursor: pointer;" class="fa fa-close mt-3 ml-3 unitkpideleterow" onclick="functionDeleteRow('1')" data-id="" data-rel="checkboxOptionTable"></i>
 								</div>
 							</div>
 						</div>
-						<hr>
-						<div class="row">
-							<div class="col-8 text-left">
-								<strong style="text-decoration: underline;cursor: pointer;" class="addNewRow" data-rel="checkboxOptionTable">Add New Value</strong>
-							</div>
-							<div class="col-4 text-right">
-								<button type="Submit" class="btn btn-success">Submit</button>
-							</div>
+					</div>
+					<hr>
+					<div class="row">
+						<div class="col-8 text-left">
+							<strong style="text-decoration: underline;cursor: pointer;" class="addNewRow" data-rel="checkboxOptionTable">Add New Value</strong>
+						</div>
+						<div class="col-4 text-right">
+							<button type="Submit" class="btn btn-success">Submit</button>
 						</div>
 					</div>
-				</form>
-			</div>
+				</div>
+			</form>
 		</div>
 	</div>
 	<div class="m-portlet m-portlet--mobile">
@@ -151,6 +126,7 @@ $this->load->view("layout/header");
 </div>
 
 <?php $this->load->view("layout/footer"); ?>
+<?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 <script type="text/javascript">
 	$('#sample_1').dataTable({
