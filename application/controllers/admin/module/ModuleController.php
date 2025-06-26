@@ -377,6 +377,10 @@ class ModuleController extends CI_Controller
             die();
         }
 
+<<<<<<< HEAD
+=======
+        //@kiran@26062025 - commented static module id related code
+>>>>>>> 6363bf832b188672682e8ccea6faad29924e8337
         // if ($module_id == 1234 || $module_id == 12345 || $module_id == 123456) {
         //     $module_type = "";
         //     $module_name = "";
