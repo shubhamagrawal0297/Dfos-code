@@ -41,7 +41,7 @@ $this->load->view("layout/header");
 								<th>Model</th>
 								<th>Part No.</th>
 								<th>Resource</th>
-								<th id="col-sm">Action</th>
+								<th id="col-sm"  class="text-center">Action</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -66,8 +66,8 @@ $this->load->view("layout/header");
 											<?php endif; ?>
 										</select>
 									</td>
-									<td id="col-sm">
-										<img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="remove_kpi" data-rel="checkboxOptionTable" data-id="<?=(!empty($edit_data) ? $edit_data->id : '');?>">
+									<td id="col-sm" align="center">
+										<img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id="<?=(!empty($edit_data) ? $edit_data->id : '');?>">
 
 										<!-- <i style="float: left;cursor: pointer;" class="fa fa-close mt-3 ml-3 unitkpideleterow" onclick="functionDeleteRow('1')" data-id="" data-rel="checkboxOptionTable"></i> -->
 									</td>
@@ -93,8 +93,8 @@ $this->load->view("layout/header");
 											<?php endif; ?>
 										</select>
 									</td>
-									<td id="col-sm">
-										<img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="remove_kpi" data-rel="checkboxOptionTable" data-id="">
+									<td id="col-sm" align="center">
+										<img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id="">
 
 										<!-- <i style="float: left;cursor: pointer;" class="fa fa-close mt-3 ml-3 unitkpideleterow" onclick="functionDeleteRow('1')" data-id="" data-rel="checkboxOptionTable"></i> -->
 
@@ -131,7 +131,7 @@ $this->load->view("layout/header");
 						<th>Resource Name</th>
 						<th>Part No.</th>
 						<th>CreatedAt</th>
-						<th>Action</th>
+						<th align="center">Action</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -218,14 +218,14 @@ $this->load->view("layout/header");
 	$(".addNewKpiRow").click(function() {
 		q_countar++;
 		var moduleIdd = "location_id_"+q_countar;
-		var row_html = '<tr><td><div class="form-group"><input type="hidden" value="" name="id['+q_countar+']"><input type="text" class="form-control m-input" name="model_name['+q_countar+']" value=""></div></td><td><input type="text" class="form-control m-input" name="part_no['+q_countar+']" value=""></td><td><select class="form-control m-input m-select2" name="location_id['+q_countar+']" id="'+ moduleIdd +'"><option value=""></option><?php if (!empty($location_list)) : ?><?php foreach ($location_list as $key => $lrow) : ?><option value="<?= $lrow->location_id; ?>"><?= $lrow->location_name; ?></option><?php endforeach ?><?php endif; ?></select></td><td id="col-sm"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="remove_kpi" data-rel="checkboxOptionTable" data-id=""></td></tr>';
+		var row_html = '<tr><td><div class="form-group"><input type="hidden" value="" name="id['+q_countar+']"><input type="text" class="form-control m-input" name="model_name['+q_countar+']" value=""></div></td><td><input type="text" class="form-control m-input" name="part_no['+q_countar+']" value=""></td><td><select class="form-control m-input m-select2" name="location_id['+q_countar+']" id="'+ moduleIdd +'"><option value=""></option><?php if (!empty($location_list)) : ?><?php foreach ($location_list as $key => $lrow) : ?><option value="<?= $lrow->location_id; ?>"><?= $lrow->location_name; ?></option><?php endforeach ?><?php endif; ?></select></td><td id="col-sm" align="center" ><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id=""></td></tr>';
 		$("#samplenew_1").append(row_html);
 		$("#" + moduleIdd).select2({
 			placeholder: "Select Resource"
 		});
 	});
 
-	$("#samplenew_1").on('click', '.remove_kpi', function() {
+	$("#samplenew_1").on('click', '.deleteRow', function() {
 		var id = $(this).attr("data-id");
 		if (typeof id != 'undefined' && id != '') {
 			var confirm_action = confirm("Are you sure to delete!");

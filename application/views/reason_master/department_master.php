@@ -36,7 +36,7 @@ $this->load->view("layout/header");
 						<thead>
 							<tr>
 								<th>Master</th>
-								<th id="col-sm">Action</th>
+								<th id="col-sm" class="text-center" align="center">Action</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -48,8 +48,8 @@ $this->load->view("layout/header");
 											<input type="text" class="form-control m-input" value="<?= (!empty($edit_data) ? $edit_data->master_name : ''); ?>" name="master_name[1]" placeholder="Department Master">
 										</div>
 									</td>
-									<td id="col-sm">
-										<img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="remove_kpi" data-rel="checkboxOptionTable" data-id="<?=(!empty($edit_data) ? $edit_data->id : '');?>">
+									<td id="col-sm" align="center">
+										<img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id="<?=(!empty($edit_data) ? $edit_data->id : '');?>">
 									</td>
 								</tr>
 							<?php else : ?>
@@ -60,8 +60,8 @@ $this->load->view("layout/header");
 											<input type="text" class="form-control m-input" value="" name="master_name[1]" placeholder="Department Master">
 										</div>
 									</td>
-									<td id="col-sm">
-										<img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="remove_kpi" data-rel="checkboxOptionTable" data-id="">
+									<td id="col-sm" align="center">
+										<img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id="">
 									</td>
 								</tr>
 							<?php endif; ?>
@@ -209,11 +209,11 @@ $this->load->view("layout/header");
 	var q_countar = 1;
 	$(".addNewKpiRow").click(function() {
 		q_countar++;
-		var row_html = '<tr><td><div class="form-group"><input type="hidden" value="" name="id[' + q_countar + ']"><input type="text" class="form-control m-input" value="" name="master_name[' + q_countar + ']" placeholder="Department Master"></div></td><td id="col-sm"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="remove_kpi" data-rel="checkboxOptionTable" data-id=""></td></tr>';
+		var row_html = '<tr><td><div class="form-group"><input type="hidden" value="" name="id[' + q_countar + ']"><input type="text" class="form-control m-input" value="" name="master_name[' + q_countar + ']" placeholder="Department Master"></div></td><td id="col-sm" align="center"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id=""></td></tr>';
 		$("#samplenew_1").append(row_html);
 	});
 
-	$("#samplenew_1").on('click', '.remove_kpi', function() {
+	$("#samplenew_1").on('click', '.deleteRow', function() {
 		var id = $(this).attr("data-id");
 		if (typeof id != 'undefined' && id != '') {
 			var confirm_action = confirm("Are you sure to delete!");

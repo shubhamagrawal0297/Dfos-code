@@ -67,7 +67,7 @@ $this->load->view("layout/header");
 				<div class="m-portlet__head-title" style="width:100%;">
 					<h3 class="m-portlet__head-text">
 						<span  style="float: left;margin-top:8px;" >Downtime Reason</span>
-						<a href="<?=site_url();?>admin/reason/master/downtime/reason/csv_upload" class="btn btn-white hidden" style="float: right;"><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</b></a>
+						<a href="<?=site_url();?>admin/reason/master/downtime/reason/csv_upload" class="btn btn-white hidden" style="float: right; background-color:rgb(248, 250, 252);"><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</b></a>
 					</h3>
 				</div>
 			</div>
@@ -85,7 +85,7 @@ $this->load->view("layout/header");
 								<th>Planned/Unplanned DOWNTIME</th>
 								<th>Module</th>
 								<th>Resources</th>
-								<th id="col-sm">Action</th>
+								<th id="col-sm" class="text-center">Action</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -119,8 +119,8 @@ $this->load->view("layout/header");
 										</select>
 										<label><input type="checkbox" onchange="checkAllFunction(this,1)" id="checkAll" name="checkAll"> Select All</label>
 									</td>
-									<td id="col-sm">
-										<img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="remove_kpi" data-rel="checkboxOptionTable" data-id="<?=(!empty($edit_data) ? $edit_data->id : '');?>">
+									<td id="col-sm" align="center">
+										<img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id="<?=(!empty($edit_data) ? $edit_data->id : '');?>">
 									</td>
 								</tr>
 							<?php else : ?>
@@ -152,8 +152,8 @@ $this->load->view("layout/header");
 										</select>
 										<label><input type="checkbox" onchange="checkAllFunction(this,1)" id="checkAll" name="checkAll"> Select All</label>
 									</td>
-									<td id="col-sm">
-										<img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="remove_kpi" data-rel="checkboxOptionTable" data-id="">
+									<td id="col-sm" align="center">
+										<img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id="">
 									</td>
 								</tr>
 							<?php endif; ?>
@@ -344,13 +344,13 @@ $this->load->view("layout/header");
 	$(".addNewKpiRow").click(function() {
 		q_countar++;
 		var moduleIdd = "module_id_"+q_countar;
-		var row_html = '<tr><td><input type="hidden" value="" name="id[' + q_countar + ']"><input type="text" class="form-control m-input" value="" name="rejection_reason[' + q_countar + ']" placeholder="Downtime Reason..." required ></td><td><select class="form-control m-input m-select2" id="planned_reason_' + q_countar + '" name="planned_reason[' + q_countar + ']" ><option value="1" >Planned Downtime </option><option value="0" selected >Unplanned Downtime </option></select></td><td><select class="form-control m-input m-select2 module-id" id="' + moduleIdd + '" name="module_id[' + q_countar + ']" onchange="functionModuleChange(this,' + q_countar + ')" required ><option value="">Select Module </option><?php foreach ($module_list as $mkey => $mrow) : ?><option value="<?=$mrow->module_id;?>"><?=$mrow->module_name;?></option><?php endforeach ?></select></td><td><select class="form-control m-input m-select2 resource-id" id="resourced_id_' + q_countar + '" name="resource_id[' + q_countar + '][]" multiple required style="width: 75% !important;" ><?php foreach ($location_list as $key => $lrow) : ?><option value="<?= $lrow->location_id; ?>"><?= $lrow->location_name; ?></option><?php endforeach ?></select><label><input type="checkbox" id="checkAll" onchange="checkAllFunction(this,'+q_countar+')" name="checkAll"> Select All</label></td><td id="col-sm"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="remove_kpi" data-rel="checkboxOptionTable" data-id=""></td></tr>';
+		var row_html = '<tr><td><input type="hidden" value="" name="id[' + q_countar + ']"><input type="text" class="form-control m-input" value="" name="rejection_reason[' + q_countar + ']" placeholder="Downtime Reason..." required ></td><td><select class="form-control m-input m-select2" id="planned_reason_' + q_countar + '" name="planned_reason[' + q_countar + ']" ><option value="1" >Planned Downtime </option><option value="0" selected >Unplanned Downtime </option></select></td><td><select class="form-control m-input m-select2 module-id" id="' + moduleIdd + '" name="module_id[' + q_countar + ']" onchange="functionModuleChange(this,' + q_countar + ')" required ><option value="">Select Module </option><?php foreach ($module_list as $mkey => $mrow) : ?><option value="<?=$mrow->module_id;?>"><?=$mrow->module_name;?></option><?php endforeach ?></select></td><td><select class="form-control m-input m-select2 resource-id" id="resourced_id_' + q_countar + '" name="resource_id[' + q_countar + '][]" multiple required style="width: 75% !important;" ><?php foreach ($location_list as $key => $lrow) : ?><option value="<?= $lrow->location_id; ?>"><?= $lrow->location_name; ?></option><?php endforeach ?></select><label><input type="checkbox" id="checkAll" onchange="checkAllFunction(this,'+q_countar+')" name="checkAll"> Select All</label></td><td id="col-sm" align="center"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id=""></td></tr>';
 		$("#samplenew_1").append(row_html);
 		$(".resource-id").select2({placeholder : 'Select Resources'});
 		$("#" + moduleIdd).select2();
 		$("#planned_reason_" + q_countar ).select2();
 	});
-	$("#samplenew_1").on('click', '.remove_kpi', function() {
+	$("#samplenew_1").on('click', '.deleteRow', function() {
 		var id = $(this).attr("data-id");
 		if (typeof id != 'undefined' && id != '') {
 			var confirm_action = confirm("Are you sure to delete!");

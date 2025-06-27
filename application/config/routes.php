@@ -2392,6 +2392,7 @@ $route['admin/reason/master/downtime/reason/csv_upload'] = 'admin/reason_master/
 $route['admin/model/add'] = 'admin/reason_master/ReasonMasterController/addModel';
 $route['admin/model/qr/pdf'] = 'admin/reason_master/ReasonMasterController/modelQRPDF';
 $route['admin/model/bulk/upload'] = 'admin/reason_master/ReasonMasterController/modelBulkUpload';
+$route['admin/model/bulk/upload-new'] = 'admin/reason_master/ReasonMasterController/modelBulkUploadNew';
 $route['admin/model/insert/csv'] = 'admin/reason_master/ReasonMasterController/uploadModelCSV';
 $route['admin/model/interlock-mapping'] = 'admin/reason_master/ReasonMasterController/interLockMapping';
 //vipin@28Sep2023
