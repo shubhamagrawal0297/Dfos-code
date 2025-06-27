@@ -118,7 +118,8 @@
             } else if ($value->fvf_main_field_type == "Time") {
                 $queAnswer = date("H:i:s");
             } else if ($value->fvf_main_field_type == "Number") {
-                $queAnswer = 0;
+                //@mitesh@27062025#Number ans type min value should be default value and if min value is not there than 0
+                $queAnswer = (isset($value->number_min_range) && $value->number_min_range)?$value->number_min_range:0;
             } else if ($value->fvf_main_field_type == "Scoring") {
                 $queAnswer = $value->scoring_min_range;
             }
