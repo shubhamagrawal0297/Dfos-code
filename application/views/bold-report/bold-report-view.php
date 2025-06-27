@@ -273,6 +273,7 @@
     var userEmail = `<?=$userEmail;?>`;
     var secretCodeKey = `<?=$secretCode;?>`;
     var report_path = "";
+    var reportServerBaseUrl = `<?=$reportServerBaseUrl;?>`;//@kiran@13062025#boldreportsite2-387441 - Without login needs to implement in Xreport Site 2 
 </script>
 
 <script type="text/javascript">
@@ -307,7 +308,8 @@
     function GetTokenWithEmbedSecreKey(){
         var userName = userEmail;
         //var userName = "chandrma.verma@designx.in";
-        var reportServiceUrl = 'https://xreport.dfos.co/reporting/api/site/site1/token';
+        //var reportServiceUrl = 'https://xreport.dfos.co/reporting/api/site/site1/token';
+        var reportServiceUrl = `${reportServerBaseUrl}/token`;//@kiran@13062025#boldreportsite2
         var timeStamp = DateTimeToUnixTimeStamp(Date.now());
         var nonce = createGuid();
         var embedMessage = "embed_nonce=" + nonce + "&user_email=" + userName + "&timestamp=" + timeStamp;
@@ -338,7 +340,8 @@
         });
     }
     function GetReportpath(access_token, report_id, callback) {
-        var URL = `https://xreport.dfos.co/reporting/api/site/site1/v1.0/items/${report_id}`;
+        //var URL = `https://xreport.dfos.co/reporting/api/site/site1/v1.0/items/${report_id}`;
+        var URL = `${reportServerBaseUrl}/v1.0/items/${report_id}`;//@kiran@13062025#boldreportsite2
         $.ajax({
             url: URL,
             method: 'GET',
@@ -452,7 +455,8 @@
         const reportParameters = getFormattedParameters(`<?=$reporturl;?>`);//@kiran@11112024
         $("#viewer").boldReportViewer({
             reportServiceUrl: "https://xreport.dfos.co/reporting/reportservice/api/Viewer",
-            reportServerUrl: "https://xreport.dfos.co/reporting/api/site/site1",
+            //reportServerUrl: "https://xreport.dfos.co/reporting/api/site/site1",
+            reportServerUrl: reportServerBaseUrl, //@kiran@13062025#boldreportsite2
             serviceAuthorizationToken: `bearer ${access_token}`,
             reportPath: report_path,
             toolbarRenderMode: "Classic",

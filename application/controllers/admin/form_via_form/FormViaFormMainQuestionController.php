@@ -3238,8 +3238,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                 "enable_attachment" => $enable_attachment[$qkey] ? $enable_attachment[$qkey] : '', //@maulik@21062024
                 "is_info_display_view" => $is_info_display_view[$qkey] ? $is_info_display_view[$qkey] : '',
                 "api_view_type" => $api_view_type[$qkey] ? $api_view_type[$qkey] : 1,
-                "number_min_range" => $number_min_range[$qkey] && $ans_type == 'Number' ? $number_min_range[$qkey] : NULL,
-                "number_max_range" => $number_max_range[$qkey] && $ans_type == 'Number' ? $number_max_range[$qkey] : NULL,
+                "number_min_range" => $number_min_range[$qkey] && $ans_type == 'Number' ? $number_min_range[$qkey] : 0, //@kiran@26062025
+                "number_max_range" => $number_max_range[$qkey] && $ans_type == 'Number' ? $number_max_range[$qkey] : 0, //@kiran@26062025
                 "is_remark_outrange" => $is_remark_outrange[$qkey] ? $is_remark_outrange[$qkey] : 0,
                 "is_answer_remark_required" => $is_answer_remark_required[$qkey] ? $is_answer_remark_required[$qkey] : NULL,
                 "is_value_operation" => $is_value_operation[$qkey] ? $is_value_operation[$qkey] : 1,

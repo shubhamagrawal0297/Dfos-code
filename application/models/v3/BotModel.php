@@ -354,5 +354,72 @@ class BotModel extends CI_Model{
             return false;
         }
     }
+
+    //@kiran@20062025#combinedtablebotcall - 387970 - Need to call this dag and pass audit id and url on any form audit, edit of an audit, or deletion in an audit:
+    public function auditSubmitCombinedTableBotStatic($arg){
+        try{
+            $audit_id = $arg['audit_id'];
+            if(!$audit_id){
+                return false;
+            }
+
+            $botCredData = $this->botCredentials();
+            $apiUser = $botCredData['username'];
+            $apiPass = $botCredData['password'];
+
+            //@kiran@16052025 - Duplicate dag_run_id in airflow resolved
+            $dag_run_id = $this->getDagRunID(CURRENT_DATETIME);
+            $audit_date_utc = gmdate('Y-m-d\TH:i:s\Z',strtotime(CURRENT_DATETIME));
+            $audit_date_utc_interval = $audit_date_utc;
+            $botUrl = 'https://airflow.dfos.co:8080/api/v1/dags/fvf_bot/dagRuns'; //Fixed
+            $param_conf = (object)$arg;
+            
+            $data = (object) array(
+                "dag_run_id" => $dag_run_id,
+                "note" => 'This bot is called after final audit submission for combined table related activity'
+            );
+            $data->conf = $param_conf;
+            $dataJson = json_encode($data);
+            $ch = curl_init($botUrl);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER ,true);
+            curl_setopt($ch, CURLOPT_ENCODING ,'');
+            curl_setopt($ch, CURLOPT_MAXREDIRS ,10);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 10); // Set timeout to 10 seconds
+            curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+            if($apiUser && $apiPass):
+                curl_setopt($ch, CURLOPT_USERPWD, "$apiUser:$apiPass");
+            endif;
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $dataJson);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+                'Content-Type: application/json',
+            ));
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            $response = curl_exec($ch);
+            
+            //@kiran@18092024 - BOT Log to be stored in DB
+            // Log the attempt regardless of success/failure
+            $responseData = $response ? json_decode($response) : null;
+            $logArg = array(
+                'bot_name' => 'Audit Combine Table Bot',
+                'bot_url' => $botUrl,
+                'bot_data' => $dataJson,
+                "dag_run_id" => $data->dag_run_id,
+                "response_status" => $responseData->status ?? 'ERROR',
+                "response_data"=>$response ?? ''
+            );
+            $this->storeAirflowLog($logArg);
+            
+            if(curl_errno($ch)){
+                return false;//curl_error($ch) // There are some errors in api
+            }
+            curl_close($ch);
+            
+            return true;
+
+        } catch(Exception $e){
+            return false;
+        }
+    }
 }
 ?>
