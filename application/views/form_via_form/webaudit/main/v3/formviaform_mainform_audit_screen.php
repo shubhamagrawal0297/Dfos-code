@@ -2276,10 +2276,10 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         }
                         var is_na = $('#is_na_id_' + id_v).val(); // Check if NA is marked for this question @kiran@03062025
                         if (!sliderInteracted[sliderId] && is_na != 1) {
-                            $(".error_" + id_v).show();
+                            $("#slider-error" + id_v).show();
                             hasError = true;
                         } else {
-                            $(".error_" + id_v).hide();
+                            $("#slider-error" + id_v).hide();
                         }
                     }
                 }
