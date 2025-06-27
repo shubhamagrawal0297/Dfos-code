@@ -1030,6 +1030,13 @@
                             //check if question of range exist in form #vipin@09May2023
                             $is_range = 1;
                             $range_que[] = $value->fvf_main_field_id . "_" . $uniqueSectionCount;
+                            
+                            //@mitesh@27062025#AutofillForScoring
+                            $isDefaultValueOfSlider = 0;
+                            if(($isDefaultAnsAccept || $isAutoFillAnswer))
+                            {
+                                $isDefaultValueOfSlider = 1;
+                            }
                             //@mitesh@15052025#AutofillAns
                             if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer) {
                                 $queAnswer = $value->scoring_min_range;
@@ -1047,6 +1054,7 @@
                                             data-slider-max="<?= $value->scoring_max_range; ?>"
                                             data-slider-step="<?= $value->scoring_step_range; ?>"
                                             data-slider-value="<?= $queAnswer ? $queAnswer : 0 ?>"
+                                            is-default-ans="<?= $isDefaultValueOfSlider //@mitesh@27062025#AutofillForScoring ?>"
                                             maxqnum="<?= $value->fvf_max_question_number; ?>"
                                             question-id="<?= $value->fvf_main_field_id; ?>"
                                             question-unique-id="<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
