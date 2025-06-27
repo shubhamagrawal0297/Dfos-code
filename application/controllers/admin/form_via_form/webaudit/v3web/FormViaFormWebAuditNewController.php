@@ -1559,6 +1559,13 @@ class FormViaFormWebAuditNewController extends CI_Controller
             }
         }
 
+        //@kiran@26042024#ifblockapicall
+        if ($api_responsedata->is_final_audited) :
+            $this->load->model("v3/Form_audit_model");
+            $this->Form_audit_model->fnIfblockApiCall($this->user_id, $api_responsedata->fvf_main_audit_id, $isAjaxCall);
+        endif;
+        //End
+
         // Alarm Closure
         if ($alarm_notification_id) {
             $successMessage = "Alarm Closed Successfully";
@@ -1574,13 +1581,6 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 die();
             }
         }
-
-        //@kiran@26042024#ifblockapicall
-        if ($api_responsedata->is_final_audited) :
-            $this->load->model("v3/Form_audit_model");
-            $this->Form_audit_model->fnIfblockApiCall($this->user_id, $api_responsedata->fvf_main_audit_id, $isAjaxCall);
-        endif;
-        //End
 
         #@mitesh@03012024 --Redirect to NC Details screen if linked_mainaudit_id found and that linked audit have nc_id
         $ncRedirectionUrl = false;
@@ -1670,7 +1670,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 If Form is Seconday form of Closure Form and is_section_show=1, Then after submitting all section details
                 User should be redirect to the detail screen
                 */
-                $previous_url = "admin/web/formviaform/main/auditedform/list/detail/". ($api_responsedata->linked_mainaudit_id ? $api_responsedata->linked_mainaudit_id : $api_responsedata->fvf_main_audit_id);
+                $previous_url = $ncRedirectionUrl?$ncRedirectionUrl:"admin/web/formviaform/main/auditedform/list/detail/". ($api_responsedata->linked_mainaudit_id ? $api_responsedata->linked_mainaudit_id : $api_responsedata->fvf_main_audit_id);
             }
 
             if ($isAjaxCall) {
