@@ -3801,3 +3801,10 @@ $route['admin/module/info/data/store'] = 'admin/module/ModuleController/moduleIn
 $route['admin/module/info/data/delete/(:num)'] = 'admin/module/ModuleController/moduleInfoDelete/$1';
 $route['admin/module/info/data/view'] = 'admin/module/ModuleController/moduleInfoView';
 // end
+
+//@kiran@25062025#qrlabelredirection - 386950 - Client requires a QR code printed on each route card to show the current state. - (Audit QR)
+$route['admin/module/formviaform/qrlabel-redirection'] = 'admin/module/QRLabelRedirectController/index';
+$route['admin/module/formviaform/qrlabel-redirection/store'] = 'admin/module/QRLabelRedirectController/store';
+$route['admin/module/formviaform/qrlabel-redirection/delete'] = 'admin/module/QRLabelRedirectController/delete';
+$route['api/v4/formviaform/validate/scanned-qrcode'] = 'api/v4/formviaform/QRcodeValidateController/QrcodeValidate';
+//end@kiran

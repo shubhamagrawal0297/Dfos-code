@@ -1,0 +1,103 @@
+<?php
+if (!defined('BASEPATH')) exit('No direct script access allowed');
+//@kiran@25062025#qrlabelredirection - 386950 - Client requires a QR code printed on each route card to show the current state. - (Audit QR)
+class QRLabelRedirectController extends CI_Controller
+{
+    protected $company_id;
+    
+    public function __construct(){
+        parent::__construct();
+        $this->company_id = $this->session->userdata('company_data')['company_id'];
+    }
+
+    public function index(){
+        $module_id = $this->input->get('module_id');
+        $data = [];
+        
+        $this->db->where('module_id', $module_id);
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        $this->db->where('fvf_main_form_status', 0);
+        $checksheets = $this->db->get('form_via_form_main_forms')->result();
+
+        $this->db->where('module_id', $module_id);
+        $this->db->where('company_id', $this->company_id);
+        $this->db->where('button_url_type', '4');
+        $this->db->order_by('modules_url_id', 'asc');
+        $list = $this->db->get('modules_url')->result();
+
+        $data['forms'] = $checksheets;
+        $data['qrlabel_rows'] = $list;
+        $data['module_id'] = $module_id;
+        $this->load->view("module/module_new/qrlabel_redirection",$data);
+    }
+
+    public function store()
+    {
+        $this->load->library('form_validation');
+
+        $module_id = $this->input->post('module_id');
+        $rows = $this->input->post('rows');
+
+        //echo "<pre>";print_r($rows);die();
+
+        // Example validation (customize as needed)
+        if (empty($rows) || !is_array($rows) || !$module_id) {
+            $this->session->set_flashdata('error', 'No rows submitted.');
+            redirect('admin/module/formviaform/qrlabel-redirection?module_id=' . $module_id);
+        }
+
+        foreach ($rows as $row) {
+
+            // Validate each row (add more validation as needed)
+            if (empty($row['form_id']) || empty($row['report_url'])) {
+                continue; // Skip incomplete rows
+            }
+
+            // Prepare data for insert/update
+            $data = [
+                'company_id'  => $this->company_id,
+                'module_id'    => $module_id,
+                'checksheet_id'      => $row['form_id'],
+                'button_url_type' => '4', //4 : QRcode Report URL
+                'url'   => $row['report_url'],
+                'url_status' => $row['url_status'] ? '1' : '0', //1 active
+                'title' => 'QR Report'
+            ];
+
+            // Insert or update logic
+            if (!empty($row['modules_url_id'])) {
+                $data['updated_at'] = CURRENT_DATETIME;
+                // Update existing row
+                $this->update_qrlabel_row($row['modules_url_id'], $data);
+            } else {
+                $data['created_at'] = CURRENT_DATETIME;
+                // Insert new row
+                $this->insert_qrlabel_row($data);
+            }
+        }
+
+        $this->session->set_flashdata('success', 'QR Label Redirection saved successfully.');
+        redirect('admin/module/formviaform/qrlabel-redirection?module_id=' . $module_id);
+    }
+
+    // In your model (application/models/YourModel.php):
+    function insert_qrlabel_row($data)
+    {
+        $this->db->insert('modules_url', $data);
+    }
+
+    function update_qrlabel_row($id, $data)
+    {
+        $this->db->where('modules_url_id', $id);
+        $this->db->update('modules_url', $data);
+    }
+
+    public function delete(){
+        $id = $this->input->get('delete_row');
+        if($id){
+            $this->Sitefunction->deleteData("modules_url","modules_url_id",$id);
+        }
+        redirect($_SERVER['HTTP_REFERER']);
+    }
+}
+?>

@@ -1046,7 +1046,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
             ->from('form_via_form_main_forms fv')
             ->where('fvf_main_form_id', $fvf_main_form_id)
             ->where('deleted_at','0000-00-00 00:00:00')
-            ->where('fvf_main_form_status',0)
+            //->where('fvf_main_form_status',0)//@kiran@27052025-389265 - Improvement - Form QR Scanning Message Change (On scanning the the checksheet QR if its status is disabled) 
             ->limit(1)
             ->get()
             ->row();
@@ -1054,6 +1054,14 @@ class FormViaFormMainControllerApi extends REST_Controller {
         if(!$formdata){
             $status = "error";
             $message = "No record found";
+            $techfiles = (object) array();
+            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        }
+
+        //@kiran@27052025 - 389265 - Improvement - Form QR Scanning Message Change (On scanning the the checksheet QR if its status is disabled)
+        if($formdata->fvf_main_form_status == 0){
+            $status = "error";
+            $message = "The display status for this form checksheet is set to disabled.Please contact your administrator.";
             $techfiles = (object) array();
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
