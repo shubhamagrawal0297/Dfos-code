@@ -9435,6 +9435,72 @@ class FormViaFormMainQuestionController extends CI_Controller
                 #### End - Save General Section
                 */
 
+                /*
+                #### @gunjan@23062025 -- Save QAV Checklist
+                */
+
+                $QAVChecklistSectionName = "QAV Checklist";
+                $sectionID = $this->getSectionId($QAVChecklistSectionName, $fvf_main_form_id);
+
+                $generalSectionQuestion = $this->getQAVChecklistQuestion();
+                foreach ($generalSectionQuestion as $question) {
+                    $data = new stdClass();
+                    $data->fvf_main_form_id = $fvf_main_form_id;
+                    $data->section_id = $sectionID;
+                    $data->fieldType = $question['question_type'];
+                    $data->qvalue = $question['question_name'];
+                    $data->queSpec1 = "";
+                    $data->queSpec2 = "";
+                    $data->queSpec3 = "";
+                    $data->queSpec4 = "";
+                    $data->mainFieldInfo1 = "";
+                    $data->mainFieldInfo2 = "";
+                    $data->mainFieldInfo3 = "";
+                    $data->mainFieldInfo4 = "";
+                    $data->mainFieldInfo5 = "";
+                    $data->criticalPointMapping = 0;
+                    $data->is_na = 1;
+                    $data->is_answer_remark = 1;
+                    $data->image_attachment = 1;
+                    $data->show_external_view_flag = 1;
+                    $data->is_improvement = 0;
+                    $data->is_number_value = 0;
+                    $data->is_rnc = 0;
+                    $data->is_info_display_view = '';
+                    #Json Data for Question Specification Flag and color code - FRD 302000 @mitesh@05092024
+                    $data->is_question_json = $this->getQuestionJson($data);
+                    $questionID = $this->insertQuestion($data);
+
+                    $staticFieldType = "Dropdown";
+                    $staticRadioAnswers = [
+                    "Yes" => [
+                        'question' => [],
+                        'is_notok_flag' => null,
+                        'is_option_remark_required' => 0,
+                        'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
+                        'is_color_flag' => '#86B953' #mitesh16072024 - Color hex code
+                    ],
+                    "No" => [
+                        'question' => [],
+                        'is_notok_flag' => null,
+                        'is_option_remark_required' => 1,
+                        'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
+                        'is_color_flag' => '#ff7d7d' #mitesh16072024 - Color hex code
+                    ]
+                ];
+
+                    #Save Dropdown Answers
+                    $queAnswer = new stdClass();
+                    $queAnswer->questionId = $questionID;
+                    $queAnswer->fieldType = $staticFieldType;
+                    $queAnswer->answerOption = $staticRadioAnswers;
+
+                    $this->insertQuestionAnswer($queAnswer);
+                }
+                /*
+                #### End - Save QAV Checklist
+                */
+
                 //$path = $_FILES["question_excel_file"]["tmp_name"];
 
                 //$this->load->library("SpreadsheetLib");
@@ -12450,34 +12516,35 @@ class FormViaFormMainQuestionController extends CI_Controller
     public function getGeneralSectionQuestion()
     {
         $question = [
-            [
-                'question_name' => 'Company Name (V. Code)',
-                'question_type' => 'Textbox',
-            ],
-            [
-                'question_name' => 'Audit location',
-                'question_type' => 'Textbox',
-            ],
-            [
-                'question_name' => 'Day and Date of Audit',
-                'question_type' => 'Textbox',
-            ],
-            [
-                'question_name' => 'Factory Name',
-                'question_type' => 'Textbox',
-            ],
-            [
-                'question_name' => 'Model Name',
-                'question_type' => 'Textbox',
-            ],
-            [
-                'question_name' => 'Part Name',
-                'question_type' => 'Textbox',
-            ],
-            [
-                'question_name' => 'Part No',
-                'question_type' => 'Textbox',
-            ],
+            //@gunjan@19062025 - question commented for PQCS2 for general section
+            // [
+            //     'question_name' => 'Company Name (V. Code)',
+            //     'question_type' => 'Textbox',
+            // ],
+            // [
+            //     'question_name' => 'Audit location',
+            //     'question_type' => 'Textbox',
+            // ],
+            // [
+            //     'question_name' => 'Day and Date of Audit',
+            //     'question_type' => 'Textbox',
+            // ],
+            // [
+            //     'question_name' => 'Factory Name',
+            //     'question_type' => 'Textbox',
+            // ],
+            // [
+            //     'question_name' => 'Model Name',
+            //     'question_type' => 'Textbox',
+            // ],
+            // [
+            //     'question_name' => 'Part Name',
+            //     'question_type' => 'Textbox',
+            // ],
+            // [
+            //     'question_name' => 'Part No',
+            //     'question_type' => 'Textbox',
+            // ], //@end
             [
                 'question_name' => 'Auditees Name',
                 'question_type' => 'Textbox',
@@ -12501,6 +12568,99 @@ class FormViaFormMainQuestionController extends CI_Controller
         ];
         return $question;
     }
+
+    //@gunjan@23062025 - Added new QAV Checklist section for PQCS2
+    public function getQAVChecklistQuestion()
+    {
+        $question = [
+            [
+                'question_name' => 'Previous QAV-2 Closure verification',
+                'question_type' => 'Dropdown',
+            ],
+            [
+                'question_name' => 'Incoming Quality - Tier2 Supplier audit plan / Child part layout inspection / Sub supplier source approval verification',
+                'question_type' => 'Dropdown',
+            ],
+            [
+                'question_name' => 'Past failure (Market / HMCL) actions verification for particular part and overall supplier parts.',
+                'question_type' => 'Dropdown',
+            ],
+            [
+                'question_name' => 'Supplier inhouse rejection/rework monitoring system',
+                'question_type' => 'Dropdown',
+            ],
+            [
+                'question_name' => 'Preventive maintenance system (Plan Vs actual adherence, record verification)',
+                'question_type' => 'Dropdown',
+            ],
+            [
+                'question_name' => 'Gauges / Instruments calibration system & verification',
+                'question_type' => 'Dropdown',
+            ],
+            [
+                'question_name' => 'Layout L3 adherence plan & report verification',
+                'question_type' => 'Dropdown',
+            ], 
+            [
+                'question_name' => 'PFE/COP/Type approval verification',
+                'question_type' => 'Dropdown',
+            ],
+            [
+                'question_name' => "Verification of Traceability marking (Safety critical & emission) as per HMCS-Z-0003",
+                'question_type' => 'Dropdown',
+            ],  
+            [
+                'question_name' => 'Latest rev. drawing / ECN confirmation',
+                'question_type' => 'Dropdown',
+            ],
+            [
+                'question_name' => "PokaYoke (Installed vs Working status)",
+                'question_type' => 'Dropdown',
+            ],
+            [
+                'question_name' => 'Process capability (Plan Vs Actual monitoring)',
+                'question_type' => 'Dropdown',
+            ],
+            [
+                'question_name' => 'Millipore (Plan vs actual verification)',
+                'question_type' => 'Dropdown',
+            ],
+            [
+                'question_name' => 'Material handling condition',
+                'question_type' => 'Dropdown',
+            ],
+            [
+                'question_name' => 'Store FIFO and storage condition',
+                'question_type' => 'Dropdown',
+            ],
+            [
+                'question_name' => 'System for supplying spare parts to GPC',
+                'question_type' => 'Dropdown',
+            ],
+            [
+                'question_name' => 'Self trials by suppliers - MIN. 3 Trials to be verified (For Multisourcing specially)',
+                'question_type' => 'Dropdown',
+            ],
+            [
+                'question_name' => 'Minimum Trial Lot presence of HMCL - 100 NOS (For Multisourcing specially)',
+                'question_type' => 'Dropdown',
+            ],
+            [
+                'question_name' => 'PDI Reports Check',
+                'question_type' => 'Dropdown',
+            ],
+            [
+                'question_name' => 'PQCS Adequacy Check',
+                'question_type' => 'Dropdown',
+            ],
+            [
+                'question_name' => 'Quality Gate Inspection Check',
+                'question_type' => 'Dropdown',
+            ],
+        ];
+        return $question;
+    }
+    //@end - QAV Checklist Section
 
     public function getGeneralHighlightQuestion()
     {
