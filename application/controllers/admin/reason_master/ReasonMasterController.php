@@ -42,6 +42,17 @@ class ReasonMasterController extends CI_Controller
         $this->load->view("reason_master/station_master",$this->data);
         // echo "Station Master";
     }
+
+    // @Nilesh@24062025##delete station master option 
+    public function deleteStationMaster(){
+        // $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
+        $id = $this->input->get('id');
+        if(!empty($id) && $id > 0){
+            $this->SitefunctionIot->deleteData("tbl_station_master","id",$id);
+        }
+    }
+    // end
+
     /*  Module Department master list and add/edit view 
         Created At: 28Sep2023
         Created By: Vipin
@@ -70,7 +81,7 @@ class ReasonMasterController extends CI_Controller
 
         $id = $this->input->post("id");
         $master_name = $this->input->post("master_name");
-        if(!empty($master_name) && !empty($master_name[0])){
+        if(!empty($master_name)){
             foreach ($master_name as $key => $master) {
                 // @maulik@03122024 Check for existing record with the same company_id and master_name
                 $existing = $this->db->get_where('tbl_department_master', [
@@ -1062,13 +1073,15 @@ class ReasonMasterController extends CI_Controller
     public function modelMappingStore(){
         // $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
         // get list of post parameter 
+
+        // echo "<pre>"; print_r($this->input->post());exit;
         $model_id = $this->input->post("model_id");
         $part_no = $this->input->post("part_no");
         $location_id = $this->input->post("location_id");
         $model_name = $this->input->post("model_name");
         $id = $this->input->post('id');
 
-        if(!empty($model_name[0]) && !empty($location_id)){
+        if(!empty($model_name) && !empty($location_id)){
             // get one by one row data and insert
             foreach ($model_name as $key => $name) {
                 $dataArray = array(
@@ -1082,11 +1095,11 @@ class ReasonMasterController extends CI_Controller
                 if(!empty($id[$key]) && $id[$key] > 0){
                     $this->SitefunctionIot->updateData("tbl_model_mapping","id",$id[$key],$dataArray);
                     $this->session->set_flashdata('success', 'Updated succesfully.');         
-                    redirect('admin/model/interlock-mapping','refresh');           
+                    // redirect('admin/model/interlock-mapping','refresh');           
                 }else{
                     // insert fresh model mapping
                     $dataArray['created_at'] = CURRENT_DATETIME;
-                    $last_insert_id = $this->SitefunctionIot->insertData("tbl_model_mapping",$dataArray);
+                    $this->SitefunctionIot->insertData("tbl_model_mapping",$dataArray);
                     $this->session->set_flashdata('success', 'Inserted succesfully.');
                 }
             }

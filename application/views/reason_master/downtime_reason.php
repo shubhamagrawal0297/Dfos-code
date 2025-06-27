@@ -67,7 +67,7 @@ $this->load->view("layout/header");
 				<div class="m-portlet__head-title" style="width:100%;">
 					<h3 class="m-portlet__head-text">
 						<span  style="float: left;margin-top:8px;" >Downtime Reason</span>
-						<a href="<?=site_url();?>admin/reason/master/downtime/reason/csv_upload" class="btn btn-white hidden" style="float: right;"><img src="https://devn.dfos.co/dev-dfos/nilesh/assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</b></a>
+						<a href="<?=site_url();?>admin/reason/master/downtime/reason/csv_upload" class="btn btn-white hidden" style="float: right;"><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</b></a>
 					</h3>
 				</div>
 			</div>
@@ -178,9 +178,14 @@ $this->load->view("layout/header");
 	</div>
 
 	<div class="m-portlet m-portlet--mobile">
-		<div class="m-portlet__body table-responsive">
+		<div class="m-portlet__body">
 			<!--begin: Datatable -->
-			<table id="sample_1" class=" table-bordered display nowrap " style="width:100%">
+			<div class="col-4 pl-0 hidden" style="display: flex; position: absolute; margin-left: calc(16vw); maragin-top: -22px; z-index: 1;">
+				<div>
+                    <button type="button" class="btn btn-success btn-custom" id="btnDelete" style="padding: 9px 30px;">Delete</button>
+                </div>
+			</div>
+			<table id="sample_1" class="table-bordered display hidden" style="width:100%">
 				<thead>
 					<tr>
 						<th><input type="checkbox" class="checkAll rowCheckbox" rel="" /> Sr.No</th>
@@ -241,7 +246,7 @@ $this->load->view("layout/header");
 </div>
 
 <?php $this->load->view("layout/footer"); ?>
-<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
+<?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 <script type="text/javascript">
 	$("#planned_reason_1").select2();
@@ -251,55 +256,65 @@ $this->load->view("layout/header");
 	$(".module-id").select2();
 	$('#sample_1').dataTable({
 		order: [],
-		dom: 'Bfrtip',
-		buttons: 
-		[
-			'excel',
-			{
-				text: 'Delete', // Text for the custom button
-				className: 'btn-custom', // Add a custom class for styling
-				id: 'updateButton',
-				action: function (e, dt, node, config) {
-					// Define what happens when the button is clicked
+        dom: 'fBrtlip',
+        scrollX: true,
+        buttons: [
+            {
+                extend: 'excelHtml5',
+                text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+                titleAttr: 'Excel',
+                exportOptions: {
+                    columns: ':not(:last-child)', // Export all columns except the last one (Action column)
+                    format: {
+                        body: function(data, row, column, node) {
+                            if (column === 3 || column === 4) {
+                                // For columns 3 and 4, format the data as text
+                                return '="' + data + '"';  // Excel formula to force text
+                            }
+                            return data;
+                        }
+                    }
+                }
+            },
+        ],
+        "language": {
+            "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+            "searchPlaceholder": "Search",
+            "lengthMenu": '_MENU_ items per page',
+            "info": '_START_ - _END_ of _TOTAL_ items',
+        },
+        pageLength: 50,
+	});
 
-					// Select all checked checkboxes
-					const checkedCheckboxes = Array.from(document.querySelectorAll('.rowCheckbox:checked'));
+	$("#btnDelete").on("click", function(){
+		// Define what happens when the button is clicked
 
-					// Map the checked checkboxes into an array of objects
-					const selectedData = checkedCheckboxes.map(cb => ({
-						mould_id: cb.getAttribute('rel') // `rel` attribute
-					}));
+		// Select all checked checkboxes
+		const checkedCheckboxes = Array.from(document.querySelectorAll('.rowCheckbox:checked'));
 
-					// Output the resulting array
-					
+		// Map the checked checkboxes into an array of objects
+		const selectedData = checkedCheckboxes.map(cb => ({
+			mould_id: cb.getAttribute('rel') // `rel` attribute
+		}));
 
-					var reason_id = String(Array.from(document.querySelectorAll('.rowCheckbox:checked')).map(cb => cb.getAttribute('rel')));
-					if (reason_id.length > 0) {
-						$.ajax({
-							type: 'get',
-							url: site_url + "admin/reason_master/ReasonMasterController/deleteMultiReason",
-							data: {
-								reason_id: reason_id
-							},
-							success: function(data) {
-								window.location.replace(site_url + "admin/reason/master/downtime/reason/add");
-							}
-						});
-					} else {
-						alert("Please select at least one checkbox.");
-					}
+		// Output the resulting array
+		
 
+		var reason_id = String(Array.from(document.querySelectorAll('.rowCheckbox:checked')).map(cb => cb.getAttribute('rel')));
+		if (reason_id.length > 0) {
+			$.ajax({
+				type: 'get',
+				url: site_url + "admin/reason_master/ReasonMasterController/deleteMultiReason",
+				data: {
+					reason_id: reason_id
+				},
+				success: function(data) {
+					window.location.replace(site_url + "admin/reason/master/downtime/reason/add");
 				}
-			}
-		],
-		aoColumnDefs: [
-		{
-            "bSortable": false,  // Disable sorting
-            "aTargets": [0]      // Target the first column (index 0)
-        },{
-			bSortable: false,
-			aTargets: [-1]
-		}]
+			});
+		} else {
+			alert("Please select at least one checkbox.");
+		}
 	});
 
 	$(document).ready(function () {
