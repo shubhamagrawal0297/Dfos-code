@@ -52,7 +52,11 @@ $this->load->view("layout/header");
         max-width: 1500px !important;
         min-width: 1050px !important;
         white-space: normal;
-    } */
+    } 
+
+    #sample_1 tbody td#md_dashboard {
+        max-width: 1500px !important;
+    }*/
 
     #sample_1>thead {
         background: rgb(17, 28, 49) !important;
@@ -74,6 +78,10 @@ $this->load->view("layout/header");
         word-break: break-all;
     }
     /* end@maulik */
+    .action-switch {
+		float: right;
+		margin-top: -50px;
+	}
 </style>
 <div class="m-content">
     <!-- <div class="mb-4" style="text-align: right;">
@@ -86,7 +94,9 @@ $this->load->view("layout/header");
                     <span class="m-portlet__head-icon m--hide"><i class="la la-gear"></i></span>
                     <h3 class="m-portlet__head-text">Module List</h3>
                 </div>
-
+                <div class="action-switch">
+                    <a href="<?= site_url('admin/module/info/data/view'); ?>" class="btn btn-primary">Module Info Report</a>
+                </div>
             </div>
         </div>
         <div class="m-portlet__body">
@@ -515,14 +525,23 @@ $this->load->view("layout/header");
                 // },
                 {
                     data: '',
+                    class: 'text-center',
                     render: function(data, type, detail, meta) {
                         var html_action = '';
                         var md_status = "";
                         if (detail.notification_status && detail.notification_status == '1') {
                             md_status = 'checked="checked"';
                         }
-                        html_action += `<a class="btn action_btn" title="Edit" href="${base_url}admin/module/edit/${detail.module_id}"><i class="flaticon-edit-1"></i></a>`;
-                        html_action += `&nbsp;&nbsp;<a href="${base_url}admin/module/list/controls/${detail.module_id}" class="btn btn-primary view_controls" rel="${detail.module_id}" title="View Controls">View Controls</a>`;
+                        html_action += `<a class="btn action_btn" title="Module Info" href="${base_url}admin/module/info/${detail.module_id}"><i class="fa fa-info" style="font-size: 1.3rem;" ></i></a>`;
+
+                        html_action += `&nbsp;&nbsp;<a class="btn action_btn" title="Edit" href="${base_url}admin/module/edit/${detail.module_id}"><i class="flaticon-edit-1"></i></a>`;
+
+                        // html_action += `&nbsp;&nbsp;<a href="${base_url}admin/module/list/controls/${detail.module_id}" class="btn btn-primary view_controls" rel="${detail.module_id}" title="View Controls">View Controls</a>`;
+
+                        // @Nilesh@25062025#design changes as per deep requriement
+                        html_action += `&nbsp;&nbsp;<a href="${base_url}admin/module/list/controls/${detail.module_id}" class="btn action_btn view_controls" rel="${detail.module_id}" title="View Controls"><i class="flaticon-settings-1"></i></a>`;
+                        // end
+
                         return html_action;
                     },
                 },

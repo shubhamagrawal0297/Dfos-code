@@ -250,6 +250,11 @@ class FormQuestionNewControllerApi extends REST_Controller
                         $question->number_max_range = '0';
                     }
                     //end@kiran
+                    //@kiran@26062025
+                    if($question->number_min_range === null){
+                        $question->number_min_range = '0';
+                    }
+                    //end
 
                     //Default parameters
                     $question->module_id = $formData->module_id; //@kiran@09072024 - Shift answer type

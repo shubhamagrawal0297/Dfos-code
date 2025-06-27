@@ -2133,6 +2133,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             var max = parseFloat(sliderInput.attr("data-slider-max"));
             var step = parseFloat(sliderInput.attr("data-slider-step"));
             var sliderValue = parseFloat(sliderInput.attr("data-slider-value")); //Check for draft answer first
+            var isDefaultValueOfSlider = sliderInput.attr("is-default-ans"); //@mitesh@27062025#AutofillForScoring
             if (!sliderValue) //If not draft answer then check for changed slider value
             {
                 sliderValue = parseFloat(sliderInput.attr("data-value"));
@@ -2149,7 +2150,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             var sliderId = $(this).attr("id");
             sliderInteracted[sliderId] = false;
 
-            if (sliderValue) //@mitesh@26072024 - if came from save as draft and if slider value already exist then mark it as interacted
+            //@mitesh@27062025#AutofillForScoring added isDefaultValueOfSlider below
+            if (sliderValue || isDefaultValueOfSlider == 1) //@mitesh@26072024 - if came from save as draft and if slider value already exist then mark it as interacted
             {
                 sliderInteracted[sliderId] = true;
             }
@@ -2276,10 +2278,10 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         }
                         var is_na = $('#is_na_id_' + id_v).val(); // Check if NA is marked for this question @kiran@03062025
                         if (!sliderInteracted[sliderId] && is_na != 1) {
-                            $(".error_" + id_v).show();
+                            $("#slider-error" + id_v).show();
                             hasError = true;
                         } else {
-                            $(".error_" + id_v).hide();
+                            $("#slider-error" + id_v).hide();
                         }
                     }
                 }

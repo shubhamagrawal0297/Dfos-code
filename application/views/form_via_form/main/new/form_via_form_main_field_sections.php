@@ -315,41 +315,48 @@ if ($mainform_data->is_informationform == 1) {
 
                             <!-- // @maulik @30082024 ##userpersona -->
                             <!-- @kiran@240902024 - $is_show removed -->
+
+                            <!-- @mitesh@26062025
+                            All button are now independent of Section & Question Creation
+                            Earlier logic is that if Section & Question Creation is On then visible button will clickable 
+                            This is now removed and If button is visible then it will clickable and if button checkbox form user persona is unchecked then it will not visible 
+                            To do this i have renamed the class "disable-section-buttons" with "disable-section-buttons-1"
+                            -->
                             <?php if ($isChangePreviewAvailable) : ?>
                                 <!-- <a href="<?= site_url(); ?>admin/formviaform/main/field/orderchange/<?= $fvf_main_form_id; ?>" class="btn btn-primary disable-section-buttons">Change Preview</a> -->
                                 <!-- @maulik@05092024 - ##Changepreviewnew design -  new design for change preview -->
-                                <a href="<?= site_url(); ?>admin/formviaform/main/field/orderchange/new/<?= $fvf_main_form_id; ?>" class="btn btn-primary disable-section-buttons">Change Preview</a>
+                                <a href="<?= site_url(); ?>admin/formviaform/main/field/orderchange/new/<?= $fvf_main_form_id; ?>" class="btn btn-primary disable-section-buttons-1">Change Preview</a>
                             <?php endif; ?>
 
 
                             <?php if ($is_show && $isSetupInfraNewAvailable) { ?>
-                                &nbsp;<a href="<?= site_url(); ?>admin/formviaform/main/field/setup-infra/<?= $fvf_main_form_id; ?>" class="btn btn-primary disable-section-buttons">Setup Infra</a>
+                                &nbsp;<a href="<?= site_url(); ?>admin/formviaform/main/field/setup-infra/<?= $fvf_main_form_id; ?>" class="btn btn-primary disable-section-buttons-1">Setup Infra</a>
                             <?php } ?>
 
                             <?php if ($is_show && $isSetupInfraNewAvailable) { ?>
-                                &nbsp;<a href="<?= site_url(); ?>admin/formviaform/main/field/setup-infra-new/<?= $fvf_main_form_id; ?>" class="btn btn-primary disable-section-buttons">Setup Infra New</a>
+                                &nbsp;<a href="<?= site_url(); ?>admin/formviaform/main/field/setup-infra-new/<?= $fvf_main_form_id; ?>" class="btn btn-primary disable-section-buttons-1">Setup Infra New</a>
                             <?php } ?>
 
                             <?php if ($isExcelExportAvailable) { ?>
-                                &nbsp;<a href="<?= site_url(); ?>admin/formviaform/main/field/export-excel/<?= $fvf_main_form_id; ?>" class="btn btn-primary disable-section-buttons">Excel Export</a>
+                                &nbsp;<a href="<?= site_url(); ?>admin/formviaform/main/field/export-excel/<?= $fvf_main_form_id; ?>" class="btn btn-primary disable-section-buttons-1">Excel Export</a>
                             <?php } ?>
 
                             <?php if ($isPDFExportAvailable) { ?>
                                 <!-- @kiran pdf question sections -->
-                                &nbsp;<a href="<?= site_url(); ?>admin/formviaform/fields/pdf/<?= $fvf_main_form_id; ?>" class="btn btn-primary disable-section-buttons">PDF Export</a>
+                                &nbsp;<a href="<?= site_url(); ?>admin/formviaform/fields/pdf/<?= $fvf_main_form_id; ?>" class="btn btn-primary disable-section-buttons-1">PDF Export</a>
                             <?php } ?>
 
                             <?php if ($is_show && $isChecksheetGalaryAvailable) { ?>
-                                &nbsp;<a href="<?= site_url(); ?>admin/formviaform/main/checksheet-gallery/<?= $fvf_main_form_id; ?>" class="btn btn-primary disable-section-buttons">Checksheet Gallery</a>
+                                &nbsp;<a href="<?= site_url(); ?>admin/formviaform/main/checksheet-gallery/<?= $fvf_main_form_id; ?>" class="btn btn-primary disable-section-buttons-1">Checksheet Gallery</a>
                             <?php } ?>
 
                             <?php if ($isChecksheetControlAvailable) { ?>
-                                &nbsp;<a href="<?= site_url(); ?>admin/formviaform/main/checksheet-control/<?= $fvf_main_form_id; ?>" class="btn btn-primary disable-section-buttons">Checksheet Control</a>
+                                &nbsp;<a href="<?= site_url(); ?>admin/formviaform/main/checksheet-control/<?= $fvf_main_form_id; ?>" class="btn btn-primary disable-section-buttons-1">Checksheet Control</a>
                             <?php } ?>
 
                             <?php if ($isUploadExcelAvailable) { ?>
                                 <!-- @pravesh @12062024 @upload excel -->
-                                &nbsp;<a href="<?= site_url(); ?>admin/formviaform/main/field/excel-upload/<?= $fvf_main_form_id; ?>?redirect=<?= urlencode($current_url); ?>" class="btn btn-primary disable-section-buttons">Upload Excel</a>
+                                &nbsp;<a href="<?= site_url(); ?>admin/formviaform/main/field/excel-upload/<?= $fvf_main_form_id; ?>?redirect=<?= urlencode($current_url); ?>" class="btn btn-primary disable-section-buttons-1">Upload Excel</a>
                             <?php } ?>
                             <!-- end@maulik -->
                         </div>
