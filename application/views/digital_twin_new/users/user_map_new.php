@@ -328,8 +328,12 @@
         <div class="row">
             <div class="col-md-6 aggrigrationmodule" style="display: <?=$user_data->user_role == "5" ? 'block' : 'none';?>;" >
                 <div class="form-group">
-                    <input class="form-check-input checkbox" style="margin-left: -1.25rem !important;" name="user_aggregator_status" type="checkbox" value="1" id="flexCheckDefault" <?=($user_data->user_aggregator_status == '1' ? 'checked' : '');?> >
-				  	<label class="form-check-label" for="flexCheckDefault">Enable Aggregate Dashboard</label>
+					<div class="m-checkbox-inline mt-1">
+						<label class="m-checkbox m-checkbox--brand">
+							<input name="user_aggregator_status" type="checkbox" value="1" id="flexCheckDefault" <?=($user_data->user_aggregator_status == '1' ? 'checked' : '');?> >Enable Aggregate Dashboard
+							<span></span>
+						</label>
+					</div>
                 </div>
             </div>
             
@@ -375,7 +379,7 @@ $selected_resources = $user_data->user_resources; // PHP array
 	// // @maulik@29-08-2024 ##Userpersona
 	$('#user_group').select2({
 		placeholder:"Select Group",
-		dropdownParent: $('#map-usermodel'),
+		//dropdownParent: $('#map-usermodel'),
     });
 	// end@maulik
 

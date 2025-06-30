@@ -937,6 +937,8 @@ class FormViaFormMainControllerApi extends REST_Controller {
         }
         
         $headers = $this->input->request_headers();
+         //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';
@@ -1020,6 +1022,8 @@ class FormViaFormMainControllerApi extends REST_Controller {
         }
         
         $headers = $this->input->request_headers();
+         //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';
@@ -1092,6 +1096,8 @@ class FormViaFormMainControllerApi extends REST_Controller {
         }
         
         $headers = $this->input->request_headers();
+         //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';
@@ -1326,6 +1332,9 @@ class FormViaFormMainControllerApi extends REST_Controller {
         //@kiran@05072024 - Feature - Number Value to be Added in Edit Option
         $answer_number_value = trim($this->input->post("answer_number_value"));
 
+        //@kiran@03062025#EditAuditNcButton - NC remark added in edit answer
+        $nc_remark = trim($this->input->post("nc_remark"));
+
         if(!$user_id || !$fvf_main_ans_id) {
             $status = 'incomplete';
             $message = 'Please complete all fields.';
@@ -1422,6 +1431,11 @@ class FormViaFormMainControllerApi extends REST_Controller {
         //@kiran@05072024 - Feature - Number Value to be Added in Edit Option
         $update_ans['answer_number_value'] = $answer_number_value !=='' ? $answer_number_value : null;
 
+        //@kiran@03062025#EditAuditNcButton - NC remark added in edit answer
+        if($nc_remark !==''){
+            $update_ans['nc_remark'] = $nc_remark;
+        }
+
         //@kiran@27072023 - Option-id not insert before this date
         if(!$fvf_main_field_option_id && in_array($answer_data->fvf_main_field_type,['Dropdown','Radio','Checkbox'])):
             $array_op = array("fvf_main_field_id"=>$answer_data->fvf_main_field_id,"field_answer"=>$answer);
@@ -1450,6 +1464,21 @@ class FormViaFormMainControllerApi extends REST_Controller {
             if($userdata){
                 $update_ans['fvf_main_field_option_id'] = $userdata->user_id;
             }
+        }
+        //end
+
+        //@kiran@03062025#EditAuditNcButton - Remove NC marking in NA and NC task responsibility
+        if($is_na !=='' && $is_na == 1){
+            $update_ans['is_nc_marked'] = 0;
+            $update_ans['nc_remark'] = "";
+            $update_ans['fvf_main_field_option_id'] = 0;
+            $update_ans['task_responsibility_id'] = 0;
+            $update_ans['answer_option_value'] = null;
+            $update_ans['task_target_date'] = '0000-00-00';
+            $update_ans['task_status'] = 0;
+            $update_ans['task_assigned_at'] = null;
+            $update_ans['answer_number_value'] = null;
+            $update_ans['workflow_type'] = null;
         }
         //end
         
@@ -1735,6 +1764,8 @@ class FormViaFormMainControllerApi extends REST_Controller {
         }
         
         $headers = $this->input->request_headers();
+         //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';
@@ -2087,6 +2118,8 @@ class FormViaFormMainControllerApi extends REST_Controller {
         }
         
         $headers = $this->input->request_headers();
+         //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';

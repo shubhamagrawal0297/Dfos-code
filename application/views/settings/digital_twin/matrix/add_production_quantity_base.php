@@ -150,13 +150,10 @@ $this->load->view("layout/header");
 			</form>
 		</div>
 	</div>
-
-	
-
 	<div class="m-portlet m-portlet--mobile">
 		<div class="m-portlet__body">
 			<!--begin: Datatable -->
-			<table id="sample_1" class="table-bordered display hidden table-responsive" style="width:100%">
+			<table id="sample_1" class="table-bordered display hidden" style="width:100%">
 				<thead>
 					<tr> 
 						<th>Sr.No</th>
@@ -553,7 +550,7 @@ $this->load->view("layout/header");
 <!-- -->
 
 <?php $this->load->view("layout/footer");?>
-<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
+<?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js" integrity="sha512-CryKbMe7sjSCDPl18jtJI5DR5jtkUWxPXWaLCst6QjH8wxDexfRJic2WRmRXmstr2Y8SxDDWuBO6CQC6IE4KTA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script type="text/javascript">
@@ -727,6 +724,7 @@ $this->load->view("layout/header");
 								if(dataGet.status == 'error'){
 									alert(dataGet.error_message);
 								}else{
+									// console.log(dataGet);
 									if(dataGet.newtime != ''){
 										$(startTime).val(dataGet.newtime);
 									}
@@ -758,7 +756,7 @@ $this->load->view("layout/header");
     	$(endDate).val('');
     }
 
-    $("#sample_1").on("click", ".status_btn", function(e, state){
+    $(document).on("click", ".status_btn", function(e, state){
     	var status = e.target.checked;
     	var planned_id = $(this).attr('rel');
     	status = status == true ? 'Active' : 'InActive';
@@ -791,7 +789,7 @@ $this->load->view("layout/header");
 
     });
 
-	$("#sample_1").on("click", ".plan_stopped", function(){
+	$(document).on("click", ".plan_stopped", function(){
 		var remark = $(this).attr('rel');
 		var stopTime = $(this).attr('rel_time');
 		$("#remark-lb").val(remark);
@@ -824,7 +822,7 @@ $this->load->view("layout/header");
         $('#planned-extended-show-model').modal('toggle');
     });
 
-	$(".model-id").on("change", function(){
+	$(document).on("change", ".model-id", function(){
 		var active_multipler = $(this).find("option:selected").attr('rel');
 		var multipler_current = $(this).find("option:selected").attr('data-id');
 		// if(active_multipler > multipler_current){

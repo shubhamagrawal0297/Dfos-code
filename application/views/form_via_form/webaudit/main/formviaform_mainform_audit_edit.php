@@ -9,14 +9,13 @@
 
     .icon-flag {
         background: lightgrey;
-        padding: 0 10px;
+        padding: 5px 12px !important;
         border: 1px solid lightgrey;
         font-size: 14px;
         border-radius: 5px;
         cursor: pointer;
         margin-left: 5px;
         line-height: 30px;
-        padding-top: 5px;
     }
 
     .question-flags-icons {
@@ -153,8 +152,9 @@
                         $convertFunction = 'toTitleCase';
                     }
                 ?>
+                    <!-- #@mitesh@30052025#EditAuditNcButton - on input ncCheck() function added -->
                     <textarea name="answer" id="Textbox" class="form-control"
-                        oninput="autoResize(this); <?= $convertFunction ? "convertText(this, '{$convertFunction}');" : "" ?>"
+                        oninput="ncCheck(this,true);autoResize(this); <?= $convertFunction ? "convertText(this, '{$convertFunction}');" : "" ?>"
                         onfocus="autoResize(this)" type-setting="<?= $audit_data->type_settings ?>"
                         required><?php echo $audit_data->answer; ?></textarea>
 
@@ -646,7 +646,7 @@
                                 <input type="radio" name="answer" value="<?= $value_op->fvf_main_field_option_name; ?>"
                                     rel="<?= $value_op->is_notok_flag; ?>" targetDate="<?= $audit_data->is_targetdate_required; ?>"
                                     <?= $checked ?> style="width: 20px;height: 20px;" required
-                                    onchange="return changeRadio(this,<?= $audit_data->fvf_main_field_id; ?>,'<?= $value_op->enable_color_code_flag; ?>','<?= $value_op->is_color_flag; ?>', '<?= $a ?>',<?= $audit_data->is_answer_remark ?>,<?= $audit_data->is_answer_remark_required ?>,<?= $value_op->is_option_remark_required; ?> )"
+                                    onchange="return changeRadio(this,<?= $audit_data->fvf_main_field_id; ?>,'<?= $value_op->enable_color_code_flag; ?>','<?= $value_op->is_color_flag; ?>', '<?= $a ?>','<?= $audit_data->is_answer_remark ?>','<?= $audit_data->is_answer_remark_required ?>','<?= $value_op->is_option_remark_required; ?>' )"
                                     radiovalue="<?= $value_op->fvf_main_field_option_value; ?>"
                                     idname="<?= $value_op->fvf_main_field_option_id; ?>">
                                 <span class="" style=""><?= $value_op->fvf_main_field_option_name; ?></span>
@@ -709,6 +709,28 @@
                     </select>
                 <?php } ?>
 
+                <!-- #@mitesh@30052025#EditAuditNcButton -->
+                <div class="question-flags-icons">
+                    <span
+                        style="display: <?=$audit_data->is_nc_flag==1?'block':'none'?>;"
+                        title="Mark as NC"
+                        class="icon-flag ncmarked ml-0"
+                        data-question-id="<?= $audit_data->fvf_main_field_id; ?>"
+                        rel="<?= isset($audit_data->workflow_type) ? $audit_data->workflow_type : ''; ?>"
+                        checktarget="<?= $audit_data->is_targetdate_required; ?>"
+                        onclick="return markAsNCchecked(this,'<?= $audit_data->fvf_main_field_id; ?>')">
+                        <?= $audit_data->fvf_main_field_nc_name?$audit_data->fvf_main_field_nc_name:'NC'; ?>
+                    </span>
+                    <?php if ($audit_data->is_na) : ?>
+                        <input id="is_na_id" name="is_na" type="hidden" value="0">
+                        <span 
+                            style="display: <?= $audit_data->is_na ? 'block' : 'none' ?>;"
+                            class="icon-flag NAMarked"
+                            onclick="return isNAMarked(this,'<?= $audit_data->fvf_main_ans_id ?>')">NA
+                        </span>
+                    <?php endif; ?>
+                </div>
+                
                 <?php //if($audit_data->is_nc_marked) { 
                 ?>
                 <br>
@@ -779,13 +801,6 @@
                 <?php //} 
                 ?>
 
-                <div class="question-flags-icons" style="display: <?= $audit_data->is_na ? 'block' : 'none' ?>;">
-                    <?php if ($audit_data->is_na) : ?>
-                        <input id="is_na_id" name="is_na" type="hidden" value="0">
-                        <span class="icon-flag NAMarked"
-                            onclick="return isNAMarked(this,'<?= $audit_data->fvf_main_ans_id ?>')">NA</span>
-                    <?php endif; ?>
-                </div>
                 <label id="showErrMsg" class="error" for="errorMsg" style="display: none;"></label>
                 <!-- @mitesh@04072024 -->
                 <div id="AnswerNumberDiv<?= $audit_data->fvf_main_field_id; ?>" class="mt-3" style="display: <?= $audit_data->is_number_value ? 'block' : 'none'; ?>;">
@@ -1018,11 +1033,9 @@
         var isNAMarked = $("#is_na_id").val();
         var r = $("#is_na_id").parents().eq(3).find($("input[type='radio']")).val();
 
-        // alert(isNAMarked);
         if (isNAMarked == 0) {
             $("#showErrMsg").css('display', 'block');
             var isChecked = false;
-            // alert(currentQnAnswerType);
             if (currentQnAnswerType == 'Radio') {
                 var radioVal = $("#is_na_id").parents().eq(3).find($("input[type='radio']:checked")).val();
                 if (typeof radioVal === 'undefined') {
@@ -1543,8 +1556,9 @@
             });
 
         } else {
-            // alert('else')
-
+            select_element.find(".ncmarked").removeClass("active-icon");  //@mitesh@16062025
+            select_element.find('#is_nc_marked').val(0);
+            
             select_element.find('#is_na_id').val(1);
 
             /*Number NA Question*/
@@ -1667,28 +1681,47 @@
 </script>
 <!-- End -->
 
-<?php if (true) : //Before true it was "$audit_data->is_nc_marked" @mitesh@20082024 
+<?php 
+if ($audit_data->is_nc_marked){
 ?>
-    <script type="text/javascript">
-        function checkNCworkflow(question_id) {
+<script>
+    //alert("Inside");
+</script>
+<?php
+} 
+?>
+<script type="text/javascript">
+    function checkNCworkflow(question_id,is_not_ok_flag,callFrom="") {
+        let fvf_main_field_id = question_id;
+        let fvf_main_form_id = `<?= $audit_data->fvf_main_form_id; ?>`;
+        var fvf_main_field_option_id = $("#dropdownAnswerType option:selected").attr('optionid');
+        let answer = getAnswerValue();
 
-            let fvf_main_field_id = question_id;
-            let fvf_main_form_id = `<?= $audit_data->fvf_main_form_id; ?>`;
-            var fvf_main_field_option_id = $("#dropdownAnswerType option:selected").attr('optionid');
-            let answer = getAnswerValue();
+        //@kiran@03062024#EditAuditNcButton - If answer is empty then return false
+        if(answer == null || answer == undefined || answer == '') {
+            return false;
+        }
 
-            let requestData = {
-                fvf_main_field_id: fvf_main_field_id,
-                fvf_main_form_id: fvf_main_form_id,
-                fvf_main_field_option_id: fvf_main_field_option_id,
-                answer: answer
-            };
+        let requestData = {
+            fvf_main_field_id: fvf_main_field_id,
+            fvf_main_form_id: fvf_main_form_id,
+            fvf_main_field_option_id: fvf_main_field_option_id,
+            answer: answer
+        };
 
+        var ncValue = $('#is_nc_marked').val();
+        if(ncValue == 1)
+        {
             $.ajax({
                 url: site_url + 'admin/form_via_form/webaudit/FormViaFormWebController/workflowCheckApi',
                 type: 'POST',
                 data: requestData,
                 dataType: 'json',
+                beforeSend: function() {
+                    $("#loading_ajax").show();
+                    $('.responsbility-div-workflow').hide();
+                    $('#workflow_data_div').hide();
+                },
                 success: function(response) {
                     if (response) {
 
@@ -1728,42 +1761,131 @@
                                 $('#workflow_targetdate_div').hide(); //@mitesh@21082024 //Hide the task Target Date span, if data not found from api
                             }
                         }
-
                     } else {
-                        $('.responsbility-div-workflow').hide();
-                        $('select[name="task_responsibility_id_workflow"]').attr("required", false); //@mitesh@21082024
-                        // $('.responsbility-div-normal').show();
-                        $('#workflow_userids' + question_id).val('');
-                        $('#workflow_type' + question_id).val('');
-                        $("#workflow_ncform_id" + question_id).val('');
-                        $("#workflow_data_div").hide();
+                        //@mitesh@11062025
+                        hideTaskResponsibilityDetails(question_id); 
                     }
+                },
+                error:function(){
+                    $("#loading_ajax").hide();
+                },
+                complete:function(){
+                    $("#loading_ajax").hide();
                 }
             });
+        }
+        else
+        {
+            //@mitesh@11062025
+            hideTaskResponsibilityDetails(question_id); 
+        }
+    }
+
+    function hideTaskResponsibilityDetails(question_id) //Common function to hide task resp @mitesh@11062025
+    {
+        $('.responsbility-div-workflow').hide();
+        $('select[name="task_responsibility_id_workflow"]').attr("required", false); //@mitesh@21082024
+        // $('.responsbility-div-normal').show();
+        $('#workflow_userids' + question_id).val('');
+        $('#workflow_type' + question_id).val('');
+        $("#workflow_ncform_id" + question_id).val('');
+        $("#workflow_data_div").hide();
+    }
+    
+    // #@mitesh@30052025#EditAuditNcButton
+    function ncCheck(thiselement,conditional=false,setNCbuttonActive = null)
+    {   
+        var thisNc = $('.ncmarked');
+        var question_id = (thisNc).attr("data-question-id");
+        var ncValue = $('#is_nc_marked').val();
+        if (conditional) {
+            if (ncValue == 1) {
+                markAsNCchecked(thisNc, question_id,setNCbuttonActive);
+            }
+        }
+        else
+        {
+            markAsNCchecked(thisNc, question_id,setNCbuttonActive);
+        }
+    }
+    
+    // #@mitesh@30052025#EditAuditNcButton
+    function markAsNCchecked(thiselement,question_id,setNCbuttonActive){
+        //@kiran@03062024#EditAuditNcButton - Prevent NC marking if NA is active
+        if ($("#is_na_id").val() == 1) {
+            return false;
+        }
+        //end
+
+        if (setNCbuttonActive) {
+            //setNCbuttonActive will be true when is_not_ok flag is 1. so in that case Nc will applied
+            $(thiselement).addClass("active-icon");
+            $("#is_nc_marked").val(1);
+        } else if (setNCbuttonActive === false) {
+            //setNCbuttonActive will be false when is_not_ok flag is 0. so in that case Nc will removed
+            $(thiselement).removeClass("active-icon");
+            $("#is_nc_marked").val(0);
+        } else {
+            //if this function called normally then it will toggle the active-icon class to change button color with red/normal
+            $(thiselement).toggleClass("active-icon");
         }
 
-        function getAnswerValue() {
-            let answerInputs = $('.question-ans-options').find('[name]');
-            let matchingAnswerInputs = answerInputs.filter(function() {
-                return $(this).attr('name').indexOf('answer') !== -1;
-            });
-            let answerValue;
-            if (matchingAnswerInputs.length > 0) {
-                let firstInput = matchingAnswerInputs.eq(0);
-                if (firstInput.is(':checkbox')) {
-                    answerValue = firstInput.filter(':checked').map(function() {
-                        return this.value;
-                    }).get().join(', ');
-                } else if (firstInput.is(':radio')) {
-                    answerValue = firstInput.filter(':checked').val();
-                } else {
-                    answerValue = firstInput.val();
-                }
+        if ($(thiselement).hasClass("active-icon")) {
+            // $("#is_nc_marked").val(1);
+            // $('.responsbility-div-normal').show();
+            // $('select[name="task_responsibility_id"]').attr("required", true);
+
+            $('.responsbility-div-workflow').hide();
+            $('select[name="task_responsibility_id_workflow"]').attr("required", false);
+            $('.responsbility-div-normal').show();
+            $('select[name="task_responsibility_id"]').attr("required", true);
+            $('#workflow_userids' + question_id).val('');
+            $('#workflow_type' + question_id).val('');
+            $("#workflow_ncform_id" + question_id).val('');
+            $("#workflow_data_div").hide();
+            <?php
+            if ($audit_data->is_targetdate_required) { //Show target date only when flag is enalbed
+            ?>
+                $(".targetdate").show();
+            <?php
             }
-            return answerValue;
+            ?>
+            $('.targetdate input[name="task_target_date"]').val("").attr("disabled", false);
+            
+            $('#is_nc_marked').val(1);
+            checkNCworkflow(question_id, 1,"A");
+            
+        } else {
+            $("#is_nc_marked").val(0);
+            $('.responsbility-div-normal').hide();
+            $('select[name="task_responsibility_id"]').attr("required", false).val("").trigger("change");
+            checkNCworkflow(question_id, "","D");
         }
-    </script>
-<?php endif; ?>
+    }
+
+    function getAnswerValue() {
+        let answerInputs = $('.question-ans-options').find('[name]');
+        let matchingAnswerInputs = answerInputs.filter(function() {
+            return $(this).attr('name').indexOf('answer') !== -1;
+        });
+        let answerValue;
+        if (matchingAnswerInputs.length > 0) {
+            let firstInput = matchingAnswerInputs.eq(0);
+            if (firstInput.is(':checkbox')) {
+                answerValue = firstInput.filter(':checked').map(function() {
+                    return this.value;
+                }).get().join(', ');
+            } else if (firstInput.is(':radio')) {
+                let radioName = firstInput.attr('name'); // Get the name of the radio group
+                let checkedRadio = $('input[name="' + radioName + '"]:checked');
+                answerValue = checkedRadio.val();
+            } else {
+                answerValue = firstInput.val();
+            }
+        }
+        return answerValue;
+    }
+</script>
 
 <script type="text/javascript">
     // Maulik @01-05-2024 show selected color in dropdown and responsibility div if notok flag is enabled
@@ -1864,8 +1986,9 @@
                 }
                 ?>
                 $('.targetdate input[name="task_target_date"]').val("").attr("disabled", false);
-                checkNCworkflow(question_id, is_not_ok_flag);
+                checkNCworkflow(question_id, is_not_ok_flag,"B");
                 $('#is_nc_marked').val(1);
+                $(".ncmarked").addClass("active-icon");
             } else {
                 $('.responsbility-div-workflow').hide();
                 $('select[name="task_responsibility_id_workflow"]').attr("required", false);
@@ -1875,6 +1998,7 @@
                 $("#workflow_data_div").hide();
                 $(".targetdate").hide();
                 $('#is_nc_marked').val(0);
+                $(".ncmarked").removeClass("active-icon");
             }
         } catch (e) {
             console.log('nc workflow does not exist')
@@ -1925,7 +2049,6 @@
         getOptionId(thiselement, 'checked', 'idname');
 
         if (is_option_remark_required == '1') {
-            //alert('hii');
             $('#AnswerRemarkDiv').show();
             $('#answerRemark').attr('required', true);
         } else if (is_option_remark_required == '0') {
@@ -1952,11 +2075,14 @@
 
         $('.targetdate').hide();
         $('#is_nc_marked').val('0');
+        $(".ncmarked").removeClass("active-icon"); //#@mitesh@30052025#EditAuditNcButton
         var is_notok_flag = $(thiselement).attr("rel");
         var is_targetdate_required = $(thiselement).attr("targetDate");
-        if (is_notok_flag && is_notok_flag != 0) {
+        if (is_notok_flag && is_notok_flag == 1) {
             $('#is_nc_marked').val('1');
             $('.responsbility-div-normal').show();
+            let setNCbuttonActive = true;
+            ncCheck(thiselement,false,setNCbuttonActive);//#@mitesh@30052025#EditAuditNcButton
             $('select[name="task_responsibility_id"]').attr("required", true);
 
             if (is_targetdate_required == '1') {
@@ -1965,12 +2091,18 @@
             return;
         }
 
+        if (is_notok_flag != 1)
+        {
+            //$(thisnc).removeClass('active-icon');
+            let setNCbuttonActive = false;
+            ncCheck(thiselement,false,setNCbuttonActive);//#@mitesh@30052025#EditAuditNcButton
+        }
+
         try {
-            checkNCworkflow(question_id);
+            //checkNCworkflow(question_id,'','B');
         } catch (e) {
             console.log('nc workflow does not exist')
         }
-
     }
 
     function getOptionId(thiselement, type, attrName = 'idname') {
@@ -2086,7 +2218,7 @@
         }
 
         try {
-            checkNCworkflow(question_id);
+            checkNCworkflow(question_id,'',"C");
         } catch (e) {
             console.log('nc workflow does not exist')
         }

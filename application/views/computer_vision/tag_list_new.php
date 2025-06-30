@@ -823,7 +823,7 @@ $this->load->view("layout/header");
 
 
 <?php $this->load->view("layout/footer");?>
-<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
+<?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
 <script src="<?=site_url();?>assets/demo/demo3/custom/components/forms/widgets/select2.js" type="text/javascript"></script>
 <script src="<?=site_url();?>assets/demo/demo3/custom/components/forms/widgets/bootstrap-switch.js" type="text/javascript"></script>
@@ -958,11 +958,13 @@ $this->load->view("layout/header");
 		initComplete: function() {
 			// Initialize dropdowns after table is loaded
 			//initDropdowns();
+			//DropdownManager.init();
 		},
         "drawCallback": function( settings ) {
 	        $(".checksheet_status_change").bootstrapSwitch();
 			// Reinitialize dropdowns after each table redraw
         	//initDropdowns();
+			//DropdownManager.init();
 	    },
         aoColumnDefs: [
             {
@@ -1489,7 +1491,9 @@ $this->load->view("layout/header");
 
 
 	//@bhavesh12062025 - code changes for modal 
-	$(document).on("click", ".addLimitNew", function () {
+	$(document).on("click", ".addLimitNew", function (e) {
+		e.preventDefault();
+		console.log("Add Limit New Clicked");	
         var resource_id = $(this).attr("rel-resource");
 		var rel_name = $(this).attr("rel-name");
 		var tag_id = $(this).attr("rel-tag");
@@ -1570,75 +1574,468 @@ $this->load->view("layout/header");
     });
 
 	// Custom dropdown initialization function
-	function initDropdowns() {
+	/*function initDropdowns() {
+		// Remove all previous event handlers to avoid duplicates
+		$(document).off('.dropdownManager');
+		$('.dropdown').off('.dropdownManager');
+		$('.dropdown-menu').off('.dropdownManager');
+		$('.modal').off('.dropdownManager');
+
 		$('.dropdown').each(function() {
 			var $dropdown = $(this);
 			var $toggle = $dropdown.find('[data-toggle="dropdown"]');
 			var $menu = $dropdown.find('.dropdown-menu');
 			
 			// Move menu to body for better positioning
-			$menu.detach().appendTo('body').data('parent', $dropdown);
+			if (!$menu.parent().is('body')) {
+				$menu.detach().appendTo('body').data('parent', $dropdown);
+			}
 			
 			// Click handler for toggle button
-			$toggle.off('click.dropdownFix').on('click.dropdownFix', function(e) {
+			// $toggle.off('click.dropdownFix').on('click.dropdownFix', function(e) {
+			// 	e.preventDefault();
+			// 	e.stopPropagation();
+				
+			// 	// Hide all other dropdowns
+			// 	$('.dropdown-menu').not($menu).hide();
+				
+			// 	// Position the menu
+			// 	//var offset = $toggle.offset();
+
+			// 	var toggleOffset = $toggle.offset();
+			// 	var toggleHeight = $toggle.outerHeight();
+			// 	var menuHeight = $menu.outerHeight();
+			// 	var windowHeight = $(window).height();
+			// 	var scrollTop = $(window).scrollTop();
+				
+			// 	// Calculate space below and above the toggle
+			// 	var spaceBelow = windowHeight - (toggleOffset.top - scrollTop) - toggleHeight;
+			// 	var spaceAbove = toggleOffset.top - scrollTop;
+
+			// 	var top = (spaceBelow > menuHeight || spaceBelow > spaceAbove) 
+            //     ? toggleOffset.top + toggleHeight 
+            //     : toggleOffset.top - menuHeight;
+
+			// 	// if (spaceBelow > menuHeight || spaceBelow > spaceAbove) {
+			// 	// 	// Enough space below - position downward
+			// 	// 	var top = toggleOffset.top + toggleHeight;
+			// 	// } else {
+			// 	// 	// Not enough space below - position upward
+			// 	// 	var top = toggleOffset.top - menuHeight;
+			// 	// }
+
+			// 	$menu.css({
+			// 		'position': 'absolute',
+			// 		'top': top,
+			// 		'left': toggleOffset.left - 120,
+			// 		'display': 'block',
+			// 		'z-index': 1050
+			// 	});
+				
+			// 	// $menu.css({
+			// 	// 	'position': 'absolute',
+			// 	// 	'top': offset.top + $toggle.outerHeight(),
+			// 	// 	'left': offset.left + $toggle.outerWidth() - $menu.outerWidth(),
+			// 	// 	'display': 'block',
+			// 	// 	'z-index': 1050
+			// 	// });
+			// });
+
+			// Toggle button click handler
+			$toggle.on('click.dropdownManager', function(e) {
 				e.preventDefault();
 				e.stopPropagation();
 				
 				// Hide all other dropdowns
 				$('.dropdown-menu').not($menu).hide();
 				
-				// Position the menu
-				var offset = $toggle.offset();
-
-				var toggleOffset = $toggle.offset();
-				var toggleHeight = $toggle.outerHeight();
+				// Calculate positioning
+				var toggleRect = $toggle[0].getBoundingClientRect();
 				var menuHeight = $menu.outerHeight();
-				var windowHeight = $(window).height();
-				var scrollTop = $(window).scrollTop();
-				
-				// Calculate space below and above the toggle
-				var spaceBelow = windowHeight - (toggleOffset.top - scrollTop) - toggleHeight;
-				var spaceAbove = toggleOffset.top - scrollTop;
+				var spaceBelow = window.innerHeight - toggleRect.bottom;
+				var spaceAbove = toggleRect.top;
 
-				if (spaceBelow > menuHeight || spaceBelow > spaceAbove) {
-					// Enough space below - position downward
-					var top = toggleOffset.top + toggleHeight;
-				} else {
-					// Not enough space below - position upward
-					var top = toggleOffset.top - menuHeight;
-				}
+				// Determine best position (below or above toggle)
+				var topPosition = (spaceBelow > menuHeight || spaceBelow > spaceAbove) 
+					? toggleRect.bottom + window.scrollY 
+					: toggleRect.top + window.scrollY - menuHeight;
 
+				// Apply positioning
 				$menu.css({
 					'position': 'absolute',
-					'top': top,
-					'left': toggleOffset.left,
+					'top': topPosition + 'px',
+					'left': (toggleRect.left + window.scrollX - 120) + 'px',
 					'display': 'block',
 					'z-index': 1050
 				});
-				
-				// $menu.css({
-				// 	'position': 'absolute',
-				// 	'top': offset.top + $toggle.outerHeight(),
-				// 	'left': offset.left + $toggle.outerWidth() - $menu.outerWidth(),
-				// 	'display': 'block',
-				// 	'z-index': 1050
-				// });
 			});
+
 		});
-		
-		// Close dropdown when clicking outside
-		$(document).off('click.dropdownFix').on('click.dropdownFix', function(e) {
+
+		$(document).on('click.dropdownManager', function(e) {
 			if (!$(e.target).closest('.dropdown, .dropdown-menu').length) {
 				$('.dropdown-menu').hide();
 			}
 		});
+
+		// NEW: Proper delegated event for menu items
+		$(document).on('click.dropdownManager', '.dropdown-menu a', function(e) {
+			console.log("Dropdown menu item clicked");
+			console.log("Dropdown menu item clicked - reinitialized");
+			e.preventDefault();
+			e.stopPropagation();
+			
+			// Your menu item click logic here
+			var $item = $(this);
+			var $menu = $item.closest('.dropdown-menu');
+
+			// Example action - hide the menu after click
+        	$menu.hide();
+
+			console.log("Clicked item:", $item.text());
+		});
+
+		// Initialize modals
+		$('.modal').each(function() {
+			var $modal = $(this);
+			
+			// Remove aria-hidden and use inert polyfill if needed
+			$modal.removeAttr('aria-hidden');
+			
+			// Initialize modal show/hide
+			$modal.on('show.bs.modal', function() {
+				$(this).css('display', 'block');
+				document.documentElement.style.overflow = 'hidden'; // Prevent body scroll
+			}).on('hidden.bs.modal', function() {
+				$(this).css('display', 'none');
+				document.documentElement.style.overflow = '';
+			});
+		});
+		
+		// Close dropdown when clicking outside
+		// $(document).off('click.dropdownFix').on('click.dropdownFix', function(e) {
+		// 	if (!$(e.target).closest('.dropdown, .dropdown-menu').length) {
+		// 		$('.dropdown-menu').hide();
+		// 	}
+		// });
 		
 		// Prevent closing when clicking inside dropdown
-		$('.dropdown-menu').off('click.inner').on('click.inner', function(e) {
-			e.stopPropagation();
-		});
+		// $('.dropdown-menu').off('click.inner').on('click.inner', function(e) {
+		// 	e.stopPropagation();
+		// });
 	}
+
+	// Initialize dropdowns when DOM is ready
+	$(document).ready(function() {
+		initDropdowns();
+	});
+
+	// Reinitialize if content changes (for DataTables, AJAX, etc.)
+	$(document).ajaxComplete(function() {
+		initDropdowns();
+	});
+	*/
 
 	// Initial initialization
     //initDropdowns();
+	// Reinitialize when content changes (for DataTables)
+	//$('#sample_1').on('draw.dt', initDropdowns);
+
+	// $(document).on('click', '.dropdown-menu a', function(e){
+	// 	console.log("Dropdown menu item clicked");
+  	// 	e.preventDefault();
+	//   	var $this = $(this);
+	// 	var $dropdown = $this.closest('.dropdown');
+	// 	var $menu = $dropdown.find('.dropdown-menu');
+	// 	var $toggle = $dropdown.find('[data-toggle="dropdown"]');
+	// 	// Hide all other dropdowns
+	// 	$('.dropdown-menu').not($menu).hide();
+	// 	// Toggle the clicked dropdown menu
+
+	// });
+	
+	/*
+	function positionDropdown($toggle, $menu) {
+		console.log("Positioning dropdown");
+		// Check if toggle element exists
+		if (!$toggle || !$toggle.length || !$toggle[0]) {
+			console.error("Toggle element not found");
+			return;
+		}
+
+		if (!$toggle.length) return;
+
+        // Get positions relative to document
+        var toggleRect = $toggle[0].getBoundingClientRect();
+
+		// Find scroll body with fallback
+		const $scrollBody = $toggle.closest('.dataTables_scrollBody');
+		const wrapperElement = $scrollBody.length ? $scrollBody[0] : document.body;
+		
+		// Safe wrapper position
+		var wrapperRect = wrapperElement.getBoundingClientRect();
+
+        //var wrapperRect = $toggle.closest('.dataTables_scrollBody')[0].getBoundingClientRect();
+        
+        // Calculate space below
+        var spaceBelow = window.innerHeight - toggleRect.bottom;
+        var dropdownHeight = $menu.outerHeight();
+        console.log("Space below: " + spaceBelow + ", Dropdown height: " + dropdownHeight);
+		//console.log("Space below: " + spaceBelow + ", Dropdown height: " + dropdownHeight);
+		console.log("Toggle Rect: ", toggleRect);
+  		console.log("Wrapper Rect: ", wrapperRect);
+
+		// Remove any existing important declarations
+    	//$menu.removeAttr('style');
+
+        // Position dropdown
+        $menu.css({
+            'position': 'fixed',
+            'top': (spaceBelow > dropdownHeight ? toggleRect.bottom : toggleRect.top - dropdownHeight) + 'px',
+            'left': toggleRect.left + 'px',
+            'width': toggleRect.width + 'px',
+            'z-index': 1060
+        });
+    }
+	$('.dropdown').on('click', function() {console.log("Dropdown clicked");
+		// var $dropdown = $(this);
+		// var $toggle = $dropdown.find('.dropdown-toggle');
+		// var $menu = $dropdown.find('.dropdown-menu');
+
+		// Find the related dropdown menu
+		var $toggle = $(this);
+		var $dropdown = $toggle.closest('.dropdown');
+		var $menu = $dropdown.find('.dropdown-menu');
+
+		// If the menu is already positioned, just toggle it
+		if ($menu.is(':visible')) {
+			$menu.hide();
+		} else {
+			// Position the dropdown menu
+			positionDropdown($toggle, $menu);
+			$menu.show();
+		}
+	});
+	*/
+	
+	/*$(document).ready(function() {
+		// Initialize Bootstrap dropdowns
+		var dropdownElementList = [].slice.call(document.querySelectorAll('.dropdown-toggle'));
+		dropdownElementList.map(function(dropdownToggleEl) {
+			return new bootstrap.Dropdown(dropdownToggleEl, {
+				boundary: 'window', // Prevent clipping
+				popperConfig: {
+					modifiers: [
+						{
+							name: 'preventOverflow',
+							options: {
+								boundary: document.body // Use body as boundary
+							}
+						}
+					]
+				}
+			});
+		});
+	});*/
+
+
+	
+	/* Dropdown Manager
+	 * This script manages dropdowns, ensuring they work correctly with modals and DataTables.
+	 * It handles positioning, toggling, and interaction with modal dialogs.
+	 * It also ensures dropdowns are reinitialized after AJAX calls or DataTable redraws.
+	 */
+	/*
+	// Global dropdown management object
+	// Enhanced Dropdown Manager with modal interaction handling
+	var DropdownManager = {
+		init: function() {
+			this.cleanup();
+			this.setupDropdowns();
+			this.bindGlobalEvents();
+			this.setupModalHandlers();
+			console.log('DropdownManager initialized');
+		},
+		
+		cleanup: function() {
+			$(document).off('.dropdownManager');
+			$('.dropdown').off('.dropdownManager');
+			$('.dropdown-menu').off('.dropdownManager');
+			$('.modal').off('.dropdownManager');
+		},
+		
+		setupDropdowns: function() {
+			$('.dropdown').each(function() {
+				var $dropdown = $(this);
+				var $toggle = $dropdown.find('[data-toggle="dropdown"]');
+				var $menu = $dropdown.find('.dropdown-menu');
+				
+				// Ensure menu is in body for proper positioning
+				if (!$menu.parent().is('body')) {
+					$menu.detach().appendTo('body').data('parent', $dropdown);
+				}
+				
+				// Robust toggle handler
+				$toggle.off('click.dropdown').on('click.dropdown', function(e) {
+					e.preventDefault();
+					e.stopPropagation();
+					console.log('Dropdown toggle clicked - current state:', $menu.is(':visible'));
+					
+					// Close other dropdowns
+					$('.dropdown-menu').not($menu).hide();
+					
+					// Toggle current dropdown
+					$menu.toggle();
+					
+					// Re-position if showing
+					if ($menu.is(':visible')) {
+						DropdownManager.positionMenu($toggle, $menu);
+					}
+				});
+			});
+		},
+		
+		positionMenu: function($toggle, $menu) {
+			var toggleRect = $toggle[0].getBoundingClientRect();
+			var menuHeight = $menu.outerHeight();
+			var spaceBelow = window.innerHeight - toggleRect.bottom;
+			
+			var topPosition = (spaceBelow > menuHeight) 
+				? toggleRect.bottom + window.scrollY 
+				: toggleRect.top + window.scrollY - menuHeight;
+			
+			$menu.css({
+				'position': 'absolute',
+				'top': topPosition + 'px',
+				'left': (toggleRect.left + window.scrollX - 120) + 'px',
+				'z-index': 1050
+			});
+		},
+		
+		setupModalHandlers: function() {
+			// Modal show/hide handlers
+			$('.modal').off('show.bs.modal hide.bs.modal').on({
+				'show.bs.modal': function() {
+					console.log('Modal shown - hiding dropdowns');
+					$('.dropdown-menu').hide();
+					
+					// Store which dropdown toggle had focus
+					$(this).data('last-dropdown-toggle', $('.dropdown-toggle:focus'));
+				},
+				'hidden.bs.modal': function() {
+					console.log('Modal hidden - restoring dropdown state');
+					var $lastToggle = $(this).data('last-dropdown-toggle');
+					if ($lastToggle && $lastToggle.length) {
+						setTimeout(function() {
+							$lastToggle.trigger('focus');
+						}, 50);
+					}
+					
+					// Reinitialize dropdowns after modal closes
+					DropdownManager.setupDropdowns();
+				}
+			});
+		},
+		
+		bindGlobalEvents: function() {
+			// Document click handler
+			$(document).off('click.dropdown').on('click.dropdown', function(e) {
+				if (!$(e.target).closest('.dropdown, .dropdown-menu').length) {
+					$('.dropdown-menu').hide();
+				}
+			});
+			
+			// Dropdown menu item clicks
+			$(document).off('click.dropdownItem').on('click.dropdownItem', '.dropdown-menu a', function(e) {
+				e.preventDefault();
+				e.stopPropagation();
+				console.log('Dropdown item clicked - hiding menu');
+				
+				$(this).closest('.dropdown-menu').hide();
+			});
+			
+			// DataTables integration
+			$('#sample_1').off('draw.dt.dropdown').on('draw.dt.dropdown', function() {
+				console.log('DataTables redraw - reinitializing dropdowns');
+				DropdownManager.setupDropdowns();
+			});
+		}
+	};
+
+
+	// Initialize when DOM is ready
+	$(document).ready(function() {
+		DropdownManager.init();
+		//initDropdowns();
+
+		// Initialize after AJAX complete
+		$(document).ajaxComplete(function() {
+			//DropdownManager.setupDropdowns();
+			setTimeout(DropdownManager.init, 100);
+		});
+	});
+
+	// Special handling for modal-triggering dropdown items
+	$(document).on('click', '.dropdown-menu a[data-toggle="modal"]', function(e) {
+		e.preventDefault();
+		var $menu = $(this).closest('.dropdown-menu');
+		$menu.hide();
+		
+		// Show the modal after a small delay
+		var target = $(this).attr('data-target');
+		setTimeout(function() {
+			$(target).modal('show');
+		}, 50);
+	});
+   	*/
+	//End Dropdown Manager
+	
+
+
+	
+
+
+
+
+	// Modal handling (separate from dropdowns)
+	/*$(document).on('show.bs.modal', '.modal', function() {
+		$(this).css('display', 'block');
+	}).on('hidden.bs.modal', '.modal', function() {
+		$(this).css('display', 'none');
+	});
+
+	// Fix for DataTables pagination
+	$(document).on('click', '.dataTables_paginate a', function(e) {
+		e.preventDefault();
+		$.fn.dataTable.ext.internal._fnAjaxUpdate.call(
+			$('#sample_1').DataTable(),
+			$(this).attr('href')
+		);
+		DropdownManager.setupDropdowns();
+	});
+
+	// Reinitialize when DataTables redraws
+	$('#sample_1').on('draw.dt', function() {
+		DropdownManager.init();
+		//initDropdowns();
+	});
+
+	// Reinitialize after AJAX operations
+	$(document).ajaxComplete(function() {
+		DropdownManager.init();
+		//initDropdowns();
+	});*/
+
+	// Modal close handlers
+	// $(document).on('click', '.modal .close, .modal [data-dismiss="modal"]', function(e) {
+	// 	e.preventDefault();
+	// 	var $modal = $(this).closest('.modal');
+	// 	$modal.css('display', 'none');
+		
+	// 	// Return focus to the toggle that opened the modal
+	// 	$('[data-target="#' + $modal.attr('id') + '"]').focus();
+	// });
+
+
+
 </script>

@@ -82,7 +82,7 @@ if ($secondary_form_list) {
                                                             title="Click here to preview"
                                                             class="cursor_pointer"
                                                             style="border-radius:4px"
-                                                            onclick="event.preventDefault();event.stopPropagation();showDetails('<?= $img; ?>')"
+                                                            onclick="event.preventDefault();event.stopPropagation();showDetails('<?= $img; ?>',true,'TTM - Seconday Form List Screen')"
                                                         />
                                                         <?php
                                                         }

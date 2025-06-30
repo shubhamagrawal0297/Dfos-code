@@ -622,7 +622,7 @@ function checkTimeValid(selectedDate,start_time, end_time,selectedtime) {
 
     $('select[name="hour_remark[]"]').select2({
         placeholder: "Select remark",
-        dropdownParent: $("#shiftHourEditView"),
+        //dropdownParent: $("#shiftHourEditView"),
         width: '150px'
     });
 </script>

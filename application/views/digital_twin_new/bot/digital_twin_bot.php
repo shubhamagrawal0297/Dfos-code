@@ -60,7 +60,7 @@ $this->load->view("layout/header");
 <!-- end  -->
 
 <?php $this->load->view("layout/footer");?>
-<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
+<?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
 <style>
     div.dt-buttons{
@@ -146,7 +146,7 @@ $("#btnAddBot").on("click",function(e){
     e.preventDefault();
     addEditBot();
 });
-$("#sample_1").on("click", ".editBotBtn", function(e){
+$(document).on("click", ".editBotBtn", function(e){
     e.preventDefault();
     var bot_id = $(this).attr("rel");
     addEditBot(bot_id);

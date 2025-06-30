@@ -23,7 +23,8 @@ class ScheduleController extends REST_Controller {
         if(isset($user_id) && $user_id !='')
         {
             $headers = $this->input->request_headers();
-
+            //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
             if (array_key_exists('Authorization', $headers) && !empty($headers['Authorization'])) 
             {
                 $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);
@@ -107,7 +108,8 @@ class ScheduleController extends REST_Controller {
         if(isset($user_id) && $user_id !='' && $date !='')
         {
             $headers = $this->input->request_headers();
-
+            //09062025@uditprajapati code added for  Authorization and authorization
+             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
             if (array_key_exists('Authorization', $headers) && !empty($headers['Authorization'])) 
             {
                 $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'],$user_id);

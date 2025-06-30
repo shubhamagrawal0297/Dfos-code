@@ -580,7 +580,7 @@ $this->load->view("layout/header");
 <!-- -->
 			
 <?php $this->load->view("layout/footer");?>
-<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
+<?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js" integrity="sha512-CryKbMe7sjSCDPl18jtJI5DR5jtkUWxPXWaLCst6QjH8wxDexfRJic2WRmRXmstr2Y8SxDDWuBO6CQC6IE4KTA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <style>
@@ -793,7 +793,7 @@ $this->load->view("layout/header");
     	$(endDate).val('');
     }
 
-	$("#sample_1").on("click", ".status_btn", function(e, state){
+	$(document).on("click", ".status_btn", function(e, state){
     	var status = e.target.checked;
     	var planned_id = $(this).attr('rel');
     	status = status == true ? 'Active' : 'InActive';
@@ -804,7 +804,7 @@ $this->load->view("layout/header");
 		return false;
     });
 
-	$("#sample_1").on("click", ".plan_stopped", function(){
+	$(document).on("click", ".plan_stopped", function(){
 		var remark = $(this).attr('rel');
 		var stopTime = $(this).attr('rel_time');
 		$("#remark-lb").val(remark);

@@ -115,7 +115,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
             
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
-<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
+<?php $this->load->view("layout/newDesignJsCss");?>
 <script type="text/javascript">
     $('#sample_1').dataTable({
         "bSort":false,

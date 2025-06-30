@@ -95,21 +95,6 @@ $showLogHistoryIcon = $this->user_role == 2?true:false;#2 = Company Admin
     input.select2-search__field:placeholder-shown {
         /* background-color: red !important; */
     }
-
-    /* Ensure modal and select2 dropdown have proper z-index */
-    .modal {
-        /* overflow: visible !important; Prevent clipping */
-    }
-
-    .select2-container {
-        z-index: 1060 !important; /* Higher than modal's z-index */
-    }
-
-    /* Fix for dropdown positioning */
-    .select2-dropdown {
-        position: fixed !important;
-        margin-left: calc(51vw);
-    }
 </style>
 <div class="m-content">
     <?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
@@ -267,7 +252,7 @@ $showLogHistoryIcon = $this->user_role == 2?true:false;#2 = Company Admin
 <!-- end  -->
 
 <?php $this->load->view("layout/footer");?>
-<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
+<?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
 
 <script type="text/javascript">
@@ -843,7 +828,7 @@ function user_status_change_27092024(thisStatus){
 }
 /*});*/
 
-$("#sample_1").on("click", ".mapUser", function(){
+$(document).on("click", ".mapUser", function(){
     var user_id = $(this).attr("rel");
     $.ajax({
         type: 'get',
@@ -856,7 +841,7 @@ $("#sample_1").on("click", ".mapUser", function(){
     });
 });
 
-$("#sample_1").on("click", ".mapSitebtn", function(e){
+$(document).on("click", ".mapSitebtn", function(e){
     e.preventDefault();
     var user_id = $(this).attr("rel");
     $.ajax({
@@ -870,7 +855,7 @@ $("#sample_1").on("click", ".mapSitebtn", function(e){
     });
 });
 
-$("#sample_1").on("click", ".mapPlantbtn", function(e){
+$(document).on("click", ".mapPlantbtn", function(e){
     e.preventDefault();
     var user_id = $(this).attr("rel");
     $.ajax({
@@ -888,7 +873,7 @@ $("#btnAddUser").on("click",function(e){
     e.preventDefault();
     addEditUser();
 });
-$("#sample_1").on("click", ".editUserBtn", function(e){
+$(document).on("click", ".editUserBtn", function(e){
     e.preventDefault();
     var user_id = $(this).attr("rel");
     addEditUser(user_id);
@@ -1090,7 +1075,7 @@ $(document).on('change', '.enable_sso_switch', function(e, state) {
 //end
 
 //@bhavesh-22052205 - Qrcode display in modal
-$("#sample_1").on("click", ".qrCode", function(){
+$(document).on("click", ".qrCode", function(){
     var userQr = $(this).attr("rel");
     $(".userQrCodeDiv").html('<img src="'+userQr+'" alt="QR code" style="width:100%" />');
     $('#qrCodeModel').modal('toggle');

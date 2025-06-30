@@ -770,6 +770,9 @@
                             */
                         ?>
                             <select
+                                data-fieldtype='api'
+                                data-questionid="<?= $value->fvf_main_field_id; ?>"
+                                data-question-sequence="<?= $question_count + 1 ?>"
                                 class="<?= in_array($value->fvf_main_field_type, $drillDownEnabledAnswerTypes) ? 'dropdown_answer_type_drilldown' : '' ?> required_input form-control DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> api_answer_type_<?= $value->fvf_main_field_id; ?> question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                 data-question-type='<?= $value->fvf_main_field_type ?>'
                                 data-section-id="<?= $value_sec->fvf_section_id; ?>"

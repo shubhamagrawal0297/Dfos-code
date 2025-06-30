@@ -293,7 +293,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
 </div>
 
 <?php $this->load->view("layout/footer"); ?>
-<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
+<?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 
 <script type="text/javascript">
@@ -408,7 +408,7 @@ $PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
     });
 
 
-    $("#sample_1").on("click", ".mapMaterial", function() {
+    $(document).on("click", ".mapMaterial", function() {
         var material_id = $(this).attr("rel");
         $.ajax({
             type: 'get',

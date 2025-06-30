@@ -313,7 +313,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
 <!-- end  -->
 
 <?php $this->load->view("layout/footer"); ?>
-<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
+<?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 <!-- <script src="https://devn.dfos.co/app/assets/demo/demo3/custom/components/forms/widgets/select2.js" type="text/javascript"></script> -->
 <script type="text/javascript">
@@ -558,7 +558,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                                 //custom_file = `<label class="custom-file"><input type="file" id="file2" class="custom-file-input" accept="application/vnd.ms-excel"  rel="${detail.machine_id}" ><span class="custom-file-control form-control"></span></label>`;
 
                                 export_btn = `<a class="btn-export ml-2 mr-2" title="Export File?" rel="${detail.machine_id}" data-rel="row" style="display:inline-block" ><img src="<?= site_url(); ?>assets/image_used/exporticon.svg?>"/></a>`;
-                                custom_file = `<label class="custom-file"><input type="file" id="file2" class="custom-file-input1" accept="application/vnd.ms-excel"  rel="${detail.machine_id}" style="display:inline-block" ><img src="<?= site_url(); ?>assets/image_used/importicon.svg?>" class="importIcon"/></label>`;
+                                custom_file = `<label class="custom-file"><input type="file" id="file2" class="custom-file-input1" accept="application/vnd.ms-excel"  rel="${detail.machine_id}" style="display:inline-block" ><img title="Import File" src="<?= site_url(); ?>assets/image_used/importicon.svg?>" class="importIcon"/></label>`;
 
                             <?php endif; ?>
                         }
@@ -628,7 +628,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
     //}
 
     //@Nilesh@040425 ##-export row datatable excel 
-    $("#sample_1").on("click", ".btn-export", function(){
+    $(document).on("click", ".btn-export", function(){
         var location_id = $(this).attr("rel");
         $.ajax({
             type: 'get',
@@ -653,7 +653,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
     });
 
     // @Nilesh@040425## iinsert excel file data to raw table
-    $("#sample_1").on("change", ".custom-file-input1", function(){
+    $(document).on("change", ".custom-file-input1", function(){
         var location_id = $(this).attr("rel");
         // alert(location_id);
         if(!location_id){
@@ -725,7 +725,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
         });
     });
 
-    $("#sample_1").on("click", ".export_variable", function () {
+    $(document).on("click", ".export_variable", function () {
         var location_id = $(this).attr("rel");
         $.ajax({
             type: 'get',
@@ -802,7 +802,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
         });
     });
 
-    $("#sample_1").on("click", ".onChangeClick", function () {
+    $(document).on("click", ".onChangeClick", function () {
         var onchange_statu = "";
         var location_id = $(this).data('id');
         if (this.checked) {
@@ -844,7 +844,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
         });
     }
 
-    $("#sample_1").on("click", ".mapMachine", function () {
+    $(document).on("click", ".mapMachine", function () {
         var machine_id = $(this).attr("rel");
         $.ajax({
             type: 'get',
@@ -858,7 +858,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
             }
         });
     });
-    $("#sample_1").on("click", ".resourceOperatorBtn", function () {
+    $(document).on("click", ".resourceOperatorBtn", function () {
         var machine_id = $(this).attr("rel");
         $.ajax({
             type: 'get',
@@ -873,7 +873,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
         });
     });
 
-    $("#sample_1").on("click", ".tagBtn", function () {
+    $(document).on("click", ".tagBtn", function () {
         var machine_id = $(this).attr("rel");
         $.ajax({
             type: 'get',
@@ -887,7 +887,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
             }
         });
     });
-    $("#sample_1").on("click", ".machineMetadata", function () {
+    $(document).on("click", ".machineMetadata", function () {
         var machine_id = $(this).attr("rel");
         $.ajax({
             type: 'get',
@@ -901,7 +901,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
             }
         });
     });
-    $("#sample_1").on("click", ".batch_setting", function () {
+    $(document).on("click", ".batch_setting", function () {
         var machine_id = $(this).attr("rel");
         $.ajax({
             type: 'get',
@@ -915,7 +915,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
             }
         });
     });
-    $("#sample_1").on("click", ".resource_setting", function () {
+    $(document).on("click", ".resource_setting", function () {
         var machine_id = $(this).attr("rel");
         $.ajax({
             type: 'get',
@@ -929,7 +929,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
             }
         });
     });
-    $("#sample_1").on("click", ".dashboardSetting", function () {
+    $(document).on("click", ".dashboardSetting", function () {
         var machine_id = $(this).attr("rel");
         var machine_name = $(this).attr("data-rel");
         $(".machine_name_dash").html(machine_name);
@@ -946,7 +946,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
         });
     });
 
-    $("#sample_1").on("click", ".tbl_btn", function () {
+    $(document).on("click", ".tbl_btn", function () {
         var machine_id = $(this).attr("rel");
         var machine_name_tbl = $(this).attr("data-rel");
         $(".machine_name_table").html(machine_name_tbl);
@@ -970,7 +970,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
         e.preventDefault();
         addEditMachine();
     });
-    $("#sample_1").on("click", ".editMachineBtn", function (e) {
+    $(document).on("click", ".editMachineBtn", function (e) {
         e.preventDefault();
         var machine_id = $(this).attr("rel");
         addEditMachine(machine_id);
@@ -1024,7 +1024,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
         }
     });
     //@bhavesh-22052205 - Qrcode display in modal
-    $("#sample_1").on("click", ".qrCode", function(){
+    $(document).on("click", ".qrCode", function(){
         var userQr = $(this).attr("rel");
         $(".userQrCodeDiv").html('<img src="'+userQr+'" alt="QR code" style="width:100%" />');
         $('#qrCodeModel').modal('toggle');

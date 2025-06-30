@@ -92,7 +92,7 @@ $this->load->view("layout/header");
 <!-- end -->
 
 <?php $this->load->view("layout/footer");?>
-<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
+<?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
 <style>
     div.dt-buttons{
@@ -211,7 +211,7 @@ function ajaxTableLoad(is_filter=null){
     });
 }
 
-$("#sample_1").on("click", ".mapLine", function(){
+$(document).on("click", ".mapLine", function(){
     var line_id = $(this).attr("rel");
     var area_id = $(this).attr("dep_id");
     $.ajax({
@@ -224,7 +224,7 @@ $("#sample_1").on("click", ".mapLine", function(){
         }
     });
 });
-$("#sample_1").on("click", ".resourceOperatorBtn", function() {
+$(document).on("click", ".resourceOperatorBtn", function() {
         var line_id = $(this).attr("rel");
         $.ajax({
             type: 'get',

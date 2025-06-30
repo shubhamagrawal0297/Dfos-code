@@ -112,7 +112,7 @@
                                                     title="Click here to preview"
                                                     class="cursor_pointer"
                                                     style="border-radius:4px"
-                                                    onclick="event.stopPropagation();showDetails('<?= $img; ?>')"
+                                                    onclick="event.stopPropagation();showDetails('<?= $img; ?>',true,'Activity Screen')"
                                                 />
                                                 <?php
                                                 }

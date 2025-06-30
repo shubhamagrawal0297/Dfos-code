@@ -126,7 +126,7 @@ $this->load->view("layout/header");
 	<div class="m-portlet m-portlet--mobile">
 		<div class="m-portlet__body">
 			<!--begin: Datatable -->
-			<table id="sample_1" class=" table-bordered display table-responsive" style="width:100%">
+			<table id="sample_1" class=" table-bordered display hidden" style="width:100%">
 				<thead>
 					<tr>
 						<th>Sr.No</th>
@@ -519,7 +519,7 @@ $this->load->view("layout/header");
 <!-- -->
 
 <?php $this->load->view("layout/footer"); ?>
-<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
+<?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 <script type="text/javascript">
 	$(".model-id").select2({placeholder:'Select Model'});
@@ -797,7 +797,7 @@ $this->load->view("layout/header");
 			});
 		}
 	}
-	$("#sample_1").on("click", ".status_btn", function(e, state){
+	$(document).on("click", ".status_btn", function(e, state){
     	var status = e.target.checked;
     	var planned_id = $(this).attr('rel');
     	status = status == true ? 'Active' : 'InActive';
@@ -829,7 +829,7 @@ $this->load->view("layout/header");
         // }
 
     });
-	$("#sample_1").on("click", ".plan_stopped", function(){
+	$(document).on("click", ".plan_stopped", function(){
 		var remark = $(this).attr('rel');
 		var stopTime = $(this).attr('rel_time');
 		$("#remark-lb").val(remark);

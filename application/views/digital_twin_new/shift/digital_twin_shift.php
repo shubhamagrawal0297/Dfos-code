@@ -102,7 +102,7 @@ $this->load->view("layout/header");
 
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
-<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
+<?php $this->load->view("layout/newDesignJsCss");?>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.1/moment-with-locales.min.js"></script>
 <script type="text/javascript">
@@ -194,7 +194,7 @@ function ajaxTableLoad(is_filter=null){
     });
 }
 
-$("#sample_1").on("click", ".editShiftHour", function(){
+$(document).on("click", ".editShiftHour", function(){
     var shift_id = $(this).attr("rel");
     $.ajax({
         type: 'get',
@@ -211,7 +211,7 @@ $("#btnAddShift").on("click",function(e){
     e.preventDefault();
     addEditShift();
 });
-$("#sample_1").on("click", ".editShiftBtn", function(e){
+$(document).on("click", ".editShiftBtn", function(e){
     e.preventDefault();
     var shift_id = $(this).attr("rel");
     addEditShift(shift_id);

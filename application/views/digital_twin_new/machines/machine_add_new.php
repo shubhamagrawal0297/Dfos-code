@@ -9,7 +9,7 @@
   <input type="hidden" name="resource_qrcode" value="<?= $machine_data->resource_qrcode ?? ''; ?>">
   <div class="m-portlet__body">
     <div class="row userCreate">
-      <label class="error-message" style="color:red;"></label>      
+      <div class="error-message col-md-12" style="color:red;"></div>      
       <div class="col-md-6">
         <div class="form-group">
             <label class="form-label">
