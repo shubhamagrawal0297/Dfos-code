@@ -182,6 +182,12 @@ class BotModel extends CI_Model{
             }
             $param_conf->url = site_url();
             //End
+
+            // @Nilesh@01072025##audit date pass as argument 
+            if($arg['audit_date']){
+                $param_conf->audit_date = $arg['audit_date'];
+            }
+            // end
             
             //@kiran@16052025 - Duplicate dag_run_id in airflow resolved
             $dag_run_id = $this->getDagRunID(CURRENT_DATETIME);
