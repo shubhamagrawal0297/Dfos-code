@@ -249,6 +249,26 @@ class Form_audit_model extends CI_Model
             $is_edit_icon_new = 1;
         }
 
+        //@kiran@27062025-389282 -Improvement - Audit QR Details with Display Conditional Question Visibility.
+        if($arg->is_QRscan == 1){
+            //Check any Question in form that have Display in QR scan flag enabled
+            $checkDisplayInQRScan = $this->db
+                ->select('fvf_main_field_id')
+                ->from('form_via_form_main_fields')
+                ->where('fvf_main_form_id', $auditData->fvf_main_form_id)
+                ->where('is_displayIn_QR', 1)
+                ->where('deleted_at', '0000-00-00 00:00:00')
+                ->limit(1)
+                ->get()
+                ->row();
+            if ($checkDisplayInQRScan) {
+                $arg->is_form_displayQR_enabled = 1; // If any question is enabled for display in QR scan then set is_form_displayQR_enabled to 1
+            }else{
+                $arg->is_form_displayQR_enabled = 0;//Else set is_QRscan_display to 0
+            }
+        }
+        //end@kiran
+
         foreach ($sections as $section) {
 
             $return_array = $section;
@@ -566,9 +586,9 @@ class Form_audit_model extends CI_Model
             //'qn.is_hide_question' => 0,
         ]);
 
-        //@kiran@23032024 - Activity detail answer object blank
+        //@kiran@23032024 - Activity detail answer object blank //@kiran@27062025-389282 - Improvement - Audit QR Details with Display Conditional Question Visibility.
         $this->db->where("(qn.is_hide_question = 0 OR qn.is_hide_question IS NULL)");
-        if ($arg && isset($arg->is_QRscan) && $arg->is_QRscan == 1) {
+        if ($arg && isset($arg->is_QRscan) && $arg->is_QRscan == 1 && $arg->is_form_displayQR_enabled == 1) {
             $this->db->where("(qn.is_displayIn_QR = 1)");
         }
         //@kiran@04062024#repeatsectiondetail - Bug - Repeat section showing data in single section
