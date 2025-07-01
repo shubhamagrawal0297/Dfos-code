@@ -37,7 +37,7 @@ $this->load->view("layout/header");
 							<tr>
 								<th>Master</th>
 								<th>Resources</th>
-								<th id="col-sm">Action</th>
+								<th id="col-sm" class="text-center">Action</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -56,7 +56,7 @@ $this->load->view("layout/header");
 										</select>
 									</td>
 									
-									<td id="col-sm">
+									<td id="col-sm" align="center" >
 										<img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="addNewKpiRow" data-rel="checkboxOptionTable" data-id="<?=(!empty($edit_data) ? $edit_data->id : '');?>">
 									</td>
 								</tr>
@@ -75,7 +75,7 @@ $this->load->view("layout/header");
 										</select>
 									</td>
 									
-									<td id="col-sm">
+									<td id="col-sm" align="center">
 										<img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="addNewKpiRow" data-rel="checkboxOptionTable" data-id="">
 									</td>
 								</tr>
@@ -203,7 +203,7 @@ $this->load->view("layout/header");
 	$(".addNewRow").click(function() {
 		q_countar++;
 		var moduleIdd = "module_id_"+q_countar;
-		var row_html = '<tr><td><input type="hidden" value="" name="id[' + q_countar + ']"><input type="text" class="form-control m-input" value="" name="master_name[' + q_countar + ']" placeholder="<?= $stationMasterDynamicLabel ?>"></td><td><select class="form-control m-select2 multiple_select" name="location_ids[' + q_countar + '][]" multiple><option value="">Select Resources</option><?php foreach ($locations as $key => $rrow) { ?><option value="<?= $rrow->location_id; ?>" ><?= $rrow->location_name ?? ''; ?></option><?php } ?></select></td><td id="col-sm"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="addNewKpiRow" data-rel="checkboxOptionTable" data-id=""></td></tr>';
+		var row_html = '<tr><td><input type="hidden" value="" name="id[' + q_countar + ']"><input type="text" class="form-control m-input" value="" name="master_name[' + q_countar + ']" placeholder="<?= $stationMasterDynamicLabel ?>"></td><td><select class="form-control m-select2 multiple_select" name="location_ids[' + q_countar + '][]" multiple><option value="">Select Resources</option><?php foreach ($locations as $key => $rrow) { ?><option value="<?= $rrow->location_id; ?>" ><?= $rrow->location_name ?? ''; ?></option><?php } ?></select></td><td id="col-sm" align="center"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="addNewKpiRow" data-rel="checkboxOptionTable" data-id=""></td></tr>';
 
 		$("#samplenew_1").append(row_html);
 		$(".multiple_select").select2({placeholder : 'Select Resources'});

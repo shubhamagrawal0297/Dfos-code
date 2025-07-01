@@ -15,6 +15,22 @@ $this->load->view("layout/header");
 	div.dt-buttons{
 		right: 0 !important;
 	}
+	table {
+  		/* table-layout: fixed; */
+  		width: 100%;
+	}
+	#sample_2 th, #sample_2 td{
+		max-width: 350px !important;
+		min-width: 150px !important;
+	}
+	th#minCol, td#minCol{
+		max-width: 150px !important;
+		min-width: 120px !important;
+	}
+	#sample_2>thead>tr>th {
+        word-break: break-all;
+    }
+
 </style>
 <div class="m-content">
 	<?php $this->load->view('reason_master/master_header'); ?>
@@ -24,7 +40,7 @@ $this->load->view("layout/header");
 				<div class="m-portlet__head-title" style="width:100%;">
 					<h3 class="m-portlet__head-text">
 						<span  style="float: left;margin-top:8px;" >Add Model Planning</span>
-						<a href="<?=site_url('admin/model/bulk/upload');?>" class="btn btn-white hidden" style="float: right;"><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</b></a>
+						<a href="<?=site_url('admin/model/bulk/upload-new');?>" class="btn btn-white hidden" style="float: right;background-color:rgb(248, 250, 252);"><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</b></a>
 					</h3>
 				</div>
 			</div>
@@ -33,20 +49,20 @@ $this->load->view("layout/header");
 			<?php $this->load->view("layout/flash_messages"); ?>
 			<form class="m-login__form m-form" action="<?= site_url('admin/reason_master/ReasonMasterController/model_store'); ?>" method="post" id="registerForm" enctype="multipart/form-data" novalidate>
 				<input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
-				<div class="m-portlet__body">
-					<table id="sample_2" class="table table-bordered resourceTbl" style="width: 100%;">
+				<div class="m-portlet__body ">
+					<table id="sample_2" class="table table-bordered resourceTbl table-responsive" style="width: 100%;">
 						<thead>
 							<tr>
 								<th id="rchader">Resource</th>
 								<th id="mdskuth">Model/Product/SKU</th>
 								<th id="mdskuth">FG/SAP Code</th>
-								<th>Multiplier</th>
+								<th id="minCol">Multiplier</th>
 								<th>Active Multiplier</th>
 								<th>Cavity Weight (In Gram)</th>
 								<th>Energy Multiplier</th>
-								<th>Ideal Cycle Time(in ml Sec.)1Sec=1000mlSec</th>
-								<th>UploadImage</th>
-								<th>Action</th>
+								<th id="minCol">Ideal Cycle Time(in ml Sec.)1Sec=1000mlSec</th>
+								<th id="minCol">UploadImage</th>
+								<th id="minCol" class="text-center">Action</th>
 							</tr>
 						</thead>
 						<tbody>
@@ -72,7 +88,7 @@ $this->load->view("layout/header");
 								<td id="mdskuth">
 									<input type='text' class="form-control m-input" name="sap_code[]" value="<?= (!empty($edit_data) ? $edit_data->sap_code : ''); ?>" placeholder="FG/SAP Code" required />
 								</td>
-								<td>
+								<td id="minCol">
 									<input type='number' class="form-control m-input" name="no_of_cavities[]" min="1" value="<?= (!empty($edit_data) ? $edit_data->no_of_cavities : 1); ?>"  placeholder="No. Of Cavities" required />
 								</td>
 								<td>
@@ -84,13 +100,13 @@ $this->load->view("layout/header");
 								<td>
 									<input type='number' class="form-control m-input" name="energy_multipler[]" value="<?= (!empty($edit_data) ? $edit_data->energy_multipler : ""); ?>"  min="0"  placeholder="Energy Multiplier" required />
 								</td>
-								<td>
+								<td id="minCol">
 									<input type='number' class="form-control m-input" name="ideal_cycle_time[]" min="1" value="<?= (!empty($edit_data) ? $edit_data->ideal_cycle_time : 1); ?>" placeholder="Ideal Cycle Time" required />
 								</td>
 								<!-- <td>
 									<input type='number' class="form-control m-input" name="ict_frequency[]" min="0" value="<?= (!empty($edit_data) ? $edit_data->ict_frequency : ""); ?>" placeholder="No. of Active Cavities" required />
 								</td> -->
-								<td>
+								<td id="minCol">
 									<label for="file-upload" class="file-upload-button" data-text="Choose File">
 										<input type="file" accept="image/*" class="form-control m-input" name="model_image[]" id="file-upload">
 									</label>
@@ -101,8 +117,8 @@ $this->load->view("layout/header");
 									<?php endif; ?>
 									<!-- <input type="file" class="form-control m-input" accept="image/*" name="model_image[]"> -->
 								</td>
-								<td>
-									<img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="unitkpideleterow" data-rel="checkboxOptionTable" data-id="<?= (!empty($edit_data) ? $edit_data->mould_id : ''); ?>">
+								<td id="minCol" align="center">
+									<img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id="<?= (!empty($edit_data) ? $edit_data->mould_id : ''); ?>">
 								</td>
 							</tr>
 						</tbody>
@@ -444,14 +460,14 @@ function ajaxTableLoad(is_filter=null){
 	var j = 0;
 	$(".addNewRow").on("click", function() {
 		j++;
-		var rowHtml = '<tr><td style="width:20%;"><select class="form-control m-input m-select2 resource_id" id="" name="resource_id[' + j + '][]" multiple required ><option value="">Select Resource</option><?php if (!empty($resource_list)) : ?><?php foreach ($resource_list as $key => $rrow) : ?><option value="<?= $rrow->location_id; ?>"><?= $rrow->location_name; ?></option><?php endforeach; ?><?php endif; ?></select></td><td><input type="hidden" value="" name="id[]"><div class="form-group"><input type="text" class="form-control m-input" value="" name="mould_name[]"    placeholder="Model Name" required /></div></td><td><input type="text" class="form-control m-input" name="sap_code[]"  value=""   placeholder="FG/SAP Code" required /></td><td><input type="number" class="form-control m-input" name="no_of_cavities[]" min="1"  value="1"   placeholder="No. Of Cavities" required /></td><td><input type="number" class="form-control m-input" name="active_cavities[]" step="0.01" min="0" value=""    placeholder="No. of Active Cavities" required /></td><td><input type="number" class="form-control m-input" name="cavity_weight[]" value=""    placeholder="Cavity Weight (In Gram)" required /></td><td><input type="number" class="form-control m-input" name="energy_multipler[]" value="" placeholder="Energy Multiplier" required /></td><td><input type="number" class="form-control m-input" name="ideal_cycle_time[]" min="1" value="1" placeholder="Ideal Cycle Time" required /></td><td><label for="file-upload" class="file-upload-button" data-text="Choose File"><input type="file" accept="image/*" class="form-control m-input" name="model_image[]" id="file-upload"></label></td><td><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="unitkpideleterow" data-rel="checkboxOptionTable" data-id=""></td></tr>';
+		var rowHtml = '<tr><td style="width:20%;"><select class="form-control m-input m-select2 resource_id" id="" name="resource_id[' + j + '][]" multiple required ><option value="">Select Resource</option><?php if (!empty($resource_list)) : ?><?php foreach ($resource_list as $key => $rrow) : ?><option value="<?= $rrow->location_id; ?>"><?= $rrow->location_name; ?></option><?php endforeach; ?><?php endif; ?></select></td><td><input type="hidden" value="" name="id[]"><div class="form-group"><input type="text" class="form-control m-input" value="" name="mould_name[]"    placeholder="Model Name" required /></div></td><td><input type="text" class="form-control m-input" name="sap_code[]"  value=""   placeholder="FG/SAP Code" required /></td><td id="minCol"><input type="number" class="form-control m-input" name="no_of_cavities[]" min="1"  value="1"   placeholder="No. Of Cavities" required /></td><td><input type="number" class="form-control m-input" name="active_cavities[]" step="0.01" min="0" value=""    placeholder="No. of Active Cavities" required /></td><td><input type="number" class="form-control m-input" name="cavity_weight[]" value=""    placeholder="Cavity Weight (In Gram)" required /></td><td><input type="number" class="form-control m-input" name="energy_multipler[]" value="" placeholder="Energy Multiplier" required /></td><td id="minCol"><input type="number" class="form-control m-input" name="ideal_cycle_time[]" min="1" value="1" placeholder="Ideal Cycle Time" required /></td><td id="minCol"><label for="file-upload" class="file-upload-button" data-text="Choose File"><input type="file" accept="image/*" class="form-control m-input" name="model_image[]" id="file-upload"></label></td><td id="minCol" align="center"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id=""></td></tr>';
 		$("#sample_2").append(rowHtml);
 		$(".resource_id").select2({
 			placeholder: "Select Resource"
 		});
 		
 	});
-	$("#sample_2").on('click', '.unitkpideleterow', function() {
+	$("#sample_2").on('click', '.deleteRow', function() {
 		var id = $(this).attr("data-id");
 		if (typeof id != 'undefined' && id != '') {
 			var confirm_action = confirm("Are you sure to delete!");

@@ -776,6 +776,11 @@ class ReasonMasterController extends CI_Controller
         $location_id = $this->input->get("location_id");
         $this->load->view("reason_master/model/bulk_upload",array("location_id"=>$location_id ?? "", "active_twin"=>"machine"));
     }
+    public function modelBulkUploadNew(){
+        $this->load->view("reason_master/model/bulk_upload_new");
+    }
+
+
     /*check string or numeric value */
     public function isNumeric($value) {
        return is_numeric($value);
@@ -881,7 +886,7 @@ class ReasonMasterController extends CI_Controller
         }
         if($model_id){
             $this->session->set_flashdata('success', 'Model inserted successfully.');
-            redirect('admin/model/add','refresh');
+            redirect($_SERVER['HTTP_REFERER']);
         }
         redirect($_SERVER['HTTP_REFERER']);
     }

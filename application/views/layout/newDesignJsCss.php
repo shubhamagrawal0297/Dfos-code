@@ -412,6 +412,12 @@
     .select2-dropdown{
             z-index: 1050 !important;
         }
+
+    /* @Nilesh@27062025#form datatable design changes. */
+    form#registerForm .dataTables_wrapper {
+        margin-top: 0px;
+    }
+    /* end */
 </style>
 
 <script>
