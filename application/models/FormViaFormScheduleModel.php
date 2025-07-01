@@ -604,11 +604,14 @@ Class FormViaFormScheduleModel extends CI_Model
             mf.is_section_wise_audit,
             mf.is_section_shift_audit,
             mf.is_section_show,
-            (SELECT department_name FROM departments WHERE department_id = sd.area_id) as area_name,(SELECT location_name FROM locations WHERE location_id = sd.resource_id) as resource_name
+            (SELECT department_name FROM departments WHERE department_id = sd.area_id) as area_name,
+            (SELECT location_name FROM locations WHERE location_id = sd.resource_id) as resource_name
         ");
         $this->db->from("form_via_form_schedule_intervals sdinter");
         $this->db->join("form_via_form_schedules sd","sdinter.fvf_schedule_id = sd.fvf_schedule_id");
         $this->db->join("form_via_form_main_forms mf","sd.fvf_main_form_id = mf.fvf_main_form_id"); //@kiran@02122024
+        $this->db->join("tbl_shift sh", "sd.shift_id = sh.shift_id", "LEFT"); //@kiran@01072025 - 389042 - Show schedule on basis of shift timing in Calendar - API // Join shifts table
+
         $this->db->where("sd.module_id",$module_id);
         $this->db->where("fvf_schedule_status",0);//@kiran@15092023
         //@kiran for skip schedule feature (1 as skip)
@@ -626,6 +629,42 @@ Class FormViaFormScheduleModel extends CI_Model
         //End
 
         $this->db->where("FIND_IN_SET(".$user_id.",sdinter.user_id) !=",0);
+
+        // Shift time based condition
+        // $date is in 'Y-m-d' format, get current time in 'H:i:s'
+        $currentTime = date('H:i:s');
+        $currentDate = $date;
+
+        //@kiran@01072025 - 389042 - Show schedule on basis of shift timing in Calendar - API Add shift time logic
+        $this->db->group_start()
+            // Option 1: No shift assigned (shift_id = 0)
+            ->where('sd.shift_id', 0)
+            ->or_group_start()
+                // Option 2: Shift is assigned (shift_id != 0)
+                ->where('sd.shift_id !=', 0)
+                ->group_start()
+                    // Sub-option 2.1: Overnight shift (end_day = 1)
+                    ->group_start()
+                        ->where('sh.end_day', '1')
+                        ->where("(
+                            (TIME('".$currentTime."') >= sh.start_time) 
+                            OR 
+                            (TIME('".$currentTime."') < sh.end_time)
+                        )", null, false)
+                    ->group_end()
+                    // Sub-option 2.2: Same-day shift (end_day = 0)
+                    ->or_group_start()
+                        ->where('sh.end_day', '0')
+                        ->where("(
+                            TIME('".$currentTime."') >= sh.start_time AND 
+                            TIME('".$currentTime."') < sh.end_time
+                        )", null, false)
+                    ->group_end()
+                ->group_end()
+            ->group_end()
+        ->group_end();
+        //end@kiran@01072025
+
         if($search_value): 
             $this->db->having(" ( form_name LIKE '%".$search_value."%' OR area_name LIKE '%".$search_value."%' OR resource_name LIKE '%".$search_value."%' )");
         endif;
