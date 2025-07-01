@@ -23,6 +23,10 @@ class Migration_Create_table_form_via_form_external_questions extends CI_Migrati
 
             $this->db->query($table);
         }
+        else
+        {
+            echo "form_via_form_external_questions table already exist -- Skipping migration\n";
+        }
     }
 
     public function down() {
