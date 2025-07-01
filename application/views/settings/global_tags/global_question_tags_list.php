@@ -1,10 +1,4 @@
-<?php $this->load->view("layout/header"); ?>
-<style>
-    .dt-buttons {
-        right: 0px !important;
-    }
-</style>
-
+<?php $this->load->view("layout/header");?>
 <div class="m-content">
     <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
         <div class="m-portlet__head">

@@ -38,6 +38,14 @@ $nameLabel = "BOT";
         color: #575962;
     }
 
+    #sample_1_wrapper {
+        width: 100%;
+        overflow-x: auto;
+
+    }
+
+
+
     /* #sample_1.dataTable tbody td {
         word-wrap: break-word;
     } */
