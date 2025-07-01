@@ -27,7 +27,7 @@
                                 <label for="example-email-input" class="form-label">
                                     Tag Name <span class="required-star">*</span>
                                 </label>
-                                <input class="form-control m-input" type="text" value="<?= isset($global_tag_id) ? $edit_data->global_tag_name : ''; ?>" id="example-email-input" name="global_tag_name" required="">
+                                <input placeholder="Enter Tag Name" class="form-control m-input" type="text" value="<?= isset($global_tag_id) ? $edit_data->global_tag_name : ''; ?>" id="example-email-input" name="global_tag_name" required="">
                             </div>
                         </div>
 
@@ -148,7 +148,11 @@
         </div>
     </div>
 </div>
-
+<style>
+    div.dt-buttons{ right: 0 !important;}
+    button.dt-button { margin-right: 0 !important;}
+    table.dataTable.no-footer { border-bottom: none !important;}
+</style>
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>

@@ -8,9 +8,11 @@ $nameLabel = "BOT";
     .dt-buttons {
         right: 0px !important;
     }
-
+    #sample_1 th:nth-child(1) {
+        min-width: 50px;
+    }
     #sample_1 th:nth-child(2) {
-        min-width: 250px;
+        min-width: 200px;
     }
 
     #sample_1 th:nth-child(4) {
@@ -18,7 +20,7 @@ $nameLabel = "BOT";
     }
 
     #sample_1 th:nth-child(5) {
-        min-width: 250px;
+        min-width: 100px;
     }
 
     .buttons-excel {
@@ -58,6 +60,7 @@ $nameLabel = "BOT";
     .input-group .input-group-addon {
         background-color: #d5d6d9;
     }
+    table.dataTable.no-footer { border-bottom: none !important;}
 
     /* end */
 </style>
