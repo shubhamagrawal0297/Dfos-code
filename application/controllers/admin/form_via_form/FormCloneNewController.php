@@ -63,7 +63,7 @@ class FormCloneNewController extends CI_Controller {
         }
         //End check limit
 
-        $formData = $this->db->select('f.fvf_main_form_id,f.fvf_main_form_name,f.module_id,f.linked_main_form,is_secondary,is_informationform,workflow_approve_status')
+        $formData = $this->db->select('f.fvf_main_form_id,f.fvf_main_form_name,f.module_id,f.linked_main_form,is_secondary,is_informationform,workflow_approve_status,openurl_qr_code,nc_form_open_url')
             ->from('form_via_form_main_forms f')
             ->where('f.fvf_main_form_id', $fvf_main_form_id)
             ->where('f.deleted_at', '0000-00-00 00:00:00')
@@ -108,6 +108,11 @@ class FormCloneNewController extends CI_Controller {
             
             //Generate Form QR-code (No need to stop clonning if error ocurre in QR-code generation)
             $this->generateFormQRcode($mainFormID,$moduleID);
+
+            //@kiran@01072025 - Generate Open URL QR code for cloned form
+            if($formData->openurl_qr_code && $formData->nc_form_open_url){
+                $this->generateOpenURLQRCode($mainFormID,$moduleID);
+            }
 
             // Commit transaction
             $this->db->trans_complete();
@@ -823,5 +828,42 @@ class FormCloneNewController extends CI_Controller {
         }
         //End
     }
+
+    //@kiran@01072025 - Generate Open URL qrcode on clone
+    private function generateOpenURLQRCode($new_form_id, $module_id) {
+        // Build the base URL for the open URL QR code
+        $this->load->model('ChecksheetModel');
+
+        // Prepare the URL string
+        $url_str = $new_form_id . '?user_id=' . $this->user_id . '&module_id=' . $module_id . '&company_id=' . $this->company_id . '&user_role=' . $this->user_role;
+
+        // Encode the URL string
+        $encode_url = base64_encode($url_str);
+        $encode_url = str_replace('/', '_', $encode_url);
+
+        // Build the open URL
+        $nc_form_open_url = base_url() . '/admin/web/formviaform/openurl/' . $encode_url;
+
+        // @maulik@06-06-2024 - append is_open_url parameter
+        $nc_form_open_url .= '?is_open_url=1';
+
+        // Generate the QR code
+        $qrdata = array(
+            "fvf_main_form_id" => $new_form_id,
+            "userid" => $this->user_id,
+            "nc_form_open_url" => $nc_form_open_url
+        );
+        $openurl_qr_code = $this->ChecksheetModel->generateFormQRCode($qrdata);
+
+        // Prepare update data
+        $update_qr = array(
+            "openurl_qr_code" => $openurl_qr_code,
+            "nc_form_open_url" => $nc_form_open_url
+        );
+
+        // Update the form record with the new QR code and URL
+        $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $new_form_id, $update_qr);
+    }
+            
 }
 ?>
