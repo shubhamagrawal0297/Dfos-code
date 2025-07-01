@@ -371,12 +371,12 @@ class ModuleController extends CI_Controller
     {
         $module_id = $this->input->get("module_id");
         $view_type = $this->input->get("view_type");
+        
         if (!$module_id) {
             redirect("admin/dashboard");
             die();
         }
 
-        //@kiran@26062025 - commented static module id related code
         // if ($module_id == 1234 || $module_id == 12345 || $module_id == 123456) {
         //     $module_type = "";
         //     $module_name = "";
@@ -445,6 +445,8 @@ class ModuleController extends CI_Controller
         }
 
         if ($module_data->module_type == "form_via_form") {
+
+            
             /* //@kiran@01052024 - code committed kiran designx 
             if(!empty($module_data->expiry_date) && $this->user_role > 2){
                 $is_expire = $this->Sitefunction->CheckExpireDate($module_data->expiry_date);

@@ -860,19 +860,23 @@ class FormViaFormScheduleController extends CI_Controller
                     }
 
                     // @maulik@24022025 - ## show alert when resource is not mapped with area
-                    $isResourceMapped = $this->Sitefunction->fetchData("locations", array("location_id" => $resource_id, "department_id" => $area_id))[0] ?? "";
-                    if(empty($isResourceMapped)) {
-                        $this->session->set_flashdata('error', 'The resource id '.$resource_id. 'is not mapped with area id '.$area_id);
-                        redirect($_SERVER['HTTP_REFERER']);
+                    if($resource_id){
+                        $isResourceMapped = $this->Sitefunction->fetchData("locations", array("location_id" => $resource_id, "department_id" => $area_id))[0] ?? "";
+                        if(empty($isResourceMapped)) {
+                            $this->session->set_flashdata('error', 'The resource id '.$resource_id. 'is not mapped with area id '.$area_id);
+                            redirect($_SERVER['HTTP_REFERER']);
+                        }
                     }
 
                     // @maulik@27022025 - ## is area is mapped with current module or not
-                    $departmentsData = $this->Sitefunction->fetchData("departments", array("department_id" => $area_id), "department_id,area_modules")[0] ?? [];
-                    if (!empty($departmentsData) && isset($departmentsData->area_modules)) {
-                        $area_modules = explode(',', $departmentsData->area_modules); // Convert string to array
-                        if (!in_array($this->module_id, $area_modules)) {
-                            $this->session->set_flashdata('error', 'Area id '.$area_id. 'is not mapped with the current module.');
-                            redirect($_SERVER['HTTP_REFERER']);
+                    if($area_id){
+                        $departmentsData = $this->Sitefunction->fetchData("departments", array("department_id" => $area_id), "department_id,area_modules")[0] ?? [];
+                        if (!empty($departmentsData) && isset($departmentsData->area_modules)) {
+                            $area_modules = explode(',', $departmentsData->area_modules); // Convert string to array
+                            if (!in_array($this->module_id, $area_modules)) {
+                                $this->session->set_flashdata('error', 'Area id '.$area_id. 'is not mapped with the current module.');
+                                redirect($_SERVER['HTTP_REFERER']);
+                            }
                         }
                     }
                     // @maulik@27022025 - ## is schedule user ids mapped with current module or not
@@ -900,10 +904,12 @@ class FormViaFormScheduleController extends CI_Controller
                     }
 
                     // @maulik@27022025 - ## check if resource id is mapped with current module or not
-                    $isResourceMappedWithModule = $this->Sitefunction->fetchData("machine_maps", array("location_id" => $resource_id, "module_id" => $this->module_id))[0] ?? [];
-                    if(!$isResourceMappedWithModule){
-                        $this->session->set_flashdata('error', 'Resource id '.$resource_id.' is not mapped with current module');
-                        redirect($_SERVER['HTTP_REFERER']);
+                    if($resource_id){
+                        $isResourceMappedWithModule = $this->Sitefunction->fetchData("machine_maps", array("location_id" => $resource_id, "module_id" => $this->module_id))[0] ?? [];
+                        if(!$isResourceMappedWithModule){
+                            $this->session->set_flashdata('error', 'Resource id '.$resource_id.' is not mapped with current module');
+                            redirect($_SERVER['HTTP_REFERER']);
+                        }
                     }
                     // end@maulik
 
