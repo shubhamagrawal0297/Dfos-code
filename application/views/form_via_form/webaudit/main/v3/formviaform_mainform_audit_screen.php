@@ -966,6 +966,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     if (response.workflow_target_date) { //if target date found in API then show it else give datepicker to select it
                         $(ncmarkedDiv).find('#workflow_targetdate_div_' + questionSelector).show();
                         $(ncmarkedDiv).find('#workflow_targetdate_div_' + questionSelector + ' > span').html(response.workflow_target_date);
+
+                        $("#loading_ajax").hide(); //@mitesh@01072025
                     } else {
                         $(ncmarkedDiv).find('#workflow_targetdate_div_' + questionSelector).hide();
                         $(ncmarkedDiv).find('#workflow_targetdate_div_' + questionSelector + ' > span').html('');
@@ -975,6 +977,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         if (is_target_date == 1) { //Show target date only when its enabled in information tab - Target date show == 1
                             $(ncmarkedDiv).find('#workflow_targetselection_div_' + questionSelector).show();
                         }
+
+                        $("#loading_ajax").hide();//@mitesh@01072025
                     }
                 } else {
                     $(ncmarkedDiv).find('.action-div-normal').show(); // NC Details Div without Action Node Data (When no Action Node data found)
@@ -982,10 +986,14 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         $("#target_date_div_" + questionSelector).show();
                         $("#target_date_div_" + questionSelector).find(
                             '.m_datepicker_date_targetdate').prop('required', true);
+
+                        $("#loading_ajax").hide();//@mitesh@01072025
                     } else {
                         $("#target_date_div_" + questionSelector).hide();
                         $("#target_date_div_" + questionSelector).find(
                             '.m_datepicker_date_targetdate').prop('required', false);
+
+                        $("#loading_ajax").hide();//@mitesh@01072025
                     }
                 }
             },
@@ -993,7 +1001,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 $("#loading_ajax").hide();
             },
             complete:function(){
-                $("#loading_ajax").hide();
+                // $("#loading_ajax").hide();//@mitesh@01072025
             }
         });
         //Check Action Node - End #ActionNodeCheck

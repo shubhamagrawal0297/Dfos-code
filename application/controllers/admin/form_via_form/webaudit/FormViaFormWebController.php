@@ -2787,10 +2787,18 @@ class FormViaFormWebController extends CI_Controller
     public function workflowCheckApi()
     {
         $post_data = $this->input->post();
+
+        //@mitesh@01072025#LogForWorkflowAPICall
+        log_message("info","workflowCheckApi call begin, DateTime = ".date("Y-m-d H:i:s").", Param = ".json_encode($post_data));
+
         $post_data['user_id'] = $this->user_id;
         $url = site_url() . "api/v2/formviaform/find-action-workflow";
         $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization);
         $data = $api_response ? $api_response : false;
+
+        //@mitesh@01072025#LogForWorkflowAPICall
+        log_message("info","workflowCheckApi call end, DateTime = ".date("Y-m-d H:i:s").", Response = ".json_encode($data));
+
         print_r(json_encode($data));
         die();
     }
