@@ -83,6 +83,9 @@ $nameLabel = $button_url_type == 3 || $button_url_type == 2 ? 'BOT' : 'Button';
                                 <a href="<?= site_url(); ?>admin/module/formviaform/ttm-dynamic-button?module_id=<?= $module_id ?>"
                                     class="tab-button <?= ($screen_type == 'dynamic-button') ? 'active' : '' ?>"
                                     id="ttm-dynamic-button">Task To Me Dynamic Button</a>
+                                <!-- @kiran@25062025#qrlabelredirection - 386950 - Client requires a QR code printed on each route card to show the current state. - (Audit QR)-->
+                                <a href="<?= site_url(); ?>admin/module/formviaform/qrlabel-redirection?module_id=<?= $module_id ?>" class="tab-button" id="ttm-dynamic-button">QR Label Redirection</a>
+                                <!-- end -->
                             </div>
                         </div>
                     </div>

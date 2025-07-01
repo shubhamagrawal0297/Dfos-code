@@ -3799,7 +3799,12 @@ $route['api/v3/update_audit_approvers'] = "api/v3/microservices/MicroservicesApi
 $route['admin/module/info/(:any)'] = 'admin/module/ModuleController/moduleInfoEdit/$1';
 $route['admin/module/info/data/store'] = 'admin/module/ModuleController/moduleInfoStore';
 $route['admin/module/info/data/delete/(:num)'] = 'admin/module/ModuleController/moduleInfoDelete/$1';
+$route['admin/module/info/data/view'] = 'admin/module/ModuleController/moduleInfoView';
 // end
 
-//@mitesh@19062025#MixPanelForImageClick
-$route['admin/mixpanel-image-preview'] = 'admin/DashboardController/triggerMixPanelForImagePreview';
+//@kiran@25062025#qrlabelredirection - 386950 - Client requires a QR code printed on each route card to show the current state. - (Audit QR)
+$route['admin/module/formviaform/qrlabel-redirection'] = 'admin/module/QRLabelRedirectController/index';
+$route['admin/module/formviaform/qrlabel-redirection/store'] = 'admin/module/QRLabelRedirectController/store';
+$route['admin/module/formviaform/qrlabel-redirection/delete'] = 'admin/module/QRLabelRedirectController/delete';
+$route['api/v4/formviaform/validate/scanned-qrcode'] = 'api/v4/formviaform/QRcodeValidateController/QrcodeValidate';
+//end@kiran
