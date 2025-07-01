@@ -19,7 +19,7 @@ class Migration_Create_table_form_via_form_external_questions extends CI_Migrati
                 KEY `form_id` (`form_id`),
                 KEY `form_via_form_external_questions_Created_at` (`created_at`),
                 CONSTRAINT `form_via_form_external_questions_ibfk_1` FOREIGN KEY (`form_id`) REFERENCES `form_via_form_main_forms` (`fvf_main_form_id`) ON DELETE CASCADE
-                ) ENGINE=InnoDB AUTO_INCREMENT=128 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;";
+                ) ENGINE=InnoDB AUTO_INCREMENT=1 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;";
 
             $this->db->query($table);
         }
