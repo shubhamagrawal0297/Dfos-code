@@ -430,7 +430,6 @@ class BotModel extends CI_Model{
             if(!$user_id){
                 return false;
             }
-
             $botCredData = $this->botCredentials();
             $apiUser = $botCredData['username'];
             $apiPass = $botCredData['password'];
@@ -438,7 +437,7 @@ class BotModel extends CI_Model{
             $dag_run_id = $this->getDagRunID(CURRENT_DATETIME);
             $audit_date_utc = gmdate('Y-m-d\TH:i:s\Z',strtotime(CURRENT_DATETIME));
             $audit_date_utc_interval = $audit_date_utc;
-            $botUrl = 'https://airflow.dfos.co:8080/api/v1/dags/fvf_bot/dagRuns'; //Fixed
+            $botUrl = 'https://airflow.dfos.co:8080/api/v1/dags/universal_standard_bot_user_onboarding_mail/dagRuns'; //Fixed
             $param_conf = (object)$arg;
 
             
@@ -471,10 +470,8 @@ class BotModel extends CI_Model{
             $responseData = $response ? json_decode($response) : null;
 
 
-            //   print_r(  $responseData );
-      //  die;
             $logArg = array(
-                'bot_name' => 'Audit Combine Table Bot',
+                'bot_name' => 'User send mail Bot',
                 'bot_url' => $botUrl,
                 'bot_data' => $dataJson,
                 "dag_run_id" => $data->dag_run_id,

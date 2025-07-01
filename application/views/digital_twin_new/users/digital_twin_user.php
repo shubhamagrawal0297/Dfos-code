@@ -181,7 +181,9 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
                         ?>
                         <!-- End -->
                         <th>Action</th>
-                        <th>Send Mail</th>
+                        <?php if (in_array($user_role, [2, 7])) { ?>
+                            <th>Invite</th>
+                        <?php } ?>
                     </tr>
                     </head>
             </table>
@@ -677,6 +679,7 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
 
             {
                 data: '',
+                visible: <?= in_array($user_role, [2, 7]) ? 'true' : 'false'; ?>,
                 class: 'text-center',
                 render: function(data, type, detail, meta) {
                     return `<button class="btn btn-sm btn-success sendMailBtn" rel="${detail.user_id}" data-email="${detail.email}">Send Mail</button>`;
