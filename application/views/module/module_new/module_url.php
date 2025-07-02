@@ -231,7 +231,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                 <div class="row">
                                     <div class="col-12">
                                         <button type="Submit" class="btn btn-success"> Submit </button>
-                                        <button type="button" onclick="window.location.href='<?= site_url(); ?>admin/module/new/list'" class="btn btn-secondary">Cancel</button>
+                                        <!-- <button type="button" onclick="window.location.href='<?= site_url(); ?>admin/module/new/list'" class="btn btn-secondary">Cancel</button> -->
                                     </div>
                                 </div>
                             </div>

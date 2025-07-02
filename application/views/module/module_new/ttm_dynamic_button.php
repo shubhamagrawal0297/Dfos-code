@@ -310,7 +310,7 @@ $nameLabel = $button_url_type == 3 || $button_url_type == 2 ? 'BOT' : 'Button';
                                 <div class="row">
                                     <div class="col-12">
                                         <button type="Submit" class="btn btn-success"> Submit </button>
-                                        <button type="button" onclick="window.location.href='<?= site_url(); ?>admin/module/formviaform/ttm-dynamic-button?module_id=<?= $module_id ?>'" class="btn btn-secondary">Cancel</button>
+                                        <button type="button" onclick="window.location.href='<?= site_url(); ?>admin/module/formviaform/ttm-dynamic-button?module_id=<?= $module_id ?>&button_url_type=<?=$button_url_type?>'" class="btn btn-secondary">Cancel</button>
                                     </div>
                                 </div>
                             </div>
