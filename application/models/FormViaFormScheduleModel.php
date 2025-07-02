@@ -632,35 +632,47 @@ Class FormViaFormScheduleModel extends CI_Model
 
         // Shift time based condition
         // $date is in 'Y-m-d' format, get current time in 'H:i:s'
-        $currentTime = date('H:i:s');
+        $currentTime = '23:00:00';//date('H:i:s');
         $currentDate = $date;
 
         //@kiran@01072025 - 389042 - Show schedule on basis of shift timing in Calendar - API Add shift time logic
+        // Also match working_days column of tbl_shift table
+        $currentDay = date('l', strtotime($currentDate)); // e.g., 'Monday'
         $this->db->group_start()
             // Option 1: No shift assigned (shift_id = 0)
             ->where('sd.shift_id', 0)
             ->or_group_start()
-                // Option 2: Shift is assigned (shift_id != 0)
-                ->where('sd.shift_id !=', 0)
-                ->group_start()
-                    // Sub-option 2.1: Overnight shift (end_day = 1)
-                    ->group_start()
-                        ->where('sh.end_day', '1')
-                        ->where("(
-                            (TIME('".$currentTime."') >= sh.start_time) 
-                            OR 
-                            (TIME('".$currentTime."') < sh.end_time)
-                        )", null, false)
-                    ->group_end()
-                    // Sub-option 2.2: Same-day shift (end_day = 0)
-                    ->or_group_start()
-                        ->where('sh.end_day', '0')
-                        ->where("(
-                            TIME('".$currentTime."') >= sh.start_time AND 
-                            TIME('".$currentTime."') < sh.end_time
-                        )", null, false)
-                    ->group_end()
-                ->group_end()
+            // Option 2: Shift is assigned (shift_id != 0)
+            ->where('sd.shift_id !=', 0)
+            ->group_start()
+            // Sub-option 2.1: Overnight shift (end_day = 1)
+            ->group_start()
+            ->where('sh.end_day', '1')
+            ->where("(
+                (TIME('".$currentTime."') >= sh.start_time) 
+                OR 
+                (TIME('".$currentTime."') < sh.end_time)
+            )", null, false)
+            ->group_start()
+                // If working_days is blank, allow all days, else check current day
+                ->where("sh.working_days = ''")
+                ->or_where("FIND_IN_SET('".$currentDay."', sh.working_days) !=", 0)
+            ->group_end()
+            ->group_end()
+            // Sub-option 2.2: Same-day shift (end_day = 0)
+            ->or_group_start()
+            ->where('sh.end_day', '0')
+            ->where("(
+                TIME('".$currentTime."') >= sh.start_time AND 
+                TIME('".$currentTime."') < sh.end_time
+            )", null, false)
+            ->group_start()
+                // If working_days is blank, allow all days, else check current day
+                ->where("sh.working_days = ''")
+                ->or_where("FIND_IN_SET('".$currentDay."', sh.working_days) !=", 0)
+            ->group_end()
+            ->group_end()
+            ->group_end()
             ->group_end()
         ->group_end();
         //end@kiran@01072025
