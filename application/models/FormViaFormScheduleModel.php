@@ -632,7 +632,7 @@ Class FormViaFormScheduleModel extends CI_Model
 
         // Shift time based condition
         // $date is in 'Y-m-d' format, get current time in 'H:i:s'
-        $currentTime = '23:00:00';//date('H:i:s');
+        $currentTime = date('H:i:s');
         $currentDate = $date;
 
         //@kiran@01072025 - 389042 - Show schedule on basis of shift timing in Calendar - API Add shift time logic
