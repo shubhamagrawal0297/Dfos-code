@@ -53,14 +53,19 @@
             </a>
         </div>
         <div class="btn-div">
-            <a href="<?=site_url();?>admin/dynamiclabelnew?labeltype=1" class="btn  btn-twins <?=$active_report == 'button' ? 'btn-success': 'btn-default';?>">
+            <a href="<?=site_url();?>admin/module/formviaform/ttm-dynamic-button?button_url_type=1" class="btn  btn-twins <?=$active_report == 'button' ? 'btn-success': 'btn-default';?>">
                 Button URL
             </a>
         </div>
-        <!-- <div class="btn-div">
-            <a href="<?=site_url();?>admin/dynamiclabel/ui" class="btn btn-twins <?=$active_report == 'ui' ? 'btn-success': 'btn-default';?>">
+        <div class="btn-div">
+            <a href="<?=site_url();?>admin/module/formviaform/ttm-dynamic-button?button_url_type=2" class="btn btn-twins <?=$active_report == 'bot' ? 'btn-success': 'btn-default';?>">
                 BOT
             </a>
-        </div> -->
+        </div>
+        <div class="btn-div">
+            <a href="<?=site_url();?>admin/module/formviaform/qrlabel-redirection" class="btn btn-twins <?=$active_report == 'qr-label' ? 'btn-success': 'btn-default';?>">
+                Qr Label Redirection
+            </a>
+        </div>
     </div>
 </div>

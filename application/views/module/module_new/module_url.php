@@ -159,7 +159,8 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                             </td>
                                             <td align="center">
                                                 <div class="form-group mb-0">
-                                                    <span class="removeURL" data-rel="<?= $value->modules_url_id ?>"><i class="fa fa-trash"></i></span>
+                                                    <!-- <span class="removeURL" data-rel="<?= $value->modules_url_id ?>"><i class="fa fa-trash"></i></span> -->
+                                                    <a title="Delete" class="removeURL" data-rel="<?= $value->modules_url_id ?>"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="ml-0"> </a>
                                                 </div>
                                             </td>
                                         </tr>

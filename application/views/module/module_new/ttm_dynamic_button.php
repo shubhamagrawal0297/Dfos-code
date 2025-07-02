@@ -55,19 +55,25 @@ $nameLabel = $button_url_type == 3 || $button_url_type == 2 ? 'BOT' : 'Button';
     }
 
     .noteSection {
-        margin-left: 20px;
-        font-size: 17px;
-        margin-bottom: 10px;
+        font-size: 14px;
+        float: right;
+        display: inline-block;
+        position: absolute;
+        right: 40px;
+        margin-top: 22px;
     }
 
     .scale {
         scale: 1.2;
     }
+    table.dataTable.no-footer { border-bottom: none !important;}
 </style>
 <div class="m-content">
-    <div class="row">
-        <div class="col-md-12">
-            <div class="m-portlet m-portlet--tab">
+    <?php $this->load->view('company/externla_reports/report_header'); ?>
+    <!-- <div class="row">
+        <div class="col-md-12"> -->
+            <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
+                <?php /*
                 <div class="m-portlet__head">
                     <div class="m-portlet__head-caption">
                         <div class="m-portlet__head-title">
@@ -94,181 +100,230 @@ $nameLabel = $button_url_type == 3 || $button_url_type == 2 ? 'BOT' : 'Button';
                             class="btn btn-dark back-btn">Back</a>
                     </span>
                 </div>
-                <?php $this->load->view("layout/flash_messages"); ?>
-                <form class="m-form m-form--fit m-form--label-align-right" method="post"
-                    action="<?= site_url(); ?>admin/module/ttm/dynamic-button/store" id="module_url_forms"
-                    enctype="multipart/form-data">
-
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
-
-                    <div class="m-portlet__body">
-                        <input type="hidden" name="module_id" value="<?= $module_id; ?>">
-                        <input type="hidden" name="modules_url_id" value="<?= $modules_url_id; ?>">
-
-                        <?php if ($button_url_type == 1): ?>
-                            <div class="row col-md-12 noteSection">
-                                <P><strong>Note:- </strong>Dynamic Variable Names : {audit_id} , {module_id} , {nc_id} ,
-                                    {form_id} , {section_id}</P>
-                            </div>
-                        <?php endif; ?>
-
-                        <div class="row col-md-12 urlSection">
-
-                            <div class="form-group col-12">
-                                <div class="col-md-12">
-                                    <label class="radio-inline"> <input class="scale button_url_type_cls" type="radio"
-                                            name="button_url_type" value="1" <?= (!empty($edit_data) && $edit_data->button_url_type == 1 || $button_url_type == 1) ? 'checked' : '' ?>>
-                                        Button URL</label>
-                                    <label class="radio-inline ml-3"> <input class="scale button_url_type_cls"
-                                            type="radio" name="button_url_type" value="2" <?= (!empty($edit_data) && $edit_data->button_url_type == 2 || $button_url_type == 2) ? 'checked' : '' ?>>
-                                        BOT</label>
-                                    <!-- commented by maulik@12092024 -->
-                                    <!-- <label class="radio-inline ml-3"> <input class="scale button_url_type_cls" type="radio" name="button_url_type" value="3" <?= (!empty($edit_data) && $edit_data->button_url_type == 3 || $button_url_type == 3) ? 'checked' : '' ?>> BOT API</label> -->
+                */?>
+                <div class="m-portlet__head">
+                    <div class="m-portlet__head-caption">
+                        <div class="m-portlet__head-title">
+                            <h3 class="m-portlet__head-text"> <?= ($button_url_type == 2) ? ' BOT' : ($button_url_type == 1 ? 'Button URL' : '');?> </h3>
+                            <?php if ($button_url_type == 1): ?>
+                                <div class="noteSection">
+                                    <P><strong>Note:- </strong>Dynamic Variable Names : {audit_id} , {module_id} , {nc_id} ,
+                                        {form_id} , {section_id}</P>
                                 </div>
-                            </div>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                </div>
+                <div class="m-portlet__body">
+                    <div class="row col-md-12">
+                        <div class="col-md-3 mt-20 ml-1">
+                            <label class="form-label">Module</label>
+                            <select class="form-control m-select2" id="module_list" name="module_id" style="width: 100%;">
+                                <?php foreach ($module_list as $key => $value) { ?>
+                                    <option value="<?=$value->module_id;?>" <?=$module_id == $value->module_id ? "selected" : "";?>><?=$value->module_name;?></option>
+                                <?php } ?>
+                            </select>
+                        </div>
+                    </div>
+                    <?php $this->load->view("layout/flash_messages"); ?>
+                    <form class="m-form m-form--fit m-form--label-align-right" method="post"
+                        action="<?= site_url(); ?>admin/module/ttm/dynamic-button/store" id="module_url_forms"
+                        enctype="multipart/form-data">
 
-                            <?php if ($button_url_type != 3): ?>
-                                <div class="col-md-3">
-                                    <div class="form-group col-md-12">
-                                        <label for="title" class="form-label">Select Checksheet</label>
-                                        <select class="form-control m-input" id="checksheet_id" name="checksheet_id"
-                                            required>
+                        <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+
+                        <div class="m-portlet__body">
+                            <input type="hidden" name="module_id" value="<?= $module_id; ?>">
+                            <input type="hidden" name="modules_url_id" value="<?= $modules_url_id; ?>">
+
+                            <?php if ($button_url_type == 1): ?>
+                                <!-- <div class="row col-md-12 noteSection">
+                                    <P><strong>Note:- </strong>Dynamic Variable Names : {audit_id} , {module_id} , {nc_id} ,
+                                        {form_id} , {section_id}</P>
+                                </div> -->
+                            <?php endif; ?>
+
+                            <div class="row urlSection">
+                                <?php /*
+                                <div class="form-group col-12">
+                                    <div class="col-md-12">
+                                        <label class="radio-inline"> <input class="scale button_url_type_cls" type="radio"
+                                                name="button_url_type" value="1" <?= (!empty($edit_data) && $edit_data->button_url_type == 1 || $button_url_type == 1) ? 'checked' : '' ?>>
+                                            Button URL</label>
+                                        <label class="radio-inline ml-3"> <input class="scale button_url_type_cls"
+                                                type="radio" name="button_url_type" value="2" <?= (!empty($edit_data) && $edit_data->button_url_type == 2 || $button_url_type == 2) ? 'checked' : '' ?>>
+                                            BOT</label>
+                                        <!-- commented by maulik@12092024 -->
+                                        <!-- <label class="radio-inline ml-3"> <input class="scale button_url_type_cls" type="radio" name="button_url_type" value="3" <?= (!empty($edit_data) && $edit_data->button_url_type == 3 || $button_url_type == 3) ? 'checked' : '' ?>> BOT API</label> -->
+                                    </div>
+                                </div> */ ?>
+
+                                <?php if ($button_url_type != 3): ?>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="title" class="form-label">Select Checksheet</label>
+                                            <select class="form-control m-input" id="checksheet_id" name="checksheet_id"
+                                                required>
+                                                <option></option>
+                                                <?php foreach ($checksheet_names as $checksheet): ?>
+                                                    <?php
+                                                    // Check if the current option's value matches the value to be selected
+                                                    $selected = ($checksheet->fvf_main_form_id == $edit_data->checksheet_id) ? 'selected' : '';
+                                                    ?>
+                                                    <option value="<?= $checksheet->fvf_main_form_id ?>" <?= $selected ?>>
+                                                        <?= htmlspecialchars($checksheet->fvf_main_form_name) ?></option>
+                                                <?php endforeach; ?>
+                                            </select>
+                                        </div>
+                                    </div>
+                                <?php endif; ?>
+
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="url" class="form-label">
+                                            <?= $nameLabel; ?> Title
+                                        </label>
+                                        <input class="form-control m-input" id="button_title"
+                                            value="<?= !empty($edit_data) ? $edit_data->title : '' ?>" type="text"
+                                            name="button_title" placeholder="Enter Button Title" required="">
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label for="url" class="form-label">
+                                            <?= $nameLabel; ?> URL
+                                        </label>
+                                        <!-- <input class="form-control m-input" id="report_url" type="url" value="<?= !empty($edit_data) ? $edit_data->url : '' ?>" name="report_url" placeholder="Enter Report Url" required=""> -->
+                                        <textarea rows="1" class="form-control m-input" id="report_url" type="url" value=""
+                                            name="report_url" placeholder="Enter Report Url"
+                                            required=""><?= !empty($edit_data) ? $edit_data->url : '' ?></textarea>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <div class="form-group ">
+                                        <label for="title" class="form-label">
+                                            <?= $nameLabel; ?> Location
+                                        </label>
+                                        <select class="form-control m-input" value="" id="tasktome_location"
+                                            name="tasktome_location[]" required="" <?= $button_url_type == 3 ? '' : 'multiple'; ?>>
                                             <option></option>
-                                            <?php foreach ($checksheet_names as $checksheet): ?>
+                                            <?php foreach ($btnAddLocationArray as $keyL => $btnLocation): ?>
+
                                                 <?php
-                                                // Check if the current option's value matches the value to be selected
-                                                $selected = ($checksheet->fvf_main_form_id == $edit_data->checksheet_id) ? 'selected' : '';
+                                                $tasktome = [];
+                                                if (!empty($edit_data)) {
+                                                    $tasktome = $edit_data->is_button_location_ar;
+                                                }
                                                 ?>
-                                                <option value="<?= $checksheet->fvf_main_form_id ?>" <?= $selected ?>>
-                                                    <?= htmlspecialchars($checksheet->fvf_main_form_name) ?></option>
+                                                <option <?=is_array($tasktome) && in_array($keyL, $tasktome) ? 'selected' : '' ?> value="<?= $keyL; ?>">
+                                                    <?= $btnLocation; ?></option>
                                             <?php endforeach; ?>
                                         </select>
                                     </div>
                                 </div>
-                            <?php endif; ?>
 
-                            <div class="col-md-3">
-                                <div class="form-group col-md-12">
-                                    <label for="url" class="form-label">
-                                        <?= $nameLabel; ?> Title
-                                    </label>
-                                    <input class="form-control m-input" id="button_title"
-                                        value="<?= !empty($edit_data) ? $edit_data->title : '' ?>" type="text"
-                                        name="button_title" placeholder="Enter Button Title" required="">
-                                </div>
-                            </div>
+                                <!-- //@kiran@05072024#botforbutton - Bot Configuration -->
+                                <?php if ($button_url_type == 2 || $button_url_type == 3): ?>
+                                    <!-- <div class="row"> -->
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label>BOT Conf</label>
+                                                <input type="text" name="bot_conf" id="botconf"
+                                                    value='<?= $edit_data && $edit_data->botData ? $edit_data->botData->bot_conf : ''; ?>'
+                                                    placeholder="Bot Conf" class="form-control" />
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label>BOT Note</label>
+                                                <input type="text" name="bot_note" id="botnote"
+                                                    value="<?= $edit_data && $edit_data->botData ? $edit_data->botData->bot_note : ''; ?>"
+                                                    placeholder="Bot Note" class="form-control" />
+                                            </div>
+                                        </div>
+                                        <!-- @maulik@31012025 ## bot_credentials ## remove bot username and password field -->
+                                        <!-- <div class="col-md-3 form-group m-form__group">
+                                            <label>BOT API Username</label>
+                                            <input type="text" name="bot_user" id="botuser"
+                                                value="<?= $edit_data && $edit_data->botData ? $edit_data->botData->bot_user : ''; ?>"
+                                                placeholder="Bot User" class="form-control" />
+                                        </div>
+                                        <div class="col-md-3 form-group m-form__group">
+                                            <label>BOT API Password</label>
+                                            <input type="text" name="bot_pass" id="botpass"
+                                                value="<?= $edit_data && $edit_data->botData ? $edit_data->botData->bot_pass : ''; ?>"
+                                                placeholder="Bot Pass" class="form-control" />
+                                        </div> -->
+                                    <!-- </div> -->
+                                <?php endif; ?>
+                                <!-- End -->
 
-                            <div class="form-group col-md-<?= $button_url_type == 3 ? '5' : ''; ?>">
-                                <label for="url" class="form-label">
-                                    <?= $nameLabel; ?> URL
-                                </label>
-                                <!-- <input class="form-control m-input" id="report_url" type="url" value="<?= !empty($edit_data) ? $edit_data->url : '' ?>" name="report_url" placeholder="Enter Report Url" required=""> -->
-                                <textarea rows="3" class="form-control m-input" id="report_url" type="url" value=""
-                                    name="report_url" placeholder="Enter Report Url"
-                                    required=""><?= !empty($edit_data) ? $edit_data->url : '' ?></textarea>
-                            </div>
-
-                            <div class="col-md-3">
-                                <div class="form-group col-md-12">
-                                    <label for="title" class="form-label">
-                                        <?= $nameLabel; ?> Location
-                                    </label>
-                                    <select class="form-control m-input" value="" id="tasktome_location"
-                                        name="tasktome_location[]" required="" <?= $button_url_type == 3 ? '' : 'multiple'; ?>>
-                                        <option></option>
-                                        <?php foreach ($btnAddLocationArray as $keyL => $btnLocation): ?>
-
-                                            <?php
-                                            $tasktome = [];
-                                            if (!empty($edit_data)) {
-                                                $tasktome = $edit_data->is_button_location_ar;
-                                            }
-                                            ?>
-                                            <option <?=is_array($tasktome) && in_array($keyL, $tasktome) ? 'selected' : '' ?> value="<?= $keyL; ?>">
-                                                <?= $btnLocation; ?></option>
-                                        <?php endforeach; ?>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <!-- //@kiran@05072024#botforbutton - Bot Configuration -->
-                            <?php if ($button_url_type == 2 || $button_url_type == 3): ?>
-                                <div class="col-md-12 row">
-                                    <div class="col-md-3 form-group m-form__group mt-3">
-                                        <label>BOT Conf</label>
-                                        <input type="text" name="bot_conf" id="botconf"
-                                            value='<?= $edit_data && $edit_data->botData ? $edit_data->botData->bot_conf : ''; ?>'
-                                            placeholder="Bot Conf" class="form-control" />
+                                <!-- <div class="form-group col-md-2" style="display:inline-flex;margin-left:20px;">
+                                        <div class="checkbox mt-4">
+                                            <label><input type="checkbox" name="disp_new_tab" value="1" <?= ($edit_data->disp_new_tab == 1) ? 'checked' : '' ?>> Display in New Tab</label>
+                                        </div>
+                                    </div> -->
+                                <!-- #M0307@maulik@03072024 - Add radio button instead of checkbox -->
+                                <?php if ($button_url_type == 1): ?>
+                                <div class="col-md-8 mt-3">
+                                    <div class="form-group">
+                                        <label></label>
+                                        <div class="m-radio-inline">
+                                            <label class="m-radio">
+                                            <input type="radio" name="disp_new_tab" value="0" <?= (!empty($edit_data) && $edit_data->disp_new_tab == 0) ? 'checked' : '' ?> >
+                                            Display in Same Tab
+                                            <span></span>
+                                            </label>
+                                            <label class="m-radio">
+                                            <input type="radio" name="disp_new_tab" value="1" <?= (!empty($edit_data) && $edit_data->disp_new_tab == 1) ? 'checked' : '' ?>>
+                                            Display in New Tab
+                                            <span></span>
+                                            </label>
+                                            <label class="m-radio">
+                                            <input type="radio" name="disp_new_tab" value="2" <?= (!empty($edit_data) && $edit_data->disp_new_tab == 2) ? 'checked' : '' ?>>
+                                            API
+                                            <span></span>
+                                            </label>
+                                        </div>
                                     </div>
-                                    <div class="col-md-3 form-group m-form__group">
-                                        <label>BOT Note</label>
-                                        <input type="text" name="bot_note" id="botnote"
-                                            value="<?= $edit_data && $edit_data->botData ? $edit_data->botData->bot_note : ''; ?>"
-                                            placeholder="Bot Note" class="form-control" />
-                                    </div>
-                                    <!-- @maulik@31012025 ## bot_credentials ## remove bot username and password field -->
-                                    <!-- <div class="col-md-3 form-group m-form__group">
-                                        <label>BOT API Username</label>
-                                        <input type="text" name="bot_user" id="botuser"
-                                            value="<?= $edit_data && $edit_data->botData ? $edit_data->botData->bot_user : ''; ?>"
-                                            placeholder="Bot User" class="form-control" />
-                                    </div>
-                                    <div class="col-md-3 form-group m-form__group">
-                                        <label>BOT API Password</label>
-                                        <input type="text" name="bot_pass" id="botpass"
-                                            value="<?= $edit_data && $edit_data->botData ? $edit_data->botData->bot_pass : ''; ?>"
-                                            placeholder="Bot Pass" class="form-control" />
+                                    <!-- <div class="col-12">
+                                        <?php if ($button_url_type == 1): ?>
+
+                                            <label class="radio-inline"> <input class="scale" type="radio" name="disp_new_tab"
+                                                    value="0" <?= (!empty($edit_data) && $edit_data->disp_new_tab == 0) ? 'checked' : '' ?>> Display in
+                                                Same Tab </label>
+                                            <label class="radio-inline ml-2"> <input class="scale" type="radio"
+                                                    name="disp_new_tab" value="1" <?= (!empty($edit_data) && $edit_data->disp_new_tab == 1) ? 'checked' : '' ?>> Display in New Tab </label>
+                                            <label class="radio-inline ml-2"> <input class="scale" type="radio"
+                                                    name="disp_new_tab" value="2" <?= (!empty($edit_data) && $edit_data->disp_new_tab == 2) ? 'checked' : '' ?>> API </label>
+                                        <?php endif; ?>
                                     </div> -->
                                 </div>
-                            <?php endif; ?>
-                            <!-- End -->
-
-                            <!-- <div class="form-group col-md-2" style="display:inline-flex;margin-left:20px;">
-                                    <div class="checkbox mt-4">
-                                        <label><input type="checkbox" name="disp_new_tab" value="1" <?= ($edit_data->disp_new_tab == 1) ? 'checked' : '' ?>> Display in New Tab</label>
+                                <?php endif; ?>
+                                <!-- end#M0307@maulik -->
+                            </div>
+                        </div>
+                        <div class="m-portlet__foot m-portlet__foot--fit">
+                            <div class="m-form__actions">
+                                <div class="row">
+                                    <div class="col-12">
+                                        <button type="Submit" class="btn btn-success"> Submit </button>
+                                        <button type="button" onclick="window.location.href='<?= site_url(); ?>admin/module/formviaform/ttm-dynamic-button?module_id=<?= $module_id ?>'" class="btn btn-secondary">Cancel</button>
                                     </div>
-                                </div> -->
-                            <!-- #M0307@maulik@03072024 - Add radio button instead of checkbox -->
-                            <div class="form-group col-12">
-                                <div class="col-12">
-                                    <?php if ($button_url_type == 1): ?>
-                                        <label class="radio-inline"> <input class="scale" type="radio" name="disp_new_tab"
-                                                value="0" <?= (!empty($edit_data) && $edit_data->disp_new_tab == 0) ? 'checked' : '' ?>> Display in
-                                            Same Tab </label>
-                                        <label class="radio-inline ml-2"> <input class="scale" type="radio"
-                                                name="disp_new_tab" value="1" <?= (!empty($edit_data) && $edit_data->disp_new_tab == 1) ? 'checked' : '' ?>> Display in New Tab </label>
-                                        <label class="radio-inline ml-2"> <input class="scale" type="radio"
-                                                name="disp_new_tab" value="2" <?= (!empty($edit_data) && $edit_data->disp_new_tab == 2) ? 'checked' : '' ?>> API </label>
-                                    <?php endif; ?>
-                                </div>
-                            </div>
-                            <!-- end#M0307@maulik -->
-                        </div>
-
-                    </div>
-                    <div class="m-portlet__foot m-portlet__foot--fit">
-                        <div class="m-form__actions">
-                            <div class="row">
-                                <div class="col-10">
-                                    <button type="Submit" class="btn btn-success">
-                                        Submit
-                                    </button>
-                                    <a href="<?= site_url(); ?>admin/module/formviaform/ttm-dynamic-button?module_id=<?= $module_id ?>"
-                                        class="btn btn-secondary">
-                                        Cancel
-                                    </a>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                </form>
+                    </form>
+                </div>
             </div>
 
             <div class="m-portlet m-portlet--tab">
                 <div class="m-portlet__body">
                     <div class="table-responsive" style="overflow: hidden;">
                         <table class="table display nowrap" id="sample_1" style="width: 100%;">
-                            <thead class="thead-light">
+                            <thead>
                                 <tr>
                                     <th>Type</th> <!--//@kiran@11072024#botforbuttonNew-->
                                     <th>Checksheet Name</th>
@@ -301,7 +356,17 @@ $nameLabel = $button_url_type == 3 || $button_url_type == 2 ? 'BOT' : 'Button';
                                         <td><?= $data->is_button_location_names ?? '' ?></td>
                                         <td><?= $data->disp_new_tab == 1 ? 'Yes' : '' ?></td>
                                         <td>
-                                            <div style="display: flex;">
+                                            <div class="dropdown">
+                                                <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
+                                                    <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">
+                                                </a>
+                                                <div class="dropdown-menu dropdown-menu-right">
+                                                    <a href="<?= site_url(); ?>admin/module/formviaform/ttm-dynamic-button?module_id=<?= $module_id ?>&modules_url_id=<?= $data->modules_url_id ?>&button_url_type=<?= $data->button_url_type; ?>" title="Edit" class="dropdown-item"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>
+                                                    <a href="<?= site_url(); ?>admin/module/formviaform/ttm-dynamic-button/delete/<?= $data->modules_url_id ?>" title="Delete" class="dropdown-item delete-group" onclick="return confirm('Are you sure want to delete?')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
+                                                </div>
+                                            </div>
+                                            
+                                            <!-- <div style="display: flex;">
                                                 <div class="form-group col-md-1">
                                                     <a
                                                         href="<?= site_url(); ?>admin/module/formviaform/ttm-dynamic-button?module_id=<?= $module_id ?>&modules_url_id=<?= $data->modules_url_id ?>&button_url_type=<?= $data->button_url_type; ?>"><i
@@ -312,7 +377,7 @@ $nameLabel = $button_url_type == 3 || $button_url_type == 2 ? 'BOT' : 'Button';
                                                         onclick="return confirmDelete(this);"><i style="font-size:20px;"
                                                             class="fa fa-trash"></i></a>
                                                 </div>
-                                            </div>
+                                            </div> -->
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>
@@ -321,11 +386,12 @@ $nameLabel = $button_url_type == 3 || $button_url_type == 2 ? 'BOT' : 'Button';
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
+        <!-- </div>
+    </div> -->
 </div>
 
 <?php $this->load->view("layout/footer"); ?>
+<?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 <script type="text/javascript">
     $('#checksheet_id').select2({
@@ -338,10 +404,28 @@ $nameLabel = $button_url_type == 3 || $button_url_type == 2 ? 'BOT' : 'Button';
         width: '100%'
     });
 
+    $('#module_list').select2({
+        placeholder:"Select Module"
+    });
+
+    // Change event handler
+    $(document).on('change', '#module_list', function() {
+        var moduleId = $(this).val();
+        window.location.href = site_url+"admin/module/formviaform/ttm-dynamic-button?module_id="+moduleId+"&button_url_type=<?=$button_url_type?>";
+    });
+
     $('#sample_1').dataTable({
         order: [],
         ordering: false,
         pageLength: 10,
+        "bSort":false,
+        dom: 'frtlip',
+		"language": {
+            "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+            "searchPlaceholder": "Search",
+            "lengthMenu": '_MENU_ items per page',
+            "info": '_START_ - _END_ of _TOTAL_ items',
+        },
     });
 </script>
 <script>

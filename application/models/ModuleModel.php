@@ -1734,13 +1734,13 @@ Class ModuleModel extends CI_Model
         }
 
         // limit 
-        if($array_arg['is_limit']){
+        if(isset($array_arg['is_limit']) && $array_arg['is_limit']){
             $this->db->limit($array_arg['rowperpage'], $array_arg['start']);
         }
         $this->db->order_by("created_at","desc");
         $res = $this->db->get();
 
-        if($array_arg['is_total']){
+        if(isset($array_arg['is_total']) && $array_arg['is_total']){
             return $res->num_rows();
         }
 
