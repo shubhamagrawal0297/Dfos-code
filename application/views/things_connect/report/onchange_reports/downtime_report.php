@@ -124,6 +124,7 @@
 								<th id="mxwidcol">Date</th>
 								<th id="mxwidcol">Hour</th>
 								<th id="mxwidcol">Machine Name</th>
+								<th id="mxwidcol">Model/SKU</th>
 								<th align="right">Uptime</th>
 								<th align="right">Available Minutes</th>
 								<th align="right">NPA</th>
@@ -141,6 +142,7 @@
 								<th>Total</th> <!-- Empty for the action column -->
 								<th></th>
 								<th></th> <!-- Total will be inserted here for 'hours' -->
+								<th></th>
 								<th></th>
 								<th></th> <!-- Total will be inserted here for 'uptime' -->
 								<!-- <th></th> -->
@@ -430,7 +432,7 @@
 								if(detail.planned_downtime <= 0){
 									html_action += `<input type="checkbox" class="rowCheckbox" data-id="${detail.downtime}" data-id2="${detail.hours}" data-id3="${detail.shift_date}" rel="${detail.machine_id}" />`;
 								}
-								html_action += `<a class="btn action_btn editModal" data-id="${detail.downtime}" data-id2="${detail.hours}" data-id3="${detail.shift_date}" rel="${detail.machine_id}" href="javascript:void(0)" title="Edit" ><i class="flaticon-edit-1"></i></a>`;
+								html_action += `<a class="btn action_btn editModal" data-id="${detail.downtime}" data-id2="${detail.hours}" data-id3="${detail.shift_date}" data-id4="${detail.model_id}" rel="${detail.machine_id}" href="javascript:void(0)" title="Edit" ><i class="flaticon-edit-1"></i></a>`;
 							}
                             // html_action += `<a href="${detail.machine_id}" class=" ml-2" target="_blank" title="Qrcode" style="padding: 15px 10px 12px 10px;"><img src="${detail.machine_id}" width="30"></a>`;
                         }
@@ -440,6 +442,7 @@
                 {data: 'shift_date'},
                 {data: 'hours'},
 				{data: 'machine_name'},
+				{data: 'model_name'},
 				{data: 'uptime',className: 'text-right'},
 				{data: 'available_minutes',className: 'text-right'},
 				{data: 'npa',className: 'text-right'},
@@ -491,12 +494,12 @@
 				// end
 
 				// Update the footer with the total values
-				$(api.column(4).footer()).html(samVal(4).toFixed(2));
+				// $(api.column(4).footer()).html(samVal(4).toFixed(2));
 				$(api.column(5).footer()).html(samVal(5).toFixed(2));
 				$(api.column(6).footer()).html(samVal(6).toFixed(2));
 				$(api.column(7).footer()).html(samVal(7).toFixed(2));
 				$(api.column(8).footer()).html(samVal(8).toFixed(2));
-				// $(api.column(9).footer()).html(samVal(9).toFixed(2));
+				$(api.column(9).footer()).html(samVal(9).toFixed(2));
 			}
         });
     }
@@ -508,6 +511,7 @@
 		var hours = $(this).attr("data-id2");
 		var resource_id = $(this).attr("rel");
 		var fromdate = $(this).attr("data-id3");
+		var model_id = $(this).attr("data-id4");
 
 		var filterFrom = $('input[name=fromdate').val();
 		var filterTo = $('input[name=todate').val();
@@ -516,7 +520,7 @@
 		$.ajax({
 			type: 'get',
 			url: site_url+'admin/things_connect/ThingsConnectReportController/downtimeAdd',
-			data:{resource_id:resource_id,fromdate:fromdate,total_downtime:total_downtime,hours:hours,machine_ids:machine_ids,filterFrom:filterFrom,filterTo:filterTo,report_type:"onchange"},   
+			data:{resource_id:resource_id,fromdate:fromdate,total_downtime:total_downtime,hours:hours,machine_ids:machine_ids,filterFrom:filterFrom,filterTo:filterTo,report_type:"onchange",model_id:model_id},   
 			success:function(data){
 			$(".rejection_div").html(data);
 				$('#downtimeReasonModel').modal('toggle');

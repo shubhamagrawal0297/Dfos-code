@@ -68,6 +68,9 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                             <div class="tab-buttons">
                                 <a href="<?= site_url(); ?>admin/module/url?module_id=<?= $module_id ?>" class="tab-button <?= ($screen_type == 'module_url') ? 'active' : '' ?>" id="dashboard-report">Dashboard Report</a>
                                 <a href="<?= site_url(); ?>admin/module/formviaform/ttm-dynamic-button?module_id=<?= $module_id ?>" class="tab-button" id="ttm-dynamic-button">Task To Me Dynamic Button</a>
+                                <!-- @kiran@25062025#qrlabelredirection - 386950 - Client requires a QR code printed on each route card to show the current state. - (Audit QR)-->
+                                <a href="<?= site_url(); ?>admin/module/formviaform/qrlabel-redirection?module_id=<?= $module_id ?>" class="tab-button" id="ttm-dynamic-button">QR Label Redirection</a>
+                                <!-- end -->
                             </div>
                         </div>
                     </div>

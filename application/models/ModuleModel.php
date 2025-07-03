@@ -1864,6 +1864,64 @@ Class ModuleModel extends CI_Model
             return "";
         }
     }
+
+    public function get_module_list($company_id){
+        return $this->db->query("SELECT md.module_id,md.module_name FROM modules AS md JOIN module_info AS mf ON mf.module_id = md.module_id WHERE md.company_id = ".$company_id." AND md.deleted_at = '0000-00-00 00:00:00' AND mf.deleted_at = '0000-00-00 00:00:00' AND md.module_status = 0 GROUP BY md.module_id ORDER BY md.module_id DESC")->result() ?? array();
+    }
+
+    // @Nilesh@25062025#module info list filter query function 
+    public function module_info_filter($array_arg)
+    {
+        $this->db->select("mf.id,md.module_id,md.module_name,mf.info_title,mf.info_description,mf.info_attachment,mf.info_attachment_file_path");
+        $this->db->from("modules AS md");
+        $this->db->join("module_info AS mf","mf.module_id = md.module_id");
+        $this->db->where("md.company_id",$array_arg['company_id']);
+        $this->db->where("md.deleted_at","0000-00-00 00:00:00");
+        $this->db->where("mf.deleted_at","0000-00-00 00:00:00");
+        $this->db->where("md.module_status",0);
+        if($array_arg['module_id']){
+            $this->db->where("md.module_id", $array_arg['module_id']);
+        }
+        
+        // module serche 
+        if(!empty($array_arg['searchValue'])){
+            $this->db->group_start();
+            $this->db->like('md.module_name',$array_arg['searchValue'] );
+            $this->db->or_like('md.module_id', $array_arg['searchValue']); 
+            $this->db->or_like('mf.info_title', $array_arg['searchValue']);
+            $this->db->or_like("mf.info_description", $array_arg['searchValue']);
+            $this->db->group_end();
+        }
+
+        // limit 
+        if($array_arg['is_limit']){
+            $this->db->limit($array_arg['rowperpage'], $array_arg['start']);
+        }
+        $this->db->order_by("mf.id","desc");
+        $res = $this->db->get();
+
+        if($array_arg['is_total']){
+            return $res->num_rows();
+        }
+
+        if ($res->num_rows() > 0){
+            $result = $res->result();
+            foreach ($result as $key => $value) {
+                $result[$key]->image_url = "";
+                if($value->info_attachment){
+                    
+                    // $image_url = site_url()."uploads/module_image/".$value->info_attachment_file_path;
+
+                    $result[$key]->image_url = '<a href="'.site_url().IMAGES_UPLOAD_DISPLAY_PATH.$value->info_attachment_file_path.'" target="_blank">View File</a>';
+                }
+            }
+            return $result;
+
+        }else{
+            return array();
+        }
+    }
+    // end
 }
 
 ?>

@@ -58,7 +58,11 @@ $this->load->view("layout/header");
         max-width: 1500px !important;
         min-width: 1050px !important;
         white-space: normal;
-    } */
+    } 
+
+    #sample_1 tbody td#md_dashboard {
+        max-width: 1500px !important;
+    }*/
 
     #sample_1>thead {
         background: rgb(17, 28, 49) !important;
@@ -82,6 +86,10 @@ $this->load->view("layout/header");
     }
 
     /* end@maulik */
+    .action-switch {
+		float: right;
+		margin-top: -50px;
+	}
 </style>
 <div class="m-content">
     <!-- <div class="mb-4" style="text-align: right;">
@@ -95,7 +103,9 @@ $this->load->view("layout/header");
                     <span class="m-portlet__head-icon m--hide"><i class="la la-gear"></i></span>
                     <h3 class="m-portlet__head-text">Module List</h3>
                 </div>
-
+                <div class="action-switch">
+                    <a href="<?= site_url('admin/module/info/data/view'); ?>" class="btn btn-primary">Module Info Report</a>
+                </div>
             </div>
         </div>
         <div class="m-portlet__body">

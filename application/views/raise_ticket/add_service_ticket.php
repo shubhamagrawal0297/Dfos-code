@@ -213,12 +213,8 @@ $isActionAvailable = $this->UserPersona->getAccessLevelData(array(
                         <th>CLOSURE ATTACHMENT</th><!-- // @maulik@25-11-2024 - ## raise ticket ui changes -->
                         <th>RAISED ON</th>
                         <th>CLOSED ON</th>
-                        <?php if ($isActionAvailable) : ?><!--@maulik@02122024 ##userpersona -->
-                            <!-- @maulik@17122024 - Hide actiion column if user role 8:Machine Manager -->
-                            <th class="action-column" style="<?=$user_role == 8 ? 'display:none' : ''?>">ACTION</th>
-                        <?php endif; ?>
-                        <!-- <th>Action</th>// @maulik@25-11-2024 - ## raise ticket ui changes -->
-
+                        <!-- @maulik@17122024 - Hide actiion column if user role 8:Machine Manager -->
+                        <th class="action-column" style="<?=$user_role == 8 ? 'display:none' : ($isActionAvailable?'display:block':'display:none')?>">ACTION</th>
                     </tr>
                 </thead>
                 <tbody>
