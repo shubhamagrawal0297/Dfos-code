@@ -151,7 +151,7 @@ $this->load->view("layout/header");
 		</div>
 	</div>
 	<div class="m-portlet m-portlet--mobile">
-		<div class="m-portlet__body">
+		<div class="m-portlet__body table-responsive">
 			<!--begin: Datatable -->
 			<table id="sample_1" class="table-bordered display hidden" style="width:100%">
 				<thead>
@@ -504,7 +504,7 @@ $this->load->view("layout/header");
 <!-- end -->
 
 <!-- @bhavesh@10062025 view detail -->
- <div class="modal fade" id="viewDetailModel" tabindex="-1" role="dialog" aria-hidden="true">
+<div class="modal fade" id="viewDetailModel" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-lg" style="max-width: 80%;">
         <div class="modal-content">
             <div class="modal-header">
@@ -561,6 +561,7 @@ $this->load->view("layout/header");
         "ordering": false,
         order: [],
         dom: 'fBrtlip',
+		scrollX: true,
         buttons: [
             //'excel'
             {

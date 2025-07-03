@@ -33,7 +33,6 @@ $this->load->view("layout/header");
 	<!-- Sub menu @bhavesh30052025 -->
 	<?php $this->load->view('digital_twin_new/machines/digital_twin_machine_submenu'); ?>
 	<!-- End Sub menu -->
-	 
 	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
 		<div class="m-portlet__head">
 			<div class="m-portlet__head-caption">
@@ -151,7 +150,7 @@ $this->load->view("layout/header");
 	</div>
 
 	<div class="m-portlet m-portlet--mobile">
-		<div class="m-portlet__body">
+		<div class="m-portlet__body table-responsive">
 			<table id="sample_1" class="table-bordered display hidden" style="width:100%">
 				<thead>
 					<tr> 
@@ -506,8 +505,8 @@ $this->load->view("layout/header");
     </div>
 </div>
 <!-- end -->
- <!-- @bhavesh@10062025 view detail -->
- <div class="modal fade" id="viewDetailModel" tabindex="-1" role="dialog" aria-hidden="true">
+<!-- @bhavesh@10062025 view detail -->
+<div class="modal fade" id="viewDetailModel" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-lg" style="max-width: 80%;">
         <div class="modal-content">
             <div class="modal-header">
@@ -565,6 +564,7 @@ $this->load->view("layout/header");
         "ordering": false,
         order: [],
         dom: 'fBrtlip',
+		scrollX: true,
         buttons: [
             //'excel'
             {

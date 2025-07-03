@@ -71,7 +71,8 @@
     -ms-border-radius: 3px;
     -o-border-radius: 3px; }
     .copyBtn img { width: 17px; height: 17px;}
-    .resourceTbl th,.resourceTbl td{ border-left: 1px solid #E1E2E9 !important; border-right: 1px solid #E1E2E9 !important; padding: 10px !important;} 
+    .resourceTbl th:nth-child(1), .resourceTbl td:nth-child(1) {border-left: 1px solid #E1E2E9 !important;}
+    .resourceTbl th,.resourceTbl td{ /*border-left: 1px solid #E1E2E9 !important;*/ border-right: 1px solid #E1E2E9 !important; padding: 10px !important;} 
     .resourceTbl.no-footer{ border-bottom: 1px solid #E1E2E9 !important;}
     .resourceTbl select.form-control { height: 28px !important; border-radius: 3px; padding: 3px;}
     .resourceTbl .m-checkbox > span { border: 1px solid #CFD3D4; border-radius: 8px; height: 24px; width: 24px;}
@@ -408,5 +409,5 @@
         /* background: red !important; Make it obvious */
     }
     .select2-dropdown{
-            z-index: 1050 !important;
-        }
+		z-index: 1050 !important;
+	}

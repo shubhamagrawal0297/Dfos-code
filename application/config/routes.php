@@ -3803,3 +3803,6 @@ $route['admin/module/info/data/delete/(:num)'] = 'admin/module/ModuleController/
 
 //@mitesh@19062025#MixPanelForImageClick
 $route['admin/mixpanel-image-preview'] = 'admin/DashboardController/triggerMixPanelForImagePreview';
+
+//@bhavesh26062025 - dynamic ui labels 
+$route['admin/dynamiclabel/ui'] = 'admin/module/ModuleFlagController/dynamicUILabels';
