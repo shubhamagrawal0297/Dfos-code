@@ -1914,6 +1914,9 @@ Class FormViaFormMainModel extends CI_Model
         $data->is_number_value = $question_data->is_number_value;
         $data->number_value_label = $question_data->number_value_label;
 
+        //@kiran@03072025#feature_answer_remark_label
+        $data->answer_remark_label = $question_data->answer_remark_label;
+
         //@kiran@06052025 - Bluetooth range issue
         if($data->number_max_range <= 0){
             $data->number_min_range = '0';

@@ -132,6 +132,17 @@ class FormTaskControllerApi extends REST_Controller {
                 }
                 //@end
 
+                //@kiran@03072025#feature_answer_remark_label
+                $questionData = $this->db->select('answer_remark_label')
+                    ->where('fvf_main_field_id', $audit->question_id)
+                    ->get('form_via_form_main_fields')->row();
+                if($questionData && $questionData->answer_remark_label){
+                    $audit->answer_remark_label = $questionData->answer_remark_label;
+                } else {
+                    $audit->answer_remark_label = '';
+                }
+                //end@kiran
+
                 //@gunjan@30102024 - Checksheet Masking
                 //Get questions Answers 
                 $question_ids = [];
