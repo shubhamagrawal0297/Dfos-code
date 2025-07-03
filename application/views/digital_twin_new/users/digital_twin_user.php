@@ -611,7 +611,6 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
                     // `;
                     return `<span class="m-switch m-switch--outline m-switch--warning">
                                 <label>
-                                test 
                                     <input type="checkbox" class="enable_sso_switch" name="" rel="${detail.user_id}" ${is_checked} >
                                     <span></span>
                                 </label>
