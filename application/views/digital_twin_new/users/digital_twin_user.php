@@ -155,13 +155,10 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
                         <?php //endif;
                         ?>
                         <!-- End -->
-<<<<<<< HEAD
                         <th>Action</th>
                         <?php if (in_array($user_role, [2, 7])) { ?>
                             <th>Invite</th>
                         <?php } ?>
-=======
->>>>>>> e329b651f00be79c93b87d5f9bc96839e3136de5
                     </tr>
                     </head>
             </table>
@@ -310,12 +307,8 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
                             var rowData = table.row($(node).closest('tr')).data();
                             
                             // Get the actual DOM node instead of HTML string
-<<<<<<< HEAD
-                            var cellContent = $(node).text().trim();
-=======
                             var cellContent = $(node).text().trim();    
 
->>>>>>> e329b651f00be79c93b87d5f9bc96839e3136de5
                             // Check switch state
                             if(column === 10) {
                                 if (rowData && rowData.user_status == 0) {
@@ -361,28 +354,6 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
             }
         },
         'deferRender': true,
-<<<<<<< HEAD
-        'columns': [{
-                data: 'user_id'
-            },
-
-            /*{
-                data:'',
-                render: function (data, type, detail, meta) {
-                    var html_action = '';
-                    // @maulik @30082024 ##userpersona
-                    let isEditIconAvailable = `<?= $isEditIconAvailable ? true : false; ?>`;
-                    let isDeleteAvailable = `<?= $isDeleteAvailable ? true : false; ?>`;
-                    let isMappingAvailable = `<?= $isMappingAvailable ? true : false; ?>`;
-                    let isAssignSiteAvailable = `<?= $isAssignSiteAvailable ? true : false; ?>`;
-                    let isAssignPlantAvailable = `<?= $isAssignPlantAvailable ? true : false; ?>`;
-
-                    //end
-
-                    //@mitesh@02042025#UserLog
-                    let showLogHistoryIcon = `<?= $showLogHistoryIcon ? true : false; ?>`;
-                    
-=======
         'columns': [
             { data: 'user_id'},
             {
@@ -396,7 +367,6 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
                     let isAssignSiteAvailable = `<?=$isAssignSiteAvailable ? true : false;?>`;
                     let isAssignPlantAvailable = `<?=$isAssignPlantAvailable ? true : false;?>`;
                     let showLogHistoryIcon = `<?=$showLogHistoryIcon ? true : false;?>`;
->>>>>>> e329b651f00be79c93b87d5f9bc96839e3136de5
                     var deletemsg = "'Are you sure want to delete?'";
 
                     if(isEditIconAvailable){
@@ -408,12 +378,8 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
                         html_action += `<a class="dropdown-item mapUser" rel="${detail.user_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Map"> Map </a>`;
                     }
                     if(showLogHistoryIcon){
-<<<<<<< HEAD
-                        html_action +=  `<a target="_blank" href="<?= site_url('admin/digital-twin-new/show-log/') ?>${detail.user_id}"><i class="fa fa-history logHistoryBtn control_icons ml-2" title="Show User Log History" style="font-size: 20px;cursor: pointer;color: black;"></i></a>`;
-=======
                         //html_action +=  `<a target="_blank" href="<?=site_url('admin/digital-twin-new/show-log/')?>${detail.user_id}"><i class="fa fa-history logHistoryBtn control_icons ml-2" title="Show User Log History" style="font-size: 20px;cursor: pointer;color: black;"></i></a>`;
                         html_action += `<a class="dropdown-item" target="_blank" href="<?=site_url('admin/digital-twin-new/show-log/')?>${detail.user_id}"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Log" rel="${detail.user_id}" class="logHistoryBtn"> Log </a>`;
->>>>>>> e329b651f00be79c93b87d5f9bc96839e3136de5
                     }
                     if(detail.user_qrcode && detail.user_qrcode_url){
                         //html_action += `<a href="${detail.user_qrcode_url}" class=" ml-2" target="_blank" style="padding: 15px 10px 12px 0px;"><img src="${detail.user_qrcode_url}" width="39" style="margin-bottom:3%"></a>`;
@@ -444,20 +410,10 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
 						</div>\
                     ';
                 },
-<<<<<<< HEAD
-            },*/
-            {
-                data: 'name'
-            },
-            {
-                data: 'email'
-            },
-=======
             },
             //End Action Column
             { data: 'name' },
             { data: 'email' },
->>>>>>> e329b651f00be79c93b87d5f9bc96839e3136de5
             // @maulik@28102024 - ## seemore user module
             {
                 data: 'user_modules_name',
@@ -642,7 +598,6 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
                 },
             },
             //End@kiran
-<<<<<<< HEAD
             {
                 data: '',
                 class: 'text-center',
@@ -708,8 +663,6 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
                     return `<button class="btn btn-sm btn-success sendMailBtn" rel="${detail.user_id}" data-email="${detail.email}">Send Mail</button>`;
                 }
             }
-=======
->>>>>>> e329b651f00be79c93b87d5f9bc96839e3136de5
         ]
     });
 
