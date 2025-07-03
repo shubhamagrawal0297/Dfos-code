@@ -76,10 +76,10 @@ $showLogHistoryIcon = $this->user_role == 2?true:false;#2 = Company Admin
 // ));
 ?>
 <style type="text/css">
-    #sample_1 th:nth-child(4) { min-width: 250px; }
-    #sample_1 th:nth-child(2), #sample_1 th:nth-child(7) { min-width: 150px; }
-    #sample_1 th:nth-child(3) { min-width: 200px; }
-    #sample_1 th:nth-child(5), #sample_1 th:nth-child(6), #sample_1 th:nth-child(8), #sample_1 th:nth-child(9) { min-width: 100px; }
+    #sample_1 th:nth-child(5) { min-width: 250px; }
+    #sample_1 th:nth-child(3), #sample_1 th:nth-child(8) { min-width: 150px; }
+    #sample_1 th:nth-child(4) { min-width: 200px; }
+    #sample_1 th:nth-child(6), #sample_1 th:nth-child(7), #sample_1 th:nth-child(9), #sample_1 th:nth-child(10) { min-width: 100px; }
     .buttons-excel{ margin-left: 10px; }
     th{text-transform: uppercase;}
     .control_icons{ cursor: pointer; }
@@ -126,7 +126,7 @@ $showLogHistoryIcon = $this->user_role == 2?true:false;#2 = Company Admin
                 <thead>
                     <tr>
                         <th>ID</th>
-                        <!-- <th>Action</th> -->
+                        <th>Action</th>
                         <th>Name</th>
                         <th>Email</th>
                         <th>Modules</th>
@@ -148,7 +148,6 @@ $showLogHistoryIcon = $this->user_role == 2?true:false;#2 = Company Admin
                             <th>SSO Login</th>
                         <?php //endif;?>
                         <!-- End -->
-                        <th>Action</th>
                     </tr>
                 </head>
             </table>
@@ -286,9 +285,9 @@ $(document).ready(function(){
                 text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
                 titleAttr: 'Excel',
                 exportOptions: {
-                    columns: ':lt(11)', // Export first 11 columns (ID, Name, Email, Modules, User Role, User Type, Designation, Role Type, DOJ, Employee ID, Status)
+                    //columns: ':lt(12)', // Export first 11 columns (ID, Name, Email, Modules, User Role, User Type, Designation, Role Type, DOJ, Employee ID, Status)
                     //columns: ':gt(11)', // Export all columns except the first 11 (ID, Name, Email, Modules, User Role, User Type, Designation, Role Type, DOJ, Employee ID, Status)
-                    //columns: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], // Export all columns
+                    columns: [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], // Export all columns
                     //columns: ':not(:last-child)', // Export all columns except the last one (Action column)
                     //columns: [0, 1, 3] // Only export columns at index 0, 1, and 3
                     format: {
@@ -342,57 +341,62 @@ $(document).ready(function(){
         'deferRender': true,
         'columns': [
             { data: 'user_id'},
-            
-            /*{
-                data:'',
-                render: function (data, type, detail, meta) {
+            {
+                data: '',
+                class:'text-center',
+                render: function(data, type, detail, meta) {
                     var html_action = '';
-                    // @maulik @30082024 ##userpersona
                     let isEditIconAvailable = `<?=$isEditIconAvailable ? true : false;?>`;
                     let isDeleteAvailable = `<?=$isDeleteAvailable ? true : false;?>`;
                     let isMappingAvailable = `<?=$isMappingAvailable ? true : false;?>`;
                     let isAssignSiteAvailable = `<?=$isAssignSiteAvailable ? true : false;?>`;
                     let isAssignPlantAvailable = `<?=$isAssignPlantAvailable ? true : false;?>`;
-
-                    //end
-
-                    //@mitesh@02042025#UserLog
                     let showLogHistoryIcon = `<?=$showLogHistoryIcon ? true : false;?>`;
-                    
                     var deletemsg = "'Are you sure want to delete?'";
-                    // @maulik @30082024 ##userpersona
+
                     if(isEditIconAvailable){
-                        html_action +=  `<i rel="${detail.user_id}" class="flaticon-edit-1 editUserBtn control_icons" title="Edit"></i>`;
-                    }
-                    if(isDeleteAvailable){
-                        html_action +=  `<a href="${site_url}admin/user/delete/${detail.user_id}" onclick="return confirm(${deletemsg})"><i class="fa fa-trash-o deleteIcon control_icons" title="Delete"></i></a>`;
+                        //html_action +=  `<i rel="${detail.user_id}" class="flaticon-edit-1 editUserBtn control_icons" title="Edit"></i>`;
+                        html_action += `<a class="dropdown-item editUserBtn" rel="${detail.user_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>`;
                     }
                     if(isMappingAvailable){
-                        html_action += `<i class="fa fa-sitemap mapUser control_icons ml-2" rel="${detail.user_id}" style="font-size: 20px;cursor: pointer;color: black;" title="Machine Map"></i>`;
+                        //html_action += `<i class="fa fa-sitemap mapUser control_icons ml-2" rel="${detail.user_id}" style="font-size: 20px;cursor: pointer;color: black;" title="Machine Map"></i>`;
+                        html_action += `<a class="dropdown-item mapUser" rel="${detail.user_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Map"> Map </a>`;
                     }
-                    //@mitesh@02042025#UserLog
                     if(showLogHistoryIcon){
-                        html_action +=  `<a target="_blank" href="<?=site_url('admin/digital-twin-new/show-log/')?>${detail.user_id}"><i class="fa fa-history logHistoryBtn control_icons ml-2" title="Show User Log History" style="font-size: 20px;cursor: pointer;color: black;"></i></a>`;
+                        //html_action +=  `<a target="_blank" href="<?=site_url('admin/digital-twin-new/show-log/')?>${detail.user_id}"><i class="fa fa-history logHistoryBtn control_icons ml-2" title="Show User Log History" style="font-size: 20px;cursor: pointer;color: black;"></i></a>`;
+                        html_action += `<a class="dropdown-item" target="_blank" href="<?=site_url('admin/digital-twin-new/show-log/')?>${detail.user_id}"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Log" rel="${detail.user_id}" class="logHistoryBtn"> Log </a>`;
                     }
-                    // end
                     if(detail.user_qrcode && detail.user_qrcode_url){
-                        html_action += `<a href="${detail.user_qrcode_url}" class=" ml-2" target="_blank" style="padding: 15px 10px 12px 0px;"><img src="${detail.user_qrcode_url}" width="39" style="margin-bottom:3%"></a>`;
+                        //html_action += `<a href="${detail.user_qrcode_url}" class=" ml-2" target="_blank" style="padding: 15px 10px 12px 0px;"><img src="${detail.user_qrcode_url}" width="39" style="margin-bottom:3%"></a>`;
+                        //target="_blank" href="${detail.user_qrcode_url}"
+                        html_action += `<a class="dropdown-item qrCode" rel="${detail.user_qrcode_url}" href="#"><img src="<?= site_url(); ?>assets/image_used/Qr.svg?>" alt="QR"> QR Details </a>`;
                     }
-
-                    
-                    html_action += `<div class='mt-3'>`;
                     if(isAssignSiteAvailable){
-                        html_action += `<button class="btn btn-secondary mapSitebtn" rel="${detail.user_id}">Assign Site</button>`;
+                        //html_action += `<button class="btn btn-secondary mapSitebtn" rel="${detail.user_id}">Assign Site</button>`;
+                        html_action += `<a class="dropdown-item mapSitebtn" rel="${detail.user_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Tag.svg?>" alt="Assign Site"> Assign Site </a>`;
                     }
                     if(isAssignPlantAvailable){
-                        html_action += `<button class="btn btn-secondary ml-2 mapPlantbtn" rel="${detail.user_id}">Assign Plant</button>`;
+                        //html_action += `<button class="btn btn-secondary ml-2 mapPlantbtn" rel="${detail.user_id}">Assign Plant</button>`;
+                        html_action += `<a class="dropdown-item mapPlantbtn" rel="${detail.user_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Metrix.svg?>" alt="Add Plant"> Add Plant </a>`;
+                    }
+                    if(isDeleteAvailable){
+                        //html_action +=  `<a href="${site_url}admin/user/delete/${detail.user_id}" onclick="return confirm(${deletemsg})"><i class="fa fa-trash-o deleteIcon control_icons" title="Delete"></i></a>`;
+                        html_action += `<a class="dropdown-item" href="${site_url}admin/user/delete/${detail.user_id}" onclick="return confirm(${deletemsg})"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>`;
                     }
 
-                    html_action += `</div>`;
-                    
-                    return html_action;
+                    return '\
+						<div class="dropdown">\
+							<a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
+                                <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">\
+                            </a>\
+						  	<div class="dropdown-menu dropdown-menu-right">\
+						    	'+html_action+'\
+						  	</div>\
+						</div>\
+                    ';
                 },
-            },*/
+            },
+            //End Action Column
             { data: 'name' },
             { data: 'email' },
             // @maulik@28102024 - ## seemore user module
@@ -569,62 +573,6 @@ $(document).ready(function(){
                 },
             },
             //End@kiran
-            {
-                data: '',
-                class:'text-center',
-                render: function(data, type, detail, meta) {
-                    var html_action = '';
-                    let isEditIconAvailable = `<?=$isEditIconAvailable ? true : false;?>`;
-                    let isDeleteAvailable = `<?=$isDeleteAvailable ? true : false;?>`;
-                    let isMappingAvailable = `<?=$isMappingAvailable ? true : false;?>`;
-                    let isAssignSiteAvailable = `<?=$isAssignSiteAvailable ? true : false;?>`;
-                    let isAssignPlantAvailable = `<?=$isAssignPlantAvailable ? true : false;?>`;
-                    let showLogHistoryIcon = `<?=$showLogHistoryIcon ? true : false;?>`;
-                    var deletemsg = "'Are you sure want to delete?'";
-
-                    if(isEditIconAvailable){
-                        //html_action +=  `<i rel="${detail.user_id}" class="flaticon-edit-1 editUserBtn control_icons" title="Edit"></i>`;
-                        html_action += `<a class="dropdown-item editUserBtn" rel="${detail.user_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>`;
-                    }
-                    if(isMappingAvailable){
-                        //html_action += `<i class="fa fa-sitemap mapUser control_icons ml-2" rel="${detail.user_id}" style="font-size: 20px;cursor: pointer;color: black;" title="Machine Map"></i>`;
-                        html_action += `<a class="dropdown-item mapUser" rel="${detail.user_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Map"> Map </a>`;
-                    }
-                    if(showLogHistoryIcon){
-                        //html_action +=  `<a target="_blank" href="<?=site_url('admin/digital-twin-new/show-log/')?>${detail.user_id}"><i class="fa fa-history logHistoryBtn control_icons ml-2" title="Show User Log History" style="font-size: 20px;cursor: pointer;color: black;"></i></a>`;
-                        html_action += `<a class="dropdown-item" target="_blank" href="<?=site_url('admin/digital-twin-new/show-log/')?>${detail.user_id}"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Log" rel="${detail.user_id}" class="logHistoryBtn"> Log </a>`;
-                    }
-                    if(detail.user_qrcode && detail.user_qrcode_url){
-                        //html_action += `<a href="${detail.user_qrcode_url}" class=" ml-2" target="_blank" style="padding: 15px 10px 12px 0px;"><img src="${detail.user_qrcode_url}" width="39" style="margin-bottom:3%"></a>`;
-                        //target="_blank" href="${detail.user_qrcode_url}"
-                        html_action += `<a class="dropdown-item qrCode" rel="${detail.user_qrcode_url}" href="#"><img src="<?= site_url(); ?>assets/image_used/Qr.svg?>" alt="QR"> QR Details </a>`;
-                    }
-                    if(isAssignSiteAvailable){
-                        //html_action += `<button class="btn btn-secondary mapSitebtn" rel="${detail.user_id}">Assign Site</button>`;
-                        html_action += `<a class="dropdown-item mapSitebtn" rel="${detail.user_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Tag.svg?>" alt="Assign Site"> Assign Site </a>`;
-                    }
-                    if(isAssignPlantAvailable){
-                        //html_action += `<button class="btn btn-secondary ml-2 mapPlantbtn" rel="${detail.user_id}">Assign Plant</button>`;
-                        html_action += `<a class="dropdown-item mapPlantbtn" rel="${detail.user_id}" href="#"><img src="<?= site_url(); ?>assets/image_used/Metrix.svg?>" alt="Add Plant"> Add Plant </a>`;
-                    }
-                    if(isDeleteAvailable){
-                        //html_action +=  `<a href="${site_url}admin/user/delete/${detail.user_id}" onclick="return confirm(${deletemsg})"><i class="fa fa-trash-o deleteIcon control_icons" title="Delete"></i></a>`;
-                        html_action += `<a class="dropdown-item" href="${site_url}admin/user/delete/${detail.user_id}" onclick="return confirm(${deletemsg})"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>`;
-                    }
-
-                    return '\
-						<div class="dropdown">\
-							<a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">\
-                                <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">\
-                            </a>\
-						  	<div class="dropdown-menu dropdown-menu-right">\
-						    	'+html_action+'\
-						  	</div>\
-						</div>\
-                    ';
-                },
-            },
-            //End Action Column
         ]
     });
 
