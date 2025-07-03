@@ -292,14 +292,18 @@ $(document).ready(function(){
                     //columns: [0, 1, 3] // Only export columns at index 0, 1, and 3
                     format: {
                         body: function(data, row, column, node) {
+                            var table = $.fn.dataTable.Api('#sample_1');
+                            var rowData = table.row($(node).closest('tr')).data();
+                            
                             // Get the actual DOM node instead of HTML string
                             var cellContent = $(node).text().trim();    
+
                             // Check switch state
-                            if ($('.user_status_change').is(':checked') && column === 10) {
-                                return cellContent + ' Active '; // Append 'Active' if switch is checked
-                            }
-                            if ($('.user_status_change').not(':checked') && column === 10) {
-                                return cellContent + ' Disabled '; // Append 'Disabled' if switch is not checked
+                            if(column === 10) {
+                                if (rowData && rowData.user_status == 0) {
+                                    return cellContent + ' Active '; // Append 'Active' if switch is checked    
+                                }    
+                                return cellContent + ' Disabled '; // Append 'Active' if switch is checked
                             }
                             return cellContent;
                         }
