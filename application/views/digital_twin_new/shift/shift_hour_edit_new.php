@@ -24,6 +24,7 @@
         color: white;
         vertical-align: middle;
     }
+    #sample_21 th:nth-child(1), #sample_21 td:nth-child(1),#sample_21 th:nth-child(9), #sample_21 td:nth-child(9) { min-width: 50px !important; }
 
     .btn-style{
         text-align: right;

@@ -25,6 +25,7 @@ class DigitalTwinNewMachineController extends CI_Controller
         $this->company_id = $this->session->userdata('company_data')['company_id'];
         $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
         $this->site_id = $this->session->userdata("is_user_logged_in")['SITE_ID'];
+        $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
         $this->load->model('LocationModel');
         $this->load->model('DigitalTwinModel');
         $this->load->model('ImageUpload');
@@ -910,7 +911,8 @@ class DigitalTwinNewMachineController extends CI_Controller
         //@maulik@16102024 ##Batch Compatibility Excel
         $this->load->model("v3/BotModel");
         $btnlocationID = 16;
-        $findBot = $this->Sitefunction->fetchData("modules_url", ["company_id" => $this->company_id, "button_url_type" => '3', "is_button_location" => $btnlocationID])[0] ?? false;
+        // @nilesh@01072025## module base conditon added - "module_id" => $this->module_id
+        $findBot = $this->Sitefunction->fetchData("modules_url", ["company_id" => $this->company_id, "button_url_type" => '3', "module_id" => $this->module_id, "is_button_location" => $btnlocationID])[0] ?? false;
         if ($findBot):
             $argb = array("param_id" => $resource_id, "audit_date" => CURRENT_DATETIME, "id" => $findBot->modules_url_id);
             $this->BotModel->dynamicButtonBotApi($argb);
