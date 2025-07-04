@@ -846,7 +846,9 @@
                 ?>
                 <!-- <br> -->
                 <div id="AnswerRemarkDiv" style="<?= $is_answer_remark ?>" class="mt-2">
-                <label class="form-label">Remark</label>
+                    <!-- @kiran@04072025#feature_answer_remark_label_web -->
+                    <label class="form-label"><?=$audit_data->answer_remark_label ? $audit_data->answer_remark_label : 'Remark';?></label>
+                    <!-- end -->
                     <input type="text" name="answer_remark" id="answerRemark"
                      value="<?php echo $audit_data->answer_remark; ?>" class="form-control" <?= $required ?>>
                 </div>
