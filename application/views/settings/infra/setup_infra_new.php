@@ -136,52 +136,48 @@ $isDeleteIconAvailable = $this->UserPersona->getAccessLevelData(array(
 
 </style>
 
-
-
 <input type="hidden" id="old_site_id" name="old_site_id" value="<?= !empty($_GET['site_id'])?$_GET['site_id']:''?>" />
-
 <input type="hidden" id="old_plant_id" name="old_plant_id" value="<?= !empty($_GET['plant_id'])?$_GET['plant_id']:''?>" />
-
 <input type="hidden" id="old_department_id" name="old_department_id" value="<?= !empty($_GET['department_id'])?$_GET['department_id']:''?>" />
 
-
-
 <div class="m-content">
-    <div class="row">
-        <div class="col-lg-12">
+    <!-- <div class="row">
+        <div class="col-lg-12"> -->
             <!--begin::Portlet-->
-            <div class="m-portlet">
+            <div class="m-portlet m-portlet--mobile bg-white rounded-5">
                 <div class="m-portlet__head">
                     <div class="m-portlet__head-caption">
                         <div class="m-portlet__head-title">
                             <h3 class="m-portlet__head-text">
                                 <?=$company_name;?>
-                                <?php if($user_role != 5):?>
-                                <!-- <i class="fa fa-plus-circle" aria-hidden="true" data-toggle="modal" data-target=".add_site" title="Add Site" ></i> -->
+                                <!-- <?php if($user_role != 5):?>
                                 <img class="add-site-icon" src="<?= site_url() ?>assets/image_used/plus-icon.svg" aria-hidden="true" data-toggle="modal" title="Add Site" height="20" width="20" alt="no img" style="margin-top:-4px;"/>
-                                <?php endif;?>
+                                <?php endif;?> -->
                             </h3>
                         </div>
-                        
                     </div>
+                    <?php if($user_role != 5):?>
+                    <button title="Add Site" type="button" class="btn btn-white hidden mt-3 add-site-icon" style="position: absolute; right: 40px; z-index:1; padding: 12px 18px; background-color: rgb(248, 250, 252); width: 125px;"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Add Site</button>
+                    <?php endif;?>
                 </div>
                 <!-- @maulik@26092024 ##Add ids beside name -->
                 <div class="m-portlet__body">
                     <?php $this->load->view("layout/flash_messages"); ?>
                     <div class="row" id="com_border">
                         <div class="col-lg-12">
+                            <div class="m-portlet__body">
                             <?php if ($site_list) : ?>
                                 <?php foreach ($site_list as $key => $row) : ?>
                                     <div class="m-accordion m-accordion--default m-accordion--solid" id="m_accordion_5_<?=$row->site_id;?>" role="tablist">
                                         <div class="m-accordion__item">
-                                            <div class="m-accordion__item-head collapsed" style="background:#E8E9E8;color:black;"
+                                            <div class="m-accordion__item-head collapsed"
                                                 role="tab" id="m_accordion_5_item__s_head_<?=$row->site_id;?>" data-toggle="collapse"
                                                 href="#m_accordion_5_item__s_body_<?=$row->site_id;?>" aria-expanded="false">
-                                                <span class="m-accordion__item-title" onclick="getPlantData(<?=$row->site_id;?>)"><?=$row->site_name;?>&nbsp;&nbsp; (ID : <?=$row->site_id;?>)</span>
+                                                <span class="m-accordion__item-title" onclick="getPlantData(<?=$row->site_id;?>)">(ID : <?=$row->site_id;?>) &nbsp;<?=$row->site_name;?> </span>
                                                 <span class="comp_txt"> 
                                                     <!-- @maulik @30082024 ##userpersona -->
                                                         <!-- <i class="fa fa-plus-circle" aria-hidden="true" data-toggle="modal" data-target=".site_model_<?=$row->site_id;?>"  title="Add Plant"></i> -->
-                                                        <?php if($isAddIconAvailable) :?>
+                                                        <!-- <?php if($isAddIconAvailable) :?>
                                                         <img src="<?= site_url() ?>assets/image_used/plus-icon.svg" class="plantAddPopup" data-site-id="<?=$row->site_id;?>" aria-hidden="true" data-toggle="modal" data-target=".site_model" title="Add Plant" height="17" width="17" alt="no img"  style="margin-top:-7px;"/>
                                                         <?php endif;?>
 
@@ -195,7 +191,27 @@ $isDeleteIconAvailable = $this->UserPersona->getAccessLevelData(array(
                                                         <a href="javascript:void(0)" title="Delete" style="margin-top: -2px;" onclick="functionDelete('site',<?=$row->site_id;?>)" class="action_class">
                                                             <i class="fa fa-trash-o" aria-hidden="true"></i>
                                                         </a>
+                                                        <?php endif;?> -->
+                                                        
+                                                        <?php if($isAddIconAvailable || $isEditIconAvailable || $isDeleteIconAvailable) :?>
+                                                        <div class="dropdown">
+                                                            <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
+                                                                <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">
+                                                            </a>
+                                                            <div class="dropdown-menu dropdown-menu-right">
+                                                                <?php if($isAddIconAvailable) :?>
+                                                                <a title="Add Plant" class="dropdown-item plantAddPopup" data-site-id="<?=$row->site_id;?>" href="javascript:void(0)"><img src="<?= site_url(); ?>assets/image_used/Metrix.svg?>" alt="Add Plant"> Add Plant </a>
+                                                                <?php endif;?>
+                                                                <?php if($isEditIconAvailable):?>
+                                                                <a title="Edit" class="dropdown-item site_edit_popup" data-site-id="<?=$row->site_id;?>" href="javascript:void(0)"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Add Plant"> Edit </a>
+                                                                <?php endif;?>
+                                                                <?php if($isDeleteIconAvailable):?>
+                                                                <a title="Delete" class="dropdown-item" onclick="functionDelete('site',<?=$row->site_id;?>)" href="javascript:void(0)"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
+                                                                <?php endif;?>
+                                                            </div>
+                                                        </div>
                                                         <?php endif;?>
+
                                                     <!-- end -->
                                                 </span>
                                                 
@@ -214,7 +230,7 @@ $isDeleteIconAvailable = $this->UserPersona->getAccessLevelData(array(
                             <?php else :?>
                                 <div class="m-accordion m-accordion--default m-accordion--solid" id="m_accordion_5_<?=$row->site_id;?>" role="tablist">
                                     <div class="m-accordion__item">
-                                        <div class="m-accordion__item-head collapsed" style="background:#E8E9E8;color:black;"
+                                        <div class="m-accordion__item-head collapsed"
                                             role="tab" id="m_accordion_5_item__s_head" data-toggle="collapse"
                                             href="#m_accordion_5_item__s_body_<?=$row->site_id;?>" aria-expanded="false">
                                             <span class="m-accordion__item-title">No Records Found</span>  
@@ -222,12 +238,14 @@ $isDeleteIconAvailable = $this->UserPersona->getAccessLevelData(array(
                                     </div>
                                 </div>
                             <?php endif?>
+                            </div>
                         </div>
                     </div>
                 </div>
+            </div>
             <!--end::Portlet-->
-        </div>
-    </div>
+        <!-- </div>
+    </div> -->
 </div>
 
 <!-- Add site -->
@@ -386,11 +404,10 @@ $isDeleteIconAvailable = $this->UserPersona->getAccessLevelData(array(
 </div>
 
 <?php $this->load->view("layout/footer");?>
+<?php $this->load->view("layout/newDesignJsCss");?>
 
 <script type="text/javascript">
     function functionDelete(type = "",id = "",department_id = "",plant_id = "",site_id = "",){
-
-
         if(confirm("Are you sure want to delete?")){
             if(type=="department"){
                 window.location.href = site_url+"admin/department/delete/"+id+'?plant_id='+plant_id + '&site_id='+site_id;
@@ -404,12 +421,9 @@ $isDeleteIconAvailable = $this->UserPersona->getAccessLevelData(array(
 
             }
         }
-
     }
 
     function getPlantData(site_id) {
-
-        
         user_role = <?= $user_role ?>;
         if ($('#m_accordion_5_item__s_head_' + site_id).hasClass('collapsed')) {
             $.ajax({
@@ -429,33 +443,51 @@ $isDeleteIconAvailable = $this->UserPersona->getAccessLevelData(array(
                                 let deptDeleteIcon = '';
                                 if (<?= json_encode($isAddIconAvailable); ?>) {
                                     deptAddIcon = `
-                                        <img class="departmentAddPopup" src="<?= site_url() ?>assets/image_used/plus-icon.svg" aria-hidden="true" title="Add Department" height="17" width="17" alt="no img" data-plant-id="${plant.plant_id}" data-site-id="${site_id}"  style="margin-top:-7px;"/>
+                                        <a title="Add Area" class="dropdown-item departmentAddPopup" data-plant-id="${plant.plant_id}" data-site-id="${site_id}" href="javascript:void(0)"><img src="<?= site_url(); ?>assets/image_used/Metrix.svg?>" alt="Add Plant"> Add Area </a>
+                                        <!-- <img class="departmentAddPopup" src="<?= site_url() ?>assets/image_used/plus-icon.svg" aria-hidden="true" title="Add Department" height="17" width="17" alt="no img" data-plant-id="${plant.plant_id}" data-site-id="${site_id}"  style="margin-top:-7px;"/> -->
                                     `;
                                 }
                                 if (<?= json_encode($isEditIconAvailable); ?>) {
                                     deptEditIcon = `
-                                        <a href="javascript:void(0)" data-toggle="modal" class="action_class plant_edit_popup" data-plant-id="${plant.plant_id}" title="Edit" >
+                                        <a title="Edit" class="dropdown-item plant_edit_popup" data-plant-id="${plant.plant_id}" href="javascript:void(0)"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Add Plant"> Edit </a>
+                                        <!-- <a href="javascript:void(0)" data-toggle="modal" class="action_class plant_edit_popup" data-plant-id="${plant.plant_id}" title="Edit" >
                                             <i class="fa fa-pencil-square-o" aria-hidden="true"></i>
-                                        </a>
+                                        </a> -->
                                     `;
                                 }
                                 if (<?= json_encode($isDeleteIconAvailable); ?>) {
                                     deptDeleteIcon = `
-                                        <a href="javascript:void(0)" class="action_class" title="Delete" style="margin-top: -2px;" onclick="functionDelete('plant',${plant.plant_id},'','',${site_id});">
+                                        <a title="Delete" class="dropdown-item" onclick="functionDelete('plant',${plant.plant_id},'','',${site_id});" href="javascript:void(0)"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
+                                        <!-- <a href="javascript:void(0)" class="action_class" title="Delete" style="margin-top: -2px;" onclick="functionDelete('plant',${plant.plant_id},'','',${site_id});">
                                             <i class="fa fa-trash-o" aria-hidden="true"></i>
-                                        </a>
+                                        </a> -->
                                     `;
                                 }
-                                plantAccordionHtml += `
-                                    <div class="m-accordion__item" style="margin:12px;">
-                                        <div class="m-accordion__item-head collapsed" style="background:#D3D3D3;color:black;" role="tab" 
-                                            id="m_accordion_plant_head_${plant.plant_id}" data-toggle="collapse" 
-                                            href="#m_accordion_plant_body_${plant.plant_id}" aria-expanded="false">
-                                            <span class="m-accordion__item-title" onclick="getDepartmentData(${plant.plant_id},${site_id})">${plant.plant_name}&nbsp;&nbsp; (ID : ${plant.plant_id})</span>
-                                            <span class="plant_txt">
+                                let dropdownOption = '';
+                                if (<?= json_encode($isAddIconAvailable); ?> || <?= json_encode($isEditIconAvailable); ?> || <?= json_encode($isDeleteIconAvailable); ?>) {
+                                    // @maulik @30082024 ##userpersona
+                                    dropdownOption += `
+                                        <div class="dropdown">
+                                            <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
+                                                <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">
+                                            </a>
+                                            <div class="dropdown-menu dropdown-menu-right">
                                             ${deptAddIcon}
                                             ${deptEditIcon}
                                             ${deptDeleteIcon}
+                                            </div>
+                                        </div>
+                                    `;
+                                }
+
+                                plantAccordionHtml += `
+                                    <div class="m-accordion__item" style="margin:12px;">
+                                        <div class="m-accordion__item-head collapsed" role="tab" 
+                                            id="m_accordion_plant_head_${plant.plant_id}" data-toggle="collapse" 
+                                            href="#m_accordion_plant_body_${plant.plant_id}" aria-expanded="false">
+                                            <span class="m-accordion__item-title" onclick="getDepartmentData(${plant.plant_id},${site_id})">(ID : ${plant.plant_id}) &nbsp; ${plant.plant_name} </span>
+                                            <span class="plant_txt">
+                                            ${dropdownOption}
                                             `;
 
                                 
@@ -491,7 +523,6 @@ $isDeleteIconAvailable = $this->UserPersona->getAccessLevelData(array(
     }
 
     function getDepartmentData(plant_id,site_id){
-       
         if ($('#m_accordion_plant_head_' + plant_id).hasClass('collapsed')) {
             $.ajax({
                 type: 'GET',
@@ -513,35 +544,55 @@ $isDeleteIconAvailable = $this->UserPersona->getAccessLevelData(array(
                                 // Check if isEditIconAvailable is true or 1
                                 if (<?= json_encode($isEditIconAvailable); ?>) {
                                     deptEditIcon = `
-                                        <a href="javascript:void(0)" class="action_class department_edit_popup" data-department-id="${department.department_id}" data-toggle="modal" title="Edit">
+                                        <a title="Edit" class="dropdown-item department_edit_popup" data-department-id="${department.department_id}" href="javascript:void(0)"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>
+                                        <!-- <a href="javascript:void(0)" class="action_class department_edit_popup" data-department-id="${department.department_id}" data-toggle="modal" title="Edit">
                                             <i class="fa fa-pencil-square-o" aria-hidden="true"></i>
-                                        </a>`;
+                                        </a> --> 
+                                        `;
                                 }
 
                                 if (<?= json_encode($isDeleteIconAvailable); ?>) {
                                     deptDeleteIcon = `
-                                        <a href="javascript:void(0)" title="Delete" class="action_class" style="margin-top: -2px;" onclick="functionDelete('department',${department.department_id},${department.department_id},${department.plant_id},${department.site_id}) " >
+                                        <a title="Delete" class="dropdown-item" onclick="functionDelete('department',${department.department_id},${department.department_id},${department.plant_id},${department.site_id}) " href="javascript:void(0)"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
+                                        <!-- <a href="javascript:void(0)" title="Delete" class="action_class" style="margin-top: -2px;" onclick="functionDelete('department',${department.department_id},${department.department_id},${department.plant_id},${department.site_id}) " >
                                             <i class="fa fa-trash-o" aria-hidden="true"></i>
-                                        </a>
+                                        </a> -->
                                     `;
                                 }
 
                                 if (<?= json_encode($isAddIconAvailable); ?>) {
                                     lineAddIcon = `
-                                        <img class="lineAddPopup" src="<?= site_url() ?>assets/image_used/plus-icon.svg" aria-hidden="true" data-toggle="modal" title="Add Line" height="17" width="17" alt="no img" data-department-id="${department.department_id}" data-plant-id ="${department.plant_id}" data-site-id ="${site_id}"   style="margin-top:-7px;"/>
+                                        <a title="Add Line" class="dropdown-item lineAddPopup" data-department-id="${department.department_id}" data-plant-id ="${department.plant_id}" data-site-id ="${site_id}"  href="javascript:void(0)"><img src="<?= site_url(); ?>assets/image_used/Metrix.svg?>" alt="Add Plant"> Add Line </a>
+                                        <!-- <img class="lineAddPopup" src="<?= site_url() ?>assets/image_used/plus-icon.svg" aria-hidden="true" data-toggle="modal" title="Add Line" height="17" width="17" alt="no img" data-department-id="${department.department_id}" data-plant-id ="${department.plant_id}" data-site-id ="${site_id}"   style="margin-top:-7px;"/> -->
                                     `;
                                 }
                                 // end
+                                
+                                let dropdownOption = '';
+                                if (<?= json_encode($isAddIconAvailable); ?> || <?= json_encode($isEditIconAvailable); ?> || <?= json_encode($isDeleteIconAvailable); ?>) {
+                                    // @maulik @30082024 ##userpersona
+                                    dropdownOption += `
+                                        <div class="dropdown">
+                                            <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
+                                                <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">
+                                            </a>
+                                            <div class="dropdown-menu dropdown-menu-right">
+                                            ${lineAddIcon}
+                                            ${deptEditIcon}
+                                            ${deptDeleteIcon}
+                                            </div>
+                                        </div>
+                                    `;
+                                }
+
                                 deptAccordionHtml += `
                                     <div class="m-accordion__item" style="margin:12px;">
-                                        <div class="m-accordion__item-head collapsed" style="background:#BEBEBE;color:black;" role="tab" 
+                                        <div class="m-accordion__item-head collapsed" role="tab" 
                                             id="m_accordion_dept_head_${department.department_id}" data-toggle="collapse" 
                                             href="#m_accordion_dept_body_${department.department_id}" aria-expanded="false">
-                                            <span class="m-accordion__item-title" onclick="getLineData(${department.department_id})">${department.department_name}&nbsp;&nbsp; (ID : ${department.department_id})</span>
+                                            <span class="m-accordion__item-title" onclick="getLineData(${department.department_id})"> (ID : ${department.department_id}) &nbsp; ${department.department_name}</span>
                                             <span class="area_txt">
-                                                ${lineAddIcon}
-                                                ${deptEditIcon}
-                                                ${deptDeleteIcon}
+                                                ${dropdownOption}
                                             </span>
                                             
                                         </div>
@@ -572,7 +623,6 @@ $isDeleteIconAvailable = $this->UserPersona->getAccessLevelData(array(
     }
 
     function getLineData(department_id){
-
         if ($('#m_accordion_dept_head_' + department_id).hasClass('collapsed')) {
             $.ajax({
                 type: 'GET',
@@ -590,27 +640,45 @@ $isDeleteIconAvailable = $this->UserPersona->getAccessLevelData(array(
                                 // Check if isEditIconAvailable is true or 1
                                 if (<?= json_encode($isEditIconAvailable); ?>) {
                                     lineEditIcon = `
-                                        <a href="javascript:void(0)" class="action_class edit_line_popup" data-toggle="modal" data-line-id="${line.line_id}" data-department-id="${department_id}" title="Edit" >
+                                        <a title="Edit" class="dropdown-item edit_line_popup" data-line-id="${line.line_id}" data-department-id="${department_id}" href="javascript:void(0)"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>
+                                        <!-- <a href="javascript:void(0)" class="action_class edit_line_popup" data-toggle="modal" data-line-id="${line.line_id}" data-department-id="${department_id}" title="Edit" >
                                             <i class="fa fa-pencil-square-o" aria-hidden="true"></i>
-                                        </a>`;
+                                        </a> --> 
+                                        `;
                                 }
                                 if (<?= json_encode($isDeleteIconAvailable); ?>) {
                                     lineDeleteIcon = `
-                                        <a href="javascript:void(0)" title="Delete" class="action_class" onclick="functionDelete('line',${line.line_id},${line.department_id},${line.plant_id},${line.site_id})" >
+                                        <a title="Delete" class="dropdown-item" onclick="functionDelete('line',${line.line_id},${line.department_id},${line.plant_id},${line.site_id})" href="javascript:void(0)"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
+                                        <!-- <a href="javascript:void(0)" title="Delete" class="action_class" onclick="functionDelete('line',${line.line_id},${line.department_id},${line.plant_id},${line.site_id})" >
                                             <i class="fa fa-trash-o" aria-hidden="true"></i>
-                                        </a>
+                                        </a> -->
+                                    `;
+                                }
+
+                                let dropdownOption = '';
+                                if (<?= json_encode($isAddIconAvailable); ?> || <?= json_encode($isEditIconAvailable); ?> || <?= json_encode($isDeleteIconAvailable); ?>) {
+                                    // @maulik @30082024 ##userpersona
+                                    dropdownOption += `
+                                        <div class="dropdown">
+                                            <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
+                                                <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">
+                                            </a>
+                                            <div class="dropdown-menu dropdown-menu-right">
+                                            ${lineEditIcon}
+                                            ${lineDeleteIcon}
+                                            </div>
+                                        </div>
                                     `;
                                 }
 
                                 lineAccordionHtml += `
                                     <div class="m-accordion__item" style="margin:12px;">
-                                        <div class="m-accordion__item-head collapsed" style="background:#A9A9A9;color:black;" role="tab" 
+                                        <div class="m-accordion__item-head collapsed" role="tab" 
                                             id="m_accordion_line_head_${line.line_id}" data-toggle="collapse" 
                                             href="#m_accordion_line_body_${line.line_id}" aria-expanded="false">
-                                            <span class="m-accordion__item-title" onclick="getLocationMapLine(${line.line_id})">${line.line_name}&nbsp;&nbsp; (ID : ${line.line_id})</span>
+                                            <span class="m-accordion__item-title" onclick="getLocationMapLine(${line.line_id})"> (ID : ${line.line_id}) &nbsp; ${line.line_name} </span>
                                             <span class="line_txt">
-                                                ${lineEditIcon}
-                                                ${lineDeleteIcon}
+                                                ${dropdownOption}
                                             </span>
                                             
                                         </div>
@@ -655,10 +723,10 @@ $isDeleteIconAvailable = $this->UserPersona->getAccessLevelData(array(
                             data.forEach(function(locationMap) {
                                 locationMapAccordionHtml += `
                                     <div class="m-accordion__item" style="margin:12px;">
-                                        <div class="m-accordion__item-head collapsed" style="background:#928E85;color:black;" role="tab" 
+                                        <div class="m-accordion__item-head collapsed" role="tab" 
                                             id="m_accordion_resource_head_${locationMap.line_id}" data-toggle="collapse" 
                                             href="#m_accordion_resource_body_${locationMap.line_id}" aria-expanded="false">
-                                            <span class="m-accordion__item-title">${locationMap.location_name}&nbsp;&nbsp; (ID : ${locationMap.location_id})</span>
+                                            <span class="m-accordion__item-title"> (ID : ${locationMap.location_id}) &nbsp;&nbsp; ${locationMap.location_name} </span>
                                         </div>
                                         <div id="m_accordion_resource_body_${locationMap.line_id}" class="collapse" 
                                             data-parent="#m_accordion_line_body_${line_id}">
@@ -689,14 +757,12 @@ $isDeleteIconAvailable = $this->UserPersona->getAccessLevelData(array(
 </script>
 <script type="text/javascript">
     $(document).ready(function() {
-
-        
         if($('#old_site_id').val())
         {
             getPlantData($('#old_site_id').val());
 
-                var site_id = $('#old_site_id').val();
-                setTimeout(function() {
+            var site_id = $('#old_site_id').val();
+            setTimeout(function() {
                 let accordionHead = $('#m_accordion_5_item__s_head_' + site_id);
                 let accordionBody = $('#m_accordion_5_item__s_body_' + site_id);
 
@@ -706,50 +772,40 @@ $isDeleteIconAvailable = $this->UserPersona->getAccessLevelData(array(
                 }
             }, 500);
 
-        if($('#old_plant_id').val())
-        {
-            var plant_id = $('#old_plant_id').val();
+            if($('#old_plant_id').val())
+            {
+                var plant_id = $('#old_plant_id').val();
+                setTimeout(function() {
+                    let accordionHead = $('#m_accordion_plant_head_' + plant_id);
+                    let accordionBody = $('#m_accordion_plant_body_' + plant_id);
 
-           
-            
-            setTimeout(function() {
-                let accordionHead = $('#m_accordion_plant_head_' + plant_id);
-                let accordionBody = $('#m_accordion_plant_body_' + plant_id);
+                    if (accordionHead.length && accordionBody.length) {
+                        accordionHead.removeClass('collapsed').attr('aria-expanded', 'true');
+                        accordionBody.addClass('show');
+                    }
+                    $('#m_accordion_plant_head_' + plant_id).addClass('collapsed');
+                    getDepartmentData(plant_id,site_id);
+                }, 1000);
+            }
 
-                if (accordionHead.length && accordionBody.length) {
-                    accordionHead.removeClass('collapsed').attr('aria-expanded', 'true');
-                    accordionBody.addClass('show');
-                }
-                $('#m_accordion_plant_head_' + plant_id).addClass('collapsed');
-                getDepartmentData(plant_id,site_id);
-            }, 1000);
+            if($('#old_department_id').val())
+            {   
+                var department_id = $('#old_department_id').val();
+                setTimeout(function() {
+                    let accordionHead = $('#m_accordion_dept_head_' + department_id);
+                    let accordionBody = $('#m_accordion_dept_body_' + department_id);
+
+                    if (accordionHead.length && accordionBody.length) {
+                        accordionHead.removeClass('collapsed').attr('aria-expanded', 'true');
+                        accordionBody.addClass('show');
+                    }
+                    $('#m_accordion_dept_head_' + department_id).addClass('collapsed');
+                    getLineData(department_id);
+                }, 2000);
+
+            }
         }
 
-        if($('#old_department_id').val())
-        {
-            
-            var department_id = $('#old_department_id').val();
-      
-
-            setTimeout(function() {
-                let accordionHead = $('#m_accordion_dept_head_' + department_id);
-                let accordionBody = $('#m_accordion_dept_body_' + department_id);
-
-                if (accordionHead.length && accordionBody.length) {
-                    accordionHead.removeClass('collapsed').attr('aria-expanded', 'true');
-                    accordionBody.addClass('show');
-                }
-                $('#m_accordion_dept_head_' + department_id).addClass('collapsed');
-                getLineData(department_id);
-            }, 2000);
-
-        }
-
-
-        }
-
-        
-        
         $(document).on('click', '.comp_txt img, .comp_txt a, .plant_txt img, .plant_txt a, .area_txt img, .area_txt a, .line_txt img, .line_txt a', function(event) {
             event.stopPropagation(); // Prevent the accordion from toggling
         });
@@ -913,8 +969,6 @@ $isDeleteIconAvailable = $this->UserPersona->getAccessLevelData(array(
 
     $(document).on('click','.edit_line_popup',function(){
         var line_id = $(this).data('line-id');
-
-        
         $.ajax({
             type: 'get',
             url: site_url + 'admin/settings/infra/SetupInfraNewController/getLineData/' + line_id,
