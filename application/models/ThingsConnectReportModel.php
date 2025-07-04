@@ -546,7 +546,17 @@ Class ThingsConnectReportModel extends CI_Model
         if(!$this->db->table_exists($arg['tablename'])){
             return false;
         }
-        $this->db->select("p.shift, p.shift_date, TIME(p.starttime_working) AS shift_hour_start,TIME(p.endtime_working) AS shift_hour_end,CONCAT(TIME(p.starttime_working), ' - ', TIME(p.endtime_working)) AS hours, p.machine_id, p.machine_name,CASE WHEN (ROUND(SUM(p.uptime))/60) > 60 THEN  60 ELSE ROUND((SUM(p.uptime))/60) END AS uptime,CASE WHEN (ROUND(SUM(p.uptime))/60) >= 60 THEN 0 ELSE ROUND(SUM(p.downtime)) END AS downtime,(CASE WHEN (ROUND(SUM(p.uptime))/60) > 60 THEN  60 ELSE ROUND((SUM(p.uptime))/60) END) + (CASE WHEN (ROUND(SUM(p.uptime))/60) >= 60 THEN 0 ELSE ROUND(SUM(p.downtime)) END) AS available_minutes,ROUND(SUM(p.npa)) AS npa,p.starttime_working, p.endtime_working,p.model_id,(CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN p.model_name ELSE 'No Plan' end) AS model_name");
+
+        // @Nilesh@04072025
+        // minda hostname base condition added
+        //  cdgn-iot.mindacorp.com
+        // $hostname = parse_url(site_url(), PHP_URL_HOST);
+        // if($hostname == "cdgn-iot.mindacorp.com"){
+            $this->db->select("p.shift, p.shift_date, TIME(p.starttime_working) AS shift_hour_start,TIME(p.endtime_working) AS shift_hour_end,CONCAT(TIME(p.starttime_working), ' - ', TIME(p.endtime_working)) AS hours, p.machine_id, p.machine_name,CASE WHEN (ROUND(SUM(p.uptime))/60) > 60 THEN  60 ELSE ROUND((SUM(p.uptime))/60) END AS uptime,CASE WHEN (ROUND(SUM(p.uptime))/60) >= 60 THEN 0 ELSE ROUND(SUM(p.downtime)) END AS downtime,(CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN (CASE WHEN (ROUND(SUM(p.uptime))/60) > 60 THEN  60 ELSE ROUND((SUM(p.uptime))/60) END) + (CASE WHEN (ROUND(SUM(p.uptime))/60) >= 60 THEN 0 ELSE ROUND(SUM(p.downtime)) END) ELSE 0 END) AS available_minutes,(CASE WHEN (ROUND(SUM(p.uptime))/60) > 60 THEN  60 ELSE ROUND((SUM(p.uptime))/60) END) + (CASE WHEN (ROUND(SUM(p.uptime))/60) >= 60 THEN 0 ELSE ROUND(SUM(p.downtime)) END) AS hour_minutes,ROUND(SUM(p.npa)) AS npa,p.starttime_working, p.endtime_working,p.model_id,(CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN p.model_name ELSE CONCAT('No Plan(', (CASE WHEN (ROUND(SUM(p.uptime))/60) > 60 THEN  60 ELSE ROUND((SUM(p.uptime))/60) END) + (CASE WHEN (ROUND(SUM(p.uptime))/60) >= 60 THEN 0 ELSE ROUND(SUM(p.downtime)) END) ,')') end) AS model_name");
+        // }else{
+            // $this->db->select("p.shift, p.shift_date, TIME(p.starttime_working) AS shift_hour_start,TIME(p.endtime_working) AS shift_hour_end,CONCAT(TIME(p.starttime_working), ' - ', TIME(p.endtime_working)) AS hours, p.machine_id, p.machine_name,CASE WHEN (ROUND(SUM(p.uptime))/60) > 60 THEN  60 ELSE ROUND((SUM(p.uptime))/60) END AS uptime,CASE WHEN (ROUND(SUM(p.uptime))/60) >= 60 THEN 0 ELSE ROUND(SUM(p.downtime)) END AS downtime,(CASE WHEN (ROUND(SUM(p.uptime))/60) > 60 THEN  60 ELSE ROUND((SUM(p.uptime))/60) END) + (CASE WHEN (ROUND(SUM(p.uptime))/60) >= 60 THEN 0 ELSE ROUND(SUM(p.downtime)) END) AS available_minutes,ROUND(SUM(p.npa)) AS npa,p.starttime_working, p.endtime_working,p.model_id,(CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN p.model_name ELSE 'No Plan' end) AS model_name");
+        // }
+        // end
         $this->db->from($arg['tablename']." AS p");
 
         $this->db->where("(p.shift_date BETWEEN '".$arg['fromdate']."' AND '".$arg['todate']."')");
@@ -560,7 +570,17 @@ Class ThingsConnectReportModel extends CI_Model
             $this->db->where("p.shift", $arg['shift']);
         }
 
-        $this->db->having("(available_minutes > 0)");
+        // @Nilesh@04072025
+        // minda hostname base condition added
+        //  cdgn-iot.mindacorp.com
+
+        // if($hostname == "cdgn-iot.mindacorp.com"){
+            $this->db->having("(hour_minutes > 0)");
+        // }else{
+            // $this->db->having("(available_minutes > 0)");
+        // }
+
+        // end
 
         if($arg['searchValue']){
             $this->db->having("(p.shift LIKE '%".$arg['searchValue']."%' OR p.machine_name LIKE '%".$arg['searchValue']."%')");
