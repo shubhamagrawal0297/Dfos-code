@@ -1176,6 +1176,24 @@ Class FormViaFormMainModel extends CI_Model
             return array();
         }   
     }
+
+    // @mitesh@02072025#HiddenQuestionDrillDown 
+    public function getOptionDrilldownQuestionList($question_id)
+    {
+        $this->db->select('qa.*,op.ans_opt_question_name as option_name');
+        $this->db->from("form_via_form_main_fields_opt_questions qa");
+        $this->db->join("form_via_form_main_fields_opt_question_options op","op.ans_opt_question_id = qa.rel_option_id");
+        $this->db->where("qa.rel_opt_question_id", $question_id);
+        $this->db->where("qa.deleted_at","0000-00-00 00:00:00");
+        $this->db->group_by("qa.opt_question_id");
+        $res = $this->db->get("form_via_form_main_fields_opt_questions");
+        if ($res->num_rows() > 0){
+            return $res->result();
+        }else{
+            return array();
+        }  
+    }
+
     public function getOptQuesOptions($question_id,$type)
     {
         $this->db->select('*');

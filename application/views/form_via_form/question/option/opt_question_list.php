@@ -32,7 +32,18 @@ $this->load->view("layout/header");
     <!-- Question start -->
     <div class="row">
         <div class="col-md-12 mb-3" style="text-align: right;">
-            <a class="btn btn-primary" href="<?=site_url();?>admin/formviaform/main/field/sections-questions/<?=$fvf_main_form_id;?>/<?=$fvf_section_id;?>">Back to Question</a>
+            <?php
+            $backUrl = "";
+            if($rel_option_id)
+            {
+                $backUrl = site_url()."admin/formviaform/option/question/add/".$fvf_main_field_id;
+            }
+            else
+            {
+                $backUrl = site_url()."admin/formviaform/main/field/sections-questions/$fvf_main_form_id/$fvf_section_id";
+            }
+            ?>
+            <a class="btn btn-primary" href="<?=$backUrl;?>">Back to Question</a>
         </div>
         <div class="col-md-12">
             <div class="m-portlet m-portlet--tab">
@@ -43,7 +54,7 @@ $this->load->view("layout/header");
                                 <i class="la la-gear"></i>
                             </span>
                             <h3 class="m-portlet__head-text">
-                                Option question add
+                                Add Option Question
                             </h3>
                         </div>
                     </div>
@@ -59,44 +70,78 @@ $this->load->view("layout/header");
                         <input type="hidden" name="opt_question_id" value="<?=$opt_question_id;?>">
                     <?php } ?>
                     <input type="hidden" name="fvf_main_field_id" value="<?=$fvf_main_field_id;?>">
+                    <input type="hidden" name="rel_opt_question_id" value="<?=$rel_option_id;?>">
 
                     <div class="m-portlet__body">
-                        <div class="col-md-12 row">
+                        <div class="col-md-12 row pl-5 pr-5">
                             <div class="col-md-4">
-                                <label class="form-label">Option Name<span id="alert">*</span></label>
-                                <select class="form-control m-select2" id="optionlist" name="option_id" required>
+                                <label class="form-label">Select Option<span id="alert">*</span></label>
+                                <select class="form-control m-select2" id="optionlist" name="<?=$rel_option_id?'rel_option_id':'option_id'?>" required>
                                     <option value="">---Select Section---</option>
                                     <?php
-                                    foreach ($options as $key => $value) {
+                                    foreach ($options as $key => $value) { //@mitesh@02072025#HiddenQuestionDrillDow
+                                        
+                                        if($rel_option_id)
+                                        {
+                                            $optoinValue = $value->ans_opt_question_id;
+                                            $optoinText = $value->ans_opt_question_name;
+                                            $selected =  isset($edit_data) && $edit_data->rel_option_id == $value->ans_opt_question_id ? 'selected' : '';
+                                        }
+                                        else
+                                        {
+                                            $optoinValue = $value->fvf_main_field_option_id;
+                                            $optoinText = $value->fvf_main_field_option_name;
+                                            $selected =  isset($edit_data) && $edit_data->option_id == $value->fvf_main_field_option_id ? 'selected' : '';
+                                        }
                                     ?>
-                                    <option value="<?=$value->fvf_main_field_option_id;?>"  <?=isset($edit_data) && $edit_data->option_id == $value->fvf_main_field_option_id ? 'selected' : '';?>><?=$value->fvf_main_field_option_name;?></option>
+                                    <option value="<?=$optoinValue;?>"  <?=$selected?>><?=$optoinText;?></option>
                                     <?php
                                     }
                                     ?>
                                 </select>
                             </div>
                             <div class="col-md-8">
-                                <label class="form-label">
-                                Question Name<span id="alert">*</span>
-                                </label>
+                                <label class="form-label">Question Title<span id="alert">*</span></label>
                                 <input class="form-control m-input" type="text" value="<?=isset($opt_question_id) ? $edit_data->opt_question_name : '';?>" name="opt_question_name" required="">
                             </div>
                             <div class="col-md-6 mt-3">
                                 <label class="form-label">Answer Type<span id="alert">*</span></label>
                                 <select class="form-control m-select2" id="answerTypeList" name="answer_type" required>
-                                    <option value="">---Select Answer Type---</option>
                                     <?php
-                                    // error_reporting(E_ALL);
-                                    // ini_set('display_errors', '1');
-                                    $answer_type = $this->FormViaFormMainModel->formViaFormFieldTypes("form_via_form_field_types");
-                                    foreach ($answer_type as $key => $value) {
+                                    if($rel_option_id)
+                                    {
+                                        ?>
+                                        <option value="Drilldown" selected>Drilldown</option>
+                                        <?php
+                                    }
+                                    else
+                                    {
                                     ?>
-                                    <option value="<?=$value->fvf_field_type_name;?>"  <?=isset($edit_data) && $edit_data->answer_type == $value->fvf_field_type_name ? 'selected' : '';?>><?=$value->fvf_field_type_label;?></option>
-                                    <?php 
-                                        }
+                                        <option value="">---Select Answer Type---</option>
+                                        <?php
+                                        // error_reporting(E_ALL);
+                                        // ini_set('display_errors', '1');
+                                        $answer_type = $this->FormViaFormMainModel->formViaFormFieldTypes("form_via_form_field_types");
+                                        foreach ($answer_type as $key => $value) {
+                                        ?>
+                                        <option value="<?=$value->fvf_field_type_name;?>"  <?=isset($edit_data) && $edit_data->answer_type == $value->fvf_field_type_name ? 'selected' : '';?>><?=$value->fvf_field_type_label;?></option>
+                                        <?php 
+                                            }
+                                    }
                                     ?>
                                 </select>
                             </div>
+                            <?php
+                            if($rel_option_id)
+                            {
+                            ?>
+                            <div class="col-md-6 mt-3">
+                                <label class="form-label">Drilldown URL<span id="alert">*</span></label>
+                                <input class="form-control m-input" type="url" value="<?=isset($opt_question_id) ? $edit_data->drilldown_url : '';?>" name="drilldown_url" required="">
+                            </div>
+                            <?php
+                            }
+                            ?>
                             <div class="col-md-12 mt-3">
                                 <div id="QuestionOptions">
                                     <div id="RadioOption" style="<?=isset($edit_data) && $edit_data->answer_type == "Radio" ? '' : 'display: none;';?>">
@@ -293,7 +338,14 @@ $this->load->view("layout/header");
                                     <button type="Submit" class="btn btn-success">
                                         Submit
                                     </button>
-                                    <a href="<?=site_url();?>admin/formviaform/option/question/add/<?=$fvf_main_field_id;?>" class="btn btn-secondary">
+                                    <?php
+                                    $cancelButtonUrl = site_url()."admin/formviaform/option/question/add/$fvf_main_field_id";
+                                    if($rel_option_id)
+                                    {
+                                        $cancelButtonUrl = site_url()."admin/formviaform/option/question/add/$fvf_main_field_id?rel_option_id=$rel_option_id";
+                                    }
+                                    ?>
+                                    <a href="<?=$cancelButtonUrl?>" class="btn btn-secondary">
                                         Cancel
                                     </a>
                                 </div>
@@ -331,8 +383,18 @@ $this->load->view("layout/header");
                             <td><?=$value->option_name;?></td>
                             <td><?=$value->answer_type;?></td>
                             <td>
-                                <a href="<?=site_url();?>admin/formviaform/option/question/add/<?=$fvf_main_field_id;?>?opt_question_id=<?=$value->opt_question_id;?>"><i class="flaticon-edit-1 editIcon"></i></a>
-                                <a href="<?=site_url();?>admin/formviaform/option/question/delete/<?=$value->opt_question_id;?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon"></i></a>
+                                <a href="<?=site_url();?>admin/formviaform/option/question/add/<?=$fvf_main_field_id;?>?opt_question_id=<?=$value->opt_question_id;?>&rel_option_id=<?=$rel_option_id?>">
+                                    <i class="flaticon-edit-1 editIcon" title="Edit"></i>
+                                </a>
+                                <a href="<?=site_url();?>admin/formviaform/option/question/delete/<?=$value->opt_question_id;?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon" title="Delete"></i></a>
+                                <?php
+                                if($value->answer_type == "Dropdown")
+                                {
+                                ?>
+                                    <a href="<?=site_url();?>admin/formviaform/option/question/add/<?=$fvf_main_field_id;?>?rel_option_id=<?=$value->opt_question_id;?>"><i class="fa fa-plus-circle deleteIcon" title="Add Drilldown Questions"></i></a>
+                                <?php
+                                }
+                                ?>
                             </td>
                         </tr>
                         <?php
