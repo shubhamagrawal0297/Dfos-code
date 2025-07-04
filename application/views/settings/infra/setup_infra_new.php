@@ -130,9 +130,6 @@ $isDeleteIconAvailable = $this->UserPersona->getAccessLevelData(array(
     .add-site-icon:hover{
         cursor: pointer;
     }
-    h5{
-        margin:15px;
-    }
 
 </style>
 
@@ -253,31 +250,41 @@ $isDeleteIconAvailable = $this->UserPersona->getAccessLevelData(array(
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="exampleModalLabel modal-title">Add Site</h5>
+                <h5 class="modal-title" id="exampleModalLabel">Add Site</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                 <span aria-hidden="true">&times;</span>
                 </button>
             </div>
-            <form class="m-form m-form--fit m-form--label-align-right" id="site_form" method="post" action="<?=site_url();?>admin/site/insert">
-
-                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
-
-                <div class="modal-body">
+            <div class="modal-body">
+                <form class="m-form m-form--fit" id="site_form" method="post" action="<?=site_url();?>admin/site/insert">
+                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
                     <div class="m-portlet__body">
-                    <input type="hidden" name="site_id" value="">
-                        <div class="form-group m-form__group row">
-                            <label for="example-email-input" class="form-label">
-                                Site Name <span class="required-star">*</span>
-                            </label>
-                            <input class="form-control m-input" type="text" value="" id="example-email-input" name="site_name" required="">
+                        <input type="hidden" name="site_id" value="">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label for="example-email-input" class="form-label">
+                                        Site Name <span class="required-star">*</span>
+                                    </label>
+                                    <input class="form-control m-input" type="text" value="" id="example-email-input" name="site_name" required="">
+                                </div>
+                            </div>
                         </div>
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                    <button type="Submit" class="btn btn-success">Submit</button>
-                </div>  
-            </form>
+                    <div class="m-portlet__foot m-portlet__foot--fit">
+                        <div class="m-form__actions">
+                            <div class="row">
+                                <div class="col-12">
+                                    <button type="Submit" class="btn btn-success">
+                                        Submit
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
 </div>
@@ -293,32 +300,50 @@ $isDeleteIconAvailable = $this->UserPersona->getAccessLevelData(array(
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
-            <form class="m-form m-form--fit m-form--label-align-right" id="plant_form" method="post" action="<?=site_url();?>admin/plant/insert">
-
-                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
-
-                <div class="modal-body">
+            <div class="modal-body">
+                <form class="m-form m-form--fit" id="plant_form" method="post" action="<?=site_url();?>admin/plant/insert">
+                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
                     <input type="hidden" name="plant_id" value="">
                     <input type="hidden" name="site_id" value="">
                     <input type="hidden" name="return_url" value="<?=site_url();?>admin/infra/view/new"> <!--//@kiran@13062025-->
 
                     <div class="m-portlet__body">
-                        <div class="form-group m-form__group row">
-                            <label for="example-email-input" class="form-label">
-                                Name <span class="required-star">*</span>
-                            </label>
-                            <input class="form-control m-input" type="text" value="" id="example-email-input" name="plant_name" required="">
-                        </div>
-                        <div class="form-group m-form__group row">
-                            <input type="checkbox" style="width: 20px;height: 18px;margin-right: 8px;" class="" name="is_tracking_allowed" value="1"> Allow User Tracking
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label for="example-email-input" class="form-label">
+                                        Name <span class="required-star">*</span>
+                                    </label>
+                                    <input placeholder="Enter Name" class="form-control m-input" type="text" value="" id="example-email-input" name="plant_name" required="">
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <div class="m-checkbox-inline mt-1">
+                                        <label class="m-checkbox m-checkbox--brand">
+                                            <input type="checkbox" name="is_tracking_allowed" value="1"> Allow User Tracking
+                                            <span></span>
+                                        </label>
+                                    </div>
+                                    <!-- <input type="checkbox" style="width: 20px;height: 18px;margin-right: 8px;" class="" name="is_tracking_allowed" value="1"> Allow User Tracking -->
+                                </div>
+                            </div>
                         </div>
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                    <button type="Submit" class="btn btn-success">Submit</button>
-                </div>  
-            </form>
+                    <div class="m-portlet__foot m-portlet__foot--fit">
+                        <div class="m-form__actions">
+                            <div class="row">
+                                <div class="col-12">
+                                    <button type="Submit" class="btn btn-success">
+                                        Submit
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>  
+                </form>
+            </div>
         </div>
     </div>
 </div>
@@ -334,30 +359,39 @@ $isDeleteIconAvailable = $this->UserPersona->getAccessLevelData(array(
                 <span aria-hidden="true">&times;</span>
                 </button>
             </div>
-            <form class="m-form m-form--fit m-form--label-align-right" id="dept_form" method="post" action="<?=site_url();?>admin/department/insert">
-
-                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
-
-                <div class="modal-body">
+            <div class="modal-body">
+                <form class="m-form m-form--fit" id="dept_form" method="post" action="<?=site_url();?>admin/department/insert">
+                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
                     <input type="hidden" name="site_id" value="">
                     <input type="hidden" name="plant_id" value="">
                     <input type="hidden" name="department_id" value="">
                     <input type="hidden" name="return_url" value="<?=site_url();?>admin/infra/view/new"> <!--//@kiran@13062025-->
                     <div class="m-portlet__body">
-                            
-                        <div class="form-group m-form__group row">
-                            <label for="example-email-input" class="form-label">
-                                Name <span class="required-star">*</span>
-                            </label>
-                            <input class="form-control m-input" type="text" value="" id="example-email-input" name="department_name" required="">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label for="example-email-input" class="form-label">
+                                        Name <span class="required-star">*</span>
+                                    </label>
+                                    <input placeholder="Enter Name" class="form-control m-input" type="text" value="" id="example-email-input" name="department_name" required="">
+                                </div>
+                            </div>
                         </div>
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                    <button type="Submit" class="btn btn-primary">Submit</button>
-                </div>
-            </form>
+                    <div class="m-portlet__foot m-portlet__foot--fit">
+                        <div class="m-form__actions">
+                            <div class="row">
+                                <div class="col-12">
+                                    <button type="Submit" class="btn btn-success">
+                                        Submit
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>  
+                </form>
+            </div>
         </div>
     </div>
 </div>
@@ -373,32 +407,39 @@ $isDeleteIconAvailable = $this->UserPersona->getAccessLevelData(array(
                 <span aria-hidden="true">&times;</span>
                 </button>
             </div>
-            <form class="m-form m-form--fit m-form--label-align-right" id="line_form" method="post" action="<?=site_url();?>admin/line/insert">
-
-                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
-
-                <div class="modal-body">
-                <!--        <input type="hidden" name="site_id" value="<?=$row->site_id;?>">
-                    <input type="hidden" name="plant_id" value="<?=$p_row->plant_id;?>"> -->
+            <div class="modal-body">
+                <form class="m-form m-form--fit m-form--label-align-right" id="line_form" method="post" action="<?=site_url();?>admin/line/insert">
+                    <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
                     <input type="hidden" name="line_id" value="">
                     <input type="hidden" name="site_id" value="">
                     <input type="hidden" name="plant_id" value="">
                     <input type="hidden" name="department_id" value="">
                     <div class="m-portlet__body">
-                            
-                        <div class="form-group m-form__group row">
-                            <label for="example-email-input" class="form-label">
-                                Name <span class="required-star">*</span>
-                            </label>
-                            <input class="form-control m-input" type="text" value="" id="example-email-input" name="line_name" required="">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label for="example-email-input" class="form-label">
+                                        Name <span class="required-star">*</span>
+                                    </label>
+                                    <input placeholder="Enter Name" class="form-control m-input" type="text" value="" id="example-email-input" name="line_name" required="">
+                                </div>
+                            </div>
                         </div>
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-                    <button type="Submit" class="btn btn-primary">Submit</button>
-                </div>
-            </form>
+                    <div class="m-portlet__foot m-portlet__foot--fit">
+                        <div class="m-form__actions">
+                            <div class="row">
+                                <div class="col-12">
+                                    <button type="Submit" class="btn btn-success">
+                                        Submit
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
 </div>
