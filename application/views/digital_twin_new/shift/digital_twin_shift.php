@@ -31,7 +31,7 @@ $this->load->view("layout/header");
     #shiftAddEditView .modal-body {
         padding-left: 0px !important;
     }
-    #sample_1 tr td:nth-child(6) { padding: 5px 30px; }
+    #sample_1 tr td:nth-child(7) { padding: 5px 30px; }
     
 </style>
 <div class="m-content">
@@ -46,12 +46,12 @@ $this->load->view("layout/header");
                 <thead>
                     <tr>
                         <th>ID</th>
+                        <th>Action</th>
                         <th>Shift Name</th>
                         <th>Start Time</th>
                         <th>End Time</th>
                         <th>Total Hours</th>
                         <th>Working Days</th>
-                        <th>Action</th>
                     </tr>
                 </thead>
             </table>
@@ -149,23 +149,6 @@ function ajaxTableLoad(is_filter=null){
         },
         'columns': [
             { data: 'shift_id', width: '20%'},
-            { data: 'shift_name' },
-            { data: 'start_time' },
-            { data: 'end_time' },
-            { data: 'total_hours' },
-            // { data: 'working_days' },
-            {
-                data: 'working_days',
-                render: function (data, type, row, meta) {
-                    if (!data) return '';
-                    var days = data.split(',');
-                    var html = '';
-                    days.forEach(function(day) {
-                        html += `<span class="weekday-badge">${day.trim().substring(0, 3).toUpperCase()}</span> `;
-                    });
-                    return html;
-                }
-            },
             {
                 data:'',
                 // class:'text-center',
@@ -189,6 +172,23 @@ function ajaxTableLoad(is_filter=null){
                 },
                 width: '20%'
 
+            },
+            { data: 'shift_name' },
+            { data: 'start_time' },
+            { data: 'end_time' },
+            { data: 'total_hours' },
+            // { data: 'working_days' },
+            {
+                data: 'working_days',
+                render: function (data, type, row, meta) {
+                    if (!data) return '';
+                    var days = data.split(',');
+                    var html = '';
+                    days.forEach(function(day) {
+                        html += `<span class="weekday-badge">${day.trim().substring(0, 3).toUpperCase()}</span> `;
+                    });
+                    return html;
+                }
             },
         ]
     });

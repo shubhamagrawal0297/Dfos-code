@@ -73,7 +73,7 @@ Class ThingsConnectReportModel extends CI_Model
             return false;
         }
         // echo "<pre>";print_r($arg);exit;
-        $this->db->select("p.shift,p.shift_date,TIME(p.starttime_working) AS shift_hour_start,TIME(p.endtime_working) AS shift_hour_end,CONCAT(TIME(p.starttime_working),' - ',TIME(p.endtime_working)) AS hours,p.machine_id,p.machine_name,ROUND(SUM(p.uptime)) AS uptime,ROUND(SUM(p.available_minutes)) AS available_minutes,ROUND(SUM(p.npa)) AS npa,ROUND(SUM(p.available_minutes) - SUM(p.uptime)) AS stoptime,ROUND(SUM(p.downtime) - SUM(p.npa)) AS downtime,p.starttime_working,p.endtime_working,p.model_id,(CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN p.model_name ELSE 'No Plan' end) AS model_name");
+        $this->db->select("p.shift,p.shift_date,TIME(p.starttime_working) AS shift_hour_start,TIME(p.endtime_working) AS shift_hour_end,CONCAT(TIME(p.starttime_working),' - ',TIME(p.endtime_working)) AS hours,p.machine_id,p.machine_name,ROUND(SUM(p.uptime)) AS uptime,(CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN ROUND(SUM(p.available_minutes)) ELSE 0 end) AS available_minutes,ROUND(SUM(p.available_minutes)) AS hour_minutes,ROUND(SUM(p.npa)) AS npa,ROUND(SUM(p.available_minutes) - SUM(p.uptime)) AS stoptime,ROUND(SUM(p.downtime) - SUM(p.npa)) AS downtime,p.starttime_working,p.endtime_working,p.model_id,(CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN p.model_name ELSE CONCAT('No Plan (',ROUND(SUM(p.available_minutes)),' mins)') end) AS model_name");
         $this->db->from($arg['tablename']." AS p");
         // $this->db->where("p.shift_date", $arg['fromdate']);
 
@@ -87,7 +87,7 @@ Class ThingsConnectReportModel extends CI_Model
 
         // $this->db->where_in('p.machine_id', $arg['resource_id']);  // This is the WHERE clause
 
-        $this->db->having("(available_minutes > 0)");
+        $this->db->having("(hour_minutes > 0)");
 
         // @Nilesh@290425##planning active or inactive filter apply
         if(!empty($arg['planning_type']) && $arg['planning_type'] == 1){

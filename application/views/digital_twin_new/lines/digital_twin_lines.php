@@ -8,7 +8,7 @@ $this->load->view("layout/header");
     .resourceOperatorBtn {
         font-size: 20px;
     }
-    #sample_1 td:nth-child(6),#sample_1 td:nth-child(7) { max-width: 100px !important; }
+    #sample_1 td:nth-child(7),#sample_1 td:nth-child(8) { max-width: 100px !important; }
 </style>
 <div class="m-content">
     <?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
@@ -19,13 +19,13 @@ $this->load->view("layout/header");
                 <thead>
                     <tr>
                         <th>ID</th>
+                        <th>Action</th>
                         <th>Line Name</th>
                         <th>Add Metrix</th>
                         <th>Area</th>
                         <th>Plant</th>
                         <th>Operator</th>
                         <th>Resource</th>
-                        <th>Action</th>
                     </tr>
                 </thead>
             </table>
@@ -121,7 +121,7 @@ function ajaxTableLoad(is_filter=null){
                 text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
                 titleAttr: 'Excel',
                 exportOptions: {
-                    columns: [0, 1, 3, 4, 5, 6], // Export only specific columns (ID, Line Name, Area, Plant, Operator, Resource)
+                    columns: [0, 2, 4, 5, 6, 7], // Export only specific columns (ID, Line Name, Area, Plant, Operator, Resource)
                     //columns: ':not(:last-child)', // Export all columns except the last one (Action column)
                     format: {
                         body: function(data, row, column, node) {
@@ -158,27 +158,10 @@ function ajaxTableLoad(is_filter=null){
             }
         },
         'columns': [
-            { data: 'line_id'},
-            { data: 'line_name' },
+            { data: 'line_id', width: '10%' },
             {
                 data:'',
-                class:'text-center',
-                render: function (data, type, detail, meta) {
-                    var html_action = '';
-                    if(detail.machine_status == 1){
-                        // html_action += `<a href="${site_url}admin/line/model/plan/${detail.line_id}" class="btn btn-blueButton ml-2 mb-2">Add Matrix</a>`;
-
-                        html_action += `<a class="" href="${site_url}admin/line/model/plan/${detail.line_id}" title="Add Matrix" ><img src="<?= site_url(); ?>assets/image_used/Vector.svg?>" alt="Add Matrix" class="deleteIcon ml-0" style="width: 17px; height: 17px;"></a>`;
-                    }
-                    return html_action;
-                },
-            },
-            { data: 'area_name' },
-            { data: 'plant_name' },
-            { data: 'operator_assigned'},
-            { data: 'resource'},
-            {
-                data:'',
+                width: '20px',
                 class:'text-center',
                 render: function (data, type, detail, meta) {
                     
@@ -207,6 +190,24 @@ function ajaxTableLoad(is_filter=null){
                     ';
                 },
             },
+            { data: 'line_name' },
+            {
+                data:'',
+                class:'text-center',
+                render: function (data, type, detail, meta) {
+                    var html_action = '';
+                    if(detail.machine_status == 1){
+                        // html_action += `<a href="${site_url}admin/line/model/plan/${detail.line_id}" class="btn btn-blueButton ml-2 mb-2">Add Matrix</a>`;
+
+                        html_action += `<a class="" href="${site_url}admin/line/model/plan/${detail.line_id}" title="Add Matrix" ><img src="<?= site_url(); ?>assets/image_used/Vector.svg?>" alt="Add Matrix" class="deleteIcon ml-0" style="width: 17px; height: 17px;"></a>`;
+                    }
+                    return html_action;
+                },
+            },
+            { data: 'area_name' },
+            { data: 'plant_name' },
+            { data: 'operator_assigned'},
+            { data: 'resource'},
         ]
     });
 }

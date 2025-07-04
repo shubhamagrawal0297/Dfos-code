@@ -40,7 +40,7 @@ $this->load->view("layout/header");
 				<div class="m-portlet__head-title">
 					<h3 class="m-portlet__head-text"><?=$locations ? $locations->location_name : '';?> / Shift Based Production Planning Add</h3>
 					<!-- <i class="fa fa-calculator" id="getPlan" onclick="functionModelChange('1')" style="font-size: 30px;color: #555696;margin-top: 3px;cursor: pointer;" title="Get Plan Production" ></i> -->
-					<a href="javascript:void(0)" id="getPlan" onclick="functionModelChange('1')" title="Get Plan Production" class="btn btn-white btn-calculate"><img src="<?=site_url();?>assets/image_used/calculator.svg" width="16px" style="margin-right: 8px;">Calculate</a>
+					<!-- <a href="javascript:void(0)" id="getPlan" onclick="functionModelChange('1')" title="Get Plan Production" class="btn btn-white btn-calculate"><img src="<?=site_url();?>assets/image_used/calculator.svg" width="16px" style="margin-right: 8px;">Calculate</a> -->
 				</div>
 			</div>
 		</div>
@@ -70,14 +70,15 @@ $this->load->view("layout/header");
 							<tr id="rowId_1">
 								<td>
 									<div class="input-group date">
-										<input class="form-control m-input plandate plantdate_1" id="plandate" type="text" value="<?=(!empty($edit_data) && $edit_data->plan_date != '0000-00-00' ? date('d-m-Y',strtotime($edit_data->plan_date)) : date('d-m-Y'));?>" name="plandate[]" placeholder="DD-MM-YYYY" readonly >
+										<input class="form-control m-input plantdate_1" id="shiftPlanDate_1" type="text" value="<?=(!empty($edit_data) && $edit_data->plan_date != '0000-00-00' ? date('d-m-Y',strtotime($edit_data->plan_date)) : date('d-m-Y'));?>" name="plandate[]" placeholder="DD-MM-YYYY" readonly >
 										<span class="input-group-addon">
 											<i class="la la-calendar"></i>
 										</span>
 									</div>
 								</td>
 								<td>
-									<select class="form-control model-id m-input" id="modelId_1" onchange="functionModelChange('1')" name="mould_id[]">
+									<!-- onchange="functionModelChange('1')" -->
+									<select class="form-control model-id m-input" id="modelId_1" name="mould_id[]">
 										<option value="">Select Model</option>
 										<?php if(!empty($mould_list)) : ?>
 											<?php foreach ($mould_list as $key => $value) : ?>
@@ -97,7 +98,7 @@ $this->load->view("layout/header");
 									</select>
 								</td>
 								<td>
-									<div class='input-group date' id='datefilter'>
+									<div class='input-group date' id='shiftStartDate_1'>
 										<input type='text' name="start_date[]" class="form-control m-input startDate_1" value="<?=(!empty($edit_data) && $edit_data->start_date != '0000-00-00' ? date('d-m-Y',strtotime($edit_data->start_date)) : date('d-m-Y'));?>" readonly  placeholder="DD-MM-YYYY" data-date-format="DD-MM-YYYY"/>
 										<span class="input-group-addon">
 											<i class="la la-calendar"></i>
@@ -110,8 +111,8 @@ $this->load->view("layout/header");
 									</div>
 								</td>
 								<td>
-									<div class='input-group date datefilter1' id="datefilter1">
-										<input type='text' name="end_date[]" class="dateEnd form-control m-input endDate_1" value="<?=(!empty($edit_data) && $edit_data->end_date != '0000-00-00' ? date('d-m-Y',strtotime($edit_data->end_date)) : date('d-m-Y'));?>" readonly  placeholder="DD-MM-YYYY" data-date-format="dd-mm-yyyy"/>
+									<div class='input-group date' id="shiftEndDate_1">
+										<input type='text' name="end_date[]" class="form-control m-input endDate_1" value="<?=(!empty($edit_data) && $edit_data->end_date != '0000-00-00' ? date('d-m-Y',strtotime($edit_data->end_date)) : date('d-m-Y'));?>" readonly  placeholder="DD-MM-YYYY" data-date-format="dd-mm-yyyy"/>
 										<span class="input-group-addon">
 											<i class="la la-calendar"></i>
 										</span>
@@ -127,7 +128,10 @@ $this->load->view("layout/header");
 									<input type='number' class="form-control m-input timePlan" name="total_plan_production[]" id="totalProduction_1" value="<?=(!empty($edit_data) ? $edit_data->total_plan_production : '');?>" readonly required />
 								</td>
 								<td align="center">
-									<img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="unitkpideleterow" onclick="functionDeleteRow('1')" data-id="" data-rel="checkboxOptionTable">
+
+									<img src="<?=site_url();?>assets/image_used/calculator.svg" onclick="functionModelChange('1')" title="Calculate" width="16px" style="cursor: pointer;">
+
+									<img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="unitkpideleterow" onclick="functionDeleteRow('1')" data-id="" data-rel="checkboxOptionTable" title="Delete" >
 								</td>
 							</tr>
 						</tbody>
@@ -601,22 +605,9 @@ $this->load->view("layout/header");
     });
     $('#start_time').timepicker({minuteStep: 1,secondStep: 1,showSeconds: true,showMeridian: false});
     $('#end_time').timepicker({minuteStep: 1,secondStep: 1,showSeconds: true,showMeridian: false});
+	
 
-    $('#plandate').datepicker({
-        format: 'dd-mm-yyyy',
-	    changeMonth: true,
-		changeYear: true,
-        todayBtn: "linked",
-        clearBtn: true,
-        todayHighlight: true,
-        orientation: "bottom left",
-		startDate: new Date(), // Disable past dates
-        templates: {
-            leftArrow: '<i class="la la-angle-left"></i>',
-            rightArrow: '<i class="la la-angle-right"></i>'
-        }
-    });
-    $('#datefilter').datepicker({
+	$("#shiftStartDate_1").datepicker({
        	format: 'dd-mm-yyyy',
 	    changeMonth: true,
 		changeYear: true,
@@ -630,7 +621,23 @@ $this->load->view("layout/header");
             rightArrow: '<i class="la la-angle-right"></i>'
         }
     });
-    $('#datefilter1').datepicker({
+
+	$("#shiftEndDate_1").datepicker({
+       	format: 'dd-mm-yyyy',
+	    changeMonth: true,
+		changeYear: true,
+        todayBtn: "linked",
+        clearBtn: true,
+        todayHighlight: true,
+        orientation: "bottom left",
+		startDate: new Date(), // Disable past dates
+        templates: {
+            leftArrow: '<i class="la la-angle-left"></i>',
+            rightArrow: '<i class="la la-angle-right"></i>'
+        }
+    });
+
+    $('#shiftPlanDate_1').datepicker({
         format: 'dd-mm-yyyy',
 	    changeMonth: true,
 		changeYear: true,
@@ -644,28 +651,23 @@ $this->load->view("layout/header");
             rightArrow: '<i class="la la-angle-right"></i>'
         }
     });
+    
 	$("#plan_end_time").timepicker({minuteStep: 1,secondStep: 1,showSeconds: true,showMeridian: false});
-	$('#plan_end_date').datepicker({
-        format: 'dd-mm-yyyy',
-	    changeMonth: true,
-		changeYear: true,
-        todayBtn: "linked",
-        clearBtn: true,
-        todayHighlight: true,
-        orientation: "bottom left",
-		startDate: new Date(), // Disable past dates
-        templates: {
-            leftArrow: '<i class="la la-angle-left"></i>',
-            rightArrow: '<i class="la la-angle-right"></i>'
-        }
-    });
+	
     var j = 1;
     $(".addNewRow").on("click", function (){
     	j++;
-    	//var rowHtml = '<div class="row col-md-12" id="rowId_'+j+'" ><div class="col-md-2 colwith"><div class="input-group date datefilter1" id="plandate"><input type="text" name="plandate[]" class="form-control m-input plantdate_'+j+'" value="" readonly  placeholder="MM/DD/YYYY"/><span class="input-group-addon"><i class="la la-calendar"></i></span></div></div><div class="col-md-2 colwith"><div class="form-group"><input type="hidden" value="" name="id[]"><select class="form-control m-input model-id" id="modelId_'+j+'" name="mould_id[]" required ><option value="">Select Model</option><?php if(!empty($mould_list)) : ?><?php foreach ($mould_list as $key => $value) : ?><option value="<?=$value->mould_id;?>" ><?=$value->mould_name;?></option><?php endforeach; ?><?php endif; ?></select></div></div><div class="col-md-2 colwith"><div class="form-group"><select class="form-control m-input" id="shiftid_'+j+'" name="shift_id[]" onchange="functionShiftUpdate('+j+')" required><option value="">All Shift</option><?php if(!empty($shift_list)) : ?><?php foreach ($shift_list as $skey => $svalue) : ?><option value="<?=$svalue->shift_id;?>"><?=$svalue->shift_name;?></option><?php endforeach; ?><?php endif; ?></select></div></div><div class="col-md-2 colwith"><div class="input-group date datefilter" id="datefilter"><input type="text" name="start_date[]" class="form-control m-input startDate_'+j+'" value="" readonly  placeholder="DD-MM-YYYY"/><span class="input-group-addon"><i class="la la-calendar"></i></span></div></div><div class="col-md-2 colwith"><div class="form-group"><input class="form-control m-input start_time startTime_'+j+'" onchange="functionCheckStartDate('+j+')" id="start_time" type="text" value="" name="start_time[]" required="" placeholder="00:00:00" ></div></div><div class="col-md-2 colwith"><div class="input-group date datefilter1" id="datefilter1"><input type="text" name="end_date[]" class="form-control m-input endDate_'+j+'" value="" readonly  placeholder="DD-MM-YYYY"/><span class="input-group-addon"><i class="la la-calendar"></i></span></div></div><div class="col-md-2 colwith"><div class="form-group"  ><input class="form-control m-input end_time endTime_'+j+'" onchange="functionCheckEndTime('+j+')" id="end_time" type="text" value="" name="end_time[]" required="" placeholder="00:00:00" ></div></div><div class="col-md-2 colwith"><div class="form-group" style="display: flex;" ><input type="hidden" name="total_npa[]" value="0" id="npaCount_'+j+'"><i class="fa fa-calculator" id="getPlan" onclick="functionModelChange('+j+')" style="font-size: 30px;color: #555696;margin-top: 3px;cursor: pointer;" title="Get Plan Production" ></i><input type="number" class="form-control m-input timePlan" id="totalProduction_'+j+'" name="total_plan_production[]"  value="0"   placeholder="" required /><i style="float: left;cursor: pointer;" class="fa fa-close mt-3 ml-3 unitkpideleterow" onclick="functionDeleteRow('+j+')" data-id="" data-rel="checkboxOptionTable"></i></div></div></div>';
+    	
+			// onchange="functionModelChange(`+j+`)"
+
+		var startDateId = "shiftStartDate_" + j;
+		var endDateId = "shiftEndDate_" + j;
+
+		var planDateId = "shiftPlanDate_" + j;
+
 		var rowHtml = `<tr id="rowId_`+j+`">
 								<td>
-									<div class="input-group date datefilter1" id="plandate">
+									<div class="input-group date" id="` + planDateId + `">
 										<input class="form-control m-input plantdate_`+j+`" type="text" value="<?=(!empty($edit_data) && $edit_data->plan_date != '0000-00-00' ? date('d-m-Y',strtotime($edit_data->plan_date)) : date('d-m-Y'));?>" name="plandate[]" placeholder="DD-MM-YYYY" readonly >
 										<span class="input-group-addon">
 											<i class="la la-calendar"></i>
@@ -673,7 +675,7 @@ $this->load->view("layout/header");
 									</div>
 								</td>
 								<td>
-									<select class="form-control model-id m-input" id="modelId_`+j+`" onchange="functionModelChange(`+j+`)" name="mould_id[]">
+									<select class="form-control model-id m-input" id="modelId_`+j+`" name="mould_id[]">
 										<option value="">Select Model</option>
 										<?php if(!empty($mould_list)) : ?>
 											<?php foreach ($mould_list as $key => $value) : ?>
@@ -693,7 +695,7 @@ $this->load->view("layout/header");
 									</select>
 								</td>
 								<td>
-									<div class='input-group date datefilter' id='datefilter'>
+									<div class='input-group date' id='` + startDateId + `'>
 										<input type='text' name="start_date[]" class="form-control m-input startDate_`+j+`" value="<?=(!empty($edit_data) && $edit_data->start_date != '0000-00-00' ? date('d-m-Y',strtotime($edit_data->start_date)) : date('d-m-Y'));?>" readonly  placeholder="DD-MM-YYYY" data-date-format="DD-MM-YYYY"/>
 										<span class="input-group-addon">
 											<i class="la la-calendar"></i>
@@ -706,7 +708,7 @@ $this->load->view("layout/header");
 									</div>
 								</td>
 								<td>
-									<div class='input-group date datefilter1' id='datefilter1'>
+									<div class='input-group date datefilter1' id='` + endDateId + `'>
 										<input type='text' name="end_date[]" class="dateEnd form-control m-input endDate_`+j+`" value="<?=(!empty($edit_data) && $edit_data->end_date != '0000-00-00' ? date('d-m-Y',strtotime($edit_data->end_date)) : date('d-m-Y'));?>" readonly  placeholder="DD-MM-YYYY" data-date-format="dd-mm-yyyy"/>
 										<span class="input-group-addon">
 											<i class="la la-calendar"></i>
@@ -723,6 +725,8 @@ $this->load->view("layout/header");
 									<input type='number' class="form-control m-input timePlan" name="total_plan_production[]" id="totalProduction_`+j+`" value="<?=(!empty($edit_data) ? $edit_data->total_plan_production : '');?>" readonly required />
 								</td>
 								<td align="center">
+									<img src="<?=site_url();?>assets/image_used/calculator.svg" onclick="functionModelChange(` + j + `)" width="16px" style="cursor: pointer;">
+
 									<img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="unitkpideleterow" onclick="functionDeleteRow(`+j+`)" data-id="" data-rel="checkboxOptionTable">
 								</td>
 							</tr>`;
@@ -731,7 +735,8 @@ $this->load->view("layout/header");
 		$(".shiftSelect").select2({placeholder:'Select Shift'});
     	$('.start_time').timepicker({minuteStep: 1,secondStep: 1,showSeconds: true,showMeridian: false});
     	$('.end_time').timepicker({minuteStep: 1,secondStep: 1,showSeconds: true,showMeridian: false});
-    	$('.datefilter').datepicker({
+
+		$("#" + startDateId).datepicker({
 	        format: 'dd-mm-yyyy',
 	    	changeMonth: true,
 			changeYear: true,
@@ -745,8 +750,22 @@ $this->load->view("layout/header");
 	            rightArrow: '<i class="la la-angle-right"></i>'
 	        }
 	    });
-    	$('.datefilter1').datepicker({
-			startDate: new Date(),
+		$("#" + endDateId).datepicker({
+	        format: 'dd-mm-yyyy',
+	    	changeMonth: true,
+			changeYear: true,
+	        todayBtn: "linked",
+	        clearBtn: true,
+	        todayHighlight: true,
+	        orientation: "bottom left",
+			startDate: new Date(), // Disable past dates
+	        templates: {
+	            leftArrow: '<i class="la la-angle-left"></i>',
+	            rightArrow: '<i class="la la-angle-right"></i>'
+	        }
+	    });
+
+    	$("#" + planDateId).datepicker({
 	        format: 'dd-mm-yyyy',
 	    	changeMonth: true,
 			changeYear: true,
@@ -823,6 +842,7 @@ $this->load->view("layout/header");
 				        clearBtn: true,
 				        todayHighlight: true,
 				        orientation: "bottom left",
+						startDate: new Date(), // Disable past dates
 				        templates: {
 				            leftArrow: '<i class="la la-angle-left"></i>',
 				            rightArrow: '<i class="la la-angle-right"></i>'
@@ -840,6 +860,7 @@ $this->load->view("layout/header");
 				        clearBtn: true,
 				        todayHighlight: true,
 				        orientation: "bottom left",
+						startDate: new Date(), // Disable past dates
 				        templates: {
 				            leftArrow: '<i class="la la-angle-left"></i>',
 				            rightArrow: '<i class="la la-angle-right"></i>'
@@ -864,6 +885,7 @@ $this->load->view("layout/header");
 		        clearBtn: true,
 		        todayHighlight: true,
 		        orientation: "bottom left",
+				startDate: new Date(), // Disable past dates
 		        templates: {
 		            leftArrow: '<i class="la la-angle-left"></i>',
 		            rightArrow: '<i class="la la-angle-right"></i>'
@@ -876,6 +898,7 @@ $this->load->view("layout/header");
 		        clearBtn: true,
 		        todayHighlight: true,
 		        orientation: "bottom left",
+				startDate: new Date(), // Disable past dates
 		        templates: {
 		            leftArrow: '<i class="la la-angle-left"></i>',
 		            rightArrow: '<i class="la la-angle-right"></i>'
@@ -976,7 +999,7 @@ $this->load->view("layout/header");
                 	if(response_data != 'false'){
                 		alert(response_data);
                 		$(startTime).val('0:00:00');
-                		$(endDate).val('0:00:00');
+                		$(endTime).val('0:00:00');
                 		$(startDate).val('');
 	        			$(endDate).val('');
 						$(startDate).datepicker("destroy");
