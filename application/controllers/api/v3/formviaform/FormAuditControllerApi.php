@@ -699,10 +699,11 @@ class FormAuditControllerApi extends REST_Controller
                 if ($ncData->task_status != 2):
                     $ncData->is_task_submit = 1;
                 endif;
-                if (!$ncData->task_responsibility_id && $ncData->workflow_userids):
+                //@kiran@04072025 - Accept button related code commented hide accept button in NC-closure screen
+                /*if (!$ncData->task_responsibility_id && $ncData->workflow_userids):
                     $ncData->is_task_accept_btn = 1;
                     $ncData->is_task_submit = 0;
-                endif;
+                endif;*/
                 if (isset($ncData->ncform_obj->nc_form_id)):
                     $ncData->ncform_obj->is_nc_form_btn = !$ncAuditData->fvf_main_audit_id && !$ncData->is_task_accept_btn && $ncData->is_task_submit ? 1 : 0;
                     $ncData->is_task_submit = 0;
