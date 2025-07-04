@@ -411,6 +411,7 @@
     .select2-dropdown{
             z-index: 1050 !important;
         }
+    .dropdown-menu.show { display: block !important; }
 </style>
 
 <script>
