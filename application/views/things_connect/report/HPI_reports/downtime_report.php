@@ -145,6 +145,7 @@
 								<!-- <th>Stop Time</th> -->
 								<th>Downtime (mins.)</th>
 								<th>Planned Downtime (mins.)</th>
+								<th>UnPlanned Downtime (mins.)</th>
 								<th>Downtime Reason</th>
 								<th>Station Master</th>
 								<th>Remark</th>
@@ -160,6 +161,7 @@
 								<th></th>
 								<th></th> <!-- Total will be inserted here for 'uptime' -->
 								<!-- <th></th> -->
+								<th></th>
 								<th></th>
 								<th></th>
 								<th></th> <!-- Total will be inserted here for 'downtime' -->
@@ -470,6 +472,7 @@
 			//	{data: 'stoptime',className: 'text-right'},
 				{data: 'downtime',className: 'text-right'},
 				{data: 'planned_downtime',className: 'text-right'},
+				{data: 'unplanned_downtime',className: 'text-right'},
 				{data: 'reasons_list'},
 				{data: 'station_master'},
 				{data: 'remark'}
