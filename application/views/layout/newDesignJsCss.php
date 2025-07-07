@@ -420,6 +420,7 @@
         font-size: 16px !important;
     }
     .m-accordion__item-title { padding-left: 0 !important;}
+    .dropdown-menu.show { display: block !important; }
 </style>
 
 <script>
