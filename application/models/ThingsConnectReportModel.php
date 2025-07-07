@@ -135,6 +135,11 @@ Class ThingsConnectReportModel extends CI_Model
             // echo $this->db->last_query();exit;
 
             $value->reasons_list = $this->SitefunctionIot->get_reason_list($resource_ids);
+
+            $arg_array = array("resource_id" => $value->machine_id,"shift_date" => $value->shift_date, "shift_start" => $value->shift_hour_start, "shift_end" => $value->shift_hour_end, "planned_status" => 1);
+            $value->planned_downtime = $this->get_downtime_count($arg_array);
+            $arg_array["planned_status"] = 0;
+            $value->unplanned_downtime = $this->get_downtime_count($arg_array);
             
             // station master get
             $value->station_master = $this->db->query("SELECT GROUP_CONCAT(mt.master_name) AS station_master FROM tbl_hourly_downtime_reason AS dt JOIN tbl_station_master AS mt ON mt.id = dt.station_master_id WHERE dt.resource_id = ".$value->machine_id." AND dt.shift_hours_start = '".$value->shift_hour_start."' AND dt.shift_hours_end = '".$value->shift_hour_end."' AND DATE(dt.rejection_date) = '".$value->shift_date."' AND dt.deleted_at = '0000-00-00 00:00:00'")->row()->station_master ?? "";
@@ -144,7 +149,7 @@ Class ThingsConnectReportModel extends CI_Model
             // echo $this->db->last_query();echo"<br>";
 
             // planned downtime 
-            $value->planned_downtime = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$value->machine_id,"SUM(downtime_minutes) as downtime_minutes",array("DATE(rejection_date)"=>$value->shift_date,"shift_hours_start"=>$value->shift_hour_start,"shift_hours_end"=>$value->shift_hour_end),"","","","row")->downtime_minutes ?? 0;
+            // $value->planned_downtime = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$value->machine_id,"SUM(downtime_minutes) as downtime_minutes",array("DATE(rejection_date)"=>$value->shift_date,"shift_hours_start"=>$value->shift_hour_start,"shift_hours_end"=>$value->shift_hour_end),"","","","row")->downtime_minutes ?? 0;
             // echo $this->db->last_query();exit;
 
             $downtime_reason = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$value->machine_id,"GROUP_CONCAT(rejection_id) as rejection_assigned",array("DATE(rejection_date)"=>$value->shift_date,"shift_hours_start"=>$value->shift_hour_start,"shift_hours_end"=>$value->shift_hour_end),"","","","row");
@@ -152,15 +157,23 @@ Class ThingsConnectReportModel extends CI_Model
             $static_reason = "";
             if(!empty($reasons_ids) && in_array(123456,$reasons_ids)){
                 $static_reason .= "Planned Downtime,";
+                $static_downtime_count = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$value->machine_id,"SUM(downtime_minutes) as downtime_minutes",array("rejection_id" => 123456,"DATE(rejection_date)"=>$value->shift_date,"shift_hours_start"=>$value->shift_hour_start,"shift_hours_end"=>$value->shift_hour_end),"","","","row")->downtime_minutes ?? 0;
+                $value->planned_downtime = $value->planned_downtime + $static_downtime_count;
             }
             if(!empty($reasons_ids) && in_array(123457,$reasons_ids)){
                 $static_reason .= "Preventive Maintenance,";
+                $static_downtime_count = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$value->machine_id,"SUM(downtime_minutes) as downtime_minutes",array("rejection_id" => 123457,"DATE(rejection_date)"=>$value->shift_date,"shift_hours_start"=>$value->shift_hour_start,"shift_hours_end"=>$value->shift_hour_end),"","","","row")->downtime_minutes ?? 0;
+                $value->planned_downtime = $value->planned_downtime + $static_downtime_count;
             }
             if(!empty($reasons_ids) && in_array(123458,$reasons_ids)){
                 $static_reason .= "Tool Preventive Maintenance,";
+                $static_downtime_count = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$value->machine_id,"SUM(downtime_minutes) as downtime_minutes",array("rejection_id" => 123458,"DATE(rejection_date)"=>$value->shift_date,"shift_hours_start"=>$value->shift_hour_start,"shift_hours_end"=>$value->shift_hour_end),"","","","row")->downtime_minutes ?? 0;
+                $value->planned_downtime = $value->planned_downtime + $static_downtime_count;
             }
             if(!empty($reasons_ids) && in_array(123459,$reasons_ids)){
                 $static_reason .= "Other Downtime No Plan,";
+                $static_downtime_count = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$value->machine_id,"SUM(downtime_minutes) as downtime_minutes",array("rejection_id" => 123459,"DATE(rejection_date)"=>$value->shift_date,"shift_hours_start"=>$value->shift_hour_start,"shift_hours_end"=>$value->shift_hour_end),"","","","row")->downtime_minutes ?? 0;
+                $value->planned_downtime = $value->planned_downtime + $static_downtime_count;
             }
             $reasonsList = $this->SitefunctionIot->get_reason_list($reasons_ids);
 
@@ -171,6 +184,10 @@ Class ThingsConnectReportModel extends CI_Model
 
         // $data = $result;
         return $data;
+    }
+
+    public function get_downtime_count($arg){
+        return $this->db->query("SELECT SUM(dm.downtime_minutes) as downtime_minutes FROM tbl_hourly_downtime_reason AS dm JOIN tbl_reason_master AS rm ON rm.id = dm.rejection_id WHERE dm.resource_id = ".$arg['resource_id']." AND DATE(dm.rejection_date) = '".$arg['shift_date']."' AND dm.shift_hours_start = '".$arg['shift_start']."' AND dm.shift_hours_end =  '".$arg['shift_end']."' AND rm.planned_reason = ".$arg['planned_status'])->row()->downtime_minutes ?? 0;
     }
 
     // @nilesh@14082024 rejection report data filter 
@@ -546,7 +563,17 @@ Class ThingsConnectReportModel extends CI_Model
         if(!$this->db->table_exists($arg['tablename'])){
             return false;
         }
-        $this->db->select("p.shift, p.shift_date, TIME(p.starttime_working) AS shift_hour_start,TIME(p.endtime_working) AS shift_hour_end,CONCAT(TIME(p.starttime_working), ' - ', TIME(p.endtime_working)) AS hours, p.machine_id, p.machine_name,CASE WHEN (ROUND(SUM(p.uptime))/60) > 60 THEN  60 ELSE ROUND((SUM(p.uptime))/60) END AS uptime,CASE WHEN (ROUND(SUM(p.uptime))/60) >= 60 THEN 0 ELSE ROUND(SUM(p.downtime)) END AS downtime,(CASE WHEN (ROUND(SUM(p.uptime))/60) > 60 THEN  60 ELSE ROUND((SUM(p.uptime))/60) END) + (CASE WHEN (ROUND(SUM(p.uptime))/60) >= 60 THEN 0 ELSE ROUND(SUM(p.downtime)) END) AS available_minutes,ROUND(SUM(p.npa)) AS npa,p.starttime_working, p.endtime_working,p.model_id,(CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN p.model_name ELSE 'No Plan' end) AS model_name");
+
+        // @Nilesh@04072025
+        // minda hostname base condition added
+        //  cdgn-iot.mindacorp.com
+        // $hostname = parse_url(site_url(), PHP_URL_HOST);
+        // if($hostname == "cdgn-iot.mindacorp.com"){
+            $this->db->select("p.shift, p.shift_date, TIME(p.starttime_working) AS shift_hour_start,TIME(p.endtime_working) AS shift_hour_end,CONCAT(TIME(p.starttime_working), ' - ', TIME(p.endtime_working)) AS hours, p.machine_id, p.machine_name,CASE WHEN (ROUND(SUM(p.uptime))/60) > 60 THEN  60 ELSE ROUND((SUM(p.uptime))/60) END AS uptime,CASE WHEN (ROUND(SUM(p.uptime))/60) >= 60 THEN 0 ELSE ROUND(SUM(p.downtime)) END AS downtime,(CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN (CASE WHEN (ROUND(SUM(p.uptime))/60) > 60 THEN  60 ELSE ROUND((SUM(p.uptime))/60) END) + (CASE WHEN (ROUND(SUM(p.uptime))/60) >= 60 THEN 0 ELSE ROUND(SUM(p.downtime)) END) ELSE 0 END) AS available_minutes,(CASE WHEN (ROUND(SUM(p.uptime))/60) > 60 THEN  60 ELSE ROUND((SUM(p.uptime))/60) END) + (CASE WHEN (ROUND(SUM(p.uptime))/60) >= 60 THEN 0 ELSE ROUND(SUM(p.downtime)) END) AS hour_minutes,ROUND(SUM(p.npa)) AS npa,p.starttime_working, p.endtime_working,p.model_id,(CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN p.model_name ELSE CONCAT('No Plan(', (CASE WHEN (ROUND(SUM(p.uptime))/60) > 60 THEN  60 ELSE ROUND((SUM(p.uptime))/60) END) + (CASE WHEN (ROUND(SUM(p.uptime))/60) >= 60 THEN 0 ELSE ROUND(SUM(p.downtime)) END) ,')') end) AS model_name");
+        // }else{
+            // $this->db->select("p.shift, p.shift_date, TIME(p.starttime_working) AS shift_hour_start,TIME(p.endtime_working) AS shift_hour_end,CONCAT(TIME(p.starttime_working), ' - ', TIME(p.endtime_working)) AS hours, p.machine_id, p.machine_name,CASE WHEN (ROUND(SUM(p.uptime))/60) > 60 THEN  60 ELSE ROUND((SUM(p.uptime))/60) END AS uptime,CASE WHEN (ROUND(SUM(p.uptime))/60) >= 60 THEN 0 ELSE ROUND(SUM(p.downtime)) END AS downtime,(CASE WHEN (ROUND(SUM(p.uptime))/60) > 60 THEN  60 ELSE ROUND((SUM(p.uptime))/60) END) + (CASE WHEN (ROUND(SUM(p.uptime))/60) >= 60 THEN 0 ELSE ROUND(SUM(p.downtime)) END) AS available_minutes,ROUND(SUM(p.npa)) AS npa,p.starttime_working, p.endtime_working,p.model_id,(CASE WHEN p.model_name IS NOT NULL AND p.model_name != '' THEN p.model_name ELSE 'No Plan' end) AS model_name");
+        // }
+        // end
         $this->db->from($arg['tablename']." AS p");
 
         $this->db->where("(p.shift_date BETWEEN '".$arg['fromdate']."' AND '".$arg['todate']."')");
@@ -560,7 +587,17 @@ Class ThingsConnectReportModel extends CI_Model
             $this->db->where("p.shift", $arg['shift']);
         }
 
-        $this->db->having("(available_minutes > 0)");
+        // @Nilesh@04072025
+        // minda hostname base condition added
+        //  cdgn-iot.mindacorp.com
+
+        // if($hostname == "cdgn-iot.mindacorp.com"){
+            $this->db->having("(hour_minutes > 0)");
+        // }else{
+            // $this->db->having("(available_minutes > 0)");
+        // }
+
+        // end
 
         if($arg['searchValue']){
             $this->db->having("(p.shift LIKE '%".$arg['searchValue']."%' OR p.machine_name LIKE '%".$arg['searchValue']."%')");
@@ -596,6 +633,11 @@ Class ThingsConnectReportModel extends CI_Model
             // echo $this->db->last_query();exit;
 
             $value->reasons_list = $this->SitefunctionIot->get_reason_list($resource_ids);
+
+            $arg_array = array("resource_id" => $value->machine_id,"shift_date" => $value->shift_date, "shift_start" => $value->shift_hour_start, "shift_end" => $value->shift_hour_end, "planned_status" => 1);
+            $value->planned_downtime = $this->get_downtime_count($arg_array);
+            $arg_array["planned_status"] = 0;
+            $value->unplanned_downtime = $this->get_downtime_count($arg_array);
             
             // station master get
             $value->station_master = $this->db->query("SELECT GROUP_CONCAT(mt.master_name) AS station_master FROM tbl_hourly_downtime_reason AS dt JOIN tbl_station_master AS mt ON mt.id = dt.station_master_id WHERE dt.resource_id = ".$value->machine_id." AND dt.shift_hours_start = '".$value->shift_hour_start."' AND dt.shift_hours_end = '".$value->shift_hour_end."' AND DATE(dt.rejection_date) = '".$value->shift_date."' AND dt.deleted_at = '0000-00-00 00:00:00'")->row()->station_master ?? "";
@@ -605,7 +647,7 @@ Class ThingsConnectReportModel extends CI_Model
             // echo $this->db->last_query();echo"<br>";
 
             // planned downtime 
-            $value->planned_downtime = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$value->machine_id,"SUM(downtime_minutes) as downtime_minutes",array("DATE(rejection_date)"=>$value->shift_date,"shift_hours_start"=>$value->shift_hour_start,"shift_hours_end"=>$value->shift_hour_end),"","","","row")->downtime_minutes ?? 0;
+            // $value->planned_downtime = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$value->machine_id,"SUM(downtime_minutes) as downtime_minutes",array("DATE(rejection_date)"=>$value->shift_date,"shift_hours_start"=>$value->shift_hour_start,"shift_hours_end"=>$value->shift_hour_end),"","","","row")->downtime_minutes ?? 0;
             // echo $this->db->last_query();exit;
 
             $downtime_reason = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$value->machine_id,"GROUP_CONCAT(rejection_id) as rejection_assigned",array("DATE(rejection_date)"=>$value->shift_date,"shift_hours_start"=>$value->shift_hour_start,"shift_hours_end"=>$value->shift_hour_end),"","","","row");
@@ -613,15 +655,23 @@ Class ThingsConnectReportModel extends CI_Model
             $static_reason = "";
             if(!empty($reasons_ids) && in_array(123456,$reasons_ids)){
                 $static_reason .= "Planned Downtime,";
+                $static_downtime_count = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$value->machine_id,"SUM(downtime_minutes) as downtime_minutes",array("rejection_id" => 123456,"DATE(rejection_date)"=>$value->shift_date,"shift_hours_start"=>$value->shift_hour_start,"shift_hours_end"=>$value->shift_hour_end),"","","","row")->downtime_minutes ?? 0;
+                $value->planned_downtime = $value->planned_downtime + $static_downtime_count;
             }
             if(!empty($reasons_ids) && in_array(123457,$reasons_ids)){
                 $static_reason .= "Preventive Maintenance,";
+                $static_downtime_count = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$value->machine_id,"SUM(downtime_minutes) as downtime_minutes",array("rejection_id" => 123457,"DATE(rejection_date)"=>$value->shift_date,"shift_hours_start"=>$value->shift_hour_start,"shift_hours_end"=>$value->shift_hour_end),"","","","row")->downtime_minutes ?? 0;
+                $value->planned_downtime = $value->planned_downtime + $static_downtime_count;
             }
             if(!empty($reasons_ids) && in_array(123458,$reasons_ids)){
                 $static_reason .= "Tool Preventive Maintenance,";
+                $static_downtime_count = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$value->machine_id,"SUM(downtime_minutes) as downtime_minutes",array("rejection_id" => 123458,"DATE(rejection_date)"=>$value->shift_date,"shift_hours_start"=>$value->shift_hour_start,"shift_hours_end"=>$value->shift_hour_end),"","","","row")->downtime_minutes ?? 0;
+                $value->planned_downtime = $value->planned_downtime + $static_downtime_count;
             }
             if(!empty($reasons_ids) && in_array(123459,$reasons_ids)){
                 $static_reason .= "Other Downtime No Plan,";
+                $static_downtime_count = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$value->machine_id,"SUM(downtime_minutes) as downtime_minutes",array("rejection_id" => 123459,"DATE(rejection_date)"=>$value->shift_date,"shift_hours_start"=>$value->shift_hour_start,"shift_hours_end"=>$value->shift_hour_end),"","","","row")->downtime_minutes ?? 0;
+                $value->planned_downtime = $value->planned_downtime + $static_downtime_count;
             }
             $reasonsList = $this->SitefunctionIot->get_reason_list($reasons_ids);
 
