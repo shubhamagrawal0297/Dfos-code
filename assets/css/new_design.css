@@ -420,3 +420,7 @@
     }
     .m-accordion__item-title { padding-left: 0 !important;}
     .dropdown-menu.show { display: block !important; }
+    .m-accordion.m-accordion--bordered .m-accordion__item, 
+    .m-accordion.m-accordion--default .m-accordion__item {
+        border: 1px solid #E1E2E9 !important;
+    }

@@ -130,6 +130,7 @@ $isDeleteIconAvailable = $this->UserPersona->getAccessLevelData(array(
     .add-site-icon:hover{
         cursor: pointer;
     }
+    .m-accordion__item h5 { margin: 10px; }
 
 </style>
 
