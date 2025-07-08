@@ -84,6 +84,7 @@ class Form_audit_model extends CI_Model
         //@kiran@02072024 - normal user able to see all the audits on search issue resolved - in array added
         if (in_array($arg->activity_type, [1, 3]) && $arg->user_role == 5):
             $adminModules = $arg->user_admin_modules && is_string($arg->user_admin_modules) ? array_filter(explode(',', $arg->user_admin_modules)) : false;
+            /*//Code commented by @kiran@08072025
             if ($adminModules):
                 $this->db->where("
                     CASE 
@@ -99,7 +100,23 @@ class Form_audit_model extends CI_Model
                     $this->db->where("a.user_id",$arg->user_id);
                 endif;
                 //end
+            endif;*/
+
+            //@kiran@08072025 - Improvement - Module Admin can view all audits submitted for assigned modules
+            if ($adminModules):
+                $this->db->where("( a.module_id IN (" . implode(',', $adminModules) . ") OR a.user_id = {$arg->user_id} )");
+            else:
+                $this->db->where("
+                    CASE 
+                        WHEN 
+                            f.is_section_wise_audit = 1 THEN find_in_set({$arg->user_id},(SELECT GROUP_CONCAT(DISTINCT user_id) FROM form_via_form_main_audit_answers WHERE fvf_main_audit_id = a.fvf_main_audit_id))
+                        ELSE
+                            a.user_id = {$arg->user_id} 
+                    END
+                ");
             endif;
+            //end@kiran@08072025
+
         // Else, show all module audits to the Normal Admin.
         endif;
         //End@kiran@17062024

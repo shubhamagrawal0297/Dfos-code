@@ -2045,6 +2045,9 @@ class ModuleController extends CI_Controller
             $this->CommonConnectionModel->updateData("modules", "module_id", $id, $deleteUp);
             //@maulik@mixpanel-11/11/2024
             $moduleData = $this->Sitefunction->fetchData("modules",array("module_id"=>$id),"module_name")[0]??"";
+
+            //@kiran@08072025 - Remove module id from users.user_admin_modules column on module deletion
+            $this->db->query("UPDATE users SET user_admin_modules = TRIM(BOTH ',' FROM REPLACE(CONCAT(',', user_admin_modules, ','), ',$id,', ',')) WHERE FIND_IN_SET($id, user_admin_modules) > 0");
             
             $this->MixPanelModal->trackActivity(
                 $this->user_id,
