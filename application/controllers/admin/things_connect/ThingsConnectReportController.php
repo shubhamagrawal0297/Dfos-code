@@ -410,6 +410,7 @@
                 $this->data['filterTo'] = $filterTo;
                 $this->data['station_master_list'] = $this->ThingsConnectModel->table_master_list($resource_id,$this->company_id);
                 $this->data['report_columns'] = $this->ReportColumnDynamicModel->reportColumnsDisplay(array("module_id"=>$this->module_id,"report_type"=>"downtime_add_popup"));    
+                $this->data['model_id'] = $model_id;
                 // echo "<pre>";print_r($this->data['report_columns']);exit;
                 $this->load->view("things_connect/report/HPI_reports/downtime_add",$this->data);
                 // $this->load->view("reason_master/hourly_rejected_reason",$this->data);
