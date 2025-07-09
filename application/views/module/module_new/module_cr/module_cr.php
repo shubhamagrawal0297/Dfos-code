@@ -44,6 +44,17 @@ $this->load->view("layout/header");
     #sample_1>tbody>tr>td {
         word-break: break-all;
     }
+    #sample_1 th#action-col, #sample_1 td#action-col,{
+        max-width: 300px !important;
+        min-width: 300px !important;
+    }
+
+    #sample_1 thead th#action-col {
+        max-width: 300px !important;
+        min-width: 300px !important;
+        white-space: normal;
+    }
+
 </style>
 <link href="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.css" rel="stylesheet">
 
@@ -98,7 +109,7 @@ $this->load->view("layout/header");
                         <th>CR Title</th>
                         <th>CR Subject</th>
                         <th>Created at Date</th>
-                        <th>Action</th>
+                        <th id="action-col">Action</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -108,12 +119,12 @@ $this->load->view("layout/header");
                             <td><?=$row->cr_title;?></td>
                             <td><?=$row->cr_subject;?></td>
                             <td><?=$row->created_at;?></td>
-                            <td>
-                                <a class="btn action_btn" href="<?=site_url();?>admin/module/cr/points/add/<?= $module_id ?>/<?=$row->id;?>" title="Add CR Points" ><i class="flaticon-settings-1 editIcon"></i></a>
-
+                            <td id="action-col">
+                                <a class="btn btn-primary" href="<?=site_url();?>admin/module/cr/points/add/<?= $module_id ?>/<?=$row->id;?>" title="Add CR Points" >Add CR Points</a>
+                                &nbsp;&nbsp;
                                 <a class="btn action_btn" href="<?=site_url();?>admin/module/cr/view/<?= $module_id ?>?id=<?=$row->id;?>" title="Edit"><i class="flaticon-edit-1 editIcon"></i></a>
-
-                                <a class="btn action_btn ml-1" href="<?=site_url();?>admin/module/cr/data/delete/<?=$row->id;?>" title="Delete" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon"></i></a>
+                                &nbsp;&nbsp;
+                                <a class="btn action_btn" href="<?=site_url();?>admin/module/cr/data/delete/<?=$row->id;?>" title="Delete" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o editIcon"></i></a>
 
 
                             </td>

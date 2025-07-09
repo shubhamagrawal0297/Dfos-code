@@ -120,10 +120,11 @@ $this->load->view("layout/header");
                             <td><?=$row->point_description;?></td>
                             <td><?=$row->point_attachment ? '<a href="'.site_url().IMAGES_UPLOAD_DISPLAY_PATH.$row->point_attachment_file_path.'" target="_blank">View File</a>' : ''?></td>
                             <td>
-                                <a href="<?=site_url();?>admin/module/cr/points/add/<?= $module_id ?>/<?= $cr_id ?>?id=<?=$row->id;?>">
+                                <a class="btn action_btn" href="<?=site_url();?>admin/module/cr/points/add/<?= $module_id ?>/<?= $cr_id ?>?id=<?=$row->id;?>">
                                     <i class="flaticon-edit-1 editIcon"></i>
                                 </a>
-                                <a href="<?=site_url();?>admin/module/cr/points/data/delete/<?=$row->id;?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon"></i></a>
+                                 &nbsp;&nbsp;
+                                <a class="btn action_btn" href="<?=site_url();?>admin/module/cr/points/data/delete/<?=$row->id;?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o editIcon"></i></a>
                             </td>
                         </tr>
                     <?php endforeach;?>
