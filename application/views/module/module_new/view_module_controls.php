@@ -410,6 +410,11 @@ $this->load->view("layout/header");
                             </a>
                         </div>
                     <?php endif; ?>
+                    <div class="col-2 controls_btn">
+                        <a href="<?=site_url('admin/module/cr/view/')?><?= $module_id ?>" class="btn" title="Module CR"><img src="<?= $base_url ?>assets/image_used/plane-tickets.png" alt="no img" />
+                            <h5>Module CR</h5>
+                        </a>
+                    </div>
                 <?php
                 endif; ?>
                 <?php if ($module_data->module_type == 'facility_reservations' && $user_role == 2) : ?>

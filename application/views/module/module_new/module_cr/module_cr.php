@@ -1,0 +1,146 @@
+<!-- By Maulik 22April2024 Created for module details -->
+<?php
+$login_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
+$user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
+$SITE_ID = $this->session->userdata("is_user_logged_in")['SITE_ID'];
+$PLANT_ID = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
+$this->load->view("layout/header");
+?>
+<style>
+    .renew-subs {
+        padding: 10px;
+        background-color: rgb(17, 28, 49);
+    }
+
+    .order-history-div {
+        color: black;
+        background-color: #f2f3f8;
+        padding-left: 8px;
+        padding-top: 9px;
+        padding-bottom: 3px;
+        margin-bottom: 5px;
+    }
+
+    .styled-textarea {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid #ccc;
+        border-radius: 10px;
+        font-size: 16px;
+        resize: vertical;
+        box-shadow: inset 0 1px 2px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+    }
+
+    .styled-textarea:focus {
+        border-color: #4A90E2;
+        box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.2);
+        outline: none;
+    }
+    .action-switch {
+		float: right;
+		margin-top: -50px;
+	}
+    #sample_1>tbody>tr>td {
+        word-break: break-all;
+    }
+</style>
+<link href="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.css" rel="stylesheet">
+
+<div class="m-content">
+    <div class="m-portlet m-portlet--mobile">
+        <?php $this->load->view("layout/flash_messages"); ?>
+        <div class="m-portlet__head">
+            <div class="m-portlet__head-caption">
+                <div class="m-portlet__head-title">
+                    <span class="m-portlet__head-icon m--hide">
+                        <i class="la la-gear"></i>
+                    </span>
+                    <h3 class="m-portlet__head-text">
+                        Module CR - <?= $module_details->module_name ?? '' ?>
+                    </h3>
+                </div>
+                <div class="action-switch">
+                    <a href="<?= site_url('admin/module/list/controls/'); ?><?=$module_id;?>" class="btn btn-secondary">Back</a>
+                </div>
+            </div>
+        </div>
+        <!-- @nilesh@13062025 ## module details changes  -->
+        <div class="m-portlet__body">
+            <form id="module_details_form" action="<?= site_url('admin/module/cr/data/store'); ?>" method="post" enctype="multipart/form-data" >
+                <input type="hidden" name="module_id" value="<?= $module_id ?>">
+                <input type="hidden" name="id" value="<?= ($edit_data->id ?? 0)?>">
+                <div class="row">
+                    <div class="col-md-12 form-group">
+                        <label for="cr_title">CR Title</label>
+                        <input class="form-control form-control-inline" type="text" id="cr_title" name="cr_title" value="<?= ($edit_data->cr_title ?? '') ?>" placeholder="Enter CR Title" autocomplete="off" required>
+                    </div>
+                    <div class="col-md-12 form-group">
+                        <label for="cr_subject">CR Subject</label>
+                        <textarea class="form-control form-control-inline styled-textarea" id="cr_subject" name="cr_subject" rows="5" cols="10" placeholder="Enter CR Subject" required><?= ($edit_data->cr_subject ?? '') ?></textarea>
+                    </div>
+                </div>
+                <div class="col-12 mt-3 text-right">
+                    <a href="<?=site_url();?>admin/module/cr/view/<?=$module_id;?>" class="btn default btn-secondary mt-4">Cancel</a>
+                    <button type="submit" class="btn default btn-success mt-4">Submit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- //@Nilesh@13062025#moduledetailnewrow -->
+    <div class="m-portlet m-portlet--mobile">
+        <div class="m-portlet__body table-responsive">
+            <table id="sample_1" class=" table-bordered display nowrap" style="width:100%">
+                <thead>
+                    <tr>
+                        <th>Module Name</th>
+                        <th>CR Title</th>
+                        <th>CR Subject</th>
+                        <th>Created at Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach($list as $row):?>
+                        <tr>
+                            <td><?= $module_details->module_name ?? '' ?></td>
+                            <td><?=$row->cr_title;?></td>
+                            <td><?=$row->cr_subject;?></td>
+                            <td><?=$row->created_at;?></td>
+                            <td>
+                                <a class="btn action_btn" href="<?=site_url();?>admin/module/cr/points/add/<?= $module_id ?>/<?=$row->id;?>" title="Add CR Points" ><i class="flaticon-settings-1 editIcon"></i></a>
+
+                                <a class="btn action_btn" href="<?=site_url();?>admin/module/cr/view/<?= $module_id ?>?id=<?=$row->id;?>" title="Edit"><i class="flaticon-edit-1 editIcon"></i></a>
+
+                                <a class="btn action_btn ml-1" href="<?=site_url();?>admin/module/cr/data/delete/<?=$row->id;?>" title="Delete" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon"></i></a>
+
+
+                            </td>
+                        </tr>
+                    <?php endforeach;?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <!-- end -->
+</div>
+
+<?php $this->load->view("layout/footer"); ?>
+<?php $this->load->view("layout/DatatableJsCss"); ?>
+
+<script type="text/javascript">
+    $('#sample_1').dataTable({
+        dom: 'Bfrtip',
+        order: [],
+        buttons: [
+            {extend: 'excel', text: 'Export to Excel'}  //'excel'
+        ],
+        aoColumnDefs: [
+            {
+                bSortable: false,
+                aTargets: [ -1 ]
+            }
+        ]
+    });
+</script>
