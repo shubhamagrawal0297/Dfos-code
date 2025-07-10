@@ -120,10 +120,18 @@
                                 <hr />
                             <?php endif; ?>
 
-                            <?php if ($value->answer_remark) : ?>
+                            <!-- @kiran@03072025#feature_answer_remark_label_web - code commented
+                              <?php if ($value->answer_remark) : ?>
                                 <p class="col-md-6"><strong>Remark : </strong><?= $value->answer_remark; ?></p>
                                 <br>
+                            <?php endif; ?> -->
+
+                            <!-- //@kiran@03072025#feature_answer_remark_label_web -->
+                            <?php if ($value->answer_remark) : ?>
+                                <p class="col-md-6"><strong><?=$value->answer_remark_label ? $value->answer_remark_label : 'Remark :';?> </strong><?= $value->answer_remark; ?></p>
+                                <br>
                             <?php endif; ?>
+                            <!-- end -->
 
                             <?php if ($value->task_remark) : ?>
                                 <p class="col-md-6"><strong>Task Remark : </strong><?= $value->task_remark; ?></p>

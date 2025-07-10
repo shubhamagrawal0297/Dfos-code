@@ -1490,7 +1490,11 @@
 
                             <!-- Answer Remark Div #AnswerRemark -->
                             <div id="answer_remark_div_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>" class="answer_remark_div mt-3" is_answer_remark_require="<?= ($value->is_answer_remark_required) ?>" style="display: <?= ($value->is_answer_remark_required) ? 'block' : 'none'; ?>;">
-                                <label class="form-label">Remark</label>
+
+                                <!-- @kiran@03072025#feature_answer_remark_label_web -->
+                                <label class="form-label"><?=$value->answer_remark_label ? $value->answer_remark_label : 'Remark';?></label>
+                                <!-- end@kiran -->
+
                                 <textarea id="answer_remark_field_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>" name="answer_remark[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]" class="required_input form-control" oninput="showClearButton(this,'clear_remark<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>')" <?= ($value->is_answer_remark_required) ? 'required' : ''; ?>><?= $answerRemark ?></textarea>
 
                                 <!-- Clear Remark button will only visible if remakr field have some value  -->

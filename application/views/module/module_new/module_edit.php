@@ -322,10 +322,11 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                             else{
                                 $module_image = site_url().IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/module-images/'.$edit_data->module_image;
                             }
+
+                            $thumbnailImage = base_url(THUMB_IMAGE);//@mitesh@10072025#ModuleThumbImage
                             ?>
 
-
-                            <img id="edit-module-image" src="<?= $module_image ?>" width="90" style="border: 1px solid black;background: grey;margin-top: 10px; margin-left:17px;">
+                            <img id="edit-module-image" src="<?= $module_image ?>" onerror="this.onerror=null; this.src='<?=$thumbnailImage?>';" width="90" style="border: 1px solid black;background: grey;margin-top: 10px; margin-left:17px;">
 
                             <input type="hidden" id="imageValue"  value="<?php echo $module_image; ?>">
                             <!--@gunjan@11062024-Update color for module section with preview-->
