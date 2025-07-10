@@ -38,6 +38,7 @@ class ReasonMasterController extends CI_Controller
         $this->data['result'] = $this->SitefunctionIot->get_data_by_id("tbl_station_master","company_id",$this->company_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"));
         $this->data['locations'] = $this->SitefunctionIot->get_data_by_id("locations","company_id",$this->company_id,"location_id,location_name,compatibility_status",array("compatibility_status"=>"1","deleted_at"=>"0000-00-00 00:00:00","location_status"=>1,"planning_required_status"=>1));
         // echo "<pre>";print_r($this->data['locations']);exit();
+        $this->data['active_tab'] = "station_master";
         $this->load->view("reason_master/station_master",$this->data);
         // echo "Station Master";
     }
@@ -54,6 +55,8 @@ class ReasonMasterController extends CI_Controller
         }
         $this->data['user_id'] = $this->user_id;
         $this->data['result'] = $this->SitefunctionIot->get_data_by_id("tbl_department_master","company_id",$this->company_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"));
+
+        $this->data['active_tab'] = "department";
         $this->load->view("reason_master/department_master",$this->data);
         // echo "Station Master";
     }
@@ -176,6 +179,8 @@ class ReasonMasterController extends CI_Controller
         
         $this->data['result'] = $this->SitefunctionIot->get_data_by_id("tbl_reason_master","company_id",$this->company_id,"*",array("reason_type"=>"rejection","deleted_at"=>"0000-00-00 00:00:00"),"id","DESC","");
         // echo "<pre>";print_r($this->data);exit();
+
+        $this->data['active_tab'] = "rejection_reason";
         $this->load->view("reason_master/rejection_reason",$this->data);
     }
     public function rejectionStore(){
@@ -254,6 +259,7 @@ class ReasonMasterController extends CI_Controller
         $this->data['user_id'] = $this->user_id;
         $this->data['result'] = $this->SitefunctionIot->get_data_by_id("tbl_reason_master","company_id",$this->company_id,"*",array("reason_type"=>"downtime","deleted_at"=>"0000-00-00 00:00:00"));
         $this->data['module_list'] = $this->SitefunctionIot->get_data_by_id("modules","company_id",$this->company_id,"module_id,module_name,module_status",array("module_type"=>"things_connect_performance","deleted_at"=>"0000-00-00 00:00:00","module_status"=>0));
+        $this->data['active_tab'] = "downtime_reason";
         $this->load->view("reason_master/downtime_reason",$this->data);
     }
     public function uptimeRejectedReason(){
@@ -701,6 +707,7 @@ class ReasonMasterController extends CI_Controller
         // echo $this->db->last_query();exit();
         // echo "<pre>";print_r($this->data['resource_list']);exit();
         // $this->data['mould_list'] = $this->Sitefunction->getIdWiseDataAllData("tbl_mould_planning","company_id",$this->company_id);
+        $this->data['active_tab'] = "add_model";
         $this->load->view("reason_master/model/model_add",$this->data);
     }
     // @Nilesh @14/02/2024 model list filter 
@@ -1040,6 +1047,8 @@ class ReasonMasterController extends CI_Controller
         $this->data['location_list'] = $this->SitefunctionIot->get_data_by_id("locations","company_id",$this->company_id,"location_id,location_name",array("compatibility_status"=>"1","deleted_at"=>"0000-00-00 00:00:00"));
         // $this->data['model_list'] = $this->SitefunctionIot->get_data_by_id("tbl_mould_planning","company_id",$this->company_id,"mould_id,mould_name",array("deleted_at"=>"0000-00-00 00:00:00"));
         $this->data['mapping_list'] = $this->SitefunctionIot->get_data_by_id("tbl_model_mapping","company_id",$this->company_id);
+
+        $this->data['active_tab'] = "inter_lock_map";
         $this->load->view("reason_master/model/model_mapping",$this->data);
     }
     /*

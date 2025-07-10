@@ -52,6 +52,6 @@
 <script type="text/javascript">
     $("#users").select2({
         placeholder:"Select Users",
-        dropdownParent: $("#consumption_model")
+        //dropdownParent: $("#consumption_model")
     });
 </script>
