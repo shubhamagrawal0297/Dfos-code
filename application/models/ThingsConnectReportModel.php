@@ -627,10 +627,13 @@ Class ThingsConnectReportModel extends CI_Model
             if($value->downtime <= 0){
                 $value->downtime = 0;
             }
-            // $station_master = $this->SitefunctionIot->get_station_master($value->machine_id,$hour_id,$fromdate);
 
-
-            // echo $this->db->last_query();exit;
+            #@Nilesh@10072025#whenever uptime in greater then available minutes set available minutes as update
+            #@Srijan Sir udpated on minda 
+            if($value->uptime > $value->available_minutes){
+                $value->uptime = $value->available_minutes;
+            }
+            // end
 
             $value->reasons_list = $this->SitefunctionIot->get_reason_list($resource_ids);
 
