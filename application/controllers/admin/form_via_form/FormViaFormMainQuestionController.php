@@ -3108,6 +3108,8 @@ class FormViaFormMainQuestionController extends CI_Controller
         //@kiran@30042025 - 383562 - Min/Max values of a Bluetooth answer type to be auto fetched & displayed while auditing.
         $is_sku_reference_field = $this->input->post("is_sku_reference_field");
 
+        $answer_remark_label = $this->input->post("answer_remark_label");//@kiran@03072025#feature_answer_remark_label
+
         //  echo '<pre>';
         // print_r($_POST);
         // die;
@@ -3274,6 +3276,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 "is_question_json" => $jsonData, //@gunjan@13072024 - Add is_question_json column to get text color and checkbox flag for question informationa nd specification
                 "question_prefix" => $question_prefix[$qkey] ? $question_prefix[$qkey] : '', //@maulik@12-11-2024 ##-question-prefix
                 "question_nc_approvers" => isset($question_nc_approvers[$qkey]) && is_array($question_nc_approvers[$qkey]) ? implode(',', $question_nc_approvers[$qkey]) : null, //@kiran@10012025#questionncapprovers
+                "answer_remark_label" => $answer_remark_label[$qkey] ? $answer_remark_label[$qkey] : null,//@kiran@03072025#feature_answer_remark_label
             );
             //@udit 17022024  attachment add 
             if (isset($model_type[$qkey]) && $model_type[$qkey] == 'Attachment') {
