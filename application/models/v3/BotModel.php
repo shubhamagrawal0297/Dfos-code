@@ -429,7 +429,7 @@ class BotModel extends CI_Model{
     }
 
     //@udit@01072025 389429 - Digital Twin Welcome email Mail to be triggered on Send Email Button to users 
-     public function sendMailUserBotStatic($arg){
+    public function sendMailUserBotStatic($arg){
        
         try{
             $user_id = $arg['user_id'];
@@ -443,7 +443,7 @@ class BotModel extends CI_Model{
             $dag_run_id = $this->getDagRunID(CURRENT_DATETIME);
             $audit_date_utc = gmdate('Y-m-d\TH:i:s\Z',strtotime(CURRENT_DATETIME));
             $audit_date_utc_interval = $audit_date_utc;
-            $botUrl = 'https://airflow.dfos.co:8080/api/v1/dags/universal_standard_bot_user_onboarding_mail/dagRuns'; //Fixed
+            $botUrl = 'https://airflowprod.dfos.co:8080/api/v1/dags/universal_standard_bot_user_onboarding_mail/dagRuns'; //Fixed
             $param_conf = (object)$arg;
 
             
@@ -512,7 +512,7 @@ class BotModel extends CI_Model{
             $dag_run_id = $this->getDagRunID(CURRENT_DATETIME);
             $audit_date_utc = gmdate('Y-m-d\TH:i:s\Z',strtotime(CURRENT_DATETIME));
             $audit_date_utc_interval = $audit_date_utc;
-            $botUrl = 'https://airflow.dfos.co:8080/api/v1/dags/universal_standard_bot_module_live_info_mail/dagRuns'; //Fixed
+            $botUrl = 'https://airflowprod.dfos.co:8080/api/v1/dags/universal_standard_bot_user_onboarding_mail/dagRuns'; //Fixed
             $param_conf = (object)$arg;
             
             $data = (object) array(
