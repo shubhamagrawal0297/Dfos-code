@@ -429,7 +429,7 @@ class BotModel extends CI_Model{
     }
 
     //@udit@01072025 389429 - Digital Twin Welcome email Mail to be triggered on Send Email Button to users 
-     public function sendMailUserBotStatic($arg){
+    public function sendMailUserBotStatic($arg){
        
         try{
             $user_id = $arg['user_id'];
@@ -443,7 +443,7 @@ class BotModel extends CI_Model{
             $dag_run_id = $this->getDagRunID(CURRENT_DATETIME);
             $audit_date_utc = gmdate('Y-m-d\TH:i:s\Z',strtotime(CURRENT_DATETIME));
             $audit_date_utc_interval = $audit_date_utc;
-            $botUrl = 'https://airflow.dfos.co:8080/api/v1/dags/universal_standard_bot_user_onboarding_mail/dagRuns'; //Fixed
+            $botUrl = 'https://airflowprod.dfos.co:8080/api/v1/dags/universal_standard_bot_user_onboarding_mail/dagRuns'; //Fixed
             $param_conf = (object)$arg;
 
             
@@ -497,5 +497,73 @@ class BotModel extends CI_Model{
             return false;
         }
     }
+
+    //@kiran@09072025 - send mail button - Send mail to all users of module
+    public function sendMailModuleBotStatic($arg){
+        try{
+            $module_id = $arg['module_id'];
+            if(!$module_id){
+                return false;
+            }
+            $botCredData = $this->botCredentials();
+            $apiUser = $botCredData['username'];
+            $apiPass = $botCredData['password'];
+
+            $dag_run_id = $this->getDagRunID(CURRENT_DATETIME);
+            $audit_date_utc = gmdate('Y-m-d\TH:i:s\Z',strtotime(CURRENT_DATETIME));
+            $audit_date_utc_interval = $audit_date_utc;
+            $botUrl = 'https://airflowprod.dfos.co:8080/api/v1/dags/universal_standard_bot_module_live_info_mail/dagRuns'; //Fixed
+            $param_conf = (object)$arg;
+            
+            $data = (object) array(
+                "dag_run_id" => $dag_run_id,
+                "note" => 'Module Welcome email will be triggered to users upon clicking the Send Email button.'
+            );
+            $data->conf = $param_conf;
+            $dataJson = json_encode($data);
+            $ch = curl_init($botUrl);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER ,true);
+            curl_setopt($ch, CURLOPT_ENCODING ,'');
+            curl_setopt($ch, CURLOPT_MAXREDIRS ,10);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 10); // Set timeout to 10 seconds
+            curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+            if($apiUser && $apiPass):
+                curl_setopt($ch, CURLOPT_USERPWD, "$apiUser:$apiPass");
+            endif;
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $dataJson);
+            curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+                'Content-Type: application/json',
+            ));
+            curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+            $response = curl_exec($ch);
+          
+            //@kiran@18092024 - BOT Log to be stored in DB
+            // Log the attempt regardless of success/failure
+            $responseData = $response ? json_decode($response) : null;
+
+            $logArg = array(
+                'bot_name' => 'Module send mail Bot',
+                'bot_url' => $botUrl,
+                'bot_data' => $dataJson,
+                "dag_run_id" => $data->dag_run_id,
+                "response_status" => $responseData->status ?? 'ERROR',
+                "response_data"=>$response ?? ''
+            );
+            $this->storeAirflowLog($logArg);
+            
+            if(curl_errno($ch)){
+                return false;//curl_error($ch) // There are some errors in api
+            }
+            curl_close($ch);
+            
+            return true;
+
+        } catch(Exception $e){
+            return false;
+        }
+    }
+    //end@kiran
+
 }
 ?>
