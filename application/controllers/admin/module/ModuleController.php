@@ -5264,4 +5264,29 @@ class ModuleController extends CI_Controller
         echo json_encode($response);
     }
     // end
+
+    //@kiran@09072025 - send mail button - Send mail to all users of module
+    public function sendMailModule(){
+        try {
+            $module_id = $this->input->post("module_id");
+            $module_data = $this->Sitefunction->fetchData("modules", array("module_id" => $module_id,"deleted_at"=>"0000-00-00 00:00:00"))[0] ?? "";
+            if (!$module_data) {
+                return false;
+            }
+            $this->load->model('v3/BotModel');
+            $botdataarg = array(
+                "module_id" => $module_id,
+                "url" => site_url()
+            );
+            $result = $this->BotModel->sendMailModuleBotStatic($botdataarg);
+            if (!$result) {
+                return false;
+            }
+            return true;
+        } catch (Exception $e) {
+            return false;
+        }
+    }
+    //end@kiran
+
 }
