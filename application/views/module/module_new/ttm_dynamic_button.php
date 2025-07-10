@@ -65,6 +65,7 @@ $nameLabel = $button_url_type == 3 || $button_url_type == 2 ? 'BOT' : 'Button';
     }
 </style>
 <div class="m-content">
+ 
     <div class="row">
         <div class="col-md-12">
             <div class="m-portlet m-portlet--tab">
@@ -184,7 +185,7 @@ $nameLabel = $button_url_type == 3 || $button_url_type == 2 ? 'BOT' : 'Button';
                                                 $tasktome = $edit_data->is_button_location_ar;
                                             }
                                             ?>
-                                            <option <?=is_array($tasktome) && in_array($keyL, $tasktome) ? 'selected' : '' ?> value="<?= $keyL; ?>">
+                                            <option <?= is_array($tasktome) && in_array($keyL, $tasktome) ? 'selected' : '' ?> value="<?= $keyL; ?>">
                                                 <?= $btnLocation; ?></option>
                                         <?php endforeach; ?>
                                     </select>
@@ -280,17 +281,17 @@ $nameLabel = $button_url_type == 3 || $button_url_type == 2 ? 'BOT' : 'Button';
                                 </tr>
                             </thead>
                             <tbody>
-                                <?php foreach($ttm_data as $data) :
-                                        $mainForm = $this->Sitefunction->getIdWiseData("form_via_form_main_forms","fvf_main_form_id",$data->checksheet_id);
-                                        $locationMapping = $ListLocationArray;
+                                <?php foreach ($ttm_data as $data) :
+                                    $mainForm = $this->Sitefunction->getIdWiseData("form_via_form_main_forms", "fvf_main_form_id", $data->checksheet_id);
+                                    $locationMapping = $ListLocationArray;
 
-                                        $locations = $data->is_button_location && is_string($data->is_button_location) ? explode(',', $data->is_button_location) : [];
-                                        
-                                        $locationNames = array_map(function($loc) use ($locationMapping) {
-                                            return $locationMapping[$loc] ?? $locationMapping[$loc];
-                                        }, $locations);
-                                        $data->is_button_location_names = implode(', ', $locationNames);
-                                    ?>
+                                    $locations = $data->is_button_location && is_string($data->is_button_location) ? explode(',', $data->is_button_location) : [];
+
+                                    $locationNames = array_map(function ($loc) use ($locationMapping) {
+                                        return $locationMapping[$loc] ?? $locationMapping[$loc];
+                                    }, $locations);
+                                    $data->is_button_location_names = implode(', ', $locationNames);
+                                ?>
                                     <tr>
                                         <td><?= $data->button_url_type == 2 ? 'BOT' : ($data->button_url_type == 3 ? 'BOT API' : 'Report Button'); ?>
                                         <td>
@@ -356,7 +357,7 @@ $nameLabel = $button_url_type == 3 || $button_url_type == 2 ? 'BOT' : 'Button';
 
 <!-- //@kiran@05072024#botforbutton -->
 <script type="text/javascript">
-    $(".button_url_type_cls").click(function (e) {
+    $(".button_url_type_cls").click(function(e) {
         let isEdit = `<?= $modules_url_id ?? ''; ?>`;
         if (isEdit) {
             alert("You can't change Button type while edit data");

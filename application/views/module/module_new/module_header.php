@@ -67,12 +67,19 @@ $current_uri = uri_string();
 
 <div class="row mb-0 p-4 bg-white ml-0 mr-0">
     <div class="col-md-12 btn-twin-header pl-0 pr-0">
-
         <div class="btn-div">
-            <a href="<?= site_url(); ?>admin/module/list/new" class="btn btn-twins <?= $current_uri == 'admin/module/list/new' ? 'btn-success' : 'btn-default'; ?> ">
+
+            <a href="<?= site_url(); ?>admin/module/list/new" class="btn btn-twins 
+    <?= (
+        $current_uri == 'admin/module/list/new' ||
+        strpos($current_uri, 'admin/module/list/controls/') === 0 ||
+        strpos($current_uri, 'admin/formviaform/notification/template') === 0
+    ) ? 'btn-success' : 'btn-default'; ?>">
                 Module List
             </a>
+
         </div>
+
         <div class="btn-div">
             <a href="<?= site_url(); ?>admin/module/info/data/view" class="btn btn-twins <?= $current_uri == 'admin/module/info/data/view' ? 'btn-success' : 'btn-default'; ?>">
                 Module Info Report

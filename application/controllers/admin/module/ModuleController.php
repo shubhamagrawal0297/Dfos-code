@@ -2064,6 +2064,7 @@ class ModuleController extends CI_Controller
 
     public function moduleURL()
     {
+        
         $module_id = $this->input->get("module_id");
 
         //@kiran@26112024#brokenaccesscontrol

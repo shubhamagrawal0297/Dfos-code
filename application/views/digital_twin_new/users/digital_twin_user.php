@@ -640,8 +640,6 @@ $(document).ready(function(){
     });
 
 // }
-
- 
 /*$('#sample_1').on('switchChange.bootstrapSwitch', '.user_notification_email', function(e, state) {*/
 // @maulik@06112024 - ## show confirmation popup while changing email notification status
 $(document).on('change', '.user_notification_email', function(e) {

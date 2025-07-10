@@ -87,15 +87,16 @@ $this->load->view("layout/header");
 
     /* end@maulik */
     .action-switch {
-		float: right;
-		margin-top: -50px;
-	}
+        float: right;
+        margin-top: -50px;
+    }
 </style>
 <div class="m-content">
     <!-- <div class="mb-4" style="text-align: right;">
         <a href="<?= site_url(); ?>admin/module/new/list" class="btn btn-secondary mr-3">Switch To Old</a>
     </div> -->
     <?php $this->load->view('module/module_new/module_header'); ?>
+
     <div class="m-portlet m-portlet--mobile  mt-20 rounded-12">
         <div class="m-portlet__head bg-white mt-20 rounded-12">
             <div class="m-portlet__head-caption">
@@ -104,7 +105,7 @@ $this->load->view("layout/header");
                     <h3 class="m-portlet__head-text">Module List</h3>
                 </div>
                 <div class="action-switch">
-                    <a href="<?= site_url('admin/module/info/data/view'); ?>" class="btn btn-primary">Module Info Report</a>
+                    <!-- <a href="<?= site_url('admin/module/info/data/view'); ?>" class="btn btn-primary">Module Info Report</a> -->
                 </div>
             </div>
         </div>
@@ -147,19 +148,21 @@ $this->load->view("layout/header");
 <div class="modal fade" id="modulesettingmodel" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
     <div class="modal-dialog" role="document">
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="exampleModalLabel">
-                    Module Settings
-                </h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">
-                        &times;
-                    </span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <div class="modulesetting_div">
+            <div class="m-portlet__body">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">
+                        Module Settings
+                    </h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">
+                            &times;
+                        </span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="modulesetting_div">
 
+                    </div>
                 </div>
             </div>
             <div class="modal-footer">
