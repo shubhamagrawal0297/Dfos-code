@@ -1,6 +1,6 @@
 <?php if (!empty($module_list)) : ?>
     <?php
-    $thumbnailImage = base_url('assets/thumbnails/module_thumbnail.png');//@mitesh@10072025#ModuleThumbImage
+    $thumbnailImage = base_url(THUMB_IMAGE);//@mitesh@10072025#ModuleThumbImage
     $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
     $user_name = $this->session->userdata("is_user_logged_in")['USER_NAME'];
     $company_id = $this->session->userdata('company_data')['company_id'];
