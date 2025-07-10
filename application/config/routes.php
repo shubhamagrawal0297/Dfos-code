@@ -3813,3 +3813,7 @@ $route['api/v4/formviaform/validate/scanned-qrcode'] = 'api/v4/formviaform/QRcod
 //@udit@01072025#389429 - Digital Twin Welcome email Mail to be triggered on Send Email Button to users
 
 $route['admin/digital-twin-new/send-mail'] = 'admin/digital_twin_new/DigitalTwinNewUserController/sendDigitalTwinWelcomeEmail';
+
+
+//@bhavesh@08072025 - New Dashboard for Module Listing
+$route['admin/dashboard/new'] = 'admin/DashboardController/dashboardModuleNewDesign';
