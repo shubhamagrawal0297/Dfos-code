@@ -147,7 +147,8 @@ Class Form_task_model extends CI_Model {
                 ans.task_responsibility_id,
                 ans.workflow_userids,
                 ans.answer_nc_approvers,
-                ans.closureform_audit_id
+                ans.closureform_audit_id,
+                ans.fvf_main_field_id as question_id
             FROM
                 form_via_form_main_audit_answers ans
            
@@ -208,6 +209,8 @@ Class Form_task_model extends CI_Model {
         // Added nc_form_id & workflow_ncform_id
         //End
 
+        //@kiran@03072025#feature_answer_remark_label - answer_remark added
+
         $status_check = "";
         /*
         #newapichanges@mitesh
@@ -251,7 +254,9 @@ Class Form_task_model extends CI_Model {
             CONCAT(ur.firstname, ' ', ur.lastname) as audited_by,
             '1' AS type_flag,
             f.nc_form_id,
-            ans.workflow_ncform_id
+            ans.workflow_ncform_id,
+            ans.answer_remark,
+            ans.fvf_main_field_id as question_id
         FROM
             form_via_form_main_audit_answers ans
         JOIN 
@@ -303,7 +308,9 @@ Class Form_task_model extends CI_Model {
             CONCAT(ur.firstname, ' ', ur.lastname) as audited_by,
             '2' AS type_flag,
             '0' AS nc_form_id,
-            '0' as workflow_ncform_id
+            '0' as workflow_ncform_id,
+            ans.answer_remark,
+            ans.fvf_sub_field_id as question_id
         FROM 
             form_via_form_sub_audit_answers ans
         JOIN 

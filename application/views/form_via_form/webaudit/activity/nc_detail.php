@@ -27,7 +27,10 @@
 				</p>
 			<?php endif; ?>
 			<?php if (!empty($nc_detail->answer_remark)) { //@mitesh@21082024 - dynamic label binding ?>
-				<p><strong>Remark : </strong><?= $nc_detail->answer_remark; ?></p>
+				<!-- <p><strong>Remark : </strong><?= $nc_detail->answer_remark; ?></p> -->
+				<!-- @kiran@03072025#feature_answer_remark_label_web -->
+				<p><strong><?=$nc_detail->answer_remark_label ? $nc_detail->answer_remark_label : 'Remark :';?> </strong><?= $nc_detail->answer_remark; ?></p>
+				<!-- end -->
 			<?php } ?>
 			<?php if (!empty($nc_detail->task_remark)) { //@mitesh@21082024 - dynamic label binding ?>
 				<p><strong>Task Remarks : </strong><?= $nc_detail->task_remark; ?></p>
