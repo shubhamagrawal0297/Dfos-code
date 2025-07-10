@@ -455,7 +455,18 @@ $this->load->view("layout/header");
                     data: 'md_type'
                 },
                 {
-                    data: 'image_url'
+                    data: 'image_main_url',
+                    render: function(data, type, row) {
+                        var fallback = '<?= base_url(THUMB_IMAGE) #//@mitesh@10072025#ModuleThumbImage ?>';
+
+                        // If data is null, empty, or not a string, use fallback directly
+                        if (!data || typeof data !== 'string' || data.trim() === '') {
+                            return "<img src='" + fallback + "' width='50' height='50'/>";
+                        }
+
+                        // Else use normal image with onerror fallback
+                        return "<img src='" + data + "' onerror=\"this.onerror=null; this.src='" + fallback + "';\" width='50' height='50'/>";
+                    }
                 },
                 // {
                 //     data: 'module_department_name'
