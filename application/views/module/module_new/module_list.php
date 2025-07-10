@@ -550,7 +550,7 @@ $this->load->view("layout/header");
                     data : '',
                     class: 'text-center',
                     render: function(data, type, detail, meta) {
-                        return `<button class="btn btn-sm btn-success sendMailBtn" rel="${detail.module_id}">Send Mail</button>`;
+                        return `<button class="btn btn-sm btn-success sendMailBtn" rel="${detail.module_id}" style="background-color: #5670F1 !important;">Send Mail</button>`;
                     }
                 }
             ],
