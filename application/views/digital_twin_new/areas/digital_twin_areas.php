@@ -2,11 +2,12 @@
 $this->load->view("layout/header");
 ?>
 <style type="text/css">
+    #sample_1 th:nth-child(1),#sample_1 th:nth-child(2){ max-width: 30px;}
     #sample_1 tbody td { max-width: 200px !important;}
-    #sample_1 th:nth-child(5) { min-width: 250px; }
-    #sample_1 th:nth-child(3), #sample_1 th:nth-child(8) { min-width: 150px; }
-    #sample_1 th:nth-child(4) { min-width: 200px; }
-    #sample_1 th:nth-child(6), #sample_1 th:nth-child(7), #sample_1 th:nth-child(9), #sample_1 th:nth-child(10) { min-width: 100px; }
+    #sample_1 th:nth-child(6) { min-width: 250px; }
+    #sample_1 th:nth-child(4), #sample_1 th:nth-child(9) { min-width: 150px; }
+    #sample_1 th:nth-child(5) { min-width: 200px; }
+    #sample_1 th:nth-child(7), #sample_1 th:nth-child(8), #sample_1 th:nth-child(10), #sample_1 th:nth-child(11) { min-width: 100px; }
     .buttons-excel{ margin-left: 10px; }
     th{text-transform: uppercase;}
     .control_icons{ cursor: pointer; }
@@ -23,11 +24,11 @@ $this->load->view("layout/header");
                 <thead>
                     <tr>
                         <th>ID</th>
+                        <th>Action</th>
                         <th>Area Name</th>
                         <th>Plant</th>
                         <th>Module Assigned</th>
                         <th>Resource Id</th>
-                        <th>Action</th>
                     </tr>
                 </thead>
             </table>
@@ -105,7 +106,8 @@ function ajaxTableLoad(is_filter=null){
                 text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
                 titleAttr: 'Excel',
                 exportOptions: {
-                    columns: ':not(:last-child)', // Export all columns except the last one (Action column)
+                    //columns: ':not(:last-child)', // Export all columns except the last one (Action column)
+                    columns: [0, 2, 3, 4, 5],
                     format: {
                         body: function(data, row, column, node) {
                             if (column === 3 || column === 4) {
@@ -141,10 +143,6 @@ function ajaxTableLoad(is_filter=null){
         },
         'columns': [
             { data: 'area_id'},
-            { data: 'area_name' },
-            { data: 'plant_name' },
-            { data: 'area_modules' },
-            { data: 'resource_id'},
             {
                 data:'',
                 class:'text-center',
@@ -172,6 +170,10 @@ function ajaxTableLoad(is_filter=null){
                     ';
                 },
             },
+            { data: 'area_name' },
+            { data: 'plant_name' },
+            { data: 'area_modules' },
+            { data: 'resource_id'},
         ]
     });
 }

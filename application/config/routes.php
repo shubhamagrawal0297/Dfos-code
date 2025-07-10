@@ -3808,3 +3808,8 @@ $route['admin/module/formviaform/qrlabel-redirection/store'] = 'admin/module/QRL
 $route['admin/module/formviaform/qrlabel-redirection/delete'] = 'admin/module/QRLabelRedirectController/delete';
 $route['api/v4/formviaform/validate/scanned-qrcode'] = 'api/v4/formviaform/QRcodeValidateController/QrcodeValidate';
 //end@kiran
+
+
+//@udit@01072025#389429 - Digital Twin Welcome email Mail to be triggered on Send Email Button to users
+
+$route['admin/digital-twin-new/send-mail'] = 'admin/digital_twin_new/DigitalTwinNewUserController/sendDigitalTwinWelcomeEmail';
