@@ -240,9 +240,8 @@ $this->load->view("layout/header");
                             <!-- module department -->
                             <?php if (isset($module_department_name)) : ?>
                                 <div class="col-2 controls_btn">
-                                    <h4><?= $module_department_name ?></h4>
-
-                                    <h5>Department Name</h5>
+                                    
+                                    <h5 class="mt-4">Department Name -<?= $module_department_name ?></h5>
                                 </div>
                             <?php endif; ?>
                             <!-- is iot tab -->
@@ -324,7 +323,7 @@ $this->load->view("layout/header");
                                 <?php endif; ?>
 
                                 <!-- 'things_connect_performance' OR 'audit' -->
-                                <?php if ($module_data->module_type === 'things_connect_performance' || $module_data->module_type === 'audit' ) : ?>
+                                <?php if ($module_data->module_type === 'things_connect_performance' || $module_data->module_type === 'audit') : ?>
                                     <div class="col-2 controls_btn">
                                         <a class="btn dashboard_config" title="Dashboard Configuration" rel="<?= $module_id ?>"><img src="<?= $base_url ?>assets/image_used/dashboard_configuration.svg" alt="no img" />
                                             <h5>Dashboard Configuration</h5>
@@ -385,7 +384,7 @@ $this->load->view("layout/header");
                                 <?php endif; ?>
 
                                 <!-- not form_via_form -->
-                                <?php if ($module_data->module_type !== 'form_via_form' ) : ?>
+                                <?php if ($module_data->module_type !== 'form_via_form') : ?>
                                     <div class="col-2 controls_btn">
                                         <a class="btn modulelocationbtn" rel="<?= $module_id ?>" title="Resource Settings"><img src="<?= $base_url ?>assets/image_used/module_control/setting.png" alt="no img" />
                                             <h5>Resource Setting</h5>
@@ -443,7 +442,7 @@ $this->load->view("layout/header");
                                     </div>
                                     <!-- End -->
                                 <?php endif; ?>
-                                <?php if ($module_data->module_dashboard_status == 0 && $module_data->module_type == 'audit') : ?>
+                                <?php if ($module_data->module_dashboard_status == 0 && $module_data->module_type == 'audit' ) : ?>
                                     <div class="col-2 controls_btn">
                                         <a class="btn" href="<?= $base_url ?>admin/settings/group/add/<?= $module_id ?>" title="Add Module Group"><img src="<?= $base_url ?>assets/image_used/module_group.svg" alt="no img" />
                                             <h5>Add Module Group</h5>
@@ -461,7 +460,7 @@ $this->load->view("layout/header");
                                     </div>
                                 <?php endif; ?>
 
-                                <?php if ($module_data->module_type === 'things_connect_performance') : ?>
+                                <?php if ($module_data->module_type === 'things_connect_performance' ) : ?>
                                     <div class="col-2 controls_btn">
                                         <a class="btn" href="<?= $base_url ?>admin/module/shift/<?= $module_id ?>" title="Module Shift"><img src="<?= $base_url ?>assets/image_used/module_shift.svg" alt="no img" />
                                             <h5>Module Shift</h5>
@@ -483,7 +482,7 @@ $this->load->view("layout/header");
                                         </a>
                                     </div>
                                 <?php endif; ?>
-                                <?php if ($module_data->module_type === 'things_connect_performance'): ?>
+                                <?php if ($module_data->module_type === 'things_connect_performance' ): ?>
                                     <div class="col-2 controls_btn">
                                         <a href="<?= site_url('admin/module/data/download/') ?><?= $module_id ?>" class="btn" title="Download Configuration Sheet"><img src="<?= $base_url ?>assets/image_used/module_control/document-download.png" alt="no img" />
                                             <h5>Download Configuration</h5>
@@ -501,7 +500,7 @@ $this->load->view("layout/header");
 
                             <?php
                             endif; ?>
-                            <?php if ($module_data->module_type == 'facility_reservations' && $user_role == 2) : ?>
+                            <?php if ($module_data->module_type == 'facility_reservations' && $user_role == 2 ) : ?>
                                 <div class="col-2 controls_btn">
                                     <a class="btn calender_tab" rel="<?= $module_id ?>" title="Calender Settings"><img src="<?= $base_url ?>assets/image_used/setting_icon.png" alt="no img" />
                                         <h5>Settings</h5>
@@ -851,11 +850,9 @@ $this->load->view("layout/header");
                 <div class="rejectionFormDiv">
                 </div>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">
-                    Close
-                </button>
-            </div>
+            <!-- <div class="modal-footer">
+                
+            </div> -->
         </div>
     </div>
 </div>

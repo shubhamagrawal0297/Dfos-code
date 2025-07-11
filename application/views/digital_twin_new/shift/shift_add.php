@@ -2,6 +2,40 @@
   .select2-dropdown {
     z-index: 1050 !important;
   }
+
+  .btn-workingdays {
+    /* color: #333;
+		background-color: #FFFFFF;
+		border-color: #BBC5CB;
+		width: 66px;
+		height: 28px;
+		border-radius: 28px;
+		border-width: 0.5px;
+		padding: 6px; */
+    color: #6E7079;
+    background-color: #FFFFFF;
+    border-color: #BBC5CB;
+    height: 28px;
+    border-radius: 28px;
+    border-width: 0.5px;
+    padding: 2.5px 18.5px;
+    line-height: 22px;
+    text-align: center;
+    font-size: 12px !important;
+
+  }
+
+  .btn-workingdays.active {
+    background-color: #5570F1 !important;
+    color: #FFF;
+    /* border-color: #BBC5CB; */
+  }
+
+  .btn-workingdays:hover {
+    background-color: #5670f1 !important;
+    color: white;
+    border-color: #5670f1;
+  }
 </style>
 
 <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/digital-twin-new/shift-add-store" id="submit_shift">
@@ -60,19 +94,26 @@
       <!--    <div class="form-group m-form__group col-md-2 mt-4">
              
             </div>  -->
-      <div class="form-group m-form__group col-md-12 text-left pt-0">
-        <label for="working_days" class="form-label text-left">Days <span class="required-star">*</span></label>
-        <select class="form-control m-input m-select2" name="working_days[]" required id="working_days" style="width:100%;" multiple>
-          <!-- <option value="">Select Working Days</option> -->
-          <?php $timestamp = strtotime('next Sunday');
-          $active_days = !empty($shift_edit) && !empty($shift_edit->working_days) ? explode(",", $shift_edit->working_days) : array();
+      <div class="form-group m-form__group col-md-12  pt-0">
+        <label for="working_days" class="form-label ">Days <span class="required-star">*</span></label>
 
-          for ($i = 0; $i < 7; $i++) {
-            $timestamp = strtotime('+1 day', $timestamp);
-            $daysName = strftime('%A', $timestamp); ?>
-            <option value="<?= $daysName; ?>" <?= !empty($active_days) && in_array($daysName, $active_days) ? "selected" : ""; ?>><?= $daysName; ?></option>
-          <?php } ?>
-        </select>
+        <div class="d-flex flex-wrap" id="working_days_group" style="gap: 11px;">
+          <?php
+          $dayShort = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+          $dayFull = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+          $active_days = !empty($shift_edit) && !empty($shift_edit->working_days) ? explode(",", $shift_edit->working_days) : [];
+
+          foreach ($dayFull as $i => $fullDay) {
+            $isActive = in_array($fullDay, $active_days) ? 'active' : '';
+            $isChecked = in_array($fullDay, $active_days) ? 'checked' : '';
+            echo '<label class="btn btn-workingdays ' . $isActive . ' mr-2 mb-2">
+            <input type="checkbox" name="working_days[]" value="' . $fullDay . '" class="d-none" ' . $isChecked . '> 
+            <span>' . $dayShort[$i] . '</span>
+        </label>';
+          }
+          ?>
+        </div>
+
         <div class="m-checkbox-inline mt-2">
           <label class="m-checkbox m-checkbox--brand">
             <input type="checkbox" value="1" id="checkAll" name="checkAll" <?= (!empty($shift_edit) && $shift_edit->all_days == '1' ? 'checked' : ''); ?>>
@@ -80,15 +121,21 @@
             <span></span>
           </label>
         </div>
-      </div>
-      <?php if (empty($shift_edit) ) : ?>
-        <div class="form-group m-form__group col-md-4 pl-0 pr-0" style="padding-top: 0; text-align: left;">
-          <label for="example-email-input" class="form-label"><br>&nbsp;</label>
-          <label><input type="checkbox" value="1" id="auto_population" checked name="auto_population"> Auto Population Shift Hour ?</label>
-        </div>
+        <?php if (empty($shift_edit)) : ?>
 
-       
-      <?php endif; ?>
+
+          <div class="m-checkbox-inline mt-2">
+            <label class="m-checkbox m-checkbox--brand">
+              <input type="checkbox" value="1" id="auto_population" name="auto_population" <?= (!empty($shift_edit) && $shift_edit->auto_population == '1' ? 'checked' : ''); ?>>
+              Auto Population Shift Hour ?
+              <span></span>
+            </label>
+
+          </div>
+
+        <?php endif; ?>
+      </div>
+
     </div>
   </div>
   <div class="m-portlet__foot m-portlet__foot--fit">
@@ -126,6 +173,8 @@
   $("#working_days").select2({
     placeholder: "Select Working Days"
   });
+
+
   $("#checkAll").click(function() {
     if ($(this).prop('checked') == true) {
       $("#working_days > option").prop("selected", "selected");
@@ -166,5 +215,26 @@
         }
       });
     }
+  });
+
+  $(document).ready(function() {
+    // Handle label click toggle
+    $('#working_days_group label').click(function(e) {
+      e.preventDefault(); // Prevent label default behavior
+
+      const checkbox = $(this).find('input[type="checkbox"]');
+      checkbox.prop('checked', !checkbox.prop('checked'));
+      $(this).toggleClass('active', checkbox.prop('checked'));
+    });
+
+    // Handle checkAll toggle
+    $('#checkAll').change(function() {
+      const isChecked = $(this).is(':checked');
+      $('#working_days_group label').each(function() {
+        const checkbox = $(this).find('input[type="checkbox"]');
+        checkbox.prop('checked', isChecked);
+        $(this).toggleClass('active', isChecked);
+      });
+    });
   });
 </script>

@@ -80,7 +80,7 @@ $module_id = $this->uri->segment(5) ? $this->uri->segment(5) : $this->uri->segme
             </a>
         </div>
         <div class="btn-div">
-            <a href="<?= site_url(); ?>admin/module/edit/<?= $module_id ?>" class="btn btn-twins <?= strpos($current_uri, 'admin/module/edit/') === 0 ? 'btn-success' : 'btn-default'; ?>">
+            <a href="<?= site_url(); ?>admin/module/edit/<?= $module_id ?>" class="btn btn-twins <?= strpos($current_uri, 'admin/module/edit/') === 0 && strpos($current_uri, 'admin/module/edit/dashboard/label/') != 0 ? 'btn-success' : 'btn-default'; ?>">
                 Module Edit
             </a>
         </div>
@@ -91,9 +91,21 @@ $module_id = $this->uri->segment(5) ? $this->uri->segment(5) : $this->uri->segme
         </div>
         <div class="btn-div">
             <a href="<?= site_url(); ?>admin/module/list/controls/<?= $module_id ?>" class="btn btn-twins 
-        <?= (
+       
+       <?= (
             strpos($current_uri, 'admin/module/list/controls/') === 0 ||
             strpos($current_uri, 'admin/formviaform/notification/template') === 0
+            || strpos($current_uri, 'admin/module/shift') === 0
+            || strpos($current_uri, 'admin/settings/reportcolumndynamic/') === 0
+            || strpos($current_uri, 'admin/settings/dynamiclabel/') === 0
+            || strpos($current_uri, 'admin/module/barcode-conditions/add/') === 0
+            || strpos($current_uri, 'admin/module/module-subscription/') === 0
+            || strpos($current_uri, 'admin/settings/group/add/') === 0
+            || strpos($current_uri, 'admin/module/auto/mailer/report/send/') === 0
+            || strpos($current_uri, 'admin/module/weld/insight/graph/list/') === 0
+            || strpos($current_uri, 'admin/module/offline/machine/alert/') === 0
+            || strpos($current_uri, 'admin/module/plan/expiry/alert/') === 0
+            || strpos($current_uri, 'admin/module/edit/dashboard/label/') === 0
         ) ? 'btn-success' : 'btn-default'; ?>">
                 Module Control
             </a>

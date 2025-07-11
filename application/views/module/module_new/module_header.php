@@ -74,6 +74,19 @@ $current_uri = uri_string();
         $current_uri == 'admin/module/list/new' ||
         strpos($current_uri, 'admin/module/list/controls/') === 0 ||
         strpos($current_uri, 'admin/formviaform/notification/template') === 0
+        || strpos($current_uri, 'admin/module/shift') === 0
+        || strpos($current_uri, 'admin/settings/reportcolumndynamic/') === 0
+        || strpos($current_uri, 'admin/settings/dynamiclabel/') === 0
+        || strpos($current_uri, 'admin/module/barcode-conditions/add/') === 0
+        || strpos($current_uri, 'admin/module/module-subscription/') === 0
+        || strpos($current_uri, 'admin/settings/group/add/') === 0
+        || strpos($current_uri, 'admin/module/auto/mailer/report/send/') === 0
+        || strpos($current_uri, 'admin/module/weld/insight/graph/list/') === 0
+        || strpos($current_uri, 'admin/module/offline/machine/alert/') === 0
+        || strpos($current_uri, 'admin/module/plan/expiry/alert/') === 0
+        || strpos($current_uri, 'admin/module/edit/dashboard/label/') === 0
+        
+
     ) ? 'btn-success' : 'btn-default'; ?>">
                 Module List
             </a>

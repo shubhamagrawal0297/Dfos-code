@@ -131,31 +131,27 @@ $this->load->view("layout/header");
                                         <textarea class="form-control" name="mail_subject"><?= $oldData ? $oldData['mail_subject'] : ($editData ? $editData->mail_subject : '') ?></textarea>
                                     </div>
                                     <div class="col-md-3 mt-3">
-                                        <label class="col-form-label">
-                                            Send Push Notification?
-                                        </label>
-                                        <div class="">
-                                            <span class="m-switch m-switch--outline m-switch--primary">
-                                                <label>
-                                                    <input type="checkbox" name="send_push" value="1" <?= $oldData && $oldData['send_push'] ? 'checked' : (($editData && $editData->send_push == 1) ? 'checked' : '') ?>>
-                                                    <span></span>
-                                                </label>
-                                            </span>
+                                        <label class="col-form-label">Send Push Notification?</label>
+                                        <div class="m-checkbox-inline">
+                                            <label class="m-checkbox m-checkbox--brand">
+                                                <input type="checkbox" name="send_push" value="1"
+                                                    <?= $oldData && $oldData['send_push'] ? 'checked' : (($editData && $editData->send_push == 1) ? 'checked' : '') ?>>
+                                                <span></span>
+                                            </label>
                                         </div>
                                     </div>
+
                                     <div class="col-md-3 mt-3">
-                                        <label class="col-form-label">
-                                            Send Attachment?
-                                        </label>
-                                        <div class="">
-                                            <span class="m-switch m-switch--outline m-switch--primary">
-                                                <label>
-                                                    <input type="checkbox" name="send_attachment" value="1" <?= $oldData && $oldData['send_attachment'] ? 'checked' : (($editData && $editData->send_attachment == 1) ? 'checked' : '') ?>>
-                                                    <span></span>
-                                                </label>
-                                            </span>
+                                        <label class="col-form-label">Send Attachment?</label>
+                                        <div class="m-checkbox-inline">
+                                            <label class="m-checkbox m-checkbox--brand">
+                                                <input type="checkbox" name="send_attachment" value="1"
+                                                    <?= $oldData && $oldData['send_attachment'] ? 'checked' : (($editData && $editData->send_attachment == 1) ? 'checked' : '') ?>>
+                                                <span></span>
+                                            </label>
                                         </div>
                                     </div>
+
                                     <div class="col-md-12 mt-3">
                                         <label>Mail Content</label>
                                         <textarea class="summernote form-control" name="mail_content" rows="6"><?php echo $oldData ? $oldData['mail_content'] : ($editData ? $editData->mail_content : ''); ?></textarea>

@@ -2,7 +2,11 @@
 $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
 $this->load->view("layout/header");
 ?>
-<style type="text/css">
+<style>
+	.dt-buttons {
+		right: 0px !important;
+	}
+
 	.form-check-input {
 		margin-left: 0;
 	}
@@ -21,11 +25,16 @@ $this->load->view("layout/header");
 	}
 </style>
 <div class="m-content">
+
+	<?php $this->load->view('module/module_new/module_header'); ?>
+	<br>
+	<?php $this->load->view('module/module_new/module_sub_header'); ?>
+	<br>
 	<a href="<?= site_url(); ?>/admin/module/list/controls/<?= $module_id ?>" class="btn btn-secondary mb-2 ml-0">BACK</a>
-	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
+	<div class="m-portlet m-portlet--mobile ">
 
 
-		<div class="m-portlet__head">
+		<div class="m-portlet__head bg-white mt-20 rounded-12">
 			<div class="m-portlet__head-caption" style="display:inline-flex;margin-top: 20px;width: 100%;">
 				<div class="m-portlet__head-title">
 					<span class="m-portlet__head-icon m--hide">
@@ -195,17 +204,14 @@ $this->load->view("layout/header");
 		"ordering": false,
 		order: [],
 		dom: 'fBrtlip',
-		buttons: [
-			//'excel'
-			{
-				extend: 'excelHtml5',
-				text: '<img src="<?= site_url(); ?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
-				titleAttr: 'Excel',
-				exportOptions: {
-					columns: ':not(:last-child)', // Export all columns except the last one (Action column)
-				}
-			},
-		],
+		buttons: [{
+			extend: 'excelHtml5',
+			text: '<img src="<?= site_url(); ?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+			titleAttr: 'Excel',
+			exportOptions: {
+				columns: ':not(:last-child)', // Export all columns except the last one (Action column)
+			}
+		}, ],
 		"language": {
 			"search": '<img src="<?= site_url(); ?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
 			"searchPlaceholder": "Search",
@@ -213,13 +219,14 @@ $this->load->view("layout/header");
 			"info": '_START_ - _END_ of _TOTAL_ items',
 		},
 		"drawCallback": function(settings) {
-			$(".company_status_change").bootstrapSwitch();
+			$(".company_status_change").bootstrapSwitch(); // optional toggle activation
 		},
 		aoColumnDefs: [{
 			bSortable: false,
-			aTargets: [-1]
+			aTargets: [-1] // Disable sorting for the last column (commonly action buttons)
 		}]
 	});
+
 	$(document).on("click", ".btn-shift", function(e) {
 		e.preventDefault();
 		var module_id = $(this).attr('rel');
@@ -261,7 +268,7 @@ $this->load->view("layout/header");
 
 	$(document).on("click", ".editShiftHour", function() {
 		var shift_id = $(this).attr("rel");
-		
+
 		$.ajax({
 			type: 'get',
 			url: site_url + 'admin/digital_twin_new/DigitalTwinNewShiftController/shiftHourEditView',
