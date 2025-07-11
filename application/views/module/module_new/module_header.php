@@ -63,6 +63,10 @@
 </style>
 <?php
 $current_uri = uri_string();
+$offline_alert_url = "admin/module/offline/machine/alert/". ($module_id ?? 0);
+$plan_alert_url = "admin/module/plan/expiry/alert/". ($module_id ?? 0);
+$module_cr = "admin/module/cr/view/". ($module_id ?? 0);
+
 ?>
 
 <div class="row mb-0 p-4 bg-white ml-0 mr-0">
@@ -71,7 +75,7 @@ $current_uri = uri_string();
 
             <a href="<?= site_url(); ?>admin/module/list/new" class="btn btn-twins 
     <?= (
-        $current_uri == 'admin/module/list/new' ||
+        $current_uri == 'admin/module/list/new' || $current_uri == $offline_alert_url || $current_uri == $plan_alert_url || $current_uri == $module_cr ||
         strpos($current_uri, 'admin/module/list/controls/') === 0 ||
         strpos($current_uri, 'admin/formviaform/notification/template') === 0
     ) ? 'btn-success' : 'btn-default'; ?>">
