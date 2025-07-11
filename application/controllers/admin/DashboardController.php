@@ -498,6 +498,7 @@ class DashboardController extends CI_Controller
 
         $data['module_list'] = $grouped;
         $data['search_option'] = true;
+        $data['design_option'] = false;
         $data['company_id'] = $this->company_id; // @maulik@07012025 - pass company_id
 
         if ($isFilterCall) {
@@ -6350,7 +6351,7 @@ class DashboardController extends CI_Controller
             $url  = site_url() . "api/v1/module/list?user_id=" . $this->user_id . "&search_data=" . $search_data;
             $module_list = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
             $data['module_list_api_result'] = $module_list;
-            // echo "<pre>";print_r($module_list);die;
+            //echo "<pre>";print_r($module_list);die;
         } else if ($isFilterCall && $search_data != '') { //When search ajax call execute @mitesh@23092024 #localsearch
             // Use array_filter to filter the array
             $filteredModules = array_filter(is_array($module_list)?$module_list:[], function ($module) use ($search_data) {
@@ -6359,7 +6360,7 @@ class DashboardController extends CI_Controller
 
             $module_list = array_values($filteredModules);
         }
-
+        
         // Sort the array by module_category_id in descending order
         usort($module_list, function ($a, $b) {
             return strcmp($b->module_category_id, $a->module_category_id);
@@ -6370,7 +6371,7 @@ class DashboardController extends CI_Controller
 
         // List of module came from query
         $moduleTypes = [];
-
+        
         foreach ($module_list as $item) {
             $grouped[$item->module_category_id][] = $item;
             if (isset($item->module_type) && !in_array($item->module_type, $moduleTypes)) {
@@ -6418,8 +6419,10 @@ class DashboardController extends CI_Controller
         }
 
         $data['module_list'] = $grouped;
-        $data['search_option'] = true;
+        $data['search_option'] = false;
         $data['company_id'] = $this->company_id; // @maulik@07012025 - pass company_id
+        $data['design_option'] = true;
+        $data['moduleList'] = $module_list; // @bhavesh@11072025 - pass module list to view 
 
         if ($isFilterCall) {
             $this->load->view("dashboard/new/dashboard_moduleselection_filter", $data);

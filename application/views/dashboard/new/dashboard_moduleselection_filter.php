@@ -13,258 +13,6 @@
     ));
     //end
     ?>
-    <div>
-        <img src="<?= site_url()?>/assets/css/images/Hero.svg" alt="" class="w-full" />
-    </div>
-    <!-- Factory Insights -->
-    <div class="bg-white w-full rounded-[5px] mt-[10px] lg:mt-[20px] py-[7px] lg:py-[15px]">
-        <div class="text-[#45464E] font-semibold text-[12px] md:text-[14px] xl:text-[16px] mx-[5px] lg:mx-[10px] lg:mx-[20px]">
-            Factory Insights
-        </div>
-        <div class="w-full mt-[7px] lg:mt-[15px] mb-[10px] lg:mb-[20px] px-[5px] lg:px-[10px]">
-            <hr class="border-[1px] border-solid border-[#E2E6EB]" />
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mx-[10px] xl:mx-[20px]">
-            <div class="border-[1px] border-solid border-[#F1F3F9] flex items-center rounded-[10px] px-[5px] lg:px-[10px] py-[7px] lg:py-[15px]">
-                <img src="<?= site_url()?>/assets/css/images/User.svg" alt="" />
-                <div class="">
-                    <div class="flex ml-[10px]">
-                        <p
-                            class="text-[12px] md:text-[16px] xl:text-[20px] text-[#53545C]">
-                            1897
-                        </p>
-                        <p
-                            class="text-[8px] md:text-[10px] text-[#6C7D91] ml-[8px] mt-[5px]">
-                            <span class="text-[#06B43E]">^ 5.39% </span>period of change
-                        </p>
-                    </div>
-                    <p
-                        class="text-[#53545C] text-[10px] md:text-[12px] xl:text-[14px] ml-[10px]">
-                        Connected Users
-                    </p>
-                </div>
-            </div>
-            <div class="border-[1px] border-solid border-[#F1F3F9] flex items-center rounded-[10px] px-[5px] lg:px-[10px] py-[7px] lg:py-[15px]">
-                <img src="<?= site_url()?>/assets/css/images/machines.svg" alt="" />
-                <div class="">
-                    <div class="flex ml-[10px]">
-                        <p
-                            class="text-[12px] md:text-[16px] xl:text-[20px] text-[#53545C]">
-                            10
-                        </p>
-                        <p
-                            class="text-[8px] md:text-[10px] text-[#6C7D91] ml-[8px] mt-[5px]">
-                            <span class="text-[#06B43E]">^ 5.39% </span>period of change
-                        </p>
-                    </div>
-                    <p
-                        class="text-[#53545C] text-[10px] md:text-[12px] xl:text-[14px] ml-[10px]">
-                        Connected Machines
-                    </p>
-                </div>
-            </div>
-            <div class="border-[1px] border-solid border-[#F1F3F9] flex items-center rounded-[10px] px-[5px] lg:px-[10px] py-[7px] lg:py-[15px]">
-                <img src="<?= site_url()?>/assets/css/images/process.svg" alt="" />
-                <div class="">
-                    <div class="flex ml-[10px]">
-                        <p
-                            class="text-[12px] md:text-[16px] xl:text-[20px] text-[#53545C]">
-                            45
-                        </p>
-                        <p
-                            class="text-[8px] md:text-[10px] text-[#6C7D91] ml-[8px] mt-[5px]">
-                            <span class="text-[#06B43E]">^ 5.39% </span>period of change
-                        </p>
-                    </div>
-                    <p
-                        class="text-[#53545C] text-[10px] md:text-[12px] xl:text-[14px] ml-[10px]">
-                        Connected Process
-                    </p>
-                </div>
-            </div>
-            <div class="border-[1px] border-solid border-[#F1F3F9] flex items-center rounded-[10px] px-[5px] lg:px-[10px] py-[7px] lg:py-[15px]">
-                <img src="<?= site_url()?>/assets/css/images/material.svg" alt="" />
-                <div class="">
-                    <div class="flex ml-[10px]">
-                        <p
-                            class="text-[12px] md:text-[16px] xl:text-[20px] text-[#53545C]">
-                            373
-                        </p>
-                        <p
-                            class="text-[8px] md:text-[10px] text-[#6C7D91] ml-[8px] mt-[5px]">
-                            <span class="text-[#06B43E]">^ 5.39% </span>period of change
-                        </p>
-                    </div>
-                    <p
-                        class="text-[#53545C] text-[10px] md:text-[12px] xl:text-[14px] ml-[10px]">
-                        Connected Material
-                    </p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="m-portlet m-portlet--mobile mb-[0px] mt-[20px]">
-        <div class="m-portlet__body">
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="form-group m-form__group col-md-2 float-right mb-[0px] pr-[0px]">
-                        <div class="input-group m-input-group">
-                            <span class="input-group-addon border-none bg-white" id="basic-addon1">
-                                <i class="fa fa-search"></i>
-                            </span>
-                            <input type="text" class="form-control m-input search_txt" placeholder="Search..." id="search_txt" aria-describedby="basic-addon1" style="border: none; padding-left: 0px">
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>  
-    </div>
-
-    <style>
-        .browser-window {
-            border-radius: 8px;
-            overflow: hidden;
-        }
-        .tab-content {
-            display: none;
-            padding: 20px;
-            /* border-top: 1px solid #ccc; */
-        }
-
-        .tab-content.active {
-            display: block;
-        }
-        .tab-container {
-            display: flex;
-            background: #F8FAFC;
-            padding: 9px 9px 1px;
-            border-radius: 8px 8px 0 0;
-            border: 1px solid #F1F3F9;
-        }
-
-        .tab-bar {
-            display: flex;
-            flex-grow: 1;
-            overflow: hidden;
-        }
-
-        .tab {
-            position: relative;
-            padding: 8px 30px 8px 15px;
-            background: #fff;
-            border-radius: 6px 6px 0 0;
-            margin-right: 5px;
-            cursor: pointer;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            max-width: 200px;
-            min-width: 40px;
-            flex-shrink: 1;
-            height: 36px;
-        }
-
-        .tab.active {
-            background: white;
-            border-bottom: 1px solid white;
-        }
-
-        .tab-title {
-            display: inline-block;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            max-width: 100%;
-            color: #6C7D91;
-        }
-
-        .tab.active .tab-title {
-            color: #1F1F1F;
-        }
-
-        .tab-close {
-            position: absolute;
-            right: 8px;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 16px;
-            height: 16px;
-            text-align: center;
-            line-height: 16px;
-            border-radius: 50%;
-        }
-
-        .tab-close:hover {
-            background-color: #c1c1c1;
-        }
-
-        .new-tab-btn {
-            padding: 0 12px;
-            background: #e0e0e0;
-            border: none;
-            border-radius: 6px 6px 0 0;
-            cursor: pointer;
-            font-size: 18px;
-        }
-
-        .new-tab-btn:hover {
-            background: #d0d0d0;
-        }
-        .tab-title img {margin-right: 5px; vertical-align: middle; }
-        .activeTabImg {
-           display: none;
-        }
-        .tab .inactiveTabImg {
-            display: inline-block;
-        }
-        .tab.active .inactiveTabImg {
-            display: none;
-        }
-
-        .tab.active .activeTabImg {
-            display: inline-block;
-        }
-        .btn-active {
-            height: 21px;
-            text-align: center;
-            line-height: 10px;
-            margin-top: 60px;
-            margin-right: -30px;
-            background-color: #32936F29;
-            font-size: 12px;
-            color: #519C66;
-            border: none;
-            border-radius: 8px;
-            width: 68px;
-        }
-        .btn-inactive {
-            height: 21px;
-            text-align: center;
-            line-height: 10px;
-            margin-top: 60px;
-            margin-right: -30px;
-            background-color: #FDEAE9;
-            font-size: 12px;
-            color: #E72B2B;
-            border: none;
-            border-radius: 8px;
-            width: 68px;
-        }
-    </style>
-    <!-- <div class="tab-container">
-        <div class="tab-bar">
-            <div class="tab active" title="This is a very long tab title that will be truncated">
-                <span class="tab-title">This is a very long tab title that will be truncated</span>
-                <span class="tab-close">×</span>
-            </div>
-            <div class="tab" title="Another tab">
-                <span class="tab-title">Another tab</span>
-                <span class="tab-close">×</span>
-            </div>
-        More tabs will be added dynamically
-        </div>
-        <button class="new-tab-btn">+</button>
-    </div> -->
 
     <div class="browser-window mt-[12px]">
         <div class="tab-container">
@@ -419,55 +167,75 @@
 
                                                 <div class="m-portlet__body">
                                                     <input type="hidden" name="module_type" id="module_name" value="<?= $value->module_type; ?>">
-
-                                                    <div class="form-group m-form__group p-0">
-                                                        <label for="example-email-input" class="form-label">
-                                                            Module Name <span style="color: red; font-weight:700;">*</span> <!-- @maulik@20092024 - add * to show required field -->
-                                                        </label>
-                                                        <input class="form-control m-input" type="text" value="" name="module_name" required="" autocomplete="off">
+                                                    <div class="row">
+                                                        <div class="col-md-12">
+                                                            <div class="form-group">
+                                                                <label for="example-email-input" class="form-label">
+                                                                    Module Name <span style="color: red; font-weight:700;">*</span> <!-- @maulik@20092024 - add * to show required field -->
+                                                                </label>
+                                                                <input placeholder="Enter Module Name" class="form-control m-input" type="text" value="" name="module_name" required="" autocomplete="off">
+                                                            </div>
+                                                        </div>
                                                     </div>
+                                                    
 
                                                     <?php
                                                     if (is_numeric($value->module_category_id)) { //Provide a module selection if no module department assinged
                                                     ?>
-                                                        <div class="form-group m-form__group p-0">
-                                                            <?php
-                                                            if ($value->module_department) {
-                                                            ?>
-                                                                <input type="hidden" name="module_department" value="<?= $value->module_department; ?>">
-                                                            <?php
-                                                            }
-                                                            ?>
-                                                            <label for="example-email-input" class="form-label">
-                                                                Module Type
-                                                            </label>
-                                                            <select class="form-control m-input DynamicSelect" name="module_type" style="width: 100%;">
-                                                                <?php foreach ($moduletype_list  as $key => $value) { ?>
-                                                                    <option value="<?= $value->module_name ?>"><?= $value->display_module_name ?></option>
-                                                                <?php } ?>
-                                                            </select>
+                                                    <div class="row">
+                                                        <div class="col-md-12">
+                                                            <div class="form-group">
+                                                                <?php
+                                                                if ($value->module_department) {
+                                                                ?>
+                                                                    <input type="hidden" name="module_department" value="<?= $value->module_department; ?>">
+                                                                <?php
+                                                                }
+                                                                ?>
+                                                                <label for="example-email-input" class="form-label">
+                                                                    Module Type
+                                                                </label>
+                                                                <select placeholder="Module Type" class="form-control m-input DynamicSelect" name="module_type" style="width: 100%;">
+                                                                    <?php foreach ($moduletype_list  as $key => $value) { ?>
+                                                                        <option value="<?= $value->module_name ?>"><?= $value->display_module_name ?></option>
+                                                                    <?php } ?>
+                                                                </select>
+                                                            </div>
                                                         </div>
+                                                    </div>
                                                     <?php
                                                     }
                                                     ?>
 
                                                     <?php if ($value->module_type == "form_via_form") : ?>
-                                                        <div class="form-group m-form__group p-0">
-                                                            <input type="checkbox" name="is_aggregator" style="width:17px;height:17px;vertical-align: text-bottom;" value="1">
-                                                            <label for="example-email-input" class="form-label">Is Aggregator Module</label>
+                                                    <div class="row">
+                                                        <div class="col-md-12">
+                                                            <div class="form-group">
+                                                                <div class="m-checkbox-list">
+                                                                    <label class="m-checkbox m-checkbox--brand">
+                                                                        <input type="checkbox" value="1" name="is_aggregator">Is Aggregator Module
+                                                                        <span></span>
+                                                                    </label>
+                                                                </div>
+                                                            </div>
                                                         </div>
+                                                    </div>
                                                     <?php endif; ?>
                                                     <!-- @maulik@01012025 ## new ui for module image selection -->
-                                                    <div class="form-group m-form__group p-0">
-                                                        <label for="example-text-input" class="form-label">
-                                                            Module Image <span style="color: red; font-weight:700;">*</span>
-                                                        </label>
-                                                        <input type="hidden" name="module_image" class="module_image" value="">
-                                                        <div>
-                                                            <button type="button" class="btn btn-primary select-image-btn">Select Image</button>
-                                                        </div>
-                                                        <div class="image-preview-container" style="margin-top: 10px;">
-                                                            <img src="" class="selected-image-preview" style="max-width: 85px; display:none;" />
+                                                    <div class="row">
+                                                        <div class="col-md-12">
+                                                            <div class="form-group">
+                                                                <label for="example-text-input" class="form-label">
+                                                                    Module Image <span style="color: red; font-weight:700;">*</span>
+                                                                </label>
+                                                                <input type="hidden" name="module_image" class="module_image" value="">
+                                                                <div>
+                                                                    <button type="button" class="btn btn-primary select-image-btn">Select Image</button>
+                                                                </div>
+                                                                <div class="image-preview-container" style="margin-top: 10px;">
+                                                                    <img src="" class="selected-image-preview" style="max-width: 85px; display:none;" />
+                                                                </div>
+                                                            </div>
                                                         </div>
                                                     </div>
                                                     <!-- end@maulik -->
@@ -479,10 +247,13 @@
                                                         <input class="form-control m-input" type="file" value="" name="module_image" id="imgInput" required="" accept="image/png, image/jpeg, image/jpg, image/svg+xml">
                                                     </div> -->
                                                     <!--@gunjan@11062024-add background color for module section -->
-                                                    <div class="form-group m-form__group p-0 mb-3">
-                                                        <label class="form-label" style="margin-right:10px;vertical-align: top;">Select color</label>
-                                                        <input class="module_bgcolor" type="color" id="module_bgcolor" name="module_bgcolor" value="<?= $edit_data ? $edit_data->module_bgcolor : ''; ?>">
-
+                                                    <div class="row">
+                                                        <div class="col-md-12">
+                                                            <div class="form-group">
+                                                                <label class="form-label">Select color</label>
+                                                                <input class="form-control m-input module_bgcolor col-md-1 p-0" type="color" id="module_bgcolor" name="module_bgcolor" value="<?= $edit_data ? $edit_data->module_bgcolor : ''; ?>">
+                                                            </div>
+                                                        </div>
                                                     </div>
                                                     <!--@end-->
                                                 </div>
@@ -1115,199 +886,4 @@
             }
         });
     });
-</script>
-
-<script type="text/javascript">
-    document.addEventListener('DOMContentLoaded', function() {
-        const tabBar = document.querySelector('.tab-bar');
-        const newTabBtn = document.querySelector('.new-tab-btn');
-        
-        // Function to adjust tab widths
-        function adjustTabWidths() {
-            const tabs = tabBar.querySelectorAll('.tab');
-            const tabCount = tabs.length;
-            const tabBarWidth = tabBar.clientWidth;
-            const newTabBtnWidth = 40;
-            
-            const availableWidth = tabBarWidth - newTabBtnWidth - ((tabCount - 1) * 5);
-            const maxTabWidth = Math.min(200, availableWidth / tabCount);
-            
-            tabs.forEach(tab => {
-            tab.style.maxWidth = `${maxTabWidth}px`;
-            });
-        }
-        
-        // Function to switch tabs
-        function switchTab(tabElement) {
-            // Hide all tab contents
-            document.querySelectorAll('.tab-content').forEach(content => {
-            content.classList.remove('active');
-            });
-            
-            // Deactivate all tabs
-            document.querySelectorAll('.tab').forEach(tab => {
-            tab.classList.remove('active');
-            });
-            
-            // Activate selected tab
-            tabElement.classList.add('active');
-            
-            // Show corresponding content
-            const tabId = tabElement.getAttribute('data-tab');
-            const content = document.getElementById(tabId);
-            if (content) {
-            content.classList.add('active');
-            }
-        }
-        
-        // Add new tab
-        /*newTabBtn.addEventListener('click', function() {
-            const tabCount = document.querySelectorAll('.tab').length + 1;
-            const tabId = 'tab' + (tabCount + 1);
-            const tabTitle = `New Tab ${tabCount}`;
-            
-            // Create tab
-            const tab = document.createElement('div');
-            tab.className = 'tab';
-            tab.setAttribute('data-tab', tabId);
-            tab.setAttribute('title', tabTitle);
-            tab.innerHTML = `
-            <span class="tab-title">${tabTitle}</span>
-            <span class="tab-close">×</span>
-            `;
-            
-            // Create corresponding content
-            const content = document.createElement('div');
-            content.className = 'tab-content';
-            content.id = tabId;
-            content.innerHTML = `
-            <h2>${tabTitle} Content</h2>
-            <p>This is the content for ${tabTitle}.</p>
-            `;
-            document.querySelector('.browser-window').appendChild(content);
-            
-            // Add tab click handler
-            tab.addEventListener('click', function() {
-            switchTab(this);
-            });
-            
-            // Add close button handler
-            tab.querySelector('.tab-close').addEventListener('click', function(e) {
-            e.stopPropagation();
-            const contentToRemove = document.getElementById(tabId);
-            if (contentToRemove) contentToRemove.remove();
-            tab.remove();
-            adjustTabWidths();
-            
-            // If we closed the active tab, activate the first remaining tab
-            if (tab.classList.contains('active') && tabBar.children.length > 0) {
-                switchTab(tabBar.children[0]);
-            }
-            });
-            
-            tabBar.appendChild(tab);
-            adjustTabWidths();
-            switchTab(tab); // Auto-switch to new tab
-        });*/
-        
-        // Initialize tab click handlers
-        document.querySelectorAll('.tab').forEach(tab => {
-            tab.addEventListener('click', function() {
-                switchTab(this);
-            });
-            
-            /*tab.querySelector('.tab-close').addEventListener('click', function(e) {
-                e.stopPropagation();
-                const tabId = tab.getAttribute('data-tab');
-                const content = document.getElementById(tabId);
-                if (content) content.remove();
-                tab.remove();
-                adjustTabWidths();
-                
-                if (tab.classList.contains('active') && tabBar.children.length > 0) {
-                    switchTab(tabBar.children[0]);
-                }
-            });*/
-        });
-        
-        // Adjust tabs on resize
-        window.addEventListener('resize', adjustTabWidths);
-        
-        // Initial adjustment
-        adjustTabWidths();
-    });
-
-    /*
-    document.addEventListener('DOMContentLoaded', function() {
-        const tabBar = document.querySelector('.tab-bar');
-        //const newTabBtn = document.querySelector('.new-tab-btn');
-        
-        // Function to adjust tab widths
-        function adjustTabWidths() {
-            const tabs = tabBar.querySelectorAll('.tab');
-            const tabCount = tabs.length;
-            const tabBarWidth = tabBar.clientWidth;
-            const newTabBtnWidth = 40; // Approximate width of new tab button
-            
-            // Calculate available width (subtract margins)
-            //const availableWidth = tabBarWidth - newTabBtnWidth - ((tabCount - 1) * 5);
-            const availableWidth = tabBarWidth - ((tabCount - 1) * 5);
-            
-            // Calculate max tab width (minimum of 200px or equal distribution)
-            const maxTabWidth = Math.min(200, availableWidth / tabCount);
-            
-            // Set each tab's max-width
-            tabs.forEach(tab => {
-            tab.style.maxWidth = `${maxTabWidth}px`;
-            });
-        }
-        
-        // Add new tab
-        newTabBtn.addEventListener('click', function() {
-            const tabTitle = `New Tab ${document.querySelectorAll('.tab').length + 1}`;
-            const tab = document.createElement('div');
-            tab.className = 'tab';
-            tab.setAttribute('title', tabTitle);
-            tab.innerHTML = `
-            <span class="tab-title">${tabTitle}</span>
-            <span class="tab-close">×</span>
-            `;
-            
-            // Add click handler for the new tab
-            tab.addEventListener('click', function() {
-            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-            this.classList.add('active');
-            });
-            
-            // Add close button handler
-            tab.querySelector('.tab-close').addEventListener('click', function(e) {
-            e.stopPropagation();
-            tab.remove();
-            adjustTabWidths();
-            });
-            
-            tabBar.appendChild(tab);
-            adjustTabWidths();
-        });
-        
-        // Initialize tab click handlers
-        document.querySelectorAll('.tab').forEach(tab => {
-            tab.addEventListener('click', function() {
-            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-            this.classList.add('active');
-            });
-            
-            tab.querySelector('.tab-close').addEventListener('click', function(e) {
-            e.stopPropagation();
-            tab.remove();
-            adjustTabWidths();
-            });
-        });
-        
-        // Adjust tabs on resize
-        window.addEventListener('resize', adjustTabWidths);
-        
-        // Initial adjustment
-        adjustTabWidths();
-    });*/
 </script>

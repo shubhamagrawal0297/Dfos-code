@@ -39,11 +39,125 @@ $this->load->view("layout/header");
         font-size: 18px;
     }
     p{ margin-bottom: 0 !important; text-align: left; padding: 0; }
+    .select2-selection__clear { color: red !important; top: 40% !important; }
 </style>
-<div class="m-content" style="padding: 15px 15px;">
+<div class="m-content" style="padding: 20px;">
     <?php $this->load->view("layout/flash_messages"); ?>
     <div class="row">
         <div class="mt-0"> <!-- tabDiv -->
+
+            <div>
+                <p class="homeTitle">Digital Factory Operating System</p>
+                <img src="<?= site_url()?>/assets/css/images/Frame 1618873001.jpg" alt="" class="w-full" />
+            </div>
+            <!-- Factory Insights -->
+            <div class="bg-white w-full rounded-[5px] mt-[10px] lg:mt-[20px] py-[7px] lg:py-[15px]">
+                <div class="text-[#45464E] font-semibold text-[12px] md:text-[14px] xl:text-[16px] mx-[5px] lg:mx-[10px] lg:mx-[20px]">
+                    Factory Insights
+                </div>
+                <div class="w-full mt-[7px] lg:mt-[15px] mb-[10px] lg:mb-[20px] px-[5px] lg:px-[10px]">
+                    <hr class="border-[1px] border-solid border-[#E2E6EB]" />
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mx-[10px] xl:mx-[20px]">
+                    <div class="border-[1px] border-solid border-[#F1F3F9] flex items-center rounded-[10px] px-[5px] lg:px-[10px] py-[7px] lg:py-[15px]">
+                        <img src="<?= site_url()?>/assets/css/images/User.svg" alt="" />
+                        <div class="">
+                            <div class="flex ml-[10px]">
+                                <p
+                                    class="text-[12px] md:text-[16px] xl:text-[20px] text-[#53545C]">
+                                    1897
+                                </p>
+                                <p
+                                    class="text-[8px] md:text-[10px] text-[#6C7D91] ml-[8px] mt-[5px]">
+                                    <span class="text-[#06B43E]">^ 5.39% </span>period of change
+                                </p>
+                            </div>
+                            <p
+                                class="text-[#53545C] text-[10px] md:text-[12px] xl:text-[14px] ml-[10px]">
+                                Connected Users
+                            </p>
+                        </div>
+                    </div>
+                    <div class="border-[1px] border-solid border-[#F1F3F9] flex items-center rounded-[10px] px-[5px] lg:px-[10px] py-[7px] lg:py-[15px]">
+                        <img src="<?= site_url()?>/assets/css/images/machines.svg" alt="" />
+                        <div class="">
+                            <div class="flex ml-[10px]">
+                                <p
+                                    class="text-[12px] md:text-[16px] xl:text-[20px] text-[#53545C]">
+                                    10
+                                </p>
+                                <p
+                                    class="text-[8px] md:text-[10px] text-[#6C7D91] ml-[8px] mt-[5px]">
+                                    <span class="text-[#06B43E]">^ 5.39% </span>period of change
+                                </p>
+                            </div>
+                            <p
+                                class="text-[#53545C] text-[10px] md:text-[12px] xl:text-[14px] ml-[10px]">
+                                Connected Machines
+                            </p>
+                        </div>
+                    </div>
+                    <div class="border-[1px] border-solid border-[#F1F3F9] flex items-center rounded-[10px] px-[5px] lg:px-[10px] py-[7px] lg:py-[15px]">
+                        <img src="<?= site_url()?>/assets/css/images/process.svg" alt="" />
+                        <div class="">
+                            <div class="flex ml-[10px]">
+                                <p
+                                    class="text-[12px] md:text-[16px] xl:text-[20px] text-[#53545C]">
+                                    45
+                                </p>
+                                <p
+                                    class="text-[8px] md:text-[10px] text-[#6C7D91] ml-[8px] mt-[5px]">
+                                    <span class="text-[#06B43E]">^ 5.39% </span>period of change
+                                </p>
+                            </div>
+                            <p
+                                class="text-[#53545C] text-[10px] md:text-[12px] xl:text-[14px] ml-[10px]">
+                                Connected Process
+                            </p>
+                        </div>
+                    </div>
+                    <div class="border-[1px] border-solid border-[#F1F3F9] flex items-center rounded-[10px] px-[5px] lg:px-[10px] py-[7px] lg:py-[15px]">
+                        <img src="<?= site_url()?>/assets/css/images/material.svg" alt="" />
+                        <div class="">
+                            <div class="flex ml-[10px]">
+                                <p
+                                    class="text-[12px] md:text-[16px] xl:text-[20px] text-[#53545C]">
+                                    373
+                                </p>
+                                <p
+                                    class="text-[8px] md:text-[10px] text-[#6C7D91] ml-[8px] mt-[5px]">
+                                    <span class="text-[#06B43E]">^ 5.39% </span>period of change
+                                </p>
+                            </div>
+                            <p
+                                class="text-[#53545C] text-[10px] md:text-[12px] xl:text-[14px] ml-[10px]">
+                                Connected Material
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="m-portlet m-portlet--mobile mb-[0px] mt-[20px]">
+                <div class="m-portlet__body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="col-4 pl-0 float-right mb-[0px] pr-[0px]">
+                                <div class="form-group float-right col-md-8 pl-0 pr-0 mb-0 moduleSelect">
+                                    <!-- <label>Module</label> -->
+                                    <select class="name form-control" name="module" id="moduleSelect" style="width: 100%;">
+                                        <option></option>
+                                        <?php foreach ($moduleList as $module) : ?>
+                                            <option value="<?= $module->module_name; ?>"><?= $module->module_name; ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>  
+            </div>
+
             <div class="filter_data">
                 <?php $this->load->view("dashboard/new/dashboard_moduleselection_filter"); ?>
             </div>
@@ -158,14 +272,15 @@ $this->load->view("layout/header");
 </style>
 
 <script type="text/javascript">
-    $(document).on("keyup", ".search_txt", function() {
-        var search_data = $("#search_txt").val();
+    //$(document).on("keyup", ".search_txt", function() {
+    $(document).on("change", "#moduleSelect", function() {
+        var search_data = $("#moduleSelect").val();
         $.ajax({
             type: 'POST',
             beforeSend: function() {
                 $('#loading_ajax').show();
             },
-            url: site_url + "admin/DashboardController/dashboardModule",
+            url: site_url + "admin/DashboardController/dashboardModuleNewDesign",
             data: {
                 filter: true,
                 search_data: search_data,
@@ -174,6 +289,11 @@ $this->load->view("layout/header");
             global: false,
             success: function(response) {
                 $(".filter_data").html(response);
+
+                // After AJAX completes:
+                initializeTabs();
+
+                $('#loading_ajax').hide();
             },
             complete: function() {
                 $('#loading_ajax').hide();
@@ -215,6 +335,10 @@ $this->load->view("layout/header");
     });
     $(".show-loader").click(function() {
         $('#loading_ajax').show();
+    });
+    $("#moduleSelect").select2({
+        placeholder: "Select Module", // Placeholder text
+        allowClear: true // Enables clear option
     });
 </script>
 <!-- end@maulik -->
@@ -381,4 +505,189 @@ $('.modal').on('hidden.bs.modal', function () {
             }
         });
     });
+</script>
+
+<script type="text/javascript">
+    /*document.addEventListener('DOMContentLoaded', function() {
+        const tabBar = document.querySelector('.tab-bar');
+        const newTabBtn = document.querySelector('.new-tab-btn');
+        
+        // Function to adjust tab widths
+        function adjustTabWidths() {
+            const tabs = tabBar.querySelectorAll('.tab');
+            const tabCount = tabs.length;
+            const tabBarWidth = tabBar.clientWidth;
+            const newTabBtnWidth = 40;
+            
+            const availableWidth = tabBarWidth - newTabBtnWidth - ((tabCount - 1) * 5);
+            const maxTabWidth = Math.min(200, availableWidth / tabCount);
+            
+            tabs.forEach(tab => {
+                tab.style.maxWidth = `${maxTabWidth}px`;
+            });
+        }
+        
+        // Function to switch tabs
+        function switchTab(tabElement) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Deactivate all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Activate selected tab
+            tabElement.classList.add('active');
+            
+            // Show corresponding content
+            const tabId = tabElement.getAttribute('data-tab');
+            const content = document.getElementById(tabId);
+            if (content) {
+                content.classList.add('active');
+            }
+        }
+        
+        // Add new tab
+        newTabBtn.addEventListener('click', function() {
+            const tabCount = document.querySelectorAll('.tab').length + 1;
+            const tabId = 'tab' + (tabCount + 1);
+            const tabTitle = `New Tab ${tabCount}`;
+            
+            // Create tab
+            const tab = document.createElement('div');
+            tab.className = 'tab';
+            tab.setAttribute('data-tab', tabId);
+            tab.setAttribute('title', tabTitle);
+            tab.innerHTML = `
+            <span class="tab-title">${tabTitle}</span>
+            <span class="tab-close">×</span>
+            `;
+            
+            // Create corresponding content
+            const content = document.createElement('div');
+            content.className = 'tab-content';
+            content.id = tabId;
+            content.innerHTML = `
+            <h2>${tabTitle} Content</h2>
+            <p>This is the content for ${tabTitle}.</p>
+            `;
+            document.querySelector('.browser-window').appendChild(content);
+            
+            // Add tab click handler
+            tab.addEventListener('click', function() {
+            switchTab(this);
+            });
+            
+            // Add close button handler
+            tab.querySelector('.tab-close').addEventListener('click', function(e) {
+            e.stopPropagation();
+            const contentToRemove = document.getElementById(tabId);
+            if (contentToRemove) contentToRemove.remove();
+            tab.remove();
+            adjustTabWidths();
+            
+            // If we closed the active tab, activate the first remaining tab
+            if (tab.classList.contains('active') && tabBar.children.length > 0) {
+                switchTab(tabBar.children[0]);
+            }
+            });
+            
+            tabBar.appendChild(tab);
+            adjustTabWidths();
+            switchTab(tab); // Auto-switch to new tab
+        });
+        
+        // Initialize tab click handlers
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                switchTab(this);
+            });
+            
+            tab.querySelector('.tab-close').addEventListener('click', function(e) {
+                e.stopPropagation();
+                const tabId = tab.getAttribute('data-tab');
+                const content = document.getElementById(tabId);
+                if (content) content.remove();
+                tab.remove();
+                adjustTabWidths();
+                
+                if (tab.classList.contains('active') && tabBar.children.length > 0) {
+                    switchTab(tabBar.children[0]);
+                }
+            });
+        });
+        
+
+        // Use event delegation for tab clicks
+        document.querySelector('.tab-bar').addEventListener('click', function(e) {
+            // Find the clicked tab element
+            const tabElement = e.target.closest('.tab');
+            if (tabElement) {
+                switchTab(tabElement);
+            }
+        });
+        
+        // Adjust tabs on resize
+        window.addEventListener('resize', adjustTabWidths);
+        
+        // Initial adjustment
+        adjustTabWidths();
+    });*/
+
+    function initializeTabs() {
+        // Function to adjust tab widths
+        function adjustTabWidths() {
+            const tabs = document.querySelectorAll('.tab');
+            const tabCount = tabs.length;
+            const tabBar = document.querySelector('.tab-bar');
+            const tabBarWidth = tabBar ? tabBar.clientWidth : 0;
+            const newTabBtnWidth = 40;
+            
+            const availableWidth = tabBarWidth - newTabBtnWidth - ((tabCount - 1) * 5);
+            const maxTabWidth = Math.min(200, availableWidth / tabCount);
+            
+            tabs.forEach(tab => {
+                tab.style.maxWidth = `${maxTabWidth}px`;
+            });
+        }
+        
+        // Function to switch tabs
+        function switchTab(tabElement) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Deactivate all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Activate selected tab
+            tabElement.classList.add('active');
+            
+            // Show corresponding content
+            const tabId = tabElement.getAttribute('data-tab');
+            const content = document.getElementById(tabId);
+            if (content) {
+                content.classList.add('active');
+            }
+        }
+        
+        // Initialize tab click handlers
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                switchTab(this);
+            });
+        });
+        
+        // Initial adjustment
+        adjustTabWidths();
+    }
+
+    // Initial load
+    document.addEventListener('DOMContentLoaded', initializeTabs);
 </script>
