@@ -354,6 +354,12 @@ class Form_audit_model extends CI_Model
                         if (in_array($op_audit->answer_type, $edit_arr, true) && $arg->user_id === $auditData->user_id) {
                             $op_audit->is_edit_icon_hideqn = $is_edit_icon_new ? "1" : "0";
                         }
+                        //@mitesh@02072025#HiddenQuestionDrillDown - Get hidden drilldown answers
+                        $hiddenDrilldown = $this->getHiddenDrillDownAnswers($op_audit->fvf_main_op_quest_audit_id);
+                        if($hiddenDrilldown)
+                        {
+                            $op_audit->drilldown_data = $hiddenDrilldown;
+                        }
                         $option_audit_data[] = $op_audit;
                     }
                 }
@@ -538,7 +544,7 @@ class Form_audit_model extends CI_Model
     }
     public function getOptionAuditApi($fvf_main_ans_id, $option_id = null)
     {
-        $this->db->select("fvf_main_op_quest_audit_id, answer_type, fvf_main_op_quest_answer, opt_question_name, fvf_main_op_quest_answer_remark, is_value, created_at");
+        $this->db->select("fvf_main_op_quest_audit_id, answer_type, fvf_main_op_quest_answer, opt_question_name, fvf_main_op_quest_answer_remark, is_value, created_at,opt_question_id"); //@mitesh@02072025#HiddenQuestionDrillDown - opt_question_id column added for select 
         $this->db->where("fvf_main_ans_id", $fvf_main_ans_id);
         // Conditional WHERE clause based on $option_id
         if ($option_id) {
@@ -1626,5 +1632,17 @@ class Form_audit_model extends CI_Model
         }
     }
     //end@kiran
+
+    // @mitesh@02072025#HiddenQuestionDrillDown - To get hidden drilldown answers
+    public function getHiddenDrillDownAnswers($fvf_main_op_quest_audit_id)
+    {
+        $this->db->select('a.fvf_main_op_quest_audit_id, a.answer_type, a.fvf_main_op_quest_answer, a.opt_question_name, a.fvf_main_op_quest_answer_remark, a.is_value, a.created_at, a.opt_question_id');
+        $this->db->from('form_via_form_main_opt_quest_audits a');
+        $this->db->where('a.ref_fvf_main_op_quest_audit_id', $fvf_main_op_quest_audit_id);
+        $query = $this->db->get();
+        $result = $query->result(); // or ->result_array() if you want array
+
+        return $result;
+    }
 
 }

@@ -79,15 +79,15 @@ $this->load->view("layout/header");
                                 <select class="form-control m-select2" id="optionlist" name="<?=$rel_option_id?'rel_option_id':'option_id'?>" required>
                                     <option value="">---Select Section---</option>
                                     <?php
-                                    foreach ($options as $key => $value) { //@mitesh@02072025#HiddenQuestionDrillDow
+                                    foreach ($options as $key => $value) { //@mitesh@02072025#HiddenQuestionDrillDown
                                         
-                                        if($rel_option_id)
+                                        if($rel_option_id) //@mitesh@02072025#HiddenQuestionDrillDown - Hidden drilldown options
                                         {
                                             $optoinValue = $value->ans_opt_question_id;
                                             $optoinText = $value->ans_opt_question_name;
                                             $selected =  isset($edit_data) && $edit_data->rel_option_id == $value->ans_opt_question_id ? 'selected' : '';
                                         }
-                                        else
+                                        else //@mitesh@02072025#HiddenQuestionDrillDown  - Normal hidden question options
                                         {
                                             $optoinValue = $value->fvf_main_field_option_id;
                                             $optoinText = $value->fvf_main_field_option_name;

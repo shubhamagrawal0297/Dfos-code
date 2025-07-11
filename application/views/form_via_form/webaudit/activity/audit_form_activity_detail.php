@@ -283,6 +283,29 @@ $audit_detail = $activity_details->audit_detail;
                                             <?php else : ?>
                                                 <p><strong><?= $labelData->app_answer ?></strong> <?= $value_opa->fvf_main_op_quest_answer; ?></p>
                                             <?php endif; ?>
+                                            <?php
+                                            if($value_opa->drilldown_data) //@mitesh@02072025#HiddenQuestionDrillDown - Show hidden drilldown answers
+                                            {
+                                                $hiddenDrilldownData = $value_opa->drilldown_data;
+                                                ?>
+                                                <div class="detailblock mt-3 ml-2">
+                                                    <?php
+                                                    foreach($hiddenDrilldownData as $hiddenDrilldown)
+                                                    {
+                                                        ?>
+                                                        
+                                                        <p class="mt-3">
+                                                            <strong><?= $labelData->app_question ?></strong> <?= $hiddenDrilldown->opt_question_name; ?>
+                                                        </p>
+                                                        <p><strong><?= $labelData->app_answer ?></strong> <?= $hiddenDrilldown->fvf_main_op_quest_answer; ?></p>
+                                                        <?php
+                                                    }  
+                                                    ?>
+                                                </div>
+                                                <?php  
+                                                }
+
+                                            ?>
                                         </div>
                                     <?php endforeach; ?>
                                 </div>

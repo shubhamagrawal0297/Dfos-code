@@ -18,7 +18,7 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
     public function optionQuestionAdd($fvf_main_field_id)
     {
         $opt_question_id = $this->input->get("opt_question_id");
-        $rel_option_id = $this->input->get("rel_option_id");#@mitesh@02072025#HiddenQuestionDrillDow-To Add Drilldown Question
+        $rel_option_id = $this->input->get("rel_option_id");#@mitesh@02072025#HiddenQuestionDrillDown-To Add Drilldown Question
         if($opt_question_id && $rel_option_id){
             $data['edit_data'] = $this->Sitefunction->getIdWiseData("form_via_form_main_fields_opt_questions","opt_question_id",$opt_question_id);
             $data['opt_question_id'] = $opt_question_id;
@@ -28,13 +28,13 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
             $data['opt_question_id'] = $opt_question_id;
         }
 
-        if($rel_option_id) //@mitesh@02072025#HiddenQuestionDrillDow
+        if($rel_option_id) //@mitesh@02072025#HiddenQuestionDrillDown
         {
             $ques_data = $this->Sitefunction->getIdWiseData("form_via_form_main_fields_opt_questions","opt_question_id",$rel_option_id);
             $options = $this->Sitefunction->getIdWiseDataAllData("form_via_form_main_fields_opt_question_options","opt_question_id",$rel_option_id);
             $data['question_name'] = $ques_data->opt_question_name;
         }
-        else //@mitesh@02072025#HiddenQuestionDrillDow
+        else //@mitesh@02072025#HiddenQuestionDrillDown
         {
             $ques_data = $this->Sitefunction->getIdWiseData("form_via_form_main_fields","fvf_main_field_id",$fvf_main_field_id);
             $options = $this->Sitefunction->getIdWiseDataAllData("form_via_form_main_field_options","fvf_main_field_id",$fvf_main_field_id);
@@ -54,11 +54,10 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
         $data['question_list'] = $questionlist;
         $data['fvf_main_form_id'] = $ques_data->fvf_main_form_id;
         $data['fvf_section_id'] = $ques_data->fvf_section_id;
-        $data['rel_option_id'] = $rel_option_id;//@mitesh@02072025#HiddenQuestionDrillDow
+        $data['rel_option_id'] = $rel_option_id;//@mitesh@02072025#HiddenQuestionDrillDown
 
         $array_arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id);
         $data['material_list'] = $this->MaterialModel->getAssignedMaterialDropdown($array_arg);
-
         $this->load->view('form_via_form/question/option/opt_question_list',$data);
     }
     public function optionQuestionStore()

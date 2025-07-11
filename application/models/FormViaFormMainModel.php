@@ -1186,7 +1186,7 @@ Class FormViaFormMainModel extends CI_Model
         $this->db->where("qa.rel_opt_question_id", $question_id);
         $this->db->where("qa.deleted_at","0000-00-00 00:00:00");
         $this->db->group_by("qa.opt_question_id");
-        $res = $this->db->get("form_via_form_main_fields_opt_questions");
+        $res = $this->db->get();
         if ($res->num_rows() > 0){
             return $res->result();
         }else{

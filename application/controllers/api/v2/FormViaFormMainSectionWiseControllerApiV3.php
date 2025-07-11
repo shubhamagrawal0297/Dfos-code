@@ -1678,6 +1678,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 "is_value"=>$value->is_value ? $value->is_value : NULL,
                 "created_at"=>CURRENT_DATETIME
             );
+
             //Option question Material
             if($value->answer_type == "Material"){
                 $array_mt = array("material_name"=>$value->fvf_main_op_quest_answer,"company_id"=>$array_arg['company_id']);
@@ -1700,13 +1701,25 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
 
             //@mitesh-saveasdraft    
             $insertAnswersFlag = true;
-            
-            $dataExist = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_opt_quest_audits",
-                array(
+
+            if($value->fvf_main_op_quest_audit_id) //@mitesh@02072025#HiddenQuestionDrillDown - If fvf_main_op_quest_audit_id then check for that record and update if not found
+            {
+                $dataCheckArray  = array(
+                    "user_id"=>$array_arg['user_id'],
+                    "fvf_main_op_quest_audit_id"=>$value->fvf_main_op_quest_audit_id
+                );
+            }
+            else //@mitesh@02072025#HiddenQuestionDrillDown - Existing code 
+            {
+                $dataCheckArray = array(
                     "user_id"=>$array_arg['user_id'],
                     "fvf_main_ans_id"=>$fvfMainAnsId,
                     "opt_question_id"=>$value->opt_question_id,
-                ),
+                );
+            }
+
+            $dataExist = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_opt_quest_audits",
+                $dataCheckArray, //@mitesh@02072025#HiddenQuestionDrillDown - Provide array variable as created above
                 "fvf_main_op_quest_audit_id");
 
             if($dataExist)
@@ -1720,7 +1733,46 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 $inserted_id = $this->Sitefunction->insertData("form_via_form_main_opt_quest_audits",$insert_array);
             }
             //@mitesh-saveasdraft
+
+            // @mitesh@02072025#HiddenQuestionDrillDown
+            if($dataExist || $insertAnswersFlag)
+            {
+                $refHiddenDrilldown = $this->getRefHiddenDrilldown($value->opt_question_id,$fvfMainAnsId);
+                if($refHiddenDrilldown && $refHiddenDrilldown->fvf_main_op_quest_audit_id)
+                {
+                    $ref_fvf_main_op_quest_audit_id = $insertAnswersFlag?$inserted_id:($dataExist->fvf_main_op_quest_audit_id);
+                    $updateData = [
+                        'ref_fvf_main_op_quest_audit_id'=>$refHiddenDrilldown->fvf_main_op_quest_audit_id,
+                        'fvf_main_ans_id'=>null, #Updating fvf_main_ans_id as null due to avoid report related changes, as it fetch all data related to fvf_main_ans_id, To get this ans id we can join on same table with PK =  fvf_main_op_quest_audit_id with ref_fvf_main_op_quest_audit_id
+                    ];
+                    $this->Sitefunction->updateData("form_via_form_main_opt_quest_audits","fvf_main_op_quest_audit_id",$ref_fvf_main_op_quest_audit_id,$updateData);
+
+                    /*
+                    To get all record based on answer id use below query 
+
+                    SELECT a.*
+                    FROM form_via_form_main_opt_quest_audits a
+                    LEFT JOIN form_via_form_main_opt_quest_audits b 
+                        ON a.ref_fvf_main_op_quest_audit_id = b.fvf_main_op_quest_audit_id
+                    WHERE a.fvf_main_ans_id = 1442737 OR b.fvf_main_ans_id = 1442737
+
+                    */
+                }
+            }
+            //end@mitesh@02072025#HiddenQuestionDrillDown
         }
+    }
+
+    //@mitesh@02072025#HiddenQuestionDrillDown
+    public function getRefHiddenDrilldown($opt_question_id,$fvfMainAnsId)
+    {
+        $this->db->select('a.fvf_main_op_quest_audit_id');
+        $this->db->from('form_via_form_main_fields_opt_questions f');
+        $this->db->join('form_via_form_main_opt_quest_audits a', 'f.rel_opt_question_id = a.opt_question_id');
+        $this->db->where('f.opt_question_id', $opt_question_id);
+        $this->db->where('a.fvf_main_ans_id', $fvfMainAnsId);
+        $query = $this->db->get();
+        return $query->row(); // returns a single object
     }
     
     public function insertMaterialStock($array_arg){
