@@ -84,6 +84,7 @@ class Form_audit_model extends CI_Model
         //@kiran@02072024 - normal user able to see all the audits on search issue resolved - in array added
         if (in_array($arg->activity_type, [1, 3]) && $arg->user_role == 5):
             $adminModules = $arg->user_admin_modules && is_string($arg->user_admin_modules) ? array_filter(explode(',', $arg->user_admin_modules)) : false;
+            /*//Code commented by @kiran@08072025
             if ($adminModules):
                 $this->db->where("
                     CASE 
@@ -99,7 +100,23 @@ class Form_audit_model extends CI_Model
                     $this->db->where("a.user_id",$arg->user_id);
                 endif;
                 //end
+            endif;*/
+
+            //@kiran@08072025 - Improvement - Module Admin can view all audits submitted for assigned modules
+            if ($adminModules):
+                $this->db->where("( a.module_id IN (" . implode(',', $adminModules) . ") OR a.user_id = {$arg->user_id} )");
+            else:
+                $this->db->where("
+                    CASE 
+                        WHEN 
+                            f.is_section_wise_audit = 1 THEN find_in_set({$arg->user_id},(SELECT GROUP_CONCAT(DISTINCT user_id) FROM form_via_form_main_audit_answers WHERE fvf_main_audit_id = a.fvf_main_audit_id))
+                        ELSE
+                            a.user_id = {$arg->user_id} 
+                    END
+                ");
             endif;
+            //end@kiran@08072025
+
         // Else, show all module audits to the Normal Admin.
         endif;
         //End@kiran@17062024
@@ -582,7 +599,7 @@ class Form_audit_model extends CI_Model
     function getAuditedQuestions($audit_id, $section_id, $section_repeat_id = null, $arg = null)
     {
         //@kiran@17102024#answerreferenceaudit - Two column added in select is_answer_reference_audit,reference_audit_id
-        $this->db->select('a.fvf_main_ans_id,a.fvf_main_field_id,a.fvf_main_field_name,a.fvf_main_field_type,a.answer,a.answer_image,a.answer_remark,a.answer_number_value,a.is_value,a.is_nc_marked,a.is_na,qn.scoring_max_range,qn.number_min_range,qn.number_max_range,a.fvf_main_field_option_id,qn.qrcode_type,a.is_nc_hold,a.user_id,a.task_status,a.answer_attachment,qn.is_displayIn_QR,qn.is_answer_reference_audit,a.reference_audit_id,qn.number_value_label'); //@Mitesh02052025#feature_question_remark - qn.number_value_label Two param added to get dynamic label value
+        $this->db->select('a.fvf_main_ans_id,a.fvf_main_field_id,a.fvf_main_field_name,a.fvf_main_field_type,a.answer,a.answer_image,a.answer_remark,a.answer_number_value,a.is_value,a.is_nc_marked,a.is_na,qn.scoring_max_range,qn.number_min_range,qn.number_max_range,a.fvf_main_field_option_id,qn.qrcode_type,a.is_nc_hold,a.user_id,a.task_status,a.answer_attachment,qn.is_displayIn_QR,qn.is_answer_reference_audit,a.reference_audit_id,qn.number_value_label,qn.answer_remark_label'); //@Mitesh02052025#feature_question_remark - qn.number_value_label Two param added to get dynamic label value //@kiran@03072025#feature_answer_remark_label
         $this->db->from('form_via_form_main_audit_answers a');
         $this->db->join('form_via_form_main_fields qn', 'qn.fvf_main_field_id = a.fvf_main_field_id');
         $this->db->where([

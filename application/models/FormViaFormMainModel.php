@@ -1313,7 +1313,9 @@ Class FormViaFormMainModel extends CI_Model
         $this->db->where("s.fvf_main_form_id",$fvf_main_form_id);
         $this->db->where("s.deleted_at","0000-00-00 00:00:00");
         
-        $this->db->order_by("s.fvf_section_id","asc");
+        //$this->db->order_by("s.fvf_section_id","asc");//@kiran@07072025 - line commented
+        $this->db->order_by("CASE WHEN (s.order_sequence = 0 OR s.order_sequence IS NULL) THEN s.fvf_section_id ELSE s.order_sequence END", "ASC");//@kiran@07072025 - 389826 - Improvement - Same question preview to be displayed in question creation as selected in change preview
+
         $res = $this->db->get();
         if ($res->num_rows() > 0){
             return $res->result();
@@ -1328,6 +1330,7 @@ Class FormViaFormMainModel extends CI_Model
         $this->db->where("fvf_main_form_id",$fvf_main_form_id);
         $this->db->where("fvf_section_id",$section_id);
         $this->db->where("deleted_at","0000-00-00 00:00:00");
+        $this->db->order_by("CASE WHEN (order_sequence = 0 OR order_sequence IS NULL) THEN fvf_main_field_id ELSE order_sequence END", "ASC");//@kiran@07072025 - 389826 - Improvement - Same question preview to be displayed in question creation as selected in change preview
         $res = $this->db->get($this->table_form_via_form_main_fields);
         if ($res->num_rows() > 0){
             return $res->result();
@@ -1931,6 +1934,9 @@ Class FormViaFormMainModel extends CI_Model
         //@kiran@05072024 - Feature - Number Value to be Added in Edit Option
         $data->is_number_value = $question_data->is_number_value;
         $data->number_value_label = $question_data->number_value_label;
+
+        //@kiran@03072025#feature_answer_remark_label
+        $data->answer_remark_label = $question_data->answer_remark_label;
 
         //@kiran@06052025 - Bluetooth range issue
         if($data->number_max_range <= 0){

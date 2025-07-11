@@ -60,6 +60,35 @@ class DigitalTwinNewUserController extends CI_Controller
         echo json_encode($response);
     }
 
+    //@udit@01072025#389429 - Digital Twin Welcome email Mail to be triggered on Send Email Button to users
+    public function sendDigitalTwinWelcomeEmail()
+    {
+        try {
+
+            $user_id = $this->input->post("user_id");
+
+            $user_data = $this->Sitefunction->fetchData("users", array("user_id" => $user_id))[0] ?? "";
+            $user_data->password_de = $this->Sitefunction->decrypt($user_data->password);
+            if (!$user_data) :
+                return false;
+            endif;
+
+            $this->load->model('v3/BotModel');
+            $botdataarg = array(
+                "user_id" => $user_id,
+                "password" => $user_data->password_de,
+                "url" => site_url()
+            );
+            $result = $this->BotModel->sendMailUserBotStatic($botdataarg);
+            if (!$result) {
+                return false;
+            }
+            return true;
+        } catch (Exception $e) {
+            return false;
+        }
+    }
+
 
 
 
@@ -269,7 +298,7 @@ class DigitalTwinNewUserController extends CI_Controller
                     WHERE ul.user_id={$user_id} 
                     ORDER BY ul.id desc";
         $result = $this->db->query($query)->result();
-        
+
         // echo "<pre>";
         // print_r($data);
         // die;

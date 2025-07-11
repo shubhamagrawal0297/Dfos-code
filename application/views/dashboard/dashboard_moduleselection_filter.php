@@ -1,5 +1,6 @@
 <?php if (!empty($module_list)) : ?>
     <?php
+    $thumbnailImage = base_url(THUMB_IMAGE);//@mitesh@10072025#ModuleThumbImage
     $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
     $user_name = $this->session->userdata("is_user_logged_in")['USER_NAME'];
     $company_id = $this->session->userdata('company_data')['company_id'];
@@ -25,8 +26,7 @@
         });
 
         $moduleCategoryName = $mrow[0]->module_category;
-        if(!$moduleCategoryName)
-        {
+        if (!$moduleCategoryName) {
             continue;
         }
         ?>
@@ -55,125 +55,125 @@
                             $pend_arg = (object) array("module_id" => $value->module_id, "user_id" => $this->user_id, "filter_status" => 1, "is_totaltask" => 1);
                             $totalCount = $this->Sitefunction->getPendingTasksCount($pend_arg);
                         }
-                        if($value->module_status == 0){
+                        if ($value->module_status == 0) {
                     ?>
-                        <div class="col-md-2 col-sm-12" style="margin-bottom: 10px;">
-                            <div class="relative mb1 mx-auto" style="width: 82px; height: 82px;">
-                                <?php
-                                // @Maulik show module document icon
-                                $moduleDocPath = MAIN_UPLOAD_PATH . $module_document;
-                                if ($module_document && file_exists($moduleDocPath)) : ?>
-                                    <div style="position: relative;">
-                                        <!-- <a href="<?= site_url() . $moduleDocPath ?>" target="_blank"><i class="fa fa-info-circle info-icon" id="info-icon-<?php echo $value->module_id ?>" module-id="<?php echo $value->module_id ?>"></i></a> -->
-                                        <a href="<?= site_url() . $moduleDocPath ?>" target="_blank"><img src="<?= site_url() . MAIN_UPLOAD_PATH ?>assets/image_used/module_edit_info_icon.svg" class="fa fa-info-circle info-icon" id="info-icon-<?php echo $value->module_id ?>" module-id="<?php echo $value->module_id ?>"></a>
-                                    </div>
-                                <?php endif; ?>
-                                <!-- end -->
-                                <!-- @Maulik 09-05-2024 show pending task counts -->
-                                <?php if ($user_role == 5) : ?>
-                                    <div style="position: relative;">
-                                        <span class="badge text-bg-secondary pendingCount"><?= ($totalCount > 0) ? $totalCount : '' ?></span>
-                                    </div>
-                                <?php endif; ?>
-                                <!-- end -->
-                                <?php if ($value->module_type == 'link') {
-                                    $bgColor = $expiryStatus['status_label'] === 'Deactivated' ? '#809AB3' : $color_array[$key % 78];
-                                    $divBgColor = "";
-                                    if ($value->module_bgcolor != '') {
-                                        $divBgColor = $value->module_bgcolor;
-                                    } else {
-                                        $divBgColor =  $bgColor;
-                                    }
-                                ?>
-                                    <a class="flex text-decoration-none animate appIcon flat-shadow text-white pointer show-loader" href="<?= $value->url; ?>" target="_blank" style="width: 82px;height: 82px;border-radius: 12px;font-size: 48px; box-shadow: 0px 0px 10px 2px rgba(50,50,50,0.1); background-color: <?= $divBgColor ?>; position:relative;">
-                                        <!-- RIBBON -->
-                                        <?php if ($value->module_tagline) : ?>
-                                            <div class="ribbon ribbon-top-right"><span><?= $value->module_tagline; ?></span></div>
-                                        <?php endif; ?>
-
-                                        <!-- Maulik#28-03-2024 -->
-                                        <!-- module status label -->
-                                        <?php if ($expiryStatus['status_label']) : ?>
-                                            <div class="status_label ribbon-bottom-right">
-                                                <span class="<?= $expiryStatus['status_label'] === 'Deactivated' ? 'red-background' : ($expiryStatus['status_label'] === 'Expired' ? 'red-background' : 'orange-background'); ?>">
-                                                    <?= $expiryStatus['status_label']; ?>
-                                                </span>
-                                            </div>
-                                        <?php endif; ?>
-                                        <!-- end -->
-                                        <div class="flex-auto flex items-center justify-center darken2-hover animate" style="border-radius: 12px;">
-                                            <div>
-                                                <img src="<?= $image_url; ?>" style="width: 50px;">
-                                            </div>
+                            <div class="col-md-2 col-sm-12" style="margin-bottom: 10px;">
+                                <div class="relative mb1 mx-auto" style="width: 82px; height: 82px;">
+                                    <?php
+                                    // @Maulik show module document icon
+                                    $moduleDocPath = MAIN_UPLOAD_PATH . $module_document;
+                                    if ($module_document && file_exists($moduleDocPath)) : ?>
+                                        <div style="position: relative;">
+                                            <!-- <a href="<?= site_url() . $moduleDocPath ?>" target="_blank"><i class="fa fa-info-circle info-icon" id="info-icon-<?php echo $value->module_id ?>" module-id="<?php echo $value->module_id ?>"></i></a> -->
+                                            <a href="<?= site_url() . $moduleDocPath ?>" target="_blank"><img src="<?= site_url() . MAIN_UPLOAD_PATH ?>assets/image_used/module_edit_info_icon.svg" class="fa fa-info-circle info-icon" id="info-icon-<?php echo $value->module_id ?>" module-id="<?php echo $value->module_id ?>"></a>
                                         </div>
-                                    </a>
-                                <?php } else if ($value->module_type == 'form_via_form') {
-                                    $bgColor = $expiryStatus['status_label'] === 'Deactivated' ? '#809AB3' : $color_array[$key % 78];
-                                    $divBgColor = "";
-                                    if ($value->module_bgcolor != '') {
-                                        $divBgColor = $value->module_bgcolor;
-                                    } else {
-                                        $divBgColor = $bgColor;
-                                    }
-                                ?>
-                                    <a class="flex text-decoration-none animate appIcon flat-shadow text-white pointer show-loader" onclick="return showExpiryPopup('<?= $expiryStatus['is_module_expire'] ?>','<?= $expiryStatus['module_expire_msg'] ?>')" href="<?= $url; ?>" style="width: 82px;height: 82px;font-size: 48px;border-radius: 12px;background-color: <?= $divBgColor; ?>; box-shadow:0 6px 6px rgba(0, 0, 0, 0.7); position:relative;">
-                                        <!-- RIBBON -->
-                                        <?php if ($value->module_tagline) : ?>
-                                            <div class="ribbon ribbon-top-right"><span style="text-shadow: 2px 2px 5px red;"><?= $value->module_tagline; ?></span></div>
-                                        <?php endif; ?>
-
-                                        <!-- Maulik#28-03-2024 -->
-                                        <!-- module status label -->
-                                        <?php if ($expiryStatus['status_label']) : ?>
-                                            <div class="status_label ribbon-bottom-right">
-                                                <span class="<?= $expiryStatus['status_label'] === 'Deactivated' ? 'red-background' : ($expiryStatus['status_label'] === 'Expired' ? 'red-background' : 'orange-background'); ?>">
-                                                    <?= $expiryStatus['status_label']; ?>
-                                                </span>
-                                            </div>
-                                        <?php endif; ?>
-                                        <!-- end -->
-                                        <div class="flex-auto flex items-center justify-center darken2-hover animate" style="border-radius: 12px;">
-                                            <div>
-                                                <img src="<?= $image_url; ?>" style="width: 50px;">
-                                            </div>
+                                    <?php endif; ?>
+                                    <!-- end -->
+                                    <!-- @Maulik 09-05-2024 show pending task counts -->
+                                    <?php if ($user_role == 5) : ?>
+                                        <div style="position: relative;">
+                                            <span class="badge text-bg-secondary pendingCount"><?= ($totalCount > 0) ? $totalCount : '' ?></span>
                                         </div>
-                                    </a>
-                                <?php } else {
-                                    $bgColor = $expiryStatus['status_label'] === 'Deactivated' ? '#809AB3' : $color_array[$key % 78];
-                                    $divBgColor = "";
-                                    if ($value->module_bgcolor != '') {
-                                        $divBgColor = $value->module_bgcolor;
-                                    } else {
-                                        $divBgColor = $bgColor;
-                                    }
-                                ?>
-                                    <a class="flex text-decoration-none animate appIcon flat-shadow text-white pointer show-loader" href="<?= $url; ?>" style="width: 82px;height: 82px;border-radius: 12px;font-size: 48px; box-shadow: 0px 0px 10px 2px rgba(50,50,50,0.1); background-color: <?= $divBgColor; ?>; position:relative;">
-                                        <!-- RIBBON -->
-                                        <?php if ($value->module_tagline) : ?>
-                                            <div class="ribbon ribbon-top-right"><span><?= $value->module_tagline; ?></span></div>
-                                        <?php endif; ?>
+                                    <?php endif; ?>
+                                    <!-- end -->
+                                    <?php if ($value->module_type == 'link') {
+                                        $bgColor = $expiryStatus['status_label'] === 'Deactivated' ? '#809AB3' : $color_array[$key % 78];
+                                        $divBgColor = "";
+                                        if ($value->module_bgcolor != '') {
+                                            $divBgColor = $value->module_bgcolor;
+                                        } else {
+                                            $divBgColor =  $bgColor;
+                                        }
+                                    ?>
+                                        <a class="flex text-decoration-none animate appIcon flat-shadow text-white pointer show-loader" href="<?= $value->url; ?>" target="_blank" style="width: 82px;height: 82px;border-radius: 12px;font-size: 48px; box-shadow: 0px 0px 10px 2px rgba(50,50,50,0.1); background-color: <?= $divBgColor ?>; position:relative;">
+                                            <!-- RIBBON -->
+                                            <?php if ($value->module_tagline) : ?>
+                                                <div class="ribbon ribbon-top-right"><span><?= $value->module_tagline; ?></span></div>
+                                            <?php endif; ?>
 
-                                        <!-- Maulik#28-03-2024 -->
-                                        <!-- module status label -->
-                                        <?php if ($expiryStatus['status_label']) : ?>
-                                            <div class="status_label ribbon-bottom-right">
-                                                <span class="<?= $expiryStatus['status_label'] === 'Deactivated' ? 'red-background' : ($expiryStatus['status_label'] === 'Expired' ? 'red-background' : 'orange-background'); ?>">
-                                                    <?= $expiryStatus['status_label']; ?>
-                                                </span>
+                                            <!-- Maulik#28-03-2024 -->
+                                            <!-- module status label -->
+                                            <?php if ($expiryStatus['status_label']) : ?>
+                                                <div class="status_label ribbon-bottom-right">
+                                                    <span class="<?= $expiryStatus['status_label'] === 'Deactivated' ? 'red-background' : ($expiryStatus['status_label'] === 'Expired' ? 'red-background' : 'orange-background'); ?>">
+                                                        <?= $expiryStatus['status_label']; ?>
+                                                    </span>
+                                                </div>
+                                            <?php endif; ?>
+                                            <!-- end -->
+                                            <div class="flex-auto flex items-center justify-center darken2-hover animate" style="border-radius: 12px;">
+                                                <div>
+                                                    <img src="<?= $image_url; ?>" onerror="this.onerror=null; this.src='<?=$thumbnailImage?>';" style="width: 50px;">
+                                                </div>
                                             </div>
-                                        <?php endif; ?>
-                                        <!-- end -->
+                                        </a>
+                                    <?php } else if ($value->module_type == 'form_via_form') {
+                                        $bgColor = $expiryStatus['status_label'] === 'Deactivated' ? '#809AB3' : $color_array[$key % 78];
+                                        $divBgColor = "";
+                                        if ($value->module_bgcolor != '') {
+                                            $divBgColor = $value->module_bgcolor;
+                                        } else {
+                                            $divBgColor = $bgColor;
+                                        }
+                                    ?>
+                                        <a class="flex text-decoration-none animate appIcon flat-shadow text-white pointer show-loader" onclick="return showExpiryPopup('<?= $expiryStatus['is_module_expire'] ?>','<?= $expiryStatus['module_expire_msg'] ?>')" href="<?= $url; ?>" style="width: 82px;height: 82px;font-size: 48px;border-radius: 12px;background-color: <?= $divBgColor; ?>; box-shadow:0 6px 6px rgba(0, 0, 0, 0.7); position:relative;">
+                                            <!-- RIBBON -->
+                                            <?php if ($value->module_tagline) : ?>
+                                                <div class="ribbon ribbon-top-right"><span style="text-shadow: 2px 2px 5px red;"><?= $value->module_tagline; ?></span></div>
+                                            <?php endif; ?>
 
-                                        <div class="flex-auto flex items-center justify-center darken2-hover animate" style="border-radius: 12px;">
-                                            <div>
-                                                <img src="<?= $image_url; ?>" style="width: 50px;">
+                                            <!-- Maulik#28-03-2024 -->
+                                            <!-- module status label -->
+                                            <?php if ($expiryStatus['status_label']) : ?>
+                                                <div class="status_label ribbon-bottom-right">
+                                                    <span class="<?= $expiryStatus['status_label'] === 'Deactivated' ? 'red-background' : ($expiryStatus['status_label'] === 'Expired' ? 'red-background' : 'orange-background'); ?>">
+                                                        <?= $expiryStatus['status_label']; ?>
+                                                    </span>
+                                                </div>
+                                            <?php endif; ?>
+                                            <!-- end -->
+                                            <div class="flex-auto flex items-center justify-center darken2-hover animate" style="border-radius: 12px;">
+                                                <div>
+                                                    <img src="<?= $image_url; ?>" onerror="this.onerror=null; this.src='<?=$thumbnailImage?>';" style="width: 50px;">
+                                                </div>
                                             </div>
-                                        </div>
-                                    </a>
-                                <?php } ?>
+                                        </a>
+                                    <?php } else {
+                                        $bgColor = $expiryStatus['status_label'] === 'Deactivated' ? '#809AB3' : $color_array[$key % 78];
+                                        $divBgColor = "";
+                                        if ($value->module_bgcolor != '') {
+                                            $divBgColor = $value->module_bgcolor;
+                                        } else {
+                                            $divBgColor = $bgColor;
+                                        }
+                                    ?>
+                                        <a class="flex text-decoration-none animate appIcon flat-shadow text-white pointer show-loader" href="<?= $url; ?>" style="width: 82px;height: 82px;border-radius: 12px;font-size: 48px; box-shadow: 0px 0px 10px 2px rgba(50,50,50,0.1); background-color: <?= $divBgColor; ?>; position:relative;">
+                                            <!-- RIBBON -->
+                                            <?php if ($value->module_tagline) : ?>
+                                                <div class="ribbon ribbon-top-right"><span><?= $value->module_tagline; ?></span></div>
+                                            <?php endif; ?>
+
+                                            <!-- Maulik#28-03-2024 -->
+                                            <!-- module status label -->
+                                            <?php if ($expiryStatus['status_label']) : ?>
+                                                <div class="status_label ribbon-bottom-right">
+                                                    <span class="<?= $expiryStatus['status_label'] === 'Deactivated' ? 'red-background' : ($expiryStatus['status_label'] === 'Expired' ? 'red-background' : 'orange-background'); ?>">
+                                                        <?= $expiryStatus['status_label']; ?>
+                                                    </span>
+                                                </div>
+                                            <?php endif; ?>
+                                            <!-- end -->
+
+                                            <div class="flex-auto flex items-center justify-center darken2-hover animate" style="border-radius: 12px;">
+                                                <div>
+                                                    <img src="<?= $image_url; ?>" onerror="this.onerror=null; this.src='<?=$thumbnailImage?>';" style="width: 50px;">
+                                                </div>
+                                            </div>
+                                        </a>
+                                    <?php } ?>
+                                </div>
+                                <div class="big line-height-4 center truncate-block overflow-hidden break-word no-user-select text-black" style="height: 4.5em;font-size: 14px;margin-top: 10px; "><?= $value->module_name; ?></div>
                             </div>
-                            <div class="big line-height-4 center truncate-block overflow-hidden break-word no-user-select text-black" style="height: 4.5em;font-size: 14px;margin-top: 10px; "><?= $value->module_name; ?></div>
-                        </div>
                     <?php }
                     }
                     ?>
@@ -223,7 +223,8 @@
                                                     <label for="example-email-input" class="form-label">
                                                         Module Type
                                                     </label>
-                                                    <select class="form-control m-input DynamicSelect" name="module_type" style="width: 100%;">
+                                                    <select class="form-control m-input DynamicSelect"  required="" name="module_type" style="width: 100%;height: 5%;">
+                                                        <option selected disabled> Select Module Type</option>
                                                         <?php foreach ($moduletype_list  as $key => $value) { ?>
                                                             <option value="<?= $value->module_name ?>"><?= $value->display_module_name ?></option>
                                                         <?php } ?>
@@ -242,7 +243,7 @@
                                             <!-- @maulik@01012025 ## new ui for module image selection -->
                                             <div class="form-group m-form__group p-0">
                                                 <label for="example-text-input" class="form-label">
-                                                    Module Image <span style="color: red; font-weight:700;">*</span> 
+                                                    Module Image <span style="color: red; font-weight:700;">*</span>
                                                 </label>
                                                 <input type="hidden" name="module_image" class="module_image" value="">
                                                 <div>
@@ -264,21 +265,21 @@
                                             <div class="form-group m-form__group p-0 mb-3">
                                                 <label class="form-label" style="margin-right:10px;vertical-align: top;">Select color</label>
                                                 <input class="module_bgcolor" type="color" id="module_bgcolor" name="module_bgcolor" value="<?= $edit_data ? $edit_data->module_bgcolor : ''; ?>">
-                                                
+
                                             </div>
                                             <!--@end-->
-                                          
+
                                         </div>
                                     </div>
                                     <div class="modal-footer p-0">
                                         <div class="m-portlet__foot m-portlet__foot--fit">
                                             <div class="m-form__actions p-0">
-                                                  <!-- @gunjan@16122024 - Display preview button -->
-                                            <button type="button" class="btn btn-info back-btn preview float-left mt-3" style="margin: 0px 0px 0px 0px;padding: 8px 8px 8px 8px;display:none;flaot:left" data-toggle="modal" data-target="#exampleModal" >
-                                                Preview Image
-                                            </button>
-                                            &nbsp;&nbsp;
-                                            <!--@end-->
+                                                <!-- @gunjan@16122024 - Display preview button -->
+                                                <button type="button" class="btn btn-info back-btn preview float-left mt-3" style="margin: 0px 0px 0px 0px;padding: 8px 8px 8px 8px;display:none;flaot:left" data-toggle="modal" data-target="#exampleModal">
+                                                    Preview Image
+                                                </button>
+                                                &nbsp;&nbsp;
+                                                <!--@end-->
                                                 <button type="Submit" class="mt-3 btn btn-success float-right">
                                                     Submit
                                                 </button>
@@ -301,8 +302,8 @@
 
 <!-- @maulik@01012025 - ## select and upload images from image gallary -->
 <script type="text/javascript">
-    document.getElementById('select-image-btn').addEventListener('click', function () {
-        
+    document.getElementById('select-image-btn').addEventListener('click', function() {
+
         // Open the modal
         document.getElementById('image-gallery-modal').style.display = 'block';
         document.getElementById('overlay').style.display = 'block';
@@ -316,7 +317,7 @@
         // Attach click events to gallery images
         const imageElements = document.querySelectorAll('.gallery-image');
         imageElements.forEach(img => {
-            img.addEventListener('click', function () {
+            img.addEventListener('click', function() {
                 console.log(123)
                 // Highlight the selected image
                 document.querySelectorAll('.gallery-image').forEach(i => i.classList.remove('selected'));
@@ -341,7 +342,7 @@
         });
     });
 
-    document.getElementById('close-btn').addEventListener('click', function () {
+    document.getElementById('close-btn').addEventListener('click', function() {
         document.getElementById('image-gallery-modal').style.display = 'none';
         document.getElementById('overlay').style.display = 'none';
     });
@@ -349,7 +350,7 @@
 
 <script type="text/javascript">
     // On form submit
-    $(document).ready(function(){
+    $(document).ready(function() {
         $('.module-add-form').on('submit', function(e) {
             // Find the image with a non-empty src attribute
             var imageSrc = $('#imgPreview').attr('src');
@@ -365,5 +366,4 @@
             }
         });
     });
-    
 </script>

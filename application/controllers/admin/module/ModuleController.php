@@ -2045,6 +2045,9 @@ class ModuleController extends CI_Controller
             $this->CommonConnectionModel->updateData("modules", "module_id", $id, $deleteUp);
             //@maulik@mixpanel-11/11/2024
             $moduleData = $this->Sitefunction->fetchData("modules",array("module_id"=>$id),"module_name")[0]??"";
+
+            //@kiran@08072025 - Remove module id from users.user_admin_modules column on module deletion
+            $this->db->query("UPDATE users SET user_admin_modules = TRIM(BOTH ',' FROM REPLACE(CONCAT(',', user_admin_modules, ','), ',$id,', ',')) WHERE FIND_IN_SET($id, user_admin_modules) > 0");
             
             $this->MixPanelModal->trackActivity(
                 $this->user_id,
@@ -5259,6 +5262,226 @@ class ModuleController extends CI_Controller
             "aaData" => $records
         );
         echo json_encode($response);
+    }
+    // end
+
+    //@kiran@09072025 - send mail button - Send mail to all users of module
+    public function sendMailModule(){
+        try {
+            $module_id = $this->input->post("module_id");
+            $module_data = $this->Sitefunction->fetchData("modules", array("module_id" => $module_id,"deleted_at"=>"0000-00-00 00:00:00"))[0] ?? "";
+            if (!$module_data) {
+                return false;
+            }
+            $this->load->model('v3/BotModel');
+            $botdataarg = array(
+                "module_id" => $module_id,
+                "url" => site_url()
+            );
+            $result = $this->BotModel->sendMailModuleBotStatic($botdataarg);
+            if (!$result) {
+                return false;
+            }
+            return true;
+        } catch (Exception $e) {
+            return false;
+        }
+    }
+    //end@kiran
+
+    // @Nilesh@09072025#module cr view list
+    public function CRView($module_id){
+        $id = $this->input->get("id");
+        #brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+
+        if (!$module_id) {
+            redirect('admin/module/new/list', 'refresh');
+        }
+
+        $edit_data = $this->SitefunctionIot->get_data_by_id("module_cr","id",$id,"*",array(),"","","","row");
+
+        $data['edit_data'] = $edit_data;
+        $data['module_id'] = $module_id;
+
+        $data['list'] = $this->SitefunctionIot->get_data_by_id("module_cr","module_id",$module_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"));
+        $data['module_details'] = $this->Sitefunction->fetchData('modules', array("module_id" => $module_id),"module_id,module_name,created_at")[0] ?? '';
+
+        // echo "<pre>";print_r($this->data['module_details']);exit;
+        $this->load->view("module/module_new/module_cr/module_cr", $data);
+    }
+    // @Nilesh@09072025# CR data store
+    public function CRStore(){
+        $module_id = $this->input->post('module_id');
+        $cr_id = $this->input->post('id');
+        $cr_title = $this->input->post('cr_title');
+        $cr_subject = $this->input->post('cr_subject');
+        
+        //@Nilesh@13062025#moduledetailnewrow
+        $alreadyData = null;
+        if($cr_id){
+            $alreadyData = $this->SitefunctionIot->get_data_by_id("module_cr","id",$cr_id,"*",array(),"","","","row");
+
+        }
+        //End
+
+        #brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+
+        if ($alreadyData) {
+            $update_module_details_data = array(
+                "module_id" => $module_id ?? 0,
+                "company_id" => $this->company_id,
+                "cr_title" => $cr_title ?? null,
+                "cr_subject" => $cr_subject ?? null,
+                "updated_at" => CURRENT_DATETIME,
+            );
+
+            $this->SitefunctionIot->updateData("module_cr", "id", $cr_id, $update_module_details_data);
+            $this->session->set_flashdata('success', 'Updated Successfully.');
+        } else {
+            $insert_data = array(
+                "module_id" => $module_id ?? 0,
+                "company_id" => $this->company_id,
+                "cr_title" => $cr_title ?? null,
+                "cr_subject" => $cr_subject ?? null,
+                "created_at" => CURRENT_DATETIME,
+                "updated_at" => CURRENT_DATETIME,
+            );
+
+            $this->SitefunctionIot->insertData("module_cr", $insert_data);
+            $this->session->set_flashdata('success', 'Inserted Successfully.');
+        }
+        redirect("admin/module/cr/view/".$module_id);
+    }
+
+    // @nilesh@09072025#cr delete 
+    public function CRDelete($id) {
+        if(!$id){
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+        $moduleData = $this->SitefunctionIot->get_data_by_id("module_cr","id",$id,"*",array(),"","","","row") ?? FALSE;
+        if(!$moduleData){
+            $this->session->set_flashdata('error', 'Record not found.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+        $deleteData = array("deleted_at" => CURRENT_DATETIME);
+        $this->SitefunctionIot->updateData("module_cr", "id", $id, $deleteData);
+        $this->session->set_flashdata('success', 'Deleted Successfully.');
+        redirect("admin/module/cr/view/".$moduleData->module_id);
+    }
+    // @Nilesh@09072025# CR points add 
+    public function CRPointAdd($module_id,$cr_id){
+        $id = $this->input->get("id");
+        #brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+
+        if (!$module_id) {
+            redirect('admin/module/new/list', 'refresh');
+        }
+
+        if (!$cr_id) {
+            redirect('admin/module/cr/view/'.$module_id, 'refresh');
+        }
+
+        $edit_data = $this->SitefunctionIot->get_data_by_id("module_cr_points","id",$id,"*",array(),"","","","row");
+
+        $data['edit_data'] = $edit_data;
+        $data['module_id'] = $module_id;
+        $data['cr_id'] = $cr_id;
+
+        $data['list'] = $this->SitefunctionIot->get_data_by_id("module_cr_points","cr_id",$cr_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"));
+        $data['cr_data'] = $this->SitefunctionIot->get_data_by_id("module_cr","id",$cr_id)[0] ?? "";
+        $data['module_details'] = $this->Sitefunction->fetchData('modules', array("module_id" => $module_id),"module_id,module_name,created_at")[0] ?? '';
+
+        // echo "<pre>";print_r($data);exit;
+        $this->load->view("module/module_new/module_cr/module_cr_points", $data);
+    }
+
+    // @Nilesh@09072025#CR Points Store
+    public function CRPointsStore(){
+        $module_id = $this->input->post('module_id');
+        $cr_id = $this->input->post("cr_id");
+        $point_title = $this->input->post('point_title');
+        $point_description = $this->input->post('point_description');
+        $point_id = $this->input->post('id');
+        
+        //@Nilesh@13062025#moduledetailnewrow
+        $alreadyData = null;
+        if($point_id){
+            $alreadyData = $this->SitefunctionIot->get_data_by_id("module_cr_points","id",$point_id,"*",array(),"","","","row");
+
+        }
+        //End
+
+        #brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+
+        if ($alreadyData) {
+            $update_module_details_data = array(
+                "cr_id" => $cr_id,
+                "module_id" => $module_id ?? 0,
+                "point_title" => $point_title ?? null,
+                "point_description" => $point_description ?? null,
+                "updated_at" => CURRENT_DATETIME,
+            );
+            
+            //@Nilesh@01042025#moduledetailnewrow
+            if (isset($_FILES['point_attachment']) && $_FILES['point_attachment']) {
+                $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/'.$module_id.'/module-attachments/';
+                $argFile = (object)array("fileName" => 'point_attachment',"upload_path" => $upload_path);
+                $payment_temp_file = $this->ImageUpload->imageUploadNew($argFile);
+                if ($payment_temp_file) {
+                    $update_module_details_data['point_attachment'] = $payment_temp_file;
+                    $update_module_details_data['point_attachment_file_path'] = $this->company_id . '/'.$module_id.'/module-attachments/'.$payment_temp_file;
+                }
+            }
+            //end
+
+            $this->SitefunctionIot->updateData("module_cr_points", "id", $point_id, $update_module_details_data);
+            $this->session->set_flashdata('success', 'Updated Successfully.');
+        } else {
+            $insert_data = array(
+                "cr_id" => $cr_id,
+                "module_id" => $module_id ?? 0,
+                "point_title" => $point_title ?? null,
+                "point_description" => $point_description ?? null,
+                "created_at" => CURRENT_DATETIME,
+                "updated_at" => CURRENT_DATETIME,
+            );
+
+            //@Nilesh@13062025#moduledetailnewrow
+            if (isset($_FILES['point_attachment']) && $_FILES['point_attachment']) {
+                $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/'.$module_id.'/module-attachments/';
+                $argFile = (object)array("fileName" => 'point_attachment',"upload_path" => $upload_path);
+                $payment_temp_file = $this->ImageUpload->imageUploadNew($argFile);
+                if ($payment_temp_file) {
+                    $insert_data['point_attachment'] = $payment_temp_file;
+                    $insert_data['point_attachment_file_path'] = $this->company_id . '/'.$module_id.'/module-attachments/'.$payment_temp_file;
+                }
+            }
+            //end
+
+            $this->SitefunctionIot->insertData("module_cr_points", $insert_data);
+            $this->session->set_flashdata('success', 'Inserted Successfully.');
+        }
+        redirect("admin/module/cr/points/add/".$module_id."/".$cr_id);
+    }
+
+    #Nilesh@09072025#delete cr points 
+    public function CRPointDelete($id){
+        if(!$id){
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+        $moduleData = $this->SitefunctionIot->get_data_by_id("module_cr_points","id",$id,"*",array(),"","","","row") ?? FALSE;
+        if(!$moduleData){
+            $this->session->set_flashdata('error', 'Record not found.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+        $deleteData = array("deleted_at" => CURRENT_DATETIME);
+        $this->SitefunctionIot->updateData("module_cr_points", "id", $id, $deleteData);
+        $this->session->set_flashdata('success', 'Deleted Successfully.');
+        redirect("admin/module/cr/points/add/".$moduleData->module_id . "/" . $moduleData->cr_id );
     }
     // end
 }

@@ -35,6 +35,12 @@ if ($nc_list) {
                                 <strong><?= $dynamic_labels->app_question ?></strong> <?= $data->question_name ?><br>
                             <?php } ?>
 
+                            <!-- //@kiran@03072025#feature_answer_remark_label_web -->
+                            <?php if ($data->answer_remark) { ?>
+                                <strong><?= $data->answer_remark_label ? $data->answer_remark_label : 'Remark - ' ?></strong> <?= $data->answer_remark ?><br>
+                            <?php } ?>
+                            <!-- end@kiran -->
+
                             <!-- @mitesh@31032025 DisplayPrefixInBold-->
 
                             <!-- @mitesh@10062025#Activity_List_Image_Preview -->

@@ -223,7 +223,10 @@ $audit_detail = $activity_details->audit_detail;
                                         style="color:<?= $value->is_answer_color; ?>" class="answer-value-cls"><?= $value->answer; ?></span></p><!--@kiran@28052025-answer-value-cls -->
                             <?php endif; ?>
                             <?php if ($value->answer_remark !== '') : ?>
-                                <p><strong>Remark : </strong><?= $value->answer_remark; ?></p>
+                                <!-- <p><strong>Remark : </strong><?= $value->answer_remark; ?></p> -->
+                                <!-- @kiran@03072025#feature_answer_remark_label_web -->
+                                <p><strong><?=$value->answer_remark_label ? $value->answer_remark_label : 'Remark :';?> </strong><?= $value->answer_remark; ?></p>
+                                <!-- end -->
                             <?php endif; ?>
                             <?php if ($value->answer_number_value) : ?>
                                 <p><strong><?=$value->number_value_label?$value->number_value_label:'Number Value'?> : </strong><?= $value->answer_number_value; ?></p>

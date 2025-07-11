@@ -123,6 +123,7 @@ $this->load->view("layout/header");
                                 <?php endif; ?>
                                 <!-- <th>Email notification</th> -->
                                 <th id="md_dashboard" title="Field #4">Action</th>
+                                <th>Go Live</th> <!--//@kiran@09072025 - send mail button - Send mail to all users of module-->
                             </tr>
                         </thead>
                         <tbody>
@@ -455,7 +456,18 @@ $this->load->view("layout/header");
                     data: 'md_type'
                 },
                 {
-                    data: 'image_url'
+                    data: 'image_main_url',
+                    render: function(data, type, row) {
+                        var fallback = '<?= base_url(THUMB_IMAGE) #//@mitesh@10072025#ModuleThumbImage ?>';
+
+                        // If data is null, empty, or not a string, use fallback directly
+                        if (!data || typeof data !== 'string' || data.trim() === '') {
+                            return "<img src='" + fallback + "' width='50' height='50'/>";
+                        }
+
+                        // Else use normal image with onerror fallback
+                        return "<img src='" + data + "' onerror=\"this.onerror=null; this.src='" + fallback + "';\" width='50' height='50'/>";
+                    }
                 },
                 // {
                 //     data: 'module_department_name'
@@ -545,6 +557,13 @@ $this->load->view("layout/header");
                         return html_action;
                     },
                 },
+                {   //@kiran@09072025 - send mail button - Send mail to all users of module
+                    data : '',
+                    class: 'text-center',
+                    render: function(data, type, detail, meta) {
+                        return `<button class="btn btn-sm btn-success sendMailBtn" rel="${detail.module_id}" style="background-color: #5670F1 !important;">Send Mail</button>`;
+                    }
+                }
             ],
             "drawCallback": function(settings) {
                 $('.DynamicSelect').select2();
@@ -804,4 +823,37 @@ $this->load->view("layout/header");
             }
         });
     }
+
+    //@kiran@09072025 - send mail button - Send mail to all users of module
+    $(document).on('click', '.sendMailBtn', function() {
+        const moduleId = $(this).attr('rel');
+        Swal.fire({
+            title: 'Are you sure you want to send mail to all users of this module?',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, Send it!',
+            cancelButtonText: 'No, cancel'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: site_url + 'admin/module/ModuleController/sendMailModule',
+                    type: 'POST',
+                    data: {
+                        module_id: moduleId
+                    },
+                    success: function(response) {
+                        if(response){
+                            Swal.fire('Mail sent successfully', '', 'success');
+                        }else{
+                            Swal.fire('Error sending mail', '', 'error');
+                        }
+                    },
+                    error: function() {
+                        Swal.fire('Error sending mail', '', 'error');
+                    }
+                });
+            }
+        });
+    });
+    //end@kiran
+
 </script>

@@ -2,9 +2,9 @@
 $this->load->view("layout/header");
 ?>
 <style type="text/css">
-    #sample_1 th:nth-child(2) { min-width: 100px; }
-    #sample_1 th:nth-child(4) { min-width: 100px; }
-    #sample_1 th:nth-child(5) { min-width: 50px; }
+    #sample_1 th:nth-child(3) { min-width: 100px; }
+    #sample_1 th:nth-child(5) { min-width: 100px; }
+    #sample_1 th:nth-child(6) { min-width: 50px; }
     .buttons-excel{ margin-left: 10px; }
     th{text-transform: uppercase;}
     .control_icons{ cursor: pointer; }
@@ -26,10 +26,10 @@ $this->load->view("layout/header");
                 <thead>
                     <tr>
                         <th>ID</th>
+                        <th>Action</th>
                         <th>Integration Name</th>
                         <th>Api Url</th>
                         <th>Last Updated</th>
-                        <th>Action</th>
                     </tr>
                 </thead>
             </table>
@@ -110,9 +110,6 @@ function ajaxTableLoad(is_filter=null){
         },
         'columns': [
             { data: 'bot_id'},
-            { data: 'bot_name' },
-            { data: 'bot_url' },
-            { data: 'updated_at' },
             {
                 data:'',
                 render: function (data, type, detail, meta) {
@@ -138,6 +135,9 @@ function ajaxTableLoad(is_filter=null){
                     ';
                 },
             },
+            { data: 'bot_name' },
+            { data: 'bot_url' },
+            { data: 'updated_at' },
         ]
     });
 }

@@ -2392,6 +2392,7 @@ $route['admin/reason/master/downtime/reason/csv_upload'] = 'admin/reason_master/
 $route['admin/model/add'] = 'admin/reason_master/ReasonMasterController/addModel';
 $route['admin/model/qr/pdf'] = 'admin/reason_master/ReasonMasterController/modelQRPDF';
 $route['admin/model/bulk/upload'] = 'admin/reason_master/ReasonMasterController/modelBulkUpload';
+$route['admin/model/bulk/upload-new'] = 'admin/reason_master/ReasonMasterController/modelBulkUploadNew';
 $route['admin/model/insert/csv'] = 'admin/reason_master/ReasonMasterController/uploadModelCSV';
 $route['admin/model/interlock-mapping'] = 'admin/reason_master/ReasonMasterController/interLockMapping';
 //vipin@28Sep2023
@@ -3802,9 +3803,33 @@ $route['admin/module/info/data/delete/(:num)'] = 'admin/module/ModuleController/
 $route['admin/module/info/data/view'] = 'admin/module/ModuleController/moduleInfoView';
 // end
 
+//@mitesh@19062025#MixPanelForImageClick
+$route['admin/mixpanel-image-preview'] = 'admin/DashboardController/triggerMixPanelForImagePreview';
+
+//@bhavesh26062025 - dynamic ui labels 
+$route['admin/dynamiclabel/ui'] = 'admin/module/ModuleFlagController/dynamicUILabels';
 //@kiran@25062025#qrlabelredirection - 386950 - Client requires a QR code printed on each route card to show the current state. - (Audit QR)
 $route['admin/module/formviaform/qrlabel-redirection'] = 'admin/module/QRLabelRedirectController/index';
 $route['admin/module/formviaform/qrlabel-redirection/store'] = 'admin/module/QRLabelRedirectController/store';
 $route['admin/module/formviaform/qrlabel-redirection/delete'] = 'admin/module/QRLabelRedirectController/delete';
 $route['api/v4/formviaform/validate/scanned-qrcode'] = 'api/v4/formviaform/QRcodeValidateController/QrcodeValidate';
 //end@kiran
+//@mitesh@19062025#MixPanelForImageClick
+$route['admin/mixpanel-image-preview'] = 'admin/DashboardController/triggerMixPanelForImagePreview';
+
+//@udit@24062025 - aicreation 
+$route['api/v4/ai-generate'] = "api/v4/AICreationController/targetCreate";
+
+
+//@udit@01072025#389429 - Digital Twin Welcome email Mail to be triggered on Send Email Button to users
+
+$route['admin/digital-twin-new/send-mail'] = 'admin/digital_twin_new/DigitalTwinNewUserController/sendDigitalTwinWelcomeEmail';
+
+// @Nilesh@09072025# module CR view 
+$route['admin/module/cr/view/(:num)'] = "admin/module/ModuleController/CRView/$1";
+$route['admin/module/cr/data/store'] = "admin/module/ModuleController/CRStore";
+$route['admin/module/cr/data/delete/(:num)'] = 'admin/module/ModuleController/CRDelete/$1';
+$route['admin/module/cr/points/add/(:num)/(:num)'] = "admin/module/ModuleController/CRPointAdd/$1/$2";
+$route['admin/module/cr/points/data/store'] = "admin/module/ModuleController/CRPointsStore";
+$route['admin/module/cr/points/data/delete/(:num)'] = "admin/module/ModuleController/CRPointDelete/$1";
+// end
