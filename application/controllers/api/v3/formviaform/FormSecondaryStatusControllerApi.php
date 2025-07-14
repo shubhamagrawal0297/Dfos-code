@@ -23,6 +23,7 @@ class FormSecondaryStatusControllerApi extends REST_Controller {
         try {
 
             $fvf_main_audit_id = $this->input->post('fvf_main_audit_id');
+            $is_submitapi_call = $this->input->post('is_submitapi_call'); //@kiran@14072025 - Call ifblock api on audit submit
             $is_edit_mode = $this->input->post('is_edit_mode'); //@kiran@19052025 - Passed on audit answer edit
 
             $param_req = ['fvf_main_audit_id'];
@@ -30,6 +31,17 @@ class FormSecondaryStatusControllerApi extends REST_Controller {
             if ($param_error):
                 $this->response($param_error, 403);
             endif;
+
+            //@kiran@14072025 - Call ifblock api on audit submit (is_submitapi_call = 1 passed in audit submit api )
+            if(!$is_submitapi_call && !$is_edit_mode){
+                $response = [
+                    'status' => 'success',
+                    'message' => 'Status updated successfully',
+                    'Root'=> []
+                ];
+                $this->response($response, 200);
+            }
+            //end@kiran
 
             $this->db->select('a.fvf_main_form_id, a.fvf_main_audit_id, a.fvf_main_audit_id, a.is_secondary_audit, a.linked_mainaudit_id,f.linked_main_form,a.nc_id,f.company_id');
             $this->db->from('form_via_form_main_audits a');

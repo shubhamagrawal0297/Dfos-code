@@ -1591,6 +1591,18 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             }
             //end@kiran@9062025
 
+            //@kiran@14072025 - Call ifblock api on audit submit
+            if($is_final_audited == 1){
+                $post_data_api = array(
+                    "user_id" => $user_id,
+                    "is_submitapi_call" => 1, 
+                    "fvf_main_audit_id" => $fvf_main_audit_id
+                );
+                $url = site_url() . "api/v2/formviaform/secondary/ifblock-status-new";
+                $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data_api, $decodedToken->Authorization);
+            }
+            //end@kiran
+
             //@kiran@13122024#trycatchauditsubmit - Audit Submission done (Final submit)
             $this->db->trans_commit();
 
