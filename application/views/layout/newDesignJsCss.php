@@ -418,6 +418,19 @@
         margin-top: 0px;
     }
     /* end */
+
+    .m-accordion__item-head {
+        background: #F8FAFC !important;
+        color: #45464E !important;
+        padding: 15px 20px !important;
+        font-size: 16px !important;
+    }
+    .m-accordion__item-title { padding-left: 0 !important;}
+    .dropdown-menu.show { display: block !important; }
+    .m-accordion.m-accordion--bordered .m-accordion__item, 
+    .m-accordion.m-accordion--default .m-accordion__item {
+        border: 1px solid #E1E2E9 !important;
+    }
 </style>
 
 <script>

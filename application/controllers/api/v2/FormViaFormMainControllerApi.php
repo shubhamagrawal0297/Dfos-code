@@ -1058,8 +1058,8 @@ class FormViaFormMainControllerApi extends REST_Controller {
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
 
-        //@kiran@27052025 - 389265 - Improvement - Form QR Scanning Message Change (On scanning the the checksheet QR if its status is disabled)
-        if($formdata->fvf_main_form_status == 0){
+        //@kiran@27062025 - 389265 - Improvement - Form QR Scanning Message Change (On scanning the the checksheet QR if its status is disabled)
+        if($formdata->fvf_main_form_status == 1){
             $status = "error";
             $message = "The display status for this form checksheet is set to disabled.Please contact your administrator.";
             $techfiles = (object) array();

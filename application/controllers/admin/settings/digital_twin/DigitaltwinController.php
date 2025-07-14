@@ -959,7 +959,6 @@ class DigitaltwinController extends CI_Controller {
         // $this->data['mould_list'] = $this->SitefunctionIot->get_data_by_id("tbl_mould_planning","line_id",$line_id);
         $this->data['mould_list'] = $this->SitefunctionIot->get_model_list($line_id);
 
-    //    $this->data['plan_list'] = $this->SitefunctionIot->get_data_by_id("tbl_production_planning","line_id",$line_id,"*",array("plan_production_type"=>"shift","deleted_at"=>"0000-00-00 00:00:00"));
         $this->data['plan_list'] = $this->ThingsConnectModel->line_wise_plan($line_id,"shift");
        
         $this->data['production_type'] = $this->SitefunctionIot->get_data_by_id("companies","company_id",$this->company_id,"production_planning_type",array(),"","","","row");
@@ -1320,7 +1319,10 @@ class DigitaltwinController extends CI_Controller {
         // echo "<pre>";print_r($this->input->post());exit();
         if(!empty($location_id) && !empty($mould_id[0])){
             foreach ($mould_id as $key => $mouldId) {
-                if($plan_production_type != '' && $plan_production_type == 'quantity'){
+
+                $prodType = !empty($plan_production_type) ? $plan_production_type : 'time';
+
+                if($prodType != '' && $prodType == 'quantity'){
                     $startDate = !empty($start_date[$key]) ? date('Y-m-d',strtotime(str_replace('/', '-', $start_date[$key]))) : '';
                     $endDate = !empty($end_date[$key]) ? date('Y-m-d',strtotime(str_replace('/', '-', $end_date[$key]))) : '';
                 }else{
@@ -1338,7 +1340,7 @@ class DigitaltwinController extends CI_Controller {
                 $startdatetime = strtotime($startDate.' '.$start_time[$key]);
                 $enddatetime = strtotime($endDate.' '.$end_time[$key]);
 
-                $checkdate = $this->db->query("SELECT *,CONCAT(start_date,' ',start_time) AS fromdate,CONCAT(end_date,' ',end_time) AS todate FROM tbl_production_planning WHERE location_id = ".$location_id." AND production_status = 1 AND plan_production_type = 'quantity' AND ('".date('Y-m-d H:i:s',$startdatetime)."' BETWEEN CONCAT(start_date,' ',start_time) AND CONCAT(end_date,' ',end_time) OR '".date('Y-m-d H:i:s',$enddatetime)."' BETWEEN CONCAT(start_date,' ',start_time) AND CONCAT(end_date,' ',end_time))");
+                $checkdate = $this->db->query("SELECT *,CONCAT(start_date,' ',start_time) AS fromdate,CONCAT(end_date,' ',end_time) AS todate FROM tbl_production_planning WHERE location_id = ".$location_id." AND production_status = 1 AND plan_production_type = '".$prodType."' AND ('".date('Y-m-d H:i:s',$startdatetime)."' BETWEEN CONCAT(start_date,' ',start_time) AND CONCAT(end_date,' ',end_time) OR '".date('Y-m-d H:i:s',$enddatetime)."' BETWEEN CONCAT(start_date,' ',start_time) AND CONCAT(end_date,' ',end_time))");
                 if($checkdate->num_rows() > 0){
                     $response_array['status'] = 'error';
                     $response_array['error_message'] = 'Planning for This Time already Exists, Overlapping of time is Not Possible.';
@@ -1361,7 +1363,7 @@ class DigitaltwinController extends CI_Controller {
                     "start_date" => $startDate,
                     "end_time" => !empty($end_time[$key]) ? date('H:i:s',strtotime($end_time[$key])) : '00:00:00',
                     "end_date" => $endDate,
-                    "plan_production_type" => !empty($plan_production_type) ? $plan_production_type : 'time',
+                    "plan_production_type" => $prodType,
                     "updated_at" => CURRENT_DATETIME,
                 );
 
@@ -1371,23 +1373,8 @@ class DigitaltwinController extends CI_Controller {
                     $this->Sitefunction->updateData("tbl_mould_planning","mould_id",$mouldId,$insert_array);
                     // $this->sitefunctionIot->updateData("tbl_mould_planning","mould_id",$mouldId,$insert_array);
                 }
-                if(!empty($plan_production_type) && ($plan_production_type == 'quantity' || $plan_production_type == 'shift')){
-                    if($plan_production_type == 'shift'){
-                        $dataArray['plan_npa'] = $total_npa[$key] ?? 0; 
-                    }else{
-                        $dataArray['plan_npa'] = $total_npa; 
-                    }
-                    
-
-                    // $arg_arr = array("company_id"=>$this->company_id,"fromdate"=>$currt_start_time,"todate"=>$currt_end_time);
-                    // $total_npa = $this->SitefunctionIot->get_npa_count($arg_arr);
-
-                    // $plan_npa = $this->DigitalTwinModel->get_npa_diff($mouldId,$start_time[$key],$start_date[$key],$end_time[$key],$end_date[$key],$this->company_id);
-
-                    // $startdatetime = $dataArray['start_date'].' '.$dataArray['start_time'];
-                    // $enddatetime = $dataArray['end_date'].' '.$dataArray['end_time'];
-                    // $plan_npa = $this->SitefunctionIot->get_total_npa($startdatetime,$enddatetime);
-                    // $dataArray['plan_npa'] = !empty($plan_npa) ? $plan_npa : 0; 
+                if(!empty($prodType) && ($prodType == 'quantity' || $prodType == 'shift')){
+                    $dataArray['plan_npa'] = $total_npa; 
                 }else{
                     $plan_npa = $this->DigitalTwinModel->get_npa_diff($mouldId,$start_time[$key],$start_date[$key],$end_time[$key],$end_date[$key],$this->company_id);
                     $dataArray['plan_npa'] = !empty($plan_npa) ? $plan_npa : 0;
@@ -1396,9 +1383,9 @@ class DigitaltwinController extends CI_Controller {
                 if(!empty($id[$key]) && $id[$key] > 0){
                     $this->Sitefunction->updateData("tbl_production_planning","id",$id[$key],$dataArray);
                     $this->session->set_flashdata('success', 'Updated succesfully.'); 
-                    if(!empty($plan_production_type) && $plan_production_type == 'time'){
+                    if(!empty($prodType) && $prodType == 'time'){
                         $url = site_url('admin/production/add/').$location_id;                 
-                    }else if(!empty($plan_production_type) && $plan_production_type == 'shift'){
+                    }else if(!empty($prodType) && $prodType == 'shift'){
                         $url = site_url('admin/production/shift/wise/add/').$location_id;
                     }else{
                         $url = site_url('admin/production/quantity/add/').$location_id;                 
@@ -2295,6 +2282,32 @@ class DigitaltwinController extends CI_Controller {
         $plant_date = !empty($plant_date) ? date('Y-m-d',strtotime($plant_date)) : date('Y-m-d');
 
         if(!empty($shift_id) && $shift_id > 0 ){
+
+
+            $selectedShift = $this->SitefunctionIot->get_data_by_id("tbl_shift","shift_id",$shift_id,"start_time,start_day,end_time,end_day",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
+
+            if($selectedShift->start_day == 1){
+                $fromdate = date("m/d/Y", strtotime('+1 day', strtotime($plant_date)));
+            }else{
+                $fromdate = date("m/d/Y", strtotime($plant_date));
+            }
+
+            if($selectedShift->end_day == 1){
+                $todate = date("m/d/Y", strtotime('+1 day', strtotime($plant_date)));
+            }else{
+                $todate = date("m/d/Y", strtotime($plant_date));
+            }
+
+            $return_array['shiftstartdate'] = $fromdate;
+            $return_array['shiftenddate'] = $todate;
+            $return_array['start_time'] = $selectedShift->start_time;
+            $return_array['end_time'] = $selectedShift->end_time;
+            echo json_encode($return_array);
+
+            exit;
+            
+            echo "<pre>";print_r($selectedShift);exit;
+
             $start_date = date('Y-m-d');
             $shift = $this->Sitefunction->getIdWiseData("tbl_shift","shift_id",$shift_id);
             $shiftStart = $this->SitefunctionIot->get_id_wise_shift($this->company_id,"asc");
@@ -2310,6 +2323,7 @@ class DigitaltwinController extends CI_Controller {
             $shift_end_datetime = date("Y-m-d H:i:s", strtotime('+'.$shift_hours.' hours', strtotime($shift_starttime)));
             if(!empty($shiftEnd) && $shiftEnd->shift_id == $shift_id){
                 $SHIFT_END = strtotime($shift_end_datetime);
+                // echo date('Y-m-d H:i:s',$SHIFT_END);exit;
             }else{
                 if(strtotime($shift->end_time) < strtotime($startTime)){
                     $SHIFT_END = strtotime($shift_end_datetime);

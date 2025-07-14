@@ -1769,6 +1769,7 @@ Class ModuleModel extends CI_Model
                 } 
                 
                 $result[$key]->image_url = '<img src="'.$image_url.'" width="50" height="50">';
+                $result[$key]->image_main_url = $image_url; //@mitesh@10072025#ModuleThumbImage
                 $module_type_name = $this->SitefunctionIot->get_data_by_id("module_static","module_name",$value->module_type,"display_module_name",array("deleted_at"=>"0000-00-00 00:00:00"),"ms_id","DESC")[0]->display_module_name ?? "";
                 $result[$key]->md_type = ucfirst($value->module_type). ($module_type_name != '' ? '('.$module_type_name.')' : "");
                 $module_department_name = '';

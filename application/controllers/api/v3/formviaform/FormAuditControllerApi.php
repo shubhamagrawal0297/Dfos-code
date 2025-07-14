@@ -692,17 +692,22 @@ class FormAuditControllerApi extends REST_Controller
             if ($fvf_main_ans_id):
                 $ncData->is_task_submit = 0;
                 $ncData->is_task_accept_btn = 0;
-                $field_data = $this->Sitefunction->fetchData("form_via_form_main_fields", array("fvf_main_field_id" => $ncData->fvf_main_field_id), "is_task_completion_image_required,is_dynamic_completion_date")[0] ?? "";
+                $field_data = $this->Sitefunction->fetchData("form_via_form_main_fields", array("fvf_main_field_id" => $ncData->fvf_main_field_id), "is_task_completion_image_required,is_dynamic_completion_date,answer_remark_label")[0] ?? ""; //@kiran@03072025#feature_answer_remark_label
                 $ncData->is_task_completion_image_required = $field_data->is_task_completion_image_required ?? "";
                 $ncData->is_dynamic_completion_date = $field_data->is_dynamic_completion_date ?? "";
+
+                //@kiran@03072025#feature_answer_remark_label
+                $ncData->answer_remark_label = $field_data->answer_remark_label ?? "";
+                //end
 
                 if ($ncData->task_status != 2):
                     $ncData->is_task_submit = 1;
                 endif;
-                if (!$ncData->task_responsibility_id && $ncData->workflow_userids):
+                //@kiran@04072025 - Accept button related code commented hide accept button in NC-closure screen
+                /*if (!$ncData->task_responsibility_id && $ncData->workflow_userids):
                     $ncData->is_task_accept_btn = 1;
                     $ncData->is_task_submit = 0;
-                endif;
+                endif;*/
                 if (isset($ncData->ncform_obj->nc_form_id)):
                     $ncData->ncform_obj->is_nc_form_btn = !$ncAuditData->fvf_main_audit_id && !$ncData->is_task_accept_btn && $ncData->is_task_submit ? 1 : 0;
                     $ncData->is_task_submit = 0;

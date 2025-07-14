@@ -6,10 +6,17 @@ $this->load->view("layout/header");
         font-size: 15px;
     }
 </style>
+
 <div class="m-content">
-    <div class="row">
+    <?php $this->load->view('module/module_new/module_header'); ?>
+    <br>
+    <?php $this->load->view('module/module_new/module_sub_header'); ?>
+    <br>
+    <a class="btn btn-white mb-2" href="<?= site_url(); ?>admin/module/list/controls/<?= $module_id ?>">Back</a>
+
+
+    <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
         <div class="col-md-12">
-            <a class="btn btn-secondary mb-2" href="<?= site_url(); ?>admin/module/list/controls/<?= $module_id ?>">Back</a>
             <div class="m-portlet m-portlet--tab">
                 <div class="m-portlet__head">
                     <div class="m-portlet__head-caption">
@@ -36,42 +43,52 @@ $this->load->view("layout/header");
                                 }
                             </style>
                             <p>Note : For example, when a user scans the number "525252", you have implemented conditions where matching is done from index 1 to 4, which means matching starts from the beginning and checks for 4 characters. The final result after matching is "2525". Then the API compares this "2525" with the unique number column in the checklist and returns the data of the checklists that match the "2525" number.</p>
-                            <table class="table table-bordered" id="mytable" style="width:100%">
-                                <thead>
-                                    <tr>
-                                        <th>Start</th>
-                                        <th>Total Characters From Start</th>
-                                        <th>Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <?php foreach ($list as $key => $value) : ?>
+                            <div class="m-portlet__body">
+                                <table class="table table-bordered" id="mytable" style="width:100%">
+                                    <thead>
+                                        <tr>
+                                            <th>Start</th>
+                                            <th>Total Characters From Start</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php foreach ($list as $key => $value) : ?>
+                                            <tr>
+                                                <td>
+                                                    <input type="number" class="form-control" name="start[<?= $value->id . 'id'; ?>]" value="<?= $value->start; ?>" min="0">
+                                                </td>
+                                                <td>
+                                                    <input type="number" class="form-control" name="end[<?= $value->id . 'id'; ?>]" value="<?= $value->end; ?>" min="0">
+                                                </td>
+                                                <td>
+                                                    <i class="fa fa-close" style="font-size:30px;cursor: pointer;" onclick="deleteBtn(this,<?= $value->id; ?>)"></i>
+                                                </td>
+                                            </tr>
+                                        <?php endforeach; ?>
                                         <tr>
                                             <td>
-                                                <input type="number" class="form-control" name="start[<?= $value->id . 'id'; ?>]" value="<?= $value->start; ?>" min="0">
+                                                <input type="number" class="form-control" name="start[]" value="" min="0">
                                             </td>
                                             <td>
-                                                <input type="number" class="form-control" name="end[<?= $value->id . 'id'; ?>]" value="<?= $value->end; ?>" min="0">
+                                                <input type="number" class="form-control" name="end[]" value="" min="0">
                                             </td>
                                             <td>
-                                                <i class="fa fa-close" style="font-size:30px;cursor: pointer;" onclick="deleteBtn(this,<?= $value->id; ?>)"></i>
+                                                <i class="fa fa-plus-circle" style="font-size:30px;" onclick="cloneBtn(this)"></i>
                                             </td>
                                         </tr>
-                                    <?php endforeach; ?>
-                                    <tr>
-                                        <td>
-                                            <input type="number" class="form-control" name="start[]" value="" min="0">
-                                        </td>
-                                        <td>
-                                            <input type="number" class="form-control" name="end[]" value="" min="0">
-                                        </td>
-                                        <td>
-                                            <i class="fa fa-plus-circle" style="font-size:30px;" onclick="cloneBtn(this)"></i>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                            <button type="submit" class="btn btn-primary">Submit</button>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="m-portlet__foot m-portlet__foot--fit">
+                                <div class="m-form__actions">
+                                    <div class="row">
+                                        <div class="col-md-12 mt-3">
+                                            <button type="submit" class="btn btn-success">Submit</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </form>
                     </div>
                 </div>
@@ -82,6 +99,7 @@ $this->load->view("layout/header");
 
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
+<?php $this->load->view("layout/newDesignJsCss"); ?>
 <script type="text/javascript">
     $('#sample_1').dataTable({
         order: [],

@@ -3814,3 +3814,22 @@ $route['admin/module/formviaform/qrlabel-redirection/store'] = 'admin/module/QRL
 $route['admin/module/formviaform/qrlabel-redirection/delete'] = 'admin/module/QRLabelRedirectController/delete';
 $route['api/v4/formviaform/validate/scanned-qrcode'] = 'api/v4/formviaform/QRcodeValidateController/QrcodeValidate';
 //end@kiran
+//@mitesh@19062025#MixPanelForImageClick
+$route['admin/mixpanel-image-preview'] = 'admin/DashboardController/triggerMixPanelForImagePreview';
+
+//@udit@24062025 - aicreation 
+$route['api/v4/ai-generate'] = "api/v4/AICreationController/targetCreate";
+
+
+//@udit@01072025#389429 - Digital Twin Welcome email Mail to be triggered on Send Email Button to users
+
+$route['admin/digital-twin-new/send-mail'] = 'admin/digital_twin_new/DigitalTwinNewUserController/sendDigitalTwinWelcomeEmail';
+
+// @Nilesh@09072025# module CR view 
+$route['admin/module/cr/view/(:num)'] = "admin/module/ModuleController/CRView/$1";
+$route['admin/module/cr/data/store'] = "admin/module/ModuleController/CRStore";
+$route['admin/module/cr/data/delete/(:num)'] = 'admin/module/ModuleController/CRDelete/$1';
+$route['admin/module/cr/points/add/(:num)/(:num)'] = "admin/module/ModuleController/CRPointAdd/$1/$2";
+$route['admin/module/cr/points/data/store'] = "admin/module/ModuleController/CRPointsStore";
+$route['admin/module/cr/points/data/delete/(:num)'] = "admin/module/ModuleController/CRPointDelete/$1";
+// end
