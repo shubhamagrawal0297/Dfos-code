@@ -23,14 +23,7 @@ class Migration_Add_drilldown_columns_to_form_via_form_main_fields_opt_questions
                     'default' => NULL,         // Optional: Default value
                     'after' => 'rel_opt_question_id',
                     'comment' => 'PK of form_via_form_main_fields_opt_question_options',
-                ),
-                'drilldown_url' => array(
-                    'type' => 'TEXT',       // Column type
-                    'null' => TRUE,            // Allow NULL
-                    'default' => NULL,         // Optional: Default value
-                    'after' => 'rel_option_id',
-                    'comment' => 'Drilldown URL in case of hidden question drilldown question',
-                ),
+                )
             );
             // Add the column to the table
             $this->dbforge->add_column('form_via_form_main_fields_opt_questions', $fields);

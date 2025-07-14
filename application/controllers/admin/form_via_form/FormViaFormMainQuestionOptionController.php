@@ -63,7 +63,6 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
     public function optionQuestionStore()
     {
         $rel_option_id =  $this->input->post('rel_option_id');// @mitesh@02072025#HiddenQuestionDrillDown
-        $drilldown_url =  $this->input->post('drilldown_url');// @mitesh@02072025#HiddenQuestionDrillDown
         $rel_opt_question_id =  $this->input->post('rel_opt_question_id');// @mitesh@02072025#HiddenQuestionDrillDown
         $option_id = $this->input->post("option_id");
         $question_id = $this->input->post("fvf_main_field_id");
@@ -101,7 +100,6 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
             "option_id"=>$option_id?$option_id:null,// @mitesh@02072025#HiddenQuestionDrillDown 
             "rel_opt_question_id"=>$rel_opt_question_id?$rel_opt_question_id:null,// @mitesh@02072025#HiddenQuestionDrillDown 
             "rel_option_id"=>$rel_option_id?$rel_option_id:null,// @mitesh@02072025#HiddenQuestionDrillDown 
-            "drilldown_url"=>$drilldown_url?$drilldown_url:null,// @mitesh@02072025#HiddenQuestionDrillDown 
             "opt_question_name"=>$opt_question_name,
             "answer_type"=>$answer_type,
             "scoring_min_range"=>!empty($scoring_min_range) ? $scoring_min_range : "",
@@ -124,9 +122,9 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
             $this->session->set_flashdata('success', 'Updated Successfully.');
             $data_insert_id = $id;
             $url = "admin/formviaform/option/question/add/".$question_id;
-            if($rel_opt_question_id)
+            if($rel_opt_question_id) // @mitesh@02072025#HiddenQuestionDrillDown
             {
-                $url.="?rel_option_id=$rel_opt_question_id";
+                $url.="?rel_option_id=$rel_opt_question_id"; // @mitesh@02072025#HiddenQuestionDrillDown
             }
         }else{
             $insert_question['created_at'] = CURRENT_DATETIME;

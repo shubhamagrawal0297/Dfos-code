@@ -2191,6 +2191,7 @@ class FormViaFormWebController extends CI_Controller
         //@mitesh@31012025 #StoreHiddenQuestionId
         $ans_opt_question_id = $this->input->post("ans_opt_question_id");
         $ans_opt_question_value = $this->input->post("ans_opt_question_value");
+        $fvf_main_op_quest_audit_id = $this->input->post("fvf_main_op_quest_audit_id");//@mitesh@02072025#HiddenQuestionDrillDown
 
         $answer_number_value = $this->input->post("answer_number_value");
         $answer_number_value_data = "";
@@ -2221,6 +2222,7 @@ class FormViaFormWebController extends CI_Controller
                         //@mitesh@05022025 #StoreHiddenQuestionId
                         $ar_add['ans_opt_question_id'] = $ans_opt_question_id[$fvf_section_id]['0-0'][$keyoq][$hiddenAnswerKey];
                         $ar_add['ans_opt_question_value'] = $ans_opt_question_value[$fvf_section_id]['0-0'][$keyoq][$hiddenAnswerKey];
+                        $ar_add['fvf_main_op_quest_audit_id'] = $fvf_main_op_quest_audit_id[$fvf_section_id]['0-0'][$keyoq][$hiddenAnswerKey];//@mitesh@02072025#HiddenQuestionDrillDown
                         $option_question_answer_pass[] = $ar_add;
                     }
                 }
@@ -2752,13 +2754,15 @@ class FormViaFormWebController extends CI_Controller
         //@mitesh@05022025 #StoreHiddenQuestionId
         $ans_opt_question_id = $this->input->post('ans_opt_question_id');
         $ans_opt_question_value = $this->input->post('ans_opt_question_value');
+        $fvf_main_op_quest_audit_id = $this->input->post('fvf_main_op_quest_audit_id'); //@mitesh@02072025#HiddenQuestionDrillDown
 
         $post_data = array(
             "user_id" => $this->user_id, 
             "fvf_main_op_quest_audit_id" => $fvf_main_op_quest_audit_id, 
             "fvf_main_op_quest_answer" => $fvf_main_op_quest_answer,
             "ans_opt_question_id" => $ans_opt_question_id,
-            "ans_opt_question_value" => $ans_opt_question_value
+            "ans_opt_question_value" => $ans_opt_question_value,
+            "fvf_main_op_quest_audit_id" => $fvf_main_op_quest_audit_id //@mitesh@02072025#HiddenQuestionDrillDown
         );
 
         $url = site_url() . "api/v2/formviaform/mainform/hide-answer-data-store";

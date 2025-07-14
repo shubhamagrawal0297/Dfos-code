@@ -1881,6 +1881,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
                         // @mitesh@02072025#HiddenQuestionDrillDown
                         if (hiddenQuestionSelector.find('.DynamicSelectHidden').length > 0) {
+
+                            //@mitesh@02072025#HiddenQuestionDrillDown - For existing answer - Draft or Clone. when Option is autoselected then based on its answer call further function
                             hiddenQuestionSelector.find('.DynamicSelectHidden').each(function(){
                                 let selectedValue = $(this).val();
                                 if(selectedValue)
@@ -1895,12 +1897,12 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                                         fvf_main_ans_id: fvfAnswerId,
                                         is_open_url: isOpenUrl
                                     };
-                                    getHiddenDrilldownQuestion(hiddenDrilldownParam);
+                                    getNextLevelHiddenQuestion(hiddenDrilldownParam);
                                 }
                             });
                             
                             // Initialize select2
-                            $('.DynamicSelectHidden').select2({
+                            hiddenQuestionSelector.find('.DynamicSelectHidden').select2({
                                 placeholder: "--- Select Value ---",
                                 width: 'style'
                             });
@@ -1918,7 +1920,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                                     fvf_main_ans_id: "",
                                     is_open_url: isOpenUrl
                                 };
-                                getHiddenDrilldownQuestion(hiddenDrilldownParam);//Get Relational Drilldown 
+                                getNextLevelHiddenQuestion(hiddenDrilldownParam);//Get Relational Drilldown 
                             });
                         }
                         // end@mitesh@02072025#HiddenQuestionDrillDown
@@ -1940,109 +1942,6 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 }
             });
         }
-    }
-
-    // @mitesh@02072025#HiddenQuestionDrillDown
-    function getHiddenDrilldownQuestion(param)
-    {
-        if(!param)
-        {
-            return;
-        }
-    
-        var hiddenDrilldownSelector = $(`.answer-div-${param.question_id}-${param.selected_option_id}-${param.clone_id}`);
-        $.ajax({
-            url: site_url + `admin/web/formviaform/get-hidden-question`,
-            type: "POST",
-            dataType: 'JSON',
-            beforeSend: function() {
-                $("#loading_ajax").show();
-            },
-            data: {
-                clone_id: param.clone_id,
-                section_id: param.section_id,
-                question_id: param.question_id,
-                selected_option_id: param.selected_option_id,
-                fvf_main_ans_id: param.fvf_main_ans_id?param.fvf_main_ans_id:"",
-                rel_option_id: param.rel_option_id?param.rel_option_id:"0",
-                is_open_url: param.isOpenUrl?param.isOpenUrl:"0"
-            },
-            success: function(res) {
-                if (res.status) {
-                    hiddenDrilldownSelector.html(res.view);
-                    if (hiddenDrilldownSelector.find('.hiddenDrilldown').length > 0) {
-
-                        // Initialize select2
-                        $(hiddenDrilldownSelector.find('.hiddenDrilldown')).select2({
-                            placeholder: "--- Select Value ---",
-                            width: 'style'
-                        });
-
-                        $(hiddenDrilldownSelector.find('.hiddenDrilldown')).each(function(){
-
-                            let drilldownJson = $(this).attr("drilldown-json");
-                            if(drilldownJson)
-                            {
-                                drilldownJson = JSON.parse(drilldownJson);
-                                if(drilldownJson.url)
-                                {
-                                    let selectedHiddenDrillDown = $("."+drilldownJson.selector);
-                                    $.ajax({
-                                    url: drilldownJson.url,
-                                    type: "POST",
-                                    data: {
-                                        selected_values:  "", // Ensuring it's always a string
-                                        current_section_key: drilldownJson.clone_id,
-                                        answer: param.rel_option_value,
-                                        option_id: param.rel_option_id?param.rel_option_id:"0",
-                                        user_id: "<?= $user_id ?>",
-                                        token: "<?= $this->Authorization ?>",
-                                        url: "<?= site_url() ?>", //@maulik@24042025 - ## apend site_url()
-                                        fvf_schedule_id: "<?= $fvf_schedule_id ?>",
-                                        infra_data: ""
-                                    },
-                                    success: function(res) {
-                                        if (res.status == 'success') {
-                                            var options = createDrillDownOptions(res.data.records);
-                                            selectedHiddenDrillDown.html(options);
-                                            if (drilldownJson.answer)
-                                            {
-                                                selectedHiddenDrillDown.val(drilldownJson.answer).trigger("change");
-                                            }
-                                        } else {
-                                            var options = createDrillDownOptions([]);
-                                            selectedHiddenDrillDown.html(options);
-                                        }
-                                    },
-                                    complete:function(){
-                                        $("#loading_ajax").hide();
-                                    },
-                                    error: function() {
-                                        var options = createDrillDownOptions([]);
-                                        selectedHiddenDrillDown.html(options);
-                                        $("#loading_ajax").hide();
-                                    }
-                                });
-                                }
-                            }
-                        });
-                        
-                    }
-                } else {
-                    hiddenDrilldownSelector.html("");
-                    $("#loading_ajax").show();
-                }
-            },
-            complete: function() {
-                $("#loading_ajax").hide();
-            },
-            error: function(jqXHR, exception) {
-                console.log("Error while fetching hidden question data");
-                console.log(jqXHR);
-                hiddenDrilldownSelector.html("");
-                $("#loading_ajax").hide();
-            }
-        });
     }
 
     function getOptionId(thiselement, question_id, type, attrName = 'idname', cloneId) {

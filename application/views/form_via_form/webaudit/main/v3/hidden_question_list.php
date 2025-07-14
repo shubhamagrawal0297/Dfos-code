@@ -29,7 +29,7 @@
                 <input type="hidden" name="ans_opt_question_id[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" class="ans_opt_question_id_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>" value="<?= $optQueId ?>">
                 <input type="hidden" name="ans_opt_question_value[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" class="ans_opt_question_value_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>" value="<?= $optQueValue ?>">
                 <!-- // @mitesh@02072025#HiddenQuestionDrillDown Added hidden value below -->
-                <input type="hidden" name="fvf_main_op_quest_audit_id[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" class="ans_opt_question_value_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>" value="<?= $fvf_main_op_quest_audit_id ?>">
+                <input type="hidden" name="fvf_main_op_quest_audit_id[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" class="fvf_main_op_quest_audit_id_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>" value="<?= $fvf_main_op_quest_audit_id ?>">
 
                 <?php 
                 if ($value_opqn_qn->answer_type == "Textbox") { ?>
@@ -58,7 +58,7 @@
                             )"
                         class="required_input form-control DynamicSelectHidden hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>"
                         data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>"
-                        id="option_question_dropdownAnswer<?= $question_id; ?>_<?= strtotime("now") ?>"
+                        id="option_question_dropdownAnswer<?= $question_id; ?>_<?= strtotime("now") ?>_<?= $uniqueSectionCount ?>_<?=rand(1,1000)?>"
                         name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]"
                         style="width: 100%;"
                         required>
@@ -239,25 +239,7 @@
                         <input type="file" id="answer_file_<?= $question_id; ?>_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>" class="form-control" onchange="readImageUploadQues(this,'<?= $question_id; ?>_<?= $value_opqn_qn->opt_question_id; ?>','<?= $uniqueSectionCount ?>','hidden_question');" <?= $value_opqn_qn->image_attachment_mandatory == 1 ? (isset($value_opqn_qn->answer_object_hide->answer_type_image_url) && $value_opqn_qn->answer_object_hide->answer_type_image_url ? '' : 'required') : ""; ?>>
                         <a href="<?= isset($value_opqn_qn->answer_object_hide->answer_type_image_url) ? $value_opqn_qn->answer_object_hide->answer_type_image_url : 'javascript:void(0)' ?>" target="_blank"><img class="mt-3 mb-3" width="100" id="imagepreview_<?= $question_id; ?>_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>" src="<?= isset($value_opqn_qn->answer_object_hide->answer_type_image_url) ? $value_opqn_qn->answer_object_hide->answer_type_image_url : '' ?>" alt="" /></a>
                     </div>
-                <?php }
-                else if ($value_opqn_qn->answer_type == "Drilldown") { 
-                    // @mitesh@02072025#HiddenQuestionDrillDown -- Added drilldown else if condition
-                    ?>
-                    <select 
-                        class="required_input form-control hiddenDrilldown hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>"
-                        data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>"
-                        id="option_question_dropdownAnswer<?= $question_id; ?>_<?= strtotime("now").rand(1,1000) ?>"
-                        name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]"
-                        style="width: 100%;"
-                        drilldown-json='{
-                            "url":"<?=$value_opqn_qn->drilldown_url?>",
-                            "selector":"hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>",
-                            "clone_id":"<?= $uniqueSectionCount ?>",
-                            "answer":"<?= $optQueAns ?>"
-                        }'
-                        required>
-                    </select>
-                <?php }?>
+                <?php } ?>
 
             </div>
 

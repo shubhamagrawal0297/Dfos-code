@@ -107,41 +107,23 @@ $this->load->view("layout/header");
                             <div class="col-md-6 mt-3">
                                 <label class="form-label">Answer Type<span id="alert">*</span></label>
                                 <select class="form-control m-select2" id="answerTypeList" name="answer_type" required>
+                                    <option value="">---Select Answer Type---</option>
                                     <?php
-                                    if($rel_option_id)
+                                    $answer_type = $this->FormViaFormMainModel->formViaFormFieldTypes("form_via_form_field_types");
+                                    foreach ($answer_type as $key => $value) 
                                     {
-                                        ?>
-                                        <option value="Drilldown" selected>Drilldown</option>
-                                        <?php
-                                    }
-                                    else
-                                    {
+                                        if($rel_option_id && $value->fvf_field_type_name == "Material")
+                                        {
+                                            // @mitesh@02072025#HiddenQuestionDrillDown - exclude Material from list in case of second level dropdown
+                                            continue;
+                                        }
                                     ?>
-                                        <option value="">---Select Answer Type---</option>
-                                        <?php
-                                        // error_reporting(E_ALL);
-                                        // ini_set('display_errors', '1');
-                                        $answer_type = $this->FormViaFormMainModel->formViaFormFieldTypes("form_via_form_field_types");
-                                        foreach ($answer_type as $key => $value) {
-                                        ?>
                                         <option value="<?=$value->fvf_field_type_name;?>"  <?=isset($edit_data) && $edit_data->answer_type == $value->fvf_field_type_name ? 'selected' : '';?>><?=$value->fvf_field_type_label;?></option>
-                                        <?php 
-                                            }
+                                    <?php 
                                     }
                                     ?>
                                 </select>
                             </div>
-                            <?php
-                            if($rel_option_id)
-                            {
-                            ?>
-                            <div class="col-md-6 mt-3">
-                                <label class="form-label">Drilldown URL<span id="alert">*</span></label>
-                                <input class="form-control m-input" type="url" value="<?=isset($opt_question_id) ? $edit_data->drilldown_url : '';?>" name="drilldown_url" required="">
-                            </div>
-                            <?php
-                            }
-                            ?>
                             <div class="col-md-12 mt-3">
                                 <div id="QuestionOptions">
                                     <div id="RadioOption" style="<?=isset($edit_data) && $edit_data->answer_type == "Radio" ? '' : 'display: none;';?>">
@@ -388,10 +370,10 @@ $this->load->view("layout/header");
                                 </a>
                                 <a href="<?=site_url();?>admin/formviaform/option/question/delete/<?=$value->opt_question_id;?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon" title="Delete"></i></a>
                                 <?php
-                                if($value->answer_type == "Dropdown")
+                                if($value->answer_type == "Dropdown" && !$rel_option_id)
                                 {
                                 ?>
-                                    <a href="<?=site_url();?>admin/formviaform/option/question/add/<?=$fvf_main_field_id;?>?rel_option_id=<?=$value->opt_question_id;?>"><i class="fa fa-plus-circle deleteIcon" title="Add Drilldown Questions"></i></a>
+                                    <a href="<?=site_url();?>admin/formviaform/option/question/add/<?=$fvf_main_field_id;?>?rel_option_id=<?=$value->opt_question_id;?>"><i class="fa fa-plus-circle deleteIcon" title="Add More Questions"></i></a>
                                 <?php
                                 }
                                 ?>

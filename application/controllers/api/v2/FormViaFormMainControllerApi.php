@@ -1510,7 +1510,19 @@ class FormViaFormMainControllerApi extends REST_Controller {
                         "ans_opt_question_value" => $opqn_answer->ans_opt_question_value !=='' ? $opqn_answer->ans_opt_question_value : null, //@kiran@05022025#dropdownoptionquestionaudit
                         "updated_at"=>CURRENT_DATETIME
                     );
-                    $hideAuditData = $this->Sitefunction->fetchData("form_via_form_main_opt_quest_audits",array("opt_question_id"=>$opqn_answer->opt_question_id,"fvf_main_ans_id"=>$fvf_main_ans_id),"fvf_main_op_quest_audit_id")[0] ?? false;
+                    
+                    //@mitesh@02072025#HiddenQuestionDrillDown - if audit id found then update the record against it 
+                    if(isset($opqn_answer->fvf_main_op_quest_audit_id) && $opqn_answer->fvf_main_op_quest_audit_id)
+                    {
+                        $whereCondition = array("fvf_main_op_quest_audit_id"=>$opqn_answer->fvf_main_op_quest_audit_id);
+                    }
+                    else
+                    {
+                        $whereCondition = array("opt_question_id"=>$opqn_answer->opt_question_id,"fvf_main_ans_id"=>$fvf_main_ans_id);
+                    }
+
+                    $hideAuditData = $this->Sitefunction->fetchData("form_via_form_main_opt_quest_audits",$whereCondition,"fvf_main_op_quest_audit_id")[0] ?? false;
+
                     if($hideAuditData):
                         $this->Sitefunction->updateData("form_via_form_main_opt_quest_audits","fvf_main_op_quest_audit_id",$hideAuditData->fvf_main_op_quest_audit_id,$insertHideQn);
                     else:
