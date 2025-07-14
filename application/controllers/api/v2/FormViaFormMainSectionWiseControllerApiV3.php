@@ -1594,6 +1594,13 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             //@kiran@13122024#trycatchauditsubmit - Audit Submission done (Final submit)
             $this->db->trans_commit();
 
+            //@kiran@14072025 - Stop ifblock api call for android
+            if($platform_type == 2 && $is_final_audited == 1){
+                $this->load->model("v3/Form_audit_model");
+                $this->Form_audit_model->fnIfblockApiCall($user_id, $fvf_main_audit_id);
+            }
+            //end@kiran
+
             $status = "success";
             $message = "Audited successfully.";
             $techfiles = (object) array("fvf_main_audit_id"=>(string)$fvf_main_audit_id,"linked_mainaudit_id"=>$linked_mainaudit_id ? $linked_mainaudit_id : '',"is_final_audited"=>$is_final_audited,"next_section_id"=>$next_section_id ?? 0,"is_section_show"=>$formdata->is_section_show,"isDraftSave"=>$isDraftSave);
