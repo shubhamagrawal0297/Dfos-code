@@ -31,6 +31,19 @@ class FormSecondaryStatusControllerApi extends REST_Controller {
                 $this->response($param_error, 403);
             endif;
 
+            //@kiran@14072025 - Stop ifblock api call for android to resolve hulnesa issue , for android added this api call in audit submit api
+            $headers = $this->input->request_headers();
+            $platform_type = isset($headers['platform_type']) ? $headers['platform_type'] : 0;
+            if($platform_type == 2){
+                $response = [
+                    'status' => 'success',
+                    'message' => 'Skipped api call for android',
+                    'Root'=> []
+                ];
+                $this->response($response, 200);
+            }
+            //end@kiran@14072025
+
             $this->db->select('a.fvf_main_form_id, a.fvf_main_audit_id, a.fvf_main_audit_id, a.is_secondary_audit, a.linked_mainaudit_id,f.linked_main_form,a.nc_id,f.company_id');
             $this->db->from('form_via_form_main_audits a');
             $this->db->join('form_via_form_main_forms f', 'a.fvf_main_form_id = f.fvf_main_form_id');
