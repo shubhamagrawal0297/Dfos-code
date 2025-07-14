@@ -134,7 +134,8 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
         }
 
         if($answer_option){
-            $deleteoption = $this->Sitefunction->deleteData("form_via_form_main_fields_opt_question_options","opt_question_id",$data_insert_id);
+            $ans_opt_question_ids = $this->input->post('ans_opt_question_id'); 
+            $this->Sitefunction->softDeleteData("form_via_form_main_fields_opt_question_options","opt_question_id",$data_insert_id); #@mitesh@14072025#BugDeleteHiddenOptions - Soft deleted the exising options
             $ans_option_value = is_array($ans_option_value) ? array_values(array_unique(array_filter($ans_option_value, 'strlen'))) : [];
             foreach ($answer_option as $key => $value) {
                 $ans_option_value_name = isset($ans_option_value[$key]) ? $ans_option_value[$key] : "";
@@ -144,7 +145,18 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
                     "answer_type"=>$answer_type,
                     "opt_question_id"=>$data_insert_id
                 );
-                $inserted_option = $this->Sitefunction->insertData("form_via_form_main_fields_opt_question_options",$insert_option);
+
+                $ans_opt_question_id = $ans_opt_question_ids[$key];
+                 
+                if($ans_opt_question_id) #@mitesh@14072025#BugDeleteHiddenOptions - id exist then update the record 
+                {
+                    $insert_option['deleted_at'] = "0000-00-00 00:00:00";#@mitesh@14072025#BugDeleteHiddenOptions - Revove soft deleted flag if same id record found
+                    $this->Sitefunction->updateData("form_via_form_main_fields_opt_question_options","ans_opt_question_id",$ans_opt_question_id,$insert_option);
+                }
+                else
+                {
+                    $this->Sitefunction->insertData("form_via_form_main_fields_opt_question_options",$insert_option);
+                }                
             }
         }
         redirect($url);
