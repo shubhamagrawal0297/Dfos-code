@@ -65,7 +65,7 @@ $this->load->view("layout/header");
                             <div class="flex ml-[10px]">
                                 <p
                                     class="text-[12px] md:text-[16px] xl:text-[20px] text-[#53545C]">
-                                    1897
+                                    <?=($dashboard_data->connected_user ?? 0);?>
                                 </p>
                                 <p
                                     class="text-[8px] md:text-[10px] text-[#6C7D91] ml-[8px] mt-[5px]">
@@ -84,7 +84,7 @@ $this->load->view("layout/header");
                             <div class="flex ml-[10px]">
                                 <p
                                     class="text-[12px] md:text-[16px] xl:text-[20px] text-[#53545C]">
-                                    10
+                                    <?=($dashboard_data->connected_location ?? 0);?>
                                 </p>
                                 <p
                                     class="text-[8px] md:text-[10px] text-[#6C7D91] ml-[8px] mt-[5px]">
@@ -103,7 +103,7 @@ $this->load->view("layout/header");
                             <div class="flex ml-[10px]">
                                 <p
                                     class="text-[12px] md:text-[16px] xl:text-[20px] text-[#53545C]">
-                                    45
+                                    <?=($dashboard_data->connected_process ?? 0);?>
                                 </p>
                                 <p
                                     class="text-[8px] md:text-[10px] text-[#6C7D91] ml-[8px] mt-[5px]">
@@ -122,7 +122,7 @@ $this->load->view("layout/header");
                             <div class="flex ml-[10px]">
                                 <p
                                     class="text-[12px] md:text-[16px] xl:text-[20px] text-[#53545C]">
-                                    373
+                                    <?=($dashboard_data->connected_material ?? 0);?>
                                 </p>
                                 <p
                                     class="text-[8px] md:text-[10px] text-[#6C7D91] ml-[8px] mt-[5px]">

@@ -1,5 +1,6 @@
 <?php if (!empty($module_list)) : ?>
     <?php
+    $thumbnailImage = base_url(THUMB_IMAGE);//@mitesh@10072025#ModuleThumbImage
     $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
     $user_name = $this->session->userdata("is_user_logged_in")['USER_NAME'];
     $company_id = $this->session->userdata('company_data')['company_id'];
@@ -102,7 +103,7 @@
                                             <!-- end -->
                                             <div class="flex-auto flex items-center justify-center darken2-hover animate" style="border-radius: 12px;">
                                                 <div>
-                                                    <img src="<?= $image_url; ?>" style="width: 50px;">
+                                                    <img src="<?= $image_url; ?>" onerror="this.onerror=null; this.src='<?=$thumbnailImage?>';" style="width: 50px;">
                                                 </div>
                                             </div>
                                         </a>
@@ -133,7 +134,7 @@
                                             <!-- end -->
                                             <div class="flex-auto flex items-center justify-center darken2-hover animate" style="border-radius: 12px;">
                                                 <div>
-                                                    <img src="<?= $image_url; ?>" style="width: 50px;">
+                                                    <img src="<?= $image_url; ?>" onerror="this.onerror=null; this.src='<?=$thumbnailImage?>';" style="width: 50px;">
                                                 </div>
                                             </div>
                                         </a>
@@ -165,7 +166,7 @@
 
                                             <div class="flex-auto flex items-center justify-center darken2-hover animate" style="border-radius: 12px;">
                                                 <div>
-                                                    <img src="<?= $image_url; ?>" style="width: 50px;">
+                                                    <img src="<?= $image_url; ?>" onerror="this.onerror=null; this.src='<?=$thumbnailImage?>';" style="width: 50px;">
                                                 </div>
                                             </div>
                                         </a>

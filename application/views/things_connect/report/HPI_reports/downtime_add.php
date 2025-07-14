@@ -92,7 +92,7 @@
                     <tr>
                         <?php if($cl_model->is_display): ?>
                             <td>
-                                <select class="form-control m-input" name="model_id[]" >
+                                <select class="form-control m-input" name="model_id[]" <?=($model_id ? 'required' : '');?> >
                                     <option value="">Select Model</option>
                                     <?php if(!empty($active_model)) : ?>
                                         <option value="<?=$active_model->model_id;?>" <?=$row->model_id == $active_model->model_id ? 'selected' : '';?>  ><?=$active_model->model_name;?></option>
@@ -168,7 +168,7 @@
                     <tr>
                         <?php if($cl_model->is_display): ?>
                             <td>
-                                <select class="form-control m-input" name="model_id[]" >
+                                <select class="form-control m-input" name="model_id[]" <?=($model_id ? 'required' : '');?> >
                                     <option value="">Select Model</option>
                                     <?php if(!empty($active_model)) : ?>
                                         <option value="<?=$active_model->model_id;?>" selected ><?=$active_model->model_name;?></option>
@@ -268,7 +268,7 @@
         var row_html = '<tr>';
 
         <?php if($cl_model->is_display): ?>
-            row_html += '<td><select class="form-control m-input" name="model_id[]" ><option value="">Select Model</option><?php if(!empty($active_model)) : ?><option value="<?=$active_model->model_id;?>" selected ><?=$active_model->model_name;?></option><?php endif; ?></select></td>';
+            row_html += '<td><select class="form-control m-input" name="model_id[]" <?=($model_id ? "required" : "");?> ><option value="">Select Model</option><?php if(!empty($active_model)) : ?><option value="<?=$active_model->model_id;?>" selected ><?=$active_model->model_name;?></option><?php endif; ?></select></td>';
         <?php endif;?>
 
         <?php if($cl_downtime_min->is_display): ?>
