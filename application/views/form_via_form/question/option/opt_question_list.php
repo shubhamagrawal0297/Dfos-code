@@ -116,6 +116,8 @@ $this->load->view("layout/header");
                                                     ?>
                                                         <tr>
                                                             <td>
+                                                                <!-- @mitesh@14072025#BugDeleteHiddenOptions Hidden Input added -->
+                                                                <input type="hidden" name="ans_opt_question_id[]" value="<?=$value->ans_opt_question_id;?>">
                                                                 <input type="text" name="answer_option[]" value="<?=$value->ans_opt_question_name;?>" class="form-control" style="width: 96%;float: left;">
                                                             </td>
                                                             <td>
@@ -129,6 +131,8 @@ $this->load->view("layout/header");
                                                     ?>
                                                     <tr>
                                                         <td>
+                                                            <!-- @mitesh@14072025#BugDeleteHiddenOptions Hidden Input added -->
+                                                            <input type="hidden" name="ans_opt_question_id[]" value="">
                                                             <input type="text" name="answer_option[]" value="" class="form-control" style="width: 96%;float: left;">
                                                         </td>
                                                         <td>
@@ -162,6 +166,8 @@ $this->load->view("layout/header");
                                                     ?>
                                                         <tr>
                                                             <td>
+                                                                <!-- @mitesh@14072025#BugDeleteHiddenOptions Hidden Input added -->
+                                                                <input type="hidden" name="ans_opt_question_id[]" value="<?=$value->ans_opt_question_id;?>">
                                                                 <input type="text" name="answer_option[]" value="<?=$value->ans_opt_question_name;?>" class="form-control" style="width: 100%;float: left;">
                                                             </td>
                                                             <td>
@@ -177,6 +183,8 @@ $this->load->view("layout/header");
                                                     ?>
                                                     <tr>
                                                         <td>
+                                                            <!-- @mitesh@14072025#BugDeleteHiddenOptions Hidden Input added -->
+                                                            <input type="hidden" name="ans_opt_question_id[]" value="">
                                                             <input type="text" name="answer_option[]" value="" class="form-control" style="width: 100%;float: left;">
                                                         </td>
                                                         <td>
@@ -210,6 +218,8 @@ $this->load->view("layout/header");
                                                     ?>
                                                         <tr>
                                                             <td>
+                                                                <!-- @mitesh@14072025#BugDeleteHiddenOptions Hidden Input added -->
+                                                                <input type="hidden" name="ans_opt_question_id[]" value="<?=$value->ans_opt_question_id;?>">
                                                                 <input type="text" name="answer_option[]" value="<?=$value->ans_opt_question_name;?>" class="form-control" style="width: 96%;float: left;">
                                                                 <i style="float: left;cursor: pointer;" class="fa fa-close ml-3" rel="<?=$value->ans_opt_question_id;?>" onclick="return removeCloneRow('checkboxOptionTable',this)"></i>
                                                             </td>
@@ -220,6 +230,8 @@ $this->load->view("layout/header");
                                                     ?>
                                                     <tr>
                                                         <td>
+                                                            <!-- @mitesh@14072025#BugDeleteHiddenOptions Hidden Input added -->
+                                                            <input type="hidden" name="ans_opt_question_id[]" value="">
                                                             <input type="text" name="answer_option[]" value="" class="form-control" style="width: 96%;float: left;">
                                                             <i style="float: left;cursor: pointer;" class="fa fa-close ml-3" onclick="return removeCloneRow('checkboxOptionTable',this)"></i>
                                                         </td>
@@ -350,6 +362,25 @@ $this->load->view("layout/header");
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
 <script type="text/javascript">
+    $(function(){
+        <?php
+        if(isset($edit_data) && $edit_data->answer_type)
+        {
+            //@mitesh@14072025#BugDeleteHiddenOptions
+            ?>
+            $('input[name="answer_option[]"]').prop('disabled', true);
+            $('#<?=$edit_data->answer_type?>Option input[name="answer_option[]"]').prop('disabled', false);
+            
+            $('input[name="ans_option_value[]"]').prop('disabled', true);
+            $('#<?=$edit_data->answer_type?>Option input[name="ans_option_value[]"]').prop('disabled', false);
+            
+            $('input[name="ans_opt_question_id[]"]').prop('disabled', true);
+            $('#<?=$edit_data->answer_type?>Option input[name="ans_opt_question_id[]"]').prop('disabled', false);
+            <?php
+        }
+        ?>
+    });
+
     $('#sample_1').dataTable({
         order: [],
         aoColumnDefs: [
@@ -434,47 +465,55 @@ $this->load->view("layout/header");
 <script type="text/javascript">
     $('#answerTypeList').on('change', function (e) {
         var answer_type = $(this).val();
+        $("#loading_ajax").show();
+
+        //@mitesh@14072025#BugDeleteHiddenOptions
+        $('input[name="answer_option[]"]').prop('disabled', true);
+        $('input[name="ans_option_value[]"]').prop('disabled', true);
+        $('input[name="ans_opt_question_id[]"]').prop('disabled', true);
+
+        //@mitesh@14072025#BugDeleteHiddenOptions - Default Hide everything and let show which answer type is selected
+        $("#ScoringOption").css("display","none");
+        $("#NumberOption").hide();
+        $("#ImageOption").hide();
+        $("#RadioOption").hide();
+        $("#DropdownOption").hide();
+        $("#CheckboxOption").hide();
+        $("#materialOption").hide();
+        $(".ImageRequiredCheck").hide();
+
+        //@mitesh@14072025#BugDeleteHiddenOptions - if else, if else code optimized and if ... else if applied for better performance
         if(answer_type == 'Scoring'){
             $("#ScoringOption").css("display","flex");
-        }else{
-            $("#ScoringOption").css("display","none");
-        }
-        if(answer_type == 'Number'){
+        } else if(answer_type == 'Number'){
             $("#NumberOption").show();
-        }else{
-            $("#NumberOption").hide();
-        }
-        if(answer_type == 'Image'){
+        } else if(answer_type == 'Image'){
             $("#ImageOption").show();
-        }else{
-            $("#ImageOption").hide();
-        }
-        if(answer_type == 'Radio'){
+        } else if(answer_type == 'Radio'){
             $("#RadioOption").show();
-        }else{
-            $("#RadioOption").hide();
-        }
-        if(answer_type == 'Dropdown'){
+            //@mitesh@14072025#BugDeleteHiddenOptions
+            $('#RadioOption input[name="answer_option[]"]').prop('disabled', false);
+            $('#RadioOption input[name="ans_option_value[]"]').prop('disabled', false);
+            $('#RadioOption input[name="ans_opt_question_id[]"]').prop('disabled', false);
+        } else if(answer_type == 'Dropdown'){
             $("#DropdownOption").show();
-        }else{
-            $("#DropdownOption").hide();
-        }
-        if(answer_type == 'Checkbox'){
+            //@mitesh@14072025#BugDeleteHiddenOptions
+            $('#DropdownOption input[name="answer_option[]"]').prop('disabled', false);
+            $('#DropdownOption input[name="ans_option_value[]"]').prop('disabled', false);
+            $('#DropdownOption input[name="ans_opt_question_id[]"]').prop('disabled', false);
+        } else if(answer_type == 'Checkbox'){
             $("#CheckboxOption").show();
-        }else{
-            $("#CheckboxOption").hide();
-        }
-        if(answer_type == 'Material'){
+            //@mitesh@14072025#BugDeleteHiddenOptions
+            $('#CheckboxOption input[name="answer_option[]"]').prop('disabled', false);
+            $('#CheckboxOption input[name="ans_option_value[]"]').prop('disabled', false);
+            $('#CheckboxOption input[name="ans_opt_question_id[]"]').prop('disabled', false);
+        } else if(answer_type == 'Material'){
             $("#materialOption").show();
-        }else{
-            $("#materialOption").hide();
+        } else if(answer_type == 'Image'){
+            $(".ImageRequiredCheck").show();
         }
 
-        if(answer_type == 'Image'){
-            $(".ImageRequiredCheck").show();
-        }else{
-            $(".ImageRequiredCheck").hide();
-        }
+        $("#loading_ajax").hide();
         
     });
 </script>

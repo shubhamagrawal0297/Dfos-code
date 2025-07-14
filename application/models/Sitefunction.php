@@ -607,6 +607,18 @@ class SiteFunction extends CI_Model
         return $this->db->delete($this->$tablename);
     }
 
+    //@mitesh@14072025
+    public function softDeleteData($table, $id_field_name, $id)
+    {
+        $tablename = 'table_' . $table;
+        $this->db->where($id_field_name, $id);
+        $updateData = [
+            'deleted_at'=>date("Y-m-d H:i:s")
+        ];
+
+        return $this->db->update($this->$tablename,$updateData);
+    }
+
     public function getIdWiseData($table, $fieldname, $id)
     {
         $tablename = 'table_' . $table;
