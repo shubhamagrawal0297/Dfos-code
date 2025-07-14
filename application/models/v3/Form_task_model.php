@@ -1020,8 +1020,18 @@ Class Form_task_model extends CI_Model {
 
         //@kiran@30072024#ncsecondaryclosure
         //$this->db->where("(ans.task_responsibility_id = {$arg->user_id} OR FIND_IN_SET('".$arg->user_id."',ans.workflow_userids))");//code Commented kiran
-        $this->db->where("(ans.task_responsibility_id = {$arg->user_id} OR FIND_IN_SET('".$arg->user_id."',ans.workflow_userids) OR FIND_IN_SET('".$arg->user_id."',ans.nc_secondary_users))");
+        //$this->db->where("(ans.task_responsibility_id = {$arg->user_id} OR FIND_IN_SET('".$arg->user_id."',ans.workflow_userids) OR FIND_IN_SET('".$arg->user_id."',ans.nc_secondary_users))");//@kiran@10072025 - line commented
         //End@kiran@30072024#ncsecondaryclosure
+        //@kiran@10072025 - 389908 - After giving closures on the nc raised on a secondary form, the card is not visible in task to me (nc audit approval) for approval.
+        $this->db->where("(
+            ans.task_responsibility_id = {$arg->user_id} 
+            OR FIND_IN_SET('{$arg->user_id}', ans.workflow_userids) 
+            OR FIND_IN_SET('{$arg->user_id}', ans.nc_secondary_users)
+            OR alink.task_responsibility_id = {$arg->user_id}
+            OR FIND_IN_SET('{$arg->user_id}', alink.workflow_userids)
+            OR FIND_IN_SET('{$arg->user_id}', alink.nc_secondary_users)
+        )");
+        //end@kiran@10072025
 
         //@kiran@30072024#ncsecondaryclosure !=4 condition added for no need to check filter in case of all filter (4)
         if($arg->filter_status && $arg->filter_status != 4) {
