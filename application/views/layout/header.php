@@ -58,10 +58,14 @@ $login_logo = $logo_data['login_logo'];
 		});
 	</script>
 	<!--end::Web font -->
+	
 	<!--begin::Base Styles -->
 	<link href="<?= site_url(); ?>assets/vendors/base/vendors.bundle.css" rel="stylesheet" type="text/css" />
 	<link href="<?= site_url(); ?>assets/demo/demo3/base/style.bundle.css" rel="stylesheet" type="text/css" />
 	<!--end::Base Styles -->
+	<?php if(isset($design_option) && $design_option) { ?>
+	<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
+	<?php } ?>
 	<!-- <link rel="shortcut icon" href="<?= site_url(); ?>assets/image_used/favicon.png" /> -->
 	<!-- <link rel="shortcut icon" href="<?= site_url(); ?>assets/image_used/logo_login.png" /> -->
 	<link rel="shortcut icon" href="<?= $login_logo; ?>" />
@@ -149,7 +153,34 @@ $login_logo = $logo_data['login_logo'];
 				width: 15px !important;
 			}
 			.m-switch span { width: 45px !important;}
-		<?php } ?>
+			.m-switch.m-switch--outline.m-switch--warning input:checked ~ span:before {
+ 			   background-color: rgba(85, 112, 241, 0.4);
+			   border: none;
+			}
+			.m-switch.m-switch--outline.m-switch--warning input:checked ~ span:after {
+ 			   background-color: rgba(85, 112, 241, 1);
+			}
+			.m-topbar__nav li .m-switch { margin-top: 30px; color: <?=$font_color?>; font-weight: 600; }
+		<?php } 
+		
+		if(isset($design_option) && $design_option) {?>
+			.m-switch.m-switch--outline.m-switch--warning input:checked ~ span:before {
+				border: none;
+				box-shadow: none;
+			}
+			.m-switch input:checked ~ span:after {
+				margin-left: 22px !important;
+			}
+			#m_header_topbar .m-switch label { color: #2B2F32 }
+			body.m-aside-left--skin-dark .m-header .m-header-head { box-shadow: none}
+			#m_header_nav { height: 60px; display: block;}
+			#pageHeader { height: 60px; }
+			.m-topbar__nav li .m-switch { margin-top: 18px; }
+			.m-topbar__nav li .raise_ticket { width: 18px !important; height: 18px; top: 12px; }
+			.m-topbar__nav li .m-dropdown__toggle img { width: 32px; height: 32px; }
+			.m-topbar .m-topbar__nav.m-nav > .m-nav__item { padding: 0px 10px; }
+			.breadcumbs img{ margin-left: 30px; margin-top: 4px;}
+		<?php } ?> 
 		
 	</style>
 
@@ -237,7 +268,7 @@ $login_logo = $logo_data['login_logo'];
 								<ul class="m-topbar__nav m-nav m-nav--inline">
 									<?php if (isset($design_option)) : ?>
 									<li class="m-nav__item m-topbar__quick-actions m-topbar__quick-actions--img">
-										<span class="m-switch m-switch--outline m-switch--warning" style="margin-top: 25px">
+										<span class="m-switch m-switch--outline m-switch--warning">
 											<label>
 												<input type="checkbox" class="design_change" name="design_change" <?= $design_option == true ? 'checked' : '';?> > New UI
 												<span style="margin-right: 8px"></span>
@@ -247,6 +278,7 @@ $login_logo = $logo_data['login_logo'];
 									<?php endif; ?>
 									
 									<!-- @maulik@09102024 - ##hide icons: cart,setting,modules icon -->
+									<?php if(isset($design_option) && !$design_option) { ?>
 									<li class="m-nav__item m-topbar__quick-actions m-topbar__quick-actions--img">
 										<a href="<?= site_url(); ?>admin/dashboard?clear=1" class="m-nav__link">
 											<span class="m-nav__link-badge m-badge m-badge--dot m-badge--info m--hide"></span>
@@ -255,11 +287,16 @@ $login_logo = $logo_data['login_logo'];
 											</span>
 										</a>
 									</li>
+									<?php } ?>
 
 									<!-- @maulik@15102024 - ## add raise ticket code -->
 									<li class="m-nav__item m-topbar__quick-actions m-topbar__quick-actions--img" style="<?=$user_role == 1 ? 'display:none' : ''?>">
 										<a href="<?= site_url(); ?>admin/raise/ticket" class="m-nav__link">
-											<img class="raise_ticket" src="<?= site_url(); ?>/assets/image_used/raise_ticket.gif" alt="No image" title="Raise Ticket" />
+											<?php if(isset($design_option) && $design_option) { ?>
+												<img class="raise_ticket" src="<?= site_url(); ?>/assets/image_used/message-question.svg" alt="No image" title="Raise Ticket" />
+											<?php } else { ?>
+												<img class="raise_ticket" src="<?= site_url(); ?>/assets/image_used/raise_ticket.gif" alt="No image" title="Raise Ticket" />
+											<?php } ?>
 										</a>
 									</li>
 
@@ -440,6 +477,13 @@ $login_logo = $logo_data['login_logo'];
 						</div>
 						<!-- END: Topbar -->
 					</div>
+					<?php if (isset($design_option) && $design_option) : ?>
+					<div class="m-stack__item m-stack__item--fluid m-header-head" id="m_header_nav" style="height: 24px !important; border-top: 1px solid #F1F3F9;">
+						<div class="breadcumbs">
+							<img src="<?= site_url(); ?>assets/image_used/Home.svg" alt="Breadcrumbs" />
+						</div>
+					</div>
+					<?php endif; ?>
 				</div>
 			</div>
 		</header>
