@@ -8,8 +8,8 @@ $user_id = $user_data['USER_ID'];
 $user_role = $user_data['USER_ROLE'];
 $user_name = $user_data['USER_NAME'];
 $company_name = $company_data['company_name'];
-$theme_color = $company_data['theme_color'];
-$font_color = $company_data['font_color'] ?? '#ffffff';//@kiran@23042025-Improvement - Welcome text color set option for either white or black
+$theme_color = (isset($design_option) && $design_option == true) ? '#fff' : $company_data['theme_color'];
+$font_color = (isset($design_option) && $design_option == true) ? '#45464E' : ($company_data['font_color'] ?? '#ffffff');//@kiran@23042025-Improvement - Welcome text color set option for either white or black
 $module_name = $user_data['module_name'];
 $email = isset($user_data['USER_EMAIL']) ? $user_data['USER_EMAIL'] : '';
 $module_id = $user_data['module_id'];
@@ -138,6 +138,19 @@ $login_logo = $logo_data['login_logo'];
 		.buttons-excel {
 			margin-left: 10px;
 		}
+
+		<?php if(isset($design_option) && !$design_option) { ?>
+			.m-switch span::before {
+				height: 20px;
+				width: 40px !important;
+			}
+			.m-switch span::after {
+				height: 15px !important;
+				width: 15px !important;
+			}
+			.m-switch span { width: 45px !important;}
+		<?php } ?>
+		
 	</style>
 
 </head>
@@ -222,6 +235,16 @@ $login_logo = $logo_data['login_logo'];
 						<div id="m_header_topbar" class="m-topbar  m-stack m-stack--ver m-stack--general">
 							<div class="m-stack__item m-topbar__nav-wrapper">
 								<ul class="m-topbar__nav m-nav m-nav--inline">
+									<?php if (isset($design_option)) : ?>
+									<li class="m-nav__item m-topbar__quick-actions m-topbar__quick-actions--img">
+										<span class="m-switch m-switch--outline m-switch--warning" style="margin-top: 25px">
+											<label>
+												<input type="checkbox" class="design_change" name="design_change" <?= $design_option == true ? 'checked' : '';?> > New UI
+												<span style="margin-right: 8px"></span>
+											</label>
+										</span>
+									</li>
+									<?php endif; ?>
 									
 									<!-- @maulik@09102024 - ##hide icons: cart,setting,modules icon -->
 									<li class="m-nav__item m-topbar__quick-actions m-topbar__quick-actions--img">

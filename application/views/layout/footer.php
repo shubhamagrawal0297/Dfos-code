@@ -222,6 +222,17 @@
         //ajaxTableLoad();
         $('.hidden').css('visibility', 'visible');
     });
+	
+	$(document).on('change', '.design_change', function(e) {
+        e.preventDefault(); // Prevent immediate toggle
+        var $this = $(this);
+        var status_state = e.target.checked;
+        if(status_state == true) {
+            window.location = site_url + 'admin/DashboardController/dashboardModuleNewDesign';
+        } else {
+            window.location = site_url + 'admin/DashboardController/dashboardModule';
+        }
+    });
 </script>
 <script type="text/javascript">
 	var timeout = 7000; // in miliseconds (3*1000)
