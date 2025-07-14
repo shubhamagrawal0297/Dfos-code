@@ -527,13 +527,11 @@ $this->load->view("layout/header");
             </div>
         `;
                     }
-                }
-
-<<<<<<< HEAD
-=======
-                        return html_action;
-                    },
                 },
+
+                //         return html_action;
+                //     },
+                // },
                 {   //@kiran@09072025 - send mail button - Send mail to all users of module
                     data : '',
                     class: 'text-center',
@@ -541,7 +539,6 @@ $this->load->view("layout/header");
                         return `<button class="btn btn-sm btn-success sendMailBtn" rel="${detail.module_id}" style="background-color: #5670F1 !important;">Send Mail</button>`;
                     }
                 }
->>>>>>> 19e46687afcf7c7c77e5aa8a901e4efeef22f4fd
             ],
             drawCallback: function(settings) {
                 $('.DynamicSelect').select2(); // or any other UI re-initialization
