@@ -3836,3 +3836,6 @@ $route['admin/module/cr/points/data/delete/(:num)'] = "admin/module/ModuleContro
 
 //@bhavesh@08072025 - New Dashboard for Module Listing
 $route['admin/dashboard/new'] = 'admin/DashboardController/dashboardModuleNewDesign';
+
+// @nilesh@14072025# dashboard count api 
+$route['api/v3/dashboard/data/api'] = 'api/v3/module/ModuleControllerApi/getCompanyActiveData';

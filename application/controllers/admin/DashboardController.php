@@ -6418,6 +6418,10 @@ class DashboardController extends CI_Controller
             }
         }
 
+        $url  = site_url()."api/v3/dashboard/data/api?company_id=".$this->company_id;
+        $data['dashboard_data'] = $this->Sitefunction->callAPI("GET",$url,"",$this->Authorization);
+        // echo "<pre>";print_r($data['dashboard_data']);exit;
+
         $data['module_list'] = $grouped;
         $data['search_option'] = false;
         $data['company_id'] = $this->company_id; // @maulik@07012025 - pass company_id

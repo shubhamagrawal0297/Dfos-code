@@ -97,4 +97,53 @@ class ModuleControllerApi extends REST_Controller {
             $this->response($response, 400);
         }
     }
+
+    // @nilesh@14072025-api for active machine list active users 
+    public function getCompanyActiveData_get()
+    {
+        try {
+            $company_id = $this->input->get("company_id");
+
+            $param_req = ['company_id'];
+            $param_error = $this->authorizationcheck->checkRequiredParameters($param_req);
+            if ($param_error):
+                $this->response($param_error, 403);
+            endif;
+
+            // $decodedToken = $this->authorizationcheck->checkAuthorization();
+            // if (!$decodedToken):
+            //     $response = [
+            //         'status' => 'invalid',
+            //         'message' => SESSION_EXPIRE_MSG
+            //     ];
+            //     $this->response($response, 403);
+            // endif;
+
+            $response_data = array();
+
+            $response_data['connected_user'] = $this->db->query("SELECT COUNT(user_id) AS total_users FROM users WHERE company_id = ".$company_id." AND deleted_at = '0000-00-00 00:00:00'")->row()->total_users ?? 0;
+
+            $response_data['connected_location'] = $this->db->query("SELECT COUNT(location_id) AS location_count FROM locations WHERE company_id = ".$company_id." AND deleted_at = '0000-00-00 00:00:00' AND location_status = 1")->row()->location_count ?? 0;
+
+            $response_data['connected_process'] = $this->db->query("SELECT COUNT(fvf_main_form_id) AS process_count FROM form_via_form_main_forms WHERE company_id = ".$company_id." AND fvf_main_form_status = 1 AND deleted_at = '0000-00-00 00:00:00'")->row()->process_count ?? 0;
+
+            $response_data['connected_material'] = $this->db->query("SELECT COUNT(material_id) AS materials_count FROM materials_description WHERE company_id = ".$company_id." AND deleted_at = '0000-00-00 00:00:00'")->row()->materials_count ?? 0;
+
+            $status = 'success';
+            $message = '';
+            $response = [
+                'status' => $status,
+                'message' => $message,
+                'Root'=> $response_data
+            ];
+            
+            $this->response($response, 200);
+        }catch (Exception $e) {
+            $response = [
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ];
+            $this->response($response, 400);
+        }
+    }
 }
