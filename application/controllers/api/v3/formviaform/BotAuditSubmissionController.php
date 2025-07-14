@@ -134,10 +134,10 @@ class BotAuditSubmissionController extends REST_Controller {
             //end
 
             //@kiran@12072025 - Need to call ifblock api in this bot because the sometime ifblock api is not called in android in hulnesa
-            if($is_final_audited == 1 && !$isAuditEditMode){
-                $this->load->model("v3/Form_audit_model");
-                $this->Form_audit_model->fnIfblockApiCall($user_id, $audit_id);
-            }
+            // if($is_final_audited == 1 && !$isAuditEditMode){
+            //     $this->load->model("v3/Form_audit_model");
+            //     $this->Form_audit_model->fnIfblockApiCall($user_id, $audit_id);
+            // }
             //end
             
             $response = [
