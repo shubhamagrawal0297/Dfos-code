@@ -1910,17 +1910,21 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                             // Bind change event only if the element exists
                             hiddenQuestionSelector.find('.DynamicSelectHidden').on('change', function() {
                                 let selectedValue = $(this).val();
-                                let hiddenDrilldownParam = {
-                                    clone_id: cloneId?cloneId:"0",
-                                    section_id: section_id,
-                                    question_id: question_id,
-                                    selected_option_id: $(this).find('option:selected').attr("data-opt_question_id"),
-                                    rel_option_id: $(this).find('option:selected').attr("data-ans_opt_question_id"),
-                                    rel_option_value: $(this).val(),
-                                    fvf_main_ans_id: "",
-                                    is_open_url: isOpenUrl
-                                };
-                                getNextLevelHiddenQuestion(hiddenDrilldownParam);//Get Relational Drilldown 
+                                let hasMoreHiddenQuestion = $(this).find('option:selected').attr("data-rel_option_exists");
+                                if(selectedValue && hasMoreHiddenQuestion == "1")
+                                {
+                                    let hiddenDrilldownParam = {
+                                        clone_id: cloneId?cloneId:"0",
+                                        section_id: section_id,
+                                        question_id: question_id,
+                                        selected_option_id: $(this).find('option:selected').attr("data-opt_question_id"),
+                                        rel_option_id: $(this).find('option:selected').attr("data-ans_opt_question_id"),
+                                        rel_option_value: $(this).val(),
+                                        fvf_main_ans_id: "",
+                                        is_open_url: isOpenUrl
+                                    };
+                                    getNextLevelHiddenQuestion(hiddenDrilldownParam);//Get Relational Drilldown 
+                                }
                             });
                         }
                         // end@mitesh@02072025#HiddenQuestionDrillDown

@@ -130,13 +130,37 @@ class FormQuestionNewControllerApi extends REST_Controller
     {
         $options = [];
         if (in_array($arg['answer_type'], ["Dropdown", "Radio", "Checkbox"])):
+            /*
+            #Old working query commented @mitesh@02072025#HiddenQuestionDrillDown
             $this->db->select("*");
             $this->db->where("opt_question_id", $arg['opt_question_id']);
             $this->db->where("deleted_at", "0000-00-00 00:00:00");//@mitesh@14072025#BugDeleteHiddenOptions - To removed deleted options
             $res = $this->db->get("form_via_form_main_fields_opt_question_options");
             if ($res->num_rows() > 0):
                 $options = $res->result();
-            endif;
+            }
+            */
+
+            /*
+            @mitesh@02072025#HiddenQuestionDrillDown - New query
+            Reason for new query - To identify if selected option has more question (Level 2 Drilldown case)
+            - Only selected columns returned instead of select *
+            */
+            $this->db->select("qoq.ans_opt_question_id,qoq.opt_question_id,qoq.ans_opt_question_name,qoq.ans_opt_question_value,qoq.answer_type, 
+                CASE 
+                    WHEN qo.rel_option_id IS NOT NULL THEN 1 
+                    ELSE 0 
+                END AS rel_option_exists", false);
+            $this->db->from("form_via_form_main_fields_opt_question_options qoq");
+            $this->db->join("form_via_form_main_fields_opt_questions qo", "qo.rel_option_id = qoq.ans_opt_question_id", "LEFT");
+            $this->db->where("qoq.opt_question_id", $arg['opt_question_id']);
+            $this->db->where("qoq.deleted_at", "0000-00-00 00:00:00");
+            $this->db->group_by("qoq.ans_opt_question_id"); // Group by unique identifier from qoq
+            $res = $this->db->get();
+
+            if ($res->num_rows() > 0) {
+                $options = $res->result();
+            }
         endif;
         if ($arg['answer_type'] == 'Material'):
             $this->db->select("material_id as ans_opt_question_id,material_name as ans_opt_question_name,'Material' as answer_type");

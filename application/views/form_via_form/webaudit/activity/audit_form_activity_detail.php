@@ -273,7 +273,7 @@ $audit_detail = $activity_details->audit_detail;
                                             <p>
                                                 <strong><?= $labelData->app_question ?></strong> <?= $value_opa->opt_question_name; ?>
 
-                                                <?php if ($value_opa->is_edit_icon_hideqn) : ?>
+                                                <?php if ($value_opa->is_edit_icon_hideqn && !$value_opa->next_level_question_data) : //@mitesh@02072025#HiddenQuestionDrillDown - if value has more next level hidden question data then do not show edit button ?>
                                                     <i class="edit_icon audit_hide_edit_btn fa fa-edit"
                                                         rel="<?= $value_opa->fvf_main_op_quest_audit_id; ?>"
                                                         data-rel="<?= $other_data->fvf_main_audit_id; ?>"></i></button>
@@ -287,13 +287,13 @@ $audit_detail = $activity_details->audit_detail;
                                                 <p><strong><?= $labelData->app_answer ?></strong> <?= $value_opa->fvf_main_op_quest_answer; ?></p>
                                             <?php endif; ?>
                                             <?php
-                                            if($value_opa->drilldown_data) //@mitesh@02072025#HiddenQuestionDrillDown - Show hidden drilldown answers
+                                            if($value_opa->next_level_question_data) //@mitesh@02072025#HiddenQuestionDrillDown - Show hidden drilldown answers
                                             {
-                                                $hiddenDrilldownData = $value_opa->drilldown_data;
+                                                $nextLevelHiddenData = $value_opa->next_level_question_data;
                                                 ?>
                                                 <div class="detailblock mt-3 ml-2">
                                                     <?php
-                                                    foreach($hiddenDrilldownData as $hiddenDrilldown)
+                                                    foreach($nextLevelHiddenData as $hiddenDrilldown)
                                                     {
                                                         ?>
                                                         

@@ -375,7 +375,7 @@ class Form_audit_model extends CI_Model
                         $hiddenDrilldown = $this->getHiddenDrillDownAnswers($op_audit->fvf_main_op_quest_audit_id);
                         if($hiddenDrilldown)
                         {
-                            $op_audit->drilldown_data = $hiddenDrilldown;
+                            $op_audit->next_level_question_data = $hiddenDrilldown;
                         }
                         $option_audit_data[] = $op_audit;
                     }
@@ -1656,6 +1656,7 @@ class Form_audit_model extends CI_Model
         $this->db->select('a.fvf_main_op_quest_audit_id, a.answer_type, a.fvf_main_op_quest_answer, a.opt_question_name, a.fvf_main_op_quest_answer_remark, a.is_value, a.created_at, a.opt_question_id');
         $this->db->from('form_via_form_main_opt_quest_audits a');
         $this->db->where('a.ref_fvf_main_op_quest_audit_id', $fvf_main_op_quest_audit_id);
+        $this->db->where('a.deleted_at', "0000-00-00 00:00:00"); //@mitesh@02072025#HiddenQuestionDrillDown
         $query = $this->db->get();
         $result = $query->result(); // or ->result_array() if you want array
 

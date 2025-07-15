@@ -72,6 +72,7 @@
                                 data-ans_opt_question_id="<?= $value_oqqnop->ans_opt_question_id; ?>"
                                 data-opt_question_id="<?= $value_oqqnop->opt_question_id; ?>"
                                 data-ans_opt_question_value="<?= $value_oqqnop->ans_opt_question_value; ?>"
+                                data-rel_option_exists="<?= $value_oqqnop->rel_option_exists; ?>"
                                 value="<?= $value_oqqnop->ans_opt_question_name; ?>"
                                 <?= ($value_oqqnop->ans_opt_question_name == $optQueAns || $optionCount==1) ? 'selected' : '' ?>>
                                 <?= $value_oqqnop->ans_opt_question_name; ?>

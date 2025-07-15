@@ -1669,8 +1669,16 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             $fvfMainAnsId = $array_arg['audit_id']->fvf_main_ans_id;
         }
         //@mitesh-saveasdraft
+                
 
-        //"option_question_answer":[{"opt_question_id":8,"opt_question_name":"Test","answer_type":"Radio","fvf_main_op_quest_answer":"yes","fvf_main_op_quest_answer_remark":"test remark","is_value":"4"}]
+        //@mitesh@02072025#HiddenQuestionDrillDown - Soft Delete the existing answers if found
+        $existingRefAuditIds = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_opt_quest_audits",['fvf_main_ans_id'=>$fvfMainAnsId],"GROUP_CONCAT(fvf_main_op_quest_audit_id) as fvf_main_op_quest_audit_id_list");
+        $existingRefAuditIds = $existingRefAuditIds->fvf_main_op_quest_audit_id_list;
+        if($existingRefAuditIds)
+        {
+            $this->db->query("UPDATE form_via_form_main_opt_quest_audits SET deleted_at = '".CURRENT_DATETIME."' WHERE ref_fvf_main_op_quest_audit_id IN ($existingRefAuditIds)");
+        }
+        
         foreach ($array_arg['option_question_answer'] as $key => $value) {
             $insert_array = array(
                 "user_id"=>$array_arg['user_id'],
@@ -1731,6 +1739,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
 
             if($dataExist)
             {
+                $insert_array['deleted_at'] = "0000-00-00 00:00:00"; //@mitesh@02072025#HiddenQuestionDrillDown - Update the deleted flag if record matched
                 $insertAnswersFlag = false;
                 $this->Sitefunction->updateData("form_via_form_main_opt_quest_audits","fvf_main_op_quest_audit_id",$dataExist->fvf_main_op_quest_audit_id,$insert_array);
             }
