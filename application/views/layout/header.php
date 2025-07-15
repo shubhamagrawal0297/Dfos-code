@@ -3,13 +3,15 @@
 $user_data = $this->session->userdata("is_user_logged_in");
 $company_data = $this->session->userdata("company_data");
 
+$selected_theme = isset($user_data['selected_theme']) ? $user_data['selected_theme'] : 1; // @bhavesh@15072025 - Default to old theme if not set
+
 // Extract individual fields
 $user_id = $user_data['USER_ID'];
 $user_role = $user_data['USER_ROLE'];
 $user_name = $user_data['USER_NAME'];
 $company_name = $company_data['company_name'];
-$theme_color = (isset($design_option) && $design_option == true) ? '#fff' : $company_data['theme_color'];
-$font_color = (isset($design_option) && $design_option == true) ? '#45464E' : ($company_data['font_color'] ?? '#ffffff');//@kiran@23042025-Improvement - Welcome text color set option for either white or black
+$theme_color = $selected_theme == 2 ? '#fff' : $company_data['theme_color'];
+$font_color = $selected_theme == 2 ? '#45464E' : ($company_data['font_color'] ?? '#ffffff');//@kiran@23042025-Improvement - Welcome text color set option for either white or black
 $module_name = $user_data['module_name'];
 $email = isset($user_data['USER_EMAIL']) ? $user_data['USER_EMAIL'] : '';
 $module_id = $user_data['module_id'];
@@ -19,9 +21,8 @@ $selected_module = isset($user_data['selected_module']) ? $user_data['selected_m
 // Fetch logo data
 $array_logo = array("name_logo" => "yes", "login_logo" => "yes");
 $logo_data = $this->Sitefunction->logoUrlsDynamic($array_logo);
-$name_logo = $logo_data['name_logo'];
+$name_logo = $selected_theme == 2 ? site_url() . '/assets/image_used/logo_n1.png'  : $logo_data['name_logo'];
 $login_logo = $logo_data['login_logo'];
-
 
 // echo '<pre>';print_r($liveModuleStatusData);exit;
 ?>
@@ -63,7 +64,7 @@ $login_logo = $logo_data['login_logo'];
 	<link href="<?= site_url(); ?>assets/vendors/base/vendors.bundle.css" rel="stylesheet" type="text/css" />
 	<link href="<?= site_url(); ?>assets/demo/demo3/base/style.bundle.css" rel="stylesheet" type="text/css" />
 	<!--end::Base Styles -->
-	<?php if(isset($design_option) && $design_option) { ?>
+	<?php if($selected_theme == 2) { ?>
 	<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
 	<?php } ?>
 	<!-- <link rel="shortcut icon" href="<?= site_url(); ?>assets/image_used/favicon.png" /> -->
@@ -143,7 +144,7 @@ $login_logo = $logo_data['login_logo'];
 			margin-left: 10px;
 		}
 
-		<?php if(isset($design_option) && !$design_option) { ?>
+		<?php if($selected_theme != 2) { ?>
 			.m-switch span::before {
 				height: 20px;
 				width: 40px !important;
@@ -161,9 +162,10 @@ $login_logo = $logo_data['login_logo'];
  			   background-color: rgba(85, 112, 241, 1);
 			}
 			.m-topbar__nav li .m-switch { margin-top: 30px; color: <?=$font_color?>; font-weight: 600; }
+			#m_header_topbar .m-switch label { font-size: 15px !important; }
 		<?php } 
 		
-		if(isset($design_option) && $design_option) {?>
+		if($selected_theme == 2) {?>
 			#m_header_nav {
 				border-left: 1px solid #f2f2f2;
 			}
@@ -174,11 +176,11 @@ $login_logo = $logo_data['login_logo'];
 			.m-switch input:checked ~ span:after {
 				margin-left: 22px !important;
 			}
-			#m_header_topbar .m-switch label { color: #2B2F32 }
+			#m_header_topbar .m-switch label { color: #2B2F32; font-size: 15px !important; }
 			body.m-aside-left--skin-dark .m-header .m-header-head { box-shadow: none}
 			.m-topbar__nav li .m-switch { margin-top: 28px; }
-			.m-topbar__nav li .raise_ticket { width: 18px !important; height: 18px; top: 22px; }
-			/* #m_header_nav { height: 60px; display: block;}
+			/*.m-topbar__nav li .raise_ticket { width: 18px !important; height: 18px; top: 22px; }
+			#m_header_nav { height: 60px; display: block;}
 			#pageHeader { height: 60px; }
 			.m-topbar__nav li .m-switch { margin-top: 18px; }
 			.m-topbar__nav li .raise_ticket { width: 18px !important; height: 18px; top: 12px; }
@@ -295,11 +297,11 @@ $login_logo = $logo_data['login_logo'];
 									<!-- @maulik@15102024 - ## add raise ticket code -->
 									<li class="m-nav__item m-topbar__quick-actions m-topbar__quick-actions--img" style="<?=$user_role == 1 ? 'display:none' : ''?>">
 										<a href="<?= site_url(); ?>admin/raise/ticket" class="m-nav__link">
-											<?php if(isset($design_option) && $design_option) { ?>
-												<img class="raise_ticket" src="<?= site_url(); ?>/assets/image_used/message-question.svg" alt="No image" title="Raise Ticket" />
-											<?php } else { ?>
+											<?php //if(isset($design_option) && $design_option) { ?>
+												<!-- <img class="raise_ticket" src="<?= site_url(); ?>/assets/image_used/message-question.svg" alt="No image" title="Raise Ticket" /> -->
+											<?php //} else { ?>
 												<img class="raise_ticket" src="<?= site_url(); ?>/assets/image_used/raise_ticket.gif" alt="No image" title="Raise Ticket" />
-											<?php } ?>
+											<?php //} ?>
 										</a>
 									</li>
 
@@ -481,7 +483,7 @@ $login_logo = $logo_data['login_logo'];
 						<!-- END: Topbar -->
 					</div>
 					<!-- @bhavesh@15072025 - breacumbs -->
-					<?php if (isset($design_option) && $design_option) : ?>
+					<?php if ($selected_theme == 2) : ?>
 					<!-- <div class="m-stack__item m-stack__item--fluid m-header-head" id="m_header_nav" style="height: 24px !important; border-top: 1px solid #F1F3F9;">
 						<div class="breadcumbs">
 							<img src="<?= site_url(); ?>assets/image_used/Home.svg" alt="Breadcrumbs" />

@@ -6434,4 +6434,19 @@ class DashboardController extends CI_Controller
             $this->load->view("dashboard/new/dashboard_moduleselection", $data);
         }
     }
+    //@bhavesh@15072025 - New function to set theme for user
+    public function setTheme()
+    {
+        $theme = $this->input->post('theme');
+        if ($theme) {
+            //echo $this->user_id;die;
+            $this->Sitefunction->updateData("users","user_id",$this->user_id,array("theme_type" => $theme, 'created_at' => CURRENT_DATETIME));
+            
+            // @bhavesh@015072025 - Update session data with selected theme
+            $sessionData = $this->session->userdata("is_user_logged_in");
+            $sessionData['selected_theme'] = $theme;
+            
+            $this->session->set_userdata('is_user_logged_in', $sessionData);
+        }
+    }
 }

@@ -227,11 +227,31 @@
         e.preventDefault(); // Prevent immediate toggle
         var $this = $(this);
         var status_state = e.target.checked;
+		var theme = 1; // Default theme value
         if(status_state == true) {
-            window.location = site_url + 'admin/dashboard/new';
+			theme = 2; // Set theme to 2 if checkbox is checked
+            var redirection_url = site_url + 'admin/dashboard/new';
         } else {
-            window.location = site_url + 'admin/dashboard';
+            var redirection_url = site_url + 'admin/dashboard';
         }
+
+		$.ajax({
+			type: 'POST',
+			beforeSend: function() {
+				$('#loading_ajax').show();
+			},
+			url: site_url + "admin/DashboardController/setTheme",
+			data: {
+				theme: theme,
+			},
+			global: false,
+			success: function(response) {
+				window.location = redirection_url;
+			},
+			complete: function() {
+				$('#loading_ajax').hide();
+			}
+		});
     });
 </script>
 <script type="text/javascript">
