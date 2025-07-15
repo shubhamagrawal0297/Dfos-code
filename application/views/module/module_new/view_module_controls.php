@@ -490,7 +490,7 @@ $this->load->view("layout/header");
                                     </div>
                                 <?php endif; ?>
 
-                                <?php if ($module_data->module_dashboard_status == 0 && $module_data->module_type == 'form_via_form' ) : ?>
+                                <?php if ($module_data->module_dashboard_status == 0 && $module_data->module_type == 'form_via_form') : ?>
                                     <div class="col-2 controls_btn">
                                         <a href="<?= $base_url ?>admin/module/edit/dashboard/label/<?= $module_id ?>" class="btn" title="Download Configuration Sheet"><img src="<?= $base_url ?>assets/image_used/module_control/chart-2.png" alt="no img" />
                                             <h5>Dashboard Config</h5>
@@ -500,7 +500,12 @@ $this->load->view("layout/header");
 
                             <?php
                             endif; ?>
-                            <?php if ($module_data->module_type == 'facility_reservations' && $user_role == 2 ) : ?>
+                            <div class="col-2 controls_btn">
+                                <a href="<?= site_url('admin/module/cr/view/') ?><?= $module_id ?>" class="btn" title="Module CR"><img src="<?= $base_url ?>assets/image_used/plane-tickets.png" alt="no img" />
+                                    <h5>Module CR</h5>
+                                </a>
+                            </div>
+                            <?php if ($module_data->module_type == 'facility_reservations' && $user_role == 2) : ?>
                                 <div class="col-2 controls_btn">
                                     <a class="btn calender_tab" rel="<?= $module_id ?>" title="Calender Settings"><img src="<?= $base_url ?>assets/image_used/setting_icon.png" alt="no img" />
                                         <h5>Settings</h5>
@@ -508,41 +513,6 @@ $this->load->view("layout/header");
                                 </div>
                             <?php endif; ?>
                         </div>
-                        <div class="col-2 controls_btn">
-                            <a href="<?=site_url('admin/module/offline/machine/alert/')?><?= $module_id ?>" class="btn " rel="<?= $module_id ?>" title="Offline Machine Alert"><img src="<?= $base_url ?>assets/image_used/auto_mailer_report.svg" alt="no img" />
-                                <h5>Offline Machine Alert</h5>
-                            </a>
-                        </div>
-                        <div class="col-2 controls_btn">
-                            <a href="<?=site_url('admin/module/plan/expiry/alert/')?><?= $module_id ?>" class="btn " rel="<?= $module_id ?>" title="Plan Expiry Alert"><img src="<?= $base_url ?>assets/image_used/auto_mailer_report.svg" alt="no img" />
-                                <h5>Plan Expiry Alert</h5>
-                            </a>
-                        </div>
-                        <div class="col-2 controls_btn">
-                            <a href="javascript:void(0)" class="btn linkExternalFrom" rel="<?= $module_id ?>" title="Link IOT External Forms"><img src="<?= $base_url ?>assets/image_used/link_external_dashboard.svg" alt="no img" />
-                                <h5>Link IOT External Forms</h5>
-                            </a>
-                        </div>
-                    <?php endif; ?>
-                    <?php if ($module_data->module_type === 'things_connect_performance' ):?>
-                        <div class="col-2 controls_btn">
-                            <a href="<?=site_url('admin/module/data/download/')?><?= $module_id ?>" class="btn" title="Download Configuration Sheet"><img src="<?= $base_url ?>assets/image_used/dashboard_configuration.svg" alt="no img" />
-                                <h5>Download Configuration</h5>
-                            </a>
-                        </div>
-                    <?php endif; ?>
-                    <div class="col-2 controls_btn">
-                        <a href="<?=site_url('admin/module/cr/view/')?><?= $module_id ?>" class="btn" title="Module CR"><img src="<?= $base_url ?>assets/image_used/plane-tickets.png" alt="no img" />
-                            <h5>Module CR</h5>
-                        </a>
-                    </div>
-                <?php
-                endif; ?>
-                <?php if ($module_data->module_type == 'facility_reservations' && $user_role == 2) : ?>
-                    <div class="col-2 controls_btn">
-                        <a class="btn calender_tab" rel="<?= $module_id ?>" title="Calender Settings"><img src="<?= $base_url ?>assets/image_used/setting_icon.png" alt="no img" />
-                            <h5>Settings</h5>
-                        </a>
                     </div>
                 </div>
             </div>
