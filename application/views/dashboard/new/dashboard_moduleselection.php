@@ -69,7 +69,7 @@ $this->load->view("layout/header");
                                 </p>
                                 <p
                                     class="text-[8px] md:text-[10px] text-[#6C7D91] ml-[8px] mt-[5px]">
-                                    <span class="text-[#06B43E]">^ 5.39% </span>period of change
+                                    <!-- <span class="text-[#06B43E]">^ 5.39% </span>period of change -->
                                 </p>
                             </div>
                             <p
@@ -88,7 +88,7 @@ $this->load->view("layout/header");
                                 </p>
                                 <p
                                     class="text-[8px] md:text-[10px] text-[#6C7D91] ml-[8px] mt-[5px]">
-                                    <span class="text-[#06B43E]">^ 5.39% </span>period of change
+                                    <!-- <span class="text-[#06B43E]">^ 5.39% </span>period of change -->
                                 </p>
                             </div>
                             <p
@@ -107,7 +107,7 @@ $this->load->view("layout/header");
                                 </p>
                                 <p
                                     class="text-[8px] md:text-[10px] text-[#6C7D91] ml-[8px] mt-[5px]">
-                                    <span class="text-[#06B43E]">^ 5.39% </span>period of change
+                                    <!-- <span class="text-[#06B43E]">^ 5.39% </span>period of change -->
                                 </p>
                             </div>
                             <p
@@ -126,7 +126,7 @@ $this->load->view("layout/header");
                                 </p>
                                 <p
                                     class="text-[8px] md:text-[10px] text-[#6C7D91] ml-[8px] mt-[5px]">
-                                    <span class="text-[#06B43E]">^ 5.39% </span>period of change
+                                    <!-- <span class="text-[#06B43E]">^ 5.39% </span>period of change -->
                                 </p>
                             </div>
                             <p
