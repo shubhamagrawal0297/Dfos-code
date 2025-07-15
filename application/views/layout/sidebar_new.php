@@ -13,6 +13,7 @@ $module_id = $user_data['module_id'];
 $module_weld_dashboard = $user_data['module_weld_dashboard'];
 $company_id = $company_data['company_id'];
 $super_dashboard_status = $company_data['super_dashboard_status'];
+$selected_theme = isset($user_data['selected_theme']) ? $user_data['selected_theme'] : 1; // @bhavesh@15072025 - Default to old theme if not set
 
 // Get view type and report list
 //$view_type = $this->input->get("view_type");//commented by @mitesh@15112024 - As this variable is not in use on sidebar.php page
@@ -132,7 +133,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
             ?>
             <?php if (in_array($user_role, array(2))) : ?>
                 <li class="m-menu__item dashboardMenu" aria-haspopup="true">
-                    <a href="<?= site_url(); ?>admin/dashboard" class="m-menu__link ">
+                    <a href="<?= site_url(); ?>admin/dashboard<?= $selected_theme == 2 ? '/new' : ''?>" class="m-menu__link ">
                         <i class="m-menu__link-icon la la-home"></i>
                         <span class="m-menu__link-text">
                             dFOS
