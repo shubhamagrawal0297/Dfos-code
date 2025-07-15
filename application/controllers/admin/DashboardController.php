@@ -636,6 +636,16 @@ class DashboardController extends CI_Controller
         $oldImagePath = $oldImageDir . $uploaded_module_image;
         $newImagePath = $newImageDir . $uploaded_module_image;
 
+        //@kiran@15072025 - 391176 - Improvement - Default module image to be shown in select image while module creation
+        $default_images = array(
+            "assets/image_used/module_icons/static_icon_checklist.png",
+            "assets/image_used/module_icons/static_icon_file.png"
+        );
+        if (in_array($uploaded_module_image, $default_images)) {
+            $oldImagePath = FCPATH . $uploaded_module_image;
+        }
+        //end
+
         // Check if the source file exists before copying
         if (file_exists($oldImagePath)) 
         {
