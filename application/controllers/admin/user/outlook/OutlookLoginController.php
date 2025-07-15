@@ -94,7 +94,8 @@ class OutlookLoginController extends CI_Controller {
             "last_password_update" => $login_data->password_updated_at,
             'group_id' => $login_data->group_id, //@maulik@29-08-2024 ##userpersona
             'ipaddress' => $_SERVER['REMOTE_ADDR'],
-            'useragent' => $_SERVER['HTTP_USER_AGENT']
+            'useragent' => $_SERVER['HTTP_USER_AGENT'],
+            'selected_theme' => $login_data->theme_type, //@bhavesh@15072025- Add selected theme in session data
          );
         
         //@kiran@25112024 - VAPT Session fixation issue resolved
@@ -116,7 +117,11 @@ class OutlookLoginController extends CI_Controller {
         //     redirect("admin/digital/twin");
         //  }
          
-         redirect("admin/dashboard");  
+        if($login_data->theme_type == 2) {
+            redirect("admin/dashboard/new"); //@bhavesh@15072025-new design dashboard redirection
+        } else {
+            redirect("admin/dashboard");  
+        }
     
     }
 
@@ -207,7 +212,8 @@ class OutlookLoginController extends CI_Controller {
             "last_password_update" => $login_data->password_updated_at,
             'group_id' => $login_data->group_id, //@maulik@29-08-2024 ##userpersona
             'ipaddress' => $_SERVER['REMOTE_ADDR'],
-            'useragent' => $_SERVER['HTTP_USER_AGENT']
+            'useragent' => $_SERVER['HTTP_USER_AGENT'],
+            'selected_theme' => $login_data->theme_type, //@bhavesh@15072025- Add selected theme in session data
         );
         //@kiran@25112024 - VAPT Session fixation issue resolved
         $this->session->sess_regenerate(TRUE);
@@ -246,7 +252,11 @@ class OutlookLoginController extends CI_Controller {
         }
         //End
         
-        redirect("admin/dashboard");  
+        if($login_data->theme_type == 2) {
+            redirect("admin/dashboard/new"); //@bhavesh@15072025-new design dashboard redirection
+        } else {
+            redirect("admin/dashboard");  
+        }
     
     }
 

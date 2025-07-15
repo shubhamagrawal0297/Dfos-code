@@ -69,7 +69,7 @@ class User extends CI_Model
         $email = trim($email);
         $password = trim($password);
 
-        $this->db->select("u.user_id,u.firstname,u.lastname,u.email,u.user_avatar,u.user_type,u.mobile_number,u.company_id,u.user_role,u.selected_module_id,u.site_id,u.Authorization,u.is_new_password,u.group_id,u.password_updated_at,u.created_at,u.failed_attempts,u.last_failed_login,u.enable_mfa,u.enable_password,u.enable_sso"); // @gunjan@26092024 - added created_at column fot 90 days password policy //@gunjan@27092024 - added failed_attempts and last_failed_login column to check user login failed attempts //@gunjan@30092024 - added enable_infra column to check multifactor authentication //@gunjan@20102024 - added enable_password to check 90 days password update 
+        $this->db->select("u.user_id,u.firstname,u.lastname,u.email,u.user_avatar,u.user_type,u.mobile_number,u.company_id,u.user_role,u.selected_module_id,u.site_id,u.Authorization,u.is_new_password,u.group_id,u.password_updated_at,u.created_at,u.failed_attempts,u.last_failed_login,u.enable_mfa,u.enable_password,u.enable_sso,u.theme_type"); // @gunjan@26092024 - added created_at column fot 90 days password policy //@gunjan@27092024 - added failed_attempts and last_failed_login column to check user login failed attempts //@gunjan@30092024 - added enable_infra column to check multifactor authentication //@gunjan@20102024 - added enable_password to check 90 days password update 
         $this->db->from("users u");
         $this->db->join("companies c", "u.company_id = c.company_id", "left");
         $this->db->where("u.password", $password);
@@ -1250,7 +1250,7 @@ class User extends CI_Model
             "token" => $login_data->Authorization,
             'group_id' => $login_data->group_id, //@maulik@29-08-2024 ##userpersona
             "last_password_update" => $login_data->password_updated_at, //@kiran@23092024#usersessionlogout
-
+            'selected_theme' => $login_data->theme_type, //@bhavesh@15072025- Add selected theme in session data
             // @gunjan@10092024 - #vaptreport - Application is Vulnerable to Session Fixation
             'ipaddress' => $_SERVER['REMOTE_ADDR'],
             'useragent' => $_SERVER['HTTP_USER_AGENT']
@@ -1355,9 +1355,18 @@ class User extends CI_Model
                 //@gunjan@16102024 - redirection will on basis of type if type=otp then it will return the url otherwise reirect the page directly
                 // redirect("admin/dashboard");//@kiran@11072024 - IF module id not found in reference url then always direct user to dashboard screen
                 if (empty($login_data->type)) {
-                    redirect("admin/dashboard"); //@kiran@11072024 - IF module id not found in reference url then always direct user to dashboard screen
+                    if($login_data->theme_type == 2) {
+                        redirect("admin/dashboard/new"); //@bhavesh@15072025-new design dashboard redirection
+                    } else {
+                        redirect("admin/dashboard");    //@kiran@11072024 - IF module id not found in reference url then always direct user to dashboard screen
+                    }
+                    //redirect("admin/dashboard"); //@kiran@11072024 - IF module id not found in reference url then always direct user to dashboard screen
                 } else {
-                    return site_url('admin/dashboard'); //@kiran@11072024 - IF module id not found in reference url then always direct user to dashboard screen
+                    if($login_data->theme_type == 2) {
+                        return site_url("admin/dashboard/new"); //@bhavesh@15072025-new design dashboard redirection
+                    } else {
+                        return site_url('admin/dashboard'); //@kiran@11072024 - IF module id not found in reference url then always direct user to dashboard screen
+                    }
                 }
                 //@end
                 //redirect($referrer_url); 
@@ -1365,9 +1374,17 @@ class User extends CI_Model
             }
             //@gunjan@16102024 - redirection will on basis of type if type=otp then it will return the url otherwise reirect the page directly
             if (empty($login_data->type)) {
-                redirect("admin/dashboard");
+                if($login_data->theme_type == 2) {
+                    redirect("admin/dashboard/new"); //@bhavesh@15072025-new design dashboard redirection
+                } else {
+                    redirect("admin/dashboard");
+                }
             } else {
-                return site_url('admin/dashboard');
+                if($login_data->theme_type == 2) {
+                    return site_url("admin/dashboard/new"); //@bhavesh@15072025-new design dashboard redirection
+                } else {
+                    return site_url('admin/dashboard');
+                }
             }
             //@end
         } else if ($login_data->user_role == 1) {
@@ -1382,9 +1399,17 @@ class User extends CI_Model
             // redirect("admin/digital/twin");
             //@gunjan@16102024 - redirection will on basis of type if type=otp then it will return the url otherwise reirect the page directly
             if (empty($login_data->type)) {
-                redirect("admin/dashboard"); // @maulik@18072024 - redirect to module list screen if user role is 7:IT Admin
+                if($login_data->theme_type == 2) {
+                    redirect("admin/dashboard/new"); //@bhavesh@15072025-new design dashboard redirection
+                } else {
+                    redirect("admin/dashboard"); // @maulik@18072024 - redirect to module list screen if user role is 7:IT Admin
+                }
             } else {
-                return site_url('admin/dashboard'); // @maulik@18072024 - redirect to module list screen if user role is 7:IT Admin
+                if($login_data->theme_type == 2) {
+                    return site_url("admin/dashboard/new"); //@bhavesh@15072025-new design dashboard redirection
+                } else {
+                    return site_url('admin/dashboard'); // @maulik@18072024 - redirect to module list screen if user role is 7:IT Admin
+                }
             }
             // redirect("admin/dashboard"); // @maulik@18072024 - redirect to module list screen if user role is 7:IT Admin
             // return site_url('admin/dashboard');
@@ -1392,9 +1417,17 @@ class User extends CI_Model
         } else {
             //@gunjan@16102024 - redirection will on basis of type if type=otp then it will return the url otherwise reirect the page directly
             if (empty($login_data->type)) {
-                redirect("admin/dashboard");
+                if($login_data->theme_type == 2) {
+                    redirect("admin/dashboard/new"); //@bhavesh@15072025-new design dashboard redirection
+                } else {
+                    redirect("admin/dashboard");
+                }
             } else {
-                return site_url('admin/dashboard');
+                if($login_data->theme_type == 2) {
+                    return site_url("admin/dashboard/new"); //@bhavesh@15072025-new design dashboard redirection
+                } else {
+                    return site_url('admin/dashboard');
+                }
             }
             //@end
         }
