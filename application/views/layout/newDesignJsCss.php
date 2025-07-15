@@ -546,7 +546,7 @@
             text-align: center;
             line-height: 10px;
             margin-top: 60px;
-            margin-right: -30px;
+            /* margin-right: -30px; */
             background-color: #FDEAE9;
             font-size: 12px;
             color: #E72B2B;

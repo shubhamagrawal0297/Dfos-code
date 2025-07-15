@@ -10,8 +10,8 @@ $user_id = $user_data['USER_ID'];
 $user_role = $user_data['USER_ROLE'];
 $user_name = $user_data['USER_NAME'];
 $company_name = $company_data['company_name'];
-$theme_color = $selected_theme == 2 ? '#fff' : $company_data['theme_color'];
-$font_color = $selected_theme == 2 ? '#45464E' : ($company_data['font_color'] ?? '#ffffff');//@kiran@23042025-Improvement - Welcome text color set option for either white or black
+$theme_color = (isset($design_option) && $design_option) ? '#fff' : $company_data['theme_color'];
+$font_color = (isset($design_option) && $design_option) ? '#45464E' : ($company_data['font_color'] ?? '#ffffff');//@kiran@23042025-Improvement - Welcome text color set option for either white or black
 $module_name = $user_data['module_name'];
 $email = isset($user_data['USER_EMAIL']) ? $user_data['USER_EMAIL'] : '';
 $module_id = $user_data['module_id'];
@@ -21,7 +21,7 @@ $selected_module = isset($user_data['selected_module']) ? $user_data['selected_m
 // Fetch logo data
 $array_logo = array("name_logo" => "yes", "login_logo" => "yes");
 $logo_data = $this->Sitefunction->logoUrlsDynamic($array_logo);
-$name_logo = $selected_theme == 2 ? site_url() . '/assets/image_used/logo_n1.png'  : $logo_data['name_logo'];
+$name_logo = (isset($design_option) && $design_option) ? site_url() . '/assets/image_used/logo_n1.png'  : $logo_data['name_logo'];
 $login_logo = $logo_data['login_logo'];
 
 // echo '<pre>';print_r($liveModuleStatusData);exit;
@@ -64,7 +64,7 @@ $login_logo = $logo_data['login_logo'];
 	<link href="<?= site_url(); ?>assets/vendors/base/vendors.bundle.css" rel="stylesheet" type="text/css" />
 	<link href="<?= site_url(); ?>assets/demo/demo3/base/style.bundle.css" rel="stylesheet" type="text/css" />
 	<!--end::Base Styles -->
-	<?php if($selected_theme == 2) { ?>
+	<?php if(isset($design_option) && $design_option) { ?>
 	<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
 	<?php } ?>
 	<!-- <link rel="shortcut icon" href="<?= site_url(); ?>assets/image_used/favicon.png" /> -->
@@ -144,7 +144,7 @@ $login_logo = $logo_data['login_logo'];
 			margin-left: 10px;
 		}
 
-		<?php if($selected_theme != 2) { ?>
+		<?php if((isset($design_option) && !$design_option)) { ?>
 			.m-switch span::before {
 				height: 20px;
 				width: 40px !important;
@@ -165,7 +165,7 @@ $login_logo = $logo_data['login_logo'];
 			#m_header_topbar .m-switch label { font-size: 15px !important; }
 		<?php } 
 		
-		if($selected_theme == 2) {?>
+		if((isset($design_option) && $design_option)) {?>
 			#m_header_nav {
 				border-left: 1px solid #f2f2f2;
 			}

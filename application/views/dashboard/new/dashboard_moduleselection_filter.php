@@ -117,20 +117,21 @@
                                                     <p class="text-[10px] lg:text-[14px] text-[#33343A] font-semibold">
                                                         <?= $value->module_name; ?>
                                                     </p>
-                                                    <p class="text-[10px] lg:text-[12px] text-[#6C7D91] mt-[1px]">
+                                                    <!-- <p class="text-[10px] lg:text-[12px] text-[#6C7D91] mt-[1px]">
                                                         38 Users
+                                                    </p> -->
+                                                    <p class="text-[10px] lg:text-[12px] text-[#45464E] mt-[6px]">
+                                                        Expiring on 31 August 2026
                                                     </p>
-                                                    <p class="text-[10px] lg:text-[12px] text-[#45464E] mt-[12px]">
-                                                        Expiring on 28 June 2025
-                                                    </p>
+                                                    <button class="btn btn-active mt-3"> Active</button>
                                                 </div>
                                             </div>
                                         </a>
-                                        <button class="btn btn-inactive">In Active</button>
+                                        <!-- <button class="btn btn-active"> Active</button>
                                         <img
                                             src="<?= site_url()?>/assets/css/images/Notification module.svg"
                                             alt=""
-                                            class="mt-[-40px] mr-[10px] cursor-pointer" />
+                                            class="mt-[-40px] mr-[10px] cursor-pointer" /> -->
                                         
                                     </div>
                                     

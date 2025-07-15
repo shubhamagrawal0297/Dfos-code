@@ -14,7 +14,6 @@ $module_weld_dashboard = $user_data['module_weld_dashboard'];
 $company_id = $company_data['company_id'];
 $super_dashboard_status = $company_data['super_dashboard_status'];
 $selected_theme = isset($user_data['selected_theme']) ? $user_data['selected_theme'] : 1; // @bhavesh@15072025 - Default to old theme if not set
-
 // Get view type and report list
 //$view_type = $this->input->get("view_type");//commented by @mitesh@15112024 - As this variable is not in use on sidebar.php page
 //$report_list = $this->Sitefunction->getIdWiseDataAllData("tbl_module_report_list", "module_id", $module_id);//commented by @mitesh@15112024 - As this variable is not in use on sidebar.php page
