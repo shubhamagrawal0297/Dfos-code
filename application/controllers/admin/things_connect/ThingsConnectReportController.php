@@ -535,42 +535,47 @@
 
             $downtime_data = json_decode($this->input->post('downtime_array'));
 
+            
             $machine_ids = $this->input->post("muchine_ids");
             $filterFrom = $this->input->post("filterFrom");
             $filterTo = $this->input->post("filterTo");
-
+            
             $report_type = $this->input->post("report_type");
-
+            
             if(!empty($downtime_data) && count($downtime_data) > 0){
-
+                
                 // echo "<pre>";
+                // echo "<pre>"; print_r($downtime_data);exit;
                 foreach ($downtime_data as $key => $value) {
+                    
+                    if(!empty($value->machine_id) && $value->downtime > 0){
+                        $hours_arr = explode("-",$value->hours);
 
-                    $hours_arr = explode("-",$value->hours);
+                        $starthour = $hours_arr[0] ?? "00:00:00";
+                        $endhour = $hours_arr[1] ?? "00:00:00";
 
-                    $starthour = $hours_arr[0] ?? "00:00:00";
-                    $endhour = $hours_arr[1] ?? "00:00:00";
+                        $dataArray = array(
+                            "company_id" => $this->company_id,
+                            "user_id" => $this->user_id,
+                            "resource_id" => $value->machine_id,
+                            "model_id" => $value->model_id ?? 0,
+                            "hour_id" => 0,
+                            "rejection_id" => !empty($rejection_id) ? $rejection_id : 0,
+                            // "station_master_id" => !empty($station_master_id[$key]) ? $station_master_id[$key] : 0,
+                            "rejection_date" => date('Y-m-d',strtotime($value->shift_date)),
+                            "shift_hours_start" => $starthour,
+                            "shift_hours_end" => $endhour,
+                            "downtime_minutes" => $value->downtime,
+                            "remark" => !empty($remark) ? $remark : "",
+                            "updated_at" => CURRENT_DATETIME,
+                            "created_at" => CURRENT_DATETIME
+                        );
 
-                    $dataArray = array(
-                        "company_id" => $this->company_id,
-                        "user_id" => $this->user_id,
-                        "resource_id" => $value->machine_id,
-                        "hour_id" => 0,
-                        "rejection_id" => !empty($rejection_id) ? $rejection_id : 0,
-                        // "station_master_id" => !empty($station_master_id[$key]) ? $station_master_id[$key] : 0,
-                        "rejection_date" => date('Y-m-d',strtotime($value->shift_date)),
-                        "shift_hours_start" => $starthour,
-                        "shift_hours_end" => $endhour,
-                        "downtime_minutes" => $value->downtime,
-                        "remark" => !empty($remark) ? $remark : "",
-                        "updated_at" => CURRENT_DATETIME,
-                        "created_at" => CURRENT_DATETIME
-                    );
+                        //  echo "<pre>";print_r($dataArray);exit;
 
-                    // print_r($dataArray);
-
-                    $this->SitefunctionIot->insertData("tbl_hourly_downtime_reason",$dataArray);
-                    $this->session->set_flashdata('success', 'Inserted succesfully.');
+                        $this->SitefunctionIot->insertData("tbl_hourly_downtime_reason",$dataArray);
+                        $this->session->set_flashdata('success', 'Inserted succesfully.');
+                    }
                 }
             }else{
                 $this->session->set_flashdata('error', 'please complete all fields.');
