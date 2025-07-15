@@ -203,6 +203,17 @@ $this->load->view("layout/header");
     <div class="modal-body" id="modal-body" style="height: 450px; overflow-y:auto;width: 650px;">
         <div style="display: flex; flex-wrap: wrap; gap: 10px;" id="image-gallery">
             <?php
+
+            //@kiran@15072025 - 391176 - Improvement - Default module image to be shown in select image while module creation // Always show default images first
+            $default_images = array(
+                "assets/image_used/module_icons/static_icon_checklist.png",
+                "assets/image_used/module_icons/static_icon_file.png"
+            );
+            foreach ($default_images as $default_image) {
+                echo '<img src="' . site_url() . $default_image . '" alt="' . basename($default_image) . '" class="gallery-image" />';
+            }
+            //end@kiran@15072025
+            
             $current_company_id = $company_id;
             // echo '<pre>';print_r($current_company_id);
             // $directory = './uploads/module_logos/';
