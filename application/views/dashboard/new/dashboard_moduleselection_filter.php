@@ -108,7 +108,7 @@
                             if ($value->module_status == 0) {
                                 $moduleDocPath = MAIN_UPLOAD_PATH . $module_document;
                         ?>
-                                <div class="bg-[#F8FAFC] border-[1px] border-solid border-[#F1F3F9] rounded-[10px] pt-[5px] pb-[5px]">
+                                <div class="bg-[#F8FAFC] border-[1px] border-solid border-[#F1F3F9] rounded-[10px] pt-[5px] pb-[0px]">
                                     <div class="flex justify-between">
                                         <a <?php if ($target == 1) { ?> target="_blank" <?php } ?> class="flex text-decoration-none animate appIcon flat-shadow text-white pointer show-loader" <?php if ($target == 2) { ?> onclick="return showExpiryPopup('<?= $expiryStatus['is_module_expire'] ?>','<?= $expiryStatus['module_expire_msg'] ?>')" <?php } ?> href="<?= $url; ?>">
                                             <div class="flex py-[10px] px-[10px] w-[310px]">
