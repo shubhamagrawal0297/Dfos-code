@@ -70,8 +70,14 @@ class FormViaFormWebAuditNewController extends CI_Controller
                     $companyAdmin = $this->Sitefunction->fetchDataSingleRow(
                         "users",
                         array("user_role" => 2,"deleted_at"=>"0000-00-00 00:00:00"),
-                        "user_id,company_id,user_role,Authorization"
+                        "user_id,company_id,email,user_role,Authorization"
                     );
+                    if(!$companyAdmin->Authorization){
+                        // Save Token
+                        $tokenArg = array("user_id"=>$companyAdmin->user_id,"email"=>$companyAdmin->email,"timestamp"=>now());
+                        $token = $this->User->saveGenerateJwtToken($tokenArg);
+                        $companyAdmin->Authorization = $token;
+                    }
                     $this->user_id = $companyAdmin->user_id;
                     $this->user_role = $companyAdmin->user_role;
                     $this->Authorization = $companyAdmin->Authorization;
