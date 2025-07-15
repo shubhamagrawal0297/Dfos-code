@@ -488,7 +488,8 @@ $this->load->view("layout/header");
                 {
                     data: 'image_main_url',
                     render: function(data, type, row) {
-                        var fallback = '<?= base_url(THUMB_IMAGE) #//@mitesh@10072025#ModuleThumbImage ?>';
+                        var fallback = '<?= base_url(THUMB_IMAGE) #//@mitesh@10072025#ModuleThumbImage 
+                                        ?>';
 
                         // If data is null, empty, or not a string, use fallback directly
                         if (!data || typeof data !== 'string' || data.trim() === '') {
@@ -526,14 +527,12 @@ $this->load->view("layout/header");
                 </div>
             </div>
         `;
-                    }
-                },
 
-                //         return html_action;
-                //     },
-                // },
-                {   //@kiran@09072025 - send mail button - Send mail to all users of module
-                    data : '',
+                        return html_action;
+                    },
+                },
+                { //@kiran@09072025 - send mail button - Send mail to all users of module
+                    data: '',
                     class: 'text-center',
                     render: function(data, type, detail, meta) {
                         return `<button class="btn btn-sm btn-success sendMailBtn" rel="${detail.module_id}" style="background-color: #5670F1 !important;">Send Mail</button>`;
@@ -817,9 +816,9 @@ $this->load->view("layout/header");
                         module_id: moduleId
                     },
                     success: function(response) {
-                        if(response){
+                        if (response) {
                             Swal.fire('Mail sent successfully', '', 'success');
-                        }else{
+                        } else {
                             Swal.fire('Error sending mail', '', 'error');
                         }
                     },
@@ -831,5 +830,4 @@ $this->load->view("layout/header");
         });
     });
     //end@kiran
-
 </script>
