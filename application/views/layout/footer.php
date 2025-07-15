@@ -228,9 +228,9 @@
         var $this = $(this);
         var status_state = e.target.checked;
         if(status_state == true) {
-            window.location = site_url + 'admin/DashboardController/dashboardModuleNewDesign';
+            window.location = site_url + 'admin/dashboard/new';
         } else {
-            window.location = site_url + 'admin/DashboardController/dashboardModule';
+            window.location = site_url + 'admin/dashboard';
         }
     });
 </script>
