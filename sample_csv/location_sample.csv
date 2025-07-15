@@ -1,4 +1,4 @@
-Location
-5th Avenue
-6th Avenue
-7th Avenue
+Location,Planning Required (On =1 & Off =2),IOT Compatability (On =1 & Off =2),Batch Compatability (On =1 & Off =2)
+24th Avenue,1,1,2
+25th Avenue,,,
+26th Avenue,,,
