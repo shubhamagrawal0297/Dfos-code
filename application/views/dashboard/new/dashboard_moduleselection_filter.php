@@ -121,16 +121,16 @@
                                                         <!-- 38 Users -->
                                                     </p>
                                                     <p class="text-[10px] lg:text-[12px] text-[#45464E] mt-[12px]">
-                                                        <!-- Expiring on 28 June 2025 -->
+                                                        Expiring on 31 August 2026
                                                     </p>
                                                 </div>
                                             </div>
                                         </a>
-                                        <button class="btn btn-active"> Active</button>
+                                        <!-- <button class="btn btn-active"> Active</button>
                                         <img
                                             src="<?= site_url()?>/assets/css/images/Notification module.svg"
                                             alt=""
-                                            class="mt-[-40px] mr-[10px] cursor-pointer" />
+                                            class="mt-[-40px] mr-[10px] cursor-pointer" /> -->
                                         
                                     </div>
                                     
