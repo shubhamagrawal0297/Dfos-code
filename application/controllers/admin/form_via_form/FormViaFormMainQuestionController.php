@@ -9942,18 +9942,66 @@ class FormViaFormMainQuestionController extends CI_Controller
                     $data->mainFieldInfo3 = "";
                     $data->mainFieldInfo4 = "";
                     $data->mainFieldInfo5 = "";
-                    $data->criticalPointMapping = 1; //Enable Critical Point Mapping Check - FRD 302000 @mitesh@05092024
+                    $data->criticalPointMapping = 0;//Updated with 0 on 16072025 as confirmed with Shivam Rastogi //Enable Critical Point Mapping Check - FRD 302000 @mitesh@05092024 
                     $data->is_na = 0;
-                    $data->is_answer_remark = 0;
+                    $data->is_answer_remark = 1;
                     $data->image_attachment = 1; //Enable Image Attachment Check - FRD 302000 @mitesh@05092024
-                    $data->show_external_view_flag = 0;
+                    $data->show_external_view_flag = 1;
                     $data->is_improvement = 0;
                     $data->is_number_value = 0;
                     $data->is_rnc = 0;
                     $data->is_info_display_view = '';
                     #Json Data for Question Specification Flag and color code - FRD 302000 @mitesh@05092024
                     $data->is_question_json = $this->getQuestionJson($data);
-                    $this->insertQuestion($data);
+                    $questionID = $this->insertQuestion($data);
+
+                    //@mitesh@16072024 - Save Static Dropdown Answers for General Highlight Section
+                    if($questionID && $question['question_type'] == 'Dropdown') {
+                        $staticCheckboxValues = [
+                            "Drawing/Specification Change",
+                            "Quality Improvement",
+                            "New SCP/New Location/New Line/Offloading by HMCL",
+                            "Material Change/Alternate Material",
+                            "Sub-SCP Change/Location Change",
+                            "Manufacturing Method Change",
+                            "Die/Mould Change",
+                            "Restart of SCP & Parts after discontinuation for Twelve Months",
+                            "Manufacturing Process Sequence Change",
+                            "Packing Change (With or without Transportation Method Change)",
+                            "Offloading By Tier 1 And Tier 2 SCPs",
+                            "Same Line/Jigs/Fixtures/Dies shifting to new Location"
+                        ];
+
+                        $staticDropDownAnswers = [
+                            "Yes" => [
+                                'question' => [
+                                    'question_name' => 'IPPT Conditions',
+                                    'answer_type' => 'Checkbox',
+                                    'answer_values' => $staticCheckboxValues
+                                ],
+                                'is_notok_flag' => null,
+                                'is_option_remark_required' => 1,
+                                'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
+                                'is_color_flag' => '#ff7d7d' #mitesh16072024 - Color hex code
+                            ],
+                            "No" => [
+                                'question' => [],
+                                'is_notok_flag' => null,
+                                'is_option_remark_required' => 0,
+                                'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
+                                'is_color_flag' => '#c5e0b4' #mitesh16072024 - Color hex code
+                            ]
+                        ];
+
+                        #Save Dropdown Answers
+                        $queAnswer = new stdClass();
+                        $queAnswer->questionId = $questionID;
+                        $queAnswer->fieldType = $question['question_type'];
+                        $queAnswer->answerOption = $staticDropDownAnswers;
+                        $this->insertQuestionAnswer($queAnswer);
+                    }
+                    //end@mitesh@16072024 - Save Static Dropdown Answers for General Highlight Section
+                    
                 }
                 /*
                 #### End - Save General Section
@@ -12674,7 +12722,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             ],
             [
                 'question_name' => 'IPPT Violation',
-                'question_type' => 'Textbox',
+                'question_type' => 'Dropdown',
             ]
         ];
         return $question;
