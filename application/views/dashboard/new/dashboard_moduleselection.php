@@ -516,10 +516,10 @@ $('.modal').on('hidden.bs.modal', function () {
             const tabCount = tabs.length;
             const tabBar = document.querySelector('.tab-bar');
             const tabBarWidth = tabBar ? tabBar.clientWidth : 0;
-            const newTabBtnWidth = 40;
+            const newTabBtnWidth = 10;
             
-            const availableWidth = tabBarWidth - newTabBtnWidth - ((tabCount - 1) * 5);
-            const maxTabWidth = Math.min(200, availableWidth / tabCount);
+            const availableWidth = tabBarWidth - newTabBtnWidth - ((tabCount - 1) * 2);
+            const maxTabWidth = Math.min(300, availableWidth / tabCount);
             
             tabs.forEach(tab => {
                 tab.style.maxWidth = `${maxTabWidth}px`;

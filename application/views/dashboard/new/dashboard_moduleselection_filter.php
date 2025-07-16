@@ -109,12 +109,12 @@
                                 $moduleDocPath = MAIN_UPLOAD_PATH . $module_document;
                         ?>
                                 <div class="bg-[#F8FAFC] border-[1px] border-solid border-[#F1F3F9] rounded-[10px] pt-[5px] pb-[0px]">
-                                    <div class="flex justify-between">
+                                    <div class="justify-between">
                                         <a <?php if ($target == 1) { ?> target="_blank" <?php } ?> class="flex text-decoration-none animate appIcon flat-shadow text-white pointer show-loader" <?php if ($target == 2) { ?> onclick="return showExpiryPopup('<?= $expiryStatus['is_module_expire'] ?>','<?= $expiryStatus['module_expire_msg'] ?>')" <?php } ?> href="<?= $url; ?>">
-                                            <div class="flex py-[10px] px-[10px] w-[310px]">
-                                                <img src="<?= $image_url; ?>" alt="" style="width: 67px; height: 67px; object-fit: cover; border-radius:6.7px" />
-                                                <div class="ml-[13px]">
-                                                    <p class="text-[10px] lg:text-[14px] text-[#33343A] font-semibold">
+                                            <div class="py-[10px] px-[10px]" style="width: 100%;">
+                                                <img src="<?= $image_url; ?>" alt="" style="float: left; width: 67px; height: 67px; object-fit: cover; border-radius:6.7px" />
+                                                <div class="ml-[80px]">
+                                                    <p class="text-[10px] lg:text-[14px] text-[#33343A] font-semibold w-[240px]" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                                                         <?= $value->module_name; ?>
                                                     </p>
                                                     <!-- <p class="text-[10px] lg:text-[12px] text-[#6C7D91] mt-[1px]">
@@ -123,7 +123,7 @@
                                                     <p class="text-[10px] lg:text-[12px] text-[#45464E] mt-[6px]">
                                                         Expiring on 31 August 2026
                                                     </p>
-                                                    <button class="btn btn-active mt-3"> Active</button>
+                                                    <button class="btn btn-active mt-0 float-right mr-0"> Active</button>
                                                 </div>
                                             </div>
                                         </a>
