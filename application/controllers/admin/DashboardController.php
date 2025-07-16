@@ -498,6 +498,7 @@ class DashboardController extends CI_Controller
 
         $data['module_list'] = $grouped;
         $data['search_option'] = true;
+        $data['design_option'] = false;
         $data['company_id'] = $this->company_id; // @maulik@07012025 - pass company_id
 
         if ($isFilterCall) {
@@ -635,6 +636,16 @@ class DashboardController extends CI_Controller
         // Construct the full paths for the source and destination
         $oldImagePath = $oldImageDir . $uploaded_module_image;
         $newImagePath = $newImageDir . $uploaded_module_image;
+
+        //@kiran@15072025 - 391176 - Improvement - Default module image to be shown in select image while module creation
+        $default_images = array(
+            "assets/image_used/module_icons/static_icon_checklist.png",
+            "assets/image_used/module_icons/static_icon_file.png"
+        );
+        if (in_array($uploaded_module_image, $default_images)) {
+            $oldImagePath = FCPATH . $uploaded_module_image;
+        }
+        //end
 
         // Check if the source file exists before copying
         if (file_exists($oldImagePath)) 
@@ -6317,5 +6328,135 @@ class DashboardController extends CI_Controller
         );
 
         echo 'Image Preview From '.$eventFrom;
+    }
+
+    //@bhavesh@08072025 - New Module Listing Design for Dashboard Module
+    public function dashboardModuleNewDesign() //@mitesh@01082024 - New function for dashboard module listing for all user - This is called on load time 
+    { 
+        $clear = $this->input->get("clear");
+        $search_data = trim(urlencode($this->input->post('search_data')));
+        $isFilterCall = $this->input->post('filter');
+
+        $clear = 1; //@kiran@24042025 - Remove Module session in module listing screen
+
+        if ($clear) {
+            $module_session = $this->session->userdata("is_user_logged_in");
+            $module_session['selected_module'] = "";
+             // Check if 'module_id' exists //@mitesh@26112024 #brokenaccesscontrol
+             if (isset($module_session['module_id'])) {
+                unset($module_session['module_id']); // Remove the 'module_id' key
+            }
+            $this->User->setSessionModuleId($this->user_id, null);
+            $this->session->set_userdata('is_user_logged_in', $module_session);
+        }
+        else
+        {
+            //$this->UrlAccessModel->canAcessDashboard();//@mitesh@26112024#brokenaccesscontrol
+        }
+
+        // Check if module list is already came in post request or not @mitesh@23092024 #localsearch
+        $module_list = json_decode($this->input->post('module_list_api_result'));
+
+        if (!$module_list || $clear) { // Call API only if data is not in session or if clear is set @mitesh@23092024 #localsearch
+            $url  = site_url() . "api/v1/module/list?user_id=" . $this->user_id . "&search_data=" . $search_data;
+            $module_list = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
+            $data['module_list_api_result'] = $module_list;
+            //echo "<pre>";print_r($module_list);die;
+        } else if ($isFilterCall && $search_data != '') { //When search ajax call execute @mitesh@23092024 #localsearch
+            // Use array_filter to filter the array
+            $filteredModules = array_filter(is_array($module_list)?$module_list:[], function ($module) use ($search_data) {
+                return stripos($module->module_name, $search_data) !== false; // Case-insensitive match
+            });
+
+            $module_list = array_values($filteredModules);
+        }
+        
+        // Sort the array by module_category_id in descending order
+        usort($module_list, function ($a, $b) {
+            return strcmp($b->module_category_id, $a->module_category_id);
+        });
+
+        // Group the sorted array by module_category_id
+        $grouped = [];
+
+        // List of module came from query
+        $moduleTypes = [];
+        
+        foreach ($module_list as $item) {
+            $grouped[$item->module_category_id][] = $item;
+            if (isset($item->module_type) && !in_array($item->module_type, $moduleTypes)) {
+                $moduleTypes[] = $item->module_type;
+            }
+        }
+
+        $this->load->model("ModuleModel");
+        $data['moduletype_list'] = $this->ModuleModel->getmoduleStatic();
+        if ($this->user_role == 2 && !$search_data) //Bind module which are not came through API response / not have any module added in it
+        {
+            //get module_name and display_module_name in comma seperated list
+            $staticModules = $this->ModuleModel->getModuleListCommaSeperated();
+
+            //extract module name
+            $allModules = explode(",", $staticModules->modules);
+
+            //extract display module name
+            $allModulesName = explode(",", $staticModules->display_module_name);
+
+            //Combine both of above array in key values 
+            $combinedArray = array_combine($allModules, $allModulesName);
+
+            //find the key which is in queried module but not in static module
+            $difference1 = array_diff($moduleTypes, $allModules);
+
+            //find the key which is in static module but not in queried module 
+            $difference2 = array_diff($allModules, $moduleTypes);
+
+            // Combine differences
+            $difference = array_merge($difference1, $difference2);
+
+            //loop of differece to add them in grouped module list
+            $loopIndex = 0;
+            foreach ($difference as $diff) {
+                if ($diff) {
+                    $grouped[$diff . $loopIndex][] = (object) [
+                        'module_id' => -$loopIndex, //Unique module id in minus values so prevent duplication
+                        'module_type' => $diff,
+                        'module_category' => $combinedArray[$diff]
+                    ];
+                }
+                $loopIndex++;
+            }
+        }
+
+        $url  = site_url()."api/v3/dashboard/data/api?company_id=".$this->company_id;
+        $data['dashboard_data'] = $this->Sitefunction->callAPI("GET",$url,"",$this->Authorization);
+        // echo "<pre>";print_r($data['dashboard_data']);exit;
+
+        $data['module_list'] = $grouped;
+        $data['search_option'] = false;
+        $data['company_id'] = $this->company_id; // @maulik@07012025 - pass company_id
+        $data['design_option'] = true;
+        $data['moduleList'] = $module_list; // @bhavesh@11072025 - pass module list to view 
+
+        if ($isFilterCall) {
+            $this->load->view("dashboard/new/dashboard_moduleselection_filter", $data);
+        } else {
+            $this->load->view("dashboard/new/dashboard_moduleselection", $data);
+        }
+    }
+    //@bhavesh@15072025 - New function to set theme for user
+    public function setTheme()
+    {
+        $theme = $this->input->post('theme');
+        if ($theme) {
+            //echo $this->user_id;die;
+            $this->Sitefunction->updateData("users","user_id",$this->user_id,array("theme_type" => $theme, 'created_at' => CURRENT_DATETIME));
+            
+            // @bhavesh@015072025 - Update session data with selected theme
+            $sessionData = $this->session->userdata("is_user_logged_in");
+            $sessionData['selected_theme'] = $theme;
+            
+            $this->session->set_userdata('is_user_logged_in', $sessionData);
+        }
     }
 }
