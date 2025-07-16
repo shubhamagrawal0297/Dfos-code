@@ -74,6 +74,7 @@
                         placeholder: "--- Select Value ---",
                         width: 'style'
                     });
+                    bindSliderJs();
                 } else {
                     nextLevelHiddenQuestionSelector.html("");
                     $("#loading_ajax").show();

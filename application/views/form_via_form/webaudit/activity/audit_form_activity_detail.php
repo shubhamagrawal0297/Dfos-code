@@ -300,7 +300,14 @@ $audit_detail = $activity_details->audit_detail;
                                                         <p class="mt-3">
                                                             <strong><?= $labelData->app_question ?></strong> <?= $hiddenDrilldown->opt_question_name; ?>
                                                         </p>
-                                                        <p><strong><?= $labelData->app_answer ?></strong> <?= $hiddenDrilldown->fvf_main_op_quest_answer; ?></p>
+                                                        <?php if ($hiddenDrilldown->answer_type == "Image") :
+                                                            ?>
+                                                            <p><strong><?= $labelData->app_answer ?></strong>
+                                                                <a href="javascript:void(0)" onclick="showDetails('<?= $hiddenDrilldown->fvf_main_op_quest_answer; ?>')"><img src="<?= $hiddenDrilldown->fvf_main_op_quest_answer; ?>" width="100"></a>
+                                                            </p>
+                                                        <?php else : ?>
+                                                            <p><strong><?= $labelData->app_answer ?></strong> <?= $hiddenDrilldown->fvf_main_op_quest_answer; ?></p>
+                                                        <?php endif; ?>
                                                         <?php
                                                     }  
                                                     ?>
