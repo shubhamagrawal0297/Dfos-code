@@ -455,15 +455,15 @@
 
         .tab {
             position: relative;
-            padding: 8px 30px 8px 15px;
+            padding: 8px 12px 8px 12px;
             background: #fff;
             border-radius: 6px 6px 0 0;
-            margin-right: 5px;
+            margin-right: 2px;
             cursor: pointer;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            max-width: 200px;
+            /* max-width: 200px; */
             min-width: 40px;
             flex-shrink: 1;
             height: 36px;
@@ -556,6 +556,17 @@
         }
 
         .homeTitle { position: absolute; margin-top: 64px; font-size: 20px; color: #fff; font-weight: bold; margin-left: 16px; }
+        .btn-active:hover {
+            background-color: #32936F29 !important;
+            color: #519C66 !important;
+        }
+        .btn-inactive:hover {
+            background-color: #FDEAE9 !important;
+            color: #E72B2B !important;
+        }
+        .tab:hover {
+            background-color: #F8FAFC;
+        }
 </style>
 
 <script>
