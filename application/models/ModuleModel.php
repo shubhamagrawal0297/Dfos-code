@@ -299,6 +299,8 @@ Class ModuleModel extends CI_Model
         $this->db->join('users u', 'FIND_IN_SET(m.module_id, u.user_modules) > 0');
         $this->db->where('u.deleted_at', '0000-00-00 00:00:00');
         $this->db->where('m.deleted_at', '0000-00-00 00:00:00');
+        $this->db->where('m.module_status', 0);
+        $this->db->where('u.user_status', 0);
         if($modules){
             $this->db->where('m.module_id IN ('.$modules.')');
         }
