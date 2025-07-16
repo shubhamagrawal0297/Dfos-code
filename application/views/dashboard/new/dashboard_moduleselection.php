@@ -112,7 +112,7 @@ $this->load->view("layout/header");
                             </div>
                             <p
                                 class="text-[#53545C] text-[10px] md:text-[12px] xl:text-[14px] ml-[10px]">
-                                Connected Processes
+                                Connected process(es)
                             </p>
                         </div>
                     </div>
