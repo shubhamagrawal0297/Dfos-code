@@ -158,7 +158,15 @@ Class ModuleModel extends CI_Model
                     //@gunjan@11062024-Module image upload path updation for dashboard module images
                     $path = IMAGES_UPLOAD_DISPLAY_PATH . $array_arg['company_id'] . '/module-images/'.$exp_img[1];//die;
                     if (!file_exists($path)) {
-                       $value->module_image = site_url()."assets/image_used/module_icons/".$exp_img[1];
+                        //$value->module_image = site_url()."assets/image_used/module_icons/".$exp_img[1];//@kiran@16072025 - line commented
+                        //@kiran@16072025 - File exists error issue resolved
+                        $iconPath = FCPATH . "assets/image_used/module_icons/" . $exp_img[1];
+                        if (file_exists($iconPath)) {
+                            $value->module_image = site_url() . "assets/image_used/module_icons/" . $exp_img[1];
+                        } else {
+                            $value->module_image = site_url() . "assets/thumbnails/module_thumbnail.png";
+                        }
+                        //end@kiran
                     }
                     else{
                         $value->module_image = site_url().IMAGES_UPLOAD_DISPLAY_PATH . $array_arg['company_id']. '/module-images/'.$exp_img[1];
