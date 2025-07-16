@@ -13,6 +13,15 @@ class ModuleControllerApi extends REST_Controller {
     /*To check module is expired or not #vipin@19Feb2024*/
     public function moduleExpiry_get()
     {
+        //@kiran@16072025 - Subscription module expiry check functionality removed that's why sending success always
+        $response = [
+            'status' => 'success',
+            'message' => 'Module is active',
+            'Root'=> []
+        ];
+        $this->response($response, 200);
+        //end
+        
         try {
 
             $module_id = $this->input->get("module_id");
