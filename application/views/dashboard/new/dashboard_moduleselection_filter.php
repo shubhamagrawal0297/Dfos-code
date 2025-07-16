@@ -121,7 +121,18 @@
                                                         38 Users
                                                     </p> -->
                                                     <p class="text-[10px] lg:text-[12px] text-[#45464E] mt-[6px]">
-                                                        Expiring on 31 August 2026
+                                                        <!-- Expiring on 31 August 2026 //commented by @kiran@16072025 -->
+                                                        <?php
+                                                            //@kiran@16072024 - Display Module mapped user count in new module list
+                                                            if (isset($value->user_count)) {
+                                                                if ($value->user_count == 0 || $value->user_count == 1) {
+                                                                    echo "<b>" . $value->user_count . "</b> &nbsp;&nbsp;Connected User";
+                                                                } else {
+                                                                    echo "<b>" . $value->user_count . "</b>&nbsp;&nbsp;Connected Users";
+                                                                }
+                                                            }
+                                                            //end@kiran@16072025
+                                                        ?>
                                                     </p>
                                                     <button class="btn btn-active mt-0 float-right mr-0"> Active</button>
                                                 </div>
