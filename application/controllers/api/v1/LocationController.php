@@ -81,7 +81,8 @@ class LocationController extends REST_Controller {
         if($module_id && $user_id)
         {
             $headers = $this->input->request_headers();
-
+            $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
+            
             if (array_key_exists('Authorization', $headers) && !empty($headers['Authorization'])) 
             {
 

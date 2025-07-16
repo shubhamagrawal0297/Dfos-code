@@ -128,6 +128,8 @@ Class ThingsConnectReportModel extends CI_Model
 
             if($value->downtime <= 0){
                 $value->downtime = 0;
+            }else{
+                $value->downtime = (int)$value->downtime;
             }
             // $station_master = $this->SitefunctionIot->get_station_master($value->machine_id,$hour_id,$fromdate);
 
@@ -179,6 +181,11 @@ Class ThingsConnectReportModel extends CI_Model
 
             $value->reasons_list = $reasonsList.' '.$static_reason;
             $value->mark_as_no_plan = "";
+
+            if(isset($arg['is_app']) && $arg['is_app'] == true){
+                $value->downtime_data_list = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$value->machine_id,"id,resource_id,rejection_id,hour_id,station_master_id,rejection_date,downtime_minutes,created_at",array("DATE(rejection_date)"=>$value->shift_date,"shift_hours_start"=>$value->shift_hour_start,"shift_hours_end"=>$value->shift_hour_end, "model_id" => $value->model_id));
+            }
+
             $data[$key] = $value;
         }
 
