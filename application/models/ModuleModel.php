@@ -132,7 +132,24 @@ Class ModuleModel extends CI_Model
         {
             $result = $res->result();
             $data = array();
+            
+            //@kiran@16072024 - Display Module mapped user count in new module list //them_type=1 as old theme
+            $userCountsArray = [];
+            if($array_arg['theme_type'] && $array_arg['theme_type'] != 1){
+                $userCountsArray = $this->getModuleUsersCount($array_arg['company_id'], $array_arg['user_modules']);
+            }
+            //end
+            
             foreach ($result as $key => $value) {
+
+                //@kiran@16072024 - Display Module mapped user count in new module list
+                $value->user_count = "0"; //Initialize user count
+                if(!empty($userCountsArray) && is_array($userCountsArray)){
+                    $value->user_count = array_reduce($userCountsArray, function($carry, $item) use ($value) {
+                        return $item->module_id == $value->module_id ? $item->user_count : $carry;
+                    }, 0);
+                }
+                //end@kiran@16072025
 
                 //@mitesh@31072024 - Assign module category name when not assigned from admin.
                 if ($value->is_module_category == "0") {
@@ -273,6 +290,22 @@ Class ModuleModel extends CI_Model
         {
             return array();
         }
+    }
+
+    //@kiran@16072024 - Display Module mapped user count in new module list
+    public function getModuleUsersCount($company_id,$modules){
+        $this->db->select('m.module_id, COUNT(u.user_id) AS user_count');
+        $this->db->from('modules m');
+        $this->db->join('users u', 'FIND_IN_SET(m.module_id, u.user_modules) > 0');
+        $this->db->where('u.deleted_at', '0000-00-00 00:00:00');
+        $this->db->where('m.deleted_at', '0000-00-00 00:00:00');
+        if($modules){
+            $this->db->where('m.module_id IN ('.$modules.')');
+        }
+        $this->db->group_by('m.module_id');
+        $this->db->order_by('m.module_id');
+        $query = $this->db->get();
+        return $query->result();
     }
 
     // backup @maulik@05022025
