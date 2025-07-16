@@ -144,7 +144,7 @@
                         <?php if ($user_role == 2 || ($group_id && $isAddModuleAvailable && $user_role == 7)) : ?>
                             <div class="col-md-3 bg-[#F8FAFC] border-[1px] border-solid border-[#F1F3F9] rounded-[10px] pt-[5px] pb-[5px] pl-[0] pr-[0]">
                                 <div class="relative mb1 mx-auto" style="width: 82px; height: 82px;">
-                                    <a data-toggle="modal" data-target="#exampleModal_<?= $value->module_id; ?>" class="text-decoration-none animate appIcon flat-shadow text-white pointer mt-[5px]" style="width: 82px;height: 82px; cursor: pointer; border-radius: 12px; box-shadow: 0px 0px 10px 2px rgba(50,50,50,0.1); background-color: #5670F1; display: inline-block;">
+                                    <a data-toggle="modal" data-target="#exampleModal_<?= $value->module_id; ?>" class="text-decoration-none animate appIcon flat-shadow text-white pointer mt-[2px]" style="width: 82px;height: 82px; cursor: pointer; border-radius: 12px; box-shadow: 0px 0px 10px 2px rgba(50,50,50,0.1); background-color: #5670F1; display: inline-block;">
                                         <!-- <span class="fa fa-plus modulePopup " data-toggle="modal" data-target="#exampleModal_<?= $value->module_id; ?>" style="font-size: 40px; line-height: 80px; margin-left: 25px;"></span> -->
                                         <img src="<?= site_url(); ?>assets/image_used/add_icon.svg" style="margin-top: 24px; width: 26px; margin-left: 28px;">
                                         <div class="big line-height-4 center truncate-block overflow-hidden break-word no-user-select text-black" style="font-size: 10px;margin-top: 10px; text-align: center; color: #fff !important; ">Add Module</div>

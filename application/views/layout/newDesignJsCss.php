@@ -564,6 +564,9 @@
             background-color: #FDEAE9 !important;
             color: #E72B2B !important;
         }
+        .tab:hover {
+            background-color: #F8FAFC;
+        }
 </style>
 
 <script>
