@@ -6455,6 +6455,17 @@ class DashboardController extends CI_Controller
             // @bhavesh@015072025 - Update session data with selected theme
             $sessionData = $this->session->userdata("is_user_logged_in");
             $sessionData['selected_theme'] = $theme;
+
+            //mixpanel track activity for theme change
+            $this->MixPanelModal->trackActivity(
+                $this->user_id,
+                $theme == 1 ? 'Old UI' : ($theme == 2 ? 'New UI' : ''),
+                array(
+                    "User Name" => $this->session->userdata("is_user_logged_in")['USER_NAME'],
+                    "User Email" => $this->session->userdata("is_user_logged_in")['USER_EMAIL'],
+                    "Company ID" =>  $this->company_id
+                )
+            );
             
             $this->session->set_userdata('is_user_logged_in', $sessionData);
         }
