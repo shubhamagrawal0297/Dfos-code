@@ -373,6 +373,7 @@ class Form_audit_model extends CI_Model
                         }
                         //@mitesh@02072025#HiddenQuestionDrillDown - Get hidden drilldown answers
                         $nextLevelAnswers = $this->getNextLevelHiddenQuestionAnswers($op_audit->fvf_main_op_quest_audit_id);
+                        
                         if($nextLevelAnswers)
                         {
                             $nextLevelAnsArray = [];
@@ -383,7 +384,21 @@ class Form_audit_model extends CI_Model
                                 }
                                 $nextLevelAnsArray[] = $n_ans;
                             }
-                            $op_audit->next_level_question_data = $nextLevelAnsArray;
+
+                            if($nextLevelAnsArray)
+                            {
+                                $op_audit->is_edit_icon_hideqn = "0";//@mitesh@02072025#HiddenQuestionDrillDown - Hide edit icon for next level question
+                                $op_audit->next_level_question_data = $nextLevelAnsArray;
+                            }
+                        }
+                        else
+                        {
+                            $haveOtherQuestionHasMoreOption = $this->db->query("SELECT count(*) as total_count FROM form_via_form_main_fields_opt_questions a WHERE a.rel_opt_question_id=".$op_audit->opt_question_id." AND a.deleted_at = '0000-00-00 00:00:00'")->row();
+                            $otherOptionNextQuestionCount = $haveOtherQuestionHasMoreOption->total_count;
+                            if($otherOptionNextQuestionCount > 0)
+                            {
+                                $op_audit->is_edit_icon_hideqn = "0";//@mitesh@02072025#HiddenQuestionDrillDown - Hide edit icon for next level question
+                            }
                         }
                         $option_audit_data[] = $op_audit;
                     }

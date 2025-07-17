@@ -75,6 +75,7 @@
                         width: 'style'
                     });
                     bindSliderJs();
+                    bindCommonFunctions(); //@mitesh@02072025#HiddenQuestionDrillDown - Bind common functions for datepicker, timepicker, etc.
                 } else {
                     nextLevelHiddenQuestionSelector.html("");
                     $("#loading_ajax").show();
@@ -89,6 +90,59 @@
                 nextLevelHiddenQuestionSelector.html("");
                 $("#loading_ajax").hide();
             }
+        });
+    }
+    
+
+    //@mitesh@02072025#HiddenQuestionDrillDown - Moved from formviaform_mainform_audit_screen.php to here as it is common for all new form and edit form
+    function bindCommonFunctions() {
+        //DateTimePicker
+        $(document).on('focus', '.m_datetimepicker_datetime', function() {
+            $(this).datetimepicker({
+                todayHighlight: true,
+                autoclose: true,
+                format: 'yyyy-mm-dd hh:ii:ss', //@kiran@31052024
+            })
+        });
+
+        //Date Only #@mitesh@16042025#DateInput=DatePicker
+        $(document).on('focus', '.m_datetimepicker_date', function() {
+            var $this = $(this);
+
+            if ($this.data('datepicker')) {
+                return; // already initialized
+            }
+
+            var startDate = $this.attr('data-start-date');
+            var endDate = $this.attr('data-end-date');
+
+            $this.datepicker({
+                format: 'yyyy-mm-dd',
+                todayHighlight: true,
+                autoclose: true,
+                startDate: startDate,
+                endDate: endDate
+            });
+        });
+
+        //Timepicker
+        $(document).on('focus', '.m_datetimepicker_time', function() {
+            $(this).timepicker({
+                showMeridian: false,
+                minuteStep: 1,
+                todayHighlight: true,
+                secondStep: 1, //@kiran@31052024
+                showSeconds: true, //@kiran@31052024
+                autoclose: true
+            })
+            .on('show.timepicker', function() { //@mitesh@16062025
+                // Make the hour, minute, and second inputs inside the popup readonly
+                setTimeout(function() {
+                    $('.bootstrap-timepicker-widget input.bootstrap-timepicker-hour').attr('readonly', true);
+                    $('.bootstrap-timepicker-widget input.bootstrap-timepicker-minute').attr('readonly', true);
+                    $('.bootstrap-timepicker-widget input.bootstrap-timepicker-second').attr('readonly', true);
+                }, 10);
+            });
         });
     }
 </script>
