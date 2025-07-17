@@ -127,6 +127,7 @@ class ModuleController extends REST_Controller {
             "user_role"=>$decodedToken->user_role,
             "module_department"=>$module_department,
             "search_data"=>$search_data,
+            "theme_type" => $decodedToken->theme_type, // @kiran@16072025
             "platform_type"=>$platform_type // @maulik@17022025 - ##platform_type
         );
 

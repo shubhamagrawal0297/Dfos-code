@@ -478,7 +478,12 @@ class Form_audit_model extends CI_Model
                 //end
 
                 //@kiran@06022025 - Formula-based questions are showing too many extra values after the decimal. Please refer to screenshots.
-                $value->answer = is_numeric($value->answer) ? number_format((float)$value->answer, 2, '.', '') : $value->answer;
+                // Format formula-based answers: show as integer if no decimals, else show up to 2 decimals
+                if (is_numeric($value->answer)) { //@mitesh@16072025 - To show number as decimal if 10.00 then 10, if 10.223 then 10.22
+                    $floatVal = (float)$value->answer;
+                    $intVal = (int)$floatVal;
+                    $value->answer = ($floatVal == $intVal) ? (string)$intVal : number_format($floatVal, 2, '.', '');
+                }
 
                 $return_array->question_answers[] = $value;
             }
