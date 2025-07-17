@@ -105,6 +105,11 @@ $this->load->view("layout/header");
     #sample_1_filter {
         margin-bottom: 20px;
     }
+    td.module_image img {
+        background-color: #ECECEC;
+        padding: 10px;
+        border-radius: 5px;
+    }
 </style>
 <div class="m-content">
     <!-- <div class="mb-4" style="text-align: right;">
@@ -503,6 +508,7 @@ $this->load->view("layout/header");
                 },
                 {
                     data: 'image_main_url',
+                    class: 'text-center module_image',
                     render: function(data, type, row) {
                         var fallback = '<?= base_url(THUMB_IMAGE) #//@mitesh@10072025#ModuleThumbImage 
                                         ?>';
