@@ -34,6 +34,26 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
         min-width: 50px !important;
         white-space: normal;
     }
+
+    table.dataTable.no-footer {
+        border-bottom: none;
+    }
+
+    .remove_kpi2 {
+        height: 20px;
+        width: 20px;
+
+
+    }
+
+    #sample_1 tr td:nth-child(5) {
+        text-align: center;
+    }
+
+    #sample_1 th:nth-child(4) {
+        max-width: 30px !important;
+        text-align: center;
+    }
 </style>
 <form action="<?= site_url('admin/module/ModuleController/addThingsReport'); ?>" method="post">
     <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
@@ -47,14 +67,14 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
                 </label>
             </div>
             <div class="col-md-12 table-responsive">
-                <table class="table table-bordered display nowrap" style="width:100%" id="sample_1">
+                <table class="table table-bordered display nowrap resourceTbl" style="width:100%" id="sample_1">
                     <thead>
                         <tr>
 
-                            <th style="color:black">Reports</th>
-                            <th style="color:black">Display Label</th>
-                            <th id="status" style="color:black">Status</th>
-                            <th style="color:black" id="status">Action</th>
+                            <th style="color:black;text-align: center;" class=""> Reports</th>
+                            <th style="color:black; text-align: center;">Display Label</th>
+                            <th id="status" style="color:black; text-align: center;">Status</th>
+                            <th style="color:black;text-align: center;">Action</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -93,12 +113,11 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
                                     </td>
 
 
-                                    <td id="status">
+                                    <td id="status" style="text-align: center; vertical-align: middle;">
 
                                         <img src="<?= site_url() ?>assets/image_used/Delete.svg"
                                             alt="Delete Icon"
-                                            style="float: left; cursor: pointer; margin-left: 12px;"
-                                            class="remove_kpi"
+                                            class="remove_kpi2"
                                             data-id="<?= $row->id; ?>"
                                             data-rel="checkboxOptionTable" />
                                     </td>
@@ -123,9 +142,9 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
                                 </td>
                                 <td id="status">
                                     <input type="hidden" name="id[]" value="">
-                                    <div class="form-group" style="display:inline-flex;">
+                                    <!-- <div class="form-group" style="display:inline-flex;">
                                         <input type="checkbox" name="report_status[0]" style="margin-top: 12px;">
-                                    </div>
+                                    </div> -->
 
                                     <div class="form-group" style="display:inline-flex;">
                                         <span class="m-switch m-switch--outline m-switch--warning" style="margin-top: 8px;">
@@ -139,11 +158,10 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
                                         </span>
                                     </div>
                                 </td>
-                                <td id="status">
+                                <td id="status" style="text-align: center; vertical-align: middle;">
                                     <img src="<?= site_url() ?>assets/image_used/Delete.svg"
                                         alt="Delete Icon"
-                                        style="float: left; cursor: pointer; margin-left: 12px;"
-                                        class="remove_kpi"
+                                        class="remove_kpi2"
                                         data-id=""
                                         data-rel="checkboxOptionTable" />
                                 </td>
@@ -151,20 +169,29 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
                         <?php } ?>
                     </tbody>
                 </table>
+
             </div>
-            <div class="m-portlet__foot m-portlet__foot--fit">
-                <div class="m-form__actions">
-                    <div class="row">
-                        <div class="col-md-6">
-                            <button type="button" class="btn btn-white addNewRow" style="border: 1px solid #6C7D91; border-radius: 6px;"><img src="<?= site_url() ?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 4px;">Add New Value</button>
-                        </div>
+            <div class="col-md-6 pt-3">
+                <button type="button" class="btn btn-white addNewRow" style="border: 1px solid #6C7D91; border-radius: 6px;"><img src="<?= site_url() ?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 4px;">Add New Value</button>
+            </div>
 
+        </div>
+    </div>
+    <div class="m-portlet__foot m-portlet__foot--fit">
+        <div class="m-form__actions">
+            <div class="row col-md-12">
+                <div class="col-md-8">
+                </div>
+                <div class="col-md-2">
 
-                        <div class="col-md-6">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                        Close
+                    </button>
+                </div>
 
-                            <button type="Submit" class="btn btn-success">Submit</button>
-                        </div>
-                    </div>
+                <div class="col-md-2">
+
+                    <button type="Submit" class="btn btn-success">Submit</button>
                 </div>
             </div>
         </div>
@@ -222,11 +249,10 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
       </span>
     </div>
   </td>
-  <td id="status">
+  <td id="status" style="text-align: center; vertical-align: middle;">
     <img src="<?= site_url() ?>assets/image_used/Delete.svg"
          alt="Delete Icon"
-         style="float: left; cursor: pointer; margin-left: 12px;"
-         class="remove_kpi"
+         class="remove_kpi2"
          data-id=""
          data-rel="checkboxOptionTable" />
   </td>
@@ -235,7 +261,7 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
         q_countar++;
         $("#sample_1").append(row_html);
     });
-    $("#sample_1").on('click', '.remove_kpi', function() {
+    $("#sample_1").on('click', '.remove_kpi2', function() {
         var id = $(this).attr("data-id");
         if (typeof id != 'undefined' && id != '') {
             var confirm_action = confirm("Are you sure to delete!");

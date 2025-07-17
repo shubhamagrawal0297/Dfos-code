@@ -62,52 +62,44 @@
     }
 </style>
 <?php
-$current_uri = uri_string();
 
 
 
-$offline_alert_url = "admin/module/offline/machine/alert/". ($module_id ?? 0);
-$plan_alert_url = "admin/module/plan/expiry/alert/". ($module_id ?? 0);
-$module_cr = "admin/module/cr/view/". ($module_id ?? 0);
+
+$offline_alert_url = "admin/module/offline/machine/alert/" . ($module_id ?? 0);
+$plan_alert_url = "admin/module/plan/expiry/alert/" . ($module_id ?? 0);
+$module_cr = "admin/module/cr/view/" . ($module_id ?? 0);
 $module_id = $this->uri->segment(6) ? $this->uri->segment(6) : ($this->uri->segment(5) ? $this->uri->segment(5) : $this->uri->segment(4)); // 5th segment is 1790
+$module_info =  array('module_list', 'moddule_info');
+$module_edit =  array('module_edit');
+$module_info_report = array('module_view');
+
+$module_detail = array('module_detail');
+
+$module_controls = array('module_controls');
 ?>
 
 <div class="row mb-0 p-4 bg-white ml-0 mr-0">
     <div class="col-md-12 btn-twin-header pl-0 pr-0">
         <div class="btn-div">
             <a href="<?= site_url(); ?>admin/module/info/<?= $module_id ?>" class="btn btn-twins 
-        <?= strpos($current_uri, 'admin/module/info/') === 0
-            ? 'btn-success' : 'btn-default'; ?>">
-                Module List
+         <?= in_array($active_module, $module_info) ? 'btn-success' : 'btn-default'; ?>">
+                Module Info
             </a>
         </div>
         <div class="btn-div">
-            <a href="<?= site_url(); ?>admin/module/edit/<?= $module_id ?>" class="btn btn-twins <?= strpos($current_uri, 'admin/module/edit/') === 0 && strpos($current_uri, 'admin/module/edit/dashboard/label/') != 0 ? 'btn-success' : 'btn-default'; ?>">
+            <a href="<?= site_url(); ?>admin/module/edit/<?= $module_id ?>" class="btn btn-twins <?= in_array($active_module, $module_edit) ? 'btn-success' : 'btn-default'; ?>">
                 Module Edit
             </a>
         </div>
         <div class="btn-div">
-            <a href="<?= site_url(); ?>admin/module/details/<?= $module_id ?>" class="btn btn-twins <?= strpos($current_uri, 'admin/module/details/') === 0 ? 'btn-success' : 'btn-default'; ?>">
+            <a href="<?= site_url(); ?>admin/module/details/<?= $module_id ?>" class="btn btn-twins <?= in_array($active_module, $module_detail) ? 'btn-success' : 'btn-default'; ?>">
                 Module Details
             </a>
         </div>
         <div class="btn-div">
             <a href="<?= site_url(); ?>admin/module/list/controls/<?= $module_id ?>" class="btn btn-twins 
-        <?= (
-            strpos($current_uri, 'admin/module/list/controls/') === 0 || $current_uri == $offline_alert_url || $current_uri == $plan_alert_url || $current_uri == $module_cr ||
-            strpos($current_uri, 'admin/formviaform/notification/template') === 0
-            || strpos($current_uri, 'admin/module/shift') === 0
-            || strpos($current_uri, 'admin/settings/reportcolumndynamic/') === 0
-            || strpos($current_uri, 'admin/settings/dynamiclabel/') === 0
-            || strpos($current_uri, 'admin/module/barcode-conditions/add/') === 0
-            || strpos($current_uri, 'admin/module/module-subscription/') === 0
-            || strpos($current_uri, 'admin/settings/group/add/') === 0
-            || strpos($current_uri, 'admin/module/auto/mailer/report/send/') === 0
-            || strpos($current_uri, 'admin/module/weld/insight/graph/list/') === 0
-            || strpos($current_uri, 'admin/module/offline/machine/alert/') === 0
-            || strpos($current_uri, 'admin/module/plan/expiry/alert/') === 0
-            || strpos($current_uri, 'admin/module/edit/dashboard/label/') === 0
-        ) ? 'btn-success' : 'btn-default'; ?>">
+        <?= in_array($active_module, $module_controls)  ? 'btn-success' : 'btn-default'; ?>">
                 Module Control
             </a>
         </div>

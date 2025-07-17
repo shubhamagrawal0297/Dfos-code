@@ -90,6 +90,21 @@ $this->load->view("layout/header");
         float: right;
         margin-top: -50px;
     }
+
+    button.dt-button.buttons-excel {
+        background: #F8FAFC !important;
+        border: 1px solid #d1d5db;
+        /* optional: subtle border */
+        /* optional: dark text */
+    }
+
+    #sample_1_filter input[type="search"] {
+        border: 1px solid #d1d5db !important;
+    }
+
+    #sample_1_filter {
+        margin-bottom: 20px;
+    }
 </style>
 <div class="m-content">
     <!-- <div class="mb-4" style="text-align: right;">
@@ -97,9 +112,9 @@ $this->load->view("layout/header");
     </div> -->
     <?php $this->load->view('module/module_new/module_header'); ?>
 
-    <div class="m-portlet m-portlet--mobile  mt-20 rounded-12">
-        <div class="m-portlet__head bg-white mt-20 rounded-12">
-            <div class="m-portlet__head-caption">
+    <div class="m-portlet m-portlet--mobile  mt-20 mb-20  rounded-12 bg-white ">
+        <div class="m-portlet__head ">
+            <div class="m-portlet__head-caption ">
                 <div class="m-portlet__head-title">
                     <span class="m-portlet__head-icon m--hide"><i class="la la-gear"></i></span>
                     <h3 class="m-portlet__head-text">Module List</h3>
@@ -109,14 +124,14 @@ $this->load->view("layout/header");
                 </div>
             </div>
         </div>
-        <div class="m-portlet__body">
+        <div class="m-portlet__body " style="padding: 10px !important">
             <?php $this->load->view("layout/flash_messages"); ?>
             <div id="questionListFilter">
                 <!--   <div class="form-group">
                     <span class="btn btn-blueButton resetFilter">Reset</span>
                 </div> -->
-                <div class="table-responsive">
-                    <table id="sample_1" class="table table-bordered display nowrap" style="width:100%;">
+                <div class="table-responsive ">
+                    <table id="sample_1" class="table table-bordered display nowrap " style="width:100%;">
                         <thead>
                             <tr>
                                 <th>Id</th>
@@ -447,14 +462,15 @@ $this->load->view("layout/header");
                 extend: 'excelHtml5',
                 text: '<img src="' + site_url + 'assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
                 titleAttr: 'Excel',
+                className: 'excel-btn-custom', // add custom class
                 exportOptions: {
-                    columns: ':not(:last-child)', // export all except last (action) column
+                    columns: ':not(:last-child)',
                     format: {
                         body: function(data, row, column, node) {
                             return $(node).text().trim();
                         }
                     }
-                },
+                }
             }],
             language: {
                 search: '<img src="' + site_url + 'assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',

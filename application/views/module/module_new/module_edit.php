@@ -209,7 +209,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                 <a href="<?= site_url('admin/module/list/new'); ?>" class="btn btn-dark back-btn">Back</a>
                             </span> -->
                         <div>
-                             <!-- <a href="<?= site_url('admin/module/list/new'); ?>" class="btn btn-dark back-btn">Back</a> -->
+                            <!-- <a href="<?= site_url('admin/module/list/new'); ?>" class="btn btn-dark back-btn">Back</a> -->
                         </div>
                     </div>
                 </div>
@@ -268,24 +268,28 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                     <div class="form-group d-flex align-items-center flex-wrap mt-3 ml-3" style="gap: 30px;">
                                         <!-- IOT Tab Checkbox -->
                                         <?php if ($edit_data && $edit_data->module_type == "audit") : ?>
-                                            <label class="d-flex align-items-center m-0">
-                                                <input type="checkbox" name="is_iot_tab" value="1" <?= ($edit_data->is_iot_tab == 1) ? "checked" : ''; ?> style="height:17px;width:17px;margin-right:8px;">
-                                                Enable IOT Tab
-                                            </label>
+                                           <div class="m-checkbox-inline mt-1">
+    <label class="m-checkbox m-checkbox--brand">
+        <input type="checkbox" name="is_iot_tab" value="1" <?= ($edit_data->is_iot_tab == 1) ? "checked" : ''; ?>>
+        Enable IOT Tab
+        <span></span>
+    </label>
+</div>
+
                                         <?php endif; ?>
 
                                         <!-- Aggregator Module Checkbox -->
                                         <?php if ($edit_data && $edit_data->module_type == "form_via_form") : ?>
-                                            <label class="d-flex align-items-center m-0">
-                                                <input type="checkbox" name="is_aggregator" value="1" <?= ($edit_data->is_aggregator == 1) ? "checked" : ''; ?> style="height:17px;width:17px;margin-right:8px;">
-                                                Is Aggregator Module
-                                            </label>
+
 
                                             <!-- Hierarchical Approval Checkbox -->
-                                            <label class="d-flex align-items-center m-0">
-                                                <input type="checkbox" name="is_hierarchical_approval" value="1" <?= ($edit_data->is_hierarchical_approval == 1) ? "checked" : ''; ?> style="height:17px;width:17px;margin-right:8px;">
-                                                Is Hierarchical Approval
-                                            </label>
+                                            <div class="m-checkbox-inline mt-1">
+                                                <label class="m-checkbox m-checkbox--brand">
+                                                    <input type="checkbox" name="is_hierarchical_approval" value="1" <?= ($edit_data->is_hierarchical_approval == 1) ? "checked" : ''; ?>>
+                                                    Is Hierarchical Approval
+                                                    <span></span>
+                                                </label>
+                                            </div>
                                         <?php endif; ?>
                                     </div>
                                 </div>
@@ -293,10 +297,10 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                 <!-- @maulik@01012025 ## new ui for select module images -->
                                 <div class="col-md-3">
                                     <div class="form-group d-flex align-items-center justify-content-end" style="gap: 20px; margin-top: 10px;">
-                                        <div>
-                                            <img src="<?= base_url('uploads/module_icons/' . $edit_data->module_image); ?>"   onerror="this.onerror=null; this.src='<?= site_url('assets/image_used/module_control/Frame.png'); ?>';"  id="selected-image-preview"
+                                        <!-- <div>
+                                            <img src="<?= base_url('uploads/module_icons/' . $edit_data->module_image); ?>"     id="selected-image-preview"
                                                 style="width: 60px; height: 60px; border-radius: 12px; background-color: #2B47FC; padding: 10px;" />
-                                        </div>
+                                        </div> -->
 
                                         <div>
                                             <label for="select-image-btn" class="form-label mb-1">Select Module Image</label><br>
@@ -327,6 +331,8 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                                     $extension = strtolower(pathinfo($file, PATHINFO_EXTENSION));
                                                     return in_array($extension, $allowedExtensions) && is_file($directory . $file);
                                                 });
+
+
                                                 if ($images) {
                                                     foreach ($images as $image) {
                                                         // echo '<img src="' . site_url() . 'uploads/module_logos/' . $image . '" alt="' . $image . '" class="gallery-image" />';
@@ -353,18 +359,17 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                 <!-- end@maulik -->
 
 
-                            <?php $path = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id  . '/module-images/'.$edit_data->module_image;//die;
-                            if (!file_exists($path)) {
-                                $module_image = site_url()."assets/image_used/module_icons/".$edit_data->module_image;
-                            }
-                            else{
-                                $module_image = site_url().IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/module-images/'.$edit_data->module_image;
-                            }
+                                <?php $path = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id  . '/module-images/' . $edit_data->module_image; //die;
+                                if (!file_exists($path)) {
+                                    $module_image = site_url() . "assets/image_used/module_icons/" . $edit_data->module_image;
+                                } else {
+                                    $module_image = site_url() . IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/module-images/' . $edit_data->module_image;
+                                }
 
-                            $thumbnailImage = base_url(THUMB_IMAGE);//@mitesh@10072025#ModuleThumbImage
-                            ?>
+                                $thumbnailImage = site_url('assets/image_used/module_control/Frame.png'); //@mitesh@10072025#ModuleThumbImage
+                                ?>
 
-                            <img id="edit-module-image" src="<?= $module_image ?>" onerror="this.onerror=null; this.src='<?=$thumbnailImage?>';" width="90" style="border: 1px solid black;background: grey;margin-top: 10px; margin-left:17px;">
+                                <img id="edit-module-image" src="<?= $module_image ?>" onerror="this.onerror=null; this.src='<?= $thumbnailImage ?>';" width="90" style="border: 1px solid black;background: grey;margin-top: 10px; margin-left:17px;">
 
                                 <input type="hidden" id="imageValue" value="<?php echo $module_image; ?>">
                                 <!--@gunjan@11062024-Update color for module section with preview-->

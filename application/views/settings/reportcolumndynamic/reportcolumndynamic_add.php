@@ -18,14 +18,24 @@ $this->load->view("layout/flash_messages"); ?>
 
         <div class="m-portlet__body pt-0">
             <div class="row col-md-12">
-                <div class="col-md-6" style="margin-top: 15px;">
+                <div class="form-group col-md-6 mt-3">
                     <input type="hidden" name="report_column_id[]" value="<?= $value1->report_column_id; ?>">
-                    <input type="hidden" name="report_column_modulwise_name[<?= $value1->report_column_id; ?>]" value="<?= $value1->report_column_modulwise_name ? $value1->report_column_modulwise_name : $value1->report_column_name; ?>">
-                    <label class="form-label">
-                        <h5>Is Secondary Filter</h5>
-                    </label>&emsp;&emsp;
-                    <input type="radio" value="1" name="is_column_dipslay[<?= $value1->report_column_id; ?>]" <?= $value1->is_column_dipslay ? "checked" : ""; ?>> <b>Yes</b>&emsp;
-                    <input type="radio" value="0" name="is_column_dipslay[<?= $value1->report_column_id; ?>]" <?= !$value1->is_column_dipslay ? "checked" : ""; ?>> <b>No</b>
+                    <input type="hidden" name="report_column_modulwise_name[<?= $value1->report_column_id; ?>]"
+                        value="<?= $value1->report_column_modulwise_name ? $value1->report_column_modulwise_name : $value1->report_column_name; ?>">
+                    <label class="form-label"></label>
+                    <div class="m-radio-inline">
+                        Is Secondary Filter? &nbsp;
+                        <label class="m-radio m-radio--brand">
+                            <input type="radio" name="is_column_dipslay[<?= $value1->report_column_id; ?>]" value="1" <?= $value1->is_column_dipslay ? 'checked' : ''; ?>>
+                            Yes
+                            <span></span>``
+                        </label>
+                        <label class="m-radio m-radio--brand">
+                            <input type="radio" name="is_column_dipslay[<?= $value1->report_column_id; ?>]" value="0" <?= !$value1->is_column_dipslay ? 'checked' : ''; ?>>
+                            No
+                            <span></span>
+                        </label>
+                    </div>
                 </div>
             </div>
         <?php } ?>
@@ -51,17 +61,23 @@ $this->load->view("layout/flash_messages"); ?>
 
                             <?php if ($report_type == 'combine_checksheetaudit_report' && $value->report_column_type == 'resource') { ?>
                                 <td class="isvisible">
-                                    <label class="m-checkbox m-checkbox--brand">
-                                        <input type="checkbox" name="is_column_dipslay[<?= $value->report_column_id; ?>]" value="1" <?= $value->is_column_dipslay ? "checked" : ""; ?>>
-                                        <span></span>
-                                    </label>
+                                    <div class="m-checkbox-inline mt-1">
+                                        <label class="m-checkbox m-checkbox--brand">
+                                            <input type="checkbox" name="is_column_dipslay[<?= $value->report_column_id; ?>]" value="1" <?= $value->is_column_dipslay ? "checked" : ""; ?>>
+                                            <span></span>
+                                        </label>
+                                    </div>
                                 </td>
                             <?php } else { ?>
                                 <td class="isvisible">
-                                    <label class="m-checkbox m-checkbox--brand">
-                                        <input type="checkbox" name="is_column_dipslay[<?= $value->report_column_id; ?>]" value="1" <?= $value->is_column_dipslay || !$value->report_column_module_id ? "checked" : ""; ?>>
-                                        <span></span>
-                                    </label>
+                                    <span class="m-switch m-switch--outline m-switch--warning">
+                                        <label>
+                                            <input type="checkbox" name="is_column_dipslay[<?= $value->report_column_id; ?>]"
+                                                value="1" <?= ($value->is_column_dipslay || !$value->report_column_module_id) ? "checked" : ""; ?>>
+                                            <span></span>
+                                        </label>
+                                    </span>
+
                                 </td>
                             <?php } ?>
 
@@ -82,7 +98,7 @@ $this->load->view("layout/flash_messages"); ?>
             <div class="m-form__actions">
                 <div class="row">
                     <div class="col-md-12 mt-3">
-                        <button type="submit" class="btn btn-primary">Submit</button>
+                        <button type="submit" class="btn btn-success">Submit</button>
                     </div>
                 </div>
             </div>
