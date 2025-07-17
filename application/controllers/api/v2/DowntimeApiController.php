@@ -393,10 +393,11 @@ class DowntimeApiController extends REST_Controller
     function downtimeInsert_post(){
         $user_id = $this->input->post("user_id");
         $location_id = $this->input->post('location_id');
-        $hour_id = $this->input->post('hour_id');
+        $model_id = $this->input->post('model_id');
         $rejection_date = $this->input->post('rejection_date');
+        $hours = $this->input->post('hours');
         $approve_json_array = $this->input->post('downtime_ajax_data');
-        if(empty($location_id) || empty($user_id) || empty($hour_id) || empty($rejection_date)){
+        if(empty($location_id) || empty($user_id) || empty($rejection_date) || !$model_id || !$hours){
             $status = 'incomplete';
             $message = 'Please complete all fields.';
             $techfiles = array();
@@ -432,22 +433,26 @@ class DowntimeApiController extends REST_Controller
             $techfiles = array();
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
+        $hours_arr = explode("-",$hours);
+        $hours_start = $hours_arr[0] ?? "00:00:00";
+        $hours_end = $hours_arr[1] ?? "00:00:00";
         // echo "<pre>";print_r($approve_array);exit();
-        $shift_hour_data = $this->Sitefunction->getIdWiseData("tbl_shift_hours","id",$hour_id);
-        $starthour = !empty($shift_hour_data) ? $shift_hour_data->hour_start_time : '00:00:00';
-        $endhour = !empty($shift_hour_data) ? $shift_hour_data->hour_end_time : '00:00:00';
-        $where_arr = array("DATE(report_date)"=>date('Y-m-d',strtotime($rejection_date)),"shift_hour_start"=>$starthour,"shift_hour_end"=>$endhour);
+        $where_arr = array("DATE(report_date)"=>date('Y-m-d',strtotime($rejection_date)),"shift_hour_start"=>$hours_start,"shift_hour_end"=>$hours_end);
         $rejectiontotal = 0;
         foreach ($approve_array as $key => $value) {
             $dataArray = array(
                 "company_id" => $company_id,
                 "user_id" => $user_id,
                 "resource_id" => $location_id,
-                "hour_id" => $hour_id,
+                "hour_id" => 0,
                 "rejection_id" => $value->reason_id ?? 0,
+                "model_id" => !empty($model_id) ? $model_id : 0, //new
                 "station_master_id" => $value->station_master_id ?? 0,
                 "rejection_date" => date('Y-m-d',strtotime($rejection_date)),
+                "shift_hours_start" => $hours_start,
+                "shift_hours_end" => $hours_end,
                 "downtime_minutes" => $value->downtime_minutes ?? 0,
+                "remark" => !empty($value->remark) ? $value->remark : "", //new
                 "updated_at" => CURRENT_DATETIME,
             );
             if($value->reason_id == 123456 || $value->reason_id == 123457 || $value->reason_id == 123458 || $value->reason_id == 123459){
