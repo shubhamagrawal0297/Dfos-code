@@ -252,7 +252,7 @@ class DowntimeApiController extends REST_Controller
         $tablename = "tbl_oee_partitioned_".$module_id; 
         if(empty($location_id) || !$this->db->table_exists($tablename)){
             $status = EMPTY_STATUS;
-            $message = "Data Table (".$tablename.") Not exists!";
+            $message = "Table (".$tablename.") does not exist!";
             $techfiles = array(); 
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
@@ -613,17 +613,17 @@ class DowntimeApiController extends REST_Controller
         $user_id = $this->input->get("user_id");
         $location_id = $this->input->get('location_id');
         $shift_id = $this->input->get('shift_id');
-        // $quarter_table = $this->input->get('quarter_table');
+        $module_id = $this->input->get('module_id');
         $fromdate = $this->input->get('fromdate');
-        if(empty($location_id) || empty($user_id)){
+        if(empty($location_id) || empty($user_id) || !$module_id){
             $status = 'incomplete';
             $message = 'Please complete all fields.';
             $techfiles = array();
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
+        
         $headers = $this->input->request_headers();
-        //09062025@uditprajapati code added for  Authorization and authorization
-             $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
+        $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
         if (!array_key_exists('Authorization', $headers) || empty($headers['Authorization'])) {
             $status = "header request failed";
             $message = '';
@@ -642,109 +642,127 @@ class DowntimeApiController extends REST_Controller
         }else{
             $fromdate = date('Y-m-d');
         }
-        $curMonth = date("m", strtotime($fromdate));
-        $curYear = date("Y", strtotime($fromdate));
-        $curQuarter = ceil($curMonth / 3);
-        $quarter_table = "plc_floattable_".$location_id."_processed_q".$curQuarter."_".$curYear;
+
+        $tablename = "tbl_oee_partitioned_".$module_id; 
+        if(empty($location_id) || !$this->db->table_exists($tablename)){
+            $status = EMPTY_STATUS;
+            $message = "Table (".$tablename.") does not exist!";
+            $techfiles = array(); 
+            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+        }
 
         $location_data = $this->SitefunctionIot->get_data_by_id("locations","location_id",$location_id)[0] ?? '';
         $company_id = $location_data->company_id ?? 0;
-        if($this->db->table_exists($quarter_table)){
-            $tablename = $quarter_table;
-        }
-        else{
-            $tablename = "plc_floattable_".$location_id."_countbool";
-        }
-        $tag_data = $this->SitefunctionIot->get_data_by_id("ank_tags","resource_id",$location_id,'tag_id,tag_type',array("parameter_name"=>"boolean","deleted_at"=>"0000-00-00 00:00:00","virtual_production_status"=>"1"),"","","","row");
-        $tag_id = !empty($tag_data) ? 'tag'.$tag_data->tag_id : '';
-        $tagid = !empty($tag_data) ? $tag_data->tag_id : '';
-        $productionTagList = $this->Sitefunction->fetchDataSingleRow('ank_tags', array('deleted_at'=>'0000-00-00 00:00:00', 'resource_id'=>$location_id, 'parameter_datatype'=>1,'parameter_name'=>'counter'));
-        $production_tag = "";
-        $rCheck = $this->db->query("SHOW COLUMNS FROM $tablename LIKE 'tag".$productionTagList->tag_id."' ");
-        // $tagid = "";
-        if($rCheck->num_rows() > 0) {
-            $production_tag = "tag".$productionTagList->tag_id;
-            // $tagid = $productionTagList->tag_id;
-        }
 
-        $shift_hour = $this->ComputerVisionModel->shift_Hours_list($company_id,$shift_id ?? 0);
-        
-        $response_array = array();
-        $d_count = 0;
-        foreach ($shift_hour as $key => $srow) {
-            $minutes_diff = !empty($srow->MinuteDiff) ? $srow->MinuteDiff : 0;
-            $npa_time = $srow->npa_time ?? 0;
-            $reason_hours = !empty($srow->hour_start_time) ? date('H',strtotime($srow->hour_start_time)) : 0;
-            $next_day = date('Y-m-d',strtotime($fromdate.'+1 day'));
-            if($d_count > 0){
-                $todate = date('Y-m-d H:i:s',strtotime($next_day.' '.$srow->hour_end_time));
-                $formdate = date('Y-m-d H:i:s',strtotime($next_day.' '.$srow->hour_start_time));
-            }else{
-                if(strtotime($srow->hour_start_time) >  strtotime($srow->hour_end_time) || $srow->hour_end_time == '23:59:59'){
-                    // || $srow->hour_end_time == '00:45:00'
-                    if($srow->hour_end_time == '23:59:59'){
-                        $todate = date('Y-m-d H:i:s',strtotime($fromdate.' '.$srow->hour_end_time));
-                    }else{
-                        $todate = date('Y-m-d H:i:s',strtotime($next_day.' '.$srow->hour_end_time));
-                    }
-                    $d_count++;
-                }else{
-                    $todate = date('Y-m-d H:i:s',strtotime($fromdate.' '.$srow->hour_end_time));
-                }
-                $formdate = date('Y-m-d H:i:s',strtotime($fromdate.' '.$srow->hour_start_time));
-            }
-            $plant_list = $this->SitefunctionIot->get_data_by_id("tbl_production_planning_data","resource_id",$location_id,"model_id,mould_name,total_plan_production,starttime_working,endtime_working",array("DATE(report_date)"=>$fromdate,"shift_hour_start"=>$srow->hour_start_time,"shift_hour_end"=>$srow->hour_end_time),"","","","row");
+        $resource_id = explode(",", $location_id);
 
-            $model_id = $plant_list->model_id ?? 0;
-            $model_data = $this->SitefunctionIot->get_data_by_id("tbl_mould_planning","mould_id",$model_id,"*",array(),"","","","row");
-            $active_cavities = !empty($model_data) ? $model_data->active_cavities : 1;
+        $arg = array("company_id"=>$company_id, "user_id"=>$user_id,"fromdate"=>$fromdate,"todate"=>$fromdate,"resource_id"=>$resource_id,"shift"=>$shift_id,"tablename"=>$tablename,"is_api"=>true);  
+        //"searchValue"=>$searchValue,"is_limit"=>1,"rowperpage"=>$rowperpage,"start"=>$start,"user_role"=>$this->user_role,
 
-            $array_arg = array("table_name"=>$tablename,"fromdate"=>$formdate,"todate"=>$todate,"tag_id"=>$tag_id,"tag_status"=>"1");
-            $total_timeup = $this->IOTModel->getUptime($array_arg);
+		$records = $this->ThingsConnectReportModel->rejectionReportData($arg);
 
-            $array_arg2 = array("tablename"=>$tablename,"tag_id"=>$tag_id,"production_tag"=>$production_tag,"fromdate"=>$formdate,"todate"=>$todate,);
-            $tag_data = $this->IOTModel->get_count_bool_data($array_arg2);
-            $actual_production = !empty($tag_data) ? round($tag_data->$production_tag * $active_cavities) : 0;
-            $actual_shots = !empty($tag_data) && !empty($tag_data->$production_tag) ? $tag_data->$production_tag : 0;
-            $reason_date = !empty($tag_data) ? date('Y-m-d',strtotime($tag_data->shift_time)) : '';
-            $array_arg_new = array("resource_id"=>$location_id,"tag_id"=>$tagid,"reason_date"=>$fromdate,"reason_hour"=>$reason_hours,"hour_id"=>$srow->id);
-            $rejection_qty = $this->SitefunctionIot->rejected_qty($array_arg_new);
-            $rejection_weight = $this->SitefunctionIot->rejected_weight($array_arg_new);
-            $rejection_reason = $this->SitefunctionIot->rejected_data($array_arg_new);
-            $station_master_list = $this->SitefunctionIot->master_data($array_arg_new);
-            $rework_trail = $this->SitefunctionIot->get_data_by_id("tbl_up_down_time_reason","reason_id",123456,"SUM(rejection_quantity) AS rejection_quantity",array("resource_id"=>$location_id,"tag_id"=>$tagid,"reason_date"=>$fromdate,"reason_hour"=>$reason_hours,"hour_id"=>$srow->id),"","","","row");
-            $rejection_data = $this->SitefunctionIot->get_data_by_id("tbl_up_down_time_reason","resource_id",$location_id,"id,model_id,rejection_quantity,rejection_weight,reason_id,station_master_id",array("tag_id"=>$tagid,"reason_date"=>$fromdate,"hour_id"=>$srow->id));
+        // echo "<pre>";print_r($records);exit;
 
-            $response_array[] = (object) array(
-                "id" => $srow->id,
-                "fromdate" => $fromdate,
-                "shift_name" => $srow->shift_name,
-                "shift_time" => $srow->hour_start_time.'-'.$srow->hour_end_time,
-                "location_name" => $location_data->location_name,
-                "actual_production" => $actual_production,
-                "actual_shots" => $actual_shots,
-                "rejection_quantity" => $rejection_qty ?? 0,
-                "rejection_weight" => $rejection_weight ?? 0,
-                "rejection_reason" => !empty($rejection_reason) ? $rejection_reason : '',
-                "station_master" => $station_master_list ?? '',
-                "rework_trail" => !empty($rework_trail) && !empty($rework_trail->rejection_quantity) ? $rework_trail->rejection_quantity : 0,
-                "rejection_list" => $rejection_data
-            );
-        }
-        if(!empty($response_array) && count($response_array) > 0){
+        if(!empty($records) && count($records) > 0){
             $status = "success";
             $message = '';
-            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$response_array), 200);
+            $this->response(array('status'=>$status,'message'=>$message,'Root'=>$records), 200);
         }else{
             $status = EMPTY_STATUS;
             $message = "Record not found.";
             $techfiles = array(); 
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
-        $status = "success";
-        $message = '';
-        $techfiles = (object) array();
-        $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+
+        // $curMonth = date("m", strtotime($fromdate));
+        // $curYear = date("Y", strtotime($fromdate));
+        // $curQuarter = ceil($curMonth / 3);
+        // $quarter_table = "plc_floattable_".$location_id."_processed_q".$curQuarter."_".$curYear;
+
+        // $location_data = $this->SitefunctionIot->get_data_by_id("locations","location_id",$location_id)[0] ?? '';
+        // $company_id = $location_data->company_id ?? 0;
+        // if($this->db->table_exists($quarter_table)){
+        //     $tablename = $quarter_table;
+        // }
+        // else{
+        //     $tablename = "plc_floattable_".$location_id."_countbool";
+        // }
+        // $tag_data = $this->SitefunctionIot->get_data_by_id("ank_tags","resource_id",$location_id,'tag_id,tag_type',array("parameter_name"=>"boolean","deleted_at"=>"0000-00-00 00:00:00","virtual_production_status"=>"1"),"","","","row");
+        // $tag_id = !empty($tag_data) ? 'tag'.$tag_data->tag_id : '';
+        // $tagid = !empty($tag_data) ? $tag_data->tag_id : '';
+        // $productionTagList = $this->Sitefunction->fetchDataSingleRow('ank_tags', array('deleted_at'=>'0000-00-00 00:00:00', 'resource_id'=>$location_id, 'parameter_datatype'=>1,'parameter_name'=>'counter'));
+        // $production_tag = "";
+        // $rCheck = $this->db->query("SHOW COLUMNS FROM $tablename LIKE 'tag".$productionTagList->tag_id."' ");
+        // if($rCheck->num_rows() > 0) {
+        //     $production_tag = "tag".$productionTagList->tag_id;
+    
+        // }
+
+        // $shift_hour = $this->ComputerVisionModel->shift_Hours_list($company_id,$shift_id ?? 0);
+        
+        // $response_array = array();
+        // $d_count = 0;
+        // foreach ($shift_hour as $key => $srow) {
+        //     $minutes_diff = !empty($srow->MinuteDiff) ? $srow->MinuteDiff : 0;
+        //     $npa_time = $srow->npa_time ?? 0;
+        //     $reason_hours = !empty($srow->hour_start_time) ? date('H',strtotime($srow->hour_start_time)) : 0;
+        //     $next_day = date('Y-m-d',strtotime($fromdate.'+1 day'));
+        //     if($d_count > 0){
+        //         $todate = date('Y-m-d H:i:s',strtotime($next_day.' '.$srow->hour_end_time));
+        //         $formdate = date('Y-m-d H:i:s',strtotime($next_day.' '.$srow->hour_start_time));
+        //     }else{
+        //         if(strtotime($srow->hour_start_time) >  strtotime($srow->hour_end_time) || $srow->hour_end_time == '23:59:59'){
+                   
+        //             if($srow->hour_end_time == '23:59:59'){
+        //                 $todate = date('Y-m-d H:i:s',strtotime($fromdate.' '.$srow->hour_end_time));
+        //             }else{
+        //                 $todate = date('Y-m-d H:i:s',strtotime($next_day.' '.$srow->hour_end_time));
+        //             }
+        //             $d_count++;
+        //         }else{
+        //             $todate = date('Y-m-d H:i:s',strtotime($fromdate.' '.$srow->hour_end_time));
+        //         }
+        //         $formdate = date('Y-m-d H:i:s',strtotime($fromdate.' '.$srow->hour_start_time));
+        //     }
+        //     $plant_list = $this->SitefunctionIot->get_data_by_id("tbl_production_planning_data","resource_id",$location_id,"model_id,mould_name,total_plan_production,starttime_working,endtime_working",array("DATE(report_date)"=>$fromdate,"shift_hour_start"=>$srow->hour_start_time,"shift_hour_end"=>$srow->hour_end_time),"","","","row");
+
+        //     $model_id = $plant_list->model_id ?? 0;
+        //     $model_data = $this->SitefunctionIot->get_data_by_id("tbl_mould_planning","mould_id",$model_id,"*",array(),"","","","row");
+        //     $active_cavities = !empty($model_data) ? $model_data->active_cavities : 1;
+
+        //     $array_arg = array("table_name"=>$tablename,"fromdate"=>$formdate,"todate"=>$todate,"tag_id"=>$tag_id,"tag_status"=>"1");
+        //     $total_timeup = $this->IOTModel->getUptime($array_arg);
+
+        //     $array_arg2 = array("tablename"=>$tablename,"tag_id"=>$tag_id,"production_tag"=>$production_tag,"fromdate"=>$formdate,"todate"=>$todate,);
+        //     $tag_data = $this->IOTModel->get_count_bool_data($array_arg2);
+        //     $actual_production = !empty($tag_data) ? round($tag_data->$production_tag * $active_cavities) : 0;
+        //     $actual_shots = !empty($tag_data) && !empty($tag_data->$production_tag) ? $tag_data->$production_tag : 0;
+        //     $reason_date = !empty($tag_data) ? date('Y-m-d',strtotime($tag_data->shift_time)) : '';
+        //     $array_arg_new = array("resource_id"=>$location_id,"tag_id"=>$tagid,"reason_date"=>$fromdate,"reason_hour"=>$reason_hours,"hour_id"=>$srow->id);
+        //     $rejection_qty = $this->SitefunctionIot->rejected_qty($array_arg_new);
+        //     $rejection_weight = $this->SitefunctionIot->rejected_weight($array_arg_new);
+        //     $rejection_reason = $this->SitefunctionIot->rejected_data($array_arg_new);
+        //     $station_master_list = $this->SitefunctionIot->master_data($array_arg_new);
+        //     $rework_trail = $this->SitefunctionIot->get_data_by_id("tbl_up_down_time_reason","reason_id",123456,"SUM(rejection_quantity) AS rejection_quantity",array("resource_id"=>$location_id,"tag_id"=>$tagid,"reason_date"=>$fromdate,"reason_hour"=>$reason_hours,"hour_id"=>$srow->id),"","","","row");
+        //     $rejection_data = $this->SitefunctionIot->get_data_by_id("tbl_up_down_time_reason","resource_id",$location_id,"id,model_id,rejection_quantity,rejection_weight,reason_id,station_master_id",array("tag_id"=>$tagid,"reason_date"=>$fromdate,"hour_id"=>$srow->id));
+
+        //     $response_array[] = (object) array(
+        //         "id" => $srow->id,
+        //         "fromdate" => $fromdate,
+        //         "shift_name" => $srow->shift_name,
+        //         "shift_time" => $srow->hour_start_time.'-'.$srow->hour_end_time,
+        //         "location_name" => $location_data->location_name,
+        //         "actual_production" => $actual_production,
+        //         "actual_shots" => $actual_shots,
+        //         "rejection_quantity" => $rejection_qty ?? 0,
+        //         "rejection_weight" => $rejection_weight ?? 0,
+        //         "rejection_reason" => !empty($rejection_reason) ? $rejection_reason : '',
+        //         "station_master" => $station_master_list ?? '',
+        //         "rework_trail" => !empty($rework_trail) && !empty($rework_trail->rejection_quantity) ? $rework_trail->rejection_quantity : 0,
+        //         "rejection_list" => $rejection_data
+        //     );
+        // }
+       
     }
     public function rejectionInsert_post(){
         $user_id = $this->input->post("user_id");
