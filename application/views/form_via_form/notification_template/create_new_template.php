@@ -193,14 +193,14 @@ $this->load->view("layout/header");
                 <div class="m-portlet__body pt-0">
                     <div class="row col-md-12 " style="padding: 15px;">
                         <div id="copyText"></div>
-                        <table class="table" id="sample_1">
+                        <table class="table resourceTbl" id="sample_1">
                             <thead>
                                 <tr>
                                     <th>Variable</th>
                                     <th class="text-center">Copy</th>
-                                    <th class="th-border">Variable</th>
+                                    <th class="text-center">Variable</th>
                                     <th class="text-center">Copy</th>
-                                    <th class="th-border">Variable</th>
+                                    <th class="text-center">Variable</th>
                                     <th class="text-center">Copy</th>
                                 </tr>
                             </thead>

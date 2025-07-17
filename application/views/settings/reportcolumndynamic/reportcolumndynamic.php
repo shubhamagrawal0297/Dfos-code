@@ -39,7 +39,7 @@ $this->load->view("layout/header");
                 </div>
             </div>
             <div class="m-portlet__body">
-                <div class="row col-md-12">
+                <div class="reportColumns col-md-12 ">
                     <div class="col-md-4">
                         <label class="form-label"></label>
                         <select class="form-control m-select2" id="report_name_id" name="report_name" style="width: 100%;">
@@ -52,8 +52,6 @@ $this->load->view("layout/header");
                             ?>
                         </select>
                     </div>
-                </div>
-                <div class="reportColumns col-md-12 mt-3">
                     <?php
                     $data_arg = array("reportcolumns" => $reportcolumns, "module_id" => $module_id);
                     $this->load->view('settings/reportcolumndynamic/reportcolumndynamic_add', $data_arg);

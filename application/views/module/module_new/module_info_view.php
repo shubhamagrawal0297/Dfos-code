@@ -9,7 +9,17 @@ $this->load->view("layout/header");
 <style>
     .dt-buttons {
         right: 0px !important;
+        margin-left: auto;
     }
+
+    button.dt-button.buttons-excel {
+        background: #F8FAFC !important;
+        border: 1px solid #d1d5db;
+        margin-bottom: 20px !important;
+        /* optional: subtle border */
+        /* optional: dark text */
+    }
+
 
     .action-switch {
         float: right;
@@ -24,7 +34,7 @@ $this->load->view("layout/header");
 <div class="m-content">
     <?php $this->load->view('module/module_new/module_header'); ?>
 
-    <div class="m-portlet m-portlet--mobile bg-white mt-20 ">
+    <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12 " style="padding: 20px !important;">
         <?php $this->load->view("layout/flash_messages"); ?>
         <div class="m-portlet__head" style="padding-left: 3px;">
             <div class="m-portlet__head-caption">
@@ -39,10 +49,11 @@ $this->load->view("layout/header");
 
             </div>
         </div>
-    </div>
-    <div class="m-portlet m-portlet--mobile">
+
         <div class="m-portlet__body table-responsive">
-            <div class="from-goup mb-4">
+
+            <div class="col-4 pl-0 hidden" style="display: flex; position: absolute;  z-index: 1;margin-top:20px; margin-bottom:20px;">
+
                 <select class="form-control m-input select2" id="module_id" name="module_id" style="width: 250px;">
                     <option value="0">Select Module</option>
                     <?php if (!empty($module_list)) : ?>
@@ -92,7 +103,7 @@ $this->load->view("layout/header");
         $('#sample_1').DataTable({
             destroy: true,
             order: [],
-            dom: '<"top d-flex justify-content-between align-items-center"fB>rt<"bottom"lip>',
+            dom: '<"top d-flex justify-content-between align-items-center"B>rt<"bottom"lip>', // removed `f`
             buttons: [{
                 extend: 'excel',
                 text: '<span><img src="' + site_url + 'assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;">EXCEL</span>',
@@ -130,15 +141,10 @@ $this->load->view("layout/header");
                 {
                     data: 'image_url'
                 }
-            ],
-            initComplete: function() {
-                // Customize search input to add search icon
-                $('#sample_1_filter label').html(`
-            <img src="${site_url}assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">
-            <input type="search" class="form-control input-small input-inline" placeholder="Search" aria-controls="sample_1">
-        `);
-            }
+            ]
+            // Removed initComplete block
         });
+
 
     }
 </script>
