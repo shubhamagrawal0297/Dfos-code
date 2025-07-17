@@ -28,7 +28,7 @@
     div.dt-buttons { position: relative; float: right !important; right: 301px;}
     table.dataTable thead th, table.dataTable thead td { border-bottom: 1px solid #E1E2E9 !important;}
     /* .table-bordered th, .table-bordered td { border: 1px solid #E1E2E9 !important;} */
-    .table-bordered th, .table-bordered td { border-left: none !important; border-right: none !important;}
+    .table-bordered th, .table-bordered td { border-left: none !important; border-right: none !important;padding: 10px !important; }
     .dataTables_wrapper .dataTables_info { clear: none !important;}
     button.dt-button.buttons-excel{ background-color: #fff !important; color: #6C7D91 !important; border-radius: 4px; padding: 7px 26px; font-size: 14px; font-weight: 400; width: 139px; height: 38px; text-align: center; margin-bottom: 0}
     .select2-container--default .select2-selection--multiple .select2-selection__rendered { padding: 7px 10px !important;}
@@ -102,6 +102,7 @@
         word-wrap: break-word;
     }
     /* .dataTables_scrollBody{ min-height: 100px;} */
+    .dataTables_scrollBody table.table-bordered thead { visibility: collapse; }
 
 
 

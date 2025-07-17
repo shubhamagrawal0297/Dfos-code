@@ -23,18 +23,25 @@ $this->load->view("layout/header");
 		text-transform: uppercase;
 		text-align: center;
 	}
+	.top { display: flow-root; margin-top: -140px;}
+	.middle { margin-top: 72px; padding: 20px; border-radius: 0px 0px 5px 5px; background-color: #fff; }
+	table.dataTable.no-footer { border-bottom: none !important; }
+	.resourceTbl2 th:nth-child(1), .resourceTbl2 td:nth-child(1) {
+		border-left: 0px solid #E1E2E9 !important;
+	}
+	.resourceTbl2 th, .resourceTbl2 td {
+		border-right: 0px solid #E1E2E9 !important; padding: 10px !important;
+	}
 </style>
 <div class="m-content">
 
 	<?php $this->load->view('module/module_new/module_header'); ?>
-	<br>
+	<!-- <br> -->
 	<?php $this->load->view('module/module_new/module_sub_header'); ?>
-	<br>
-	<a href="<?= site_url(); ?>/admin/module/list/controls/<?= $module_id ?>" class="btn btn-secondary mb-2 ml-0">BACK</a>
+	<!-- <br> -->
+	<!-- <a href="<?= site_url(); ?>/admin/module/list/controls/<?= $module_id ?>" class="btn btn-secondary mb-2 ml-0">BACK</a> -->
 	<div class="m-portlet m-portlet--mobile ">
-
-
-		<div class="m-portlet__head bg-white mt-20 rounded-12">
+		<div class="m-portlet__head bg-white" style="margin-top: 75px; border-radius: 5px 5px 0px 0px;">
 			<div class="m-portlet__head-caption" style="display:inline-flex;margin-top: 20px;width: 100%;">
 				<div class="m-portlet__head-title">
 					<span class="m-portlet__head-icon m--hide">
@@ -44,14 +51,14 @@ $this->load->view("layout/header");
 						SHIFT-LIST
 					</h3>
 				</div>
-				<a href="javascript:void(0)" style="margin-left:auto;" class="btn btn-success btn-shift" rel="<?= $module_id; ?>">Add Shift</a>
+				<!-- <a href="javascript:void(0)" style="margin-left:auto;" class="btn btn-success btn-shift" rel="<?= $module_id; ?>">Add Shift</a> -->
 			</div>
 		</div>
 		<div class="m-portlet m-portlet--mobile">
-
 			<div class="m-portlet__body">
+				<button type="button" class="btn btn-white btn-shift hidden" rel="<?= $module_id; ?>" style="position: absolute; right: 175px; z-index:1; padding: 12px 18px;"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Add Shift</button>
 				<!--begin: Datatable -->
-				<table id="sample_1" class="table table-bordered nowrap" style="width:100%">
+				<table id="sample_1" class="table table-bordered nowrap resourceTbl2" style="width:99.8%">
 					<thead>
 						<tr>
 							<th>
@@ -73,7 +80,7 @@ $this->load->view("layout/header");
 							<th>
 								WORKING DAYS
 							</th>
-							<th title="Field #2">
+							<th title="Field #2" class="text-center">
 								ACTION
 							</th>
 						</tr>
@@ -149,7 +156,7 @@ $this->load->view("layout/header");
 
 </div>
 <div class="modal fade" id="ajax_data_modal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-	<div class="modal-dialog modal-lg" role="document">
+	<div class="modal-dialog modal-lg" role="document" style="max-width: 600px;">
 		<div class="modal-content">
 			<div class="modal-header">
 				<h5 class="modal-title" id="exampleModalLabel">
@@ -192,8 +199,8 @@ $this->load->view("layout/header");
 <!-- end shift hours model -->
 
 <?php $this->load->view("layout/footer"); ?>
-<?php $this->load->view("layout/DatatableJsCss"); ?>
 <?php $this->load->view("layout/newDesignJsCss"); ?>
+<?php $this->load->view("layout/DatatableJsCss"); ?>
 
 <script type="text/javascript">
 	$('#datepicker_todate').datepicker({
@@ -203,7 +210,7 @@ $this->load->view("layout/header");
 		"bSort": false,
 		"ordering": false,
 		order: [],
-		dom: 'fBrtlip',
+		dom: '<"top"fB><"middle"rt><"bottom"lip>', //'fBrtlip',
 		buttons: [{
 			extend: 'excelHtml5',
 			text: '<img src="<?= site_url(); ?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',

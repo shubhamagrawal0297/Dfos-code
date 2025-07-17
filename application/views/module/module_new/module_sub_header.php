@@ -72,7 +72,7 @@ $module_cr = "admin/module/cr/view/". ($module_id ?? 0);
 $module_id = $this->uri->segment(6) ? $this->uri->segment(6) : ($this->uri->segment(5) ? $this->uri->segment(5) : $this->uri->segment(4)); // 5th segment is 1790
 ?>
 
-<div class="row mb-0 p-4 bg-white ml-0 mr-0">
+<div class="row mb-0 p-4 bg-white ml-0 mr-0 mt-20">
     <div class="col-md-12 btn-twin-header pl-0 pr-0">
         <div class="btn-div">
             <a href="<?= site_url(); ?>admin/module/info/<?= $module_id ?>" class="btn btn-twins 
