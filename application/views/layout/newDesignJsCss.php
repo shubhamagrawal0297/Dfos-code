@@ -416,7 +416,7 @@
     .m-accordion__item-head {
         background: #F8FAFC !important;
         color: #45464E !important;
-        padding: 15px 20px !important;
+        padding: 12px 20px !important;
         font-size: 16px !important;
     }
     .m-accordion__item-title { padding-left: 0 !important;}
@@ -424,6 +424,9 @@
     .m-accordion.m-accordion--bordered .m-accordion__item, 
     .m-accordion.m-accordion--default .m-accordion__item {
         border: 1px solid #E1E2E9 !important;
+    }
+    .m-accordion__item-title img {
+        margin-right: 12px;
     }
 </style>
 
