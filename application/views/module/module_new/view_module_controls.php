@@ -68,56 +68,56 @@ $this->load->view("layout/header");
     .select2-container--default .select2-dropdown {
         z-index: 10000 !important;
     }
-</style>
-<style type="text/css">
     .controls_btn a i,
     .controls_btn a img {
         /* scale: 1.3; */
-        height: 30px;
-        width: 30px;
+        height: 40px;
+        width: 40px;
         color: #74777b !important;
     }
-
     .controls_btn {
         background-color: white;
         border: 2px solid #f3efef;
         padding: 12px;
         text-align: center !important;
     }
-
     .controls_btn a {
         color: black !important;
     }
-
     .controls_btn h5,
     .controls_btn a h5 {
         font-size: 13px;
         margin-top: 5px;
+        margin-bottom: 0px;
     }
-
     .controls_btn a.btn-primary {
         color: white !important;
         margin-top: 20px;
     }
-
     .controls_btn input {
         margin-top: 10px;
     }
-
     #loading_ajax {
         display: block;
     }
-
     /* @maulik@14112024 */
     .swal2-icon.swal2-warning {
         font-size: 14px !important;
     }
+    .controls_btn .btn {
+        padding: 16px 0px 0px;
+    }
+    .controls_btn span.m-switch {
+        padding-top: 20px;
+    }
+    .controls_btn span.m-switch span { margin-right: 10px}
+    .m-switch input:checked ~ span:before { box-shadow: none;}
 </style>
 <div class="m-content">
     <?php $this->load->view('module/module_new/module_header'); ?>
     <br>
     <?php $this->load->view('module/module_new/module_sub_header'); ?>
-    <div class="m-content">
+    <div class="m-content pl-0 pr-0 pt-0">
         <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
 
 
@@ -125,8 +125,8 @@ $this->load->view("layout/header");
             <div style="padding: 19px 0px 19px 19px; border-bottom: 1px solid #ccc;">
                 <h4 style="margin: 0;"><b>Module Controls</b> : <?= $module_data->module_name ?></h4>
             </div>
-            <div class="m-content">
-                <div class="m-portlet m-portlet--mobile bg-white mt-20 ">
+            <div class="m-content" style="min-height: auto !important;">
+                <div class="m-portlet m-portlet--mobile bg-white mb-0 ">
                     <!-- /  <a href="<?= site_url(); ?>admin/module/list/new" class="btn btn-secondary mb-3 ml-0">Back</a> -->
 
 
@@ -149,7 +149,7 @@ $this->load->view("layout/header");
                                             <span></span>
                                              &nbsp;
                                            
-                                            <?= isset($module_data->module_status) && $module_data->module_status == 0 ? '(Active)' : '(Disabled)' ?>
+                                            <?= isset($module_data->module_status) && $module_data->module_status == 0 ? 'Active' : 'Disabled' ?>
 
                                         </label>
                                     </span>
@@ -175,7 +175,7 @@ $this->load->view("layout/header");
                                             <span></span>
                                               &nbsp;
                                            
-                                            <?= isset($module_data->module_dashboard_status) && $module_data->module_dashboard_status == 0 ? '(Active)' : '(Disabled)' ?>
+                                            <?= isset($module_data->module_dashboard_status) && $module_data->module_dashboard_status == 0 ? 'Active' : 'Disabled' ?>
 
                                         </label>
                                     </span>
@@ -231,13 +231,13 @@ $this->load->view("layout/header");
                                         <span ></span>
                                           &nbsp;
                                            
-                                        <?= isset($module_data->notification_status) && $module_data->notification_status == 1 ? '(Active)' : '(Disabled)' ?>
+                                        <?= isset($module_data->notification_status) && $module_data->notification_status == 1 ? 'Active' : 'Disabled' ?>
 
                                     </label>
                                 </span>
 
                                 <!-- <span style="vertical-align: super;">
-                                    <?= isset($module_data->notification_status) && $module_data->notification_status == 1 ? '(Active)' : '(Disabled)' ?>
+                                    <?= isset($module_data->notification_status) && $module_data->notification_status == 1 ? 'Active' : 'Disabled' ?>
                                 </span> -->
 
                                 <h5 class="pt-3">Email Notification</h5>
@@ -284,10 +284,10 @@ $this->load->view("layout/header");
                                 <!-- Module Labels -->
                                 <!-- @maulik@24-12-2024 ## commented -->
                                 <!-- <div class="col-2 controls_btn">
-                        <a class="btn" title="Module Labels" href="<?= $base_url ?>admin/setting/module/label/column/<?= $module_id ?>"><img src="<?= $base_url ?>assets/image_used/module_labels.svg" alt="no img" />
-                            <h5>Module Labels</h5>
-                        </a>
-                    </div> -->
+                                    <a class="btn" title="Module Labels" href="<?= $base_url ?>admin/setting/module/label/column/<?= $module_id ?>"><img src="<?= $base_url ?>assets/image_used/module_labels.svg" alt="no img" />
+                                        <h5>Module Labels</h5>
+                                    </a>
+                                </div> -->
                                 <!-- 'form_via_form' -->
                                 <?php if ($module_data->module_type === 'form_via_form') : ?>
                                     <div class="col-2 controls_btn">
@@ -418,10 +418,10 @@ $this->load->view("layout/header");
                                     <!-- Download Setting -->
                                     <!-- @maulik@24-12-2024 ## commented -->
                                     <!-- <div class="col-2 controls_btn">
-                            <a class="btn" title="Download Setting" href="<?= $base_url ?>admin/module/moduleController/moduleSettingDownload/<?= $module_id ?>"><img src="<?= $base_url ?>assets/image_used/download_setting.svg" alt="no img" />
-                                <h5>Download Setting</h5>
-                            </a>
-                        </div> -->
+                                            <a class="btn" title="Download Setting" href="<?= $base_url ?>admin/module/moduleController/moduleSettingDownload/<?= $module_id ?>"><img src="<?= $base_url ?>assets/image_used/download_setting.svg" alt="no img" />
+                                                <h5>Download Setting</h5>
+                                            </a>
+                                        </div> -->
                                     <!-- Barcode condition -->
 
                                     <div class="col-2 controls_btn">
