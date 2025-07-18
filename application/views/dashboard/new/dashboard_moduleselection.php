@@ -93,26 +93,7 @@ $this->load->view("layout/header");
                             </div>
                             <p
                                 class="text-[#53545C] text-[10px] md:text-[12px] xl:text-[14px] ml-[10px]">
-                                Connected Machines
-                            </p>
-                        </div>
-                    </div>
-                    <div class="border-[1px] border-solid border-[#F1F3F9] flex items-center rounded-[10px] px-[5px] lg:px-[10px] py-[7px] lg:py-[15px]">
-                        <img src="<?= site_url()?>/assets/css/images/process.svg" alt="" />
-                        <div class="">
-                            <div class="flex ml-[10px]">
-                                <p
-                                    class="text-[12px] md:text-[16px] xl:text-[20px] text-[#53545C]">
-                                    <?=($dashboard_data->connected_process ?? 0);?>
-                                </p>
-                                <p
-                                    class="text-[8px] md:text-[10px] text-[#6C7D91] ml-[8px] mt-[5px]">
-                                    <!-- <span class="text-[#06B43E]">^ 5.39% </span>period of change -->
-                                </p>
-                            </div>
-                            <p
-                                class="text-[#53545C] text-[10px] md:text-[12px] xl:text-[14px] ml-[10px]">
-                                Connected Process
+                                Connected Machine<?=($dashboard_data->connected_location > 1 ? 's' : '');?>
                             </p>
                         </div>
                     </div>
@@ -131,7 +112,26 @@ $this->load->view("layout/header");
                             </div>
                             <p
                                 class="text-[#53545C] text-[10px] md:text-[12px] xl:text-[14px] ml-[10px]">
-                                Connected Material
+                                Connected Material<?=($dashboard_data->connected_material > 1 ? 's' : '');?>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="border-[1px] border-solid border-[#F1F3F9] flex items-center rounded-[10px] px-[5px] lg:px-[10px] py-[7px] lg:py-[15px]">
+                        <img src="<?= site_url()?>/assets/css/images/process.svg" alt="" />
+                        <div class="">
+                            <div class="flex ml-[10px]">
+                                <p
+                                    class="text-[12px] md:text-[16px] xl:text-[20px] text-[#53545C]">
+                                    <?=($dashboard_data->connected_process ?? 0);?>
+                                </p>
+                                <p
+                                    class="text-[8px] md:text-[10px] text-[#6C7D91] ml-[8px] mt-[5px]">
+                                    <!-- <span class="text-[#06B43E]">^ 5.39% </span>period of change -->
+                                </p>
+                            </div>
+                            <p
+                                class="text-[#53545C] text-[10px] md:text-[12px] xl:text-[14px] ml-[10px]">
+                                Connected Process<?=($dashboard_data->connected_process > 1 ? 'es' : '');?>
                             </p>
                         </div>
                     </div>
@@ -527,10 +527,10 @@ $('.modal').on('hidden.bs.modal', function () {
             const tabCount = tabs.length;
             const tabBar = document.querySelector('.tab-bar');
             const tabBarWidth = tabBar ? tabBar.clientWidth : 0;
-            const newTabBtnWidth = 40;
+            const newTabBtnWidth = 10;
             
-            const availableWidth = tabBarWidth - newTabBtnWidth - ((tabCount - 1) * 5);
-            const maxTabWidth = Math.min(200, availableWidth / tabCount);
+            const availableWidth = tabBarWidth - newTabBtnWidth - ((tabCount - 1) * 2);
+            const maxTabWidth = Math.min(300, availableWidth / tabCount);
             
             tabs.forEach(tab => {
                 tab.style.maxWidth = `${maxTabWidth}px`;
