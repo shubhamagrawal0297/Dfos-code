@@ -2346,7 +2346,7 @@ class DigitaltwinController extends CI_Controller {
     public function checkTimeValidationShiftBase(){
         $start_time = $this->input->get('start_time');
         $start_date = $this->input->get('start_date');
-        $plantdate = $this->input->get('plantdate');
+        // $plantdate = $this->input->get('plantdate');
         $end_time = $this->input->get('end_time');
         $end_date = $this->input->get('end_date');
         $resource_id = $this->input->get('resource_id');
