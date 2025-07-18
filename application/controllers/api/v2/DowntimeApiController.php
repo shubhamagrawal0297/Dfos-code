@@ -775,7 +775,11 @@ class DowntimeApiController extends REST_Controller
         $hour_id = $this->input->post('hour_id');
         $rejection_date = $this->input->post('rejection_date');
         $approve_json_array = $this->input->post('downtime_ajax_data');
-        if(empty($location_id) || empty($user_id) || empty($hour_id) || empty($rejection_date)){
+        // new parameter add @Nilesh@18072025
+        $modelId = $this->input->post("model_id"); //new
+        $hours = $this->input->post('hours'); //new
+
+        if(empty($location_id) || empty($user_id) || empty($modelId) || empty($rejection_date) || !$hours){
             $status = 'incomplete';
             $message = 'Please complete all fields.';
             $techfiles = array();
@@ -812,32 +816,28 @@ class DowntimeApiController extends REST_Controller
             $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
         }
 
-        $tag_data = $this->SitefunctionIot->get_data_by_id("ank_tags","resource_id",$location_id,'tag_id,tag_type',array("parameter_name"=>"boolean","deleted_at"=>"0000-00-00 00:00:00","virtual_production_status"=>"1"),"","","","row");
-        $tag_id = !empty($tag_data) ? 'tag'.$tag_data->tag_id : '';
-        $tagid = !empty($tag_data) ? $tag_data->tag_id : '';
+        $hours_arr = explode("-",$hours);
+        $hours_start = $hours_arr[0] ?? "00:00:00";
+        $hours_end = $hours_arr[1] ?? "00:00:00";
+        $shift_hours = date('H',strtotime($hours_start));
 
-        // echo "<pre>";print_r($approve_array);exit();
-        $shift_hour_data = $this->Sitefunction->getIdWiseData("tbl_shift_hours","id",$hour_id);
-        // $shift_hours = !empty($shift_hour_data) ? $shift_hour_data->shift_hours : 0;
-        $starthour = !empty($shift_hour_data) ? $shift_hour_data->hour_start_time : '00:00:00';
-        $endhour = !empty($shift_hour_data) ? $shift_hour_data->hour_end_time : '00:00:00';
-        $shift_hours = date('H',strtotime($starthour));
-        $where_arr = array("DATE(report_date)"=>date('Y-m-d',strtotime($rejection_date)),"shift_hour_start"=>$starthour,"shift_hour_end"=>$endhour);
-        $rejectiontotal = 0;
         foreach ($approve_array as $key => $value) {
             $dataArray = array(
                 "company_id" => $company_id,
                 "user_id" => $user_id,
                 "resource_id" => $location_id,
-                "hour_id" => $hour_id,
-                "tag_id" => $tagid,
-                "model_id" => $value->sku_id ?? 0,
-                "rejection_quantity" => $value->rejection_quantity ?? 0,
-                "rejection_weight" => $value->rejection_weight ?? 0,
+                "model_id" => $modelId,
+                // "hour_id" => $hour_id,
                 "reason_id" => $value->reason_id ?? 0,
                 "station_master_id" => $value->station_master_id ?? 0,
+                "rejection_quantity" => $value->rejection_quantity ?? 0,
+                "rejection_weight" => $value->rejection_weight ?? 0,
                 "reason_date" => !empty($rejection_date) ? date('Y-m-d',strtotime($rejection_date)) : date('Y-m-d'),
                 "reason_hour" => $shift_hours,
+                "start_time" => $hours_start,
+                "end_time" => $hours_end,
+                "remark" => !empty($value->remark) ? $value->remark : "",
+                "reason_type" => "rejection",
                 "updated_at" => CURRENT_DATETIME
             );
             if(!empty($value->id) && $value->id > 0){
