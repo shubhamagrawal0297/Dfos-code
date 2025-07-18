@@ -910,8 +910,23 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             //@kiran@13122024#trycatchauditsubmit - Begin transction of audit submission
             $this->db->trans_start();
 
-            if($fvf_main_audit_id && $audit_duration):
-                $audit_data = $this->Sitefunction->fetchData("form_via_form_main_audits",array("fvf_main_audit_id"=>$fvf_main_audit_id),"audit_duration")[0] ?? "";
+            if($fvf_main_audit_id):
+                $audit_data = $this->Sitefunction->fetchData("form_via_form_main_audits",array("fvf_main_audit_id"=>$fvf_main_audit_id),"audit_duration,is_draft_save")[0] ?? "";
+                
+                //@kiran@18072025 - Code added to resolve the audit remain in draft even after submittted all sections
+                if(
+                    !$isAuditEditMode && 
+                    !$isCloneAudit && 
+                    !$is_resubmit_icon && 
+                    $audit_data && $audit_data->is_draft_save == 0
+                ){
+                    $status = "error";
+                    $message = "This audit has already been submitted. You can check it in the activity screen.";
+                    $techfiles = (object) array();
+                    $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+                }
+                //end@kiran@18072025
+
                 if($audit_data->audit_duration):
                     $audit_duration_old = strtotime($audit_data->audit_duration) - strtotime('TODAY');
                     $audit_duration_final = $audit_duration_old + $audit_duration;
@@ -1320,6 +1335,8 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                         $insertAnswersFlag = true;#To identify wheather have to insert the record in form_via_form_main_audit_answers table or update the record
 
                         //@kiran@13122024 - Bug :- Audit record still appearing in the draft section. Upon reviewing, audit was found completely submitted.
+                        /*
+                        //@kiran@18072025 - Code commented to resolve the audit remain in draft even after submittted all sections
                         if(!$isDraft && !$isFreshAudit && !$value->fvf_main_ans_id && $formdata->is_section_show == 1 && $fvf_section_id && $sectionData->is_repeat_section == 0) {
                             $answerDataDraft = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_audit_answers",
                                 array(
@@ -1332,7 +1349,37 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                             if($answerDataDraft){
                                 $value->fvf_main_ans_id = $answerDataDraft->fvf_main_ans_id;
                             }
+                        }*/
+                        // @kiran@18072025 - Ensure draft answer is picked up for update to avoid duplicate entries - Hero audit remain in draft issue
+                        if (
+                            empty($value->fvf_main_ans_id) &&
+                            !$isFreshAudit &&
+                            !$isAuditEditMode &&
+                            !$isCloneAudit &&
+                            !$is_resubmit_icon &&
+                            !empty($fvf_main_audit_id) &&
+                            $formdata->is_section_show == 1 &&
+                            !empty($fvf_section_id)
+                        ) {
+                            $draftAnswerWhere = [
+                                "fvf_main_audit_id"   => $fvf_main_audit_id,
+                                "fvf_main_form_id"    => $fvf_main_form_id,
+                                "fvf_section_id"      => $fvf_section_id,
+                                "is_draft_answer"     => 1,
+                                "section_repeat_id"   => $section_repeat_id ? $section_repeat_id : 0,
+                                "fvf_main_field_id"   => $value->fvf_main_field_id,
+                                "deleted_at"          => "0000-00-00 00:00:00"
+                            ];
+                            $answerDataDraft = $this->Sitefunction->fetchDataSingleRow(
+                                "form_via_form_main_audit_answers",
+                                $draftAnswerWhere,
+                                "fvf_main_ans_id"
+                            );
+                            if ($answerDataDraft && !empty($answerDataDraft->fvf_main_ans_id)) {
+                                $value->fvf_main_ans_id = $answerDataDraft->fvf_main_ans_id;
+                            }
                         }
+                        // @kiran@18072025
                         //End
 
                         
