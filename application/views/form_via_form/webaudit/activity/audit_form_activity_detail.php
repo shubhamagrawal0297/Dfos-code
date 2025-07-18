@@ -61,6 +61,13 @@ $audit_detail = $activity_details->audit_detail;
     .answer-value-cls{
         word-wrap: break-word;
     }
+    .nextlevelquestion-div{
+        padding: 10px;
+        border: 2px solid #d8d8d8ff;
+        border-radius: 5px;
+        margin-top: 10px;
+        background-color: #f9f9f9;
+    }
 </style>
 
 <?php if ($other_data->infra_object) : ?>
@@ -291,7 +298,7 @@ $audit_detail = $activity_details->audit_detail;
                                             {
                                                 $nextLevelHiddenData = $value_opa->next_level_question_data;
                                                 ?>
-                                                <div class="detailblock mt-3 ml-2">
+                                                <div class="detailblock mt-4 nextlevelquestion-div">
                                                     <?php
                                                     foreach($nextLevelHiddenData as $hiddenDrilldown)
                                                     {

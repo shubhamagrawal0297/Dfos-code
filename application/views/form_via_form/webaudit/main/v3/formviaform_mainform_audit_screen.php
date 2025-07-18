@@ -1878,6 +1878,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 success: function(res) {
                     if (res.status) {
                         hiddenQuestionSelector.html(res.view);
+                        $("#loading_ajax").hide();
 
                         // @mitesh@02072025#HiddenQuestionDrillDown
                         if (hiddenQuestionSelector.find('.DynamicSelectHidden').length > 0) {
@@ -1933,10 +1934,11 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         bindSliderJs();
                     } else {
                         hiddenQuestionSelector.html("");
+                        $("#loading_ajax").hide();
                     }
                 },
                 complete: function() {
-                    $("#loading_ajax").hide();
+                   // $("#loading_ajax").hide();
                 },
                 error: function(jqXHR, exception) {
                     hiddenQuestionSelector.html("");

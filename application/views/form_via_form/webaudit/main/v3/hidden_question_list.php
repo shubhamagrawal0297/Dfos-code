@@ -1,6 +1,7 @@
 <div class="hide-questions-div<?= $question_id; ?> hide-questions-div-section<?= $section_id; ?>" id="hidequestiondiv<?= $value_op->fvf_main_field_option_id; ?>_<?= $uniqueSectionCount ?>">
     <hr>
-    <?php foreach ($option_questions as $key_oqqn => $value_opqn_qn) : $numberidqop = $key_oqqn + 1; ?>
+    <?php foreach ($option_questions as $key_oqqn => $value_opqn_qn) : $numberidqop = $key_oqqn + 1; 
+    ?>
         <div class="question-div mt-4">
 
             <input type="hidden" name="opt_question_id[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" value="<?= $value_opqn_qn->opt_question_id; ?>">
@@ -18,7 +19,7 @@
                 $optQueId = ""; //@mitesh@31012025 #StoreHiddenQuestionId - For Draft
                 $optQueValue = ""; //@mitesh@31012025 #StoreHiddenQuestionId - For Draft
                 $fvf_main_op_quest_audit_id = ""; // @mitesh@02072025#HiddenQuestionDrillDown - Pass form_via_form_main_opt_quest_audits PK as hidden value to get draft answers
-                if (isset($value_opqn_qn->answer_object_hide) && isset($value_opqn_qn->answer_object_hide->answer)) {
+                if (isset($value_opqn_qn->answer_object_hide) && isset($value_opqn_qn->answer_object_hide->answer) && $value_opqn_qn->answer_object_hide->answer_type == $value_opqn_qn->answer_type) {
                     $optQueAns = $value_opqn_qn->answer_object_hide->answer;
                     $optQueId = $value_opqn_qn->answer_object_hide->ans_opt_question_id; //@mitesh@31012025 #StoreHiddenQuestionId
                     $optQueValue = $value_opqn_qn->answer_object_hide->ans_opt_question_value; //@mitesh@31012025 #StoreHiddenQuestionId

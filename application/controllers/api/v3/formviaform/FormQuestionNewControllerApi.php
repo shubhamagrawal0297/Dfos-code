@@ -64,13 +64,13 @@ class FormQuestionNewControllerApi extends REST_Controller
                         if($getRefAuditId && $getRefAuditId->fvf_main_op_quest_audit_id)
                         {
                             $arg_clone_option = array("ref_fvf_main_op_quest_audit_id" => $getRefAuditId->fvf_main_op_quest_audit_id,"opt_question_id" => $value->opt_question_id);
-                            $value->answer_object_hide = $this->Sitefunction->fetchData("form_via_form_main_opt_quest_audits", $arg_clone_option, "fvf_main_op_quest_answer as answer,is_value,'' as answer_type_image_url,created_at,ans_opt_question_id,ans_opt_question_value,fvf_main_op_quest_audit_id")[0] ?? (object)array();
+                            $value->answer_object_hide = $this->Sitefunction->fetchData("form_via_form_main_opt_quest_audits", $arg_clone_option, "fvf_main_op_quest_answer as answer,answer_type,is_value,'' as answer_type_image_url,created_at,ans_opt_question_id,ans_opt_question_value,fvf_main_op_quest_audit_id")[0] ?? (object)array();
                         }
                     }
                     else //@mitesh@02072025#HiddenQuestionDrillDown - Existing code below
                     {
                         $arg_clone_option = array("opt_question_id" => $value->opt_question_id, "fvf_main_ans_id" => $fvf_main_ans_id);
-                        $value->answer_object_hide = $this->Sitefunction->fetchData("form_via_form_main_opt_quest_audits", $arg_clone_option, "fvf_main_op_quest_answer as answer,is_value,'' as answer_type_image_url,created_at,ans_opt_question_id,ans_opt_question_value")[0] ?? (object)array();
+                        $value->answer_object_hide = $this->Sitefunction->fetchData("form_via_form_main_opt_quest_audits", $arg_clone_option, "fvf_main_op_quest_answer as answer,answer_type,is_value,'' as answer_type_image_url,created_at,ans_opt_question_id,ans_opt_question_value")[0] ?? (object)array();
                     }
 
                     if ($value->answer_type == 'Image' && $value->answer_object_hide->answer) {

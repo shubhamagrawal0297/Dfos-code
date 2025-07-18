@@ -78,11 +78,10 @@
                     bindCommonFunctions(); //@mitesh@02072025#HiddenQuestionDrillDown - Bind common functions for datepicker, timepicker, etc.
                 } else {
                     nextLevelHiddenQuestionSelector.html("");
-                    $("#loading_ajax").show();
                 }
             },
             complete: function() {
-                $("#loading_ajax").hide();
+               $("#loading_ajax").hide();
             },
             error: function(jqXHR, exception) {
                 console.log("Error while fetching hidden question data");
