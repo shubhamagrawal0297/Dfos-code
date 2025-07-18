@@ -265,7 +265,7 @@ Class ThingsConnectReportModel extends CI_Model
             $value->remark = $this->db->query("SELECT GROUP_CONCAT(remark) AS remark FROM tbl_up_down_time_reason WHERE resource_id = ".$value->machine_id." AND model_id = ".$value->model_id." AND  reason_date = '".$value->shift_date."' AND start_time = '".$value->shift_hour_start."' AND end_time = '".$value->shift_hour_end."'")->row()->remark ?? "";
 
             if(isset($arg['is_api']) && $arg['is_api'] == true){
-                $value->rejection_list = $this->SitefunctionIot->get_data_by_id("tbl_up_down_time_reason","resource_id",$value->machine_id,"id,model_id,rejection_quantity,rejection_weight,reason_id,station_master_id",array("reason_date"=>$value->shift_date,"start_time"=>$value->shift_hour_start,"end_time"=>$value->shift_hour_end, "model_id" => $value->model_id));
+                $value->rejection_list = $this->SitefunctionIot->get_data_by_id("tbl_up_down_time_reason","resource_id",$value->machine_id,"id,model_id,rejection_quantity,rejection_weight,reason_id,station_master_id,remark",array("reason_date"=>$value->shift_date,"start_time"=>$value->shift_hour_start,"end_time"=>$value->shift_hour_end, "model_id" => $value->model_id),"id","ASC");
             }
 
             $data[$key] = $value;
