@@ -4545,6 +4545,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $array_arg = array("fvf_main_form_id" => $fvf_main_form_id, "fvf_section_name" => $section_name, "deleted_at" => "0000-00-00 00:00:00");
                 $checkalready = $this->Sitefunction->fetchData("form_via_form_main_sections", $array_arg)[0] ?? "";
                 $sectionID = $checkalready ? $checkalready->fvf_section_id : 0;
+                
 
                 if (!$checkalready) {
                     $insert_section = array(
