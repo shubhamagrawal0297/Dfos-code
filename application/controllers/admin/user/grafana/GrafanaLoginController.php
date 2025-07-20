@@ -50,7 +50,9 @@ class GrafanaLoginController extends CI_Controller {
             $headers = getallheaders();
             list($client_id, $client_secret) = explode(':', base64_decode(explode(' ', $headers['Authorization'])[1]));
 
-            $parameters = ["client_id" => $client_id, "code" => $code];
+            $getClientID = $this->Sitefunction->fetchDataSingleRow("grafana_codes", ['code' => $code], 'client_id');
+
+            $parameters = ["client_id" => $getClientID->client_id, "code" => $code];
             $codesData = $this->Sitefunction->fetchDataSingleRow("grafana_codes", $parameters);
 
             if(!$codesData){
