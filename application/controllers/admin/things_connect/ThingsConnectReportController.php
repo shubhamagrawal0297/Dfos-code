@@ -702,6 +702,7 @@
 
             $report_type = $this->input->get("report_type");
 
+            //  echo "<pre>";print_r($this->input->get());exit();
             if(!empty($resource_id) && !empty($fromdate) && $hours != ''){
 
                 $hours_arr = explode("-",$hours);
@@ -729,7 +730,6 @@
                 $this->data['machine_ids'] = !empty($machine_ids) ? implode(",",$machine_ids) : "";
 
                 $this->data['report_columns'] = $this->ReportColumnDynamicModel->reportColumnsDisplay(array("module_id"=>$this->module_id,"report_type"=>"rejection_add_popup"));  
-                // echo "<pre>";print_r($this->data['report_columns']);exit();
                 $this->load->view("things_connect/report/HPI_reports/rejection_add",$this->data);
             }else{
                 return false;
