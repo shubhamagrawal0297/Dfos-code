@@ -35,7 +35,7 @@ $isDeleteIconAvailable = $this->UserPersona->getAccessLevelData(array(
         padding: 5px;
         display: -webkit-inline-box;
         scale: 1.3;
-        margin-right: 10px;
+        /* margin-right: 10px; */
         vertical-align: middle;
     }
     .plant_txt{
@@ -131,7 +131,13 @@ $isDeleteIconAvailable = $this->UserPersona->getAccessLevelData(array(
         cursor: pointer;
     }
     .m-accordion__item h5 { margin: 10px; }
-
+    .downArrow {display: none;}
+    .upArrow {display: inline-block;}
+    .collapsed .upArrow {display: none;}
+    .collapsed .downArrow {display: inline-block;}
+    .toggleImg { float: right; margin-top: 7px;}
+    .toggleImg img { width: 26px; height: 26px; margin-right: 3px !important; }
+    .dropdown img { width: 20px; height: 20px; margin-top: 6px}
 </style>
 
 <input type="hidden" id="old_site_id" name="old_site_id" value="<?= !empty($_GET['site_id'])?$_GET['site_id']:''?>" />
@@ -171,7 +177,7 @@ $isDeleteIconAvailable = $this->UserPersona->getAccessLevelData(array(
                                             <div class="m-accordion__item-head collapsed"
                                                 role="tab" id="m_accordion_5_item__s_head_<?=$row->site_id;?>" data-toggle="collapse"
                                                 href="#m_accordion_5_item__s_body_<?=$row->site_id;?>" aria-expanded="false">
-                                                <span class="m-accordion__item-title" onclick="getPlantData(<?=$row->site_id;?>)">(ID : <?=$row->site_id;?>) &nbsp;<?=$row->site_name;?> </span>
+                                                <span class="m-accordion__item-title" onclick="getPlantData(<?=$row->site_id;?>)"><img src="<?= site_url(); ?>assets/image_used/site_infra.svg" />(ID : <?=$row->site_id;?>) &nbsp;<?=$row->site_name;?> <span class="toggleImg"><img class="downArrow" src="<?= site_url(); ?>assets/image_used/down_arrow.svg" /><img class="upArrow" src="<?= site_url(); ?>assets/image_used/up_arrow.svg" /></span></span>
                                                 <span class="comp_txt"> 
                                                     <!-- @maulik @30082024 ##userpersona -->
                                                         <!-- <i class="fa fa-plus-circle" aria-hidden="true" data-toggle="modal" data-target=".site_model_<?=$row->site_id;?>"  title="Add Plant"></i> -->
@@ -194,7 +200,7 @@ $isDeleteIconAvailable = $this->UserPersona->getAccessLevelData(array(
                                                         <?php if($isAddIconAvailable || $isEditIconAvailable || $isDeleteIconAvailable) :?>
                                                         <div class="dropdown">
                                                             <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
-                                                                <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">
+                                                                <img src="<?= site_url(); ?>assets/image_used/white_dots.svg">
                                                             </a>
                                                             <div class="dropdown-menu dropdown-menu-right">
                                                                 <?php if($isAddIconAvailable) :?>
@@ -511,7 +517,7 @@ $isDeleteIconAvailable = $this->UserPersona->getAccessLevelData(array(
                                     dropdownOption += `
                                         <div class="dropdown">
                                             <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
-                                                <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">
+                                                <img src="<?= site_url(); ?>assets/image_used/white_dots.svg" >
                                             </a>
                                             <div class="dropdown-menu dropdown-menu-right">
                                             ${deptAddIcon}
@@ -527,7 +533,7 @@ $isDeleteIconAvailable = $this->UserPersona->getAccessLevelData(array(
                                         <div class="m-accordion__item-head collapsed" role="tab" 
                                             id="m_accordion_plant_head_${plant.plant_id}" data-toggle="collapse" 
                                             href="#m_accordion_plant_body_${plant.plant_id}" aria-expanded="false">
-                                            <span class="m-accordion__item-title" onclick="getDepartmentData(${plant.plant_id},${site_id})">(ID : ${plant.plant_id}) &nbsp; ${plant.plant_name} </span>
+                                            <span class="m-accordion__item-title" onclick="getDepartmentData(${plant.plant_id},${site_id})"><img src="<?= site_url(); ?>assets/image_used/plant_infra.svg" />(ID : ${plant.plant_id}) &nbsp; ${plant.plant_name} <span class="toggleImg"><img class="downArrow" src="<?= site_url(); ?>assets/image_used/down_arrow.svg" /><img class="upArrow" src="<?= site_url(); ?>assets/image_used/up_arrow.svg" /></span></span>
                                             <span class="plant_txt">
                                             ${dropdownOption}
                                             `;
@@ -616,7 +622,7 @@ $isDeleteIconAvailable = $this->UserPersona->getAccessLevelData(array(
                                     dropdownOption += `
                                         <div class="dropdown">
                                             <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
-                                                <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">
+                                                <img src="<?= site_url(); ?>assets/image_used/white_dots.svg">
                                             </a>
                                             <div class="dropdown-menu dropdown-menu-right">
                                             ${lineAddIcon}
@@ -632,7 +638,7 @@ $isDeleteIconAvailable = $this->UserPersona->getAccessLevelData(array(
                                         <div class="m-accordion__item-head collapsed" role="tab" 
                                             id="m_accordion_dept_head_${department.department_id}" data-toggle="collapse" 
                                             href="#m_accordion_dept_body_${department.department_id}" aria-expanded="false">
-                                            <span class="m-accordion__item-title" onclick="getLineData(${department.department_id})"> (ID : ${department.department_id}) &nbsp; ${department.department_name}</span>
+                                            <span class="m-accordion__item-title" onclick="getLineData(${department.department_id})"><img src="<?= site_url(); ?>assets/image_used/area_infra.svg" />(ID : ${department.department_id}) &nbsp; ${department.department_name} <span class="toggleImg"><img class="downArrow" src="<?= site_url(); ?>assets/image_used/down_arrow.svg" /><img class="upArrow" src="<?= site_url(); ?>assets/image_used/up_arrow.svg" /></span></span>
                                             <span class="area_txt">
                                                 ${dropdownOption}
                                             </span>
@@ -703,7 +709,7 @@ $isDeleteIconAvailable = $this->UserPersona->getAccessLevelData(array(
                                     dropdownOption += `
                                         <div class="dropdown">
                                             <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
-                                                <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">
+                                                <img src="<?= site_url(); ?>assets/image_used/white_dots.svg">
                                             </a>
                                             <div class="dropdown-menu dropdown-menu-right">
                                             ${lineEditIcon}
@@ -718,7 +724,7 @@ $isDeleteIconAvailable = $this->UserPersona->getAccessLevelData(array(
                                         <div class="m-accordion__item-head collapsed" role="tab" 
                                             id="m_accordion_line_head_${line.line_id}" data-toggle="collapse" 
                                             href="#m_accordion_line_body_${line.line_id}" aria-expanded="false">
-                                            <span class="m-accordion__item-title" onclick="getLocationMapLine(${line.line_id})"> (ID : ${line.line_id}) &nbsp; ${line.line_name} </span>
+                                            <span class="m-accordion__item-title" onclick="getLocationMapLine(${line.line_id})"><img src="<?= site_url(); ?>assets/image_used/line_infra.svg" />(ID : ${line.line_id}) &nbsp; ${line.line_name} <span class="toggleImg"><img class="downArrow" src="<?= site_url(); ?>assets/image_used/down_arrow.svg" /><img class="upArrow" src="<?= site_url(); ?>assets/image_used/up_arrow.svg" /></span></span>
                                             <span class="line_txt">
                                                 ${dropdownOption}
                                             </span>
@@ -768,7 +774,7 @@ $isDeleteIconAvailable = $this->UserPersona->getAccessLevelData(array(
                                         <div class="m-accordion__item-head collapsed" role="tab" 
                                             id="m_accordion_resource_head_${locationMap.line_id}" data-toggle="collapse" 
                                             href="#m_accordion_resource_body_${locationMap.line_id}" aria-expanded="false">
-                                            <span class="m-accordion__item-title"> (ID : ${locationMap.location_id}) &nbsp;&nbsp; ${locationMap.location_name} </span>
+                                            <span class="m-accordion__item-title"><img src="<?= site_url(); ?>assets/image_used/machine_infra.svg" />(ID : ${locationMap.location_id}) &nbsp;&nbsp; ${locationMap.location_name} </span>
                                         </div>
                                         <div id="m_accordion_resource_body_${locationMap.line_id}" class="collapse" 
                                             data-parent="#m_accordion_line_body_${line_id}">

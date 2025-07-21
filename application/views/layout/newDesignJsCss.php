@@ -416,7 +416,7 @@
     .m-accordion__item-head {
         background: #F8FAFC !important;
         color: #45464E !important;
-        padding: 15px 20px !important;
+        padding: 12px 20px !important;
         font-size: 16px !important;
     }
     .m-accordion__item-title { padding-left: 0 !important;}
@@ -567,6 +567,9 @@
         .tab:hover {
             background-color: #F8FAFC;
         }
+    .m-accordion__item-title img {
+        margin-right: 12px;
+    }
 </style>
 
 <script>
