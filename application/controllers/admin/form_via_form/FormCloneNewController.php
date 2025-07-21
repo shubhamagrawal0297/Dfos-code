@@ -512,13 +512,13 @@ class FormCloneNewController extends CI_Controller {
                 $opt_question_options = $this->db->get_where('form_via_form_main_fields_opt_question_options', [
                     'opt_question_id' => $opt_question->opt_question_id,
                 ])->result();
-                $this->cloneOptionQuestionOptions($opt_question_options, $new_opt_question_id);
+                $this->cloneOptionQuestionOptions($opt_question_options, $new_opt_question_id, $new_question_id);
             }
         }
     }
 
     //Clone option-questions options
-    private function cloneOptionQuestionOptions($opt_question_options, $new_opt_question_id) {
+    private function cloneOptionQuestionOptions($opt_question_options, $new_opt_question_id, $new_question_id=null) {
         foreach ($opt_question_options as $opt_question_option) {
             $data = $this->prepareInsertData((array)$opt_question_option, [
                 'ans_opt_question_id' => null,
@@ -527,8 +527,53 @@ class FormCloneNewController extends CI_Controller {
                 'updated_at' => CURRENT_DATETIME
             ]);
             $this->db->insert('form_via_form_main_fields_opt_question_options', $data);
+            //@kiran@21072025 - Improvement : When we clone any checksheet which has second level drilldown in dropdown answer type, then second level conditions should also be copied in case of send to master and workflow clone.
+            $new_qn_opt_id = $this->db->insert_id();
+            if ($new_qn_opt_id) {
+                $opt_relation_questions = $this->db->get_where('form_via_form_main_fields_opt_questions', [
+                    'rel_opt_question_id' => $opt_question_option->opt_question_id,
+                    'rel_option_id' => $opt_question_option->ans_opt_question_id,
+                    'deleted_at' => '0000-00-00 00:00:00'
+                ])->result();
+                $this->cloneSecondLevelRelationQuestion($opt_relation_questions, ["rel_opt_question_id"=>$new_opt_question_id,"rel_option_id"=>$new_qn_opt_id,"new_question_id"=> $new_question_id]);
+            }
+            //end@kiran
         }
     }
+
+    //@kiran@21072025 - Improvement : When we clone any checksheet which has second level drilldown in dropdown answer type, then second level conditions should also be copied in case of send to master and workflow clone.
+    private function cloneSecondLevelRelationQuestion($relation_questions,$newData){
+        foreach ($relation_questions as $rel_question) {
+            $data = $this->prepareInsertData((array)$rel_question, [
+                'opt_question_id' => null,
+                'question_id' => $newData['new_question_id'],
+                'rel_opt_question_id' => $newData['rel_opt_question_id'],
+                'rel_option_id' => $newData['rel_option_id'],
+                'option_id' => null,
+                'created_at' => CURRENT_DATETIME,
+                'updated_at' => CURRENT_DATETIME
+            ]);
+            $this->db->insert('form_via_form_main_fields_opt_questions', $data);
+            $new_opt_question_id = $this->db->insert_id();
+            if ($new_opt_question_id) {
+                $relational_question_options = $this->db->get_where('form_via_form_main_fields_opt_question_options', [
+                    'opt_question_id' => $rel_question->opt_question_id,
+                ])->result();
+                if(!empty($relational_question_options)) {
+                    foreach ($relational_question_options as $opt_question_option) {
+                        $data = $this->prepareInsertData((array)$opt_question_option, [
+                            'ans_opt_question_id' => null,
+                            'opt_question_id' => $new_opt_question_id,
+                            'created_at' => CURRENT_DATETIME,
+                            'updated_at' => CURRENT_DATETIME
+                        ]);
+                        $this->db->insert('form_via_form_main_fields_opt_question_options', $data);
+                    }
+                }
+            }
+        }
+    }
+    //end@kiran@21072025
     
     private function prepareInsertData($data, $overrides) {
         foreach ($overrides as $key => $value) {
