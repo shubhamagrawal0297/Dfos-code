@@ -287,7 +287,7 @@ $login_logo = $logo_data['login_logo'];
 									
 									<!-- @maulik@09102024 - ##hide icons: cart,setting,modules icon --><!--@kiran@21072025 - Home icon added again-->
 									<li class="m-nav__item m-topbar__quick-actions m-topbar__quick-actions--img">
-										<a href="<?= site_url(); ?>admin/dashboard?clear=1" class="m-nav__link">
+										<a href="<?= site_url(); ?>admin/dashboard<?= $selected_theme == 2 ? '/new' : ''?>?clear=1" class="m-nav__link">
 											<span class="m-nav__link-badge m-badge m-badge--dot m-badge--info m--hide"></span>
 											<span class="m-nav__link-icon">
 												<i class="la la-home" style="font-size: 30px;color: #beaeae;"></i>
