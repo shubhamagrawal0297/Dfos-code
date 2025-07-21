@@ -4233,6 +4233,11 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $columnLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($question_options_index + 1);
                 $question_options = $question_options_index !== false ? $worksheet->getCell($columnLetter . $row)->getValue() : '';
 
+                $view_as_button_index = array_search('view_as_button', $columns_array) ?? '';
+                $columnLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($view_as_button_index + 1);
+                $view_as_button = $question_options_index !== false ? $worksheet->getCell($columnLetter . $row)->getValue() : '';
+      
+                
                 $question_options_images_index = array_search('option_image', $columns_array) ?? '';
                 $columnLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($question_options_images_index + 1);
                 $question_options_images = $question_options_images_index !== false ? $worksheet->getCell($columnLetter . $row)->getValue() : '';
@@ -4368,7 +4373,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $columnLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($is_energy_difference_report_index + 1);
                 $is_energy_difference_report = $is_energy_difference_report_index !== false ? $worksheet->getCell($columnLetter . $row)->getValue() : 0;
 
-                $radio_viewtype_index = array_search('radio_viewtype', $columns_array) ?? '';
+                $radio_viewtype_index = array_search('view_as_button', $columns_array) ?? '';
                 $columnLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($radio_viewtype_index + 1);
                 $radio_viewtype = $radio_viewtype_index !== false ? $worksheet->getCell($columnLetter . $row)->getValue() : 0;
 
@@ -4630,7 +4635,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     "is_nc_label_third" => $is_nc_label_third ? 1 : 0,
                     "is_nc_label_fourth" => $is_nc_label_fourth ? 1 : 0,
                     "is_energy_difference_report" => $is_energy_difference_report ?? 0,
-                    "radio_viewtype" => $radio_viewtype ? 1 : 0, //vipin@02May2023
+                    "radio_viewtype" =>  $view_as_button ? 1 : 0, //vipin@02May2023
                     // @maulik@16092024 - ##uploadquestionexcel
                     "number_min_range" => $number_min_range,
                     "number_max_range" => $number_max_range,
@@ -4669,7 +4674,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     // "is_hide_question" => 0, //@kiran@23032024
                     "created_at" => CURRENT_DATETIME
                 );
-
+               
 
                 //@kiran@28072023
                 $question_options_number = array_filter($question_options ? explode('##', $question_options) : []);
