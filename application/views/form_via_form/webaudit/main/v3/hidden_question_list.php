@@ -19,6 +19,10 @@
                 $optQueId = ""; //@mitesh@31012025 #StoreHiddenQuestionId - For Draft
                 $optQueValue = ""; //@mitesh@31012025 #StoreHiddenQuestionId - For Draft
                 $fvf_main_op_quest_audit_id = ""; // @mitesh@02072025#HiddenQuestionDrillDown - Pass form_via_form_main_opt_quest_audits PK as hidden value to get draft answers
+
+                /* @mitesh@02072025#HiddenQuestionDrillDown $value_opqn_qn->answer_object_hide->answer_type == $value_opqn_qn->answer_type - This condition is used to check if the answer type matches the expected type for the hidden question.
+                  This is to ensure that the hidden question's answer type is consistent with the main question
+                */
                 if (isset($value_opqn_qn->answer_object_hide) && isset($value_opqn_qn->answer_object_hide->answer) && $value_opqn_qn->answer_object_hide->answer_type == $value_opqn_qn->answer_type) {
                     $optQueAns = $value_opqn_qn->answer_object_hide->answer;
                     $optQueId = $value_opqn_qn->answer_object_hide->ans_opt_question_id; //@mitesh@31012025 #StoreHiddenQuestionId
