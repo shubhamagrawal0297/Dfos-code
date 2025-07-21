@@ -7,7 +7,7 @@
             </a>
         </div>
         <div class="btn-div">
-            <a href="<?=site_url('admin/production/quantity/add/')?>" class="btn btn-twins <?=$submenu_active == 'tag_upload' ? 'btn-success' : 'btn-default';?> ">
+            <a href="<?=site_url('admin/resource/tag/add')?>" class="btn btn-twins <?=$submenu_active == 'tag_upload' ? 'btn-success' : 'btn-default';?> ">
                 Bulk Tags Upload
             </a>
         </div>
