@@ -40,7 +40,7 @@ $this->load->view("layout/header");
     }
     p{ margin-bottom: 0 !important; text-align: left; padding: 0; }
     .select2-selection__clear { color: red !important; top: 40% !important; }
-    .btn.preview: hover {
+    .btn.preview:hover {
         background-color: #F8FAFC !important;
     }
 </style>
