@@ -50,7 +50,6 @@ $this->load->view("layout/header");
 <div class="m-content">
 
     <?php $this->load->view('module/module_new/module_header'); ?>
-    <br>
     <?php $this->load->view('module/module_new/module_sub_header'); ?>
 	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
         <div class="m-portlet__head">

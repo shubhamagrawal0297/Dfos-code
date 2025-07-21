@@ -55,7 +55,6 @@ $this->load->view("layout/header");
 
 
     <?php $this->load->view('module/module_new/module_header'); ?>
-    <br>
     <?php $this->load->view('module/module_new/module_sub_header'); ?>
     <br>
 

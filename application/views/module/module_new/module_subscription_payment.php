@@ -50,7 +50,6 @@ $this->load->view("layout/header");
 <link href="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.css" rel="stylesheet">
 <div class="m-content">
     <?php $this->load->view('module/module_new/module_header'); ?>
-    <br>
     <?php $this->load->view('module/module_new/module_sub_header'); ?>
     <br>
     <a href="<?= site_url() ?>admin/module/module-subscription/<?= $module_data->module_id ?>" class="btn btn-white mb-2">Back</a>

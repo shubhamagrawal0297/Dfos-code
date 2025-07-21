@@ -184,7 +184,6 @@ $company_id = $this->session->userdata('company_data')['company_id'];
 <div class="m-content">
 
     <?php $this->load->view('module/module_new/module_header'); ?>
-    <br>
     <?php $this->load->view('module/module_new/module_sub_header'); ?>
     <br>
     <?php if (!empty($edit_data)) { ?>

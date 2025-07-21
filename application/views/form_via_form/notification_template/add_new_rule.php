@@ -12,7 +12,6 @@ $this->load->view("layout/header");
 </style>
 <div class="m-content">
     <?php $this->load->view('module/module_new/module_header'); ?>
-    <br>
     <?php $this->load->view('module/module_new/module_sub_header'); ?>
     <br>
     <div class="row">

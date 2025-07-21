@@ -23,7 +23,6 @@ $this->load->view("layout/header");
 <div class="m-content">
 
     <?php $this->load->view('module/module_new/module_header'); ?>
-    <br>
     <?php $this->load->view('module/module_new/module_sub_header'); ?>
     <br>
     <h4 style="text-align: center;color: darkblue;"><?= (!empty($moduleData) ? $moduleData->module_name : ''); ?><div>

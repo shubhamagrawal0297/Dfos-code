@@ -52,7 +52,6 @@ $this->load->view("layout/header");
 
 <div class="m-content">
     <?php $this->load->view('module/module_new/module_header'); ?>
-    <br>
     <?php $this->load->view('module/module_new/module_sub_header'); ?>
     <br>
     <div class="mb-4" style="text-align: right;">

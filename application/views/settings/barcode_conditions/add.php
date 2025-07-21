@@ -9,7 +9,6 @@ $this->load->view("layout/header");
 
 <div class="m-content">
     <?php $this->load->view('module/module_new/module_header'); ?>
-    <br>
     <?php $this->load->view('module/module_new/module_sub_header'); ?>
     <br>
     <a class="btn btn-white mb-2" href="<?= site_url(); ?>admin/module/list/controls/<?= $module_id ?>">Back</a>

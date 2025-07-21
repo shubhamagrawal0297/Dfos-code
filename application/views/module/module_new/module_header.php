@@ -67,14 +67,14 @@ $offline_alert_url = "admin/module/offline/machine/alert/" . ($module_id ?? 0);
 $plan_alert_url = "admin/module/plan/expiry/alert/" . ($module_id ?? 0);
 $module_cr = "admin/module/cr/view/" . ($module_id ?? 0);
 
-$modules_list =  array('module_edit', 'module_list','moddule_info','module_detail','module_controls');
+$modules_list =  array('module_edit', 'module_list', 'moddule_info', 'module_detail', 'module_controls');
 $module_info_report = array('module_view');
 
 
 
 ?>
 
-<div class="row mb-0 p-4 bg-white ml-0 mr-0">
+<div class="row mb-0 p-4  bg-white ml-0 mr-0" style="padding-bottom: 20px;">
     <div class="col-md-12 btn-twin-header pl-0 pr-0">
         <div class="btn-div">
 
