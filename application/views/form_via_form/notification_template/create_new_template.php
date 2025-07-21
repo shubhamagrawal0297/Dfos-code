@@ -69,13 +69,13 @@ $this->load->view("layout/header");
 </style>
 <div class="m-content">
     <?php $this->load->view('module/module_new/module_header'); ?>
-    <br>
+    
     <?php $this->load->view('module/module_new/module_sub_header'); ?>
     <br>
     <div class="row">
 
         <div class="col-md-12">
-            <a class="btn btn-secondary mb-2" href="<?= site_url(); ?>admin/formviaform/notification/template/manage-template/<?= $module_id ?>">Back</a>
+            <a class="btn btn-white mb-2" href="<?= site_url(); ?>admin/formviaform/notification/template/manage-template/<?= $module_id ?>">Back</a>
             <a
                 class="btn btn-white mr-3" style="width: 200px; float:right" data-toggle="modal" data-target="#dynamicVariableModal">View Dynamic Variables</a>
 
@@ -93,87 +93,86 @@ $this->load->view("layout/header");
                     </div>
                 </div>
                 <div class="m-portlet__body pt-0">
-                    <div class="reportColumns col-md-12 mt-3">
-                        <div class="row col-md-12 mb-2">
-                            <div class="col-md-12">
-                                <?php $this->load->view("layout/flash_messages"); ?>
-                            </div>
+                    <div class="row col-md-12 mb-2">
+                        <div class="col-md-12">
+                            <?php $this->load->view("layout/flash_messages"); ?>
                         </div>
-                        <div class="row col-md-12 mb-2">
-                            <!-- <div class="col-md-12">
+                    </div>
+                    <div class="row col-md-12 mb-2">
+                        <!-- <div class="col-md-12">
                                 <button type="button" class="btn btn-primary mr-3" data-toggle="modal" data-target="#dynamicVariableModal">View Dynamic Variables</a>
                             </div> -->
-                        </div>
-                        <?php
-                        $oldData = isset($_SESSION['formFields']) ? $_SESSION['formFields'] : false;
-                        $editData = $edit_data ? $edit_data : false;
-                        ?>
-
-                        <form method="post" action="<?= site_url(); ?>admin/formviaform/notification/template/save-template">
-                            <input type="hidden" name="module_id" value="<?= $module_id; ?>">
-                            <?php if ($editData) : ?>
-                                <input type="hidden" name="id" value="<?= $editData->id; ?>">
-                            <?php endif; ?>
-
-                            <div class="m-portlet__body">
-                                <div class="row col-md-12">
-                                    <div class="col-md-6 mt-3">
-                                        <label>Template Name</label>
-                                        <input type="text" class="form-control" name="template_name" value="<?= $oldData ? $oldData['template_name'] : ($editData ? $editData->template_name : '') ?>">
-                                    </div>
-
-                                    <div class="col-md-6 mt-3">
-                                        <label>Push Notification Message</label>
-                                        <textarea class="form-control" name="push_message"><?= $oldData ? $oldData['push_message'] : ($editData ? $editData->push_message : '') ?></textarea>
-                                    </div>
-                                    <div class="col-md-6 mt-3">
-                                        <label>Mail Subject</label>
-                                        <textarea class="form-control" name="mail_subject"><?= $oldData ? $oldData['mail_subject'] : ($editData ? $editData->mail_subject : '') ?></textarea>
-                                    </div>
-                                    <div class="col-md-3 mt-3">
-                                        <label class="col-form-label">Send Push Notification?</label>
-                                        <div class="m-checkbox-inline">
-                                            <label class="m-checkbox m-checkbox--brand">
-                                                <input type="checkbox" name="send_push" value="1"
-                                                    <?= $oldData && $oldData['send_push'] ? 'checked' : (($editData && $editData->send_push == 1) ? 'checked' : '') ?>>
-                                                <span></span>
-                                            </label>
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-3 mt-3">
-                                        <label class="col-form-label">Send Attachment?</label>
-                                        <div class="m-checkbox-inline">
-                                            <label class="m-checkbox m-checkbox--brand">
-                                                <input type="checkbox" name="send_attachment" value="1"
-                                                    <?= $oldData && $oldData['send_attachment'] ? 'checked' : (($editData && $editData->send_attachment == 1) ? 'checked' : '') ?>>
-                                                <span></span>
-                                            </label>
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-12 mt-3">
-                                        <label>Mail Content</label>
-                                        <textarea class="summernote form-control" name="mail_content" rows="6"><?php echo $oldData ? $oldData['mail_content'] : ($editData ? $editData->mail_content : ''); ?></textarea>
-                                    </div>
-                                </div>
-
-
-                            </div>
-                            <div class="m-portlet__foot m-portlet__foot--fit">
-                                <div class="m-form__actions">
-                                    <div class="row">
-                                        <div class="col-md-12 mt-3">
-                                            <button type="submit" class="btn btn-success">
-                                                <?= $editData ? 'Update' : 'Submit' ?>
-                                            </button>
-                                            <a class="btn btn-secondary" href="<?= site_url(); ?>admin/formviaform/notification/template/manage-template/<?= $module_id ?>">Cancel</a>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </form>
                     </div>
+                    <?php
+                    $oldData = isset($_SESSION['formFields']) ? $_SESSION['formFields'] : false;
+                    $editData = $edit_data ? $edit_data : false;
+                    ?>
+
+                    <form method="post" action="<?= site_url(); ?>admin/formviaform/notification/template/save-template">
+                        <input type="hidden" name="module_id" value="<?= $module_id; ?>">
+                        <?php if ($editData) : ?>
+                            <input type="hidden" name="id" value="<?= $editData->id; ?>">
+                        <?php endif; ?>
+
+                        <div class="m-portlet__body">
+                            <div class="row col-md-12">
+                                <div class="col-md-6 mt-3">
+                                    <label>Template Name</label>
+                                    <input type="text" class="form-control" name="template_name" value="<?= $oldData ? $oldData['template_name'] : ($editData ? $editData->template_name : '') ?>">
+                                </div>
+
+                                <div class="col-md-6 mt-3">
+                                    <label>Push Notification Message</label>
+                                    <textarea class="form-control" name="push_message"><?= $oldData ? $oldData['push_message'] : ($editData ? $editData->push_message : '') ?></textarea>
+                                </div>
+                                <div class="col-md-6 mt-3">
+                                    <label>Mail Subject</label>
+                                    <textarea class="form-control" name="mail_subject"><?= $oldData ? $oldData['mail_subject'] : ($editData ? $editData->mail_subject : '') ?></textarea>
+                                </div>
+                                <div class="col-md-3 mt-3">
+                                    <label class="col-form-label">Send Push Notification?</label>
+                                    <div class="m-checkbox-inline">
+                                        <label class="m-checkbox m-checkbox--brand">
+                                            <input type="checkbox" name="send_push" value="1"
+                                                <?= $oldData && $oldData['send_push'] ? 'checked' : (($editData && $editData->send_push == 1) ? 'checked' : '') ?>>
+                                            <span></span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-3 mt-3">
+                                    <label class="col-form-label">Send Attachment?</label>
+                                    <div class="m-checkbox-inline">
+                                        <label class="m-checkbox m-checkbox--brand">
+                                            <input type="checkbox" name="send_attachment" value="1"
+                                                <?= $oldData && $oldData['send_attachment'] ? 'checked' : (($editData && $editData->send_attachment == 1) ? 'checked' : '') ?>>
+                                            <span></span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-12 mt-3">
+                                    <label>Mail Content</label>
+                                    <textarea class="summernote form-control" name="mail_content" rows="6"><?php echo $oldData ? $oldData['mail_content'] : ($editData ? $editData->mail_content : ''); ?></textarea>
+                                </div>
+                            </div>
+
+
+                        </div>
+                        <div class="m-portlet__foot m-portlet__foot--fit">
+                            <div class="m-form__actions">
+                                <div class="row">
+                                    <div class="col-md-12 mt-3">
+                                        <button type="submit" class="btn btn-success">
+                                            <?= $editData ? 'Update' : 'Submit' ?>
+                                        </button>
+                                        <a class="btn btn-secondary" href="<?= site_url(); ?>admin/formviaform/notification/template/manage-template/<?= $module_id ?>">Cancel</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+
                 </div>
             </div>
         </div>
@@ -263,6 +262,7 @@ $this->load->view("layout/header");
         }]
     });
 </script>
+
 <script>
     $(function() {
         $(".copy-btn").click(function() {
@@ -272,6 +272,7 @@ $this->load->view("layout/header");
             tempTextArea.select();
             document.execCommand("copy");
             tempTextArea.remove();
+            navigator.clipboard.writeText(copyText);
             var tooltip = $(this).find("span").text(copyText);
         });
         $(".tooltip").hover(function() {
