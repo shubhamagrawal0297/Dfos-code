@@ -1046,6 +1046,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         //@mitesh@31012025 #StoreHiddenQuestionId
         $ans_opt_question_id = $this->input->post("ans_opt_question_id");
         $ans_opt_question_value = $this->input->post("ans_opt_question_value");
+        $fvf_main_op_quest_audit_id = $this->input->post("fvf_main_op_quest_audit_id");//@mitesh@02072025#HiddenQuestionDrillDown
 
         $option_question_answer = $this->input->post("option_question_answer");
         $option_question_answer = ($option_question_answer && is_array($option_question_answer)) ? array_filter($option_question_answer) : [];
@@ -1279,6 +1280,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                                     //@mitesh@31012025 #StoreHiddenQuestionId
                                     $ar_add['ans_opt_question_id'] = $ans_opt_question_id[$key][$keyA][$keyQ][$keyoq];
                                     $ar_add['ans_opt_question_value'] = $ans_opt_question_value[$key][$keyA][$keyQ][$keyoq];
+                                    $ar_add['fvf_main_op_quest_audit_id'] = $fvf_main_op_quest_audit_id[$key][$keyA][$keyQ][$keyoq];//@mitesh@02072025#HiddenQuestionDrillDown
 
                                     $option_question_answer_pass[] = $ar_add;
                                 }
@@ -1298,6 +1300,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                                     //@mitesh@31012025 #StoreHiddenQuestionId
                                     $ar_add['ans_opt_question_id'] = $ans_opt_question_id[$key][$keyA][$keyQ][$keyoq];
                                     $ar_add['ans_opt_question_value'] = $ans_opt_question_value[$key][$keyA][$keyQ][$keyoq];
+                                    $ar_add['fvf_main_op_quest_audit_id'] = $fvf_main_op_quest_audit_id[$key][$keyA][$keyQ][$keyoq]; //@mitesh@02072025#HiddenQuestionDrillDown
 
                                     $option_question_answer_pass[] = $ar_add;
                                 }
@@ -3565,9 +3568,11 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $clone_id = $clone_id ? $clone_id : 0;
         $fvf_main_ans_id = $this->input->post('fvf_main_ans_id');
         $fvf_main_ans_id = $fvf_main_ans_id ? $fvf_main_ans_id : '';
+        $rel_option_id = $this->input->post('rel_option_id');
+        $rel_option_id = $rel_option_id?$rel_option_id:'';
 
         if ($question_id && $selected_option_id) {
-            $url = site_url() . "api/v3/formviaform/question/hide-questions?user_id=" . $this->user_id . "&fvf_main_field_id=" . $question_id . "&fvf_main_field_option_id=" . $selected_option_id . '&fvf_main_ans_id=' . $fvf_main_ans_id;
+            $url = site_url() . "api/v3/formviaform/question/hide-questions?user_id=" . $this->user_id . "&fvf_main_field_id=" . $question_id . "&fvf_main_field_option_id=" . $selected_option_id . '&fvf_main_ans_id=' . $fvf_main_ans_id.'&rel_option_id='.$rel_option_id;
             $question_data = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, 'return');
             if ($question_data && $question_data->status == 'success') {
                 $response['status'] = true;

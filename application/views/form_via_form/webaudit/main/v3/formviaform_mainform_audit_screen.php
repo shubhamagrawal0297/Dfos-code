@@ -1282,7 +1282,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         var fvfAnswerId = selectedDropdown.find('option:selected').data('fvf-answer-id');
         var selectedOptionId = selectedDropdown.find('option:selected').data('optionid');
         var sectionId = selectedDropdown.data('section-id');
-        getHiddenQuestions(isParentQuestion, question_id, selectedOptionId, sectionId, fvfAnswerId, cloneId); //#Pending - Change UI of Hidden question list as per new ui whereever required to change it
+        getHiddenQuestions(isParentQuestion, question_id, selectedOptionId, sectionId, fvfAnswerId, cloneId);
         //@end@mitesh@02072024-get hidden question
 
         var thisNc = $(".ncmarked_" + questionSelector);
@@ -1864,6 +1864,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 url: site_url + `admin/web/formviaform/get-hidden-question`,
                 type: "POST",
                 dataType: 'JSON',
+                beforeSend: function() {
+                    $("#loading_ajax").show();
+                },
                 data: {
                     clone_id: cloneId,
                     section_id: section_id,
@@ -1875,22 +1878,73 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 success: function(res) {
                     if (res.status) {
                         hiddenQuestionSelector.html(res.view);
-                        if (res.data[0].answer_type == "Dropdown") {
-                            $('.DynamicSelectHidden').select2({
+                        $("#loading_ajax").hide();
+
+                        // @mitesh@02072025#HiddenQuestionDrillDown
+                        if (hiddenQuestionSelector.find('.DynamicSelectHidden').length > 0) {
+
+                            //@mitesh@02072025#HiddenQuestionDrillDown - For existing answer - Draft or Clone. when Option is autoselected then based on its answer call further function
+                            hiddenQuestionSelector.find('.DynamicSelectHidden').each(function(){
+                                let selectedValue = $(this).val();
+                                if(selectedValue)
+                                {   
+                                    let hiddenDrilldownParam = {
+                                        clone_id: cloneId?cloneId:"0",
+                                        section_id: section_id,
+                                        question_id: question_id,
+                                        selected_option_id: $(this).find('option:selected').attr("data-opt_question_id"),
+                                        rel_option_id: $(this).find('option:selected').attr("data-ans_opt_question_id"),
+                                        rel_option_value: $(this).val(),
+                                        fvf_main_ans_id: fvfAnswerId,
+                                        is_open_url: isOpenUrl
+                                    };
+                                    getNextLevelHiddenQuestion(hiddenDrilldownParam);
+                                }
+                            });
+                            
+                            // Initialize select2
+                            hiddenQuestionSelector.find('.DynamicSelectHidden').select2({
                                 placeholder: "--- Select Value ---",
-                                width:'style'
+                                width: 'style'
+                            });
+
+                            // Bind change event only if the element exists
+                            hiddenQuestionSelector.find('.DynamicSelectHidden').on('change', function() {
+                                let selectedValue = $(this).val();
+                                let hasMoreHiddenQuestion = $(this).find('option:selected').attr("data-rel_option_exists");
+                                if(selectedValue && hasMoreHiddenQuestion == "1")
+                                {
+                                    let hiddenDrilldownParam = {
+                                        clone_id: cloneId?cloneId:"0",
+                                        section_id: section_id,
+                                        question_id: question_id,
+                                        selected_option_id: $(this).find('option:selected').attr("data-opt_question_id"),
+                                        rel_option_id: $(this).find('option:selected').attr("data-ans_opt_question_id"),
+                                        rel_option_value: $(this).val(),
+                                        fvf_main_ans_id: "",
+                                        is_open_url: isOpenUrl
+                                    };
+                                    getNextLevelHiddenQuestion(hiddenDrilldownParam);//Get Relational Drilldown 
+                                }
                             });
                         }
+                        // end@mitesh@02072025#HiddenQuestionDrillDown
+
                         // @mitesh@22042024#scoring_in_hidden_question
                         bindSliderJs();
                     } else {
                         hiddenQuestionSelector.html("");
+                        $("#loading_ajax").hide();
                     }
+                },
+                complete: function() {
+                   // $("#loading_ajax").hide();
                 },
                 error: function(jqXHR, exception) {
                     hiddenQuestionSelector.html("");
                     console.log("Error while fetching hidden question data");
                     console.log(jqXHR);
+                    $("#loading_ajax").hide();
                 }
             });
         }
@@ -2196,57 +2250,6 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             });
         }
     });
-
-    function bindCommonFunctions() {
-        //DateTimePicker
-        $(document).on('focus', '.m_datetimepicker_datetime', function() {
-            $(this).datetimepicker({
-                todayHighlight: true,
-                autoclose: true,
-                format: 'yyyy-mm-dd hh:ii:ss', //@kiran@31052024
-            })
-        });
-
-        //Date Only #@mitesh@16042025#DateInput=DatePicker
-        $(document).on('focus', '.m_datetimepicker_date', function() {
-            var $this = $(this);
-
-            if ($this.data('datepicker')) {
-                return; // already initialized
-            }
-
-            var startDate = $this.attr('data-start-date');
-            var endDate = $this.attr('data-end-date');
-
-            $this.datepicker({
-                format: 'yyyy-mm-dd',
-                todayHighlight: true,
-                autoclose: true,
-                startDate: startDate,
-                endDate: endDate
-            });
-        });
-
-        //Timepicker
-        $(document).on('focus', '.m_datetimepicker_time', function() {
-            $(this).timepicker({
-                showMeridian: false,
-                minuteStep: 1,
-                todayHighlight: true,
-                secondStep: 1, //@kiran@31052024
-                showSeconds: true, //@kiran@31052024
-                autoclose: true
-            })
-            .on('show.timepicker', function() { //@mitesh@16062025
-                // Make the hour, minute, and second inputs inside the popup readonly
-                setTimeout(function() {
-                    $('.bootstrap-timepicker-widget input.bootstrap-timepicker-hour').attr('readonly', true);
-                    $('.bootstrap-timepicker-widget input.bootstrap-timepicker-minute').attr('readonly', true);
-                    $('.bootstrap-timepicker-widget input.bootstrap-timepicker-second').attr('readonly', true);
-                }, 10);
-            });
-        });
-    }
 
     function fnCheckRpnValue(event) {
         // #Pending

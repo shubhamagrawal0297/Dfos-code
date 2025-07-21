@@ -61,6 +61,13 @@ $audit_detail = $activity_details->audit_detail;
     .answer-value-cls{
         word-wrap: break-word;
     }
+    .nextlevelquestion-div{
+        padding: 10px;
+        border: 2px solid #d8d8d8ff;
+        border-radius: 5px;
+        margin-top: 10px;
+        background-color: #f9f9f9;
+    }
 </style>
 
 <?php if ($other_data->infra_object) : ?>
@@ -286,6 +293,36 @@ $audit_detail = $activity_details->audit_detail;
                                             <?php else : ?>
                                                 <p><strong><?= $labelData->app_answer ?></strong> <?= $value_opa->fvf_main_op_quest_answer; ?></p>
                                             <?php endif; ?>
+                                            <?php
+                                            if($value_opa->next_level_question_data) //@mitesh@02072025#HiddenQuestionDrillDown - Show hidden drilldown answers
+                                            {
+                                                $nextLevelHiddenData = $value_opa->next_level_question_data;
+                                                ?>
+                                                <div class="detailblock mt-4 nextlevelquestion-div">
+                                                    <?php
+                                                    foreach($nextLevelHiddenData as $hiddenDrilldown)
+                                                    {
+                                                        ?>
+                                                        
+                                                        <p class="mt-3">
+                                                            <strong><?= $labelData->app_question ?></strong> <?= $hiddenDrilldown->opt_question_name; ?>
+                                                        </p>
+                                                        <?php if ($hiddenDrilldown->answer_type == "Image") :
+                                                            ?>
+                                                            <p><strong><?= $labelData->app_answer ?></strong>
+                                                                <a href="javascript:void(0)" onclick="showDetails('<?= $hiddenDrilldown->fvf_main_op_quest_answer; ?>')"><img src="<?= $hiddenDrilldown->fvf_main_op_quest_answer; ?>" width="100"></a>
+                                                            </p>
+                                                        <?php else : ?>
+                                                            <p><strong><?= $labelData->app_answer ?></strong> <?= $hiddenDrilldown->fvf_main_op_quest_answer; ?></p>
+                                                        <?php endif; ?>
+                                                        <?php
+                                                    }  
+                                                    ?>
+                                                </div>
+                                                <?php  
+                                                }
+
+                                            ?>
                                         </div>
                                     <?php endforeach; ?>
                                 </div>

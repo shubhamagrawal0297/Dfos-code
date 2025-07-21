@@ -14,33 +14,56 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
         $this->company_id = $this->session->userdata('company_data')['company_id'];
         $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
     }
+    
     public function optionQuestionAdd($fvf_main_field_id)
     {
         $opt_question_id = $this->input->get("opt_question_id");
-        if($opt_question_id){
+        $rel_option_id = $this->input->get("rel_option_id");#@mitesh@02072025#HiddenQuestionDrillDown-To Add Drilldown Question
+        if($opt_question_id && $rel_option_id){
             $data['edit_data'] = $this->Sitefunction->getIdWiseData("form_via_form_main_fields_opt_questions","opt_question_id",$opt_question_id);
             $data['opt_question_id'] = $opt_question_id;
         }
-        $ques_data = $this->Sitefunction->getIdWiseData("form_via_form_main_fields","fvf_main_field_id",$fvf_main_field_id);
-        $options = $this->Sitefunction->getIdWiseDataAllData("form_via_form_main_field_options","fvf_main_field_id",$fvf_main_field_id);
-        // echo "<pre>";
-        // print_r($options);
-        // die;
-        $questionlist = $this->FormViaFormMainModel->getOptionQuestionList($fvf_main_field_id);
+        else if($opt_question_id){
+            $data['edit_data'] = $this->Sitefunction->getIdWiseData("form_via_form_main_fields_opt_questions","opt_question_id",$opt_question_id);
+            $data['opt_question_id'] = $opt_question_id;
+        }
+
+        if($rel_option_id) //@mitesh@02072025#HiddenQuestionDrillDown
+        {
+            $ques_data = $this->Sitefunction->getIdWiseData("form_via_form_main_fields_opt_questions","opt_question_id",$rel_option_id);
+            $options = $this->Sitefunction->getIdWiseDataAllData("form_via_form_main_fields_opt_question_options","opt_question_id",$rel_option_id);
+            $data['question_name'] = $ques_data->opt_question_name;
+        }
+        else //@mitesh@02072025#HiddenQuestionDrillDown
+        {
+            $ques_data = $this->Sitefunction->getIdWiseData("form_via_form_main_fields","fvf_main_field_id",$fvf_main_field_id);
+            $options = $this->Sitefunction->getIdWiseDataAllData("form_via_form_main_field_options","fvf_main_field_id",$fvf_main_field_id);
+            $data['question_name'] = $ques_data->fvf_main_field_name;
+        }
+       
+        if($rel_option_id)
+        {
+            $questionlist = $this->FormViaFormMainModel->getOptionDrilldownQuestionList($rel_option_id);
+        }
+        else
+        {
+           $questionlist = $this->FormViaFormMainModel->getOptionQuestionList($fvf_main_field_id);
+        }
         $data['fvf_main_field_id'] = $fvf_main_field_id;
         $data['options'] = $options;
-        $data['question_name'] = $ques_data->fvf_main_field_name;
         $data['question_list'] = $questionlist;
         $data['fvf_main_form_id'] = $ques_data->fvf_main_form_id;
         $data['fvf_section_id'] = $ques_data->fvf_section_id;
+        $data['rel_option_id'] = $rel_option_id;//@mitesh@02072025#HiddenQuestionDrillDown
 
         $array_arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id);
         $data['material_list'] = $this->MaterialModel->getAssignedMaterialDropdown($array_arg);
-
         $this->load->view('form_via_form/question/option/opt_question_list',$data);
     }
     public function optionQuestionStore()
     {
+        $rel_option_id =  $this->input->post('rel_option_id');// @mitesh@02072025#HiddenQuestionDrillDown
+        $rel_opt_question_id =  $this->input->post('rel_opt_question_id');// @mitesh@02072025#HiddenQuestionDrillDown
         $option_id = $this->input->post("option_id");
         $question_id = $this->input->post("fvf_main_field_id");
         $answer_type = $this->input->post("answer_type");
@@ -59,7 +82,7 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
         $image_attachment_mandatory = $this->input->post("image_attachment_mandatory");
         $is_value_operation = $this->input->post("is_value_operation");
 
-        if(!$option_id || !$answer_type || !$opt_question_name){
+        if(!$rel_option_id && (!$option_id || !$answer_type || !$opt_question_name)){ // @mitesh@02072025#HiddenQuestionDrillDown -- added !$rel_option_id in if condition
             $this->session->set_flashdata('error', 'Please complete all fields.');
             redirect($_SERVER['HTTP_REFERER']);
         }
@@ -74,7 +97,9 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
 
         $insert_question = array(
             "question_id"=>$question_id,
-            "option_id"=>$option_id,
+            "option_id"=>$option_id?$option_id:null,// @mitesh@02072025#HiddenQuestionDrillDown 
+            "rel_opt_question_id"=>$rel_opt_question_id?$rel_opt_question_id:null,// @mitesh@02072025#HiddenQuestionDrillDown 
+            "rel_option_id"=>$rel_option_id?$rel_option_id:null,// @mitesh@02072025#HiddenQuestionDrillDown 
             "opt_question_name"=>$opt_question_name,
             "answer_type"=>$answer_type,
             "scoring_min_range"=>!empty($scoring_min_range) ? $scoring_min_range : "",
@@ -97,6 +122,10 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
             $this->session->set_flashdata('success', 'Updated Successfully.');
             $data_insert_id = $id;
             $url = "admin/formviaform/option/question/add/".$question_id;
+            if($rel_opt_question_id) // @mitesh@02072025#HiddenQuestionDrillDown
+            {
+                $url.="?rel_option_id=$rel_opt_question_id"; // @mitesh@02072025#HiddenQuestionDrillDown
+            }
         }else{
             $insert_question['created_at'] = CURRENT_DATETIME;
             $insert_question['updated_at'] = CURRENT_DATETIME; 
@@ -105,7 +134,8 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
         }
 
         if($answer_option){
-            $deleteoption = $this->Sitefunction->deleteData("form_via_form_main_fields_opt_question_options","opt_question_id",$data_insert_id);
+            $ans_opt_question_ids = $this->input->post('ans_opt_question_id'); 
+            $this->Sitefunction->softDeleteData("form_via_form_main_fields_opt_question_options","opt_question_id",$data_insert_id); #@mitesh@14072025#BugDeleteHiddenOptions - Soft deleted the exising options
             $ans_option_value = is_array($ans_option_value) ? array_values(array_unique(array_filter($ans_option_value, 'strlen'))) : [];
             foreach ($answer_option as $key => $value) {
                 $ans_option_value_name = isset($ans_option_value[$key]) ? $ans_option_value[$key] : "";
@@ -115,7 +145,18 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
                     "answer_type"=>$answer_type,
                     "opt_question_id"=>$data_insert_id
                 );
-                $inserted_option = $this->Sitefunction->insertData("form_via_form_main_fields_opt_question_options",$insert_option);
+
+                $ans_opt_question_id = $ans_opt_question_ids[$key];
+                 
+                if($ans_opt_question_id) #@mitesh@14072025#BugDeleteHiddenOptions - id exist then update the record 
+                {
+                    $insert_option['deleted_at'] = "0000-00-00 00:00:00";#@mitesh@14072025#BugDeleteHiddenOptions - Revove soft deleted flag if same id record found
+                    $this->Sitefunction->updateData("form_via_form_main_fields_opt_question_options","ans_opt_question_id",$ans_opt_question_id,$insert_option);
+                }
+                else
+                {
+                    $this->Sitefunction->insertData("form_via_form_main_fields_opt_question_options",$insert_option);
+                }                
             }
         }
         redirect($url);
