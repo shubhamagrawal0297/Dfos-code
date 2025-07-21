@@ -645,7 +645,7 @@ $this->load->view("layout/header");
         clearBtn: true,
         todayHighlight: true,
         orientation: "bottom left",
-		startDate: new Date(), // Disable past dates
+		startDate: new Date(new Date().setDate(new Date().getDate() - 1)),
         templates: {
             leftArrow: '<i class="la la-angle-left"></i>',
             rightArrow: '<i class="la la-angle-right"></i>'
@@ -773,7 +773,7 @@ $this->load->view("layout/header");
 	        clearBtn: true,
 	        todayHighlight: true,
 	        orientation: "bottom left",
-			startDate: new Date(), // Disable past dates
+			startDate: new Date(new Date().setDate(new Date().getDate() - 1)),
 	        templates: {
 	            leftArrow: '<i class="la la-angle-left"></i>',
 	            rightArrow: '<i class="la la-angle-right"></i>'
