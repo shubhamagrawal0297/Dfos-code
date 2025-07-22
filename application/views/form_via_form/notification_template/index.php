@@ -48,6 +48,12 @@ $this->load->view("layout/header");
         margin-right: 5px;
         margin-bottom: 1px;
     }
+    .top { display: flex; margin-top: -52px; margin-right: 10px; float: right;}
+    #sample_1_filter img { left: auto !important; right: 0; margin-right: 360px !important;}
+    button.dt-button.buttons-excel { border: 1px solid #E2E6EB !important; border-radius: 4px !important;}
+    #sample_1_wrapper { margin-top: 0px !important; }
+    .dataTables_wrapper .dataTables_scroll{ border-radius: 0px 0px 5px 5px !important; }
+    .dataTables_empty { text-align: center !important; }
 </style>
 
 <div class="m-content">
@@ -77,7 +83,7 @@ $this->load->view("layout/header");
     <div class="m-portlet m-portlet--mobilex">
 
         <div class="m-portlet m-portlet--mobile ">
-            <div class="m-portlet__head  bg-white mt-20 rounded-12">
+            <div class="m-portlet__head  bg-white mt-20">
                 <div class="m-portlet__head-caption">
                     <div class="m-portlet__head-title">
                         <h3 class="m-portlet__head-text">
@@ -88,7 +94,7 @@ $this->load->view("layout/header");
             </div>
 
             <?php $this->load->view("layout/flash_messages"); ?>
-            <div class="m-portlet__body">
+            <div class="m-portlet__body" style="border-radius: 5px 5px 0px 0px;">
                 <table
                     id="sample_1" aria-label="Table"
                     class="table-responsive table-bordered display nowrap"
@@ -114,6 +120,7 @@ $this->load->view("layout/header");
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/newDesignJsCss"); ?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
+<style> .dataTables_wrapper .dataTables_filter input{ border: 1px solid #E2E6EB !important; border-radius: 4px !important; } </style>
 <link rel="stylesheet"
     href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.css"
     integrity="sha512-3pIirOrwegjM6erE5gPSwkUzO+3cTjpnV9lexlNZqvupR64iZBnOOTiiLPb9M36zpMScbmUNIcHUqKD47M719g=="
@@ -131,7 +138,7 @@ $this->load->view("layout/header");
         // Initialize DataTable
         $('#sample_1').DataTable({
             order: [],
-            dom: 'fBrtlip',
+            dom: '<"top"fB><"middle"rt><"bottom"lip>',   //'fBrtlip',
             scrollX: true,
             buttons: [{
                 extend: 'excelHtml5',
