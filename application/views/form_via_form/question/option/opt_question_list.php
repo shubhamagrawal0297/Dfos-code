@@ -533,6 +533,7 @@ $this->load->view("layout/header");
             $("#NumberOption").show();
         } else if(answer_type == 'Image'){
             $("#ImageOption").show();
+            $(".ImageRequiredCheck").show();
         } else if(answer_type == 'Radio'){
             $("#RadioOption").show();
             //@mitesh@14072025#BugDeleteHiddenOptions
@@ -553,8 +554,6 @@ $this->load->view("layout/header");
             $('#CheckboxOption input[name="ans_opt_question_id[]"]').prop('disabled', false);
         } else if(answer_type == 'Material'){
             $("#materialOption").show();
-        } else if(answer_type == 'Image'){
-            $(".ImageRequiredCheck").show();
         }
 
         $("#loading_ajax").hide();
