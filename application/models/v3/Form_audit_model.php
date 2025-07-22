@@ -1349,7 +1349,7 @@ class Form_audit_model extends CI_Model
                 $this->load->model('v3/Dynamic_label_model');
                 $findLabelData = $this->Dynamic_label_model->getDynamicSingleLabel((object)[
                     'module_id' => $audit->module_id,
-                    'label_slug' => "area_audit_list"
+                    'label_slug' => "area_activity_ttm_list"
                 ]);
                 if($findLabelData && $findLabelData->label_name){
                     $areaLabel = $findLabelData->label_name;
