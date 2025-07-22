@@ -2289,7 +2289,14 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         }
                         var is_na = $('#is_na_id_' + id_v).val(); // Check if NA is marked for this question @kiran@03062025
                         if (!sliderInteracted[sliderId] && is_na != 1) {
-                            if($("#slider-error" + id_v).length)
+                            if($("#slider-error" + id_v).length) //@mitesh@22072025 - Check if slider error element exists
+                            {
+                                $("#slider-error" + id_v).show();
+                            } else {
+                                // If the error element does not exist, create it
+                                var errorHtml = '<div id="slider-error' + id_v + '" class="error slider-error" style="display: block;">This field is required.</div>';
+                                $('#vrange_slider_' + id_v).after(errorHtml);
+                            }
                             {
                                 $("#slider-error" + id_v).show();
                                 hasError = true;
@@ -2429,7 +2436,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         continue;
                     }
                     if (!sliderInteracted[sliderId]) {
-                        if($("#vrange_slider_" + id_v).length == 0) {
+                        if($("#vrange_slider_" + id_v).length == 0) { //@mitesh@22072025 - Check if slider error element exists
                             continue; //If slider not found then skip
                         }
                         let is_question_terminate = $("#vrange_slider_" + id_v).closest('.audit-question-div').attr('class')
