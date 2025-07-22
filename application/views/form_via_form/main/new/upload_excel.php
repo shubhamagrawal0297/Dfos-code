@@ -200,6 +200,7 @@ if ($mainform_data->is_secondary == 1) {
                     <!-- <form class="m-form m-form--fit m-form--label-align-right" style="display:<?php if($auditCount=='0'){ echo "block";} else{ echo "none"; } ?>" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/newPCQS" enctype="multipart/form-data"> -->
                         <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                         <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
+                        <input type="hidden" name="file_type" value="PQCS1">
                         <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
                             <div class="form-group m-form__group col-md-7">
                                 <label for="PQCS2 Excel Upload">PQCS1</label>
@@ -227,6 +228,9 @@ if ($mainform_data->is_secondary == 1) {
                                 <a href="https://dfos.azurewebsites.net/dfos/admin/bold-report/view?reporturl=https://xreport.dfos.co/reporting/site/site1/reports/2557e4d9-9635-439d-a4db-1c9c860e825f/Hero_moto_corp/hero_pqcs1_sample?audit_id_pcqs_1=<?=$auditId;  ?>" target="_blank" class="btn btn-success" >
                                     Report
                                 </a>
+                                 <!-- @uditprajapati@22072025 - upload excel file -->
+           
+                                <a class="btn btn-primary"  target="_blank" href="<?= site_url(); ?>uploads/form_via_form/excels/<?=$company_id?>/<?=$module_id?>/<?=$fvf_main_form_id?>/PQCS1.xlsx">Download</a>
                             </div>
                         </div>
                     </div>
@@ -245,6 +249,7 @@ if ($mainform_data->is_secondary == 1) {
                     <!-- <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/process-excel" enctype="multipart/form-data" style="display:<?php if($mainFormAuditCount=='0'){ echo "block";} else{ echo "none"; } ?>"> -->
                         <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                         <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
+                         <input type="hidden" name="file_type" value="PQCS2">
                         <div class="m-portlet__body row" style="padding: 34px 10px 19px;"> 
                             <div class="form-group m-form__group col-md-7">
                                 <label for="PQCS Excel Upload">PQCS2</label>
@@ -271,6 +276,10 @@ if ($mainform_data->is_secondary == 1) {
                                 <a href="https://dfos.azurewebsites.net/dfos/admin/bold-report/view?reporturl=https://xreport.dfos.co/reporting/site/site1/reports/72c90106-ccaa-4ef4-bb09-8f0646f8845e/Hero_moto_corp/PQCS_2_Satyam_Auto?detail=<?=$fvf_main_form_id;  ?>" target="_blank" class="btn btn-success" >
                                     Report
                                 </a>
+                                <!-- @uditprajapati@22072025 - upload excel file -->
+        
+                                <a class="btn btn-primary"  target="_blank" href="<?= site_url(); ?>uploads/form_via_form/excels/<?=$company_id?>/<?=$module_id?>/<?=$fvf_main_form_id?>/PQCS2.xlsx">Download</a>
+                    
                             </div>
                         </div>
                     </div>
