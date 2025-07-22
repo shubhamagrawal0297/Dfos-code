@@ -1912,9 +1912,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                             hiddenQuestionSelector.find('.DynamicSelectHidden').on('change', function() {
                                 let selectedValue = $(this).val();
                                 let hasMoreHiddenQuestion = $(this).find('option:selected').attr("data-rel_option_exists");
-                                if(selectedValue && hasMoreHiddenQuestion == "1")
-                                {
-                                    let hiddenDrilldownParam = {
+                                let hiddenDrilldownParam = {
                                         clone_id: cloneId?cloneId:"0",
                                         section_id: section_id,
                                         question_id: question_id,
@@ -1923,8 +1921,14 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                                         rel_option_value: $(this).val(),
                                         fvf_main_ans_id: "",
                                         is_open_url: isOpenUrl
-                                    };
+                                };
+                                if(selectedValue && hasMoreHiddenQuestion == "1")
+                                {
                                     getNextLevelHiddenQuestion(hiddenDrilldownParam);//Get Relational Drilldown 
+                                }
+                                else
+                                {
+                                    $(`.answer-div-${hiddenDrilldownParam.question_id}-${hiddenDrilldownParam.selected_option_id}-${hiddenDrilldownParam.clone_id}`).html(""); //Empty the answer div if no value selected or no more hidden question
                                 }
                             });
                         }
