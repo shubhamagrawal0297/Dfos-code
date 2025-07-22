@@ -432,6 +432,67 @@
     .m-accordion.m-accordion--default .m-accordion__item {
         border: 1px solid #E1E2E9 !important;
     }
+
+    .order-history-div {
+        color: white;
+        background-color: #111c31;
+        padding-left: 8px;
+        padding-top: 9px;
+        padding-bottom: 3px;
+        margin-bottom: 5px;
+    }
+
+    .renew_now_btn {
+        padding: 8px;
+        background-color: #00A963;
+        font-size: 12px;
+        border-radius: 20px;
+        text-decoration: none;
+    }
+
+    .add_payment_plus_icon {
+        padding: 8px;
+        background-color: #1c2d4d;
+        font-size: 12px;
+        /* border-radius: 20px; */
+        text-decoration: none;
+    }
+
+    .btn-add-payment {
+        display: inline-block;
+        background-color: #E4E8FD;
+        color: #5670F1;
+        font-weight: 500;
+        font-size: 12px;
+        padding: 4px 6.5px;
+        border-radius: 5px;
+        text-decoration: none;
+        transition: 0.3s;
+        /* border: 1px solid #E0E7FF; */
+        white-space: nowrap;
+    }
+
+    .btn-add-payment:hover {
+        background-color: #e0e7ff;
+    }
+
+    .btn-renew-now {
+        display: inline-block;
+        background-color: #32936F29;
+        color: #519C66;
+        font-weight: 500;
+        font-size: 12px;
+        padding: 4px 11px;
+        border-radius: 8px;
+        text-decoration: none;
+        transition: 0.3s;
+        /* border: 1px solid #BBF7D0; */
+        white-space: nowrap;
+    }
+
+    .btn-renew-now:hover {
+        background-color: #bbf7d0;
+    }
 </style>
 
 <script>

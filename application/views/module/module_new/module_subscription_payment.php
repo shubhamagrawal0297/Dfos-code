@@ -16,20 +16,6 @@ $this->load->view("layout/header");
         background-color: rgb(17, 28, 49);
     }
 
-    #sample_1 thead tr th {
-        width: 100px !important;
-        padding: 10px;
-        font-weight: 600;
-        color: #111c31;
-    }
-
-    #sample_1 thead tr th,
-    #sample_1 tbody tr td {
-        font-size: 14px;
-        padding: 10px;
-        font-family: sans-serif;
-    }
-
     .payment-history-div {
         color: white;
         background-color: #111c31;
@@ -46,13 +32,23 @@ $this->load->view("layout/header");
         border-radius: 20px;
         text-decoration: none;
     }
+
+    .top { display: flow-root; margin-top: -140px;}
+	.middle { margin-top: 72px; padding: 20px; border-radius: 0px 0px 5px 5px; background-color: #fff; }
+	table.dataTable.no-footer { border-bottom: none !important; }
+	.resourceTbl2 th:nth-child(1), .resourceTbl2 td:nth-child(1) {
+		border-left: 0px solid #E1E2E9 !important;
+	}
+	.resourceTbl2 th, .resourceTbl2 td {
+		border-right: 0px solid #E1E2E9 !important; padding: 10px !important;
+	}
 </style>
 <link href="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.css" rel="stylesheet">
 <div class="m-content">
     <?php $this->load->view('module/module_new/module_header'); ?>
     <?php $this->load->view('module/module_new/module_sub_header'); ?>
-    <br>
-    <a href="<?= site_url() ?>admin/module/module-subscription/<?= $module_data->module_id ?>" class="btn btn-white mb-2">Back</a>
+    <!-- <br> -->
+    <a href="<?= site_url() ?>admin/module/module-subscription/<?= $module_data->module_id ?>" class="btn btn-white mt-20" style="width: 75px !important" >Back</a>
     <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
         <?php $this->load->view("layout/flash_messages"); ?>
         <div class="m-portlet__head">
@@ -68,28 +64,33 @@ $this->load->view("layout/header");
                 <input type="hidden" name="module_id" value="<?= $module_data->module_id ?>">
                 <input type="hidden" name="subscription_id" value="<?= $subscription_id ?>">
                 <div class="m-portlet__body pt-0">
-                    <div class="row col-12">
+                    <div class="row">
                         <div class="col-6">
-                            <label for="utr_number">UTR Number</label>
-                            <input class="form-control form-control-inline" type="text" id="utr_number" name="utr_number" value="" placeholder="Enter Number" autocomplete="off" required>
+                            <div class="form-group">
+                                <label class="form-label" for="utr_number">UTR Number</label>
+                                <input class="form-control m-input" type="text" id="utr_number" name="utr_number" value="" placeholder="Enter Number" autocomplete="off" required>
+                            </div>
                         </div>
                         <div class="col-6">
-                            <label for="payment_amount">Payment Amount</label>
-                            <input class="form-control form-control-inline" type="number" id="payment_amount" name="payment_amount" value="" placeholder="Enter Amount" autocomplete="off" required>
+                            <div class="form-group">
+                                <label class="form-label" for="payment_amount">Payment Amount</label>
+                                <input class="form-control m-input" type="number" id="payment_amount" name="payment_amount" value="" placeholder="Enter Amount" autocomplete="off" required>
+                            </div>  
                         </div>
                         <div class="col-6 mt-3">
-                            <label for="payment_date">Payment Date</label>
-                            <input class="form-control form-control-inline" type="text" id="payment_date" name="payment_date" value="" placeholder="MM/DD/YYYY" autocomplete="off" required>
+                            <div class="form-group">
+                                <label class="form-label" for="payment_date">Payment Date</label>
+                                <input class="form-control m-input" type="text" id="payment_date" name="payment_date" value="" placeholder="MM/DD/YYYY" autocomplete="off" required>
+                            </div>
                         </div>
-
-
                     </div>
                 </div>
                 <div class="m-portlet__foot m-portlet__foot--fit">
                     <div class="m-form__actions">
                         <div class="row">
                             <div class="col-md-12">
-                                <button type="submit" class="btn default btn-success mt-4">Submit</button>
+                                <button type="submit" class="btn default btn-success">Submit</button>
+                                <a class="btn btn-secondary" href="<?= site_url() ?>admin/module/module-subscription/<?= $module_data->module_id ?>">Cancel</a>
                             </div>
                         </div>
                     </div>
@@ -97,22 +98,24 @@ $this->load->view("layout/header");
             </form>
         </div>
     </div>
-    <div class="m-portlet m-portlet--mobile ">
-        <div class="m-portlet__head-caption bg-white mt-20 rounded-12 p-3" style="display:inline-flex;margin-top: 20px;width: 100%;">
-            <div class="m-portlet__head-title">
-                <span class="m-portlet__head-icon m--hide">
-                    <i class="la la-gear"></i>
-                </span>
-                <h3 class="m-portlet__head-text">
-                    Payment History
-                </h3>
+
+    <div class="m-portlet m-portlet--mobile">
+        <div class="m-portlet__head bg-white" style="margin-top: 75px; border-radius: 5px 5px 0px 0px;">
+            <div class="m-portlet__head-caption" style="display:inline-flex;margin-top: 20px;width: 100%;">
+                <div class="m-portlet__head-title">
+                    <span class="m-portlet__head-icon m--hide">
+                        <i class="la la-gear"></i>
+                    </span>
+                    <h3 class="m-portlet__head-text">
+                        Payment History
+                    </h3>
+                </div>
             </div>
         </div>
-     
         <div class="m-portlet__body">
-            <div class="table-responsive" style="overflow: hidden;">
-                <table class="table display nowrap" id="sample_1">
-                    <thead class="thead-light">
+            <div class="table-responsive" style="overflow: visible;">
+                <table class="table display table-bordered nowrap resourceTbl2" id="sample_1">
+                    <thead>
                         <tr>
                             <th>UTR Number</th>
                             <th>Payment Amount</th>
@@ -129,15 +132,16 @@ $this->load->view("layout/header");
 
 
 <?php $this->load->view("layout/footer"); ?>
-<?php $this->load->view("layout/DatatableJsCss"); ?>
 <?php $this->load->view("layout/newDesignJsCss"); ?>
+<?php $this->load->view("layout/DatatableJsCss"); ?>
+
 <script type="text/javascript">
     $('#payment_date').datepicker();
     $('#sample_1').DataTable().destroy();
     $('#sample_1').dataTable({
         ordering: false,
         order: [],
-        dom: 'fBrtlip',
+        dom: '<"top"fB><"middle"rt><"bottom"lip>', //'fBrtlip',
         pageLength: 10,
         processing: true,
         serverSide: true,
@@ -156,7 +160,7 @@ $this->load->view("layout/header");
             text: '<img src="<?= site_url(); ?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
             titleAttr: 'Excel',
             exportOptions: {
-                columns: ':not(:last-child)', // Optional: excludes the last column if there's an Action column
+                //columns: ':not(:last-child)', // Optional: excludes the last column if there's an Action column
             }
         }],
 

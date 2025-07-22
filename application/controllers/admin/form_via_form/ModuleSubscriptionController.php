@@ -292,6 +292,7 @@ class ModuleSubscriptionController extends CI_Controller
 
         $this->data['subscription_id'] = $subscriptionId;
         $this->data['module_data'] = $moduleData;
+        $this->data['active_module'] = 'module_controls';
 
         // echo '<pre>';print_r($this->data); echo '</pre>';exit;
         $this->load->view('module/module_new/module_subscription_renew', $this->data);

@@ -434,7 +434,7 @@ $this->load->view("layout/header");
                                 <?php endif; ?>
                                 <!-- Module Subscription added by @maulik@11-03-2024 -->
                                 <div class="col-2 controls_btn">
-                                    <a class="btn module_subscription" href="<?= site_url(); ?>admin/module/module-subscription/<?= $module_id ?>" rel=" <?= $fvf_main_form_id; ?>" title="Module Subscription"><img src="<?= site_url() . MAIN_UPLOAD_PATH; ?>assets/image_used/module_control/card-add.png" style="height: 40px; width: 40px;" alt="no img" />
+                                    <a class="btn module_subscription" href="<?= site_url(); ?>admin/module/module-subscription/<?= $module_id ?>" rel=" <?= $fvf_main_form_id; ?>" title="Module Subscription"><img src="<?= $base_url ?>assets/image_used/card-add.svg" style="height: 40px; width: 40px;" alt="no img" />
                                         <h5 class="pt-2">Module Subscription</h5>
                                     </a>
                                 </div>
