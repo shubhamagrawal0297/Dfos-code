@@ -86,6 +86,8 @@ class FormApprovalControllerApi extends REST_Controller {
                 $argans = (object)array(
                     "fvf_main_audit_id"=>$audit->fvf_main_audit_id,"fvf_form_main_question"=>$audit->fvf_form_main_question,"sku_id"=>$audit->sku_id,"resource_id"=>$audit->resource_id,"is_display_resource"=>$audit->is_display_resource,"resource_label"=>$infraLabel->resource,
                     "sku_label"=>$audit->sku_question,
+                    "area_id"=> $audit->area_id,//@kiran@22072025#areainActivityTTm
+                    "module_id" => $module_id, //@kiran@22072025#areainActivityTTm
                     "created_at"=>$audit->audit_date //@kiran@09062025#imageinactivity
                 );
                 $auditansData = $this->Form_audit_model->getAuditResourceAnswerApi($argans);
@@ -233,7 +235,10 @@ class FormApprovalControllerApi extends REST_Controller {
                 //End-process-categorization
 
                 //@kiran@03012024-Activity main-answer
-                $argans = (object)array("fvf_main_audit_id"=>$audit->fvf_main_audit_id,"fvf_form_main_question"=>$audit->fvf_form_main_question,"sku_id"=>$audit->sku_id,"resource_id"=>$audit->resource_id,"is_display_resource"=>$audit->is_display_resource,"resource_label"=>$infraLabel->resource,"sku_label"=>$audit->sku_question);
+                $argans = (object)array("fvf_main_audit_id"=>$audit->fvf_main_audit_id,"fvf_form_main_question"=>$audit->fvf_form_main_question,"sku_id"=>$audit->sku_id,"resource_id"=>$audit->resource_id,"is_display_resource"=>$audit->is_display_resource,
+                "area_id"=> $audit->area_id,//@kiran@22072025#areainActivityTTm
+                "module_id" => $module_id, //@kiran@22072025#areainActivityTTm
+                "resource_label"=>$infraLabel->resource,"sku_label"=>$audit->sku_question);
                 $auditansData = $this->Form_audit_model->getAuditResourceAnswerApi($argans);
                 $audit->resource_name = $auditansData->resource_name;
                 $audit->resource_label = $auditansData->resource_label;
