@@ -84,6 +84,7 @@
 				</div>
 			</div>
 			<div id="filter_div">
+				<?=$this->load->view('layout/flash_messages.php');?>
 				<table class="table-bordered display nowrap" id="sample_1" style="width:100%;">
 					<thead>
 						<tr>
@@ -178,11 +179,12 @@ function ajaxTableLoad(is_filter=null){
             {
             	data:"",
                 render: function (data, type, full, meta) {
-                	if(full.form_unique_number){
-                		return `<a class="btn btn-primary" href="${site_url}admin/formviaform/report/checksheet-combined/img-zip-download?audit_id=${full.fvf_main_audit_id}">Export-Images</a>`;
-                	}else{
-                		return "";
-                	}
+                	//if(full.form_unique_number){
+					//@kiran@22072025 - form_unique_number condition removed as it is not mandatory
+                	return `<a class="btn btn-primary" href="${site_url}admin/formviaform/report/checksheet-combined/img-zip-download?audit_id=${full.fvf_main_audit_id}">Export-Images</a>`;
+                	// }else{
+                	// 	return "";
+                	// }
                 }
             }
         ]
