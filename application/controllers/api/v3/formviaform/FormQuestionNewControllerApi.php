@@ -227,6 +227,7 @@ class FormQuestionNewControllerApi extends REST_Controller
             }
             //end@kiran@30042025
 
+            $apiAnswersData = []; //@mitesh@23072024#FeatureApiAnsTypeExcludeSameOption - Save as draft api answers data
             foreach ($sections as $key => $section) {
                 $fvf_section_id = $section->fvf_section_id;
                 
@@ -299,6 +300,9 @@ class FormQuestionNewControllerApi extends REST_Controller
                         if ($answerData):
                             $answerData->fvf_main_field_workflow_targetdate = $question->fvf_main_field_workflow_targetdate; //TargetDate issue workflow
                             $question->answer_object = $this->getAuditCloneData($answerData);
+
+                            //@mitesh@23072024#FeatureApiAnsTypeExcludeSameOption - Save as draft api answers data
+                            $apiAnswersData[$fvf_main_field_id][] = $question->answer_object->answer ?? ''; 
                         endif;
                     endif;
                     //End Clone //End@kiran@02082024#saveasdraftapikiran
@@ -483,6 +487,12 @@ class FormQuestionNewControllerApi extends REST_Controller
                     $questionArray[] = $question;
                 }
                 $section->question_data = $questionArray;
+
+                //@mitesh@23072024#FeatureApiAnsTypeExcludeSameOption - Save as draft api answers data
+                if ($isDraftClone && $fvf_main_audit_id)
+                {
+                    $section->saved_api_answer_data = $apiAnswersData;
+                }
                 $section->is_repeat_label = $section->is_repeat_label ?? 'Repeat Questions(s)';
 
                 //@kiran@02082024#saveasdraftapikiran

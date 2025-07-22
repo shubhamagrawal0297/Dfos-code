@@ -542,7 +542,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     for ($sCount = 0; $sCount < $totalSections; $sCount++) {
     ?>
         $('.DynamicSelect_' + <?= $sCount ?>).select2({
-            placeholder: "--- Select ---",
+            placeholder: "--- Select Value ---",
             width:'style'
         });
     <?php
@@ -672,6 +672,25 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         $(".section_delete_div_" + section_id).show();
                     }
                     // end@mitesh07052025#FeatureAuditEdit - Hide delete button if only 1 section left of same section id in repeat
+
+
+                    // @mitesh@21072025#FeatureApiAnsTypeExcludeSameOption 
+                    $(`.api-select-${nextRepeatSectionNumber}[data-section-id='${section_id}']`).each(function() {
+                        var apiQuestionSelector = $(this);
+                        var selectedQuestionId = $(this).attr("data-question-id"); //New binded div having api answer type -- on click of repeat section
+                        
+                        $(".api_answer_type_exclude_option").each(function() {
+                            var selectedValue = $(this).val(); // Get the selected value from the select tag
+                            var question_id = $(this).attr("data-question-id"); // Get question ID from the select tag
+                            var selectedOption = $(this).find("option:selected");
+                            var answer = selectedOption.text().trim(); // Get selected option text (answer)
+                            var option_id = selectedOption.attr("data-optionid"); // Get option ID
+
+                            if (question_id && option_id && selectedValue && selectedQuestionId == question_id) {
+                                apiQuestionSelector.find(`option[value='${selectedValue}']`).remove();
+                            }
+                        });
+                    });
                 }
             }
         });
