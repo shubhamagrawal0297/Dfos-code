@@ -2289,8 +2289,11 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         }
                         var is_na = $('#is_na_id_' + id_v).val(); // Check if NA is marked for this question @kiran@03062025
                         if (!sliderInteracted[sliderId] && is_na != 1) {
-                            $("#slider-error" + id_v).show();
-                            hasError = true;
+                            if($("#slider-error" + id_v).length)
+                            {
+                                $("#slider-error" + id_v).show();
+                                hasError = true;
+                            }
                         } else {
                             $("#slider-error" + id_v).hide();
                         }
@@ -2426,6 +2429,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         continue;
                     }
                     if (!sliderInteracted[sliderId]) {
+                        if($("#vrange_slider_" + id_v).length == 0) {
+                            continue; //If slider not found then skip
+                        }
                         let is_question_terminate = $("#vrange_slider_" + id_v).closest('.audit-question-div').attr('class')
                             .includes('disabledbutton');
                         if (is_question_terminate) {
@@ -2434,8 +2440,11 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                             $("#slider-error" + id_v).hide();
                         } else {
                             if ($("#is_na_id_" + id_v).val() != 1 && !isDefaultAnsAccept) { //Check if selected range slider marked as NA or not and isDefaultAnsAccept flag is OFF
-                                $("#slider-error" + id_v).show();
-                                allSlidersInteracted = false;
+                                if($("#slider-error" + id_v).length)
+                                {
+                                    $("#slider-error" + id_v).show();
+                                    allSlidersInteracted = false;
+                                }
                             }
                         }
                     } else {
