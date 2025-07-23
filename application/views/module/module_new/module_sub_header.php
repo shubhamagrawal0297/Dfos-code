@@ -82,6 +82,12 @@ $module_controls = array('module_controls');
 <div class="row mb-0 p-4 bg-white ml-0 mr-0 mt-20">
     <div class="col-md-12 btn-twin-header pl-0 pr-0">
         <div class="btn-div">
+            <a href="<?= site_url(); ?>admin/module/list/controls/<?= $module_id ?>" class="btn btn-twins 
+        <?= in_array($active_module, $module_controls)  ? 'btn-success' : 'btn-default'; ?>">
+                Module Control
+            </a>
+        </div>
+        <div class="btn-div">
             <a href="<?= site_url(); ?>admin/module/info/<?= $module_id ?>" class="btn btn-twins 
          <?= in_array($active_module, $module_info) ? 'btn-success' : 'btn-default'; ?>">
                 Module Info
@@ -97,14 +103,5 @@ $module_controls = array('module_controls');
                 Module Details
             </a>
         </div>
-        <div class="btn-div">
-            <a href="<?= site_url(); ?>admin/module/list/controls/<?= $module_id ?>" class="btn btn-twins 
-        <?= in_array($active_module, $module_controls)  ? 'btn-success' : 'btn-default'; ?>">
-                Module Control
-            </a>
-        </div>
-
-
-
     </div>
 </div>
