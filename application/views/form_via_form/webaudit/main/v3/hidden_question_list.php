@@ -119,7 +119,7 @@
                                 }
                                 ?>
                             </div>
-                            <div class="col-10">
+                            <div class="col-10 pl-0 ml-4">
                                 <label class="" style=""><?= $value_oqqnop->ans_opt_question_name; ?></label>
                             </div>
                         </div>
