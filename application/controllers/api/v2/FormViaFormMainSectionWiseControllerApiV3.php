@@ -918,7 +918,9 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                     !$isAuditEditMode && 
                     !$isCloneAudit && 
                     !$is_resubmit_icon && 
-                    $audit_data && $audit_data->is_draft_save == 0
+                    $audit_data && 
+                    $audit_data->is_draft_save == 0 &&
+                    !$linked_mainaudit_id
                 ){
                     $status = "error";
                     $message = "This audit has already been submitted. You can check it in the activity screen.";
