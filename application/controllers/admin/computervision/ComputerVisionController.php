@@ -3596,6 +3596,7 @@ class ComputerVisionController extends CI_Controller
                 $plc_address = isset($data[5]) && trim($data[5]) !== '' ? addslashes($data[5]) : "";
                 $ip_address = isset($data[6]) && trim($data[6]) !== '' ? addslashes($data[6]) : "";
                 $tag_classification = isset($data[7]) && trim($data[7]) !== '' ? addslashes($data[7]) : "Sensor";
+                $parameter_datatype = isset($data[8]) && trim($data[8]) !== '' ? addslashes($data[8]) : null;
 
                 if($virtual_production_status == 1){
                     $check_already_status = $this->SitefunctionIot->get_data_by_id("ank_tags","resource_id",$resource_id,"*",array("virtual_production_status"=>1,"deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
@@ -3640,11 +3641,11 @@ class ComputerVisionController extends CI_Controller
                         "user_id" => $this->user_id,
                         "tag_type" => $tag_type,
                         "parameter_name" => $parameter_name,
+                        "parameter_datatype" => $parameter_name == 'counter' ? $parameter_datatype : null,
                         "data_type" => $data_type,
                         "data_length" => $data_type == 'tinyint' ? 3 : $d_length,
-                        "virtual_production_status" => $virtual_production_status,
+                        "virtual_production_status" => $parameter_name == 'boolean' ?  $virtual_production_status : 0,
                         // "cycle_time_status" => $cycle_time_status,
-                        // "parameter_datatype" => $parameterDataType,
                         "tag_classification" => $tag_classification,
                         // "field_type" => $field_type,
                         "plc_address" => $plc_address,
