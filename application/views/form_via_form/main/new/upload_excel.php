@@ -230,7 +230,7 @@ if ($mainform_data->is_secondary == 1) {
                                 </a>
                                  <!-- @uditprajapati@22072025 - upload excel file -->
            
-                                <a class="btn btn-primary"  target="_blank" href="<?= site_url(); ?>uploads/form_via_form/excels/<?=$company_id?>/<?=$module_id?>/<?=$fvf_main_form_id?>/PQCS1.xlsx">Download</a>
+                                <a class="btn btn-primary"  target="_blank" href="<?= site_url(); ?>uploads/form_via_form/<?=$company_id?>/<?=$module_id?>/<?=$fvf_main_form_id?>/pqcs-files/PQCS1.xlsx">Download</a>
                             </div>
                         </div>
                     </div>
@@ -278,7 +278,7 @@ if ($mainform_data->is_secondary == 1) {
                                 </a>
                                 <!-- @uditprajapati@22072025 - upload excel file -->
         
-                                <a class="btn btn-primary"  target="_blank" href="<?= site_url(); ?>uploads/form_via_form/excels/<?=$company_id?>/<?=$module_id?>/<?=$fvf_main_form_id?>/PQCS2.xlsx">Download</a>
+                                <a class="btn btn-primary"  target="_blank" href="<?= site_url(); ?>uploads/form_via_form/<?=$company_id?>/<?=$module_id?>/<?=$fvf_main_form_id?>/pqcs-files/PQCS2.xlsx">Download</a>
                     
                             </div>
                         </div>

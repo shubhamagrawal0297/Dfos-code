@@ -5991,7 +5991,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $module_id = $form_via_form_main_form[0]->module_id;
                 $company_id = $form_via_form_main_form[0]->company_id;
                 // Construct dynamic upload path
-                $uploadPath = FCPATH . "uploads/form_via_form/excels/{$company_id}/{$module_id}/{$fvf_main_form_id}/";
+                $uploadPath = FCPATH . "uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/";
                 //  echo $uploadPath;
 
                 // Create folder recursively if not exists
@@ -10943,7 +10943,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $module_id = $form_via_form_main_form[0]->module_id;
                 $company_id = $form_via_form_main_form[0]->company_id;
                 // Construct dynamic upload path
-                $uploadPath = FCPATH . "uploads/form_via_form/excels/{$company_id}/{$module_id}/{$fvf_main_form_id}/";
+                $uploadPath = FCPATH . "uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/";
                 //  echo $uploadPath;
 
                 // Create folder recursively if not exists
