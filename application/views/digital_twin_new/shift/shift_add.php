@@ -74,6 +74,7 @@
 				<div class="form-group">
 					<label for="start_day_status">Start Day <span class="required-star">*</span></label>
 					<select class="form-control" name="start_day_status" id="start_day_status" required onchange="calculatehour();">
+						<option value="" <?= (empty($shift_edit) ? 'seelcted' : '') ?>></option>
 						<option value="0" <?= (!empty($shift_edit) && $shift_edit->start_day == '0' ? 'selected' : ''); ?>>Current Day</option>
 						<option value="1" <?= (!empty($shift_edit) && $shift_edit->start_day == '1' ? 'selected' : ''); ?>>Next Day</option>
 					</select>
@@ -83,6 +84,7 @@
 				<div class="form-group">
 					<label for="end_day_status">End Day <span class="required-star">*</span></label>
 					<select class="form-control" name="end_day_status" id="end_day_status" required onchange="calculatehour();">
+						<option value="" <?= (empty($shift_edit) ? 'seelcted' : '') ?>></option>
 						<option value="0" <?= (!empty($shift_edit) && $shift_edit->end_day == '0' ? 'selected' : ''); ?>>Current Day</option>
 						<option value="1" <?= (!empty($shift_edit) && $shift_edit->end_day == '1' ? 'selected' : ''); ?>>Next Day</option>
 					</select>

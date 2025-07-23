@@ -294,8 +294,8 @@ $this->load->view("layout/header");
 	function calculatehour() {
 		var start_time = $('#start_time').val();
 		var end_time = $('#end_time').val();
-		var start_day_status = $("input[name='start_day_status']:checked").val();
-		var end_day_status = $("input[name='end_day_status']:checked").val();
+		var start_day_status = $("select[name='start_day_status']").val();
+		var end_day_status = $("select[name='end_day_status']").val();
 		var currentDate = moment().format("YYYY-MM-DD");
 		var nextDate = moment().add(1, 'days').format("YYYY-MM-DD");
 		// var timeDiff = moment.duration(nextDate.diff(currentDate)).asHours()
@@ -312,14 +312,26 @@ $this->load->view("layout/header");
 		if (end_day_status == 1) {
 			var end_day = nextDate + ' ' + end_time;
 		}
-
+		console.log('start_time', start_time);
+		console.log('end_time', end_time);
+		console.log('start_day_status', start_day_status);
+		console.log('end_day_status', end_day_status);
+		console.log('start_day', start_day);
+		console.log('end_day', end_day);
 		var startDate = moment(start_day, "YYYY-MM-DD H:mm:ss");
 		var endDate = moment(end_day, "YYYY-MM-DD H:mm:ss");
-
+		
 		// Calculate the time difference
 		var duration = moment.duration(endDate.diff(startDate));
 		var hours = duration.asHours();
-		$('#total_hours').val(hours);
+		if(start_day_status == '' || end_day_status == '') {
+			hours = 0;
+			$('#total_hours').val(hours);
+		} else {
+			//hours = hours.toFixed(2); // Round to 2 decimal places
+			$('#total_hours').val(hours);
+		}
+		//$('#total_hours').val(hours);
 		// total_hours
 
 		// debugger;
