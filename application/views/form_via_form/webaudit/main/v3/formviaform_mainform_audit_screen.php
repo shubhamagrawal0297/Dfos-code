@@ -685,8 +685,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                             var selectedOption = $(this).find("option:selected");
                             var answer = selectedOption.text().trim(); // Get selected option text (answer)
                             var option_id = selectedOption.attr("data-optionid"); // Get option ID
+                            var excludeSameOption = $(this).attr("data-exclude-same-option"); // if exclude same option == 1 then and then remove the selected option in repeat section
 
-                            if (question_id && option_id && selectedValue && selectedQuestionId == question_id) {
+                            if (question_id && option_id && selectedValue && (selectedQuestionId == question_id) && excludeSameOption == 1) {
                                 apiQuestionSelector.find(`option[value='${selectedValue}']`).remove();
                             }
                         });

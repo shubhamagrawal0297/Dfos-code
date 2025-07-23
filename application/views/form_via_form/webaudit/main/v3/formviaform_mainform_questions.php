@@ -770,9 +770,9 @@
                                 data-question-id = question id added                        
                             */
 
-                            // @mitesh@21072025#FeatureApiAnsTypeExcludeSameOption
+                            // @mitesh@21072025#FeatureApiAnsTypeExcludeSameOption -- if drilldown_exclude_same_option == 1 then and then exclude will work else work normal
                             $excludeOption = []; 
-                            if(isset($value_sec->saved_api_answer_data) && $value_sec->saved_api_answer_data)
+                            if(isset($value_sec->saved_api_answer_data) && $value_sec->saved_api_answer_data && $value->drilldown_exclude_same_option == 1)
                             {
                                 $apiAnswers = $value_sec->saved_api_answer_data;
                                 $excludeOption = isset($apiAnswers->{$value->fvf_main_field_id}) ? $apiAnswers->{$value->fvf_main_field_id} : [];
@@ -788,6 +788,7 @@
                                 class="<?= in_array($value->fvf_main_field_type, $drillDownEnabledAnswerTypes) ? 'dropdown_answer_type_drilldown' : '' ?> required_input form-control DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> api_answer_type_<?= $value->fvf_main_field_id; ?> question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> api-select-<?= $uniqueSectionCount ?> api_answer_type_exclude_option"
                                 data-question-type='<?= $value->fvf_main_field_type ?>'
                                 data-section-id="<?= $value_sec->fvf_section_id; ?>"
+                                data-exclude-same-option="<?= $value->drilldown_exclude_same_option; ?>"
                                 id="api_answer_type_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                 name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
                                 onchange="return apiDropdownChange(this,'<?= $value->fvf_main_field_id; ?>','<?= $uniqueSectionCount ?>')"
