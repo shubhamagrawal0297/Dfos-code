@@ -3079,9 +3079,6 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         //@kiran@17102024#answerreferenceaudit
         $is_answer_reference_audit = $this->input->post("is_answer_reference_audit");
-        
-        //@mitesh@19032025#DrillDownExcludeRepeatSelection
-        $drilldown_exclude_same_option = $this->input->post("drilldown_exclude_same_option");
 
         //@kiran@10012025#questionncapprovers - Question level NC approvers
         $question_nc_approvers = $this->input->post('question_nc_approvers');
@@ -3140,6 +3137,9 @@ class FormViaFormMainQuestionController extends CI_Controller
             if ($ans_type != 'Radio') {
                 $is_submit_onselect[$qkey] = 0;
             }
+
+            //@mitesh@19032025#DrillDownExcludeRepeatSelection
+            $drilldown_exclude_same_option = $this->input->post("drilldown_exclude_same_option_".strtolower($ans_type)); //@mitesh@23072025#DrillDownExcludeRepeatSelection
 
             //@gunjan@13072024 - Add informationTextColor,informationCheckbox, specificationTextColor,specificationCheckbox for question informationa nd specification in json format
             $infoData = array();
