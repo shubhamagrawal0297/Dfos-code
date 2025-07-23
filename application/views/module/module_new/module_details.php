@@ -273,12 +273,21 @@ $this->load->view("layout/header");
                     <?php foreach ($list as $row): ?>
                         <tr>
                             <td>
-                                <a href="<?= site_url(); ?>admin/module/details/<?= $row->module_id; ?>?module_details_id=<?= $row->id; ?>">
+                                <div class="dropdown">
+                                    <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
+                                        <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">
+                                    </a>
+                                    <div class="dropdown-menu dropdown-menu-right">
+                                        <a title="Edit" class="dropdown-item" href="<?= site_url(); ?>admin/module/details/<?= $row->module_id; ?>?module_details_id=<?= $row->id; ?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>
+                                        <a title="Delete" class="dropdown-item" href="<?= site_url(); ?>admin/module/details/storeDetails/delete/<?= $row->id; ?>" onclick="return confirm('Are you sure want to delete?')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
+                                    </div>
+                                </div>
+                                <!-- <a href="<?= site_url(); ?>admin/module/details/<?= $row->module_id; ?>?module_details_id=<?= $row->id; ?>">
                                     <i class="flaticon-edit-1 editIcon"></i>
                                 </a>
                                 <a href="<?= site_url(); ?>admin/module/details/storeDetails/delete/<?= $row->id; ?>" onclick="return confirm('Are you sure want to delete?')">
                                     <i class="fa fa-trash-o deleteIcon"></i>
-                                </a>
+                                </a> -->
                             </td>
                             <td><?= $row->consultant_name; ?></td>
                             <td><?= $row->po_number; ?></td>

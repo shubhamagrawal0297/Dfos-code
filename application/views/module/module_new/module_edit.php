@@ -224,7 +224,6 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                         <div class="m-portlet__body">
                             <div class="row">
                                 <?php if ($user_role != 5) : ?>
-
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label for="example-text-input" class="form-label">
@@ -243,8 +242,6 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                             </select>
                                         </div>
                                     </div>
-
-
                                     <div class="col-md-6">
                                         <div class="form-group">
                                             <label for="example-email-input" class="form-label">
@@ -253,33 +250,35 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                             <input class="form-control m-input" type="text" value="<?= $edit_data ? $edit_data->module_name : ''; ?>" name="module_name" required="">
                                         </div>
                                     </div>
-
-
-
-
-
                                 <?php endif; ?>
 
                                 <?php if ($user_role == 5) : ?>
                                     <input type="hidden" name="module_type" value="<?= $edit_data->module_type ?>">
                                 <?php endif; ?>
                                 <div class="col-md-6">
-                                    <div class="form-group d-flex align-items-center flex-wrap mt-3 ml-3" style="gap: 30px;">
+                                    <div class="form-group d-flex align-items-center flex-wrap mt-3" style="gap: 30px;">
                                         <!-- IOT Tab Checkbox -->
                                         <?php if ($edit_data && $edit_data->module_type == "audit") : ?>
-                                           <div class="m-checkbox-inline mt-1">
-    <label class="m-checkbox m-checkbox--brand">
-        <input type="checkbox" name="is_iot_tab" value="1" <?= ($edit_data->is_iot_tab == 1) ? "checked" : ''; ?>>
-        Enable IOT Tab
-        <span></span>
-    </label>
-</div>
+                                            <div class="m-checkbox-inline mt-1">
+                                                <label class="m-checkbox m-checkbox--brand">
+                                                    <input type="checkbox" name="is_iot_tab" value="1" <?= ($edit_data->is_iot_tab == 1) ? "checked" : ''; ?>>
+                                                    Enable IOT Tab
+                                                    <span></span>
+                                                </label>
+                                            </div>
 
                                         <?php endif; ?>
 
                                         <!-- Aggregator Module Checkbox -->
                                         <?php if ($edit_data && $edit_data->module_type == "form_via_form") : ?>
-
+                                            <div class="m-checkbox-inline mt-1 aggregateTabDiv">
+                                                <label class="m-checkbox m-checkbox--brand">
+                                                    <input type="checkbox" name="is_aggregator" value="1" <?= ($edit_data && $edit_data->is_aggregator == 1) ? "checked" : ''; ?> >
+                                                    Is Aggregator Module
+                                                    <span></span>
+                                                </label>
+                                                <!-- <input type="checkbox" name="is_aggregator" value="1" <?= ($edit_data && $edit_data->is_aggregator == 1) ? "checked" : ''; ?> style="height:17px;width:17px;">&nbsp; Is Aggregator Module&nbsp;&nbsp;&nbsp; -->
+                                            </div>
 
                                             <!-- Hierarchical Approval Checkbox -->
                                             <div class="m-checkbox-inline mt-1">
@@ -368,7 +367,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
                                 $thumbnailImage = site_url('assets/image_used/module_control/Frame.png'); //@mitesh@10072025#ModuleThumbImage
                                 ?>
 
-                                <img id="edit-module-image" src="<?= $module_image ?>" onerror="this.onerror=null; this.src='<?= $thumbnailImage ?>';" width="90" style="border: 1px solid black;background: grey;margin-top: 10px; margin-left:17px;">
+                                <img id="edit-module-image" src="<?= $module_image ?>" onerror="this.onerror=null; this.src='<?= $thumbnailImage ?>';" width="90" style="border: 1px solid black;background: grey;margin-top: 10px; margin-left:17px; width: 67px; height: 67px;">
 
                                 <input type="hidden" id="imageValue" value="<?php echo $module_image; ?>">
                                 <!--@gunjan@11062024-Update color for module section with preview-->
