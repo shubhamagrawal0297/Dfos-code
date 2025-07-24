@@ -1495,6 +1495,20 @@ class ComputerVisionController extends CI_Controller
         }
         $insertData['created_at'] = CURRENT_DATETIME;
         $data_insert_id = $this->Sitefunction->insertData("ank_analog", $insertData);
+
+        // @Nilesh@22072025 bot call api on create new alarm
+        $this->load->model('v3/BotModel');
+        $botdataarg = array(
+            "alarm_id" => $alarm_id,
+            "created_at" => CURRENT_DATETIME,
+            "url" => site_url()
+        );
+        $result = $this->BotModel->createAlarmButtonStatic($botdataarg);
+        if (!$result) {
+            return false;
+        }
+        // end
+
         $this->session->set_flashdata('success', 'Insert Successfully.');
         redirect($url);
     }
@@ -1549,6 +1563,18 @@ class ComputerVisionController extends CI_Controller
             }
             $insertData['created_at'] = CURRENT_DATETIME;
             $data_insert_id = $this->Sitefunction->insertData("ank_analog", $insertData);
+            // @Nilesh@22072025 bot call api on create new alarm
+            $this->load->model('v3/BotModel');
+            $botdataarg = array(
+                "alarm_id" => $alarm_id,
+                "created_at" => CURRENT_DATETIME,
+                "url" => site_url()
+            );
+            $result = $this->BotModel->createAlarmButtonStatic($botdataarg);
+            if (!$result) {
+                return false;
+            }
+            // end
             $this->session->set_flashdata('success', 'Insert Successfully.');
             redirect($url);
             die();
@@ -1623,6 +1649,18 @@ class ComputerVisionController extends CI_Controller
             }
             $insertData['created_at'] = CURRENT_DATETIME;
             $data_insert_id = $this->Sitefunction->insertData("ank_analog", $insertData);
+            // @Nilesh@22072025 bot call api on create new alarm
+            $this->load->model('v3/BotModel');
+            $botdataarg = array(
+                "alarm_id" => $alarm_id,
+                "created_at" => CURRENT_DATETIME,
+                "url" => site_url()
+            );
+            $result = $this->BotModel->createAlarmButtonStatic($botdataarg);
+            if (!$result) {
+                return false;
+            }
+            // end
             $this->session->set_flashdata('success', 'Insert Successfully.');
             redirect($url);
             die();
