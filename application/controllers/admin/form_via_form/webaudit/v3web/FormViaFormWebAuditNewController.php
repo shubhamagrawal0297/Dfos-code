@@ -1047,6 +1047,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $ans_opt_question_id = $this->input->post("ans_opt_question_id");
         $ans_opt_question_value = $this->input->post("ans_opt_question_value");
         $fvf_main_op_quest_audit_id = $this->input->post("fvf_main_op_quest_audit_id");//@mitesh@02072025#HiddenQuestionDrillDown
+        $hidden_answer_remark = $this->input->post("hidden_answer_remark");//@mitesh@24072025#NextLevelHiddenQuestionRemark
 
         $option_question_answer = $this->input->post("option_question_answer");
         $option_question_answer = ($option_question_answer && is_array($option_question_answer)) ? array_filter($option_question_answer) : [];
@@ -1281,6 +1282,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                                     $ar_add['ans_opt_question_id'] = $ans_opt_question_id[$key][$keyA][$keyQ][$keyoq];
                                     $ar_add['ans_opt_question_value'] = $ans_opt_question_value[$key][$keyA][$keyQ][$keyoq];
                                     $ar_add['fvf_main_op_quest_audit_id'] = $fvf_main_op_quest_audit_id[$key][$keyA][$keyQ][$keyoq];//@mitesh@02072025#HiddenQuestionDrillDown
+                                    $ar_add['answer_remark'] = $hidden_answer_remark[$key][$keyA][$keyQ][$keyoq];//@mitesh@24072025#NextLevelHiddenQuestionRemark
 
                                     $option_question_answer_pass[] = $ar_add;
                                 }

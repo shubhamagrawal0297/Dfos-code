@@ -60,7 +60,7 @@
                             'select',
                             <?= $value_opqn_qn->opt_question_id; ?>,
                             '<?= $uniqueSectionCount ?>'
-                            )"
+                            );hideShowHiddenRemark(this,'remark-div-<?= $question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>')"
                         class="required_input form-control DynamicSelectHidden hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>"
                         data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>"
                         id="option_question_dropdownAnswer<?= $question_id; ?>_<?= strtotime("now") ?>_<?= $uniqueSectionCount ?>_<?=rand(1,1000)?>"
@@ -78,6 +78,7 @@
                                 data-opt_question_id="<?= $value_oqqnop->opt_question_id; ?>"
                                 data-ans_opt_question_value="<?= $value_oqqnop->ans_opt_question_value; ?>"
                                 data-rel_option_exists="<?= $value_oqqnop->rel_option_exists; ?>"
+                                data-is-option-remark-required="<?= $value_oqqnop->is_option_remark_required; ?>"
                                 value="<?= $value_oqqnop->ans_opt_question_name; ?>"
                                 <?= ($value_oqqnop->ans_opt_question_name == $optQueAns || $optionCount==1) ? 'selected' : '' ?>>
                                 <?= $value_oqqnop->ans_opt_question_name; ?>
@@ -246,6 +247,14 @@
                         <a href="<?= isset($value_opqn_qn->answer_object_hide->answer_type_image_url) ? $value_opqn_qn->answer_object_hide->answer_type_image_url : 'javascript:void(0)' ?>" target="_blank"><img class="mt-3 mb-3" width="100" id="imagepreview_<?= $question_id; ?>_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>" src="<?= isset($value_opqn_qn->answer_object_hide->answer_type_image_url) ? $value_opqn_qn->answer_object_hide->answer_type_image_url : '' ?>" alt="" /></a>
                     </div>
                 <?php } ?>
+
+                <!-- //@mitesh@24072025#NextLevelHiddenQuestionRemark -->
+                <div class="mt-3 mb-3 remark-div-<?= $question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>" style="display: none;">
+                    <div class="question-name">
+                        <label class="form-label" style="font-size: 13px;">Remark</label>
+                        <textarea class="form-control" disabled name="hidden_answer_remark[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]"></textarea>
+                    </div>
+                </div>
 
             </div>
 

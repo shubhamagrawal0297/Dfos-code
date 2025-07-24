@@ -24,6 +24,19 @@
         $(".ans_opt_question_value_" + id + "_" + uniqueSectionCount).val(hiddenQuestionVal ? hiddenQuestionVal : "");
     }
 
+    // @mitesh@24072025#NextLevelHiddenQuestionRemark
+    function hideShowHiddenRemark(selectedElement,remarkClass)
+    {
+        $selectedElement = $(selectedElement);
+        if ($selectedElement.find('option:selected').attr('data-is-option-remark-required') == '1') {
+            $("."+remarkClass).show();
+            $("."+remarkClass).find('textarea').removeAttr('disabled');
+        } else {
+            $("."+remarkClass).hide();
+            $("."+remarkClass).find('textarea').attr('disabled', 'disabled');
+        }
+    }
+
     function checkboxCheckedOptionQuestion(thisa, id, uniqueSectionCount = '0') { //@mitesh@31012025 #StoreHiddenQuestionId - Added uniqueSectionCount for proper selection
         var selectedId = ".checkboxQuestionOpQuestion_" + id + "_" + uniqueSectionCount;
         var data = $(thisa).parents('.question-ans-options').find(selectedId + ':checked').map(function() {
