@@ -2024,7 +2024,7 @@ class ModuleController extends CI_Controller
 
         $this->session->set_flashdata('success', 'Updated Successfully');
         // redirect("admin/module/new/list");
-        redirect("admin/module/list/new");
+        redirect("admin/module/edit/" . $module_id);
     }
 
     public function moduleNew_delete()

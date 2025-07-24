@@ -69,7 +69,7 @@
 $offline_alert_url = "admin/module/offline/machine/alert/" . ($module_id ?? 0);
 $plan_alert_url = "admin/module/plan/expiry/alert/" . ($module_id ?? 0);
 $module_cr = "admin/module/cr/view/" . ($module_id ?? 0);
-$module_id = $this->uri->segment(6) ? $this->uri->segment(6) : ($this->uri->segment(5) ? $this->uri->segment(5) : $this->uri->segment(4)); // 5th segment is 1790
+//$module_id = $this->uri->segment(6) ? $this->uri->segment(6) : ($this->uri->segment(5) ? $this->uri->segment(5) : $this->uri->segment(4)); // 5th segment is 1790
 $module_info =  array('module_list', 'moddule_info');
 $module_edit =  array('module_edit');
 $module_info_report = array('module_view');
