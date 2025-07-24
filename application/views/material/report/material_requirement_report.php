@@ -151,7 +151,7 @@ $remarks = $this->ReportColumnDynamicModel->findReportColumnName($report_columns
   }
 });
      $('#userList').select2({
-    dropdownParent: $("#exampleModal")
+    //dropdownParent: $("#exampleModal")
   });
     $(document).ready(function () {
         $('#sample_2').on('init.dt', function() {
