@@ -44,27 +44,27 @@
     <div class="col-md-12 btn-twin-header pl-0 pr-0">
         <div class="btn-div">
             <a href="<?=site_url();?>admin/module/url" class="btn btn-twins <?=$active_report == 'dashboard' ? 'btn-success': 'btn-default';?> ">
-                Dashboard Report
-            </a>
-        </div>
-        <div class="btn-div">
-            <a href="<?=site_url();?>admin/external/report/add" class="btn btn-twins <?=$active_report == 'external' ? 'btn-success' : 'btn-default';?>">
-                External Report
+                External Dashboard
             </a>
         </div>
         <div class="btn-div">
             <a href="<?=site_url();?>admin/module/formviaform/ttm-dynamic-button?button_url_type=1" class="btn  btn-twins <?=$active_report == 'button' ? 'btn-success': 'btn-default';?>">
-                Button URL
+                Button URL (Task to Me)
             </a>
         </div>
         <div class="btn-div">
             <a href="<?=site_url();?>admin/module/formviaform/ttm-dynamic-button?button_url_type=2" class="btn btn-twins <?=$active_report == 'bot' ? 'btn-success': 'btn-default';?>">
-                BOT
+                BOT (Task to Me)
             </a>
         </div>
         <div class="btn-div">
             <a href="<?=site_url();?>admin/module/formviaform/qrlabel-redirection" class="btn btn-twins <?=$active_report == 'qr-label' ? 'btn-success': 'btn-default';?>">
                 Qr Label Redirection
+            </a>
+        </div>
+        <div class="btn-div">
+            <a href="<?=site_url();?>admin/external/report/add" class="btn btn-twins <?=$active_report == 'external' ? 'btn-success' : 'btn-default';?>">
+                External Report
             </a>
         </div>
     </div>
