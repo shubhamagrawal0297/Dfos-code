@@ -24,8 +24,8 @@ $selected_module = isset($user_data['selected_module']) ? $user_data['selected_m
 // Fetch logo data
 $array_logo = array("name_logo" => "yes", "login_logo" => "yes");
 $logo_data = $this->Sitefunction->logoUrlsDynamic($array_logo);
-//$name_logo = ((isset($design_option) && $design_option) || $selected_theme == 2) ? site_url() . '/assets/image_used/logo_n1.png'  : $logo_data['name_logo'];
-$name_logo = $logo_data['name_logo'];
+$name_logo = ((isset($design_option) && $design_option) || $selected_theme == 2) ? site_url() . '/assets/image_used/logo_n1.png'  : $logo_data['name_logo'];
+//$name_logo = $logo_data['name_logo'];
 $login_logo = $logo_data['login_logo'];
 
 // echo '<pre>';print_r($liveModuleStatusData);exit;
