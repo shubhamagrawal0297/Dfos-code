@@ -54,8 +54,6 @@ $remarkDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
 $this->load->view("layout/header");
 ?>
 
-
-
 <link href="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.css" rel="stylesheet">
 <style type="text/css">
 
@@ -81,7 +79,7 @@ $this->load->view("layout/header");
 
     table.dataTable tbody th,
     table.dataTable tbody td {
-        padding: 12px 10px !important;
+        /* padding: 12px 10px !important; */
     }
 
     .editIcon,
@@ -117,12 +115,10 @@ $this->load->view("layout/header");
     }
 
     .sort-option {
-        display: flex;
-        position: relative;
-        left: 17rem;
-        /* @maulik@29102024 - ## datatable default record selection dropdown added */
-        /* top: 4rem; */
-        top: 47px;
+        /* display: flex; */
+        /* position: relative; */
+        /* left: 17rem; */
+        /* top: 47px; */
         z-index: 95;
     }
 
@@ -252,14 +248,15 @@ $this->load->view("layout/header");
     }
 
     #sample_1 tbody div.d-flex {
-        scale: 0.8;
+        /* scale: 0.8; */
     }
 
     /* .select2-container {
         width: 110px !important;
     } */
     #sort_order {
-        width: 110px !important;
+        width: 180px !important;
+        padding: 9.5px 8px !important;
     }
 
     /* @maulik@29102024 - ## datatable default record selection dropdown added */
@@ -294,102 +291,120 @@ $this->load->view("layout/header");
     } */
 
     /* design ends by pravesh for rename of form name edit functionality */
+    .btn.btn-white{
+        width: 175px;
+        height: 38px;
+    }
+    .dt-buttons{
+        right: 0 !important;
+    }
+    .dt-buttons > button{
+        margin-right: 0 !important;
+    }
 </style>
 
 <div class="m-content">
-    <div class="mb-4">
-    	<?php if (isset($_GET['reference_form_id']) > 0) {
-        	$refvar = 1; ?>
-            	<a href="<?= site_url('admin/formviaform/gui/flow'); ?>" class="btn btn-success">Back</a>
-    	<?php } 
-        	else {
-        	$refvar = 0;
-    	} ?>
 
-        <?php if ($fvfflowview) { ?>
-            <!-- <a href="<?= site_url('admin/formviaform/gui/flow'); ?>" class="btn btn-success">OLD FLOW DATA</a> -->
-            <!-- <a href="<?= site_url('admin/formviaform/gui/flow/create/new'); ?>" class="btn btn-primary">Create New flow</a> -->
-        <?php } else { ?>
-            <!-- <a href="<?= site_url('admin/formviaform/gui/flow?fvfflowview=1'); ?>" class="btn btn-success">NEW FLOW DATA</a> -->
-            <!-- <a href="<?= site_url('admin/formviaform/gui/flow/create'); ?>" class="btn btn-primary">Create Form flow</a> -->
-        <?php } ?>
-
-        <!-- <a href="<?= site_url('admin/formviaform/gui/flow-old'); ?>" class="btn btn-secondary mr-3">Switch To Old</a> -->
-        <!-- @Maulik @27-05-2024 nc dynamic report button -->
-        <?php if (!empty($workflow_buttons)) : ?>
-            <?php foreach ($workflow_buttons as $workflow_button) : ?>
-                <!-- #M0307@maulik@03072024 - API button -->
-                <?php
-                //@kiran@05072024#botforbutton - BOT button 
-                if ($workflow_button->button_url_type == 2) :
-                ?>
-                    <a href='javascript:void(0)' data-id="<?= $workflow_button->modules_url_id ?>" class="btn btn-dark float-right btn-dynamic ml-3 mr-3 botApibutton"> <?= $workflow_button->title ?></a>
-                <?php elseif ($workflow_button->disp_new_tab == 2) : ?>
-                    <a href='javascript:void(0)' data-url="<?= $workflow_button->url ?>" class="btn btn-dark float-right btn-dynamic ml-3 mr-3 api-button"> <?= $workflow_button->title ?> </a>
-                <?php else : ?>
-                    <a href='<?= $workflow_button->url ?>' class="btn btn-dark mr-3" <?= $workflow_button->disp_new_tab == 1 ? 'target="_blank"' : '' ?>> <?= $workflow_button->title ?> </a>
+    <?php if (isset($_GET['reference_form_id']) > 0) {
+        $refvar = 1; ?>
+            <a href="<?= site_url('admin/formviaform/gui/flow'); ?>" class="btn btn-success">Back</a>
+    <?php } 
+        else {
+        $refvar = 0;
+    } ?>
+    <div class="row">
+        <div class="col-md-6 d-flex align-items-center flex-wrap">
+            <?php if ($refvar == 0) { ?>
+                <?php if ($isAllScheduleAvailable) : ?>
+                    <a href="<?= site_url('admin/formviaform/schedules-all'); ?>" class="btn btn-white hidden mr-3" style="width: 180px;height : 36px;"><img src="<?=site_url();?>/assets/image_used/note.svg" width="16px" style="margin-right: 8px;">All-Schedules</a>
                 <?php endif; ?>
-            <?php endforeach; ?>
-        <?php endif; ?>
-        <!-- End -->
-        <?php if ($refvar == 0) { ?>
-            <?php if ($isAllScheduleAvailable) : ?>
-                <a href="<?= site_url('admin/formviaform/schedules-all'); ?>" class="btn btn-secondary mr-3">All-Schedules</a>
-            <?php endif; ?>
-            <?php if ($isAddNewWorkflowAvailable) : ?>
-                <a href="<?= site_url('admin/formviaform/gui/flow/create/new'); ?>" class="btn btn-primary">Create New flow</a>
-            <?php endif; ?>
-        <?php } ?>
-    </div>
+                <?php if ($isAddNewWorkflowAvailable) : ?>
+                    <a href="<?= site_url('admin/formviaform/gui/flow/create/new'); ?>" class="btn btn-white hidden mr-3" style="width: 180px;height : 36px;" ><img src="<?=site_url();?>/assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Create New flow</a>
+                <?php endif; ?>
+            <?php } ?>
 
-    <div class="m-portlet m-portlet--mobile">
-        <?php $this->load->view("layout/flash_messages"); ?>
-        <div class="m-portlet__body">
-            <div class="form-group col-md-3 sort-option" style="display: none;">
-                <label for="sort_order" style="position: relative;top:7px !important;">Sorting : &nbsp;&nbsp;</label>
-                <select class="form-control" id="sort_order">
+            <div class="sort-option mr-3">
+                <select class="m-input form-control hidden" id="sort_order">
                     <option value="asc" selected>ASC</option>
                     <option value="desc">DESC</option>
                 </select>
             </div>
+        </div>
+        <div class="col-md-6">
+            <!-- <div class="row"> -->
+                
+                <!-- <div class="col-md-6"> -->
+                    <?php if (!empty($workflow_buttons)) : ?>
+                        <?php foreach ($workflow_buttons as $workflow_button) : ?>
+                            <!-- #M0307@maulik@03072024 - API button -->
+                            <?php
+                            //@kiran@05072024#botforbutton - BOT button 
+                            if ($workflow_button->button_url_type == 2) :
+                            ?>
+                                <a href='javascript:void(0)' data-id="<?= $workflow_button->modules_url_id ?>" class="btn btn-white hidden float-right btn-dynamic ml-3 mr-3 botApibutton" style="width: 180px;height : 36px;"><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" width="16px" style="margin-right: 8px;"><?= $workflow_button->title ?></a>
+                                <!--ml-3 mr-3-->
+                                <!-- mr-3 -->
+                            <?php elseif ($workflow_button->disp_new_tab == 2) : ?>
+                                <a href='javascript:void(0)' data-url="<?= $workflow_button->url ?>" class="btn btn-white hidden float-right btn-dynamic ml-3 mr-3  api-button" style="width: 180px;height : 36px;"><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" width="16px" style="margin-right: 8px;"><?= $workflow_button->title ?> </a>
+                            <?php else : ?>
+                                <a href='<?= $workflow_button->url ?>' class="btn btn-white hidden float-right mr-3" style="width: 180px;height : 36px;" <?= $workflow_button->disp_new_tab == 1 ? 'target="_blank"' : '' ?>><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" width="16px" style="margin-right: 8px;"><?= $workflow_button->title ?> </a>
+                            <?php endif; ?>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                <!-- </div> -->
+                
+                <!-- <div class="col-md-6">
+                    <span id="customExcelBtnContainer"></span>
+                    <span id="customSearchContainer"></span>
+                </div> -->
+            <!-- </div> -->
+        </div>
+    </div>
 
-            <table id="sample_1" class="table-responsive table-bordered display nowrap" style="width:100%">
-                <thead>
-                    <tr>
-                        <th>ID No.</th>
-                        <th>Controls</th>
-                        <th>Form Name</th>
-                        <th>Workflow Status</th> <!-- @pravesh@24052024 - Workflow Update status  -->
-                        <th>Version</th>
-                        <th><?=$remarkDynamicName->label_name?$remarkDynamicName->label_name:'Clone Remark';?></th>
-                        <!-- <th>Sub Forms</th> -->
-                        <th>Secondary-Forms</th>
-                        <th>Information-Form</th> <!--//@kiran@23052024#informationForm -->
-                        <!-- <th>Form type</th> -->
-                        <th>Upload Excel</th> <!--@pravesh@12062024 - Upload excel -->
-                        <!-- <th>Is Scheduled</th> -->
-                        <!-- <th>Workflow thumb</th> -->
-                        <th>Assigned Users</th>
-                        <th>Approvers</th>
-                        <?php if ($user_role == 2) : ?><!--  @maulik@20122024 -- ## show only to company admin -->
-                            <th>Send To Master</th> <!-- @Maulik@18122024 -##issendtomaster -->
-                        <?php endif; ?>
-                        <!-- <th>Resources</th> -->
-                        <!-- <th>Action</th> -->
-                        <!-- <th>Area Qrcodes</th> -->
-                        <!-- <th>Resource Qrcodes</th> -->
-                        <!-- <th>Only Access Via QR Code</th> -->
-                        <!-- <th>Only Allow Calendar</th> -->
-                        <!-- <?php if ($user_role == 2 || $user_role == 5) : ?>
-                        <th>Digital Audit</th>
-                    <?php endif; ?> -->
-                        <!-- <th>Cronjob Status</th> -->
-                        <!-- <th>Form Sequence</th> -->
-                    </tr>
-                </thead>
-                <tbody>
-                </tbody>
-            </table>
+    <div class="row">
+		<div class="col-md-12">
+            <!-- bg-white -->
+			<div class="m-portlet m-portlet--mobile  mt-20 rounded-12">
+				<!-- <div class="m-portlet__head bg-white">
+					<div class="m-portlet__head-caption">
+						<div class="m-portlet__head-title" style="width:100%;">
+							<span class="m-portlet__head-icon m--hide">
+								<i class="la la-gear"></i>
+							</span>
+							<h3 class="m-portlet__head-text">
+                                Workflow
+							</h3>
+						</div>
+					</div>
+				</div> -->
+                <?php $this->load->view("layout/flash_messages"); ?>
+                <div class="m-portlet__body">
+                    
+
+                    <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Controls</th>
+                                <th>Form Name</th>
+                                <th>Workflow Status</th> <!-- @pravesh@24052024 - Workflow Update status  -->
+                                <th>Version</th>
+                                <th><?=$remarkDynamicName->label_name?$remarkDynamicName->label_name:'Clone Remark';?></th>
+                                <th>Secondary-Forms</th>
+                                <th>Information-Form</th> <!--//@kiran@23052024#informationForm -->
+                                <th>Upload Excel</th> <!--@pravesh@12062024 - Upload excel -->
+                                <th>Assigned Users</th>
+                                <th>Approvers</th>
+                                <?php if ($user_role == 2) : ?><!--  @maulik@20122024 -- ## show only to company admin -->
+                                    <th>Send To Master</th> <!-- @Maulik@18122024 -##issendtomaster -->
+                                <?php endif; ?>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     </div>
 </div>
@@ -629,6 +644,7 @@ $this->load->view("layout/header");
 
 
 <?php $this->load->view("layout/footer"); ?>
+<?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 
 
@@ -636,7 +652,6 @@ $this->load->view("layout/header");
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js" integrity="sha512-VEd+nq25CkR676O+pLBnDW09R7VQX9Mdiij052gVCp5yVH3jGtH70Ho/UUv4mJDsEdTvqRCFZg0NKGiojGnUCw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="<?= site_url(); ?>assets/demo/demo3/custom/components/forms/widgets/select2.js" type="text/javascript"></script>
-<!-- <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script> -->
 
 <script type="text/javascript">
     let dataTable;
@@ -738,17 +753,59 @@ $this->load->view("layout/header");
         // @maulik@13092024 - ##WorkflowListingCookie
         dataTable = $('#sample_1').DataTable({
             order: [],
-            // dom: 'Bfrtip',
-            dom: 'lBfrtip',
-            buttons: [{
-                extend: 'excel',
-                text: 'Export to Excel'
-            }, ],
+            dom: 'fBrtlip',
+            scrollX: true,
+            buttons: [
+                //'excel'
+                {
+                    extend: 'excelHtml5',
+                    text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+                    titleAttr: 'Excel',
+                    exportOptions: {
+                        //columns: ':lt(6)', // Export only the first 6 columns (ID, QR, Name, Modules, Status, Show QR)
+                        //columns: ':gt(11)', // Export all columns except the first 11 (ID, Name, Email, Modules, User Role, User Type, Designation, Role Type, DOJ, Employee ID, Status)
+                        columns: [0, 2, 3, 4, 5, 6], // Export all columns
+                        //columns: ':not(:last-child)', // Export all columns except the last one (Action column)
+                        //columns: [0, 1, 3] // Only export columns at index 0, 1, and 3
+                        format: {
+                            body: function(data, row, column, node) {
+                                var table = $.fn.dataTable.Api('#sample_1');
+                                var rowData = table.row($(node).closest('tr')).data();
+                                
+                                // Get the actual DOM node instead of HTML string
+                                var cellContent = $(node).text().trim();    
+                                // Check switch state
+                                if(column === 4) {
+                                    if (rowData && rowData.location_status == 1) {
+                                        return cellContent + ' Active '; // Append 'Active' if switch is checked    
+                                    }    
+                                    return cellContent + ' Disabled '; // Append 'Active' if switch is checked
+                                }
+
+                                if(column === 5) {
+                                    if (rowData && rowData.is_showdetail_qrcode == 1) {
+                                        return cellContent + ' Active '; // Append 'Active' if switch is checked    
+                                    }    
+                                    return cellContent + ' Disabled '; // Append 'Active' if switch is checked
+                                }
+                                return cellContent;
+                            }
+                        }
+                    },
+                },
+            ],
+            "language": {
+                "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+                "searchPlaceholder": "Search",
+                "lengthMenu": '_MENU_ items per page',
+                "info": '_START_ - _END_ of _TOTAL_ items',
+            },
             pageLength: 10,
             "lengthMenu": [10, 50, 100, 200, 500], //@maulik@29102024 - ## datatable default record selection dropdown added
-            // "bSort": true,
+            "bSort": false,
             'processing': true,
             'serverSide': true,
+            "ordering": false,
             'serverMethod': 'post',
             // @maulik@13092024 - ##WorkflowListingCookie
             stateSave: true,
@@ -881,8 +938,10 @@ $this->load->view("layout/header");
                         let html = '';
                         //@gunjan@10072024-get main form section question.
                         let countQuestion = data.countQuestion;
-                        var backgroundColor = countQuestion > 0 ? 'green' : 'rgba(239, 239, 239)';
-                        var color = countQuestion > 0 ? '#fff' : '#343a40';
+                        var backgroundColor = countQuestion > 0 ? '#F8FAFC' : 'rgba(239, 239, 239)';
+                        var color = countQuestion > 0 ? '#fff' : 'rgba(239, 239, 239)';
+
+                        var imgView = countQuestion > 0 ? 'document-text-active.svg' : 'document-text.svg';
 
                         //@kiran@23062024#workflowApproveCheck - Hide Action buttons based on workflow apr status
                         let workApprovalStatus = parseInt(row.workflow_approve_status);
@@ -898,21 +957,29 @@ $this->load->view("layout/header");
                         var ref_form_id = `<?=$reference_form_id?>`;//@mitesh@05032025#
                         // end@maulik
 
-                        html += '<div class="d-flex">';
+                        html += '<div class="d-flex">'; 
+                        // d-flex
 
                         // if (userRole == 2 || userRole == 7) { //@maulik@18072024 - add controls same as company admin to IT admin
                         // if (userRole == 2 || userRole == 7) { //@maulik@18072024 - add controls same as company admin to IT admin
                         // Show all controls for userRole 2
                         if (isViewIconAvailable) {
-                            html += '<a class="btn action_btn" title="View" href="<?= site_url(); ?>admin/formviaform/main/field/sections/' + fvf_main_form_id + '" style="background:' + backgroundColor + ' !important;color:' + color + '!important ;"><i class="fa fa-eye" aria-hidden="true"></i></a>';
+                            // html += '<a class="btn action_btn" title="View" href="<?= site_url(); ?>admin/formviaform/main/field/sections/' + fvf_main_form_id + '" style="background:' + backgroundColor + ' !important;color:' + color + '!important ;"><i class="fa fa-eye" aria-hidden="true"></i></a>';
+
+                            html += '<a href="<?= site_url(); ?>admin/formviaform/main/field/sections/' + fvf_main_form_id + '"  class="mr-2" title="View" style="display:inline-block; background:' + backgroundColor + ' !important;padding: 11px;border-radius: 0.25rem;"><img src="<?= site_url(); ?>/assets/image_used/' + imgView + '"  width="24px" ></a>';
                         }
                         if (isEditIconAvailable) {
                             // @maulik@09092024 - pass screen parameter in url so that i can again redirect back to previous url
-                            html += '<a class="btn action_btn mr-3" style="margin-left: 5px;" href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=' + fvf_main_form_id + '&screen=workflow_list" title="Edit"><i class="flaticon-edit-1 editIcon"></i></a>';
+                            // html += '<a class="btn action_btn mr-3" style="margin-left: 5px;" href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=' + fvf_main_form_id + '&screen=workflow_list" title="Edit"><i class="flaticon-edit-1 editIcon"></i></a>';
+
+                            html += '<a class="mr-2" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC" href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=' + fvf_main_form_id + '&screen=workflow_list" title="Edit"><img src="<?= site_url(); ?>/assets/image_used/data-2.svg"  width="24px" ></a>';
                         }
                         if (isCloneAvailable && !ref_form_id) {
-                            html += `<a href="javascript:void(0)" class="btn action_btn" onclick="openChecksheetModal(${fvf_main_form_id},'${data.fvf_main_form_name}','${workApprovalStatus}')" title="Clone Checksheet">
-                                    <img class='add_btns' src='<?= base_url("assets/image_used/copy.svg") ?>' alt='icon'>
+                            // html += `<a href="javascript:void(0)" class="btn action_btn" onclick="openChecksheetModal(${fvf_main_form_id},'${data.fvf_main_form_name}','${workApprovalStatus}')" title="Clone Checksheet">
+                            //         <img class='add_btns' src='<?= base_url("assets/image_used/copy.svg") ?>' alt='icon'>
+                            //     </a>`;
+
+                            html += `<a href="javascript:void(0)" class="mr-2" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC" onclick="openChecksheetModal(${fvf_main_form_id},'${data.fvf_main_form_name}','${workApprovalStatus}')" title="Clone Checksheet"><img src="<?= site_url(); ?>/assets/image_used/document-copy.svg"  width="24px" >
                                 </a>`;
                         }
 
@@ -1214,6 +1281,11 @@ $this->load->view("layout/header");
                 // aTargets: [-1]
             }]
         });
+
+
+        // dataTable.buttons().container().appendTo('#customExcelBtnContainer');
+        // $('#sample_1_filter').appendTo('#customSearchContainer');
+
 
         // @maulik@26-09-2024 modified sorting function
         $('#sort_order').change(function() {
