@@ -43,7 +43,7 @@ class ImageUpload extends CI_Model
         ];
 
         // Check if the uploaded file has an allowed extension
-        if (!in_array($fileType, $allowedExtensions, true)) {
+        if (!in_array(strtolower($fileType), $allowedExtensions, true)) {
             return ""; // Return an empty string if the file type is not allowed
         }
 
