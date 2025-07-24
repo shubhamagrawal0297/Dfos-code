@@ -91,6 +91,7 @@ class LocationController extends CI_Controller
 
         $data['plantadmins'] = $this->User->getPlantAdmins($this->company_id);
         $data['active_twin'] = 'machine';
+        $data['submenu_active'] = 'resource_upload';
         $this->load->view('settings/infra/infraSettings/location/location_csv', $data);
     }
 
@@ -1487,4 +1488,6 @@ class LocationController extends CI_Controller
         }
         echo json_encode($res->result());
     }
+
+    
 }
