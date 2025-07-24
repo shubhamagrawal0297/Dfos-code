@@ -136,13 +136,13 @@ Task : Popup view for section setting
 
         $('.section_users').select2({
             placeholder: "Select Users",
-            dropdownParent: $('#sectionSettingsModal'),
+            //dropdownParent: $('#sectionSettingsModal'),
         }).next().show();
 
         // @maulik@25092024 - ##sectionTags
         $('.section_tags').select2({
             placeholder: "Select Tags",
-            dropdownParent: $('#sectionSettingsModal'),
+            //dropdownParent: $('#sectionSettingsModal'),
         }).next().show();
     });
 

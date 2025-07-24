@@ -31,6 +31,19 @@ class ModuleDynamicButtonController extends CI_Controller
         $modules_url_id = $this->input->get("modules_url_id");
         $button_url_type = $this->input->get("button_url_type");//@kiran@11072024#botforbuttonNew
 
+        //@bhavesh@01072025 - module list dropdown based on new design
+        $user_admin_modules = '';
+        if ($this->user_role == 5 || $this->user_role == 7) { // @maulik@18072024 - add condition for it admin to get only admin purpose modules list for edit
+            $user_data = $this->CommonConnectionModel->getIdWiseData("users", "user_id", $this->user_id);
+            $user_admin_modules = $user_data->user_admin_modules ? $user_data->user_admin_modules : '';
+        }
+
+        $arg = array("company_id" => $this->company_id, 'user_modules' => $user_admin_modules);
+        $module_list = $this->ModuleModel->module_list($arg);
+
+        $module_id = $module_id ? $module_id : (!empty($module_list) ? $module_list[0]->module_id : '');
+        //End
+
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
 
@@ -72,6 +85,8 @@ class ModuleDynamicButtonController extends CI_Controller
         
         $data['module_id'] = $module_id;
         $data['screen_type'] = "dynamic-button";
+        $data['module_list'] = $module_list;
+        $data['active_report'] = $button_url_type == 2 ? 'bot' : ($button_url_type == 1 ? 'button' : '');
 
         // echo '<pre>';print_r($data); echo '</pre>';exit;
         $this->load->view("module/module_new/ttm_dynamic_button",$data);
