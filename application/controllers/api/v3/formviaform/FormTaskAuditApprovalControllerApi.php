@@ -87,6 +87,8 @@ class FormTaskAuditApprovalControllerApi extends REST_Controller {
                     "fvf_form_main_question"=>$audit->fvf_form_main_question,
                     "sku_id"=>$audit->sku_id,
                     "resource_id"=>$audit->resource_id,
+                    "area_id"=> $audit->area_id,//@kiran@22072025#areainActivityTTm
+                    "module_id" => $module_id, //@kiran@22072025#areainActivityTTm
                     "is_display_resource"=>$audit->is_display_resource,
                     "resource_label"=>$infraLabel->resource,
                     "sku_label"=>$audit->sku_question
