@@ -133,6 +133,8 @@ $this->load->view("layout/header");
                                                     <tr>
                                                         <th>Option Name</th>
                                                         <th>Option Value</th>
+                                                        <th>Is Remark Req</th>
+                                                        <th>Action</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
@@ -149,6 +151,13 @@ $this->load->view("layout/header");
                                                             </td>
                                                             <td>
                                                                 <input type="text" name="ans_option_value[]" value="<?=$value->ans_opt_question_value;?>" class="form-control" style="width: 90%;float: left;">
+                                                            </td>
+                                                            <td>
+                                                                <!-- //@mitesh@24072025#NextLevelHiddenQuestionRemark -->
+                                                                <input type="hidden" name="is_option_remark_required[<?=$key?>]" value="0">
+                                                                <input type="checkbox" value="1" name="is_option_remark_required[<?=$key?>]" class="form-control" style="width: 20px;height: 20px" <?php if($value->is_option_remark_required) echo 'checked'; ?>>
+                                                            </td>
+                                                            <td>
                                                                 <i style="float: left;cursor: pointer;" class="fa fa-close ml-3" rel="<?=$value->ans_opt_question_id;?>" onclick="return removeCloneRow('radioOptionTable',this)"></i>
                                                             </td>
                                                         </tr>
@@ -164,6 +173,12 @@ $this->load->view("layout/header");
                                                         </td>
                                                         <td>
                                                             <input type="text" name="ans_option_value[]" value="" class="form-control" style="width: 90%;float: left;">
+                                                        </td>
+                                                        <td>
+                                                            <!-- //@mitesh@24072025#NextLevelHiddenQuestionRemark -->
+                                                            <input type="checkbox" value="1" name="is_option_remark_required[<?=$key+1?>]" class="form-control" style="width: 20px;height: 20px">
+                                                        </td>
+                                                        <td>
                                                             <i style="float: left;cursor: pointer;" class="fa fa-close ml-3" onclick="return removeCloneRow('radioOptionTable',this)"></i>
                                                         </td>
                                                     </tr>
@@ -246,6 +261,8 @@ $this->load->view("layout/header");
                                                 <thead>
                                                     <tr>
                                                         <th>Checkbox value</th>
+                                                        <th>Is Remark Req</th>
+                                                        <th>Action</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
@@ -259,6 +276,13 @@ $this->load->view("layout/header");
                                                                 <!-- @mitesh@14072025#BugDeleteHiddenOptions Hidden Input added -->
                                                                 <input type="hidden" name="ans_opt_question_id[]" value="<?=$value->ans_opt_question_id;?>">
                                                                 <input type="text" name="answer_option[]" value="<?=$value->ans_opt_question_name;?>" class="form-control" style="width: 96%;float: left;">
+                                                            </td>
+                                                            <td>
+                                                                <!-- //@mitesh@24072025#NextLevelHiddenQuestionRemark -->
+                                                                <input type="hidden" name="is_option_remark_required[<?=$key?>]" value="0">
+                                                                <input type="checkbox" value="1" name="is_option_remark_required[<?=$key?>]" class="form-control" style="width: 20px;height: 20px" <?php if($value->is_option_remark_required) echo 'checked'; ?>>
+                                                            </td>
+                                                            <td>
                                                                 <i style="float: left;cursor: pointer;" class="fa fa-close ml-3" rel="<?=$value->ans_opt_question_id;?>" onclick="return removeCloneRow('checkboxOptionTable',this)"></i>
                                                             </td>
                                                         </tr>
@@ -271,6 +295,12 @@ $this->load->view("layout/header");
                                                             <!-- @mitesh@14072025#BugDeleteHiddenOptions Hidden Input added -->
                                                             <input type="hidden" name="ans_opt_question_id[]" value="">
                                                             <input type="text" name="answer_option[]" value="" class="form-control" style="width: 96%;float: left;">
+                                                        </td>
+                                                        <td>
+                                                            <!-- //@mitesh@24072025#NextLevelHiddenQuestionRemark -->
+                                                            <input type="checkbox" value="1" name="is_option_remark_required[<?=$key+1?>]" class="form-control" style="width: 20px;height: 20px">
+                                                        </td>
+                                                        <td>
                                                             <i style="float: left;cursor: pointer;" class="fa fa-close ml-3" onclick="return removeCloneRow('checkboxOptionTable',this)"></i>
                                                         </td>
                                                     </tr>
