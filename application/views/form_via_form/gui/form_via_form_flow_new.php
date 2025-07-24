@@ -347,7 +347,7 @@ $this->load->view("layout/header");
                             <?php elseif ($workflow_button->disp_new_tab == 2) : ?>
                                 <a href='javascript:void(0)' data-url="<?= $workflow_button->url ?>" class="btn btn-white hidden float-right btn-dynamic ml-3 mr-3  api-button" style="width: 180px;height : 36px;"><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" width="16px" style="margin-right: 8px;"><?= $workflow_button->title ?> </a>
                             <?php else : ?>
-                                <a href='<?= $workflow_button->url ?>' class="btn btn-white hidden float-right mr-3" style="width: 180px;height : 36px;" <?= $workflow_button->disp_new_tab == 1 ? 'target="_blank"' : '' ?>><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" width="16px" style="margin-right: 8px;"><?= $workflow_button->title ?> </a>
+                                <a href='<?= $workflow_button->url ?>' class="btn btn-white hidden float-right" style="width: 180px;height : 36px;" <?= $workflow_button->disp_new_tab == 1 ? 'target="_blank"' : '' ?>><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" width="16px" style="margin-right: 8px;"><?= $workflow_button->title ?> </a>
                             <?php endif; ?>
                         <?php endforeach; ?>
                     <?php endif; ?>
@@ -602,42 +602,50 @@ $this->load->view("layout/header");
 <div class="modal hide fade" role="dialog" aria-labelledby="edit_formName_modal" aria-hidden="true" id="edit_formName_modal">
     <div class="modal-dialog modal-md">
         <!-- <form action="<?= site_url('admin/formviaform/form/clone-checksheet'); ?>" method="post" id="versionCopy"> -->
-        <form method="post" id="form_name_edit">
-            <div class="modal-content modal-content-560width">
-                <div class="modal-header" style="padding-left: 26px;padding-bottom: 5px;padding-top: 13px;">
-                    <h3 class="modal-title">
-                        <span class="clonning_checksheet_name"></span>
-                    </h3>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="margin-top: -9px;font-weight: bold;margin-right: -21px;">
-                        <span aria-hidden="true">
-                            &times;
-                        </span>
-                    </button>
-                </div>
-                <div class="modal-body">
+        <div class="modal-content modal-content-560width">
+            <div class="modal-header" style="padding-left: 26px;padding-bottom: 5px;padding-top: 13px;">
+                <h3 class="modal-title">
+                    <span class="clonning_checksheet_name"></span>
+                </h3>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="margin-top: -9px;font-weight: bold;margin-right: -21px;">
+                    <span aria-hidden="true">
+                        &times;
+                    </span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form method="post" id="form_name_edit">
                     <input type="hidden" name="form_id">
-                    <p class="clone-text">Form Name</p>
-                    <div class="mt-4">
-
-                        <div class="remarkFD">
-                            <!-- <label class="form-group remark" for="remark"> Remark <span style="color:red;">*</span></label> -->
-                            <input type="text" class="form-control" name="formName" id="formName">
-                            <input type="hidden" class="form-control" name="formId" id="formId">
-
-                            <div class="remark_error"></div>
+                    <div class="m-portlet__body">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <label class="clone-text" for="remark">Form Name</label>
+                                <input type="text" class="form-control" name="formName" id="formName">
+                                <input type="hidden" class="form-control" name="formId" id="formId">
+                                <div class="remark_error"></div>
+                            </div>
                         </div>
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-primary continue1" data-dismiss="modal">
-                        Submit
-                    </button>
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">
-                        Close
-                    </button>
-                </div>
+                    <div class="m-portlet__foot m-portlet__foot--fit">
+                        <div class="m-form__actions">
+                            <div class="row">
+                                <div class="col-12">
+                                    <button type="Submit" class="btn btn-success continue1">
+                                        Submit
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
             </div>
-        </form>
+            <!-- <div class="modal-footer">
+                <button type="button" class="btn btn-primary continue1" data-dismiss="modal">
+                    Submit
+                </button>
+            </div> -->
+        </div>
     </div>
 </div>
 <!--/ Edit Form Name modal -->
@@ -1003,13 +1011,17 @@ $this->load->view("layout/header");
                             vcontrolurl += `&reference_form_id=${reference_form_id}`;
                         }
                         if (isViewControlsAvailable) {
-                            html += `<a href="${vcontrolurl}" style="margin-left: 5px;" class="btn btn-primary view_controls" rel="${fvf_main_form_id}" title="View Controls">
-                                <img class='add_btns' src='<?= base_url("assets/image_used/view_controls.svg") ?>' alt='icon'>
-                            </a>`;
+                            // html += `<a href="${vcontrolurl}" style="margin-left: 5px;" class="btn btn-primary view_controls" rel="${fvf_main_form_id}" title="View Controls">
+                                // <img class='add_btns' src='<?= base_url("assets/image_used/view_controls.svg") ?>' alt='icon'>
+                            // </a>`;
+
+                            html += `<a class="mr-2" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC" href="${vcontrolurl}" class="btn btn-primary" rel="${fvf_main_form_id}" title="View Controls"><img src="<?= site_url(); ?>/assets/image_used/category.svg"  width="24px" ></a>`;
                         }
 
                         if (isScheduleIconAvailable && is_schedule_node_connected && workApprovalStatus != 25) {
-                            html += '<a href="<?= site_url(); ?>admin/formviaform/schedule/list/' + fvf_main_form_id + '" target="_blank" style="margin-left: 25px;"><img src="<?= site_url(); ?>assets/flowy-master/demo/assets/event.png" alt="Schedule Image" style="height: 18px;width: 17px;top: 11px;position: relative;transform: scale(3);cursor: pointer;"/></a>';
+                            // html += '<a href="<?= site_url(); ?>admin/formviaform/schedule/list/' + fvf_main_form_id + '" target="_blank" style="margin-left: 25px;"><img src="<?= site_url(); ?>assets/flowy-master/demo/assets/event.png" alt="Schedule Image" style="height: 18px;width: 17px;top: 11px;position: relative;transform: scale(3);cursor: pointer;"/></a>';
+
+                            html += '<a class="mr-2" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC" href="<?= site_url(); ?>admin/formviaform/schedule/list/' + fvf_main_form_id + '" class="btn btn-primary" rel="${fvf_main_form_id}" title="Schedules"><img src="<?= site_url(); ?>/assets/image_used/calendar-edit.svg"  alt="Schedule Image" width="24px" ></a>';
                         }
 
                         // } else { // normal admin user role=5
@@ -1061,15 +1073,20 @@ $this->load->view("layout/header");
                             class="viewMoreLink${fvf_main_form_id}" style="margin-left: 27px; color: blue;white-space: nowrap;">View more</a>
                         `;
 
+                        let editData = `<a href="javascript:void(0)" onclick="openFormNameModal(${fvf_main_form_id}, '${datanew}')" class="mr-2" style="padding: 11px;border-radius: 0.25rem;"  title="Edit Form Name"><img src="<?= site_url(); ?>/assets/image_used/form-edit.svg"  width="16px" ></a>`;
+
                         // Decide the display content based on the edit icon availability
                         if (isEditIconAvailable) {
+                            
+                            // <a href="javascript:void(0)" onclick="openFormNameModal(${fvf_main_form_id}, '${datanew}')" 
+                            //         title="Edit Form Name" style="color: #1B7EBC; margin-left: 10px; margin-right: 10px;" 
+                            //         class="btn btn-light-primary font-weight-bold form_name form_name_edit${fvf_main_form_id}">
+                            //             ${isLongName ? viewMoreHtml : data} ${editData}
+                            //         </a>
+
                             return `
                                 <div class="d-flex1">
-                                    <a href="javascript:void(0)" onclick="openFormNameModal(${fvf_main_form_id}, '${datanew}')" 
-                                    title="Edit Form Name" style="color: #1B7EBC; margin-left: 10px; margin-right: 10px;" 
-                                    class="btn btn-light-primary font-weight-bold form_name form_name_edit${fvf_main_form_id}">
-                                        ${isLongName ? viewMoreHtml : data}
-                                    </a>
+                                    ${isLongName ? viewMoreHtml : data} ${editData}
                                     <span class="form_name_input${fvf_main_form_id}"></span>
                                 </div>
                                 <br/>
