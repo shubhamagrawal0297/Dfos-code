@@ -82,6 +82,8 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
         $image_attachment_mandatory = $this->input->post("image_attachment_mandatory");
         $is_value_operation = $this->input->post("is_value_operation");
 
+        $is_option_remark_required = $this->input->post("is_option_remark_required");//@mitesh@24072025#NextLevelHiddenQuestionRemark
+
         if(!$rel_option_id && (!$option_id || !$answer_type || !$opt_question_name)){ // @mitesh@02072025#HiddenQuestionDrillDown -- added !$rel_option_id in if condition
             $this->session->set_flashdata('error', 'Please complete all fields.');
             redirect($_SERVER['HTTP_REFERER']);
@@ -136,20 +138,21 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
         if($answer_option){
             $ans_opt_question_ids = $this->input->post('ans_opt_question_id'); 
             $this->Sitefunction->softDeleteData("form_via_form_main_fields_opt_question_options","opt_question_id",$data_insert_id); #@mitesh@14072025#BugDeleteHiddenOptions - Soft deleted the exising options
-            $ans_option_value = is_array($ans_option_value) ? array_values(array_unique(array_filter($ans_option_value, 'strlen'))) : [];
             foreach ($answer_option as $key => $value) {
                 $ans_option_value_name = isset($ans_option_value[$key]) ? $ans_option_value[$key] : "";
                 $insert_option = array(
                     "ans_opt_question_name"=>$value,
                     "ans_opt_question_value"=>$ans_option_value_name,
                     "answer_type"=>$answer_type,
-                    "opt_question_id"=>$data_insert_id
+                    "opt_question_id"=>$data_insert_id,
+                    "is_option_remark_required" => isset($is_option_remark_required[$key]) ? $is_option_remark_required[$key] : 0 //@mitesh@24072025#NextLevelHiddenQuestionRemark
                 );
 
                 $ans_opt_question_id = $ans_opt_question_ids[$key];
                  
                 if($ans_opt_question_id) #@mitesh@14072025#BugDeleteHiddenOptions - id exist then update the record 
                 {
+                    $insert_option['updated_at'] = CURRENT_DATETIME; //@mitesh@24072025#NextLevelHiddenQuestionRemark
                     $insert_option['deleted_at'] = "0000-00-00 00:00:00";#@mitesh@14072025#BugDeleteHiddenOptions - Revove soft deleted flag if same id record found
                     $this->Sitefunction->updateData("form_via_form_main_fields_opt_question_options","ans_opt_question_id",$ans_opt_question_id,$insert_option);
                 }

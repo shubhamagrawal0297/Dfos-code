@@ -1,11 +1,20 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
+//@mitesh@24072025#NextLevelHiddenQuestionRemark
 class Migration_Add_column_to_form_via_form_main_opt_quest_audits_for_second_level_hidden_question extends CI_Migration {
 
     public function up() {
         if (!$this->db->field_exists('ref_fvf_main_op_quest_audit_id', 'form_via_form_main_opt_quest_audits')) {
             $fields = array(
+                'fvf_main_ans_id' => array(
+                    'type' => 'INT',
+                    'constraint' => 11,
+                    'null' => TRUE,
+                    'default' => NULL,
+                    'after' => 'user_id',
+                    'comment' => 'Store Answer ID of the main question for relational hidden question (second level)',
+                ),
                 'ref_fvf_main_op_quest_audit_id' => array(
                     'type' => 'INT',
                     'constraint' => 11,
@@ -17,8 +26,8 @@ class Migration_Add_column_to_form_via_form_main_opt_quest_audits_for_second_lev
             );
             // Add the column to the table
             $this->dbforge->add_column('form_via_form_main_opt_quest_audits', $fields);
+            $this->db->query("ALTER TABLE `ref_fvf_main_op_quest_audit_id` CHANGE COLUMN `fvf_main_ans_id` `fvf_main_ans_id` INT NULL");
         }
-        $this->db->query("ALTER TABLE `ref_fvf_main_op_quest_audit_id` CHANGE COLUMN `fvf_main_ans_id` `fvf_main_ans_id` INT NULL");
     }
 
     public function down() {

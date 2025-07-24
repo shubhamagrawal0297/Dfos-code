@@ -182,6 +182,8 @@ $this->load->view("layout/header");
                                                     <tr>
                                                         <th>Dropdown Name</th>
                                                         <th>Dropdown value</th>
+                                                        <!-- //@mitesh@24072025#NextLevelHiddenQuestionRemark -->
+                                                        <th>Is Remark Req</th> 
                                                         <th>Action</th>
                                                     </tr>
                                                 </thead>
@@ -201,6 +203,11 @@ $this->load->view("layout/header");
                                                                 <input type="text" name="ans_option_value[]" value="<?=$value->ans_opt_question_value;?>" class="form-control" style="width: 100%;float: left;">
                                                             </td>
                                                             <td>
+                                                                <!-- //@mitesh@24072025#NextLevelHiddenQuestionRemark -->
+                                                                <input type="hidden" name="is_option_remark_required[<?=$key?>]" value="0">
+                                                                <input type="checkbox" value="1" name="is_option_remark_required[<?=$key?>]" class="form-control" style="width: 20px;height: 20px" <?php if($value->is_option_remark_required) echo 'checked'; ?>>
+                                                            </td>
+                                                            <td>
                                                                 <i style="float: left;cursor: pointer;" class="fa fa-close ml-3" rel="<?=$value->ans_opt_question_id;?>" onclick="return removeCloneRow('dropdownOptionTable',this)"></i>
                                                             </td>
                                                         </tr>
@@ -216,6 +223,10 @@ $this->load->view("layout/header");
                                                         </td>
                                                         <td>
                                                             <input type="text" name="ans_option_value[]" value="" class="form-control" style="width: 100%;float: left;">
+                                                        </td>
+                                                        <td>
+                                                            <!-- //@mitesh@24072025#NextLevelHiddenQuestionRemark -->
+                                                            <input type="checkbox" value="1" name="is_option_remark_required[<?=$key+1?>]" class="form-control" style="width: 20px;height: 20px">
                                                         </td>
                                                         <td>
                                                             <i style="float: left;cursor: pointer;" class="fa fa-close ml-3" onclick="return removeCloneRow('dropdownOptionTable',this)"></i>
@@ -473,11 +484,25 @@ $this->load->view("layout/header");
     function cloneTableRow(id){
         var $tableBody = $("#"+id).find("tbody"),
         $trLast = $tableBody.find("tr:last"),
+        $rowCount = $tableBody.find("tr:visible").length + 1;
         $trNew = $trLast.clone();
-        $trNew.find(':text').val('');
+
+        // Clear values in cloned row //@mitesh@24072025#NextLevelHiddenQuestionRemark
+        $trNew.find('input, select, textarea').each(function() {
+            if ($(this).is(':checkbox') || $(this).is(':radio')) {
+                $(this).prop('checked', false);
+            } else {
+                $(this).val('');
+            }
+        });
+
         $trLast.after($trNew);
+
+        //@mitesh@24072025#NextLevelHiddenQuestionRemark
+        reIndexingRow($tableBody);
     }
     function removeCloneRow(tableid,el){
+        var $tableBody = $("#"+tableid).find("tbody");
         var rowCount = $('#'+tableid+' tbody').find('tr:visible').length;
         if(rowCount <=1) return;
         var id = $(el).attr("rel");
@@ -490,10 +515,29 @@ $this->load->view("layout/header");
             }
         }
         $(el).parents("tr").fadeOut('slow', function () {
-            $(el).parents("tr").empty();
+            $(el).parents("tr").remove();
             $(el).remove();
+
+            //@mitesh@24072025#NextLevelHiddenQuestionRemark
+            reIndexingRow($tableBody);
         });
     }
+
+    function reIndexingRow($tableBody) //@mitesh@24072025#NextLevelHiddenQuestionRemark
+    {
+        // Re-index all rows
+        $tableBody.find("tr:visible").each(function(index) {
+            $(this).find('input, select, textarea').each(function() {
+                var name = $(this).attr('name');
+                if (name) {
+                    // Replace the index inside square brackets [n]
+                    var newName = name.replace(/\[\d+\]/, '[' + (index) + ']');
+                    $(this).attr('name', newName);
+                }
+            });
+        });
+    }
+
     function removeCloneRowFromDatabase(id){
         $.ajax({
             type: 'get',
