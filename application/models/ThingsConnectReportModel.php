@@ -925,5 +925,9 @@ Class ThingsConnectReportModel extends CI_Model
         }
         // return $query->result(); // Returns an associative array of results
     }
+
+    public function location_list($company_id){
+        return $this->db->query("SELECT location_id,location_name  FROM locations WHERE company_id = ".$company_id." AND location_status = 1 AND (compatibility_status = '1' OR batch_compatible = '1') AND (plc_table_name IS NOT NULL OR plc_table_name != '') AND deleted_at = '0000-00-00 00:00:00' ORDER BY location_id DESC")->result() ?? array();
+    }
 }
 ?>

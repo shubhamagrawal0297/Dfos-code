@@ -28,7 +28,7 @@
     div.dt-buttons { position: relative; float: right !important; right: 301px;}
     table.dataTable thead th, table.dataTable thead td { border-bottom: 1px solid #E1E2E9 !important;}
     /* .table-bordered th, .table-bordered td { border: 1px solid #E1E2E9 !important;} */
-    .table-bordered th, .table-bordered td { border-left: none !important; border-right: none !important;}
+    .table-bordered th, .table-bordered td { border-left: none !important; border-right: none !important;padding: 10px !important; }
     .dataTables_wrapper .dataTables_info { clear: none !important;}
     button.dt-button.buttons-excel{ background-color: #fff !important; color: #6C7D91 !important; border-radius: 4px; padding: 7px 26px; font-size: 14px; font-weight: 400; width: 139px; height: 38px; text-align: center; margin-bottom: 0}
     .select2-container--default .select2-selection--multiple .select2-selection__rendered { padding: 7px 10px !important;}
@@ -72,9 +72,10 @@
     -ms-border-radius: 3px;
     -o-border-radius: 3px; }
     .copyBtn img { width: 17px; height: 17px;}
-    .resourceTbl th,.resourceTbl td{ border-left: 1px solid #E1E2E9 !important; border-right: 1px solid #E1E2E9 !important; padding: 10px !important;} 
+    .resourceTbl th:nth-child(1), .resourceTbl td:nth-child(1) {border-left: 1px solid #E1E2E9 !important;}
+    .resourceTbl th,.resourceTbl td{ /*border-left: 1px solid #E1E2E9 !important;*/ border-right: 1px solid #E1E2E9 !important; padding: 10px !important;} 
     .resourceTbl.no-footer{ border-bottom: 1px solid #E1E2E9 !important;}
-    .resourceTbl select.form-control { height: 28px !important; border-radius: 3px; padding: 3px;}
+    .resourceTbl select.form-control { height: 40px !important; border-radius: 3px; padding: 3px;}
     .resourceTbl .m-checkbox > span { border: 1px solid #CFD3D4; border-radius: 8px; height: 24px; width: 24px;}
     .resourceTbl label.m-checkbox { margin-top: 2px; margin-bottom: 3px !important; line-height: 24px; padding-left: 35px;}
     table.dataTable label{ margin-bottom: 0;}
@@ -101,6 +102,7 @@
         word-wrap: break-word;
     }
     /* .dataTables_scrollBody{ min-height: 100px;} */
+    .dataTables_scrollBody table.table-bordered thead { visibility: collapse; }
 
 
 
@@ -412,11 +414,16 @@
             z-index: 1050 !important;
         }
 
+    /* @Nilesh@27062025#form datatable design changes. */
+    form#registerForm .dataTables_wrapper {
+        margin-top: 0px;
+    }
+    /* end */
 
     .m-accordion__item-head {
         background: #F8FAFC !important;
         color: #45464E !important;
-        padding: 15px 20px !important;
+        padding: 12px 20px !important;
         font-size: 16px !important;
     }
     .m-accordion__item-title { padding-left: 0 !important;}
@@ -567,6 +574,69 @@
         .tab:hover {
             background-color: #F8FAFC;
         }
+        .m-accordion__item-title img {
+            margin-right: 12px;
+        }
+    .order-history-div {
+        color: white;
+        background-color: #111c31;
+        padding-left: 8px;
+        padding-top: 9px;
+        padding-bottom: 3px;
+        margin-bottom: 5px;
+    }
+
+    .renew_now_btn {
+        padding: 8px;
+        background-color: #00A963;
+        font-size: 12px;
+        border-radius: 20px;
+        text-decoration: none;
+    }
+
+    .add_payment_plus_icon {
+        padding: 8px;
+        background-color: #1c2d4d;
+        font-size: 12px;
+        /* border-radius: 20px; */
+        text-decoration: none;
+    }
+
+    .btn-add-payment {
+        display: inline-block;
+        background-color: #E4E8FD;
+        color: #5670F1;
+        font-weight: 500;
+        font-size: 12px;
+        padding: 4px 6.5px;
+        border-radius: 5px;
+        text-decoration: none;
+        transition: 0.3s;
+        /* border: 1px solid #E0E7FF; */
+        white-space: nowrap;
+    }
+
+    .btn-add-payment:hover {
+        background-color: #e0e7ff;
+    }
+
+    .btn-renew-now {
+        display: inline-block;
+        background-color: #32936F29;
+        color: #519C66;
+        font-weight: 500;
+        font-size: 12px;
+        padding: 4px 11px;
+        border-radius: 8px;
+        text-decoration: none;
+        transition: 0.3s;
+        /* border: 1px solid #BBF7D0; */
+        white-space: nowrap;
+    }
+
+    .btn-renew-now:hover {
+        background-color: #bbf7d0;
+    }
 </style>
 
 <script>

@@ -40,6 +40,9 @@ $this->load->view("layout/header");
     }
     p{ margin-bottom: 0 !important; text-align: left; padding: 0; }
     .select2-selection__clear { color: red !important; top: 40% !important; }
+    .btn.preview:hover {
+        background-color: #F8FAFC !important;
+    }
 </style>
 <div class="m-content" style="padding: 20px;">
     <?php $this->load->view("layout/flash_messages"); ?>
@@ -167,26 +170,30 @@ $this->load->view("layout/header");
 
 <!-- @gunjan@17122024 - Image Preview popup -->
 <div id="exampleModal" class="modal">
-
-            <!-- Modal content -->
-            <div class="modal-content">
-                <div class="modal-header" style="padding-top:0;">
-                    <h5 class="modal-title" id="exampleModalLabel"><?= $mrow->display_module_name; ?></h5>
-                    <span class="close" style="margin-top: 0;" data-dismiss="modal" aria-label="Close">&times;</span>
-                </div>
-
-                <div class="relative mb1 mx-auto" style="width: 82px; height: 82px;margin-top: 15px;">
-                                                                                    
+    <div class="modal-dialog" style="max-width: 400px;">
+        <!-- Modal content -->
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel"><?= $mrow->display_module_name; ?></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">
+                        &times;
+                    </span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="relative mb1 mx-auto" style="width: 82px; height: 120px;margin-top: 15px;">
                     <a class="flex text-decoration-none animate appIcon flat-shadow text-white pointer" href="javascript:void(0)" style="width: 82px;height: 82px;border-radius: 12px;font-size: 48px; box-shadow:0 6px 6px rgba(0, 0, 0, 0.7); position:relative;">
-                        
                         <div class="flex-auto flex items-center justify-center darken2-hover animate" style="border-radius: 12px;background-color: <?= isset($edit_data->module_bgcolor) ? $edit_data->module_bgcolor : '#000000' ?>;padding-left: 16px;width: 82px;height: 82px;border-radius: 12px;font-size: 48px;box-shadow:0 6px 6px rgba(0, 0, 0, 0.7);" id="previewBackground">
                             <div>
                                 <img src="" id="imgPreview" style="width: 50px;margin-right: 18px;">
                             </div>
                         </div>
                     </a>
-                        </div>
+                </div>
             </div>
+        </div>
+    </div>
 </div>
 <!-- @end -->
 

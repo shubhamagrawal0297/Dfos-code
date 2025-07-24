@@ -4193,6 +4193,13 @@ class FormViaFormMainQuestionController extends CI_Controller
             }
             // end@maulik
             for ($row = 2; $row <= $highestRow; $row++) {
+               
+               //@uditprajapati@18072025 enter universal tag ID in section & Questions
+                $section_universal_tag_index = array_search('section_universal_tag', $columns_array) ?? '';
+                $columnLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($section_universal_tag_index + 1);
+                $section_universal_tag = $section_universal_tag_index !== false ? $worksheet->getCell($columnLetter . $row)->getValue() : '';
+                
+               
                 $section_index = array_search('section_name', $columns_array) ?? '';
                 $columnLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($section_index + 1);
                 $section_name = $section_index !== false ? $worksheet->getCell($columnLetter . $row)->getValue() : '';
@@ -4201,6 +4208,12 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $question_name_index = array_search('question_name', $columns_array) ?? '';
                 $columnLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($question_name_index + 1);
                 $question_name = $question_name_index !== false ? $worksheet->getCell($columnLetter . $row)->getValue() : '';
+                
+                //@uditprajapati@18072025 enter universal tag ID in section & Questions
+                $question_universal_tag_index = array_search('question_universal_tag', $columns_array) ?? '';
+                $columnLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($question_universal_tag_index + 1);
+                $question_universal_tag = $question_universal_tag_index !== false ? $worksheet->getCell($columnLetter . $row)->getValue() : '';
+                
 
 
                 $question_image_index = array_search('question_image', $columns_array) ?? '';
@@ -4220,6 +4233,11 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $columnLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($question_options_index + 1);
                 $question_options = $question_options_index !== false ? $worksheet->getCell($columnLetter . $row)->getValue() : '';
 
+                $view_as_button_index = array_search('view_as_button', $columns_array) ?? '';
+                $columnLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($view_as_button_index + 1);
+                $view_as_button = $question_options_index !== false ? $worksheet->getCell($columnLetter . $row)->getValue() : '';
+      
+                
                 $question_options_images_index = array_search('option_image', $columns_array) ?? '';
                 $columnLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($question_options_images_index + 1);
                 $question_options_images = $question_options_images_index !== false ? $worksheet->getCell($columnLetter . $row)->getValue() : '';
@@ -4355,7 +4373,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $columnLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($is_energy_difference_report_index + 1);
                 $is_energy_difference_report = $is_energy_difference_report_index !== false ? $worksheet->getCell($columnLetter . $row)->getValue() : 0;
 
-                $radio_viewtype_index = array_search('radio_viewtype', $columns_array) ?? '';
+                $radio_viewtype_index = array_search('view_as_button', $columns_array) ?? '';
                 $columnLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($radio_viewtype_index + 1);
                 $radio_viewtype = $radio_viewtype_index !== false ? $worksheet->getCell($columnLetter . $row)->getValue() : 0;
 
@@ -4532,18 +4550,29 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $array_arg = array("fvf_main_form_id" => $fvf_main_form_id, "fvf_section_name" => $section_name, "deleted_at" => "0000-00-00 00:00:00");
                 $checkalready = $this->Sitefunction->fetchData("form_via_form_main_sections", $array_arg)[0] ?? "";
                 $sectionID = $checkalready ? $checkalready->fvf_section_id : 0;
+                
 
                 if (!$checkalready) {
                     $insert_section = array(
                         "fvf_section_name" => $section_name ?? null,
                         "fvf_main_form_id" => $fvf_main_form_id,
-                        "created_at" => CURRENT_DATETIME
+                        "created_at" => CURRENT_DATETIME,
+                        "universal_tag_id" => $section_universal_tag !== '' ? $section_universal_tag : null //@uditprajapati@18072025 enter universal tag ID in section & Questions
                     );
 
                     $sectionID = $this->Sitefunction->insertData("form_via_form_main_sections", $insert_section);
                 }
 
-                $this->Sitefunction->updateData("form_via_form_main_sections", "fvf_section_id", $sectionID, array('order_sequence' => $sectionID));
+                $datasection =  array('order_sequence' => $sectionID);
+
+                if($section_universal_tag)
+                {
+                    $datasection["universal_tag_id"] = $section_universal_tag !== '' ? $section_universal_tag : null; //@uditprajapati@18072025 enter universal tag ID in section & Questions
+                }
+
+                $this->Sitefunction->updateData("form_via_form_main_sections", "fvf_section_id", $sectionID,$datasection);
+
+
                 if ($question_image && $question_image != 'N/A') {
                     $imagePath = FCPATH . "/uploads/form_via_form/checksheet_gallery/" . $fvf_main_form_id . "/" . $question_image;
                     $question_image_ex = explode('.', $question_image);
@@ -4582,6 +4611,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     "fvf_main_field_type" => $fvf_main_field_type ?? 'Textbox',
                     "is_hide_question" => $is_hide_question ?? 0,
                     "is_critical_point_mapping" => $is_critical_point_mapping ? 1 : NULL,
+                    "universal_tag_id" => $question_universal_tag, //@uditprajapati@18072025 enter universal tag ID in section & Questions
                     // "is_info_display_view" => $is_info_display_view ? 1 : NULL,
                     "image_attachment" => $image_attachment ? 1 : NULL,
                     "image_attachment_mandatory" => $image_attachment_mandatory ? 1 : NULL,
@@ -4605,7 +4635,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     "is_nc_label_third" => $is_nc_label_third ? 1 : 0,
                     "is_nc_label_fourth" => $is_nc_label_fourth ? 1 : 0,
                     "is_energy_difference_report" => $is_energy_difference_report ?? 0,
-                    "radio_viewtype" => $radio_viewtype ? 1 : 0, //vipin@02May2023
+                    "radio_viewtype" =>  $view_as_button ? 1 : 0, //vipin@02May2023
                     // @maulik@16092024 - ##uploadquestionexcel
                     "number_min_range" => $number_min_range,
                     "number_max_range" => $number_max_range,
@@ -4644,7 +4674,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     // "is_hide_question" => 0, //@kiran@23032024
                     "created_at" => CURRENT_DATETIME
                 );
-
+               
 
                 //@kiran@28072023
                 $question_options_number = array_filter($question_options ? explode('##', $question_options) : []);
