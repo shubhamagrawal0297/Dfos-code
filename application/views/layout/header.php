@@ -3,7 +3,8 @@
 $user_data = $this->session->userdata("is_user_logged_in");
 $company_data = $this->session->userdata("company_data");
 
-$selected_theme = isset($user_data['selected_theme']) ? $user_data['selected_theme'] : 1; // @bhavesh@15072025 - Default to old theme if not set
+//$selected_theme = isset($user_data['selected_theme']) ? $user_data['selected_theme'] : 1; // @bhavesh@15072025 - Default to old theme if not set
+$selected_theme = 1;
 if (is_url_in_patterns()){
 	$selected_theme = 2; // @bhavesh@15072025 - If URL matches pattern, set to new theme
 }
@@ -13,8 +14,8 @@ $user_id = $user_data['USER_ID'];
 $user_role = $user_data['USER_ROLE'];
 $user_name = $user_data['USER_NAME'];
 $company_name = $company_data['company_name'];
-$theme_color = ((isset($design_option) && $design_option) || $selected_theme == 2) ? '#fff' : $company_data['theme_color'];
-$font_color = ((isset($design_option) && $design_option) || $selected_theme == 2) ? '#45464E' : ($company_data['font_color'] ?? '#ffffff');//@kiran@23042025-Improvement - Welcome text color set option for either white or black
+$theme_color = ($selected_theme == 2) ? '#fff' : ((isset($design_option) && $design_option) ? '#fff' : $company_data['theme_color']);
+$font_color = ($selected_theme == 2) ? '#45464E' : ((isset($design_option) && $design_option) ? '#45464E' : ($company_data['font_color'] ?? '#ffffff'));//@kiran@23042025-Improvement - Welcome text color set option for either white or black
 $module_name = $user_data['module_name'];
 $email = isset($user_data['USER_EMAIL']) ? $user_data['USER_EMAIL'] : '';
 $module_id = $user_data['module_id'];
@@ -295,7 +296,7 @@ $login_logo = $logo_data['login_logo'];
 										<a href="<?= site_url(); ?>admin/dashboard<?= (isset($user_data['selected_theme']) && $user_data['selected_theme'] == 2) ? '/new' : ''?>?clear=1" class="m-nav__link">
 											<span class="m-nav__link-badge m-badge m-badge--dot m-badge--info m--hide"></span>
 											<span class="m-nav__link-icon">
-												<i class="la la-home" style="font-size: 30px;color: #beaeae;"></i>
+												<i class="la la-home" style="font-size: 30px;color: <?= $font_color;?>"></i>
 											</span>
 										</a>
 									</li>
