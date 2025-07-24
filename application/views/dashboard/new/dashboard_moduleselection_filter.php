@@ -42,12 +42,16 @@
                     $i++;
                     ?>
                     <div class="tab <?= $i == 1 ? 'active' : '';?>" data-tab="tab-<?= htmlspecialchars($mkey) ?>" title="<?= htmlspecialchars($moduleCategoryName) ?>">
-                        <span class="tab-title"><img class="inactiveTabImg" src="<?= site_url()?>assets/image_used/Favicon - Tab 1.svg" /><img class="activeTabImg" src="<?= site_url()?>assets/image_used/WOOHOO - Sign.svg" /><?= htmlspecialchars($moduleCategoryName) ?></span>
+                        <span class="tab-title">
+                            <img class="inactiveTabImg" src="<?= site_url()?>assets/image_used/Favicon - Tab 1.svg" />
+                            <img class="activeTabImg" src="<?= site_url()?>assets/image_used/WOOHOO - Sign.svg" />
+                            <?= htmlspecialchars($moduleCategoryName) ?>
+                        </span>
                         <!-- <span class="tab-close">×</span> -->
                     </div>
                 <?php endforeach; ?>
             </div>
-            <!-- <button class="new-tab-btn">+</button> -->
+            <button class="new-tab-btn" style="width:29px; height:29px;padding:5px; border-radius: 50px; background-color: #fff;"><img class="inactiveTabImg" src="<?= site_url()?>assets/image_used/arrow-right.svg" style="width: 17px; height: 17px; margin-left:2px;" /></button>
         </div>
         
         <?php 
