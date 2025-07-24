@@ -148,11 +148,11 @@ class FormQuestionNewControllerApi extends REST_Controller
             Reason for new query - To identify if selected option has more question (Level 2 Drilldown case)
             - Only selected columns returned instead of select *
             */
-            $this->db->select("qoq.ans_opt_question_id,qoq.opt_question_id,qoq.ans_opt_question_name,qoq.ans_opt_question_value,qoq.answer_type, 
+            $this->db->select("qoq.ans_opt_question_id,qoq.opt_question_id,qoq.ans_opt_question_name,qoq.ans_opt_question_value,qoq.answer_type,qoq.is_option_remark_required,
                 CASE 
                     WHEN qo.rel_option_id IS NOT NULL THEN 1 
                     ELSE 0 
-                END AS rel_option_exists", false);
+                END AS rel_option_exists", false); //is_option_remark_required key added - @mitesh@24072025#NextLevelHiddenQuestionRemark
             $this->db->from("form_via_form_main_fields_opt_question_options qoq");
             $this->db->join("form_via_form_main_fields_opt_questions qo", "qo.rel_option_id = qoq.ans_opt_question_id", "LEFT");
             $this->db->where("qoq.opt_question_id", $arg['opt_question_id']);
