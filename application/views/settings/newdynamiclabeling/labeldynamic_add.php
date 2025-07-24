@@ -7,47 +7,61 @@ $this->load->view("layout/flash_messages"); ?>
     <input type="hidden" name="label_type" value="<?=$label_type;?>">
 
     <style type="text/css">.table th{font-weight: bold;}</style>
-    <table class="table table-bordered" id="mytab" style="width:100%">
-        <thead>
-            <tr>
-                <th>Label Name</th>
-                <th>Web Name</th>
-                <th>App Name</th>
-                <th class="isvisible">Is Display</th>
-            </tr>
-        </thead>
-        <tbody>
-            <?php
-                foreach($dynamicLabel as $key => $value): ?>
-            <tr>
-                <input type="hidden" name="id[]" value="<?=$value->id;?>">
-                <td><?=$value->label_name;?><?=(strpos($value->label_slug, 'pdf_') !== false)?' (PDF)':''?></td>
-                <td>
-                    <input type="text" class="form-control" name="web_name[<?=$value->id;?>]" value="<?=($value->web_name !== NULL) ? $value->web_name : $value->label_name;?>">
-                </td>
-                <td>
-                    <input type="text" class="form-control" name="app_name[<?=$value->id;?>]" value="<?=($value->app_name !== NULL) ? $value->app_name : $value->label_name;?>">
-                </td>
-                
-                <td class="isvisible">
-                    <?php if($value->is_on_off == 1):?>
-                    <input type="checkbox" name="is_column_display[<?=$value->id;?>]" value="1" <?=$value->is_column_display || !$value->dynamic_label_modulwise_id ? "checked" : "";?>  style="width: 20px;height: 20px;">
-                    <?php else:?>
-                        <input type="hidden" name="is_column_display[<?=$value->id;?>]" value="1">
-                    <?php endif;?>
-                </td>
-            </tr>
-            <?php endforeach;?>
-            <?php if(!$dynamicLabel): ?>
+    <div class="m-portlet__body">
+        <table class="table table-bordered resourceTbl" id="mytab" style="width:100%">
+            <thead>
                 <tr>
-                    <td colspan="3"><center>No record found</center></td>
+                    <th>Label Name</th>
+                    <th>Web Name</th>
+                    <th>App Name</th>
+                    <th class="isvisible">Is Display</th>
                 </tr>
-            <?php endif; ?>
-        </tbody>
-    </table>
-
-    <button type="submit" class="btn btn-primary">Submit</button>
-
+            </thead>
+            <tbody>
+                <?php
+                    foreach($dynamicLabel as $key => $value): ?>
+                <tr>
+                    <input type="hidden" name="id[]" value="<?=$value->id;?>">
+                    <td><?=$value->label_name;?><?=(strpos($value->label_slug, 'pdf_') !== false)?' (PDF)':''?></td>
+                    <td>
+                        <input type="text" class="form-control m-input" name="web_name[<?=$value->id;?>]" value="<?=($value->web_name !== NULL) ? $value->web_name : $value->label_name;?>">
+                    </td>
+                    <td>
+                        <input type="text" class="form-control m-input" name="app_name[<?=$value->id;?>]" value="<?=($value->app_name !== NULL) ? $value->app_name : $value->label_name;?>">
+                    </td>
+                    
+                    <td class="isvisible">
+                        <?php if($value->is_on_off == 1):?>
+                        <!-- <input type="checkbox" name="is_column_display[<?=$value->id;?>]" value="1" <?=$value->is_column_display || !$value->dynamic_label_modulwise_id ? "checked" : "";?>  style="width: 20px;height: 20px;"> -->
+                        <span class="m-switch m-switch--outline m-switch--warning">
+                            <label>
+                                <input type="checkbox" value="1" name="is_column_display[<?=$value->id;?>]" rel="${detail.material_status}" <?=$value->is_column_display || !$value->dynamic_label_modulwise_id ? "checked" : "";?>>
+                                <span></span>
+                            </label>
+                        </span>
+                        <?php else:?>
+                            <input type="hidden" name="is_column_display[<?=$value->id;?>]" value="1">
+                        <?php endif;?>
+                    </td>
+                </tr>
+                <?php endforeach;?>
+                <?php if(!$dynamicLabel): ?>
+                    <tr>
+                        <td colspan="3"><center>No record found</center></td>
+                    </tr>
+                <?php endif; ?>
+            </tbody>
+        </table>
+    </div>
+    <div class="m-portlet__foot m-portlet__foot--fit">
+        <div class="m-form__actions">
+            <div class="row">
+                <div class="col-md-12">
+                    <button type="submit" class="btn btn-success">Submit</button>
+                </div>
+            </div>
+        </div>
+    </div>
 </form>
 
 <?php 

@@ -99,6 +99,7 @@ class ExternalReportController extends CI_Controller
 
             $data['report_id'] = $report_id;
             $data['module_id'] = $module_id;
+            $data['active_report'] = 'external';
 
             $this->load->view("company/externla_reports/report_list", $data);
         }
