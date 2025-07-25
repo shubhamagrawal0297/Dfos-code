@@ -269,11 +269,11 @@ $this->load->view("layout/header");
                                     </form>
                                 </div>
                                 <!-- External Dashboard -->
-                                <!-- <div class="col-2 controls_btn">
+                                <div class="col-2 controls_btn">
                                     <a class="btn" href="<?= $base_url ?>admin/module/url?module_id=<?= $module_id ?>" title="Link External Dashboards"><img src="<?= $base_url ?>assets/image_used/link_external_dashboard.svg" alt="no img" />
                                         <h5>External Dashboard</h5>
                                     </a>
-                                </div> -->
+                                </div>
                                 <!-- Module Users -->
                                 <div class="col-2 controls_btn">
                                     <a class="btn moduleusersshow" rel="<?= $module_id ?>" title="Module Users"><img src="<?= $base_url ?>assets/image_used/module_control/frame.png"  style="height: 40px; width: 40px;"alt="no img" />

@@ -527,7 +527,7 @@ $('.modal').on('hidden.bs.modal', function () {
 
 <!-- @bhavesh@15072025 - Tab functionality -->
 <script type="text/javascript">
-    function initializeTabs() {
+    /*function initializeTabs() {
         // Function to adjust tab widths
         function adjustTabWidths() {
             const tabs = document.querySelectorAll('.tab');
@@ -580,4 +580,412 @@ $('.modal').on('hidden.bs.modal', function () {
 
     // Initial load
     document.addEventListener('DOMContentLoaded', initializeTabs);
+    */
+</script>
+
+<script type="text/javascript">
+    
+    function initializeTabs() {
+        const tabContainer = document.querySelector('.tab-container');
+        const tabBarWrapper = document.querySelector('.tab-bar-wrapper');
+        const tabBar = document.querySelector('.tab-bar');
+        const scrollLeftBtn = document.querySelector('.scroll-left');
+        const scrollRightBtn = document.querySelector('.scroll-right');
+        
+        // Configuration
+        const MIN_TAB_WIDTH = 120; // Minimum width for inactive tabs
+        const ACTIVE_TAB_PADDING = 10; // Extra padding for active tab
+        
+        // Initialize tabs
+        function setupTabs() {
+            const tabs = document.querySelectorAll('.tab');
+            let activeTab = document.querySelector('.tab.active');
+            
+            // Set initial widths
+            updateTabWidths();
+            
+            // Set up click handlers
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // If the clicked tab is already active, do nothing
+                    if (this.classList.contains('active')) {
+                        return; // Don't do anything if clicking active tab
+                    }
+
+                    // Remove active class from all tabs
+                    tabs.forEach(t => t.classList.remove('active'));
+                    
+                    // Add active class to clicked tab
+                    this.classList.add('active');
+                    activeTab = this;
+                    
+                    // Update tab widths
+                    updateTabWidths();
+                    
+                    // Ensure active tab is visible
+                    scrollToActiveTab();
+                });
+            });
+            
+            // Set up scroll buttons
+            scrollLeftBtn.addEventListener('click', scrollLeft);
+            scrollRightBtn.addEventListener('click', scrollRight);
+            
+            // Handle window resize
+            window.addEventListener('resize', function() {
+                updateTabWidths();
+                checkScrollButtons();
+            });
+            
+            // Initial check for scroll buttons
+            checkScrollButtons();
+        }
+        
+        // Update tab widths based on active state
+        function updateTabWidths() {
+            const tabs = document.querySelectorAll('.tab');
+            const activeTab = document.querySelector('.tab.active');
+            //console.log('Active Tab:', activeTab);
+            //console.log('Active Tab Width:', activeTab ? activeTab.offsetWidth : 'N/A');
+
+            // Calculate total width needed for all tabs at natural width
+            let totalWidthNeeded = 0;
+            
+            // First pass to get the natural width of the active tab
+            tabs.forEach(tab => {
+                tab.style.width = '';
+                tab.style.flexShrink = '0';
+                //console.log('InActive Tab Width:', tab.offsetWidth);
+                // Measure width
+                const tabWidth = tab.offsetWidth;
+                totalWidthNeeded += tabWidth;
+
+            });
+
+            //console.log('Total Width Needed:', totalWidthNeeded);
+            // Check if all tabs fit in the container
+            const containerWidth = tabBarWrapper.clientWidth;
+            //console.log('Container Width:', containerWidth);
+            
+            const activeTabWidth = activeTab.offsetWidth + ACTIVE_TAB_PADDING;
+            
+            // Second pass to set widths
+            tabs.forEach(tab => {
+                if (tab === activeTab) {
+                    tab.style.width = `${activeTabWidth}px`;
+                    tab.style.minWidth = `${activeTabWidth}px`;
+                } else {
+                    tab.style.width = totalWidthNeeded > containerWidth ? `${MIN_TAB_WIDTH}px` : 'auto';
+                    tab.style.minWidth = `${MIN_TAB_WIDTH}px`;
+                }
+                tab.style.flexShrink = '1';
+            });
+        }
+        
+        // Scroll to make active tab visible
+        function scrollToActiveTab() {
+            const activeTab = document.querySelector('.tab.active');
+            if (!activeTab) return;
+            
+            const tabBarRect = tabBar.getBoundingClientRect();
+            const tabRect = activeTab.getBoundingClientRect();
+            
+            // Check if tab is not fully visible
+            if (tabRect.left < tabBarRect.left) {
+                // Tab is off-screen to the left
+                tabBar.scrollLeft -= (tabBarRect.left - tabRect.left);
+            } else if (tabRect.right > tabBarRect.right) {
+                // Tab is off-screen to the right
+                tabBar.scrollLeft += (tabRect.right - tabBarRect.right);
+            }
+            
+            checkScrollButtons();
+        }
+        
+        // Scroll left
+        function scrollLeft() {
+            tabBar.scrollBy({
+                left: -200,
+                behavior: 'smooth'
+            });
+            setTimeout(checkScrollButtons, 300);
+        }
+        
+        // Scroll right
+        function scrollRight() {
+            tabBar.scrollBy({
+                left: 200,
+                behavior: 'smooth'
+            });
+            setTimeout(checkScrollButtons, 300);
+        }
+        
+        // Check if scroll buttons should be enabled/disabled
+        function checkScrollButtons() {
+            const scrollLeft = tabBar.scrollLeft;
+            const scrollWidth = tabBar.scrollWidth;
+            const clientWidth = tabBar.clientWidth;
+            
+            scrollLeftBtn.disabled = scrollLeft <= 0;
+            scrollRightBtn.disabled = scrollLeft >= (scrollWidth - clientWidth);
+        }
+
+        // Function to switch tabs
+        function switchTab(tabElement) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Deactivate all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Activate selected tab
+            tabElement.classList.add('active');
+            
+            // Show corresponding content
+            const tabId = tabElement.getAttribute('data-tab');
+            const content = document.getElementById(tabId);
+            if (content) {
+                content.classList.add('active');
+            }
+
+            updateTabWidths();
+        }
+        
+        // Initialize tab click handlers
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                switchTab(this);
+            });
+        });
+        
+        // Initialize everything
+        setupTabs();
+    }
+
+    // Initial load
+    document.addEventListener('DOMContentLoaded', initializeTabs);
+    
+</script>
+
+<script type="text/javascript">
+    /*
+    function initializeTabs() {
+        const tabContainer = document.querySelector('.tab-container');
+        const tabBarWrapper = document.querySelector('.tab-bar-wrapper');
+        const tabBar = document.querySelector('.tab-bar');
+        const scrollLeftBtn = document.querySelector('.scroll-left');
+        const scrollRightBtn = document.querySelector('.scroll-right');
+        const tabs = document.querySelectorAll('.tab');
+        
+        // Configuration
+        const MIN_TAB_WIDTH = 80; // Minimum width for inactive tabs
+        const ACTIVE_TAB_MIN_WIDTH = 120; // Minimum width for active tab
+        
+        // Track if slider is needed
+        let sliderEnabled = false;
+        
+        // Initialize tabs
+        function setupTabs() {
+            // Set initial widths and check if slider is needed
+            updateTabLayout();
+            
+            // Set up click handlers
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    if (this.classList.contains('active')) {
+                        return; // Don't do anything if clicking active tab
+                    }
+                    
+                    // Remove active class from all tabs
+                    tabs.forEach(t => t.classList.remove('active'));
+                    
+                    // Add active class to clicked tab
+                    this.classList.add('active');
+                    
+                    // Update tab layout
+                    updateTabLayout();
+                    
+                    // Ensure active tab is visible if slider is enabled
+                    if (sliderEnabled) {
+                        scrollToActiveTab();
+                    }
+                });
+            });
+            
+            // Set up scroll buttons
+            scrollLeftBtn.addEventListener('click', scrollLeft);
+            scrollRightBtn.addEventListener('click', scrollRight);
+            
+            // Handle window resize
+            window.addEventListener('resize', function() {
+                updateTabLayout();
+            });
+            
+            // Initial check for scroll buttons
+            checkScrollButtons();
+        }
+        
+        // Update tab widths based on available space
+        function updateTabLayout() {
+            // First reset all styles to measure natural widths
+            resetTabStyles();
+            
+            // Calculate total width needed for all tabs at natural width
+            const activeTab = document.querySelector('.tab.active');
+            let totalWidthNeeded = 0;
+            
+            tabs.forEach(tab => {
+                // Temporarily make all tabs active to measure their full width
+                const wasActive = tab.classList.contains('active');
+                if (!wasActive) tab.classList.add('active');
+                
+                // Reset width to auto to measure natural width
+                tab.style.width = 'auto';
+                
+                // Measure width
+                const tabWidth = tab.offsetWidth;
+                totalWidthNeeded += tabWidth;
+                
+                // Restore original active state
+                if (!wasActive) tab.classList.remove('active');
+            });
+            
+            // Check if all tabs fit in the container
+            const containerWidth = tabBarWrapper.clientWidth;
+            sliderEnabled = totalWidthNeeded > containerWidth;
+            
+            // Update tab styles based on whether slider is needed
+            if (sliderEnabled) {
+                setupSliderTabs();
+            } else {
+                setupFullWidthTabs();
+            }
+            
+            // Update scroll buttons visibility
+            updateScrollButtonsVisibility();
+        }
+        
+        // Reset all tab styles for measurement
+        function resetTabStyles() {
+            tabs.forEach(tab => {
+                tab.style.width = '';
+                tab.style.minWidth = '';
+                tab.style.flexShrink = '';
+                tab.style.flexGrow = '';
+            });
+        }
+        
+        // Setup tabs when slider is needed
+        function setupSliderTabs() {
+            const activeTab = document.querySelector('.tab.active');
+            
+            // First pass - set all tabs to minimum width
+            tabs.forEach(tab => {
+                if (tab === activeTab) {
+                    tab.style.minWidth = `${ACTIVE_TAB_MIN_WIDTH}px`;
+                } else {
+                    tab.style.minWidth = `${MIN_TAB_WIDTH}px`;
+                }
+                tab.style.flexShrink = '1';
+                tab.style.flexGrow = '0';
+            });
+            
+            // Second pass - let active tab expand to natural width if possible
+            activeTab.style.width = 'auto';
+            activeTab.style.flexShrink = '0';
+            
+            // Ensure scroll buttons are visible
+            scrollLeftBtn.style.display = 'flex';
+            scrollRightBtn.style.display = 'flex';
+        }
+        
+        // Setup tabs when all fit in container
+        function setupFullWidthTabs() {
+            tabs.forEach(tab => {
+                tab.style.width = 'auto';
+                tab.style.flexGrow = '1';
+                tab.style.flexShrink = '1';
+                tab.style.minWidth = '';
+            });
+            
+            // Hide scroll buttons
+            scrollLeftBtn.style.display = 'none';
+            scrollRightBtn.style.display = 'none';
+        }
+        
+        // Update scroll buttons visibility based on slider state
+        function updateScrollButtonsVisibility() {
+            if (sliderEnabled) {
+                scrollLeftBtn.style.display = 'flex';
+                scrollRightBtn.style.display = 'flex';
+                checkScrollButtons();
+            } else {
+                scrollLeftBtn.style.display = 'none';
+                scrollRightBtn.style.display = 'none';
+            }
+        }
+        
+        // Scroll to make active tab visible
+        function scrollToActiveTab() {
+            if (!sliderEnabled) return;
+            
+            const activeTab = document.querySelector('.tab.active');
+            if (!activeTab) return;
+            
+            const tabBarRect = tabBar.getBoundingClientRect();
+            const tabRect = activeTab.getBoundingClientRect();
+            
+            // Check if tab is not fully visible
+            if (tabRect.left < tabBarRect.left) {
+                // Tab is off-screen to the left
+                tabBar.scrollLeft -= (tabBarRect.left - tabRect.left);
+            } else if (tabRect.right > tabBarRect.right) {
+                // Tab is off-screen to the right
+                tabBar.scrollLeft += (tabRect.right - tabBarRect.right);
+            }
+            
+            checkScrollButtons();
+        }
+        
+        // Scroll left
+        function scrollLeft() {
+            tabBar.scrollBy({
+                left: -200,
+                behavior: 'smooth'
+            });
+            setTimeout(checkScrollButtons, 300);
+        }
+        
+        // Scroll right
+        function scrollRight() {
+            tabBar.scrollBy({
+                left: 200,
+                behavior: 'smooth'
+            });
+            setTimeout(checkScrollButtons, 300);
+        }
+        
+        // Check if scroll buttons should be enabled/disabled
+        function checkScrollButtons() {
+            if (!sliderEnabled) return;
+            
+            const scrollLeft = tabBar.scrollLeft;
+            const scrollWidth = tabBar.scrollWidth;
+            const clientWidth = tabBar.clientWidth;
+            
+            scrollLeftBtn.disabled = scrollLeft <= 0;
+            scrollRightBtn.disabled = scrollLeft >= (scrollWidth - clientWidth - 1); // -1 for rounding errors
+        }
+        
+        // Initialize everything
+        setupTabs();
+    }
+
+    // Initial load
+    document.addEventListener('DOMContentLoaded', initializeTabs);
+    */
 </script>
