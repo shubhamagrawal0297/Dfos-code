@@ -125,10 +125,10 @@ $this->load->view("layout/header");
     /* design start by pravesh for rename of form name edit functionality */
     .form_name_edit,
     .form_remark_edit {
-        float: right;
+        /* float: right; */
         font-weight: bold;
         font-size: 16px;
-        position: relative;
+        /* position: relative; */
     }
 
     .form_name_edit:hover,
@@ -301,6 +301,9 @@ $this->load->view("layout/header");
     .dt-buttons > button{
         margin-right: 0 !important;
     }
+    .btn-status{
+        width: auto !important;
+    }
 </style>
 
 <div class="m-content">
@@ -450,14 +453,21 @@ $this->load->view("layout/header");
                 </button>
             </div>
             <div class="modal-body">
-                <div class="secondary_form_model_div">
+                <div class="m-portlet__body">
+                    <div class="secondary_form_model_div">
 
+                    </div>
                 </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">
-                    Close
-                </button>
+                <div class="m-portlet__foot m-portlet__foot--fit">
+                    <div class="m-form__actions">
+                        <div class="row">
+                            <div class="col-12">
+                                <!-- <button type="Submit" class="btn btn-success remarkSubmissionbtn">Submit</button> -->
+                                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -620,8 +630,8 @@ $this->load->view("layout/header");
                         <div class="row">
                             <div class="col-md-12">
                                 <label class="clone-text" for="remark">Form Name</label>
-                                <input type="text" class="form-control" name="formName" id="formName">
-                                <input type="hidden" class="form-control" name="formId" id="formId">
+                                <input type="text" class="form-control m-input" name="formName" id="formName">
+                                <input type="hidden" name="formId" id="formId">
                                 <div class="remark_error"></div>
                             </div>
                         </div>
@@ -631,6 +641,57 @@ $this->load->view("layout/header");
                             <div class="row">
                                 <div class="col-12">
                                     <button type="Submit" class="btn btn-success continue1">
+                                        Submit
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <!-- <div class="modal-footer">
+                <button type="button" class="btn btn-primary continue1" data-dismiss="modal">
+                    Submit
+                </button>
+            </div> -->
+        </div>
+    </div>
+</div>
+<!--/ Edit Form Name modal -->
+
+<!--@nilesh@25072025 - Edit Form remark modal -->
+<div class="modal hide fade" role="dialog" aria-labelledby="edit_formremark_modal" aria-hidden="true" id="edit_formremark_modal">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content modal-content-560width">
+            <div class="modal-header" style="padding-left: 26px;padding-bottom: 5px;padding-top: 13px;">
+                <h3 class="modal-title">
+                    <span class="clonning_checksheet_name"></span>
+                </h3>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="margin-top: -9px;font-weight: bold;margin-right: -21px;">
+                    <span aria-hidden="true">
+                        &times;
+                    </span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form method="post" id="form_remark_edit">
+                    <div class="m-portlet__body">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <label class="clone-text" for="remark">Form Clone Remark</label>
+                                <textarea class="form-control m-input" name="formRemark" id='formRemark' rows="3"></textarea>
+                                <!-- <input type="text" class="form-control m-input" name="formRemark" id="formRemark"> -->
+                                <input type="hidden" name="formRemarkId" id="formRemarkId">
+                                <div class="remark_error"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="m-portlet__foot m-portlet__foot--fit">
+                        <div class="m-form__actions">
+                            <div class="row">
+                                <div class="col-12">
+                                    <button type="Submit" class="btn btn-success remarkSubmissionbtn">
                                         Submit
                                     </button>
                                     <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
@@ -1115,36 +1176,69 @@ $this->load->view("layout/header");
                     data: 'workflow_approve_status',
                     render: function(data, type, row) {
                         if (data == 0) {
-                            return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air  btn-warning">Pending</a>';
+                            // return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air  btn-warning">Pending</a>';
+
+                            return '<button type="button" id="" rel="" class="btn btn-status planned-color">Pending</button>';
+
+                            
+
                         } else if (data == 1) {
                             //return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air btn-success">Approved</a>'; // @gunjan@2502025 - Code commented by gunjan
-                            return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air btn-success">Accepted</a>';// @gunjan@2502025 - Changed status Approve to Accepted
+                            // return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air btn-success">Accepted</a>';// @gunjan@2502025 - Changed status Approve to Accepted
+
+                            return '<button type="button" id="" rel="" class="btn btn-status active-color">Accepted</button>';
+
                         } else if (data == 2) {
-                            return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air btn-danger">Reject</a>';
+                            // return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air btn-danger">Reject</a>';
+                            return '<button type="button" id="" rel="" class="btn btn-status stopped-color">Reject</button>';
                         } else if (data == 3) { // @maulik@17062024 - add 'draft' status type
-                            return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air btn btn-dark">Draft</a>';
+                            // return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air btn btn-dark">Draft</a>';
+
+                            return '<button type="button" id="" rel="" class="btn btn-status expired-color">Draft</button>';
+
                         } else if (data == 4) { // maulik@17062024 - add 'send for approval' status type
                             //return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air btn btn-info">Sent For Approval</a>';// @gunjan@2502025 - Code commented by gunjan
-                            return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air btn btn-info">Sent for Acceptance</a>'; // @gunjan@2502025 - Sent for Approval to Sent for Acceptance
+                            // return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air btn btn-info">Sent for Acceptance</a>'; // @gunjan@2502025 - Sent for Approval to Sent for Acceptance
+                            
+                            return '<button type="button" id="" rel="" class="btn btn-status send-acceptence-color">Sent for Acceptance</button>';
+
                         } else if (data == 5) { // maulik@20062024 - add 'Pending at Approver 1' status type
-                            return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: cadetblue;color: white;">Pending at Approver 1</a>';
+                            // return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: cadetblue;color: white;">Pending at Approver 1</a>';
+
+                            return '<button type="button" id="" rel="" class="btn btn-status planned-color">Pending at Approver 1</button>';
+
                         } else if (data == 6) { // maulik@20062024 - add 'Pending at Approver 2' status type
-                            return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: #bc7d24;color: white;">Pending at Approver 2</a>';
+                            // return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: #bc7d24;color: white;">Pending at Approver 2</a>';
+                            return '<button type="button" id="" rel="" class="btn btn-status planned-color">Pending at Approver 2</button>'
                         } else if (data == 7) { // maulik@20062024 - add 'Master File' status type
-                            return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: #96284d;color: white;">Master File</a>';
+                            // return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: #96284d;color: white;">Master File</a>';
+
+                            return '<button type="button" id="" rel="" class="btn btn-status master-color">Master File</button>';
                         } else if (data == 8) { // maulik@25062024 - add 'hidden' status type showing for company admin only
-                            return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: #767676;color: white;">Hidden</a>';
+                            // return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: #767676;color: white;">Hidden</a>';
+
+                            return '<button type="button" id="" rel="" class="btn btn-status Hidden-color">Hidden</button>';
                         } else if (data == 9) { // maulik@21112024 - add 'NPD Master' status type showing for company admin only
-                            return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: #1e5c8f;color: white;">NPD Master</a>';
+                            // return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: #1e5c8f;color: white;">NPD Master</a>';
+
+                            return '<button type="button" id="" rel="" class="btn btn-status npd-master-color">NPD Master</button>';
                         } else if (data == 10) { // maulik@21112024 - add 'NPD Draft' status type showing for company admin only
-                            return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: #595d53;color: white;">NPD Draft</a>';
+                            // return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: #595d53;color: white;">NPD Draft</a>';
+
+                            return '<button type="button" id="" rel="" class="btn btn-status npd-draft-color">NPD Draft</button>';
                         } else if (data == 11) { // maulik@21112024 - add 'NPD Qav' status type showing for company admin only
-                            return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: #633aad;color: white;">NPD QAV</a>';
+                            // return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: #633aad;color: white;">NPD QAV</a>';
+
+                            return '<button type="button" id="" rel="" class="btn btn-status NPD-QAV-color">NPD QAV</button>';
                         } else if (data == 12) { // maulik@27122024 - add 'Cloned From Library' status type showing for company admin only
-                            return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color:rgb(240, 11, 68);color: white;">Cloned From Library </a>';
+                            // return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color:rgb(240, 11, 68);color: white;">Cloned From Library </a>';
+
+                            return '<button type="button" id="" rel="" class="btn btn-status cloned-color">Cloned From Library</button>';
                         } 
                         else {
-                            return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air  btn-warning">Pending</a>';
+                            
+                            return '<button type="button" id="" rel="" class="btn btn-status planned-color">Pending</button>';
+                            // return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air  btn-warning">Pending</a>';
                         }
                     }
                 },
@@ -1173,11 +1267,16 @@ $this->load->view("layout/header");
                         approved_status = row.workflow_approve_status;
                         if (approved_status !== '1' && approved_status !== '2') {
                             if (data) {
-                                newdata = data;
+                                let fvf_main_form_id = row.fvf_main_form_id;
+                                let datanew = encodeURIComponent(data);
+                                newdata = data + `<a href="javascript:void(0)" onclick="openFormRemarkModal(${fvf_main_form_id}, '${datanew}')"  class=" ' + fvf_main_form_id + '" data-id="' + fvf_main_form_id + '" data-remark="' + data + '" style="padding: 11px;border-radius: 0.25rem;"  title="Edit Clone Remark"><img src="<?= site_url(); ?>/assets/image_used/form-edit.svg"  width="16px" ></a>`;
                             } else {
                                 newdata = '--';
                             }
-                            return '<div class="d-flex1"> <i class="fa form_remark_edit editRemark' + fvf_main_form_id + '" data-id="' + fvf_main_form_id + '" data-remark="' + data + '">&#xf044;</i> <div id="remark' + fvf_main_form_id + '">' + newdata + '</div> <span class="form_remark_input' + fvf_main_form_id + '"></span> </div><br/><div class="addRemarkbuttons addRemarkbuttons' + fvf_main_form_id + '"></div> ';
+
+                            // <i class="fa form_remark_edit editRemark' + fvf_main_form_id + '" data-id="' + fvf_main_form_id + '" data-remark="' + data + '">&#xf044;</i>
+
+                            return '<div class="d-flex1"><div id="remark' + fvf_main_form_id + '">' + newdata + ' </div> <span class="form_remark_input' + fvf_main_form_id + '"></span> </div><br/><div class="addRemarkbuttons addRemarkbuttons' + fvf_main_form_id + '"></div> ';
                         } else {
                             return data;
                         }
@@ -1206,7 +1305,7 @@ $this->load->view("layout/header");
                         let html = '';
 
                         if (row.secondary_forms > 0) {
-                            html += '<a href="javascript:void(0)" class="btn btn-primary mb-2 secondary_form_model" rel = "' + fvf_main_form_id + '" title = "Secondary Forms Setting">View Forms</a>';
+                            html += '<a href="javascript:void(0)" style="color:#A09700;background-color:#FFFDDA;    border-color: #FFFDDA;" class="btn btn-warning mb-2 secondary_form_model" rel = "' + fvf_main_form_id + '" title = "Secondary Forms Setting"><img src="<?= site_url(); ?>/assets/image_used/document-icon.svg" class="mr-2"  width="16px" >View Forms</a>';
                         }
                         return html;
                     }
@@ -1218,7 +1317,7 @@ $this->load->view("layout/header");
                     render: function(data, type, row) {
                         if (data) {
                             let fvf_main_form_id = row.fvf_main_form_id;
-                            return `<a href="${row.info_audit_url}" style="color white;" class="btn ${row.information_audit_status == 1 ? 'btn-success' : 'btn-warning'} font-weight-bold">${data}</a>`;
+                            return `<a href="${row.info_audit_url}" style="color:#EB8200;background-color:#FFF2E2;    border-color: #FFF2E2;" class="btn ${row.information_audit_status == 1 ? 'btn-success' : 'btn-warning'} font-weight-bold"><img src="<?= site_url(); ?>/assets/image_used/document-icon.svg"  class="mr-2" width="16px" >${data}</a>`;
                         }
                         return "";
                     }
@@ -1245,7 +1344,9 @@ $this->load->view("layout/header");
                         // @maulik@06092024- ##master file conditional checks
                         workflow_approve_status = row.workflow_approve_status;
                         // return '<a href="<?= site_url() ?>admin/formviaform/main/field/excel-upload/' + fvf_main_form_id + '"><i class="fa fa-file-excel-o" aria-hidden="true" style="font-size:36px;margin-left: 38%;"></i></a>';
-                        return workflow_approve_status != 7 ? '<a href="<?= site_url() ?>admin/formviaform/main/field/excel-upload/' + fvf_main_form_id + '?redirect=<?= urlencode($current_url); ?>"><i class="fa fa-file-excel-o" aria-hidden="true" style="font-size:36px;margin-left: 38%;"></i></a>' : '';
+                        // return workflow_approve_status != 7 ? '<a href="<?= site_url() ?>admin/formviaform/main/field/excel-upload/' + fvf_main_form_id + '?redirect=<?= urlencode($current_url); ?>"><i class="fa fa-file-excel-o" aria-hidden="true" style="font-size:36px;margin-left: 38%;"></i></a>' : '';
+
+                        return workflow_approve_status != 7 ? '<a href="<?= site_url() ?>admin/formviaform/main/field/excel-upload/' + fvf_main_form_id + '?redirect=<?= urlencode($current_url); ?>" style="color:#3BA8FE;background-color:#DAEEFF;    border-color: #DAEEFF;" class="btn font-weight-bold"><img src="<?= site_url(); ?>/assets/image_used/document-upload.svg"  class="mr-2" width="16px" >Upload Excel</a>' : '';
                     }
                 },
                 // {
@@ -1279,7 +1380,11 @@ $this->load->view("layout/header");
                         var user_id = <?= $login_id ?>;
                         var base_url = "<?= site_url() ?>";
                         var is_sendToMaster = row.is_sendtomaster;
-                        return is_sendToMaster == 0 ? `<a href="" style="color white;" class="btn btn-primary font-weight-bold send-to-master" data-form-id="${row.fvf_main_form_id}" data-user-id="${user_id}" data-base-url="${base_url}" >Send To Library</a>` : `<a href="" style="color white;" class="btn btn-danger font-weight-bold send-to-master" data-form-id="${row.fvf_main_form_id}" data-user-id="${user_id}" data-base-url="${base_url}" >Re-Send To Library</a>`;
+                        // return is_sendToMaster == 0 ? `<a href="" style="color white;" class="btn btn-primary font-weight-bold send-to-master" data-form-id="${row.fvf_main_form_id}" data-user-id="${user_id}" data-base-url="${base_url}" >Send To Library</a>` : `<a href="" style="color white;" class="btn btn-danger font-weight-bold send-to-master" data-form-id="${row.fvf_main_form_id}" data-user-id="${user_id}" data-base-url="${base_url}" >Re-Send To Library</a>`;
+
+                        return is_sendToMaster == 0 ? `<a href="javascript:void(0)" style="color:#5670F1;background-color:#E4E8FD;    border-color: #E4E8FD;" class="btn btn-warning mb-2 send-to-master"  data-form-id="${row.fvf_main_form_id}" data-user-id="${user_id}" data-base-url="${base_url}"><img src="<?= site_url(); ?>/assets/image_used/send-2.svg" class="mr-2"  width="16px" >Send To Library</a>` : `<a href="javascript:void(0)" style="color:#5670F1;background-color:#E4E8FD;    border-color: #E4E8FD;" class="btn btn-warning font-weight-bold send-to-master" data-form-id="${row.fvf_main_form_id}" data-user-id="${user_id}" data-base-url="${base_url}" ><img src="<?= site_url(); ?>/assets/image_used/send-2.svg" class="mr-2"  width="16px" >Re-Send To Library</a>`;
+
+
                     },
                     // @maulik@20122024 ## add class to td element
                     createdCell: function(td, cellData, rowData, row, col) {
@@ -1419,6 +1524,28 @@ $this->load->view("layout/header");
         }
     });
     //@end
+
+    $(document).on('click', '.remarkSubmissionbtn', function() {
+        var fvf_main_form_id = $('#formRemarkId').val();
+        var formRemark = $("#formRemark").val();
+        if (formRemark !== '') {
+            $.ajax({
+                type: 'get',
+                url: site_url + 'admin/formviaform/gui/update-form-remark',
+                data: {
+                    fn_id: fvf_main_form_id,
+                    remark: formRemark
+                },
+                success: function(response) {
+                    location.reload();
+                },
+            });
+        } else {
+            alert('Failed to update');
+
+        }
+    });
+
 
     $(document).on('click', '.cancel', function() {
         var fvf_main_form_id = $(this).data('id');
@@ -1660,6 +1787,14 @@ $this->load->view("layout/header");
         $('#formId').val(formId);
         $("#edit_formName_modal").modal("show");
     }
+
+    // @Nilesh@25072025# form clone remark edit model
+    function openFormRemarkModal(formId, formRemark){
+        $('#formRemark').val(decodeURIComponent(formRemark)); 
+        $('#formRemarkId').val(formId);
+        $("#edit_formremark_modal").modal("show");
+    }
+    // end
 
     function unbindSelect2() {
         if ($("#clone_destination").data('select2')) {
