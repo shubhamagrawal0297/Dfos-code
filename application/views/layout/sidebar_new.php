@@ -116,6 +116,23 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
         overflow-y: auto;
         display: inline-block;
     }
+    .polygonImg { position: absolute; margin-top: 20px;}
+    .setting-menu .fvfreport_subm {
+        border: 1px solid #E2E6EB;
+        padding: 10px !important;
+        border-left: none;
+    }
+    .setting-menu .fvfreport_subm span.m-menu__link-text {
+        padding-left: 12px !important;
+        color: #53545C !important;
+        font-size: 15px !important;
+    }
+    .setting-menu .fvfreport_subm a{ padding: 0px !important; }
+    .setting-menu .fvfreport_subm img{ width: 24px;;}
+    .setting-menu .fvfreport_subm:nth-child(2n + 1) {
+        border-right: none;
+        padding-left: 16px !important;
+    }
 </style>
 
 <div id="m_ver_menu" class="m-aside-menu  m-aside-menu--skin-dark m-aside-menu--submenu-skin-dark m-aside-menu--dropdown " data-menu-vertical="true" data-menu-dropdown="true" data-menu-scrollable="true" data-menu-dropdown-timeout="500">
@@ -184,9 +201,10 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                         </span>
                         <i class="m-menu__ver-arrow la la-angle-right"></i>
                     </a>
-                    <div class="m-menu__submenu m-menu__submenu--up">
-                        <span class="m-menu__arrow"></span>
-                        <ul class="m-menu__subnav" style="width: 530px;display: table;">
+                    <div class="m-menu__submenu m-menu__submenu--up setting-menu">
+                        <!-- <span class="m-menu__arrow"></span> -->
+                        <img class="polygonImg" src="<?= site_url()?>assets/image_used/Polygon 16.png" />
+                        <ul class="m-menu__subnav" style="width: 530px;display: table; margin-left: 30px; padding:0 10px">
                             <li class="m-menu__item  m-menu__item--parent" aria-haspopup="true">
                                 <span class="m-menu__link">
                                     <span class="m-menu__item-here"></span>
@@ -199,11 +217,12 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                                 <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
                                     <a href="<?= site_url(); ?>admin/module/list/new" class="m-menu__link ">
                                         <!-- <i class="m-menu__link-bullet m-menu__link-bullet--dot"> -->
-                                        <i class="m-menu__link-bullet fa fa-folder-open-o">
+                                        <i class="m-menu__link-bullet">
+                                            <img class="" src="<?= site_url()?>assets/image_used/cpu.svg" />
                                             <span></span>
                                         </i>
                                         <span class="m-menu__link-text">
-                                            Module Edit
+                                            Module Setting
                                         </span>
                                     </a>
                                 </li>
@@ -212,7 +231,8 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                             <?php if (in_array($user_role, array(2, 5, 7))) : ?>
                                 <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
                                     <a href="<?= site_url(); ?>admin/reason/master" class="m-menu__link ">
-                                        <i class="m-menu__link-bullet fa fa-folder-open-o">
+                                        <i class="m-menu__link-bullet">
+                                            <img class="" src="<?= site_url()?>assets/image_used/chart.svg" />
                                             <span></span>
                                         </i>
                                         <span class="m-menu__link-text">
@@ -237,19 +257,9 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                             <?php endif; ?>
                             <?php if (in_array($user_role, array(2, 7))) : ?>
                                 <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
-                                    <a href="<?= site_url(); ?>admin/iot_data_upload_list" class="m-menu__link ">
-                                        <i class="m-menu__link-bullet fa fa-folder-open-o">
-                                            <span></span>
-                                        </i>
-                                        <span class="m-menu__link-text">
-                                            IOT Sample Data
-                                        </span>
-                                    </a>
-                                </li>
-
-                                <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
                                     <a href="<?= site_url(); ?>admin/global/question/tag/list" class="m-menu__link ">
-                                        <i class="m-menu__link-bullet fa fa-folder-open-o">
+                                        <i class="m-menu__link-bullet">
+                                            <img class="" src="<?= site_url()?>assets/image_used/archive-minus.svg" />
                                             <span></span>
                                         </i>
                                         <span class="m-menu__link-text">
@@ -260,25 +270,70 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
 
                                 <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
                                     <a href="<?= site_url(); ?>admin/dynamiclabel/new" class="m-menu__link ">
-                                        <i class="m-menu__link-bullet fa fa-folder-open-o">
+                                        <i class="m-menu__link-bullet">
+                                            <img class="" src="<?= site_url()?>assets/image_used/triangle.svg" />
                                             <span></span>
                                         </i>
                                         <span class="m-menu__link-text">
-                                            Dynamic Infra Labels <!-- @maulik@02092024 rename labels -->
+                                            Dynamic Labels <!-- @maulik@02092024 rename labels -->
                                         </span>
                                     </a>
                                 </li>
 
                                 <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
+                                    <a href="<?= site_url('admin/external/report/add'); ?>" class="m-menu__link ">
+                                        <i class="m-menu__link-bullet">
+                                            <img class="" src="<?= site_url()?>assets/image_used/monitor.svg" />    
+                                            <span></span>
+                                        </i>
+                                        <span class="m-menu__link-text">Dashboard & Reports</span>
+                                    </a>
+                                </li>
+
+                                <!-- @maulik@11092024 - ##botapinewmenu -->
+                                <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
+                                    <a href="<?= site_url('admin/bot-api/add'); ?>" class="m-menu__link ">
+                                        <i class="m-menu__link-bullet">
+                                            <img class="" src="<?= site_url()?>assets/image_used/story.svg" />
+                                            <span></span>
+                                        </i>
+                                        <span class="m-menu__link-text">BOT API</span>
+                                    </a>
+                                </li>
+                                <!-- end@maulik -->
+
+                                <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
+                                    <a href="<?= site_url('admin/raise/ticket'); ?>" class="m-menu__link ">
+                                        <i class="m-menu__link-bullet">
+                                            <img class="" src="<?= site_url()?>assets/image_used/tag.svg" />
+                                            <span></span>
+                                        </i>
+                                        <span class="m-menu__link-text">Raise Tickets</span>
+                                    </a>
+                                </li>
+
+                                <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
+                                    <a href="<?= site_url(); ?>admin/iot_data_upload_list" class="m-menu__link ">
+                                        <i class="m-menu__link-bullet">
+                                            <img class="" src="<?= site_url()?>assets/image_used/story.svg" />
+                                            <span></span>
+                                        </i>
+                                        <span class="m-menu__link-text">
+                                            IOT Sample Data
+                                        </span>
+                                    </a>
+                                </li>
+
+                                <!-- <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
                                     <a href="<?= site_url(); ?>admin/dynamiclabelnew" class="m-menu__link ">
                                         <i class="m-menu__link-bullet fa fa-folder-open-o">
                                             <span></span>
                                         </i>
                                         <span class="m-menu__link-text">
-                                            Dynamic Module Labels <!-- @maulik@02092024 rename labels -->
+                                            Dynamic Module Labels @maulik@02092024 rename labels
                                         </span>
                                     </a>
-                                </li>
+                                </li> -->
                                 <!-- @maulik@11122024 ## removed support from list -->
                                 <!-- <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
                                     <a href="<?= site_url(); ?>admin/service/tickets" class="m-menu__link ">
@@ -287,29 +342,6 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                                         <span class="m-menu__link-text">Support</span>
                                     </a>
                                 </li> -->
-                                <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
-                                    <a href="<?= site_url('admin/external/report/add'); ?>" class="m-menu__link ">
-                                        <i class="m-menu__link-bullet fa fa-folder-open-o
-									"><span></span></i>
-                                        <span class="m-menu__link-text">Link External Reports</span>
-                                    </a>
-                                </li>
-                                <!-- @maulik@11092024 - ##botapinewmenu -->
-                                <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
-                                    <a href="<?= site_url('admin/bot-api/add'); ?>" class="m-menu__link ">
-                                        <i class="m-menu__link-bullet fa fa-folder-open-o
-									"><span></span></i>
-                                        <span class="m-menu__link-text">BOT API</span>
-                                    </a>
-                                </li>
-                                <!-- end@maulik -->
-                                <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
-                                    <a href="<?= site_url('admin/raise/ticket'); ?>" class="m-menu__link ">
-                                        <i class="m-menu__link-bullet fa fa-folder-open-o
-									"><span></span></i>
-                                        <span class="m-menu__link-text">Raise Tickets</span>
-                                    </a>
-                                </li>
                             <?php endif; ?>
                         </ul>
                     </div>
