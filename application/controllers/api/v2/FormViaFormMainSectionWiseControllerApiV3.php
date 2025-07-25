@@ -1759,7 +1759,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             //@kiran@30012025#dropdownoptionquestionaudit - Feature - Hide Question option Id to be stored in DB Audits level - API
             $insert_array['ans_opt_question_id'] = $value->ans_opt_question_id ? $value->ans_opt_question_id : null;
             $insert_array['ans_opt_question_value'] = $value->ans_opt_question_value !=='' ? $value->ans_opt_question_value : null;
-            $insert_array['answer_remark'] = $value->answer_remark !=='' ? $value->answer_remark : null;//@mitesh@24072025#NextLevelHiddenQuestionRemark
+            $insert_array['fvf_main_op_quest_answer_remark'] = $value->answer_remark !=='' ? $value->answer_remark : null;//@mitesh@24072025#NextLevelHiddenQuestionRemark
             //end
 
             //$inserted_id = $this->Sitefunction->insertData("form_via_form_main_opt_quest_audits",$insert_array);//@mitesh@22072024 - before save as draft

@@ -589,7 +589,7 @@ class Form_audit_model extends CI_Model
     }
     public function getOptionAuditApi($fvf_main_ans_id, $option_id = null)
     {
-        $this->db->select("fvf_main_op_quest_audit_id, answer_type, fvf_main_op_quest_answer, opt_question_name, fvf_main_op_quest_answer_remark, is_value, created_at,opt_question_id"); //@mitesh@02072025#HiddenQuestionDrillDown - opt_question_id column added for select 
+        $this->db->select("fvf_main_op_quest_audit_id, answer_type, fvf_main_op_quest_answer, opt_question_name, fvf_main_op_quest_answer_remark as answer_remark, is_value, created_at,opt_question_id"); //@mitesh@02072025#HiddenQuestionDrillDown - opt_question_id column added for select,@mitesh@24072025#NextLevelHiddenQuestionRemark - Added answer_remark column for option audit
         $this->db->where("fvf_main_ans_id", $fvf_main_ans_id);
         // Conditional WHERE clause based on $option_id
         if ($option_id) {
@@ -1681,7 +1681,7 @@ class Form_audit_model extends CI_Model
     // @mitesh@02072025#HiddenQuestionDrillDown - To get hidden drilldown answers
     public function getNextLevelHiddenQuestionAnswers($fvf_main_op_quest_audit_id)
     {
-        $this->db->select('a.fvf_main_op_quest_audit_id, a.answer_type, a.fvf_main_op_quest_answer, a.opt_question_name, a.fvf_main_op_quest_answer_remark, a.is_value, a.created_at, a.opt_question_id');
+        $this->db->select('a.fvf_main_op_quest_audit_id, a.answer_type, a.fvf_main_op_quest_answer, a.opt_question_name, a.fvf_main_op_quest_answer_remark as answer_remark, a.is_value, a.created_at, a.opt_question_id');//@mitesh@24072025#NextLevelHiddenQuestionRemark - added answer_remark
         $this->db->from('form_via_form_main_opt_quest_audits a');
         $this->db->where('a.ref_fvf_main_op_quest_audit_id', $fvf_main_op_quest_audit_id);
         $this->db->where('a.deleted_at', "0000-00-00 00:00:00"); //@mitesh@02072025#HiddenQuestionDrillDown

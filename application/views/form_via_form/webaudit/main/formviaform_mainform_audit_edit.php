@@ -2028,6 +2028,7 @@ if ($audit_data->is_nc_marked){
                 success: function(res) {
                     if (res.status) {
                         hiddenQuestionSelector.html(res.view);
+                        showRemarkInCloneAndDraft(hiddenQuestionSelector);//@mitesh@24072025#NextLevelHiddenQuestionRemark
                         hiddenQuestionSelector.find('.DynamicSelectHidden').select2({
                             placeholder: "--- Select Value ---",
                             width: 'style'

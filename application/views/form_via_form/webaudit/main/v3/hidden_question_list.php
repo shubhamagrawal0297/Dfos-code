@@ -19,6 +19,7 @@
                 $optQueId = ""; //@mitesh@31012025 #StoreHiddenQuestionId - For Draft
                 $optQueValue = ""; //@mitesh@31012025 #StoreHiddenQuestionId - For Draft
                 $fvf_main_op_quest_audit_id = ""; // @mitesh@02072025#HiddenQuestionDrillDown - Pass form_via_form_main_opt_quest_audits PK as hidden value to get draft answers
+                $answerRemark = ""; //@mitesh@25072025#NextLevelHiddenQuestionRemark - To get the remark of hidden question
 
                 /* @mitesh@02072025#HiddenQuestionDrillDown $value_opqn_qn->answer_object_hide->answer_type == $value_opqn_qn->answer_type - This condition is used to check if the answer type matches the expected type for the hidden question.
                   This is to ensure that the hidden question's answer type is consistent with the main question
@@ -28,6 +29,7 @@
                     $optQueId = $value_opqn_qn->answer_object_hide->ans_opt_question_id; //@mitesh@31012025 #StoreHiddenQuestionId
                     $optQueValue = $value_opqn_qn->answer_object_hide->ans_opt_question_value; //@mitesh@31012025 #StoreHiddenQuestionId
                     $fvf_main_op_quest_audit_id = $value_opqn_qn->answer_object_hide->fvf_main_op_quest_audit_id; // @mitesh@02072025#HiddenQuestionDrillDown
+                    $answerRemark = $value_opqn_qn->answer_object_hide->answer_remark; // @mitesh@25072025#NextLevelHiddenQuestionRemark
                 }
                 ?>
 
@@ -60,7 +62,7 @@
                             'select',
                             <?= $value_opqn_qn->opt_question_id; ?>,
                             '<?= $uniqueSectionCount ?>'
-                            );hideShowHiddenRemark(this,'remark-div-<?= $question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>')"
+                            );hideShowHiddenRemark('dropdown',this,'remark-div-<?= $question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>')"
                         class="required_input form-control DynamicSelectHidden hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>"
                         data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>"
                         id="option_question_dropdownAnswer<?= $question_id; ?>_<?= strtotime("now") ?>_<?= $uniqueSectionCount ?>_<?=rand(1,1000)?>"
@@ -105,8 +107,10 @@
                                         '<?= $value_oqqnop->ans_opt_question_id; ?>',
                                         '<?= $value_oqqnop->ans_opt_question_value; ?>'
                                     )"
+                                    onclick="radioCheckedOptionQuestion(this,<?= $value_opqn_qn->opt_question_id; ?>,'<?= $uniqueSectionCount ?>')"
                                     type="radio"
-                                    class="required_input hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>"
+                                    class="required_input radioQuestionOpQuestion_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?> hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>"
+                                    data-is-option-remark-required="<?= $value_oqqnop->is_option_remark_required; ?>"
                                     data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>"
                                     name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]"
                                     value="<?= $value_oqqnop->ans_opt_question_name; ?>"
@@ -148,6 +152,7 @@
                                 style="width: 20px; height: 20px;"
                                 class="required_input checkboxQuestionOpQuestion_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?> hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>"
                                 data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>"
+                                data-is-option-remark-required="<?= $value_oqqnop->is_option_remark_required; ?>"
                                 onclick="checkboxCheckedOptionQuestion(this,<?= $value_opqn_qn->opt_question_id; ?>,'<?= $uniqueSectionCount ?>')">&nbsp;&nbsp;&nbsp;<strong>
                                 <font>
                                     <?= $value_oqqnop->ans_opt_question_name; ?>
@@ -252,7 +257,7 @@
                 <div class="mt-3 mb-3 remark-div-<?= $question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>" style="display: none;">
                     <div class="question-name">
                         <label class="form-label" style="font-size: 13px;">Remark</label>
-                        <textarea class="form-control" disabled name="hidden_answer_remark[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]"></textarea>
+                        <textarea class="form-control" disabled name="hidden_answer_remark[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]"><?=$answerRemark?></textarea>
                     </div>
                 </div>
 

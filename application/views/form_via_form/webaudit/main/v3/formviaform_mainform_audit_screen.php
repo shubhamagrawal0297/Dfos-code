@@ -1880,6 +1880,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         hiddenQuestionSelector.html(res.view);
                         $("#loading_ajax").hide();
 
+                        showRemarkInCloneAndDraft(hiddenQuestionSelector);//@mitesh@25072025#NextLevelHiddenQuestionRemark
+
                         // @mitesh@02072025#HiddenQuestionDrillDown
                         if (hiddenQuestionSelector.find('.DynamicSelectHidden').length > 0) {
 

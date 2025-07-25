@@ -1512,10 +1512,11 @@ class FormViaFormMainControllerApi extends REST_Controller {
                         "opt_question_name"=>$opqn_answer->opt_question_name,
                         "answer_type"=>$opqn_answer->answer_type,
                         "fvf_main_op_quest_answer"=> ($opqn_answer->fvf_main_op_quest_answer !=='') ? $opqn_answer->fvf_main_op_quest_answer : "",
-                        "fvf_main_op_quest_answer_remark"=>$opqn_answer->fvf_main_op_quest_answer_remark ?? "",
+                        //"fvf_main_op_quest_answer_remark"=>$opqn_answer->fvf_main_op_quest_answer_remark ?? "",//@mitesh@25072025#NextLevelHiddenQuestionRemark - Code line commented
                         "is_value"=>$opqn_answer->is_value ? $opqn_answer->is_value : NULL,
                         "ans_opt_question_id" => $opqn_answer->ans_opt_question_id ? $opqn_answer->ans_opt_question_id : null, //@kiran@05022025#dropdownoptionquestionaudit
                         "ans_opt_question_value" => $opqn_answer->ans_opt_question_value !=='' ? $opqn_answer->ans_opt_question_value : null, //@kiran@05022025#dropdownoptionquestionaudit
+                        "fvf_main_op_quest_answer_remark" => $opqn_answer->answer_remark !=='' ? $opqn_answer->answer_remark : null, //@mitesh@25072025#NextLevelHiddenQuestionRemark
                         "updated_at"=>CURRENT_DATETIME
                     );
                     
@@ -2183,6 +2184,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
         //@kiran@05022025#dropdownoptionquestionaudit
         $ans_opt_question_id = trim($this->input->post("ans_opt_question_id"));
         $ans_opt_question_value = trim($this->input->post("ans_opt_question_value"));
+        $hidden_answer_remark = trim($this->input->post("answer_remark"));//@mitesh@24072025#NextLevelHiddenQuestionRemark
         
         if(!$user_id || !$fvf_main_op_quest_audit_id) {
             $status = 'incomplete';
@@ -2213,6 +2215,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
             "fvf_main_op_quest_answer"=>$fvf_main_op_quest_answer,
             "ans_opt_question_id" => $ans_opt_question_id ? $ans_opt_question_id : null,
             "ans_opt_question_value" => $ans_opt_question_value !=='' ? $ans_opt_question_value : null,
+            "answer_remark" => $hidden_answer_remark,//@mitesh@24072025#NextLevelHiddenQuestionRemark
         );
         $is_updated = $this->Sitefunction->updateData("form_via_form_main_opt_quest_audits","fvf_main_op_quest_audit_id",$fvf_main_op_quest_audit_id,$update_ans);
 

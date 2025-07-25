@@ -25,20 +25,44 @@
     }
 
     // @mitesh@24072025#NextLevelHiddenQuestionRemark
-    function hideShowHiddenRemark(selectedElement,remarkClass)
+    function hideShowHiddenRemark(type,selectedElement,remarkClass)
     {
-        $selectedElement = $(selectedElement);
-        if ($selectedElement.find('option:selected').attr('data-is-option-remark-required') == '1') {
-            $("."+remarkClass).show();
-            $("."+remarkClass).find('textarea').removeAttr('disabled');
-        } else {
-            $("."+remarkClass).hide();
-            $("."+remarkClass).find('textarea').attr('disabled', 'disabled');
+        if(type == 'dropdown') {
+            $selectedElement = $(selectedElement);
+            if ($selectedElement.find('option:selected').attr('data-is-option-remark-required') == '1') {
+                $("."+remarkClass).show();
+                $("."+remarkClass).find('textarea').removeAttr('disabled');
+            } else {
+                $("."+remarkClass).hide();
+                $("."+remarkClass).find('textarea').attr('disabled', 'disabled');
+            }
+        }
+        else if(type == 'checkbox' || type == 'radio') {
+            $selectedElement = selectedElement;
+            var hasRemarkRequired = false;
+            selectedElement.each(function () {
+                if ($(this).attr('data-is-option-remark-required') == 1) {
+                    hasRemarkRequired = true;
+                }
+            });
+
+            if (hasRemarkRequired) {
+                $("."+remarkClass).show();
+                $("."+remarkClass).find('textarea').removeAttr('disabled');
+            } else {
+                $("."+remarkClass).hide();
+                $("."+remarkClass).find('textarea').attr('disabled', 'disabled');
+            }
         }
     }
 
+    //@mitesh@24072025#NextLevelHiddenQuestionRemark
     function checkboxCheckedOptionQuestion(thisa, id, uniqueSectionCount = '0') { //@mitesh@31012025 #StoreHiddenQuestionId - Added uniqueSectionCount for proper selection
         var selectedId = ".checkboxQuestionOpQuestion_" + id + "_" + uniqueSectionCount;
+        var $checkboxes = $(thisa).parents('.question-ans-options').find(selectedId + ':checked');
+
+        hideShowHiddenRemark('checkbox', $checkboxes, 'remark-div-' + $(thisa).attr('data-class'));//@mitesh@24072025#NextLevelHiddenQuestionRemark
+
         var data = $(thisa).parents('.question-ans-options').find(selectedId + ':checked').map(function() {
             return this.value;
         }).get().join(',');
@@ -52,6 +76,14 @@
 
         //@mitesh@31012025 #StoreHiddenQuestionId
         $(".ans_opt_question_id_" + id + "_" + uniqueSectionCount).val(ansOptQuestionIds ? ansOptQuestionIds : "");
+    }
+
+    //@mitesh@24072025#NextLevelHiddenQuestionRemark
+    function radioCheckedOptionQuestion(thisa, id, uniqueSectionCount = '0') { //@mitesh@31012025 #StoreHiddenQuestionId - Added uniqueSectionCount for proper selection
+        var selectedId = ".radioQuestionOpQuestion_" + id + "_" + uniqueSectionCount;
+        var $radios = $(thisa).parents('.question-ans-options').find(selectedId + ':checked');
+
+        hideShowHiddenRemark('radio', $radios, 'remark-div-' + $(thisa).attr('data-class'));
     }
 
     // @mitesh@02072025#HiddenQuestionDrillDown
@@ -89,6 +121,8 @@
                     });
                     bindSliderJs();
                     bindCommonFunctions(); //@mitesh@02072025#HiddenQuestionDrillDown - Bind common functions for datepicker, timepicker, etc.
+
+                    showRemarkInCloneAndDraft(nextLevelHiddenQuestionSelector);//@mitesh@25072025#NextLevelHiddenQuestionRemark
                 } else {
                     nextLevelHiddenQuestionSelector.html("");
                 }
@@ -104,8 +138,30 @@
             }
         });
     }
-    
 
+    //@mitesh@25072025#NextLevelHiddenQuestionRemark - Show remark in clone and draft
+    function showRemarkInCloneAndDraft(hiddenQuestionSelector)
+    {
+        $(hiddenQuestionSelector).find('input[type="radio"]:checked, input[type="checkbox"]:checked, select').each(function () {
+            var $el = $(this);
+            var fieldType = $el.attr('type') || this.tagName.toLowerCase();
+            var nameOrId = $el.attr('name') || $el.attr('id');
+            var value;
+
+            if (fieldType === 'select') {
+                value = $el.val(); // selected option value
+                selectedOption = $el.find('option:selected');
+                if(selectedOption.length) {
+                    hideShowHiddenRemark('dropdown',$el, 'remark-div-' + $el.attr('data-class'));
+                }
+            } else {
+                hideShowHiddenRemark('checkbox',$el, 'remark-div-' + $el.attr('data-class'));
+            }
+
+            console.log("Field:", nameOrId, "| Type:", fieldType, "| Value:", value);
+        });
+    }
+    
     //@mitesh@02072025#HiddenQuestionDrillDown - Moved from formviaform_mainform_audit_screen.php to here as it is common for all new form and edit form
     function bindCommonFunctions() {
         //DateTimePicker
