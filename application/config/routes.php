@@ -3836,3 +3836,14 @@ $route['admin/module/cr/points/data/delete/(:num)'] = "admin/module/ModuleContro
 
 // @maulik@25072025 ## insert query script
 $route['api/v3/insertData'] = "api/v3/microservices/MicroservicesApiController/insertScript";
+//@bhavesh@08072025 - New Dashboard for Module Listing
+$route['admin/dashboard/new'] = 'admin/DashboardController/dashboardModuleNewDesign';
+
+// @nilesh@14072025# dashboard count api 
+$route['api/v3/dashboard/data/api'] = 'api/v3/module/ModuleControllerApi/getCompanyActiveData';
+
+// @Nilesh@21072025#tags creation bulk upload 
+$route['admin/resource/tag/add'] = "admin/computervision/ComputerVisionController/tagCSV";
+$route['admin/resource/tag/csv/store'] = "admin/computervision/ComputerVisionController/tagCSVStore";
+
+?>

@@ -210,6 +210,7 @@
             	<div class="modal-body">
 					<label><strong>Total Downtime : <span id="downtimeCount"></span></strong></label>
 					<input type="hidden" name="machine_id[]" id="machine_id_new" value="">
+					<input type="hidden" name="modelId[]" id="modelIdNew" value="" >
 					<input type="hidden" name="shift_date[]" id="shift_date_new" value="">
 					<input type="hidden" name="downtime[]" id="downtime_new" value="">
 					<input type="hidden" name="hours[]" id="hours_new" value="">
@@ -359,6 +360,7 @@
 							downtime: cb.dataset.id,       // `data-id` attribute
 							hours: cb.dataset.id2,         // `data-id2` attribute
 							shift_date: cb.dataset.id3,    // `data-id3` attribute
+							model_id: cb.dataset.id4,    // `data-id3` attribute
 							machine_id: cb.getAttribute('rel') // `rel` attribute
 						}));
 
@@ -381,8 +383,10 @@
 						var hours = String(Array.from(document.querySelectorAll('.rowCheckbox:checked')).map(cb => cb.dataset.id2));
 						var shift_date = String(Array.from(document.querySelectorAll('.rowCheckbox:checked')).map(cb => cb.dataset.id3));
 						var machine_id = String(Array.from(document.querySelectorAll('.rowCheckbox:checked')).map(cb => cb.getAttribute('rel')));
+						var model_id = String(Array.from(document.querySelectorAll('.rowCheckbox:checked')).map(cb => cb.dataset.id4));
 						if (downtime.length > 0) {
 							$("#machine_id_new").val(machine_id);
+							$("#modelIdNew").val(model_id);
 							$("#downtime_new").val(downtime);
 							$("#hours_new").val(hours);
 							$("#shift_date_new").val(shift_date);
@@ -431,8 +435,8 @@
                         if (detail.machine_id && detail.machine_id) {
 
 							if(detail.downtime > 0){
-								if(detail.planned_downtime <= 0){
-									html_action += `<input type="checkbox" class="rowCheckbox" data-id="${detail.downtime}" data-id2="${detail.hours}" data-id3="${detail.shift_date}" rel="${detail.machine_id}" />`;
+								if(detail.planned_downtime <= 0 && detail.unplanned_downtime <= 0){
+									html_action += `<input type="checkbox" class="rowCheckbox" data-id="${detail.downtime}" data-id2="${detail.hours}" data-id3="${detail.shift_date}" data-id4="${detail.model_id}" rel="${detail.machine_id}" />`;
 								}
 								html_action += `<a class="btn action_btn editModal" data-id="${detail.downtime}" data-id2="${detail.hours}" data-id3="${detail.shift_date}" data-id4="${detail.model_id}" rel="${detail.machine_id}" href="javascript:void(0)" title="Edit" ><i class="flaticon-edit-1"></i></a>`;
 							}

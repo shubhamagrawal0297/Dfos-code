@@ -48,7 +48,10 @@ class GrafanaLoginController extends CI_Controller {
             $privateKey = APPPATH . 'config/keys/grafana_private_key.pem';
             $code = trim($this->input->post('code'));
             $headers = getallheaders();
+            $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
             list($client_id, $client_secret) = explode(':', base64_decode(explode(' ', $headers['Authorization'])[1]));
+
+            //$getClientID = $this->Sitefunction->fetchDataSingleRow("grafana_codes", ['code' => $code], 'client_id');
 
             $parameters = ["client_id" => $client_id, "code" => $code];
             $codesData = $this->Sitefunction->fetchDataSingleRow("grafana_codes", $parameters);

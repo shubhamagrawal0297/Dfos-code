@@ -33,7 +33,6 @@ $this->load->view("layout/header");
 	<!-- Sub menu @bhavesh30052025 -->
 	<?php $this->load->view('digital_twin_new/machines/digital_twin_machine_submenu'); ?>
 	<!-- End Sub menu -->
-	 
 	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
 		<div class="m-portlet__head">
 			<div class="m-portlet__head-caption">
@@ -510,8 +509,8 @@ $this->load->view("layout/header");
     </div>
 </div>
 <!-- end -->
- <!-- @bhavesh@10062025 view detail -->
- <div class="modal fade" id="viewDetailModel" tabindex="-1" role="dialog" aria-hidden="true">
+<!-- @bhavesh@10062025 view detail -->
+<div class="modal fade" id="viewDetailModel" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-lg" style="max-width: 80%;">
         <div class="modal-content">
             <div class="modal-header">
@@ -645,7 +644,7 @@ $this->load->view("layout/header");
         clearBtn: true,
         todayHighlight: true,
         orientation: "bottom left",
-		startDate: new Date(), // Disable past dates
+		startDate: new Date(new Date().setDate(new Date().getDate() - 1)),
         templates: {
             leftArrow: '<i class="la la-angle-left"></i>',
             rightArrow: '<i class="la la-angle-right"></i>'
@@ -773,7 +772,7 @@ $this->load->view("layout/header");
 	        clearBtn: true,
 	        todayHighlight: true,
 	        orientation: "bottom left",
-			startDate: new Date(), // Disable past dates
+			startDate: new Date(new Date().setDate(new Date().getDate() - 1)),
 	        templates: {
 	            leftArrow: '<i class="la la-angle-left"></i>',
 	            rightArrow: '<i class="la la-angle-right"></i>'

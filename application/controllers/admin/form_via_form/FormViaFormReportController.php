@@ -3682,9 +3682,15 @@ class FormViaFormReportController extends CI_Controller
         if (!$auditData) redirect($_SERVER['HTTP_REFERER']);
 
         $filesQ = $this->db->query("SELECT GROUP_CONCAT(CASE WHEN `fvf_main_field_type` = 'MultipleImage' THEN `answer` ELSE `answer_image` END) as images FROM `form_via_form_main_audit_answers` WHERE (`answer_image` != '' OR (`fvf_main_field_type` = 'MultipleImage' AND answer !='')) AND fvf_main_audit_id = " . $audit_id . "");
-        if (!$filesQ->num_rows() > 0) redirect($_SERVER['HTTP_REFERER']);
+        if (!$filesQ->num_rows() > 0) {
+            $this->session->set_flashdata('error', 'No images found for this audit.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
         $filesToDownload = $filesQ->row()->images;
-        if (!$filesToDownload) redirect($_SERVER['HTTP_REFERER']);
+        if (!$filesToDownload) {
+            $this->session->set_flashdata('error', 'No images found for this audit.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
         $filesToDownload = is_string($filesToDownload) ? array_filter(explode(',', $filesToDownload)) :[];
 
         $uploadsFolder = ANSWER_IMAGE_PATH . date('Y/m/', strtotime($auditData->created_at));
@@ -3705,22 +3711,36 @@ class FormViaFormReportController extends CI_Controller
                     $zip->addFile($filePath, $file);
                 }
             }
-            if ($zip && $zip->numFiles > 0) :
+            if ($zip && $zip->numFiles > 0) {
                 $zip->close();
 
                 // Set the appropriate headers for the download
+                //@kiran@22072025 - Download zip file issue resolved
                 header('Content-Type: application/zip');
-                header('Content-disposition: attachment; filename=' . $zipName);
+                header('Content-Disposition: attachment; filename="' . $zipName . '"');
                 header('Content-Length: ' . filesize($zipPath));
+                header('Pragma: public');
+                header('Cache-Control: must-revalidate, post-check=0, pre-check=0');
+                header('Expires: 0');
+                header('Content-Transfer-Encoding: binary');
+
+                // Clear output buffer to avoid corrupting the zip file
+                if (ob_get_length()) {
+                    ob_end_clean();
+                }
 
                 readfile($zipPath);
-                chmod($zipPath, 0777);
-                unlink($zipPath);
-                redirect($_SERVER['HTTP_REFERER']);
-            else :
+                // Clean up the zip file after download
+                @chmod($zipPath, 0777);
+                @unlink($zipPath);
+                exit;
+            } else {
                 $zip->close();
+                $this->session->set_flashdata('error', 'There are no images to download for this audit.');
                 redirect($_SERVER['HTTP_REFERER']);
-            endif;
+            }
+        }else{
+            $this->session->set_flashdata('error','Unable to create zip file. Please try again later (Extension Not found).');
         }
         redirect($_SERVER['HTTP_REFERER']);
     }

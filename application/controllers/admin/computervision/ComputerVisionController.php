@@ -1495,6 +1495,20 @@ class ComputerVisionController extends CI_Controller
         }
         $insertData['created_at'] = CURRENT_DATETIME;
         $data_insert_id = $this->Sitefunction->insertData("ank_analog", $insertData);
+
+        // @Nilesh@22072025 bot call api on create new alarm
+        $this->load->model('v3/BotModel');
+        $botdataarg = array(
+            "alarm_id" => $alarm_id,
+            "created_at" => CURRENT_DATETIME,
+            "url" => site_url()
+        );
+        $result = $this->BotModel->createAlarmButtonStatic($botdataarg);
+        if (!$result) {
+            return false;
+        }
+        // end
+
         $this->session->set_flashdata('success', 'Insert Successfully.');
         redirect($url);
     }
@@ -1549,6 +1563,18 @@ class ComputerVisionController extends CI_Controller
             }
             $insertData['created_at'] = CURRENT_DATETIME;
             $data_insert_id = $this->Sitefunction->insertData("ank_analog", $insertData);
+            // @Nilesh@22072025 bot call api on create new alarm
+            $this->load->model('v3/BotModel');
+            $botdataarg = array(
+                "alarm_id" => $alarm_id,
+                "created_at" => CURRENT_DATETIME,
+                "url" => site_url()
+            );
+            $result = $this->BotModel->createAlarmButtonStatic($botdataarg);
+            if (!$result) {
+                return false;
+            }
+            // end
             $this->session->set_flashdata('success', 'Insert Successfully.');
             redirect($url);
             die();
@@ -1623,6 +1649,18 @@ class ComputerVisionController extends CI_Controller
             }
             $insertData['created_at'] = CURRENT_DATETIME;
             $data_insert_id = $this->Sitefunction->insertData("ank_analog", $insertData);
+            // @Nilesh@22072025 bot call api on create new alarm
+            $this->load->model('v3/BotModel');
+            $botdataarg = array(
+                "alarm_id" => $alarm_id,
+                "created_at" => CURRENT_DATETIME,
+                "url" => site_url()
+            );
+            $result = $this->BotModel->createAlarmButtonStatic($botdataarg);
+            if (!$result) {
+                return false;
+            }
+            // end
             $this->session->set_flashdata('success', 'Insert Successfully.');
             redirect($url);
             die();
@@ -3536,6 +3574,221 @@ class ComputerVisionController extends CI_Controller
         $data['resource_id'] = $resource_id;
         $data['tag_id'] = $tag_id;
         $this->load->view("computer_vision/dropdownTypeView", $data);
+    }
+
+    // @Nilesh@21072025##tag upload csv
+    public function tagCSV()
+    {
+        $this->UrlAccessModel->canAcessDigitalTwin(); //@mitesh@27112024#brokenaccesscontrol
+
+        $data['location_list'] = $this->ThingsConnectReportModel->location_list($this->company_id);
+        $data['active_twin'] = 'machine';
+        $data['submenu_active'] = 'tag_upload';
+
+        // echo "<pre>";print_r($data);exit;
+        $this->load->view('computer_vision/tag_csv', $data);
+        // $this->load->view('settings/infra/infraSettings/location/location_csv', $data);
+    }
+
+    //@Nilesh@21072025 ## tags csv store 
+    public function tagCSVStore(){
+        $this->UrlAccessModel->canAcessDigitalTwin(); 
+        $resource_id = $this->input->post("resource_id");
+
+        $table_name_countbool = "plc_floattable_" . $resource_id . "_countbool";
+        $tableOnchange = "plc_floattable_" . $resource_id . "_onchange";
+
+        $table_name = $this->db->get_where('locations', array('location_id' => $resource_id))->row();
+        if ($table_name->plc_table_name != '') {
+            $tbl_name = $table_name->plc_table_name;
+        } else {
+            $this->session->set_flashdata('error_csv', 'Resource Raw table Not found!');
+            redirect($url, 'refresh');
+        }
+
+        $url = $_SERVER['HTTP_REFERER'];
+        if ($_FILES['tag_csv_file']['size'] == 0) {
+            $this->session->set_flashdata('error_csv', 'Please fill all field.');
+            redirect($url);
+            die();
+        }
+
+        $ext = pathinfo($_FILES['tag_csv_file']['name'], PATHINFO_EXTENSION);
+        if ($ext != 'csv') {
+            $this->session->set_flashdata('error_csv', 'Please upload file in CSV format.');
+            redirect($url);
+            die();
+        }
+
+        $file = $_FILES['tag_csv_file']['tmp_name'];
+        $handle = fopen($file, "r");
+        $w = 0;
+        while (($data = fgetcsv($handle, 1000, ",")) !== FALSE) {
+            if ($w > 0) {
+
+                $tag_type= isset($data[0]) && trim($data[0]) !== '' ? addslashes($data[0]) : "";
+                $parameter_name = isset($data[1]) && trim($data[1]) !== '' ? addslashes($data[1]) : "";
+                $data_type = isset($data[2]) && trim($data[2]) !== '' ? addslashes($data[2]) : "";
+                $d_length = isset($data[3]) && trim($data[3]) !== '' ? addslashes($data[3]) : "";
+                $virtual_production_status = isset($data[4]) && trim($data[4]) !== '' ? addslashes($data[4]) : 0;
+                $plc_address = isset($data[5]) && trim($data[5]) !== '' ? addslashes($data[5]) : "";
+                $ip_address = isset($data[6]) && trim($data[6]) !== '' ? addslashes($data[6]) : "";
+                $tag_classification = isset($data[7]) && trim($data[7]) !== '' ? addslashes($data[7]) : "Sensor";
+                $parameter_datatype = isset($data[8]) && trim($data[8]) !== '' ? addslashes($data[8]) : null;
+
+                if($virtual_production_status == 1){
+                    $check_already_status = $this->SitefunctionIot->get_data_by_id("ank_tags","resource_id",$resource_id,"*",array("virtual_production_status"=>1,"deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
+                    if(!empty($check_already_status) && $check_already_status->virtual_production_status == 1){
+                        $virtual_production_status = 1;
+                    }
+                }
+                if ($tag_type && $parameter_name) {
+                    if ($data_type == 'float') {
+                        $d_length = !empty($d_length) ? $d_length : 4;
+                        $size = 'FLOAT(10,' . $d_length . ')';
+                    } else if ($data_type == 'int') {
+                        $d_length = !empty($d_length) ? $d_length : '11';
+                        if ($d_length <= 3) {
+                            $size = "TINYINT(" . $d_length . ")";
+                        } else {
+                            $size = 'INT(' . $d_length . ')';
+                        }
+                    }else if($data_type == 'tinyint'){
+                        $size = "TINYINT(" . 3 . ")";
+                    }else if ($data_type == "varchar") {
+                        $d_length = !empty($d_length) ? $d_length : '255';
+                        $size = 'VARCHAR(' . $d_length . ')';
+                    } else if ($data_type == "text") {
+                        $size = 'TEXT';
+                    } else if ($data_type == "long_text") {
+                        $size = 'LONGTEXT';
+                    } else if ($data_type == "date") {
+                        $size = 'DATE';
+                    } else if ($data_type == "time") {
+                        $size = 'TIME';
+                    } else if ($data_type == "date_time") {
+                        $size = 'DATETIME';
+                    } else {
+                        $d_length = !empty($d_length) ? $d_length : '255';
+                        $size = 'VARCHAR(' . $d_length . ')';
+                    }
+
+                    $insertData = array(
+                        "resource_id" => $resource_id,
+                        "company_id" => $this->company_id,
+                        "user_id" => $this->user_id,
+                        "tag_type" => $tag_type,
+                        "parameter_name" => $parameter_name,
+                        "parameter_datatype" => $parameter_name == 'counter' ? $parameter_datatype : null,
+                        "data_type" => $data_type,
+                        "data_length" => $data_type == 'tinyint' ? 3 : $d_length,
+                        "virtual_production_status" => $parameter_name == 'boolean' ?  $virtual_production_status : 0,
+                        // "cycle_time_status" => $cycle_time_status,
+                        "tag_classification" => $tag_classification,
+                        // "field_type" => $field_type,
+                        "plc_address" => $plc_address,
+                        // "measurement_unit" => $measurement_unit,
+                        "ip_address" => $ip_address ?? '',
+                        "updated_at" => CURRENT_DATETIME
+                    );
+                    
+
+                    $count = $this->db->get_where('ank_tags', array('resource_id' => $resource_id, 'company_id' => $this->company_id, 'tag_type' => $tag_type, 'deleted_at' => '0000-00-00 00:00:00'))->num_rows();
+
+                    if ($count > 0) {
+                        $this->session->set_flashdata('error_csv', 'Parameter Name is already mapped with register address.');
+                        redirect($url, 'refresh');
+                    } else {
+                            $insertData['created_at'] = CURRENT_DATETIME;
+                            $data_insert_id = $this->Sitefunction->insertData("ank_tags", $insertData);
+                            if ($data_insert_id != '') {
+                                if ($tag_classification != 'Manual') {
+                                    $this->db->query("ALTER TABLE $tbl_name ADD COLUMN tag" . $data_insert_id . " " . $size . " NULL DEFAULT NULL AFTER `created_at`");
+                                    if ($this->db->table_exists($tableOnchange)) {
+                                        $this->db->query("ALTER TABLE $tableOnchange ADD COLUMN tag" . $data_insert_id . " " . $size . " NULL DEFAULT NULL AFTER `created_at`");
+                                    }
+                                }
+
+                                if ($parameter_name != 'TBD') {
+                                    if ($this->db->table_exists($tbl_name . "_dashboard")) {
+                                        $dashboardTable = $tbl_name . '_dashboard';
+                                        if ($this->db->table_exists($dashboardTable)) {
+                                            $this->db->query("ALTER TABLE $dashboardTable ADD COLUMN tag" . $data_insert_id . " " . $size . " NULL DEFAULT NULL AFTER `Target`");
+                                        }
+                                    }
+                                }
+
+                                if ($parameter_name == 'counter') {
+                                    if ($this->db->table_exists($table_name_countbool)) {
+                                        $this->db->query("ALTER TABLE $table_name_countbool ADD COLUMN tag" . $data_insert_id . " " . $size . " NULL DEFAULT NULL AFTER `created_at`");
+                                    }                             
+                                }
+
+                                if ($parameter_name == 'analog') {
+                                    $column1 = 'tag' . $data_insert_id . '_min ' . $size;
+                                    $column2 = 'tag' . $data_insert_id . '_max ' . $size;
+                                    $column3 = 'tag' . $data_insert_id . '_avg ' . $size;
+                                    $column4 = 'tag' . $data_insert_id . '_lastVal ' . $size;
+                                    $column5 = 'tag' . $data_insert_id . '_dev ' . $size;
+                                    if ($this->db->table_exists($dashboardTable)) {
+                                        if ($tagClassification == 'Manual') {
+                                            $this->db->query("ALTER TABLE $dashboardTable ADD COLUMN " . $column3 . " NULL DEFAULT NULL AFTER `Target`");
+                                        } else {
+                                            $this->db->query("ALTER TABLE $dashboardTable ADD COLUMN " . $column1 . " NULL DEFAULT NULL AFTER `Target`, ADD COLUMN " . $column2 . " NULL DEFAULT NULL AFTER tag" . $data_insert_id . "_min, ADD COLUMN " . $column3 . " NULL DEFAULT NULL AFTER tag" . $data_insert_id . "_max, ADD COLUMN " . $column4 . " NULL DEFAULT NULL AFTER tag" . $data_insert_id . "_avg, ADD COLUMN " . $column5 . " NULL DEFAULT NULL AFTER tag" . $data_insert_id . "_lastVal");
+                                        }
+                                        $this->db->query("ALTER TABLE $dashboardTable DROP COLUMN tag" . $data_insert_id);
+                                    }
+                                    if ($this->db->table_exists($table_name_countbool)) {
+
+                                        $this->db->query("ALTER TABLE $table_name_countbool ADD COLUMN tag" . $data_insert_id . "  " . $size . " NULL DEFAULT NULL AFTER `created_at` ");
+                                    }
+                                }
+
+                                //Boolean
+                                if ($parameter_name == 'boolean') {
+                                    $db_name = $this->db->database;
+                                    if ($this->db->table_exists($tbl_name . "_boolean_dashboard")) //28/09/2023
+                                    {
+                                        $checkBooleanTable = $this->db->query("SELECT COUNT(*) as count FROM information_schema.tables  WHERE table_schema = '" . $db_name . "'  AND table_name = '" . $tbl_name . "_boolean_dashboard';");
+                                        if ($checkBooleanTable->row()->count == 0) {
+                                            $booleanDashboardTable = $tbl_name . '_boolean_dashboard';
+                                            $this->db->query("CREATE TABLE $booleanDashboardTable ( `id` INT NOT NULL AUTO_INCREMENT, `tag_data` varchar(100) DEFAULT NULL,`tag` varchar(20) DEFAULT NULL,`count` INT DEFAULT NULL,`start_at` DATETIME NULL DEFAULT NULL,`end_at` DATETIME NULL DEFAULT NULL,`time_span` varchar(20) DEFAULT NULL, `actual_production` varchar(100) DEFAULT NULL, PRIMARY KEY (id))");
+                                        }
+                                    }
+                                    if ($this->db->table_exists($tableOnchange)) {
+                                        $OCCheck = $this->db->query("SHOW COLUMNS FROM " . $tableOnchange . " LIKE 'tag" . $data_insert_id . "' ");
+                                        if ($OCCheck->num_rows() > 0) {
+                                        } else {
+                                            if ($this->db->table_exists($tableOnchange)) {
+                                                $this->db->query("ALTER TABLE $tableOnchange ADD COLUMN tag" . $data_insert_id . " " . $size . " NULL DEFAULT NULL AFTER `created_at`");
+                                            }
+                                        }
+                                    }
+                                    if ($this->db->table_exists($table_name_countbool)) {
+                                        $this->db->query("ALTER TABLE $table_name_countbool ADD COLUMN tag" . $data_insert_id . " " . $size . " NULL DEFAULT NULL AFTER `created_at`");
+                                    }
+                                }
+                            }
+                            $this->session->set_flashdata('success_csv', 'Inserted Successfully.');
+                    }
+                        // redirect($url);
+                   
+                }
+            } else {
+                // Validate CSV header
+                $header_csv = addslashes($data[0]);
+                if (!in_array($header_csv, array('parameter_name', 'data_length', 'plc_address'))) {
+                    break;
+                }
+            }
+            $w++;
+        }
+
+        fclose($handle);
+        if (!isset($data_insert_id)) {
+            // $this->session->set_flashdata('error_csv', 'No resources were inserted/updated..');
+        }
+        redirect('admin/resource/tag/add');
     }
 
     

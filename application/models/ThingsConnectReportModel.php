@@ -128,6 +128,8 @@ Class ThingsConnectReportModel extends CI_Model
 
             if($value->downtime <= 0){
                 $value->downtime = 0;
+            }else{
+                $value->downtime = (int)$value->downtime;
             }
             // $station_master = $this->SitefunctionIot->get_station_master($value->machine_id,$hour_id,$fromdate);
 
@@ -179,6 +181,11 @@ Class ThingsConnectReportModel extends CI_Model
 
             $value->reasons_list = $reasonsList.' '.$static_reason;
             $value->mark_as_no_plan = "";
+
+            if(isset($arg['is_app']) && $arg['is_app'] == true){
+                $value->downtime_data_list = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$value->machine_id,"id,resource_id,rejection_id,hour_id,station_master_id,rejection_date,downtime_minutes,remark,created_at",array("DATE(rejection_date)"=>$value->shift_date,"shift_hours_start"=>$value->shift_hour_start,"shift_hours_end"=>$value->shift_hour_end, "model_id" => $value->model_id),"id","ASC","","");
+            }
+
             $data[$key] = $value;
         }
 
@@ -228,32 +235,6 @@ Class ThingsConnectReportModel extends CI_Model
        
         // echo $this->db->last_query();exit;
         
-        // echo "<pre>";print_r($res);exit;
-        // $this->db->select("p.shift,p.shift_date,TIME(p.starttime_working) AS shift_hour_start,TIME(p.endtime_working) AS shift_hour_end,CONCAT(TIME(p.starttime_working),' - ',TIME(p.endtime_working)) AS hours,p.model_id,p.machine_id,p.machine_name,ROUND(SUM(p.actual_production)) AS actual_production,ROUND(SUM(p.rejection)) AS rejection,p.starttime_working,p.endtime_working");
-        // $this->db->from($arg['tablename']." AS p");
-        // $this->db->where("p.shift_date", $arg['fromdate']);
-        // // $this->db->where("p.machine_id",explode(",",$arg['resource_id']));
-        // // print_r(implode(",", $arg['resource_id']));
-        // $resource_ids = implode(",", $arg['resource_id']);
-        // $this->db->where('(p.machine_id IN('.$resource_ids.'))');  // This is the WHERE clause
-
-        // // $this->db->where_in('p.machine_id', $arg['resource_id']);  // This is the WHERE clause
-        // if(!empty($arg['shift'])){
-        //     $this->db->where("p.shift", $arg['shift']);
-        // }
-        // if($arg['searchValue']){
-        //     $this->db->having("(p.shift LIKE '%".$arg['searchValue']."%' OR p.machine_name LIKE '%".$arg['searchValue']."%')");
-        // }
-        // if(!empty($arg['rowperpage']) && $arg['rowperpage'] > 1 && $arg['is_limit']){
-        //     $this->db->limit($arg['rowperpage'], $arg['start']);
-        // }
-
-        // $this->db->group_by("p.starttime_working,p.machine_id,p.model_id");
-        // $this->db->order_by('p.starttime_working', 'ASC');
-        // $res = $this->db->get();
-
-        // echo $this->db->last_query();exit;
-        // echo "<br>";
         if (!$res->num_rows() > 0){
             return $arg['is_total'] ? 0 : array();
         }
@@ -264,31 +245,28 @@ Class ThingsConnectReportModel extends CI_Model
         }
         
         foreach ($result as $key => $value) {
-            // rejection quantity 
-            // $value->rejection_qty = 0;
-            // $value->rejection_weight = 0;
-            // $value->rejection_reason = "";
-            // $value->station_master = "";
-            // $value->rework_trial_qty = 0;
-            // $value->remark = "";
-
-            $value->rejection_qty = $this->db->query("SELECT sum(rejection_quantity) as rejected_qty FROM tbl_up_down_time_reason WHERE resource_id = ".$value->machine_id." AND  reason_date = '".$value->shift_date."' AND start_time = '".$value->shift_hour_start."' AND end_time = '".$value->shift_hour_end."'")->row()->rejected_qty ?? 0;
+           
+            $value->rejection_qty = $this->db->query("SELECT sum(rejection_quantity) as rejected_qty FROM tbl_up_down_time_reason WHERE resource_id = ".$value->machine_id." AND model_id = ".$value->model_id." AND  reason_date = '".$value->shift_date."' AND start_time = '".$value->shift_hour_start."' AND end_time = '".$value->shift_hour_end."'")->row()->rejected_qty ?? 0;
 
             // rejection weight
-            $value->rejection_weight = $this->db->query("SELECT sum(rejection_weight) as rejection_weight FROM tbl_up_down_time_reason WHERE resource_id = ".$value->machine_id." AND  reason_date = '".$value->shift_date."' AND start_time = '".$value->shift_hour_start."' AND end_time = '".$value->shift_hour_end."'")->row()->rejection_weight ?? 0;
+            $value->rejection_weight = $this->db->query("SELECT sum(rejection_weight) as rejection_weight FROM tbl_up_down_time_reason WHERE resource_id = ".$value->machine_id." AND model_id = ".$value->model_id." AND  reason_date = '".$value->shift_date."' AND start_time = '".$value->shift_hour_start."' AND end_time = '".$value->shift_hour_end."'")->row()->rejection_weight ?? 0;
 
             // rejection reason
-            $value->rejection_reason = $this->db->query("SELECT GROUP_CONCAT(rm.reason) AS rejection_reason FROM tbl_up_down_time_reason AS dt JOIN tbl_reason_master AS rm ON rm.id = dt.reason_id WHERE dt.resource_id = ".$value->machine_id." AND  dt.reason_date = '".$value->shift_date."' AND dt.start_time = '".$value->shift_hour_start."' AND dt.end_time = '".$value->shift_hour_end."'")->row()->rejection_reason ?? "";
+            $value->rejection_reason = $this->db->query("SELECT GROUP_CONCAT(rm.reason) AS rejection_reason FROM tbl_up_down_time_reason AS dt JOIN tbl_reason_master AS rm ON rm.id = dt.reason_id WHERE dt.resource_id = ".$value->machine_id." AND dt.model_id = ".$value->model_id." AND  dt.reason_date = '".$value->shift_date."' AND dt.start_time = '".$value->shift_hour_start."' AND dt.end_time = '".$value->shift_hour_end."'")->row()->rejection_reason ?? "";
             // GROUP BY rm.id
             
             // station master 
-            $value->station_master = $this->db->query("SELECT group_concat(sm.master_name) AS station_master FROM tbl_up_down_time_reason AS dt JOIN tbl_station_master AS sm ON sm.id = dt.station_master_id WHERE dt.resource_id = ".$value->machine_id." AND  dt.reason_date = '".$value->shift_date."' AND dt.start_time = '".$value->shift_hour_start."' AND dt.end_time = '".$value->shift_hour_end."'  GROUP BY dt.station_master_id")->row()->station_master ?? "";
+            $value->station_master = $this->db->query("SELECT group_concat(sm.master_name) AS station_master FROM tbl_up_down_time_reason AS dt JOIN tbl_station_master AS sm ON sm.id = dt.station_master_id WHERE dt.resource_id = ".$value->machine_id." AND dt.model_id = ".$value->model_id." AND  dt.reason_date = '".$value->shift_date."' AND dt.start_time = '".$value->shift_hour_start."' AND dt.end_time = '".$value->shift_hour_end."'  GROUP BY dt.station_master_id")->row()->station_master ?? "";
             
             // rework trial qty 
-            $value->rework_trial_qty = $this->db->query("SELECT SUM(rejection_quantity) AS rejection_quantity FROM tbl_up_down_time_reason WHERE resource_id = ".$value->machine_id." AND reason_id = 123456 AND  reason_date = '".$value->shift_date."' AND start_time = '".$value->shift_hour_start."' AND end_time = '".$value->shift_hour_end."'")->row()->rejection_quantity ?? 0;
+            $value->rework_trial_qty = $this->db->query("SELECT SUM(rejection_quantity) AS rejection_quantity FROM tbl_up_down_time_reason WHERE resource_id = ".$value->machine_id." AND model_id = ".$value->model_id." AND reason_id = 123456 AND  reason_date = '".$value->shift_date."' AND start_time = '".$value->shift_hour_start."' AND end_time = '".$value->shift_hour_end."'")->row()->rejection_quantity ?? 0;
 
             // rejection remark
-            $value->remark = $this->db->query("SELECT GROUP_CONCAT(remark) AS remark FROM tbl_up_down_time_reason WHERE resource_id = ".$value->machine_id." AND  reason_date = '".$value->shift_date."' AND start_time = '".$value->shift_hour_start."' AND end_time = '".$value->shift_hour_end."'")->row()->remark ?? "";
+            $value->remark = $this->db->query("SELECT GROUP_CONCAT(remark) AS remark FROM tbl_up_down_time_reason WHERE resource_id = ".$value->machine_id." AND model_id = ".$value->model_id." AND  reason_date = '".$value->shift_date."' AND start_time = '".$value->shift_hour_start."' AND end_time = '".$value->shift_hour_end."'")->row()->remark ?? "";
+
+            if(isset($arg['is_api']) && $arg['is_api'] == true){
+                $value->rejection_list = $this->SitefunctionIot->get_data_by_id("tbl_up_down_time_reason","resource_id",$value->machine_id,"id,model_id,rejection_quantity,rejection_weight,reason_id,station_master_id,remark",array("reason_date"=>$value->shift_date,"start_time"=>$value->shift_hour_start,"end_time"=>$value->shift_hour_end, "model_id" => $value->model_id),"id","ASC");
+            }
 
             $data[$key] = $value;
         }
@@ -946,6 +924,10 @@ Class ThingsConnectReportModel extends CI_Model
             return false;
         }
         // return $query->result(); // Returns an associative array of results
+    }
+
+    public function location_list($company_id){
+        return $this->db->query("SELECT location_id,location_name  FROM locations WHERE company_id = ".$company_id." AND location_status = 1 AND (compatibility_status = '1' OR batch_compatible = '1') AND (plc_table_name IS NOT NULL OR plc_table_name != '') AND deleted_at = '0000-00-00 00:00:00' ORDER BY location_id DESC")->result() ?? array();
     }
 }
 ?>
