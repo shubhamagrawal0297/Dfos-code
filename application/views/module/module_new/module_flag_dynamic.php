@@ -65,10 +65,17 @@ $this->load->view("layout/header");
                                     </td>
                                     <td class="isvisible">
                                         <?php if ($value->is_on_off == 1) : ?>
+                                            <?php
+                                            //@kiran@22072025#areainActivityTTm
+                                            $defaultOffSlugArray = array("area_activity_ttm_list");
+                                            ?>
                                             <!-- <input data-switch="true" class="toggle-switch" type="checkbox" data-on-text="On" data-off-text="Off" name="is_column_display[<?= $value->id; ?>]" value="1" <?= $value->is_column_display || !$value->dynamic_label_modulwise_id ? "checked" : ""; ?> style="width: 20px;height: 20px;" data-on-color="brand"> -->
                                             <span class="m-switch m-switch--outline m-switch--warning">
                                                 <label>
-                                                    <input type="checkbox" value="1" name="is_column_display[<?= $value->id; ?>]" <?= $value->is_column_display || !$value->dynamic_label_modulwise_id ? "checked" : ""; ?>>
+                                                    <input type="checkbox" value="1" name="is_column_display[<?= $value->id; ?>]" 
+                                                    <?= 
+                                                        $value->is_column_display || (!$value->dynamic_label_modulwise_id && !in_array($value->label_slug,$defaultOffSlugArray)) ? "checked" : "";
+                                                    ?>>
                                                     <span></span>
                                                 </label>
                                             </span>
