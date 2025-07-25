@@ -449,8 +449,8 @@
 
         .tab-bar {
             display: flex;
-            flex-grow: 1;
-            overflow: hidden;
+            /* flex-grow: 1;
+            overflow: hidden; */
         }
 
         .tab {
@@ -464,9 +464,10 @@
             overflow: hidden;
             text-overflow: ellipsis;
             /* max-width: 200px; */
-            min-width: 40px;
+            /* min-width: 40px; */
             flex-shrink: 1;
             height: 36px;
+            transition: width 0.3s ease;
         }
 
         .tab.active {
@@ -567,6 +568,49 @@
         .tab:hover {
             background-color: #F8FAFC;
         }
+
+        .tab-bar-wrapper {
+            flex-grow: 1;
+            overflow: hidden;
+            margin: 0 10px;
+        }
+
+        .tab-bar {
+            display: flex;
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none; /* Hide scrollbar for Firefox */
+        }
+        
+        .tab-bar::-webkit-scrollbar {
+            display: none; /* Hide scrollbar for Chrome/Safari */
+        }
+
+        .scroll-btn {
+            width: 29px;
+            height: 29px;
+            padding: 5px;
+            border-radius: 50px;
+            background-color: #fff;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .scroll-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .scroll-btn img {
+            width: 17px;
+            height: 17px;
+            max-width: 17px;
+        }
+
 </style>
 
 <script>
