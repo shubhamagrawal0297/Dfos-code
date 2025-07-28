@@ -2215,7 +2215,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
             "fvf_main_op_quest_answer"=>$fvf_main_op_quest_answer,
             "ans_opt_question_id" => $ans_opt_question_id ? $ans_opt_question_id : null,
             "ans_opt_question_value" => $ans_opt_question_value !=='' ? $ans_opt_question_value : null,
-            "answer_remark" => $hidden_answer_remark,//@mitesh@24072025#NextLevelHiddenQuestionRemark
+            "fvf_main_op_quest_answer_remark" => $hidden_answer_remark,//@mitesh@24072025#NextLevelHiddenQuestionRemark
         );
         $is_updated = $this->Sitefunction->updateData("form_via_form_main_opt_quest_audits","fvf_main_op_quest_audit_id",$fvf_main_op_quest_audit_id,$update_ans);
 
