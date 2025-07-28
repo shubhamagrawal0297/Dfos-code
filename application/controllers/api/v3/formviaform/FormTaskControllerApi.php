@@ -205,7 +205,10 @@ class FormTaskControllerApi extends REST_Controller {
                 if($audit->type_flag == 1):
                     $argans = (object)array(
                         "fvf_main_audit_id"=>$audit->audit_id,"fvf_form_main_question"=>$audit->fvf_form_main_question,"sku_id"=>$audit->sku_id,
-                        "resource_id"=>$audit->resource_id,"is_display_resource"=>$audit->is_display_resource,"resource_label"=>$infraLabel->resource,"sku_label"=>$audit->sku_question,
+                        "resource_id"=>$audit->resource_id,
+                        "area_id"=> $audit->area_id,//@kiran@22072025#areainActivityTTm
+                        "module_id" => $module_id, //@kiran@22072025#areainActivityTTm
+                        "is_display_resource"=>$audit->is_display_resource,"resource_label"=>$infraLabel->resource,"sku_label"=>$audit->sku_question,
                         "created_at"=>$audit->audit_date //@kiran@09062025#imageinactivity
                     );
                     $argans->screen_name = 'nclist';//@kiran@19032025 - Feature - Display Serial no. in NC Card
@@ -345,6 +348,8 @@ class FormTaskControllerApi extends REST_Controller {
                     "fvf_form_main_question"=>$audit->fvf_form_main_question,
                     "sku_id"=>$audit->sku_id,
                     "resource_id"=>$audit->resource_id,
+                    "area_id"=> $audit->area_id,//@kiran@22072025#areainActivityTTm
+                    "module_id" => $module_id, //@kiran@22072025#areainActivityTTm
                     "is_display_resource"=>$audit->is_display_resource,
                     "resource_label"=>$infraLabel->resource,
                     "sku_label"=>$audit->sku_question,
@@ -902,7 +907,10 @@ class FormTaskControllerApi extends REST_Controller {
                 //@kiran@03012024-Activity main-answer
                 $argans = (object)array(
                     "fvf_main_audit_id"=>$audit->fvf_main_audit_id,"fvf_form_main_question"=>$audit->fvf_form_main_question,"sku_id"=>$audit->sku_id,
-                    "resource_id"=>$audit->resource_id,"is_display_resource"=>$audit->is_display_resource,"resource_label"=>$infraLabel->resource,
+                    "resource_id"=>$audit->resource_id,
+                    "area_id"=> $audit->area_id,//@kiran@22072025#areainActivityTTm
+                    "module_id" => $module_id, //@kiran@22072025#areainActivityTTm
+                    "is_display_resource"=>$audit->is_display_resource,"resource_label"=>$infraLabel->resource,
                     "sku_label"=>$audit->sku_question,
                     "created_at"=>$audit->created_at //@kiran@09062025#imageinactivity
                 );
