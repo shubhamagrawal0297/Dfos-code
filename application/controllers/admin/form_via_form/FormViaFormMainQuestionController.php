@@ -4671,6 +4671,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                     "is_info_display_view" => $question_info_display, // @maulik@07012025 - ## add is_info_display_view
                     //end@maulik
                     // "is_hide_question" => 0, //@kiran@23032024
+                    "is_outrange_nc_enabled" => 0, //@kiran@25072025-Default off outrange NC flag
                     "created_at" => CURRENT_DATETIME
                 );
 
@@ -13878,6 +13879,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             "qr_linked_checksheet_id" => '',
             "qr_linked_question_id" => '',
             "radio_viewtype" => 0,
+            "is_outrange_nc_enabled" => 0, //@kiran@25072025-Default off outrange NC flag
             "created_at" => CURRENT_DATETIME
         );
 

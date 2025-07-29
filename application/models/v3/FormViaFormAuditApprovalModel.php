@@ -430,6 +430,7 @@ Class FormViaFormAuditApprovalModel extends CI_Model {
             f.linked_main_form,
             f.is_display_resource,
             a.resource_id,
+            a.area_id,
             a.sku_id,
             f.fvf_form_main_question,
             a.sku_question,

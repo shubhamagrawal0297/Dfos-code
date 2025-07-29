@@ -12,6 +12,10 @@ $this->load->view("layout/header");
         background-color: rgb(17, 28, 49);
     }
 
+    .dt-buttons {
+        right: 0px !important;
+    }
+
     .order-history-div {
         color: black;
         background-color: #f2f3f8;
@@ -28,7 +32,7 @@ $this->load->view("layout/header");
         border-radius: 10px;
         font-size: 16px;
         resize: vertical;
-        box-shadow: inset 0 1px 2px rgba(0,0,0,0.1);
+        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.1);
         transition: all 0.3s ease;
     }
 
@@ -37,10 +41,12 @@ $this->load->view("layout/header");
         box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.2);
         outline: none;
     }
+
     .action-switch {
-		float: right;
-		margin-top: -50px;
-	}
+        float: right;
+        margin-top: -50px;
+    }
+
     #sample_1>tbody>tr>td {
         word-break: break-all;
     }
@@ -48,8 +54,11 @@ $this->load->view("layout/header");
 <link href="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.css" rel="stylesheet">
 
 <div class="m-content">
+    <?php $this->load->view('module/module_new/module_header'); ?>
+    <?php $this->load->view('module/module_new/module_sub_header'); ?>
+    <br>
     <!-- <a href="<?= site_url() ?>admin/module/edit/<?= $module_id ?>" class="btn btn-secondary mb-2">Back</a> -->
-    <div class="m-portlet m-portlet--mobile">
+    <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
         <?php $this->load->view("layout/flash_messages"); ?>
         <div class="m-portlet__head">
             <div class="m-portlet__head-caption">
@@ -62,43 +71,51 @@ $this->load->view("layout/header");
                     </h3>
                 </div>
                 <div class="action-switch">
-                    <a href="<?= site_url('admin/module/list/new'); ?>" class="btn btn-secondary">Back</a>
+                    <!-- <a href="<?= site_url('admin/module/list/new'); ?>" class="btn btn-secondary">Back</a> -->
                 </div>
             </div>
         </div>
         <!-- @nilesh@13062025 ## module details changes  -->
         <div class="m-portlet__body">
-            <form id="module_details_form" action="<?= site_url('admin/module/info/data/store'); ?>" method="post" enctype="multipart/form-data" >
+            <form id="module_details_form" action="<?= site_url('admin/module/info/data/store'); ?>" method="post" enctype="multipart/form-data">
                 <input type="hidden" name="module_id" value="<?= $module_id ?>">
-                <input type="hidden" name="id" value="<?= ($edit_data->id ?? 0)?>">
-                <div class="row">
-                    <div class="col-md-6 form-group">
-                        <label for="info_title">Title</label>
-                        <input class="form-control form-control-inline" type="text" id="info_title" name="info_title" value="<?= ($edit_data->info_title ?? '') ?>" placeholder="Enter Title" autocomplete="off" required>
-                    </div>
-                    <div class="col-md-6 form-group">
-                        <label>Attachment File</label>
-                        <input type="file" name="attachment_file" class="form-control form-control-inline" value="" />
-                        <?php
-                        if($edit_data && $edit_data->info_attachment):
-                            $filePath = site_url().IMAGES_UPLOAD_DISPLAY_PATH.$edit_data->info_attachment_file_path;
-                            echo "<a href='{$filePath}' target='_blank'>View file</a>";
-                        endif;
-                        ?>
-                    </div>
-                    <div class="col-md-12 form-group">
-                        <label for="info_description">Description</label>
-                        <textarea class="form-control form-control-inline styled-textarea" id="info_description" name="info_description" rows="5" cols="10" placeholder="Enter Description" required><?= ($edit_data->info_description ?? '') ?></textarea>
+                <input type="hidden" name="id" value="<?= ($edit_data->id ?? 0) ?>">
+                <div class="m-portlet__body">
+                    <div class="row">
+                        <div class="col-md-6 form-group">
+                            <label for="info_title">Title</label>
+                            <input class="form-control form-control-inline" type="text" id="info_title" name="info_title" value="<?= ($edit_data->info_title ?? '') ?>" placeholder="Enter Title" autocomplete="off" required>
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label>Attachment File</label>
+                            <input type="file" name="attachment_file" class="form-control form-control-inline" value="" />
+                            <?php
+                            if ($edit_data && $edit_data->info_attachment):
+                                $filePath = site_url() . IMAGES_UPLOAD_DISPLAY_PATH . $edit_data->info_attachment_file_path;
+                                echo "<a href='{$filePath}' target='_blank'>View file</a>";
+                            endif;
+                            ?>
+                        </div>
+                        <div class="col-md-12 form-group">
+                            <label for="info_description">Description</label>
+                            <textarea class="form-control form-control-inline styled-textarea" id="info_description" name="info_description" rows="5" cols="10" placeholder="Enter Description" required><?= ($edit_data->info_description ?? '') ?></textarea>
+                        </div>
                     </div>
                 </div>
-                <div class="col-12 mt-3 text-right">
-                    <a href="<?=site_url();?>admin/module/info/<?=$module_id;?>" class="btn default btn-secondary mt-4">Cancel</a>
-                    <button type="submit" class="btn default btn-success mt-4">Submit</button>
+                <div class="m-portlet__foot m-portlet__foot--fit">
+                    <div class="m-form__actions">
+                        <div class="row">
+                            <div class="col-12">
+                                <a href="<?= site_url(); ?>admin/module/info/<?= $module_id; ?>" class="btn default btn-secondary">Cancel</a>
+                                <button type="submit" class="btn default btn-success ">Submit</button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </form>
         </div>
     </div>
-    
+
     <!-- //@Nilesh@13062025#moduledetailnewrow -->
     <div class="m-portlet m-portlet--mobile">
         <div class="m-portlet__body table-responsive">
@@ -113,20 +130,20 @@ $this->load->view("layout/header");
                     </tr>
                 </thead>
                 <tbody>
-                    <?php foreach($list as $row):?>
+                    <?php foreach ($list as $row): ?>
                         <tr>
                             <td><?= $module_details->module_name ?? '' ?></td>
-                            <td><?=$row->info_title;?></td>
-                            <td><?=$row->info_description;?></td>
-                            <td><?=$row->info_attachment ? '<a href="'.site_url().IMAGES_UPLOAD_DISPLAY_PATH.$row->info_attachment_file_path.'" target="_blank">View File</a>' : ''?></td>
+                            <td><?= $row->info_title; ?></td>
+                            <td><?= $row->info_description; ?></td>
+                            <td><?= $row->info_attachment ? '<a href="' . site_url() . IMAGES_UPLOAD_DISPLAY_PATH . $row->info_attachment_file_path . '" target="_blank">View File</a>' : '' ?></td>
                             <td>
-                                <a href="<?=site_url();?>admin/module/info/<?= $module_id ?>?id=<?=$row->id;?>">
+                                <a href="<?= site_url(); ?>admin/module/info/<?= $module_id ?>?id=<?= $row->id; ?>">
                                     <i class="flaticon-edit-1 editIcon"></i>
                                 </a>
-                                <a href="<?=site_url();?>admin/module/info/data/delete/<?=$row->id;?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon"></i></a>
+                                <a href="<?= site_url(); ?>admin/module/info/data/delete/<?= $row->id; ?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon"></i></a>
                             </td>
                         </tr>
-                    <?php endforeach;?>
+                    <?php endforeach; ?>
                 </tbody>
             </table>
         </div>
@@ -136,20 +153,35 @@ $this->load->view("layout/header");
 
 
 <?php $this->load->view("layout/footer"); ?>
+<?php $this->load->view("layout/newDesignJsCss"); ?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 
 <script type="text/javascript">
     $('#sample_1').dataTable({
-        dom: 'Bfrtip',
+        "bSort": false,
+        "ordering": false,
         order: [],
-        buttons: [
-            {extend: 'excel', text: 'Export to Excel'}  //'excel'
-        ],
-        aoColumnDefs: [
-            {
-                bSortable: false,
-                aTargets: [ -1 ]
+        dom: 'fBrtlip',
+        buttons: [{
+            extend: 'excelHtml5',
+            text: '<img src="<?= site_url(); ?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+            titleAttr: 'Excel',
+            exportOptions: {
+                columns: ':not(:last-child)' // Exclude last column (usually actions)
             }
-        ]
+        }],
+        "language": {
+            "search": '<img src="<?= site_url(); ?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+            "searchPlaceholder": "Search",
+            "lengthMenu": '_MENU_ items per page',
+            "info": '_START_ - _END_ of _TOTAL_ items',
+        },
+        "drawCallback": function(settings) {
+            $(".company_status_change").bootstrapSwitch();
+        },
+        aoColumnDefs: [{
+            bSortable: false,
+            aTargets: [-1] // Make the last column unsortable
+        }]
     });
 </script>

@@ -11,6 +11,10 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 <div class="m-content">
     <?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
 
+    <!-- Sub menu @bhavesh30052025 -->
+	<?php $this->load->view('settings/infra/infraSettings/location/digital_twin_upload_submenu'); ?>
+	<!-- End Sub menu -->
+
     <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
         <div class="m-portlet__head">
             <div class="m-portlet__head-caption">
