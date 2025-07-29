@@ -104,10 +104,6 @@ if ($mainform_data->is_informationform == 1) {
         opacity: 1;
     }
 
-    .btn {
-        margin-bottom: 10px;
-    }
-
     /* The Modal (background) */
     .modal,
     .quesInfoModal,
@@ -220,6 +216,63 @@ if ($mainform_data->is_informationform == 1) {
     .fa-image{
         color:gray;
     }
+    .btn-twins {
+        width: 100%;
+        /* box-shadow: 1px 1px 5px 1px grey !important; */
+        border-radius: 4px;
+    }
+
+    .btn-div {
+        /* width: 15%; */
+        width: 100%;
+        /* Standard fallback */
+        width: -webkit-fill-available;
+        /* Chrome, Safari */
+        width: -moz-available;
+        /* Firefox */
+        width: stretch;
+        /* Older Safari */
+        margin-right: 10px;
+    }
+
+    .btn-div:last-child {
+        margin-right: 0;
+    }
+
+    .btn-twin-header {
+        display: flex;
+    }
+
+    .btn.btn-default {
+        background: #F8FAFC !important;
+        border-color: transparent !important;
+    }
+
+    .btn-success {
+        background-color: #5670F1 !important;
+        border-color: transparent !important;
+    }
+
+    .btn-div a {
+        font-size: 14px;
+        font-weight: 400;
+    }
+
+    .btn-div a.btn-default {
+        color: #6C7D91;
+    }
+
+    .btn-div img.m-menu__link-icon {
+        margin-right: 5px;
+    }
+    .disable-section-buttons-1 {
+        background-color: #E4E8FD;
+        color: #5670F1;
+    }
+    .m-accordion__item-title a{ display: block; color: #45464E}
+    .m-accordion__item-title a:hover{ color: #45464E; text-decoration: none; }
+    .uploadImageButton { position: absolute; right: 40px; z-index:1; padding: 12px 18px; background-color: rgb(248, 250, 252); width: 10%; color: #5570F1; text-transform: none; border-radius: 4px; font-size: 14px; font-weight: 400; }
+    .uploadImageButton img { width: 16px; height: 16px; }
 </style>
 
 
@@ -244,6 +297,100 @@ if ($mainform_data->is_informationform == 1) {
 <!-- end@maulik@30082024 -->
 
 <div class="m-content">
+    <div class="" style="text-align: right;">
+        <?php 
+         if (isset($_GET['backUrl']) && $_GET['backUrl']) {#it will redirect to Excel upload page //@gunjan@23052025
+            $url_back = $_GET['backUrl']; 
+        } 
+        else
+        {
+            $url_back = site_url().'admin/formviaform/gui/flow';
+        }
+         ?>
+        <a href="<?= $url_back; ?>" class="btn btn-white float-left" style="width: 75px;"> Back </a>
+        <?php if ($isEditIconAvailable) : ?>
+            <?php if ($is_show == 0 || $is_information_show == 0) : ?>
+            <a
+                href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=<?= $mainform_data->linked_main_form; ?>&screen=section_list"
+                class="btn  btn-white mr-3" style="width: 94px;">
+                <img class="add_btns"
+                    src="<?= base_url('assets/image_used/data-2.svg') ?>"
+                    alt="icon">
+                Flowy
+            </a>
+            <?php else : ?>
+            <a
+                href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=<?= $fvf_main_form_id; ?>&screen=section_list"
+                class="btn  btn-white mr-3" style="width: 94px;">
+                <img class="add_btns"
+                    src="<?= base_url('assets/image_used/data-2.svg') ?>"
+                    alt="icon">
+                Flowy
+            </a>
+            <?php endif; ?>
+        <?php endif; ?>
+
+        <?php if ($isViewControlsAvailable) : ?>
+            <a
+                href="<?= site_url(); ?>admin/formviaform/gui/flow-new/view-controls/<?= $fvf_main_form_id ?>?screen=section_list"
+                class="btn btn-white" style="width: 160px;">
+                <img class="add_btns"
+                    src="<?= base_url('assets/image_used/category.svg') ?>" alt="icon">
+                View Controls
+            </a>
+        <?php endif; ?>
+    </div>
+
+    <div class="m-portlet m-portlet--mobile bg-white mt-4 rounded-12">
+        <div class="m-portlet__head">
+            <div class="m-portlet__head-caption">
+                <div class="m-portlet__head-title">
+                    <h3 class="m-portlet__head-text">
+                        Create New Section
+                    </h3>
+                </div>
+            </div>
+        </div>
+        <?php $this->load->view("layout/flash_messages"); ?>
+        <div class="m-portlet__body">
+            <!--begin::Form-->
+            <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/sections-store">
+                <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
+
+                <div class="m-portlet__body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label for="example-email-input" class="form-label">
+                                    Section Name <span class="required-star">*</span>
+                                </label>
+                                <input placeholder="Enter Section Name" class="form-control m-input" type="text" value="" name="fvf_section_name" required="">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="m-portlet__foot m-portlet__foot--fit">
+                    <div class="m-form__actions">
+                        <div class="row">
+                            <div class="col-12">
+                                <button type="Submit" class="btn btn-success">
+                                    Submit
+                                </button>
+                                <a href="<?= site_url(); ?>admin/global/question/tag/list" class="btn btn-secondary">
+                                    Cancel
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+            <!--end::Form-->
+        </div>
+    </div>
+
+    <?php /*
     <div class="col-md-12 d-flex flex-column flex-md-row align-items-center justify-content-between">
         <!-- BACK Button (left) -->
         <!-- <a href="<?= site_url(); ?>admin/formviaform/gui/flow" class="btn btn-secondary mb-2 mb-md-0">BACK</a> -->
@@ -259,7 +406,7 @@ if ($mainform_data->is_informationform == 1) {
         <a href="<?= $url_back; ?>" class="btn btn-secondary mb-2 mb-md-0">BACK</a>
 
         <!-- Section Name (center) -->
-        <h4 class="mx-auto mb-2 mb-md-0" style="color: darkblue;"><?= $mainform_data->fvf_main_form_name; ?></h4>
+        <!-- <h4 class="mx-auto mb-2 mb-md-0" style="color: darkblue;"><?= $mainform_data->fvf_main_form_name; ?></h4> -->
 
         <!-- Flowy and View Controls Buttons (right) -->
         <div class="d-flex flex-column flex-md-row align-items-center justify-content-between">
@@ -276,9 +423,11 @@ if ($mainform_data->is_informationform == 1) {
             <?php endif; ?>
         </div>
     </div>
+    */?>
 
 
     <!--  create section -->
+    <?php /*
     <?php $this->load->view("layout/flash_messages"); ?>
     <div class="row" style="padding-top: 19px;">
         <!-- @Maulik@09042024-old code is committed -->
@@ -303,194 +452,321 @@ if ($mainform_data->is_informationform == 1) {
             </div>
         </div>
     </div>
+    */?>
     <!--  end -->
 
+    <div class="row mb-0 p-4 bg-white ml-0 mr-0 mt-20">
+        <div class="col-md-12 btn-twin-header pl-0 pr-0">
+            <?php if ($isChangePreviewAvailable) : ?>
+            <div class="btn-div">
+                <a href="<?= site_url(); ?>admin/formviaform/main/field/orderchange/new/<?= $fvf_main_form_id; ?>" class="btn btn-twins disable-section-buttons-1">
+                    Change Preview
+                </a>
+            </div>
+            <?php endif; ?>
+            <?php if ($is_show && $isSetupInfraNewAvailable) { ?>
+            <div class="btn-div">
+                <a href="<?= site_url(); ?>admin/formviaform/main/field/setup-infra/<?= $fvf_main_form_id; ?>" class="btn btn-twins disable-section-buttons-1">
+                    Setup Infra
+                </a>
+            </div>
+            <?php } ?>
+            <?php if ($is_show && $isSetupInfraNewAvailable) { ?>
+            <div class="btn-div">
+                <a href="<?= site_url(); ?>admin/formviaform/main/field/setup-infra-new/<?= $fvf_main_form_id; ?>" class="btn btn-twins disable-section-buttons-1">
+                    Setup Infra New
+                </a>
+            </div>
+            <?php } ?>
+            <?php if ($isExcelExportAvailable) { ?>
+            <div class="btn-div">
+                <a href="<?= site_url(); ?>admin/formviaform/main/field/export-excel/<?= $fvf_main_form_id; ?>" class="btn btn-twins disable-section-buttons-1">
+                    Excel Export
+                </a>
+            </div>
+            <?php } ?>
+            <?php if ($isPDFExportAvailable) { ?>
+            <div class="btn-div">
+                <a href="<?= site_url(); ?>admin/formviaform/fields/pdf/<?= $fvf_main_form_id; ?>" class="btn btn-twins disable-section-buttons-1">
+                    PDF Export
+                </a>
+            </div>
+            <?php } ?>
+            <?php if ($is_show && $isChecksheetGalaryAvailable) { ?>
+                <div class="btn-div">
+                    <a href="<?= site_url(); ?>admin/formviaform/main/checksheet-gallery/<?= $fvf_main_form_id; ?>" class="btn btn-twins disable-section-buttons-1">
+                        Checksheet Gallery
+                    </a>
+                </div>
+            <?php } ?>
+
+            <?php if ($isChecksheetControlAvailable) { ?>
+                <div class="btn-div">
+                    <a href="<?= site_url(); ?>admin/formviaform/main/checksheet-control/<?= $fvf_main_form_id; ?>" class="btn btn-twins disable-section-buttons-1">
+                        Checksheet Control
+                    </a>
+                </div>
+            <?php } ?>
+
+            <?php if ($isUploadExcelAvailable) { ?>
+                <div class="btn-div">
+                    <a href="<?= site_url(); ?>admin/formviaform/main/field/excel-upload/<?= $fvf_main_form_id; ?>?redirect=<?= urlencode($current_url); ?>" class="btn btn-twins disable-section-buttons-1">
+                        Upload Excel
+                    </a>
+                </div>
+            <?php } ?>
+        </div>
+    </div>
+
     <!-- Sections -->
-    <div class="row">
-        <div class="col-md-12">
-            <div class="m-portlet m-portlet--tab">
-                <div class="m-portlet__body">
-                    <div class="col-12 row mb-2">
-                        <div>
-
-                            <!-- // @maulik @30082024 ##userpersona -->
-                            <!-- @kiran@240902024 - $is_show removed -->
-
-                            <!-- @mitesh@26062025
-                            All button are now independent of Section & Question Creation
-                            Earlier logic is that if Section & Question Creation is On then visible button will clickable 
-                            This is now removed and If button is visible then it will clickable and if button checkbox form user persona is unchecked then it will not visible 
-                            To do this i have renamed the class "disable-section-buttons" with "disable-section-buttons-1"
-                            -->
-                            <?php if ($isChangePreviewAvailable) : ?>
-                                <!-- <a href="<?= site_url(); ?>admin/formviaform/main/field/orderchange/<?= $fvf_main_form_id; ?>" class="btn btn-primary disable-section-buttons">Change Preview</a> -->
-                                <!-- @maulik@05092024 - ##Changepreviewnew design -  new design for change preview -->
-                                <a href="<?= site_url(); ?>admin/formviaform/main/field/orderchange/new/<?= $fvf_main_form_id; ?>" class="btn btn-primary disable-section-buttons-1">Change Preview</a>
-                            <?php endif; ?>
-
-
-                            <?php if ($is_show && $isSetupInfraNewAvailable) { ?>
-                                &nbsp;<a href="<?= site_url(); ?>admin/formviaform/main/field/setup-infra/<?= $fvf_main_form_id; ?>" class="btn btn-primary disable-section-buttons-1">Setup Infra</a>
-                            <?php } ?>
-
-                            <?php if ($is_show && $isSetupInfraNewAvailable) { ?>
-                                &nbsp;<a href="<?= site_url(); ?>admin/formviaform/main/field/setup-infra-new/<?= $fvf_main_form_id; ?>" class="btn btn-primary disable-section-buttons-1">Setup Infra New</a>
-                            <?php } ?>
-
-                            <?php if ($isExcelExportAvailable) { ?>
-                                &nbsp;<a href="<?= site_url(); ?>admin/formviaform/main/field/export-excel/<?= $fvf_main_form_id; ?>" class="btn btn-primary disable-section-buttons-1">Excel Export</a>
-                            <?php } ?>
-
-                            <?php if ($isPDFExportAvailable) { ?>
-                                <!-- @kiran pdf question sections -->
-                                &nbsp;<a href="<?= site_url(); ?>admin/formviaform/fields/pdf/<?= $fvf_main_form_id; ?>" class="btn btn-primary disable-section-buttons-1">PDF Export</a>
-                            <?php } ?>
-
-                            <?php if ($is_show && $isChecksheetGalaryAvailable) { ?>
-                                &nbsp;<a href="<?= site_url(); ?>admin/formviaform/main/checksheet-gallery/<?= $fvf_main_form_id; ?>" class="btn btn-primary disable-section-buttons-1">Checksheet Gallery</a>
-                            <?php } ?>
-
-                            <?php if ($isChecksheetControlAvailable) { ?>
-                                &nbsp;<a href="<?= site_url(); ?>admin/formviaform/main/checksheet-control/<?= $fvf_main_form_id; ?>" class="btn btn-primary disable-section-buttons-1">Checksheet Control</a>
-                            <?php } ?>
-
-                            <?php if ($isUploadExcelAvailable) { ?>
-                                <!-- @pravesh @12062024 @upload excel -->
-                                &nbsp;<a href="<?= site_url(); ?>admin/formviaform/main/field/excel-upload/<?= $fvf_main_form_id; ?>?redirect=<?= urlencode($current_url); ?>" class="btn btn-primary disable-section-buttons-1">Upload Excel</a>
-                            <?php } ?>
-                            <!-- end@maulik -->
-                        </div>
-                    </div>
-
-                    <label><strong class="mb-3">Sections</strong></label>
-                    <?php foreach ($sections as $section) : ?>
-                        <div class="col-12 row">
-                            <a href="<?= site_url(); ?>admin/formviaform/main/field/sections-questions/<?= $fvf_main_form_id; ?>/<?= $section->fvf_section_id; ?>" class="btn btn-block btn-secondary mb-2 section_btns" style="word-break: break-word; white-space: normal;"><?= $section->fvf_section_name; ?></a>
-
-                            <!-- &nbsp;<a href="<?= site_url(); ?>admin/formviaform/main/field/sections-questions/new/<?= $fvf_main_form_id; ?>/<?= $section->fvf_section_id; ?>" class="btn mb-2 btn-info hide-controls">Old UI</a> -->
-                            <!-- // @maulik @30082024 ##userpersona -->
-                            <?php if ($isSectionSettingsAvailable) : ?>
-                                <a class="ml-2  showSettingPopup" data-section-id="<?= $section->fvf_section_id; ?>" data-toggle="modal" data-target="#exampleModal<?= $section->fvf_section_id; ?>"> <i class="fa fa-cog  editIcon mt-2" style="color: #0f4b7e"></i> </a>
-                            <?php endif; ?>
-
-                            <?php if ($isSectionDeleteAvailable) : ?>
-                                <a href="<?= site_url(); ?>admin/formviaform/main/field/section-delete/<?= $section->fvf_section_id; ?>" onclick="return confirm('Are you sure want to delete?')" class="ml-2 "><i class="fa fa-trash-o editIcon mt-2"></i></a>&nbsp;&nbsp;
-                            <?php endif; ?>
-                            <!-- #SectionClone - @maulik@15072024 -->
-                            <!-- <a href="<?= site_url(); ?>admin/formviaform/main/section/clone-section/<?= $section->fvf_section_id; ?>/<?= $mainform_data->fvf_main_form_id; ?>" class="ml-2 " id="cloneButton"><i class="fa fa-regular fa-clone" style="scale: 1.2;margin-top:11px;"></i></a> -->
-
-                            <?php if ($isSectionCloneAvailable) : ?>
-                                <a href="<?= site_url(); ?>admin/formviaform/main/section/clone-section/<?= $section->fvf_section_id; ?>/<?= $mainform_data->fvf_main_form_id; ?>" class="ml-2  cloneButton">
-                                    <i class="fa fa-regular fa-clone" style="scale: 1.2;margin-top:11px;"></i>
-                                </a>
-                            <?php endif; ?>
-
-                            <?php
-                            // start@mitesh@23042025#SaveSectionImageNew
-                            $showSectionImageUploadOption = true;
-                            if ($showSectionImageUploadOption) :
-                            $existingImage = $section->section_image ? site_url(IMAGES_UPLOAD_DISPLAY_PATH .'form_via_form/section_images/'. $this->module_id."/".$fvf_main_form_id."/".$section->fvf_section_id.'/'.$section->section_image) : false;                                        
-                            ?>
-                                    <?php
-                                    if($existingImage)
-                                    {
-                                        ?>
-                                        <div style="position: relative; display: inline-block;margin-left:5px">
-                                            <!-- Delete Icon -->
-                                            <a href="javascript:void(0);" class="delete-section-image" title="Remove section image" data-section-id="<?= $section->fvf_section_id ?>" data-form-id="<?= $mainform_data->fvf_main_form_id ?>"
-                                                style="position: absolute; top: -6px; right: -8px; background: #fff; border-radius: 50%; padding: 0px 4px; color: red; font-weight: bold; text-decoration: none; border: 1px solid #ccc;">
-                                                &times;
-                                            </a>
-
-                                            <!-- Image -->
-                                            <img title="Click here to preview" onclick="showDetails('<?= $existingImage; ?>')"  class="m-2 ml-3" style="cursor:pointer" width="20px" src="<?= $existingImage ?>" alt="">
-                                        </div>
-                                        <?php
-                                    }
-                                    else
-                                    {
-                                        ?>
-                                            <button type="button" class="uploadImageButton ml-2" data-section-id="<?= $section->fvf_section_id ?>" data-form-id="<?= $mainform_data->fvf_main_form_id ?>" style="background: none; border: none;">
-                                            <i class="fa fa-image ml-2" style="scale: 1.3;margin-bottom:11px;cursor:pointer"></i>
-                                        <?php
-                                    }                                            
-                                    ?> 
-                                </button>
-                                <input type="file" class="imageUploadInput" id="imageUploadInput_<?= $section->fvf_section_id ?>" data-section-id="<?= $section->fvf_section_id ?>" data-form-id="<?= $mainform_data->fvf_main_form_id ?>" style="display:none;" accept="image/*">
-                            <?php endif; //end@mitesh@23042025#SaveSectionImageNew?>
-
-                            <!-- end@maulik -->
-                            <!-- <a href="javascript:void(0);" data-toggle="modal" data-target="#config_model<?= $mainform_data->fvf_main_form_id; ?>_<?= $section->fvf_section_id; ?>" class="ml-2" style="font-size: 19px;color: black;cursor: pointer;" title="Create Open Url" ><i class="fa fa-cog mt-2" style="font-size: 1.6rem;" aria-hidden="true"></i></a> -->
-                        </div>
-
-                        <!-- Modal -->
-                        <div class="modal fade" id="config_model<?= $mainform_data->fvf_main_form_id; ?>_<?= $section->fvf_section_id; ?>" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-                            <div class="modal-dialog" role="document">
-                                <div class="modal-content">
-                                    <div class="modal-header">
-                                        <h5 class="modal-title" id="exampleModalLabel">Create Open Url</h5>
-                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                            <span aria-hidden="true">&times;</span>
-                                        </button>
-                                    </div>
-
-                                    <div class="modal-body">
-                                        <form method="post" action="<?= site_url('admin/form_via_form/FormViaFormGuiController/updateFormStyle'); ?>">
-                                            <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
-                                            <input type="hidden" name="fvf_main_form_id" id="fvf_main_form_id" value="<?= $mainform_data->fvf_main_form_id; ?>">
-                                            <input type="hidden" name="fvf_section_id_<?= $section->fvf_section_id; ?>" id="fvf_section_id_<?= $section->fvf_section_id; ?>" value="<?= $section->fvf_section_id; ?>">
-
-                                            <input type="hidden" name="userid" value="<?php echo $this->session->userdata("is_user_logged_in")['USER_ID']; ?>" id="userid">
-                                            <div class="row">
-                                                <div class="col-md-6">
-                                                    <div class="form-group m-form__group ">
-                                                        <label class="form-label " style="margin-right:15px;">Open Url : </label>
-                                                        <div class="custom-control custom-checkbox pl-0">
-                                                            <input type="checkbox" name="is_open_url" class="custom-control-input " onclick='handleClick(this,<?= $section->fvf_section_id; ?>);' id="open_url" <?= ($section->open_url_status == '1' ? 'checked' : ''); ?> style="opacity: 1;z-index: 100;margin-top: 10px;">
-                                                        </div>
-
-                                                    </div>
-                                                    <span id="qrcode_<?= $mainform_data->fvf_main_form_id; ?>_<?= $section->fvf_section_id; ?>"> <?php
-                                                                                                                                                    if ($section->open_url_status == '1') { ?> (For scanning click on the generated QR code)
-                                                        <?php } ?></span>
-                                                </div>
-                                                <div class="col-md-6">
-                                                    <?php $src = site_url() . '/uploads/qr_codes/openurlform/' . $section->fvf_main_form_id . '/' . $section->openurl_qr_code; ?>
-                                                    <div class="form-group m-form__group ">
-                                                        <div class="custom-control custom-checkbox pl-0">
-
-                                                            <a id="hrefdata_<?= $section->fvf_section_id; ?>" target="_blank" <?php
-                                                                                                                                if ($section->open_url_status == '1') { ?> style="display: block;" <?php } else { ?> style="display: none;" <?php } ?>>
-                                                                <span style="margin-left: 67px;"><img style="height: 68px;width: 68px;" <?php
-                                                                                                                                        if ($section->open_url_status == '1') { ?> src="<?php echo $src; ?>" onclick="window.open(this.src, '_blank');" style="cursor: pointer !important;" <?php } else { ?> <?php } ?> id="datasrc_<?= $section->fvf_section_id; ?>"></span>
-                                                            </a>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="row">
-                                                <div class="col-12 modal-footer">
-                                                    <input type="hidden" id="datasrcnew_<?= $section->fvf_section_id; ?>" value="<?php echo $section->nc_form_open_url; ?>">
-                                                    <p id="datacopy_<?= $section->fvf_section_id; ?>" onclick="copyText('<?= $section->fvf_section_id; ?>')" style="cursor:pointer;color:#5867dd;">
-                                                        <?php
-                                                        if ($section->open_url_status == '1') { ?>
-                                                            Click here to copy open url
-                                                        <?php } ?>
-                                                    </p>
-                                                    <!-- <a target="_blank" id="datasrcnew_<?= $section->fvf_section_id; ?>" style="cursor:pointer;">
-                                                    Click to render open url
-                                                    </a> -->
-                                                </div>
-                                            </div>
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    <?php endforeach; ?>
-
+    <div class="m-portlet m-portlet--mobile bg-white mt-4 rounded-12">
+        <div class="m-portlet__head">
+            <div class="m-portlet__head-caption">
+                <div class="m-portlet__head-title">
+                    <h3 class="m-portlet__head-text">
+                        Sections
+                    </h3>
                 </div>
             </div>
+        </div>
+        <div class="m-portlet__body">
+            <?php /*
+            <div class="col-12 row mb-2">
+                <div>
+
+                    <!-- // @maulik @30082024 ##userpersona -->
+                    <!-- @kiran@240902024 - $is_show removed -->
+
+                    <!-- @mitesh@26062025
+                    All button are now independent of Section & Question Creation
+                    Earlier logic is that if Section & Question Creation is On then visible button will clickable 
+                    This is now removed and If button is visible then it will clickable and if button checkbox form user persona is unchecked then it will not visible 
+                    To do this i have renamed the class "disable-section-buttons" with "disable-section-buttons-1"
+                    -->
+                    <?php if ($isChangePreviewAvailable) : ?>
+                        <!-- <a href="<?= site_url(); ?>admin/formviaform/main/field/orderchange/<?= $fvf_main_form_id; ?>" class="btn btn-primary disable-section-buttons">Change Preview</a> -->
+                        <!-- @maulik@05092024 - ##Changepreviewnew design -  new design for change preview -->
+                        <a href="<?= site_url(); ?>admin/formviaform/main/field/orderchange/new/<?= $fvf_main_form_id; ?>" class="btn btn-primary disable-section-buttons-1">Change Preview</a>
+                    <?php endif; ?>
+
+
+                    <?php if ($is_show && $isSetupInfraNewAvailable) { ?>
+                        &nbsp;<a href="<?= site_url(); ?>admin/formviaform/main/field/setup-infra/<?= $fvf_main_form_id; ?>" class="btn btn-primary disable-section-buttons-1">Setup Infra</a>
+                    <?php } ?>
+
+                    <?php if ($is_show && $isSetupInfraNewAvailable) { ?>
+                        &nbsp;<a href="<?= site_url(); ?>admin/formviaform/main/field/setup-infra-new/<?= $fvf_main_form_id; ?>" class="btn btn-primary disable-section-buttons-1">Setup Infra New</a>
+                    <?php } ?>
+
+                    <?php if ($isExcelExportAvailable) { ?>
+                        &nbsp;<a href="<?= site_url(); ?>admin/formviaform/main/field/export-excel/<?= $fvf_main_form_id; ?>" class="btn btn-primary disable-section-buttons-1">Excel Export</a>
+                    <?php } ?>
+
+                    <?php if ($isPDFExportAvailable) { ?>
+                        <!-- @kiran pdf question sections -->
+                        &nbsp;<a href="<?= site_url(); ?>admin/formviaform/fields/pdf/<?= $fvf_main_form_id; ?>" class="btn btn-primary disable-section-buttons-1">PDF Export</a>
+                    <?php } ?>
+
+                    <?php if ($is_show && $isChecksheetGalaryAvailable) { ?>
+                        &nbsp;<a href="<?= site_url(); ?>admin/formviaform/main/checksheet-gallery/<?= $fvf_main_form_id; ?>" class="btn btn-primary disable-section-buttons-1">Checksheet Gallery</a>
+                    <?php } ?>
+
+                    <?php if ($isChecksheetControlAvailable) { ?>
+                        &nbsp;<a href="<?= site_url(); ?>admin/formviaform/main/checksheet-control/<?= $fvf_main_form_id; ?>" class="btn btn-primary disable-section-buttons-1">Checksheet Control</a>
+                    <?php } ?>
+
+                    <?php if ($isUploadExcelAvailable) { ?>
+                        <!-- @pravesh @12062024 @upload excel -->
+                        &nbsp;<a href="<?= site_url(); ?>admin/formviaform/main/field/excel-upload/<?= $fvf_main_form_id; ?>?redirect=<?= urlencode($current_url); ?>" class="btn btn-primary disable-section-buttons-1">Upload Excel</a>
+                    <?php } ?>
+                    <!-- end@maulik -->
+                </div>
+            </div>
+            */?>
+
+            <div class="m-portlet__body">
+            <?php foreach ($sections as $section) : ?>
+                <div class="m-accordion m-accordion--default">
+                    <div class="m-accordion__item" style="display: inline-block; width: 86%;">
+                        <div class="m-accordion__item-head">
+                            <span class="m-accordion__item-title">
+                                <a href="<?= site_url(); ?>admin/formviaform/main/field/sections-questions/<?= $fvf_main_form_id; ?>/<?= $section->fvf_section_id; ?>">
+                                    <img src="<?= site_url(); ?>assets/image_used/Frame 1618873294.svg" /> <?= $section->fvf_section_name; ?>
+                                </a>
+                            </span>
+                            <span class="comp_txt">
+                                <div class="dropdown mt-2">
+                                    <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
+                                        <img src="<?= site_url(); ?>assets/image_used/white_dots.svg">
+                                    </a>
+                                    <div class="dropdown-menu dropdown-menu-right">
+                                        <?php if ($isSectionSettingsAvailable) : ?>
+                                        <a title="Section Setting" class="dropdown-item showSettingPopup" data-section-id="<?= $section->fvf_section_id; ?>" data-toggle="modal" data-target="#exampleModal<?= $section->fvf_section_id; ?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Section Setting"> Section Setting </a>
+                                        <?php endif; ?>
+                                        <?php if ($isSectionCloneAvailable) : ?>
+                                        <a title="Clone" class="dropdown-item cloneButton" href="<?= site_url(); ?>admin/formviaform/main/section/clone-section/<?= $section->fvf_section_id; ?>/<?= $mainform_data->fvf_main_form_id; ?>"><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Clone"> Clone </a>
+                                        <?php endif; ?>
+                                        <?php if ($isSectionDeleteAvailable) : ?>
+                                        <a title="Delete" class="dropdown-item" onclick="return confirm('Are you sure want to delete?')" href="<?= site_url(); ?>admin/formviaform/main/field/section-delete/<?= $section->fvf_section_id; ?>"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
+                                        <?php endif; ?>
+                                    </div>
+                                </div>
+                            </span>
+                        </div>
+                    </div>
+                    <?php 
+                    // start@mitesh@23042025#SaveSectionImageNew
+                    $showSectionImageUploadOption = true;
+                    if ($showSectionImageUploadOption) : 
+                        $existingImage = $section->section_image ? site_url(IMAGES_UPLOAD_DISPLAY_PATH .'form_via_form/section_images/'. $this->module_id."/".$fvf_main_form_id."/".$section->fvf_section_id.'/'.$section->section_image) : false; 
+
+                        if($existingImage) { ?>
+                            <!-- <div style="position: relative; display: inline-block;margin-left:5px">
+                                <a href="javascript:void(0);" class="delete-section-image" title="Remove section image" data-section-id="<?= $section->fvf_section_id ?>" data-form-id="<?= $mainform_data->fvf_main_form_id ?>"
+                                    style="position: absolute; top: -6px; right: -8px; background: #fff; border-radius: 50%; padding: 0px 4px; color: red; font-weight: bold; text-decoration: none; border: 1px solid #ccc;">
+                                    &times;
+                                </a>
+                                <img title="Click here to preview" onclick="showDetails('<?= $existingImage; ?>')"  class="m-2 ml-3" style="cursor:pointer" width="20px" src="<?= $existingImage ?>" alt="">
+                            </div> -->
+                            <button title="Preview Image" type="button" onclick="showDetails('<?= $existingImage; ?>')" class="btn hidden mt-3"> Preview </button>
+                            <a title="Remove section image" class="delete-section-image" data-section-id="<?= $section->fvf_section_id ?>" data-form-id="<?= $mainform_data->fvf_main_form_id ?>" href="javascript:void(0);"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> </a>
+                        <?php } else { ?>
+                            <button title="Add Image" type="button" class="btn hidden mt-3 uploadImageButton" data-section-id="<?= $section->fvf_section_id ?>" data-form-id="<?= $mainform_data->fvf_main_form_id ?>"><img src="<?=site_url();?>assets/image_used/add icon blue.svg" width="16px" style="margin-right: 8px;">Add image</button>
+                        <?php } ?>
+                        <input type="file" class="imageUploadInput" id="imageUploadInput_<?= $section->fvf_section_id ?>" data-section-id="<?= $section->fvf_section_id ?>" data-form-id="<?= $mainform_data->fvf_main_form_id ?>" style="display:none;" accept="image/*">
+                        <?php 
+                    endif;    
+                    ?> 
+                    
+                </div>
+                <?php /*
+                <div class="col-12 row">
+                    <a href="<?= site_url(); ?>admin/formviaform/main/field/sections-questions/<?= $fvf_main_form_id; ?>/<?= $section->fvf_section_id; ?>" class="btn btn-block btn-secondary mb-2 section_btns" style="word-break: break-word; white-space: normal;"><?= $section->fvf_section_name; ?></a>
+
+                    <!-- &nbsp;<a href="<?= site_url(); ?>admin/formviaform/main/field/sections-questions/new/<?= $fvf_main_form_id; ?>/<?= $section->fvf_section_id; ?>" class="btn mb-2 btn-info hide-controls">Old UI</a> -->
+                    <!-- // @maulik @30082024 ##userpersona -->
+                    <?php if ($isSectionSettingsAvailable) : ?>
+                        <a class="ml-2  showSettingPopup" data-section-id="<?= $section->fvf_section_id; ?>" data-toggle="modal" data-target="#exampleModal<?= $section->fvf_section_id; ?>"> <i class="fa fa-cog  editIcon mt-2" style="color: #0f4b7e"></i> </a>
+                    <?php endif; ?>
+
+                    <?php if ($isSectionDeleteAvailable) : ?>
+                        <a href="<?= site_url(); ?>admin/formviaform/main/field/section-delete/<?= $section->fvf_section_id; ?>" onclick="return confirm('Are you sure want to delete?')" class="ml-2 "><i class="fa fa-trash-o editIcon mt-2"></i></a>&nbsp;&nbsp;
+                    <?php endif; ?>
+                    <!-- #SectionClone - @maulik@15072024 -->
+                    <!-- <a href="<?= site_url(); ?>admin/formviaform/main/section/clone-section/<?= $section->fvf_section_id; ?>/<?= $mainform_data->fvf_main_form_id; ?>" class="ml-2 " id="cloneButton"><i class="fa fa-regular fa-clone" style="scale: 1.2;margin-top:11px;"></i></a> -->
+
+                    <?php if ($isSectionCloneAvailable) : ?>
+                        <a href="<?= site_url(); ?>admin/formviaform/main/section/clone-section/<?= $section->fvf_section_id; ?>/<?= $mainform_data->fvf_main_form_id; ?>" class="ml-2  cloneButton">
+                            <i class="fa fa-regular fa-clone" style="scale: 1.2;margin-top:11px;"></i>
+                        </a>
+                    <?php endif; ?>
+
+                    <?php
+                    // start@mitesh@23042025#SaveSectionImageNew
+                    $showSectionImageUploadOption = true;
+                    if ($showSectionImageUploadOption) :
+                    $existingImage = $section->section_image ? site_url(IMAGES_UPLOAD_DISPLAY_PATH .'form_via_form/section_images/'. $this->module_id."/".$fvf_main_form_id."/".$section->fvf_section_id.'/'.$section->section_image) : false;                                        
+                    ?>
+                            <?php
+                            if($existingImage)
+                            {
+                                ?>
+                                <div style="position: relative; display: inline-block;margin-left:5px">
+                                    <!-- Delete Icon -->
+                                    <a href="javascript:void(0);" class="delete-section-image" title="Remove section image" data-section-id="<?= $section->fvf_section_id ?>" data-form-id="<?= $mainform_data->fvf_main_form_id ?>"
+                                        style="position: absolute; top: -6px; right: -8px; background: #fff; border-radius: 50%; padding: 0px 4px; color: red; font-weight: bold; text-decoration: none; border: 1px solid #ccc;">
+                                        &times;
+                                    </a>
+
+                                    <!-- Image -->
+                                    <img title="Click here to preview" onclick="showDetails('<?= $existingImage; ?>')"  class="m-2 ml-3" style="cursor:pointer" width="20px" src="<?= $existingImage ?>" alt="">
+                                </div>
+                                <?php
+                            }
+                            else
+                            {
+                                ?>
+                                    <button type="button" class="uploadImageButton ml-2" data-section-id="<?= $section->fvf_section_id ?>" data-form-id="<?= $mainform_data->fvf_main_form_id ?>" style="background: none; border: none;">
+                                    <i class="fa fa-image ml-2" style="scale: 1.3;margin-bottom:11px;cursor:pointer"></i>
+                                <?php
+                            }                                            
+                            ?> 
+                        </button>
+                        <input type="file" class="imageUploadInput" id="imageUploadInput_<?= $section->fvf_section_id ?>" data-section-id="<?= $section->fvf_section_id ?>" data-form-id="<?= $mainform_data->fvf_main_form_id ?>" style="display:none;" accept="image/*">
+                    <?php endif; //end@mitesh@23042025#SaveSectionImageNew?>
+
+                    <!-- end@maulik -->
+                    <!-- <a href="javascript:void(0);" data-toggle="modal" data-target="#config_model<?= $mainform_data->fvf_main_form_id; ?>_<?= $section->fvf_section_id; ?>" class="ml-2" style="font-size: 19px;color: black;cursor: pointer;" title="Create Open Url" ><i class="fa fa-cog mt-2" style="font-size: 1.6rem;" aria-hidden="true"></i></a> -->
+                </div>
+                */?>
+
+                <!-- Modal -->
+                <div class="modal fade" id="config_model<?= $mainform_data->fvf_main_form_id; ?>_<?= $section->fvf_section_id; ?>" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                    <div class="modal-dialog" role="document">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="exampleModalLabel">Create Open Url</h5>
+                                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+
+                            <div class="modal-body">
+                                <form method="post" action="<?= site_url('admin/form_via_form/FormViaFormGuiController/updateFormStyle'); ?>">
+                                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                                    <input type="hidden" name="fvf_main_form_id" id="fvf_main_form_id" value="<?= $mainform_data->fvf_main_form_id; ?>">
+                                    <input type="hidden" name="fvf_section_id_<?= $section->fvf_section_id; ?>" id="fvf_section_id_<?= $section->fvf_section_id; ?>" value="<?= $section->fvf_section_id; ?>">
+
+                                    <input type="hidden" name="userid" value="<?php echo $this->session->userdata("is_user_logged_in")['USER_ID']; ?>" id="userid">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group m-form__group ">
+                                                <label class="form-label " style="margin-right:15px;">Open Url : </label>
+                                                <div class="custom-control custom-checkbox pl-0">
+                                                    <input type="checkbox" name="is_open_url" class="custom-control-input " onclick='handleClick(this,<?= $section->fvf_section_id; ?>);' id="open_url" <?= ($section->open_url_status == '1' ? 'checked' : ''); ?> style="opacity: 1;z-index: 100;margin-top: 10px;">
+                                                </div>
+
+                                            </div>
+                                            <span id="qrcode_<?= $mainform_data->fvf_main_form_id; ?>_<?= $section->fvf_section_id; ?>"> <?php
+                                                                                                                                            if ($section->open_url_status == '1') { ?> (For scanning click on the generated QR code)
+                                                <?php } ?></span>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <?php $src = site_url() . '/uploads/qr_codes/openurlform/' . $section->fvf_main_form_id . '/' . $section->openurl_qr_code; ?>
+                                            <div class="form-group m-form__group ">
+                                                <div class="custom-control custom-checkbox pl-0">
+
+                                                    <a id="hrefdata_<?= $section->fvf_section_id; ?>" target="_blank" <?php
+                                                                                                                        if ($section->open_url_status == '1') { ?> style="display: block;" <?php } else { ?> style="display: none;" <?php } ?>>
+                                                        <span style="margin-left: 67px;"><img style="height: 68px;width: 68px;" <?php
+                                                                                                                                if ($section->open_url_status == '1') { ?> src="<?php echo $src; ?>" onclick="window.open(this.src, '_blank');" style="cursor: pointer !important;" <?php } else { ?> <?php } ?> id="datasrc_<?= $section->fvf_section_id; ?>"></span>
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-12 modal-footer">
+                                            <input type="hidden" id="datasrcnew_<?= $section->fvf_section_id; ?>" value="<?php echo $section->nc_form_open_url; ?>">
+                                            <p id="datacopy_<?= $section->fvf_section_id; ?>" onclick="copyText('<?= $section->fvf_section_id; ?>')" style="cursor:pointer;color:#5867dd;">
+                                                <?php
+                                                if ($section->open_url_status == '1') { ?>
+                                                    Click here to copy open url
+                                                <?php } ?>
+                                            </p>
+                                            <!-- <a target="_blank" id="datasrcnew_<?= $section->fvf_section_id; ?>" style="cursor:pointer;">
+                                            Click to render open url
+                                            </a> -->
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <?php endforeach; ?>
+            </div>
+
         </div>
     </div>
     <!-- end -->
@@ -540,6 +816,7 @@ if ($mainform_data->is_informationform == 1) {
 $this->load->view("layout/footer"); 
 $this->load->view("layout/image_preview"); //@mitesh@23042025#SaveSectionImageNew
 ?>
+<?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.css" integrity="sha512-3pIirOrwegjM6erE5gPSwkUzO+3cTjpnV9lexlNZqvupR64iZBnOOTiiLPb9M36zpMScbmUNIcHUqKD47M719g==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
