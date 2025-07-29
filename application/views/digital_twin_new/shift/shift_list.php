@@ -228,8 +228,12 @@ $this->load->view("layout/header");
 
   // Calculate the time difference
   var duration = moment.duration(endDate.diff(startDate));
-    var hours = duration.asHours();
-    $('#total_hours').val(hours);
+    // var hours = duration.asHours();
+	var hours = duration.asHours();
+
+    // Round to 2 decimal places
+    var roundedHours = parseFloat(hours.toFixed(2));
+    $('#total_hours').val(roundedHours);
     // total_hours
 
     // debugger;
