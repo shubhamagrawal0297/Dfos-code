@@ -1111,6 +1111,14 @@ class MicroservicesApiController extends REST_Controller
                     }
                     // Combine columns and values into associative array
                     $dataArray = array_combine($columnsArray, $valuesArray);
+                    // $dataArray = array_combine($columnsArray, $valuesArray);
+                    foreach ($dataArray as $key => $val) {
+                        $cleanVal = strip_tags($val); // removes <script> tags and others
+                        $cleanVal = htmlspecialchars($cleanVal, ENT_QUOTES, 'UTF-8'); // encodes quotes and special chars
+                        $dataArray[$key] = $cleanVal;
+                    }
+                    // echo '<pre>';print_r($dataArray);exit;
+
                     // Insert into DB
                     $this->Sitefunction->insertData("$table", $dataArray);
                     
