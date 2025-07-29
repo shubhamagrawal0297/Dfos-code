@@ -514,94 +514,108 @@ $this->load->view("layout/header");
                     </button>
                 </div>
                 <div class="modal-body">
-                    <input type="hidden" name="form_id">
-                    <p class="clone-text">Cloning of the complete workflow</p>
-                    <div class="mt-4">
-                        <div class="container form-check create_new_version">
-                            <input class="form-check-input creation" onClick="_create_version_copy()" type="radio" name="clone_type" id="create_new_type_version" value="create_new_type_version" checked>
-                            <!-- <input class="form-check-input creation" onClick="" type="radio" name="clone_type" id="create_new_type_version" value="create_new_type_version" checked> -->
-                            <label class="form-check-label" for="create_new_type_version">
-                                Create a new version
-                            </label>
-                        </div>
-                        <div class="container form-check create_copy">
-                            <input class="form-check-input creation" onClick="_create_version_copy()" type="radio" name="clone_type" id="create_a_copy" value="create_a_copy">
-                            <!-- <input class="form-check-input creation" onClick="" type="radio" name="clone_type" id="create_a_copy" value="create_a_copy"> -->
-                            <label class="form-check-label" for="create_a_copy">
-                                Create a copy
-                            </label>
-                        </div>
-                        <?php if ($user_role == 5) : ?>
-                            <div class="form-group mt-4 selectOptionFD">
-                                <label for="select_option" class="select_option">Select Option<span style="color:red;">*</span></label>
-                                <select class="form-control" name="select_option" id="select_option" style="width:100%">
-                                    <option value="0">Select Option</option>
-                                    <option value="without_question">Without Questions</option>
-                                </select>
-                                <div class="select_error"></div>
-                            </div>
-                            <div class="form-group mt-1 destinationFD" style="display:none;">
-                                <label for="clone_destination" class="clone_destination">Destination</label>
-                                <select class="form-control" name="clone_destination" id="clone_destination" style="width:100%">
-                                    <option value="" disabled selected>Select Destination</option>
-                                    <?php foreach ($moduleData as $mData) { ?>
-                                        <option value="<?= $mData->module_id ?>" <?= $mData->module_id == $currentModuleId ? 'selected' : '' ?>>#<?= $mData->module_id ?> - <?= $mData->module_name ?></option>
-                                    <?php  }  ?>
-                                </select>
-                            </div>
-                        <?php elseif ($user_role == 2 || $user_role == 7) : ?>
-                            <div class="form-group mt-4 selectOptionFD">
-                                <label for="select_option" class="select_option">Select Option<span style="color:red;">*</span></label>
-                                <select class="form-control" name="select_option" id="select_option" style="width:100%">
-                                    <option value="0">Select Option</option>
-                                    <option value="with_question">With Questions</option>
-                                    <option value="without_question">Without Questions</option>
-                                </select>
-                                <div class="select_error"></div>
-                            </div>
-                            <div class="form-group mt-1 destinationFD" style="display:none;">
-                                <label for="clone_destination" class="clone_destination">Destination</label>
-                                <select class="form-control" name="clone_destination" id="clone_destination" style="width:100%">
-                                    <option value="" disabled selected>Select Destination</option>
-                                    <?php foreach ($moduleData as $mData) { ?>
-                                        <option value="<?= $mData->module_id ?>" <?= $mData->module_id == $currentModuleId ? 'selected' : '' ?>>#<?= $mData->module_id ?> - <?= $mData->module_name ?></option>
-                                    <?php  }  ?>
-                                </select>
-                            </div>
-                        <?php endif; ?>
-                        
-                        <!-- @kiran@22012025#checksheetclonenewkiran - Assigned users in case of clone to diffrent module -->
-                        <div class="clone_assigneduserdiv" style="display:none;">
-                            <div class="form-group mt-4">
-                                <label for="clone_assigned_users" class="clone_assigned_users">
-                                    Assign Users
+                    <div class="m-portlet__body">
+                        <input type="hidden" name="form_id">
+                        <p class="clone-text">Cloning of the complete workflow</p>
+                        <div class="mt-4">
+                            <div class="container form-check create_new_version">
+                                <input class="form-check-input creation" onClick="_create_version_copy()" type="radio" name="clone_type" id="create_new_type_version" value="create_new_type_version" checked>
+                                <!-- <input class="form-check-input creation" onClick="" type="radio" name="clone_type" id="create_new_type_version" value="create_new_type_version" checked> -->
+                                <label class="form-check-label" for="create_new_type_version">
+                                    Create a new version
                                 </label>
-                                <select class="form-control" name="clone_assigned_users[]" id="clone_assigned_users" style="width:100%" multiple>
-                                </select>
-                                <!-- @mitesh@12052025#clone_workflow_selectAllUsers -->
-                                <div class="form-check mt-2 ml-4">
-                                    <input type="checkbox" class="form-check-input" id="selectAllUsers">
-                                    <label class="form-check-label" for="selectAllUsers">Select All Users</label>
+                            </div>
+                            <div class="container form-check create_copy">
+                                <input class="form-check-input creation" onClick="_create_version_copy()" type="radio" name="clone_type" id="create_a_copy" value="create_a_copy">
+                                <!-- <input class="form-check-input creation" onClick="" type="radio" name="clone_type" id="create_a_copy" value="create_a_copy"> -->
+                                <label class="form-check-label" for="create_a_copy">
+                                    Create a copy
+                                </label>
+                            </div>
+                            <?php if ($user_role == 5) : ?>
+                                <div class="form-group mt-4 selectOptionFD">
+                                    <label for="select_option" class="select_option">Select Option<span style="color:red;">*</span></label>
+                                    <select class="form-control" name="select_option" id="select_option" style="width:100%">
+                                        <option value="0">Select Option</option>
+                                        <option value="without_question">Without Questions</option>
+                                    </select>
+                                    <div class="select_error"></div>
                                 </div>
-                                <div class="assignuser_error"></div>
+                                <div class="form-group mt-1 destinationFD" style="display:none;">
+                                    <label for="clone_destination" class="clone_destination">Destination</label>
+                                    <select class="form-control" name="clone_destination" id="clone_destination" style="width:100%">
+                                        <option value="" disabled selected>Select Destination</option>
+                                        <?php foreach ($moduleData as $mData) { ?>
+                                            <option value="<?= $mData->module_id ?>" <?= $mData->module_id == $currentModuleId ? 'selected' : '' ?>>#<?= $mData->module_id ?> - <?= $mData->module_name ?></option>
+                                        <?php  }  ?>
+                                    </select>
+                                </div>
+                            <?php elseif ($user_role == 2 || $user_role == 7) : ?>
+                                <div class="form-group mt-4 selectOptionFD">
+                                    <label for="select_option" class="select_option">Select Option<span style="color:red;">*</span></label>
+                                    <select class="form-control" name="select_option" id="select_option" style="width:100%">
+                                        <option value="0">Select Option</option>
+                                        <option value="with_question">With Questions</option>
+                                        <option value="without_question">Without Questions</option>
+                                    </select>
+                                    <div class="select_error"></div>
+                                </div>
+                                <div class="form-group mt-1 destinationFD" style="display:none;">
+                                    <label for="clone_destination" class="clone_destination">Destination</label>
+                                    <select class="form-control" name="clone_destination" id="clone_destination" style="width:100%">
+                                        <option value="" disabled selected>Select Destination</option>
+                                        <?php foreach ($moduleData as $mData) { ?>
+                                            <option value="<?= $mData->module_id ?>" <?= $mData->module_id == $currentModuleId ? 'selected' : '' ?>>#<?= $mData->module_id ?> - <?= $mData->module_name ?></option>
+                                        <?php  }  ?>
+                                    </select>
+                                </div>
+                            <?php endif; ?>
+                            
+                            <!-- @kiran@22012025#checksheetclonenewkiran - Assigned users in case of clone to diffrent module -->
+                            <div class="clone_assigneduserdiv" style="display:none;">
+                                <div class="form-group mt-4">
+                                    <label for="clone_assigned_users" class="clone_assigned_users">
+                                        Assign Users
+                                    </label>
+                                    <select class="form-control" name="clone_assigned_users[]" id="clone_assigned_users" style="width:100%" multiple>
+                                    </select>
+                                    <!-- @mitesh@12052025#clone_workflow_selectAllUsers -->
+                                    <div class="form-check mt-2 ml-4">
+                                        <input type="checkbox" class="form-check-input" id="selectAllUsers">
+                                        <label class="form-check-label" for="selectAllUsers">Select All Users</label>
+                                    </div>
+                                    <div class="assignuser_error"></div>
+                                </div>
+                            </div>
+                            <!-- End -->
+                            <div class="remarkFD">
+                                <label class="form-group remark" for="remark"> <?=$remarkDynamicName->label_name?$remarkDynamicName->label_name:'Clone Remark';?> <span style="color:red;">*</span></label>
+                                <textarea class="form-control" rows="2" name="remark" id="remark"></textarea>
+                                <div class="remark_error"></div>
                             </div>
                         </div>
-                        <!-- End -->
-                        <div class="remarkFD">
-                            <label class="form-group remark" for="remark"> <?=$remarkDynamicName->label_name?$remarkDynamicName->label_name:'Clone Remark';?> <span style="color:red;">*</span></label>
-                            <textarea class="form-control" rows="2" name="remark" id="remark"></textarea>
-                            <div class="remark_error"></div>
+                    </div>
+                    <div class="m-portlet__foot m-portlet__foot--fit">
+                        <div class="m-form__actions">
+                            <div class="row">
+                                <div class="col-12">
+                                    <button type="Submit" class="btn btn-success">
+                                        Clone
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer">
+                <!-- <div class="modal-footer">
                     <button type="submit" class="btn btn-primary">
                         Clone
                     </button>
                     <button type="button" class="btn btn-secondary" data-dismiss="modal">
                         Close
                     </button>
-                </div>
+                </div> -->
             </div>
         </form>
     </div>
@@ -1035,20 +1049,20 @@ $this->load->view("layout/header");
                         if (isViewIconAvailable) {
                             // html += '<a class="btn action_btn" title="View" href="<?= site_url(); ?>admin/formviaform/main/field/sections/' + fvf_main_form_id + '" style="background:' + backgroundColor + ' !important;color:' + color + '!important ;"><i class="fa fa-eye" aria-hidden="true"></i></a>';
 
-                            html += '<a href="<?= site_url(); ?>admin/formviaform/main/field/sections/' + fvf_main_form_id + '"  class="mr-2" title="View" style="display:inline-block; background:' + backgroundColor + ' !important;padding: 11px;border-radius: 0.25rem;"><img src="<?= site_url(); ?>/assets/image_used/' + imgView + '"  width="24px" ></a>';
+                            html += '<a href="<?= site_url(); ?>admin/formviaform/main/field/sections/' + fvf_main_form_id + '"  class="mr-2" title="View" style="display:inline-block; background:' + backgroundColor + ' !important;padding: 11px;border-radius: 0.25rem;"><img src="<?= site_url(); ?>/assets/image_used/' + imgView + '"  width="16px" ></a>';
                         }
                         if (isEditIconAvailable) {
                             // @maulik@09092024 - pass screen parameter in url so that i can again redirect back to previous url
                             // html += '<a class="btn action_btn mr-3" style="margin-left: 5px;" href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=' + fvf_main_form_id + '&screen=workflow_list" title="Edit"><i class="flaticon-edit-1 editIcon"></i></a>';
 
-                            html += '<a class="mr-2" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC" href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=' + fvf_main_form_id + '&screen=workflow_list" title="Edit"><img src="<?= site_url(); ?>/assets/image_used/data-2.svg"  width="24px" ></a>';
+                            html += '<a class="mr-2" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC" href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=' + fvf_main_form_id + '&screen=workflow_list" title="Edit"><img src="<?= site_url(); ?>/assets/image_used/data-2.svg"  width="16px" ></a>';
                         }
                         if (isCloneAvailable && !ref_form_id) {
                             // html += `<a href="javascript:void(0)" class="btn action_btn" onclick="openChecksheetModal(${fvf_main_form_id},'${data.fvf_main_form_name}','${workApprovalStatus}')" title="Clone Checksheet">
                             //         <img class='add_btns' src='<?= base_url("assets/image_used/copy.svg") ?>' alt='icon'>
                             //     </a>`;
 
-                            html += `<a href="javascript:void(0)" class="mr-2" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC" onclick="openChecksheetModal(${fvf_main_form_id},'${data.fvf_main_form_name}','${workApprovalStatus}')" title="Clone Checksheet"><img src="<?= site_url(); ?>/assets/image_used/document-copy.svg"  width="24px" >
+                            html += `<a href="javascript:void(0)" class="mr-2" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC" onclick="openChecksheetModal(${fvf_main_form_id},'${data.fvf_main_form_name}','${workApprovalStatus}')" title="Clone Checksheet"><img src="<?= site_url(); ?>/assets/image_used/document-copy.svg"  width="16px" >
                                 </a>`;
                         }
 
@@ -1076,13 +1090,13 @@ $this->load->view("layout/header");
                                 // <img class='add_btns' src='<?= base_url("assets/image_used/view_controls.svg") ?>' alt='icon'>
                             // </a>`;
 
-                            html += `<a class="mr-2" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC" href="${vcontrolurl}" class="btn btn-primary" rel="${fvf_main_form_id}" title="View Controls"><img src="<?= site_url(); ?>/assets/image_used/category.svg"  width="24px" ></a>`;
+                            html += `<a class="mr-2" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC" href="${vcontrolurl}" class="btn btn-primary" rel="${fvf_main_form_id}" title="View Controls"><img src="<?= site_url(); ?>/assets/image_used/category.svg"  width="16px" ></a>`;
                         }
 
                         if (isScheduleIconAvailable && is_schedule_node_connected && workApprovalStatus != 25) {
                             // html += '<a href="<?= site_url(); ?>admin/formviaform/schedule/list/' + fvf_main_form_id + '" target="_blank" style="margin-left: 25px;"><img src="<?= site_url(); ?>assets/flowy-master/demo/assets/event.png" alt="Schedule Image" style="height: 18px;width: 17px;top: 11px;position: relative;transform: scale(3);cursor: pointer;"/></a>';
 
-                            html += '<a class="mr-2" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC" href="<?= site_url(); ?>admin/formviaform/schedule/list/' + fvf_main_form_id + '" class="btn btn-primary" rel="${fvf_main_form_id}" title="Schedules"><img src="<?= site_url(); ?>/assets/image_used/calendar-edit.svg"  alt="Schedule Image" width="24px" ></a>';
+                            html += '<a class="mr-2" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC" href="<?= site_url(); ?>admin/formviaform/schedule/list/' + fvf_main_form_id + '" class="btn btn-primary" rel="${fvf_main_form_id}" title="Schedules"><img src="<?= site_url(); ?>/assets/image_used/calendar-edit.svg"  alt="Schedule Image" width="16px" ></a>';
                         }
 
                         // } else { // normal admin user role=5
@@ -1276,7 +1290,7 @@ $this->load->view("layout/header");
 
                             // <i class="fa form_remark_edit editRemark' + fvf_main_form_id + '" data-id="' + fvf_main_form_id + '" data-remark="' + data + '">&#xf044;</i>
 
-                            return '<div class="d-flex1"><div id="remark' + fvf_main_form_id + '">' + newdata + ' </div> <span class="form_remark_input' + fvf_main_form_id + '"></span> </div><br/><div class="addRemarkbuttons addRemarkbuttons' + fvf_main_form_id + '"></div> ';
+                            return '<div class="d-flex1"><div id="remark' + fvf_main_form_id + '">' + newdata + ' </div> <span class="form_remark_input' + fvf_main_form_id + '"></span> </div><div class="addRemarkbuttons addRemarkbuttons' + fvf_main_form_id + '"></div> ';
                         } else {
                             return data;
                         }
