@@ -3,15 +3,30 @@ if (!defined('BASEPATH')) exit('No direct script access allowed');
 //@kiran@25062025#qrlabelredirection - 386950 - Client requires a QR code printed on each route card to show the current state. - (Audit QR)
 class QRLabelRedirectController extends CI_Controller
 {
-    protected $company_id;
+    //protected $company_id;
     
     public function __construct(){
         parent::__construct();
         $this->company_id = $this->session->userdata('company_data')['company_id'];
+        $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
+        $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
     }
 
     public function index(){
         $module_id = $this->input->get('module_id');
+        //@bhavesh@01072025 - module list dropdown based on new design
+        $module_id = $this->input->get("module_id");
+        $user_admin_modules = '';
+        if ($this->user_role == 5 || $this->user_role == 7) { // @maulik@18072024 - add condition for it admin to get only admin purpose modules list for edit
+            $user_data = $this->CommonConnectionModel->getIdWiseData("users", "user_id", $this->user_id);
+            $user_admin_modules = $user_data->user_admin_modules ? $user_data->user_admin_modules : '';
+        }
+
+        $arg = array("company_id" => $this->company_id, 'user_modules' => $user_admin_modules);
+        $module_list = $this->ModuleModel->module_list($arg);
+
+        $module_id = $module_id ? $module_id : (!empty($module_list) ? $module_list[0]->module_id : '');
+        //End
         $data = [];
         
         $this->db->where('module_id', $module_id);
@@ -28,6 +43,8 @@ class QRLabelRedirectController extends CI_Controller
         $data['forms'] = $checksheets;
         $data['qrlabel_rows'] = $list;
         $data['module_id'] = $module_id;
+        $data['module_list'] = $module_list;
+        $data['active_report'] = 'qr-label';
         $this->load->view("module/module_new/qrlabel_redirection",$data);
     }
 

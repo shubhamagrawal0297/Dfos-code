@@ -3839,3 +3839,9 @@ $route['admin/dashboard/new'] = 'admin/DashboardController/dashboardModuleNewDes
 
 // @nilesh@14072025# dashboard count api 
 $route['api/v3/dashboard/data/api'] = 'api/v3/module/ModuleControllerApi/getCompanyActiveData';
+
+// @Nilesh@21072025#tags creation bulk upload 
+$route['admin/resource/tag/add'] = "admin/computervision/ComputerVisionController/tagCSV";
+$route['admin/resource/tag/csv/store'] = "admin/computervision/ComputerVisionController/tagCSVStore";
+
+?>

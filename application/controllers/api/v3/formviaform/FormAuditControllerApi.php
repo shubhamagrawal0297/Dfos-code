@@ -290,6 +290,8 @@ class FormAuditControllerApi extends REST_Controller
                     "is_display_resource" => $audit->is_display_resource, 
                     "resource_label" => $infraLabel->resource, 
                     "sku_label" => $audit->sku_question,
+                    "area_id"=> $audit->area_id,//@kiran@22072025#areainActivityTTm
+                    "module_id" => $module_id, //@kiran@22072025#areainActivityTTm
                     "created_at"=>$audit->created_at //@kiran@09062025#imageinactivity
                 );
                 //@kiran@28032024 - Resource from audit list function

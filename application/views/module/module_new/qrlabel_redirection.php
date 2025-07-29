@@ -42,19 +42,28 @@
         border-color: #f4f5f8;
     }
     .noteSection {
-        margin-left: 20px;
-        font-size: 17px;
-        margin-bottom: 10px;
+        font-size: 14px;
+        float: right;
+        display: inline-block;
+        position: absolute;
+        right: 35px;
+        margin-top: 22px;
     }
     .scale {
         scale: 1.2;
     }
+    div#qrlabel-rows-table_wrapper{
+		width: 100% !important;
+		margin-top: 0 !important;
+	}
+	.addURL { margin-top: 16px; margin-bottom: 13px;}
 </style>
 <div class="m-content">
-    <div class="row">
-        <div class="col-md-12">
-            <div class="m-portlet m-portlet--tab">
-                <div class="m-portlet__head">
+    <?php $this->load->view('company/externla_reports/report_header'); ?>
+    <!-- <div class="row">
+        <div class="col-md-12"> -->
+            <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
+                <!-- <div class="m-portlet__head">
                     <div class="m-portlet__head-caption">
                         <div class="m-portlet__head-title">
                             <div>
@@ -68,23 +77,40 @@
                         <a href="<?= site_url(); ?>admin/module/list/controls/<?= $module_id ?>"
                             class="btn btn-dark back-btn">Back</a>
                     </span>
-                </div>
-                <?php $this->load->view("layout/flash_messages"); ?>
-                <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/module/formviaform/qrlabel-redirection/store" enctype="multipart/form-data">
-
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
-
-                    <div class="m-portlet__body">
-                        
-                        <input type="hidden" name="module_id" value="<?= $module_id; ?>">
-                        
-                        <div class="row col-md-12 noteSection">
-                            <P><strong>Note:- </strong>Dynamic Variable Names : {audit_id}, {form_id}</P>
+                </div> -->
+                <div class="m-portlet__head">
+                    <div class="m-portlet__head-caption">
+                        <div class="m-portlet__head-title">
+                            <h3 class="m-portlet__head-text"> Qr Label Redirection </h3>
+                            <div class="noteSection">
+                                <P><strong>Note:- </strong>Dynamic Variable Names : {audit_id}, {form_id}</P>
+                            </div>
                         </div>
+                    </div>
+                </div>
 
-                        <div class="col-md-12">
-                            <table class="table table-bordered" id="qrlabel-rows-table">
-                                <thead class="thead-light">
+                <div class="m-portlet__body">
+                    <div class="row col-md-12">
+                        <div class="col-md-3 mt-20 ml-1">
+                            <label class="form-label">Module</label>
+                            <select class="form-control m-select2" id="module_list" name="module_id" style="width: 100%;">
+                                <?php foreach ($module_list as $key => $value) { ?>
+                                    <option value="<?=$value->module_id;?>" <?=$module_id == $value->module_id ? "selected" : "";?>><?=$value->module_name;?></option>
+                                <?php } ?>
+                            </select>
+                        </div>
+                    </div>
+                    <?php $this->load->view("layout/flash_messages"); ?>
+                    <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/module/formviaform/qrlabel-redirection/store" enctype="multipart/form-data">
+                        <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                        <div class="m-portlet__body">
+                            <input type="hidden" name="module_id" value="<?= $module_id; ?>">
+                            <!-- <div class="row col-md-12 noteSection">
+                                <P><strong>Note:- </strong>Dynamic Variable Names : {audit_id}, {form_id}</P>
+                            </div> -->
+                            
+                            <table class="table table-bordered resourceTbl" id="qrlabel-rows-table">
+                                <thead>
                                     <tr>
                                         <th style="width: 180px;">Select QR-value</th>
                                         <th style="width: 220px;">Select Checksheet</th>
@@ -124,7 +150,13 @@
                                             <input type="url" name="rows[<?= $rowIdx ?>][report_url]" class="form-control" placeholder="Enter report URL" required value="<?= htmlspecialchars($row->url) ?>" pattern="https?://.+" title="Please enter a valid URL starting with http:// or https://">
                                         </td>
                                         <td>
-                                            <input type="checkbox" name="rows[<?= $rowIdx ?>][url_status]" class="form-control checkbox" value="1"
+                                            <span class="m-switch m-switch--outline m-switch--warning">
+                                                <label>
+                                                    <input type="checkbox" value="1" name="rows[<?= $rowIdx ?>][url_status]" <?= ((isset($row->modules_url_id) && $row->url_status == 1) || empty($row->modules_url_id)) ? "checked" : ""; ?>>
+                                                    <span></span>
+                                                </label>
+                                            </span>
+                                            <!-- <input type="checkbox" name="rows[<?= $rowIdx ?>][url_status]" class="form-control checkbox" value="1"
                                                 <?php
                                                     // Show checked if:
                                                     // - There is a modules_url_id and url_status is 1 (active)
@@ -133,67 +165,79 @@
                                                         echo 'checked';
                                                     }
                                                 ?>
-                                                style="width: auto;margin-right: 7px;">
-                                            <span>
+                                                style="width: auto;margin-right: 7px;"> -->
+                                            <!-- <span>
                                                 <?= (isset($row->modules_url_id) && $row->url_status == 1) || empty($row->modules_url_id) ? 'Active' : 'Disabled'; ?>
-                                            </span>
+                                            </span> -->
                                         </td>
                                         <td class="text-center">
                                             <?php if (!empty($row->modules_url_id)): ?>
-                                                <a href="<?= site_url('admin/module/formviaform/qrlabel-redirection/delete') ?>?delete_row=<?= $row->modules_url_id ?>&module_id=<?= $module_id ?>" 
-                                                   class="btn btn-danger btn-sm" 
-                                                   title="Delete Row" 
-                                                   style="background: #fc0c1359;"
-                                                   onclick="return confirm('Are you sure you want to delete this row?');">
+                                                <a title="Delete" href="<?= site_url('admin/module/formviaform/qrlabel-redirection/delete') ?>?delete_row=<?= $row->modules_url_id ?>&module_id=<?= $module_id ?>" onclick="return confirm('Are you sure you want to delete this row?');" ><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="ml-0"> </a>
+                                                <!-- <a href="<?= site_url('admin/module/formviaform/qrlabel-redirection/delete') ?>?delete_row=<?= $row->modules_url_id ?>&module_id=<?= $module_id ?>" 
+                                                class="btn btn-danger btn-sm" 
+                                                title="Delete Row" 
+                                                style="background: #fc0c1359;"
+                                                onclick="return confirm('Are you sure you want to delete this row?');">
                                                     &#10060;
-                                                </a>
+                                                </a> -->
                                             <?php else: ?>
-                                                <a href="javascript:void(0);" 
-                                                   class="btn btn-danger btn-sm remove-row" 
-                                                   title="Delete Row" 
-                                                   style="background: #fc0c1359;">
+                                                <a title="Delete" class="remove-row" href="javascript:void(0);" ><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="ml-0"> </a>
+                                                <!-- <a href="javascript:void(0);" 
+                                                class="btn btn-danger btn-sm remove-row" 
+                                                title="Delete Row" 
+                                                style="background: #fc0c1359;">
                                                     &#10060;
-                                                </a>
+                                                </a> -->
                                             <?php endif; ?>
                                         </td>
                                     </tr>
                                     <?php endforeach; ?>
                                 </tbody>
                             </table>
-                            <div class="col-md-12">
-                                <button type="button" class="btn btn-primary" id="add-new-row">
-                                    + Add New Row
-                                </button>
-                            </div>
-
-                        </div>
-                    </div>
-                    <div class="m-portlet__foot m-portlet__foot--fit">
-                        <div class="m-form__actions">
                             <div class="row">
-                                <div class="col-10">
-                                    <button type="Submit" class="btn btn-success">
-                                        Submit
-                                    </button>
-                                    <a href=""
-                                        class="btn btn-secondary">
-                                        Cancel
-                                    </a>
+                                <div class="col-12">
+                                    <button type="button" id="add-new-row" class="cloneTableRow btn btn-add addURL"><img src="<?= site_url(); ?>assets/image_used/Group 1182.svg" style="margin-right:6px;">Add New</button>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                </form>
+                        <div class="m-portlet__foot m-portlet__foot--fit">
+                            <div class="m-form__actions">
+                                <div class="row">
+                                    <div class="col-12">
+                                        <button type="Submit" class="btn btn-success"> Submit </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
             </div>
-        </div>
-    </div>
+        <!-- </div>
+    </div> -->
 </div>
 
 <?php $this->load->view("layout/footer"); ?>
+<?php $this->load->view("layout/newDesignJsCss");?>
+<?php $this->load->view("layout/DatatableJsCss"); ?>
 <script>
     $(".form-select").select2();
 </script>
 <script>
+    $('#qrlabel-rows-table').dataTable({
+        "paging":   false,
+        "ordering": false,
+        "info":     false,
+        "searching": false
+    });
+    $('#module_list').select2({
+        placeholder:"Select Module"
+    });
+    // Change event handler
+    $(document).on('change', '#module_list', function() {
+        var moduleId = $(this).val();
+        window.location.href = site_url+"admin/module/formviaform/qrlabel-redirection?module_id="+moduleId;
+    });
+
     // Forms data from PHP for JS use
     var formsList = <?php echo json_encode($forms); ?>;
 
@@ -219,10 +263,15 @@
                 <input type="url" name="rows[${idx}][report_url]" class="form-control" placeholder="Enter report URL" value="${reportUrl ? reportUrl.replace(/"/g, '&quot;') : ''}" pattern="https?://.+" title="Please enter a valid URL starting with http:// or https://">
             </td>
             <td>
-                <input type="checkbox" name="rows[${idx}][url_status]" class="form-control checkbox" value="1" checked style="width: auto;margin-right: 7px;"> <span>Active</span>
+                <span class="m-switch m-switch--outline m-switch--warning">
+                    <label>
+                        <input type="checkbox" value="1" name="rows[${idx}][url_status]" checked>
+                        <span></span>
+                    </label>
+                </span>
             </td>
             <td class="text-center">
-                <button type="button" class="btn btn-danger btn-sm remove-row" title="Delete Row" style="background: #fc0c1359;">&#10060;</button>
+                <a title="Delete" class="remove-row" href="javascript:void(0);" ><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="ml-0"> </a>
             </td>
         </tr>`;
     }
