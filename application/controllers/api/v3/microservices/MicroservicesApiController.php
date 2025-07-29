@@ -1120,11 +1120,16 @@ class MicroservicesApiController extends REST_Controller
                     // echo '<pre>';print_r($dataArray);exit;
 
                     // Insert into DB
-                    $this->Sitefunction->insertData("$table", $dataArray);
-                    
-                    $status = 'success';
-                    $message = "Data Inserted Successfully.";
-                    $code = 200;
+                    $inserted_id = $this->Sitefunction->insertData("$table", $dataArray);
+                    if($inserted_id){
+                        $status = 'success';
+                        $message = "Data Inserted Successfully.";
+                        $code = 200;
+                    } else {
+                        $status = 'error';
+                        $message = "Something Went Wrong.";
+                        $code = 400;
+                    }
 
                 } else {
                     $status = "invalid";
