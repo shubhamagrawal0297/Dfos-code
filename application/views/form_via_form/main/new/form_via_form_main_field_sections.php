@@ -105,78 +105,7 @@ if ($mainform_data->is_informationform == 1) {
     }
 
     /* The Modal (background) */
-    .modal,
-    .quesInfoModal,
-    .modalPreview {
-        display: none;
-        /* Hidden by default */
-        position: fixed;
-        /* Stay in place */
-        z-index: 1;
-        /* Sit on top */
-        left: 0;
-        top: 0;
-        width: 100%;
-        /* Full width */
-        height: 100%;
-        /* Full height */
-        overflow: auto;
-        /* Enable scroll if needed */
-        background-color: rgb(0, 0, 0);
-        /* Fallback color */
-        background-color: rgba(0, 0, 0, 0.4);
-        /* Black w/ opacity */
-    }
-
-    /* Modal Content/Box */
-    .modal-content,
-    .modal-content-preview {
-        background-color: #fefefe;
-        margin: 7% auto;
-        /* 15% from the top and centered */
-        padding: 20px;
-        border: 1px solid #888;
-        width: 80%;
-        /* Could be more or less, depending on screen size */
-        margin-left: 15%;
-    }
-
-    .close:hover,
-    .close:focus {
-        color: black;
-        text-decoration: none;
-        cursor: pointer;
-    }
-
-    .hiddenTypes {
-        display: none;
-    }
-
-    .m-portlet__foot.m-portlet__foot--fit {
-        background-color: #fff;
-    }
-
-    span.select2.select2-container.select2-container--default:not(:first-of-type) {
-        display: none;
-    }
-
-    .modalBodyContent input.form-control {
-        width: 100%;
-    }
-
-    .checkbox_sizecls {
-        width: 17px;
-        height: 17px;
-    }
-
-    [type=checkbox] {
-        width: 17px;
-        height: 17px;
-    }
-
-    .modal-backdrop {
-        z-index: -1;
-    }
+    .
 
     .nav.nav-pills,
     .nav.nav-tabs {
@@ -216,63 +145,9 @@ if ($mainform_data->is_informationform == 1) {
     .fa-image{
         color:gray;
     }
-    .btn-twins {
-        width: 100%;
-        /* box-shadow: 1px 1px 5px 1px grey !important; */
-        border-radius: 4px;
-    }
-
-    .btn-div {
-        /* width: 15%; */
-        width: 100%;
-        /* Standard fallback */
-        width: -webkit-fill-available;
-        /* Chrome, Safari */
-        width: -moz-available;
-        /* Firefox */
-        width: stretch;
-        /* Older Safari */
-        margin-right: 10px;
-    }
-
-    .btn-div:last-child {
-        margin-right: 0;
-    }
-
-    .btn-twin-header {
-        display: flex;
-    }
-
-    .btn.btn-default {
-        background: #F8FAFC !important;
-        border-color: transparent !important;
-    }
-
-    .btn-success {
-        background-color: #5670F1 !important;
-        border-color: transparent !important;
-    }
-
-    .btn-div a {
-        font-size: 14px;
-        font-weight: 400;
-    }
-
-    .btn-div a.btn-default {
-        color: #6C7D91;
-    }
-
-    .btn-div img.m-menu__link-icon {
-        margin-right: 5px;
-    }
-    .disable-section-buttons-1 {
-        background-color: #E4E8FD;
-        color: #5670F1;
-    }
+    
     .m-accordion__item-title a{ display: block; color: #45464E}
     .m-accordion__item-title a:hover{ color: #45464E; text-decoration: none; }
-    .uploadImageButton { position: absolute; right: 40px; z-index:1; padding: 12px 18px; background-color: rgb(248, 250, 252); width: 10%; color: #5570F1; text-transform: none; border-radius: 4px; font-size: 14px; font-weight: 400; }
-    .uploadImageButton img { width: 16px; height: 16px; }
 </style>
 
 
@@ -628,8 +503,8 @@ if ($mainform_data->is_informationform == 1) {
                                 </a>
                                 <img title="Click here to preview" onclick="showDetails('<?= $existingImage; ?>')"  class="m-2 ml-3" style="cursor:pointer" width="20px" src="<?= $existingImage ?>" alt="">
                             </div> -->
-                            <button title="Preview Image" type="button" onclick="showDetails('<?= $existingImage; ?>')" class="btn hidden mt-3"> Preview </button>
-                            <a title="Remove section image" class="delete-section-image" data-section-id="<?= $section->fvf_section_id ?>" data-form-id="<?= $mainform_data->fvf_main_form_id ?>" href="javascript:void(0);"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> </a>
+                            <button title="Preview Image" type="button" onclick="showDetails('<?= $existingImage; ?>')" class="btn hidden mt-3 previewBtn"> Preview </button>
+                            <a title="Remove section image" class="delete-section-image" data-section-id="<?= $section->fvf_section_id ?>" data-form-id="<?= $mainform_data->fvf_main_form_id ?>" href="javascript:void(0);"><img src="<?= site_url(); ?>assets/image_used/trash.svg?>" alt="Delete" class="deleteIcon ml-0"> </a>
                         <?php } else { ?>
                             <button title="Add Image" type="button" class="btn hidden mt-3 uploadImageButton" data-section-id="<?= $section->fvf_section_id ?>" data-form-id="<?= $mainform_data->fvf_main_form_id ?>"><img src="<?=site_url();?>assets/image_used/add icon blue.svg" width="16px" style="margin-right: 8px;">Add image</button>
                         <?php } ?>
@@ -772,40 +647,66 @@ if ($mainform_data->is_informationform == 1) {
     <!-- end -->
      
     <!-- @maulik@11072024 - section setting popup -->
-    <div class="modal fade " id="sectionSettingsModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true" style="padding-top: 43px;z-index:200;">
-        <div class="modal-dialog modal-lg">
+    <div class="modal fade" id="sectionSettingsModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg" role="document" style="max-width: 900px;">
             <div class="modal-content">
-                <div class="modal-header" style="color: #002046;background-color: #c0cef4;border-radius: 0.3rem;border: 1px solid #ccc;padding: 6px;">
-                    <h5 class="modal-title" id="exampleModalLabel">Section Setting</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="padding: 25px;">
-                        <span aria-hidden="true">&times;</span>
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">
+                        Section Setting
+                    </h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">
+                            &times;
+                        </span>
                     </button>
                 </div>
                 <div class="modal-body">
-                    <div class="section_setting_div"></div>
+                    <div class="section_setting_div">
+
+                    </div>
                 </div>
             </div>
         </div>
     </div>
     <!-- end -->
     <!-- Clone Confirmation Modal -->
-    <div class="modal fade" id="cloneConfirmationModal" tabindex="-1" role="dialog" aria-labelledby="cloneModalLabel" aria-hidden="true" style="padding-top: 43px;z-index:200;">
+    <div class="modal fade" id="cloneConfirmationModal" tabindex="-1" role="dialog" aria-labelledby="cloneModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="cloneModalLabel">Confirm Cloning</h5>
+                    <h5 class="modal-title" id="exampleModalLabel">
+                        Confirm Cloning
+                    </h5>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
+                        <span aria-hidden="true">
+                            &times;
+                        </span>
                     </button>
                 </div>
                 <div class="modal-body">
-                    <div class="section_clone_div">
-                        <h5>Are you sure you want to clone this section?</h5>
+                    <div class="m-portlet__body">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label for="example-email-input" class="form-label">
+                                        <h5>Are you sure you want to clone this section?</h5>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">No</button>
-                    <button type="button" class="btn btn-primary" id="confirmClone">Yes, Clone It</button>
+                    <div class="m-portlet__foot m-portlet__foot--fit">
+                        <div class="m-form__actions text-left">
+                            <div class="row">
+                                <div class="col-12">
+                                    <button type="button" class="btn btn-success" id="confirmClone">
+                                        Yes, Clone It
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">No</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
