@@ -137,10 +137,23 @@ $this->load->view("layout/header");
                             <td><?= $row->info_description; ?></td>
                             <td><?= $row->info_attachment ? '<a href="' . site_url() . IMAGES_UPLOAD_DISPLAY_PATH . $row->info_attachment_file_path . '" target="_blank">View File</a>' : '' ?></td>
                             <td>
-                                <a href="<?= site_url(); ?>admin/module/info/<?= $module_id ?>?id=<?= $row->id; ?>">
+                                <div class="dropdown">
+                                    <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
+                                        <img src="<?= site_url(); ?>assets/image_used/white_dots.svg">
+                                    </a>
+                                    <div class="dropdown-menu dropdown-menu-right">
+                                        <a title="Edit" class="dropdown-item" href="<?= site_url(); ?>admin/module/info/<?= $module_id ?>?id=<?= $row->id; ?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>
+                                        <a title="Delete" class="dropdown-item" onclick="return confirm('Are you sure want to delete?')" href="<?= site_url(); ?>admin/module/info/data/delete/<?= $row->id; ?>"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
+                                        <?php if($isAddIconAvailable) :?>
+                                        <a title="Add Plant" class="dropdown-item plantAddPopup" data-site-id="<?=$row->site_id;?>" href="javascript:void(0)"><img src="<?= site_url(); ?>assets/image_used/Metrix.svg?>" alt="Add Plant"> Add Plant </a>
+                                        <?php endif;?>
+                                        
+                                    </div>
+                                </div>
+                                <!-- <a href="<?= site_url(); ?>admin/module/info/<?= $module_id ?>?id=<?= $row->id; ?>">
                                     <i class="flaticon-edit-1 editIcon"></i>
                                 </a>
-                                <a href="<?= site_url(); ?>admin/module/info/data/delete/<?= $row->id; ?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon"></i></a>
+                                <a href="<?= site_url(); ?>admin/module/info/data/delete/<?= $row->id; ?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon"></i></a> -->
                             </td>
                         </tr>
                     <?php endforeach; ?>

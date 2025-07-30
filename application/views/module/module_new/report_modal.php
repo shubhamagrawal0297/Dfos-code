@@ -54,6 +54,11 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
         max-width: 30px !important;
         text-align: center;
     }
+    .select2-container { display: inline;}
+    #sample_1 th:nth-child(1), #sample_1 td:nth-child(1) {
+        max-width: 130px !important;
+        max-width: 130px !important;
+    }
 </style>
 <form action="<?= site_url('admin/module/ModuleController/addThingsReport'); ?>" method="post">
     <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
@@ -83,7 +88,7 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
                                 <tr>
 
                                     <td>
-                                        <select class="form-control m-input" name="report_id[]" required>
+                                        <select class="form-control m-input" name="report_id[]" required data-placeholder="Select Report">
                                             <option value="">Select Report</option>
                                             <?php if (!empty($report_list)) : ?>
                                                 <?php foreach ($report_list as $rkey => $rvalue) : ?>
@@ -219,7 +224,7 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
         var row_html = `
 <tr>
   <td>
-    <select class="form-control m-input" name="report_id[]" required>
+    <select class="form-control m-input" name="report_id[]" required data-placeholder="Select Report">
       <option value="">Select Report</option>
       <?php if (!empty($report_list)) : ?>
         <?php foreach ($report_list as $rkey => $rvalue) : ?>
@@ -259,7 +264,11 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
 </tr>`;
 
         q_countar++;
-        $("#sample_1").append(row_html);
+        var newRow = $("#sample_1").append(row_html);
+        newRow.find('select[name="report_id[]"]').select2({
+            placeholder: "Select Report",
+            dropdownParent: $(this).closest('.modal-content'),
+        });
     });
     $("#sample_1").on('click', '.remove_kpi2', function() {
         var id = $(this).attr("data-id");

@@ -951,5 +951,24 @@
 		});
 	}
 	// Close dropdowns when clicking outside
+
+    $('.modal').on('shown.bs.modal', function() {
+        var $selects = $(this).find('select');
+        $selects.each(function() {
+            var $select = $(this);
+            var placeholderText = $select.attr('placeholder') || 
+                                    $select.attr('data-placeholder') || 
+                                    $select.data('placeholder') || 
+                                    'Select option';
+                         //$select.attr('data-placeholder') || 'Select option';
+            
+            $select.select2({
+                placeholder: placeholderText,
+                dropdownParent: $select.closest('.modal-content'),
+                //dropdownAutoWidth: true,
+                //allowClear: true
+            });
+        });
+    });
 	//@bhavesh@18062025 - End Dropdown Manager with Full Interaction Support
 </script>
