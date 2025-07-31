@@ -259,9 +259,15 @@ function calculatehour() {
 
     // Calculate the time difference
     var duration = moment.duration(endDate.diff(startDate));
-    var hours = Math.ceil(duration.asHours());
+    // var hours = Math.ceil(duration.asHours());
+
+    var hours = duration.asHours();
+
+    // Round to 2 decimal places
+    var roundedHours = parseFloat(hours.toFixed(2));
+
     // alert(hours);
-    $('#total_hours').val(hours);
+    $('#total_hours').val(roundedHours);
 }
 
 </script>
