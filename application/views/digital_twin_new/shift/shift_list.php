@@ -332,7 +332,7 @@ $this->load->view("layout/header");
 
 		if(start_day_status == '' || end_day_status == '') {
 			hours = 0;
-			$('#total_hours').val(roundedHours);
+			$('#total_hours').val(hours);
 		} else {
 			//hours = hours.toFixed(2); // Round to 2 decimal places
 			$('#total_hours').val(roundedHours);
