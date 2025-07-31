@@ -281,7 +281,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                                 </li>
 
                                 <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
-                                    <a href="<?= site_url('admin/external/report/add'); ?>" class="m-menu__link ">
+                                    <a href="<?= site_url('admin/module/url'); ?>" class="m-menu__link ">
                                         <i class="m-menu__link-bullet">
                                             <img class="" src="<?= site_url()?>assets/image_used/monitor.svg" />    
                                             <span></span>
