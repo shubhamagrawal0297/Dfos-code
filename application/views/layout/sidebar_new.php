@@ -604,7 +604,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                 //$count_data = $this->Sitefunction->callAPI("GET", $count_url, "", $this->Authorization);
             }
 
-            if (!in_array($user_role, array(8))) : //replace 3 to 8 25-04-2022  
+            if (!in_array($user_role, array(9))) : //replace 3 to 8 25-04-2022  //@kiran@3072025 - replaced 8(machine manager) with 9 and 9 is not a user role it is added for conditional purpose
             ?>
 
                 <?php

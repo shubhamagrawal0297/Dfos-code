@@ -45,7 +45,7 @@ class ModuleDynamicButtonController extends CI_Controller
         //End
 
         //@kiran@26112024#brokenaccesscontrol
-        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+        //$this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));//@kiran@31072025 - line commented as this is not required for this screen
 
         //@kiran@11072024#botforbuttonNew - Location Array
         $btnLocationArray = array(
@@ -81,7 +81,10 @@ class ModuleDynamicButtonController extends CI_Controller
 
         $data['checksheet_names'] = $this->Sitefunction->fetchData("form_via_form_main_forms",array("module_id"=>$module_id, "company_id"=>$this->company_id, "is_secondary"=> "0", "deleted_at"=>"0000-00-00 00:00:00"),"fvf_main_form_name,fvf_main_form_id,created_at","created_at","desc");
         // $data['ttm_data'] = $this->Sitefunction->fetchData("modules_url",array("module_id"=>$module_id, "is_button_location !="=> null),"","created_at","desc");
-        $data['ttm_data'] = $this->Sitefunction->fetchData("modules_url",array("module_id"=>$module_id, "is_button_location !="=> null, "button_url_type !="=> '3'),"","created_at","desc"); // @maulik@12092024##botapinewmenu add condition for not getting button_url_type = 3 data
+        //$data['ttm_data'] = $this->Sitefunction->fetchData("modules_url",array("module_id"=>$module_id, "is_button_location !="=> null, "button_url_type !="=> '3'),"","created_at","desc"); // @maulik@12092024##botapinewmenu add condition for not getting button_url_type = 3 data
+
+        $button_url_type = $button_url_type ? $button_url_type : 1;
+        $data['ttm_data'] = $this->Sitefunction->fetchData("modules_url",array("module_id"=>$module_id, "is_button_location !="=> null, "button_url_type"=> $button_url_type),"","created_at","desc");//@kiran@31072025
         
         $data['module_id'] = $module_id;
         $data['screen_type'] = "dynamic-button";

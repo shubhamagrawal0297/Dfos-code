@@ -158,6 +158,8 @@ $nameLabel = $button_url_type == 3 || $button_url_type == 2 ? 'BOT' : 'Button';
                                     </div>
                                 </div> */ ?>
 
+                                <input type="hidden" name="button_url_type" value="<?= $button_url_type; ?>">
+
                                 <?php if ($button_url_type != 3): ?>
                                     <div class="col-md-4">
                                         <div class="form-group">
@@ -420,6 +422,7 @@ $nameLabel = $button_url_type == 3 || $button_url_type == 2 ? 'BOT' : 'Button';
         pageLength: 10,
         "bSort":false,
         dom: 'frtlip',
+        scrollX: true,
 		"language": {
             "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
             "searchPlaceholder": "Search",
