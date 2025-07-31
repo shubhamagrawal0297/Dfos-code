@@ -2394,8 +2394,8 @@ class DigitaltwinController extends CI_Controller {
             $shift_end_date_new =  date('Y-m-d',$SHIFT_END).' '.$shift->end_time;
             if($startdatetime >= strtotime($shift_start_date_new) && $startdatetime < strtotime($shift_end_date_new)){
             }else{
-                echo json_encode("Invalid date time selected Please select date time according to shift time.");
-                exit();
+                // echo json_encode("Invalid date time selected Please select date time according to shift time.");
+                // exit();
             }
             if(strtotime($shift_start_date_new) <= $enddatetime && $enddatetime > strtotime($shift_end_date_new)){
                 // echo json_encode("Invalid date time selected Please select date time according to shift time.ENDTIME");
