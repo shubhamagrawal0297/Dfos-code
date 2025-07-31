@@ -1873,7 +1873,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     question_id: question_id,
                     selected_option_id: selected_option_id,
                     fvf_main_ans_id: fvfAnswerId,
-                    is_open_url: isOpenUrl
+                    is_open_url: isOpenUrl,
+                    is_clone_icon: "<?= $is_clone_icon ?>",//@mitesh@31072025#HiddenQuestionDrillDown
                 },
                 success: function(res) {
                     if (res.status) {
@@ -1898,7 +1899,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                                         rel_option_id: $(this).find('option:selected').attr("data-ans_opt_question_id"),
                                         rel_option_value: $(this).val(),
                                         fvf_main_ans_id: fvfAnswerId,
-                                        is_open_url: isOpenUrl
+                                        is_open_url: isOpenUrl,
+                                        is_clone_icon: "<?= $is_clone_icon ?>",
                                     };
                                     getNextLevelHiddenQuestion(hiddenDrilldownParam);
                                 }
@@ -1922,7 +1924,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                                         rel_option_id: $(this).find('option:selected').attr("data-ans_opt_question_id"),
                                         rel_option_value: $(this).val(),
                                         fvf_main_ans_id: "",
-                                        is_open_url: isOpenUrl
+                                        is_open_url: isOpenUrl,
+                                        is_clone_icon: "<?= $is_clone_icon ?>",
                                 };
                                 if(selectedValue && hasMoreHiddenQuestion == "1")
                                 {
@@ -2323,7 +2326,6 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     }
 
     $(function() {
-
         $(".dropdownAnswertype").each(function() { //@mitesh@22052025 - When there is preselected values in dropdown then call dropdownselected event for further processing
             if ($(this).val()) {
                 var drpDownSelector = $(this).attr('id');

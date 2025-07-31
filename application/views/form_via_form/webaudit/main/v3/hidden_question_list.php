@@ -23,13 +23,17 @@
 
                 /* @mitesh@02072025#HiddenQuestionDrillDown $value_opqn_qn->answer_object_hide->answer_type == $value_opqn_qn->answer_type - This condition is used to check if the answer type matches the expected type for the hidden question.
                   This is to ensure that the hidden question's answer type is consistent with the main question
-                */
+                */                
                 if (isset($value_opqn_qn->answer_object_hide) && isset($value_opqn_qn->answer_object_hide->answer) && $value_opqn_qn->answer_object_hide->answer_type == $value_opqn_qn->answer_type) {
                     $optQueAns = $value_opqn_qn->answer_object_hide->answer;
                     $optQueId = $value_opqn_qn->answer_object_hide->ans_opt_question_id; //@mitesh@31012025 #StoreHiddenQuestionId
                     $optQueValue = $value_opqn_qn->answer_object_hide->ans_opt_question_value; //@mitesh@31012025 #StoreHiddenQuestionId
                     $fvf_main_op_quest_audit_id = $value_opqn_qn->answer_object_hide->fvf_main_op_quest_audit_id; // @mitesh@02072025#HiddenQuestionDrillDown
                     $answerRemark = $value_opqn_qn->answer_object_hide->answer_remark; // @mitesh@25072025#NextLevelHiddenQuestionRemark
+                    if(isset($is_clone_icon) && $is_clone_icon == 1) //@mitesh@31072025#HiddenQuestionDrillDown
+                    {
+                        $fvf_main_op_quest_audit_id = "";
+                    }
                 }
                 ?>
 

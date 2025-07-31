@@ -109,7 +109,8 @@
                 selected_option_id: param.selected_option_id,
                 fvf_main_ans_id: param.fvf_main_ans_id?param.fvf_main_ans_id:"",
                 rel_option_id: param.rel_option_id?param.rel_option_id:"0",
-                is_open_url: param.isOpenUrl?param.isOpenUrl:"0"
+                is_open_url: param.isOpenUrl?param.isOpenUrl:"0",
+                is_clone_icon: param.is_clone_icon?param.is_clone_icon:"0"//@mitesh@31072025#HiddenQuestionDrillDown
             },
             success: function(res) {
                 if (res.status) {

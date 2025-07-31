@@ -3571,6 +3571,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $fvf_main_ans_id = $this->input->post('fvf_main_ans_id');
         $fvf_main_ans_id = $fvf_main_ans_id ? $fvf_main_ans_id : '';
         $rel_option_id = $this->input->post('rel_option_id');
+        $is_clone_icon = $this->input->post('is_clone_icon');//@mitesh@31072025#HiddenQuestionDrillDown
         $rel_option_id = $rel_option_id?$rel_option_id:'';
 
         if ($question_id && $selected_option_id) {
@@ -3587,6 +3588,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                         'option_questions' => $question_data->Root->records,
                         'question_id' => $question_id,
                         'section_id' => $section_id,
+                        'is_clone_icon' => $is_clone_icon,
                     ],
                     true
                 );

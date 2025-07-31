@@ -108,6 +108,7 @@
     .RadioDiv>div>label {
         float: left;
         font-size: 15px;
+        width: max-content !important
     }
 
     .RadioDiv>div>input {
