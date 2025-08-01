@@ -230,8 +230,17 @@ if ($mainform_data->is_secondary == 1) {
                                 </a>
                                  <!-- @uditprajapati@22072025 - upload excel file -->
            
-                                <a class="btn btn-primary"  target="_blank" href="<?= site_url(); ?>uploads/form_via_form/<?=$company_id?>/<?=$module_id?>/<?=$fvf_main_form_id?>/pqcs-files/PQCS1.xlsx">Download</a>
-                            </div>
+                                <?php
+                                $file_path = FCPATH . "uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS1.xlsx";
+
+                                if (file_exists($file_path)) {
+                                    $file_url = site_url("uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS1.xlsx");
+                                    ?>
+                                    <a class="btn btn-primary" target="_blank" href="<?= $file_url ?>">Download</a>
+                                    <?php
+                                }
+                                ?>
+                                </div>
                         </div>
                     </div>
                 
@@ -278,8 +287,14 @@ if ($mainform_data->is_secondary == 1) {
                                 </a>
                                 <!-- @uditprajapati@22072025 - upload excel file -->
         
-                                <a class="btn btn-primary"  target="_blank" href="<?= site_url(); ?>uploads/form_via_form/<?=$company_id?>/<?=$module_id?>/<?=$fvf_main_form_id?>/pqcs-files/PQCS2.xlsx">Download</a>
-                    
+                              <?php 
+
+                                $file2_path = FCPATH . "uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS2.xlsx";
+                                if (file_exists($file2_path)) {
+                                    $file2_url = site_url("uploads/form_via_form/{$company_id}/{$module_id}/{$fvf_main_form_id}/pqcs-files/PQCS2.xlsx");
+                                    echo '<a class="btn btn-primary" target="_blank" href="' . $file2_url . '">Download</a>';
+                                }
+                                ?>
                             </div>
                         </div>
                     </div>
