@@ -612,7 +612,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
     function repeatSection(thiselement, section_id, form_id, section_repeat_no = 0) {
         if (!repeatSectionCount[section_id]) { //if no object for same saction id found then initialize it with 1
-            repeatSectionCount[section_id] = 1;
+            // repeatSectionCount[section_id] = 1;
+            repeatSectionCount[section_id] = $(`input[name='fvf_section_name[${section_id}]']`).length;//@mitesh@01082025#RepeatSectionCounterBug
         }
         let repeatSectionNumber = repeatSectionCount[section_id]; //Pass this value to create repeat secion html - to bind [0-0], [1-0] input name
         var nextRepeatSectionNumber = repeatSectionNumber + 1;
@@ -2331,6 +2332,29 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     }
 
     $(function() {
+
+        //@mitesh@01082025#RepeatSectionCounterBug-Start - Rebind repeat section number on load
+        let prevValue = null;
+
+        $(`input[name^='fvf_section_name[']`).each(function () {
+            const $input = $(this);
+            const nameAttr = $input.attr('name');
+
+            // Extract section_id from the name using RegExp
+            const match = nameAttr.match(/^fvf_section_name\[(\d+)\]$/);
+            if (!match) return;
+
+            const section_id = match[1];
+            const currentValue = $input.val();
+
+            // Compare with previous value
+            if (prevValue == null || currentValue !== prevValue) {
+                repeatSectionNumberBinding(section_id);
+            }
+
+            prevValue = currentValue;
+        });
+        //@mitesh@01082025#RepeatSectionCounterBug-End
 
         $(".dropdownAnswertype").each(function() { //@mitesh@22052025 - When there is preselected values in dropdown then call dropdownselected event for further processing
             if ($(this).val()) {
