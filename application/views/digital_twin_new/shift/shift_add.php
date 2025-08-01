@@ -95,7 +95,7 @@
 					<label for="example-email-input" class="form-label">
 						Total Hours <span class="required-star">*</span>
 					</label>
-					<input placeholder="Enter Total Hours" class="form-control m-input" id="total_hours" type="number" value="<?= (!empty($shift_edit) ? $shift_edit->total_hours : 1); ?>" name="total_hours" min="1" max="24" required="">
+					<input class="form-control m-input" id="total_hours" type="number" value="<?=(!empty($shift_edit) ? round($shift_edit->total_hours, 2) : 1);?>" name="total_hours" min="0.25" max="24" step="0.01"  required="" readonly >
 				</div>
 			</div>
 			<div class="col-md-12">
