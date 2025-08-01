@@ -645,7 +645,7 @@ class SitefunctionIot extends CI_Model
                 $end_time_shift = !empty($shiftEnd->end_time) ? $shiftEnd->end_time : '00:00:00';
 
                 $total_hours = $this->get_data_by_id("tbl_shift","company_id",$company_id,"SUM(total_hours) as total_hours",array(),"","","","row");
-                $working_hor = !empty($total_hours) && !empty($total_hours->total_hours) ? $total_hours->total_hours : 0;
+                $working_hor = !empty($total_hours) && !empty($total_hours->total_hours) ? round($total_hours->total_hours) : 0;
                 $totlahour = round(abs($to_time - $from_time) / 3600);
                 $shift_starttime = strtotime($startdate.' '.$startTimett);
                 $shift_endtime_n = strtotime($enddate.' '.$end_time_shift);
@@ -756,7 +756,7 @@ class SitefunctionIot extends CI_Model
             $end_time_shift = !empty($shiftEnd->end_time) ? $shiftEnd->end_time : '00:00:00';
 
             $total_hours = $this->get_data_by_id("tbl_shift","company_id",$company_id,"SUM(total_hours) as total_hours",array(),"","","","row");
-            $working_hor = !empty($total_hours) && !empty($total_hours->total_hours) ? $total_hours->total_hours : 0;
+            $working_hor = !empty($total_hours) && !empty($total_hours->total_hours) ? round($total_hours->total_hours) : 0;
             $totlahour = round(abs($to_time - $from_time) / 3600);
             // echo $totlahour;
             $shift_starttime = strtotime($startdate.' '.$startTimett);
