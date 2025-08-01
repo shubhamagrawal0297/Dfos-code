@@ -1065,4 +1065,90 @@ class MicroservicesApiController extends REST_Controller
             ]);
         }
     }
+
+    // @maulik@25072025 ## insert query script
+    public function insertScript_post()
+    {
+        try
+        {
+            $table = $this->input->post("table");
+            $columns = $this->input->post("columns");
+            $values = $this->input->post("values");
+            $user_id =  $this->input->post("user_id");
+
+
+            if (!isset($table) || !isset($columns) || !isset($values)) {
+                http_response_code(400);
+                echo json_encode(['status' => 'error', 'message' => 'Missing required parameters: table, columns or values']);
+                exit;
+            }
+
+            $headers = $this->input->request_headers();
+            $headers['Authorization'] = $headers['Authorization'] ?? $headers['authorization'];
+
+            if (!empty($headers['Authorization'])) {
+                $decodedToken = $this->Sitefunction->validateHeaderToken($headers['Authorization'], $user_id);
+                if ($decodedToken) {
+                    // Convert columns and values to arrays
+                    $columnsArray = array_map('trim', explode(',', $columns));
+                    $valuesArray  = array_map('trim', explode(',', $values));
+
+                    // Check for equal column-value count
+                    if (count($columnsArray) !== count($valuesArray)) {
+                        http_response_code(400);
+                        $this->response(
+                                array(
+                                    'status'  => 'error',
+                                    'message' => 'Mismatch between number of columns and values',
+                                    'columns' => $columnsArray,
+                                    'columnsCount' => count($columnsArray),
+                                    'values'  => $valuesArray,
+                                    'valuesCount' => count($valuesArray),
+                                ),
+                                400
+                            );
+                        exit;
+                    }
+                    // Combine columns and values into associative array
+                    $dataArray = array_combine($columnsArray, $valuesArray);
+                    // $dataArray = array_combine($columnsArray, $valuesArray);
+                    foreach ($dataArray as $key => $val) {
+                        $cleanVal = strip_tags($val); // removes <script> tags and others
+                        $cleanVal = htmlspecialchars($cleanVal, ENT_QUOTES, 'UTF-8'); // encodes quotes and special chars
+                        $dataArray[$key] = $cleanVal;
+                    }
+                    // echo '<pre>';print_r($dataArray);exit;
+
+                    // Insert into DB
+                    $inserted_id = $this->Sitefunction->insertData("$table", $dataArray);
+                    if($inserted_id){
+                        $status = 'success';
+                        $message = "Data Inserted Successfully.";
+                        $code = 200;
+                    } else {
+                        $status = 'error';
+                        $message = "Something Went Wrong.";
+                        $code = 400;
+                    }
+
+                } else {
+                    $status = "invalid";
+                    $message = SESSION_EXPIRE_MSG;
+                    $code = 400;
+                }
+            } else {
+                $status = "invalid";
+                $message = SESSION_EXPIRE_MSG;
+                $code = 400;
+            }
+            $this->response(array('status' => $status, 'message' => $message), $code);
+        } catch (Exception $e) {
+            http_response_code(500);
+            echo json_encode([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ]);
+        }
+        
+    }
 }

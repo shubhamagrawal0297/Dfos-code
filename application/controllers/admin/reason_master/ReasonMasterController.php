@@ -38,9 +38,21 @@ class ReasonMasterController extends CI_Controller
         $this->data['result'] = $this->SitefunctionIot->get_data_by_id("tbl_station_master","company_id",$this->company_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"));
         $this->data['locations'] = $this->SitefunctionIot->get_data_by_id("locations","company_id",$this->company_id,"location_id,location_name,compatibility_status",array("compatibility_status"=>"1","deleted_at"=>"0000-00-00 00:00:00","location_status"=>1,"planning_required_status"=>1));
         // echo "<pre>";print_r($this->data['locations']);exit();
+        $this->data['active_tab'] = "station_master";
         $this->load->view("reason_master/station_master",$this->data);
         // echo "Station Master";
     }
+
+    // @Nilesh@24062025##delete station master option 
+    public function deleteStationMaster(){
+        // $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
+        $id = $this->input->get('id');
+        if(!empty($id) && $id > 0){
+            $this->SitefunctionIot->deleteData("tbl_station_master","id",$id);
+        }
+    }
+    // end
+
     /*  Module Department master list and add/edit view 
         Created At: 28Sep2023
         Created By: Vipin
@@ -54,6 +66,8 @@ class ReasonMasterController extends CI_Controller
         }
         $this->data['user_id'] = $this->user_id;
         $this->data['result'] = $this->SitefunctionIot->get_data_by_id("tbl_department_master","company_id",$this->company_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"));
+
+        $this->data['active_tab'] = "department";
         $this->load->view("reason_master/department_master",$this->data);
         // echo "Station Master";
     }
@@ -67,7 +81,7 @@ class ReasonMasterController extends CI_Controller
 
         $id = $this->input->post("id");
         $master_name = $this->input->post("master_name");
-        if(!empty($master_name) && !empty($master_name[0])){
+        if(!empty($master_name)){
             foreach ($master_name as $key => $master) {
                 // @maulik@03122024 Check for existing record with the same company_id and master_name
                 $existing = $this->db->get_where('tbl_department_master', [
@@ -176,6 +190,8 @@ class ReasonMasterController extends CI_Controller
         
         $this->data['result'] = $this->SitefunctionIot->get_data_by_id("tbl_reason_master","company_id",$this->company_id,"*",array("reason_type"=>"rejection","deleted_at"=>"0000-00-00 00:00:00"),"id","DESC","");
         // echo "<pre>";print_r($this->data);exit();
+
+        $this->data['active_tab'] = "rejection_reason";
         $this->load->view("reason_master/rejection_reason",$this->data);
     }
     public function rejectionStore(){
@@ -254,6 +270,7 @@ class ReasonMasterController extends CI_Controller
         $this->data['user_id'] = $this->user_id;
         $this->data['result'] = $this->SitefunctionIot->get_data_by_id("tbl_reason_master","company_id",$this->company_id,"*",array("reason_type"=>"downtime","deleted_at"=>"0000-00-00 00:00:00"));
         $this->data['module_list'] = $this->SitefunctionIot->get_data_by_id("modules","company_id",$this->company_id,"module_id,module_name,module_status",array("module_type"=>"things_connect_performance","deleted_at"=>"0000-00-00 00:00:00","module_status"=>0));
+        $this->data['active_tab'] = "downtime_reason";
         $this->load->view("reason_master/downtime_reason",$this->data);
     }
     public function uptimeRejectedReason(){
@@ -701,6 +718,7 @@ class ReasonMasterController extends CI_Controller
         // echo $this->db->last_query();exit();
         // echo "<pre>";print_r($this->data['resource_list']);exit();
         // $this->data['mould_list'] = $this->Sitefunction->getIdWiseDataAllData("tbl_mould_planning","company_id",$this->company_id);
+        $this->data['active_tab'] = "add_model";
         $this->load->view("reason_master/model/model_add",$this->data);
     }
     // @Nilesh @14/02/2024 model list filter 
@@ -758,6 +776,11 @@ class ReasonMasterController extends CI_Controller
         $location_id = $this->input->get("location_id");
         $this->load->view("reason_master/model/bulk_upload",array("location_id"=>$location_id ?? "", "active_twin"=>"machine"));
     }
+    public function modelBulkUploadNew(){
+        $this->load->view("reason_master/model/bulk_upload_new");
+    }
+
+
     /*check string or numeric value */
     public function isNumeric($value) {
        return is_numeric($value);
@@ -863,7 +886,7 @@ class ReasonMasterController extends CI_Controller
         }
         if($model_id){
             $this->session->set_flashdata('success', 'Model inserted successfully.');
-            redirect('admin/model/add','refresh');
+            redirect($_SERVER['HTTP_REFERER']);
         }
         redirect($_SERVER['HTTP_REFERER']);
     }
@@ -1040,6 +1063,8 @@ class ReasonMasterController extends CI_Controller
         $this->data['location_list'] = $this->SitefunctionIot->get_data_by_id("locations","company_id",$this->company_id,"location_id,location_name",array("compatibility_status"=>"1","deleted_at"=>"0000-00-00 00:00:00"));
         // $this->data['model_list'] = $this->SitefunctionIot->get_data_by_id("tbl_mould_planning","company_id",$this->company_id,"mould_id,mould_name",array("deleted_at"=>"0000-00-00 00:00:00"));
         $this->data['mapping_list'] = $this->SitefunctionIot->get_data_by_id("tbl_model_mapping","company_id",$this->company_id);
+
+        $this->data['active_tab'] = "inter_lock_map";
         $this->load->view("reason_master/model/model_mapping",$this->data);
     }
     /*
@@ -1053,13 +1078,15 @@ class ReasonMasterController extends CI_Controller
     public function modelMappingStore(){
         // $this->UrlAccessModel->canAcessSettings([2,5,7]); //@mitesh@14112024#brokenaccesscontrol
         // get list of post parameter 
+
+        // echo "<pre>"; print_r($this->input->post());exit;
         $model_id = $this->input->post("model_id");
         $part_no = $this->input->post("part_no");
         $location_id = $this->input->post("location_id");
         $model_name = $this->input->post("model_name");
         $id = $this->input->post('id');
 
-        if(!empty($model_name[0]) && !empty($location_id)){
+        if(!empty($model_name) && !empty($location_id)){
             // get one by one row data and insert
             foreach ($model_name as $key => $name) {
                 $dataArray = array(
@@ -1073,11 +1100,11 @@ class ReasonMasterController extends CI_Controller
                 if(!empty($id[$key]) && $id[$key] > 0){
                     $this->SitefunctionIot->updateData("tbl_model_mapping","id",$id[$key],$dataArray);
                     $this->session->set_flashdata('success', 'Updated succesfully.');         
-                    redirect('admin/model/interlock-mapping','refresh');           
+                    // redirect('admin/model/interlock-mapping','refresh');           
                 }else{
                     // insert fresh model mapping
                     $dataArray['created_at'] = CURRENT_DATETIME;
-                    $last_insert_id = $this->SitefunctionIot->insertData("tbl_model_mapping",$dataArray);
+                    $this->SitefunctionIot->insertData("tbl_model_mapping",$dataArray);
                     $this->session->set_flashdata('success', 'Inserted succesfully.');
                 }
             }
