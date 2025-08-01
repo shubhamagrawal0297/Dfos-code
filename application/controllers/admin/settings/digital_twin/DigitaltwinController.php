@@ -994,7 +994,7 @@ class DigitaltwinController extends CI_Controller {
             $shiftEnd = $this->SitefunctionIot->get_id_wise_shift($this->company_id,"desc");
 
             $total_hours = $this->SitefunctionIot->get_data_by_id("tbl_shift","company_id",$this->company_id,"SUM(total_hours) as total_hours",array(),"","","","row");
-            $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? $total_hours->total_hours : 0;
+            $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? round($total_hours->total_hours) : 0;
 
             $startTime = !empty($shiftStart->start_time) ? $shiftStart->start_time : '00:00:00';
             $startEndTime = !empty($shiftStart->end_time) ? $shiftStart->end_time : '00:00:00';
@@ -1657,7 +1657,7 @@ class DigitaltwinController extends CI_Controller {
             $end_time_shift = !empty($shiftEnd->end_time) ? $shiftEnd->end_time : '00:00:00';
 
             $total_hours = $this->SitefunctionIot->get_data_by_id("tbl_shift","company_id",$this->company_id,"SUM(total_hours) as total_hours",array(),"","","","row");
-            $working_hor = !empty($total_hours) && !empty($total_hours->total_hours) ? $total_hours->total_hours : 0;
+            $working_hor = !empty($total_hours) && !empty($total_hours->total_hours) ? round($total_hours->total_hours) : 0;
             $totlahour = round(abs($to_time - $from_time) / 3600);
             $shift_starttime = strtotime($startdate.' '.$startTimett);
             $shift_endtime_n = strtotime($enddate.' '.$end_time_shift);
@@ -1779,7 +1779,7 @@ class DigitaltwinController extends CI_Controller {
             $end_time_shift = !empty($shiftEnd->end_time) ? $shiftEnd->end_time : '00:00:00';
 
             $total_hours = $this->SitefunctionIot->get_data_by_id("tbl_shift","company_id",$this->company_id,"SUM(total_hours) as total_hours",array(),"","","","row");
-            $working_hor = !empty($total_hours) && !empty($total_hours->total_hours) ? $total_hours->total_hours : 0;
+            $working_hor = !empty($total_hours) && !empty($total_hours->total_hours) ? round($total_hours->total_hours) : 0;
             $totlahour = round(abs($to_time - $from_time) / 3600);
             $shift_starttime = strtotime($startdate.' '.$startTimett);
             $shift_endtime_n = strtotime($enddate.' '.$end_time_shift);
@@ -2081,7 +2081,7 @@ class DigitaltwinController extends CI_Controller {
             // echo "<br> total second ".$getTtoalSecond;exit();
 
             $total_hours = $this->SitefunctionIot->get_data_by_id("tbl_shift","company_id",$this->company_id,"SUM(total_hours) as total_hours",array(),"","","","row");
-            $working_hor = !empty($total_hours) && !empty($total_hours->total_hours) ? $total_hours->total_hours : 0;
+            $working_hor = !empty($total_hours) && !empty($total_hours->total_hours) ? round($total_hours->total_hours) : 0;
             $shiftStart = $this->SitefunctionIot->get_id_wise_shift($this->company_id,"asc");
             $startTime = !empty($shiftStart->start_time) ? $shiftStart->start_time : '00:00:00';
             $working_days = !empty($shiftStart->working_days) ? explode(",", $shiftStart->working_days) : array();
@@ -2171,7 +2171,7 @@ class DigitaltwinController extends CI_Controller {
         $SHIFT_START = strtotime($start_date.' '.$shift->start_time);
         if(!empty($shiftEnd) && $shiftEnd->shift_id == $shift_id){
             $total_hours = $this->SitefunctionIot->get_data_by_id("tbl_shift","company_id",$this->company_id,"SUM(total_hours) as total_hours",array(),"","","","row");
-            $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? $total_hours->total_hours : 0;
+            $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? round($total_hours->total_hours) : 0;
             $shiftStart = $this->SitefunctionIot->get_id_wise_shift($this->company_id,"asc");
             $startTime = !empty($shiftStart->start_time) ? $shiftStart->start_time : '00:00:00';
             $shift_starttime = $start_date.' '.$startTime;
@@ -2210,7 +2210,7 @@ class DigitaltwinController extends CI_Controller {
         $SHIFT_START = strtotime($start_date.' '.$shift->start_time);
         if(!empty($shiftEnd) && $shiftEnd->shift_id == $shift_id){
             $total_hours = $this->SitefunctionIot->get_data_by_id("tbl_shift","company_id",$this->company_id,"SUM(total_hours) as total_hours",array(),"","","","row");
-            $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? $total_hours->total_hours : 0;
+            $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? round($total_hours->total_hours) : 0;
             $shiftStart = $this->SitefunctionIot->get_id_wise_shift($this->company_id,"asc");
             $startTime = !empty($shiftStart->start_time) ? $shiftStart->start_time : '00:00:00';
             $shift_starttime = $start_date.' '.$startTime;
@@ -2248,7 +2248,7 @@ class DigitaltwinController extends CI_Controller {
             $shiftEnd = $this->SitefunctionIot->get_id_wise_shift($this->company_id,"desc");
             if(!empty($shiftEnd) && $shiftEnd->shift_id == $shift_id){
                 $total_hours = $this->SitefunctionIot->get_data_by_id("tbl_shift","company_id",$this->company_id,"SUM(total_hours) as total_hours",array(),"","","","row");
-                $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? $total_hours->total_hours : 0;
+                $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? round($total_hours->total_hours) : 0;
                 $shiftStart = $this->SitefunctionIot->get_id_wise_shift($this->company_id,"asc");
                 $startTime = !empty($shiftStart->start_time) ? $shiftStart->start_time : '00:00:00';
                 $startEndTime = !empty($shiftStart->end_time) ? $shiftStart->end_time : '00:00:00';
@@ -2306,7 +2306,7 @@ class DigitaltwinController extends CI_Controller {
             $shiftEnd = $this->SitefunctionIot->get_id_wise_shift($this->company_id,"desc");
 
             $total_hours = $this->SitefunctionIot->get_data_by_id("tbl_shift","company_id",$this->company_id,"SUM(total_hours) as total_hours",array(),"","","","row");
-            $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? $total_hours->total_hours : 0;
+            $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? round($total_hours->total_hours) : 0;
 
             $startTime = !empty($shiftStart->start_time) ? $shiftStart->start_time : '00:00:00';
             $startEndTime = !empty($shiftStart->end_time) ? $shiftStart->end_time : '00:00:00';
@@ -2361,7 +2361,7 @@ class DigitaltwinController extends CI_Controller {
             $total_hours = $this->SitefunctionIot->get_data_by_id("tbl_shift","company_id",$this->company_id,"SUM(total_hours) as total_hours",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
 
             // echo "<pre>";print_r($total_hours);exit;
-            $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? $total_hours->total_hours : 0;
+            $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? round($total_hours->total_hours) : 0;
 
             $startTime = !empty($shiftStart->start_time) ? $shiftStart->start_time : '00:00:00';
             $startEndTime = !empty($shiftStart->end_time) ? $shiftStart->end_time : '00:00:00';
