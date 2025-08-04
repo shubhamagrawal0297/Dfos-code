@@ -900,6 +900,23 @@ $this->load->view("layout/header");
 			$('#data_type [value="'+selectedVal+'"]').prop("selected", true);
 
 		}
+		if(parameter_name == 'TBD') {
+			var selectedVal = '<?= $edit_data->data_type?>';
+			// $(".virtualStatus").show();
+			var select = '<option value="">---Data Type---</option>';
+			select += '<option value="int">Integer</option>';
+			// select += '<option value="tinyint">Tiny Integer</option>';
+			select += '<option value="float">Float</option>';
+			select += '<option value="varchar" class="varcharid">Varchar</option>';
+			select += '<option value="text">Text</option>';
+			select += '<option value="long_text">Long Text</option>';
+			select += '<option value="date">Date</option>';
+			select += '<option value="time">Time</option>';
+			select += '<option value="date_time">Date & Time</option>';
+			$('[name="data_type[1]"]').empty().append(select);
+			$('#data_type [value="'+selectedVal+'"]').prop("selected", true);
+
+		}
 		var datatypecheck = $('[name="data_type[1]"]').val();
 		if(datatypecheck == 'int' || datatypecheck == 'float' || datatypecheck == 'varchar'){
 			$("#date_lengh_div").show();
@@ -1107,6 +1124,26 @@ $this->load->view("layout/header");
 
 			// $(".virtualStatus").show();
 		}
+
+		if(parmaterType == 'TBD') {
+			var select = '<option value="">---Data Type---</option>';
+			select += '<option value="int">Integer</option>';
+			// select += '<option value="tinyint">Tiny Integer</option>';
+			select += '<option value="float">Float</option>';
+			select += '<option value="varchar" class="varcharid">Varchar</option>';
+			select += '<option value="text">Text</option>';
+			select += '<option value="long_text">Long Text</option>';
+			select += '<option value="date">Date</option>';
+			select += '<option value="time">Time</option>';
+			select += '<option value="date_time">Date & Time</option>';
+
+			$(this).parents('.section').find('[name^="data_type"]').empty().append(select);
+
+			// $('[name="data_type[1]"]').empty().append(select);
+			// $('#data_type [value="'+selectedVal+'"]').prop("selected", true);
+
+		}
+
 	});
 
 	$(document).on('click','#virtual_production_status',function(){
