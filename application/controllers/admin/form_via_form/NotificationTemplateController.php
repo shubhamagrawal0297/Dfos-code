@@ -28,7 +28,7 @@ class NotificationTemplateController extends CI_Controller
             "id", #OrderByKey
             "asc" #OrderByVal
         );
-
+        $data['active_module'] = 'module_controls';
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess(array("module_id" => $moduleId, "is_page" => "module"));
 
@@ -132,6 +132,7 @@ class NotificationTemplateController extends CI_Controller
         $arrayArg = array("company_id" => $this->company_id, "module_id" => $moduleId);
         $users = $this->User->getUserlistResponsiblity($arrayArg);
         $data['users'] = $users;
+         $data['active_module'] = 'module_controls';
         $this->load->view("form_via_form/notification_template/add_new_rule", $data);
     }
 
@@ -361,6 +362,7 @@ class NotificationTemplateController extends CI_Controller
 
         $data['module_id'] = $moduleId;
         $data['templates'] = $this->templatesArray();
+         $data['active_module'] = 'module_controls';
         $this->load->view("form_via_form/notification_template/manage_template", $data);
     }
 
@@ -417,6 +419,8 @@ class NotificationTemplateController extends CI_Controller
             "module_id,module_name"
         ) ?? "";
 
+         $data['active_module'] = 'module_controls';
+
         $this->load->view("form_via_form/notification_template/create_new_template", $data);
     }
 
@@ -442,6 +446,8 @@ class NotificationTemplateController extends CI_Controller
                 ),
                 "module_id,module_name"
             ) ?? "";
+
+             $data['active_module'] = 'module_controls';
 
             $this->load->view("form_via_form/notification_template/create_new_template", $data);
         } else {

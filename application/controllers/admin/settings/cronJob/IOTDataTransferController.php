@@ -737,7 +737,7 @@ class IOTDataTransferController extends CI_Controller {
         $shiftStart = $this->SitefunctionIot->get_id_wise_shift($company_id,"asc");
         $shiftstarttime = !empty($shiftStart->start_time) ? $today_date.' '.$shiftStart->start_time : '';
         $total_hours = $this->SitefunctionIot->get_data_by_id("tbl_shift","company_id",$company_id,"SUM(total_hours) as total_hours",array(),"","","","row");
-        $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? $total_hours->total_hours : 0;
+        $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? round($total_hours->total_hours) : 0;
         $checkToday = strtotime(CURRENT_DATETIME); // CURRENT_DATETIME
         if(strtotime($shiftstarttime) <= $checkToday){
             $fromdate = date('Y-m-d',strtotime($today_date));
@@ -998,7 +998,7 @@ class IOTDataTransferController extends CI_Controller {
         $shiftStart = $this->SitefunctionIot->get_id_wise_shift($company_id,"asc");
         $shiftstarttime = !empty($shiftStart->start_time) ? $today_date.' '.$shiftStart->start_time : '';
         $total_hours = $this->SitefunctionIot->get_data_by_id("tbl_shift","company_id",$company_id,"SUM(total_hours) as total_hours",array(),"","","","row");
-        $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? $total_hours->total_hours : 0;
+        $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? round($total_hours->total_hours) : 0;
         $checkToday = strtotime(CURRENT_DATETIME); // CURRENT_DATETIME
         if(strtotime($shiftstarttime) <= $checkToday){
             $fromdate = date('Y-m-d',strtotime($today_date));
@@ -1061,7 +1061,7 @@ class IOTDataTransferController extends CI_Controller {
         $shiftStart = $this->SitefunctionIot->get_id_wise_shift($company_id,"asc");
         $shiftstarttime = !empty($shiftStart->start_time) ? $today_date.' '.$shiftStart->start_time : '';
         $total_hours = $this->SitefunctionIot->get_data_by_id("tbl_shift","company_id",$company_id,"SUM(total_hours) as total_hours",array(),"","","","row");
-        $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? $total_hours->total_hours : 0;
+        $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? round($total_hours->total_hours) : 0;
         $checkToday = strtotime(CURRENT_DATETIME); // CURRENT_DATETIME
         if(strtotime($shiftstarttime) <= $checkToday){
             $fromdate = date('Y-m-d',strtotime($today_date));
@@ -1167,7 +1167,7 @@ class IOTDataTransferController extends CI_Controller {
         $shiftStart = $this->SitefunctionIot->get_id_wise_shift($company_id,"asc");
         $shiftstarttime = !empty($shiftStart->start_time) ? $today_date.' '.$shiftStart->start_time : '';
         $total_hours = $this->SitefunctionIot->get_data_by_id("tbl_shift","company_id",$company_id,"SUM(total_hours) as total_hours",array(),"","","","row");
-        $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? $total_hours->total_hours : 0;
+        $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? round($total_hours->total_hours) : 0;
         $checkToday = strtotime(CURRENT_DATETIME); // CURRENT_DATETIME
         if(strtotime($shiftstarttime) <= $checkToday){
             $fromdate = date('Y-m-d',strtotime($today_date));
@@ -1238,7 +1238,7 @@ class IOTDataTransferController extends CI_Controller {
         $shiftStart = $this->SitefunctionIot->get_id_wise_shift($company_id,"asc");
         $shiftstarttime = !empty($shiftStart->start_time) ? $today_date.' '.$shiftStart->start_time : '';
         $total_hours = $this->SitefunctionIot->get_data_by_id("tbl_shift","company_id",$company_id,"SUM(total_hours) as total_hours",array(),"","","","row");
-        $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? $total_hours->total_hours : 0;
+        $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? round($total_hours->total_hours) : 0;
         $checkToday = strtotime(CURRENT_DATETIME); // CURRENT_DATETIME
         if(strtotime($shiftstarttime) <= $checkToday){
             $fromdate = date('Y-m-d',strtotime($today_date));
@@ -1314,7 +1314,7 @@ class IOTDataTransferController extends CI_Controller {
         $shiftStart = $this->SitefunctionIot->get_id_wise_shift($company_id,"asc");
         $shiftstarttime = !empty($shiftStart->start_time) ? $today_date.' '.$shiftStart->start_time : '';
         $total_hours = $this->SitefunctionIot->get_data_by_id("tbl_shift","company_id",$company_id,"SUM(total_hours) as total_hours",array(),"","","","row");
-        $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? $total_hours->total_hours : 0;
+        $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? round($total_hours->total_hours) : 0;
         $checkToday = strtotime(CURRENT_DATETIME); // CURRENT_DATETIME
         if(strtotime($shiftstarttime) <= $checkToday){
             $fromdate = date('Y-m-d',strtotime($today_date));
@@ -1380,7 +1380,7 @@ class IOTDataTransferController extends CI_Controller {
         $shiftStart = $this->SitefunctionIot->get_id_wise_shift($company_id,"asc");
         $shiftstarttime = !empty($shiftStart->start_time) ? $today_date.' '.$shiftStart->start_time : '';
         $total_hours = $this->SitefunctionIot->get_data_by_id("tbl_shift","company_id",$company_id,"SUM(total_hours) as total_hours",array(),"","","","row");
-        $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? $total_hours->total_hours : 0;
+        $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? round($total_hours->total_hours) : 0;
         $checkToday = strtotime(CURRENT_DATETIME); // CURRENT_DATETIME
         if(strtotime($shiftstarttime) <= $checkToday){
             $fromdate = date('Y-m-d',strtotime($today_date));
@@ -1449,7 +1449,7 @@ class IOTDataTransferController extends CI_Controller {
         $shiftStart = $this->SitefunctionIot->get_id_wise_shift($company_id,"asc");
         $shiftstarttime = !empty($shiftStart->start_time) ? $today_date.' '.$shiftStart->start_time : '';
         $total_hours = $this->SitefunctionIot->get_data_by_id("tbl_shift","company_id",$company_id,"SUM(total_hours) as total_hours",array(),"","","","row");
-        $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? $total_hours->total_hours : 0;
+        $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? round($total_hours->total_hours) : 0;
         $checkToday = strtotime(CURRENT_DATETIME); // CURRENT_DATETIME
         if(strtotime($shiftstarttime) <= $checkToday){
             $fromdate = date('Y-m-d',strtotime($today_date));
@@ -1770,7 +1770,7 @@ class IOTDataTransferController extends CI_Controller {
         $shiftStart = $this->SitefunctionIot->get_id_wise_shift($company_id,"asc");
         $shiftstarttime = !empty($shiftStart->start_time) ? $today_date.' '.$shiftStart->start_time : '';
         $total_hours = $this->SitefunctionIot->get_data_by_id("tbl_shift","company_id",$company_id,"SUM(total_hours) as total_hours",array(),"","","","row");
-        $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? $total_hours->total_hours : 0;
+        $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? round($total_hours->total_hours) : 0;
         $checkToday = strtotime(CURRENT_DATETIME); // CURRENT_DATETIME
         if(strtotime($shiftstarttime) <= $checkToday){
             $fromdate = date('Y-m-d',strtotime($today_date));
@@ -1845,7 +1845,7 @@ class IOTDataTransferController extends CI_Controller {
         $shiftStart = $this->SitefunctionIot->get_id_wise_shift($company_id,"asc");
         $shiftstarttime = !empty($shiftStart->start_time) ? $today_date.' '.$shiftStart->start_time : '';
         $total_hours = $this->SitefunctionIot->get_data_by_id("tbl_shift","company_id",$company_id,"SUM(total_hours) as total_hours",array(),"","","","row");
-        $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? $total_hours->total_hours : 0;
+        $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? round($total_hours->total_hours) : 0;
         $checkToday = strtotime(CURRENT_DATETIME); // CURRENT_DATETIME
         if(strtotime($shiftstarttime) <= $checkToday){
             $fromdate = date('Y-m-d',strtotime($today_date));
@@ -1923,7 +1923,7 @@ class IOTDataTransferController extends CI_Controller {
         }
         $shiftstarttime = !empty($shiftStart->start_time) ? $today_date.' '.$shiftStart->start_time : '';
         $total_hours = $this->SitefunctionIot->get_data_by_id("tbl_shift","company_id",$company_id,"SUM(total_hours) as total_hours",array(),"","","","row");
-        $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? $total_hours->total_hours : 0;
+        $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? round($total_hours->total_hours) : 0;
         $checkToday = strtotime(CURRENT_DATETIME); // CURRENT_DATETIME
         if(strtotime($shiftstarttime) <= $checkToday){
             $fromdate = date('Y-m-d',strtotime($today_date));
@@ -2002,7 +2002,7 @@ class IOTDataTransferController extends CI_Controller {
         }
         $shiftstarttime = !empty($shiftStart->start_time) ? $today_date.' '.$shiftStart->start_time : '';
         $total_hours = $this->SitefunctionIot->get_data_by_id("tbl_shift","company_id",$company_id,"SUM(total_hours) as total_hours",array(),"","","","row");
-        $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? $total_hours->total_hours : 0;
+        $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? round($total_hours->total_hours) : 0;
         $checkToday = strtotime(CURRENT_DATETIME); // CURRENT_DATETIME
         if(strtotime($shiftstarttime) <= $checkToday){
             $fromdate = date('Y-m-d',strtotime($today_date));
@@ -2393,7 +2393,7 @@ class IOTDataTransferController extends CI_Controller {
         }
         $shiftstarttime = !empty($shiftStart->start_time) ? $today_date.' '.$shiftStart->start_time : '';
         $total_hours = $this->SitefunctionIot->get_data_by_id("tbl_shift","company_id",$company_id,"SUM(total_hours) as total_hours",array(),"","","","row");
-        $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? $total_hours->total_hours : 0;
+        $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? round($total_hours->total_hours) : 0;
         $checkToday = strtotime(CURRENT_DATETIME); // CURRENT_DATETIME
         if(strtotime($shiftstarttime) <= $checkToday){
             $fromdate = date('Y-m-d',strtotime($today_date));
@@ -2789,7 +2789,7 @@ class IOTDataTransferController extends CI_Controller {
         $shiftStart = $this->SitefunctionIot->get_id_wise_shift($company_id,"asc");
         $shiftstarttime = !empty($shiftStart->start_time) ? $today_date.' '.$shiftStart->start_time : '';
         $total_hours = $this->SitefunctionIot->get_data_by_id("tbl_shift","company_id",$company_id,"SUM(total_hours) as total_hours",array(),"","","","row");
-        $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? $total_hours->total_hours : 0;
+        $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? round($total_hours->total_hours) : 0;
         $checkToday = strtotime(CURRENT_DATETIME); // CURRENT_DATETIME
         if(strtotime($shiftstarttime) <= $checkToday){
             $fromdate = date('Y-m-d',strtotime($today_date));
@@ -2854,7 +2854,7 @@ class IOTDataTransferController extends CI_Controller {
         $shiftStart = $this->SitefunctionIot->get_id_wise_shift($company_id,"asc");
         $shiftstarttime = !empty($shiftStart->start_time) ? $today_date.' '.$shiftStart->start_time : '';
         $total_hours = $this->SitefunctionIot->get_data_by_id("tbl_shift","company_id",$company_id,"SUM(total_hours) as total_hours",array(),"","","","row");
-        $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? $total_hours->total_hours : 0;
+        $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? round($total_hours->total_hours) : 0;
         $checkToday = strtotime(CURRENT_DATETIME); // CURRENT_DATETIME
         if(strtotime($shiftstarttime) <= $checkToday){
             $fromdate = date('Y-m-d',strtotime($today_date));
@@ -2923,7 +2923,7 @@ class IOTDataTransferController extends CI_Controller {
         $shiftStart = $this->SitefunctionIot->get_id_wise_shift($company_id,"asc");
         $shiftstarttime = !empty($shiftStart->start_time) ? $today_date.' '.$shiftStart->start_time : '';
         $total_hours = $this->SitefunctionIot->get_data_by_id("tbl_shift","company_id",$company_id,"SUM(total_hours) as total_hours",array(),"","","","row");
-        $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? $total_hours->total_hours : 0;
+        $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? round($total_hours->total_hours) : 0;
         $checkToday = strtotime(CURRENT_DATETIME) - (10 * 60); // subtract 10 minutes from the current date and time
         // echo date("Y-m-d H:i:s", $checkToday);
         // exit;

@@ -126,8 +126,6 @@
 							<option value="0" <?= (!empty($shift_edit) && $shift_edit->start_day == '0' ? 'selected' : ''); ?>>Current Day</option>
 							<option value="1" <?= (!empty($shift_edit) && $shift_edit->start_day == '1' ? 'selected' : ''); ?>>Next Day</option>
 						</select>
-                        <!-- <label class="m-radio"><input type="radio" id="start_day" required name="start_day_status" value="0" <?=(!empty($shift_edit) && $shift_edit->start_day == '0' ? 'checked' : '');?> onchange="calculatehour();" >Current Day<span></span></label> -->
-                        <!-- <label class="m-radio"><input type="radio" id="start_day" required name="start_day_status" <?=(!empty($shift_edit) && $shift_edit->start_day == '1' ? 'checked' : '');?> value="1" onchange="calculatehour();">Next Day<span></span></label> -->
                     </div>
                 </div>
             </div>
@@ -139,10 +137,6 @@
 						<option value="0" <?= (!empty($shift_edit) && $shift_edit->end_day == '0' ? 'selected' : ''); ?>>Current Day</option>
 						<option value="1" <?= (!empty($shift_edit) && $shift_edit->end_day == '1' ? 'selected' : ''); ?>>Next Day</option>
 					</select>
-                    <!-- <div class="m-radio-inline"> -->
-                        <!-- <label class="m-radio"><input type="radio" id="end_day" name="end_day_status" required value="0" <?=(!empty($shift_edit) && $shift_edit->end_day == '0' ? 'checked' : '');?> onchange="calculatehour();" >Current Day<span></span></label> -->
-                        <!-- <label class="m-radio"><input type="radio" id="end_day" name="end_day_status" required value="1" <?=(!empty($shift_edit) && $shift_edit->end_day == '1' ? 'checked' : '');?> onchange="calculatehour();" >Next Day<span></span></label> -->
-                    <!-- </div> -->
                 </div>
             </div>
         </div>
@@ -152,7 +146,7 @@
 					<label for="example-email-input" class="form-label">
 						Total Hours <span class="required-star">*</span>
 					</label>
-					<input class="form-control m-input" id="total_hours" type="number" value="<?=(!empty($shift_edit) ? ceil($shift_edit->total_hours) : 1);?>" name="total_hours" min="1" max="24" required="" readonly>
+					<input class="form-control m-input" id="total_hours" type="number" value="<?=(!empty($shift_edit) ? round($shift_edit->total_hours, 2) : 1);?>" name="total_hours" min="0.25" max="24" step="0.01"  required="" readonly >
 					<span class="note-text">Automatically calculated based on start and end times</span>
                 </div>
             </div>

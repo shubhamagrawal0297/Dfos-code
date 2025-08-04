@@ -59,7 +59,7 @@ class NewDynamicLabelingController extends CI_Controller
         $this->data['label_type'] = $label_type;
         $this->data['module_id'] = $module_id;
         $this->data['module_list'] = $module_list;
-
+        $this->data['active_label'] = $label_type == 1 ? 'website' : ($label_type == 2 ? 'module' : '');
         $this->load->view('settings/newdynamiclabeling/labeldynamic', $this->data);
     }
 

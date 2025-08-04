@@ -30,7 +30,7 @@
 </form>
 <script type="text/javascript">
     $("#email_notification_users").select2({
-        dropdownParent: $("#user_email_map_model"),
+        //dropdownParent: $("#user_email_map_model"),
         placeholder : "Select Users"
     });
 </script>
