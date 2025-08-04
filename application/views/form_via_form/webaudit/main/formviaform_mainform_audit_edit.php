@@ -1442,66 +1442,77 @@
             contentType: false,
             success: function(res) {
                 var data = JSON.parse(res);
-                //console.log(data);
-                if (requestFrom != "MultipleImage" && requestFrom != "Attachment") {
-                    $("#csrf_token_id").val(data.csrf_token);
-                    var image_name_div = $('.cameraDiv' + id).parent('div').find("#audit_temp_image_id" + id);
-                    var image_file_name_div = $('.cameraDiv' + id).parent('div').find("#audit_temp_image_file_id" +
-                        id).val();
-                    var old_names = image_name_div.val();
+                if(data && data.length > 0)
+                {
+                    if (requestFrom != "MultipleImage" && requestFrom != "Attachment") {
+                        $("#csrf_token_id").val(data.csrf_token);
+                        var image_name_div = $('.cameraDiv' + id).parent('div').find("#audit_temp_image_id" + id);
+                        var image_file_name_div = $('.cameraDiv' + id).parent('div').find("#audit_temp_image_file_id" +
+                            id).val();
+                        var old_names = image_name_div.val();
 
-                    list = old_names ? old_names.split(',') : [];
-                    let index = list.indexOf(image_file_name_div);
-                    if (index !== -1) {
-                        list.splice(index, 1); // Removes 'banana' from the array
-                    }
-                    // list.splice(list.indexOf(image_file_name_div), 1);
-                    old_names = list.join(',');
-
-                    //var new_names = old_names != '' ? old_names + "," + data.audit_temp_image : data.audit_temp_image; //@mitesh@17012024 - We have to replace the old image with new image
-                    var new_names = data.audit_temp_image;
-                    image_name_div.val(new_names);
-
-                    $(thisa).closest('div').find("#audit_temp_image_id" + id).val(new_names);
-                    $(thisa).closest('div').find("#audit_temp_image_file_id" + id).val(data.audit_temp_image);
-                    $(thisa).closest('div').find("#answer_file" + id).prop('required', false);
-                } else {
-                    //@mitesh@25022025-#editMultipleImage
-                    let currentAnswer = $("input[name=answer]").val();
-                    let currentImage = $(thisa).attr("data-current-img");
-                    var newAnswer = '';
-
-                    if (requestFrom == "Attachment") {
-                        if (!currentImage) {
-                            if (currentAnswer) {
-                                newAnswer = currentAnswer + "," + data.audit_temp_file;
-                            } else {
-                                newAnswer = data.audit_temp_file;
-                            }
-                        } else {
-                            newAnswer = currentAnswer.replace(currentImage, data.audit_temp_file);
+                        list = old_names ? old_names.split(',') : [];
+                        let index = list.indexOf(image_file_name_div);
+                        if (index !== -1) {
+                            list.splice(index, 1); // Removes 'banana' from the array
                         }
-                        $(thisa).attr("data-current-img", data.audit_temp_file);
+                        // list.splice(list.indexOf(image_file_name_div), 1);
+                        old_names = list.join(',');
 
-                        $(thisa).closest('.col-md-8').find('.cancel-image').click();
-                        $(thisa).closest('.col-md-8').find('.delete-file').removeClass('hide-btn');
-                        $(thisa).closest('.col-md-8').siblings('.view_uploaded_file').html(`<a href="${data.audit_temp_file_url}" target="_blank" id="attachment_preview${id}">View Attachment</a>`);
+                        //var new_names = old_names != '' ? old_names + "," + data.audit_temp_image : data.audit_temp_image; //@mitesh@17012024 - We have to replace the old image with new image
+                        var new_names = data.audit_temp_image;
+                        image_name_div.val(new_names);
+
+                        $(thisa).closest('div').find("#audit_temp_image_id" + id).val(new_names);
+                        $(thisa).closest('div').find("#audit_temp_image_file_id" + id).val(data.audit_temp_image);
+                        $(thisa).closest('div').find("#answer_file" + id).prop('required', false);
                     } else {
-                        if (!currentImage) {
-                            newAnswer = currentAnswer + "," + data.audit_temp_image;
+                        //@mitesh@25022025-#editMultipleImage
+                        let currentAnswer = $("input[name=answer]").val();
+                        let currentImage = $(thisa).attr("data-current-img");
+                        var newAnswer = '';
+
+                        if (requestFrom == "Attachment") {
+                            if (!currentImage) {
+                                if (currentAnswer) {
+                                    newAnswer = currentAnswer + "," + data.audit_temp_file;
+                                } else {
+                                    newAnswer = data.audit_temp_file;
+                                }
+                            } else {
+                                newAnswer = currentAnswer.replace(currentImage, data.audit_temp_file);
+                            }
+                            $(thisa).attr("data-current-img", data.audit_temp_file);
+
+                            $(thisa).closest('.col-md-8').find('.cancel-image').click();
+                            $(thisa).closest('.col-md-8').find('.delete-file').removeClass('hide-btn');
+                            $(thisa).closest('.col-md-8').siblings('.view_uploaded_file').html(`<a href="${data.audit_temp_file_url}" target="_blank" id="attachment_preview${id}">View Attachment</a>`);
                         } else {
-                            newAnswer = currentAnswer.replace(currentImage, data.audit_temp_image);
+                            if (!currentImage) {
+                                newAnswer = currentAnswer + "," + data.audit_temp_image;
+                            } else {
+                                newAnswer = currentAnswer.replace(currentImage, data.audit_temp_image);
+                            }
+                            $(thisa).attr("data-current-img", data.audit_temp_image);
+
+                            $(thisa).closest('.col-md-8').find('.cancel-image').click();
+                            $(thisa).closest('.col-md-8').find('.delete-file').removeClass('hide-btn');
                         }
-                        $(thisa).attr("data-current-img", data.audit_temp_image);
 
-                        $(thisa).closest('.col-md-8').find('.cancel-image').click();
-                        $(thisa).closest('.col-md-8').find('.delete-file').removeClass('hide-btn');
+                        newAnswer = cleanCommaSeperatedString(newAnswer);
+
+                        $("input[name=answer]").val(newAnswer);
+                        $(".current-img-" + id).attr("data-current-img", data.audit_temp_image);
                     }
-
-                    newAnswer = cleanCommaSeperatedString(newAnswer);
-
-                    $("input[name=answer]").val(newAnswer);
-                    $(".current-img-" + id).attr("data-current-img", data.audit_temp_image);
+                }
+                else
+                {
+                    swal.fire({
+                        title: "Error",
+                        text: "Something went wrong while uploading the file.",
+                        icon: "error",
+                        confirmButtonText: "OK"
+                    });
                 }
             }
         });
@@ -1509,9 +1520,13 @@
 
     function cleanCommaSeperatedString(str)
     {
-        return str.split(',')        // Split into array
-                 .filter(Boolean)   // Remove empty values
-                 .join(',');
+        if(str)
+        {
+            return str.split(',')        // Split into array
+                    .filter(Boolean)   // Remove empty values
+                    .join(',');
+        }
+        return '';
     }
 
     function isNAMarked(thiselement, answer_id) {
