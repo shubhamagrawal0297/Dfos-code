@@ -259,7 +259,7 @@ $this->load->view("layout/header");
                                 <?php endif; ?>
                                 <div class="col-2 controls_btn">
                                     <!-- 'delete' -->
-                                    <form action="<?= $base_url ?>admin/module/new/delete" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete?');">
+                                    <form action="<?= $base_url ?>admin/module/new/delete" method="POST" style="display: inline;" class="delete-form">
                                         <input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
                                         <input type="hidden" name="module_id" value="<?= $this->Sitefunction->encrypt($module_id) ?>">
                                         <button type="submit" class="btn" title="Delete" style="background: none; border: none; cursor: pointer;">

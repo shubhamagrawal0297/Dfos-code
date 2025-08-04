@@ -217,6 +217,28 @@
 			}
 		}, 1000);
 
+		//@mitesh@04082025#deleteConfirmationwithSweetAlert
+		$('.delete-form').on('submit', function(e) {
+			e.preventDefault(); // Stop immediate submission
+
+			var form = this;
+
+			Swal.fire({
+				title: 'Are you sure?',
+				text: "You won't be able to revert this action!",
+				icon: 'warning',
+				showCancelButton: true,
+				confirmButtonColor: '#d33',
+				cancelButtonColor: '#3085d6',
+				confirmButtonText: 'Yes, delete it!',
+				cancelButtonText: 'Cancel'
+			}).then((result) => {
+				if (result.isConfirmed) {
+					form.submit(); // Proceed only if confirmed
+				}
+			});
+		});
+
 	});
 	$(document).ready(function () {
         //ajaxTableLoad();
