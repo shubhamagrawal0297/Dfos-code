@@ -1967,8 +1967,9 @@ class SiteFunction extends CI_Model
         if (in_array(strtolower($file_extension), $arr_val[$fileType])) {
             return true;
         } else {
-            print_r($file_extension);
-            echo "hi";die();
+            // print_r($file_extension);
+            echo "Invalid file extension: .$file_extension for type $fileType";
+            die();
             return false;
         }
     }

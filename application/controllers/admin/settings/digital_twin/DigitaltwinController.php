@@ -1159,10 +1159,10 @@ class DigitaltwinController extends CI_Controller {
                     "ict_frequency" => ($ict_frequency > 1 ? $ict_frequency : 1),
                     "updated_at" => CURRENT_DATETIME,
                 );
-                // echo "<pre>";print_r($_FILES['model_image']['name'][$key]);exit();
+                // echo "<pre>";print_r($dataArray);exit();
                 if(isset($_FILES['model_image']) && $_FILES['model_image']['name'][$key]){
                     //vipin@19062023
-                    $valid_img = $this->Sitefunction->uploadFileExtensionValidity(_FILES['model_image']['name'][$key],'image');
+                    $valid_img = $this->Sitefunction->uploadFileExtensionValidity($_FILES['model_image']['name'][$key],'image');
                     if($valid_img){               
                         $upload_path = IMAGES_UPLOAD_DISPLAY_PATH."model_image/";
                         $tmp = $_FILES['model_image']['tmp_name'][$key];
