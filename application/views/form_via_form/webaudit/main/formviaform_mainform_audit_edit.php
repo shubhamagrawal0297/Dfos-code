@@ -1441,9 +1441,12 @@
             processData: false,
             contentType: false,
             success: function(res) {
-                var data = JSON.parse(res);
-                if(data && data.length > 0)
+                res = res.trim();            
+                if(res !== '' && res !== '[]')
                 {
+                    var data = JSON.parse(res);
+                    console.log(data);
+
                     if (requestFrom != "MultipleImage" && requestFrom != "Attachment") {
                         $("#csrf_token_id").val(data.csrf_token);
                         var image_name_div = $('.cameraDiv' + id).parent('div').find("#audit_temp_image_id" + id);
