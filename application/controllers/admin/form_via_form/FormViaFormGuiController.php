@@ -1272,6 +1272,13 @@ class FormViaFormGuiController extends CI_Controller
             //UPDATE secondary form user and approver
             if (isset($_POST['secondary_form_name']) && $_POST['secondary_form_name']) {
                 foreach ($_POST['secondary_form_name'] as $seckey => $secvalue) {
+
+                    //@kiran@05082025-Bug :- Prevent adding Special Character via Copy-Paste
+                    if($secvalue){
+                        $secvalue = str_replace("'", " ", $secvalue);
+                    }
+                    //end@kiran
+                    
                     ///
                     $getSecondaryFormIDConnector = $this->Sitefunction->fetchDataSingleRow("form_via_form_node_connector", array("fvf_main_form_id" => $inserted_id, "node2" => $seckey));
                     $secondaryFormID = $getSecondaryFormIDConnector->typeID ?? null;
