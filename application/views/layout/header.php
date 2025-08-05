@@ -194,6 +194,12 @@ $login_logo = $logo_data['login_logo'];
 			.m-topbar .m-topbar__nav.m-nav > .m-nav__item { padding: 0px 10px; }
 			.breadcumbs img{ margin-left: 30px; margin-top: 4px;}*/
 		<?php } ?> 
+
+		@media (min-width: 993px) and (max-width: 1200px) {
+			.m-header-menu .m-menu__nav > .m-menu__item {
+				padding: 0px 0px;
+			}
+		}
 		
 	</style>
 
@@ -248,7 +254,7 @@ $login_logo = $logo_data['login_logo'];
 							<ul class="m-menu__nav  m-menu__nav--submenu-arrow ">
 								<li class="m-menu__item  m-menu__item--submenu m-menu__item--rel" data-menu-submenu-toggle="click" aria-haspopup="true">
 									<a class="m-menu__link m-menu__toggle">
-										<span class="m-menu__link-text" style="font-weight:  bold;font-size: 19px;color:<?=$font_color;?> !important;">
+										<span class="m-menu__link-text" style="font-weight:  bold;font-size: 15px;color:<?=$font_color;?> !important;">
 											Welcome <?= $company_name; ?> <span id="module_name_text"><?= $selected_module != '' ? "- " . $module_name : ""; ?></span>
 										</span>
 									</a>
