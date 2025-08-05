@@ -121,7 +121,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
         overflow-y: auto;
         display: inline-block;
     }
-    <?php if ((isset($design_option) && $design_option) || $selected_theme == 2) : ?>
+    <?php //if ((isset($design_option) && $design_option) || $selected_theme == 2) : ?>
     .polygonImg { position: absolute; margin-top: 20px;}
     .setting-menu .fvfreport_subm {
         border: 1px solid #E2E6EB;
@@ -139,7 +139,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
         border-right: none;
         padding-left: 16px !important;
     }
-    <?php endif; ?>
+    <?php //endif; ?>
 </style>
 
 <div id="m_ver_menu" class="m-aside-menu  m-aside-menu--skin-dark m-aside-menu--submenu-skin-dark m-aside-menu--dropdown " data-menu-vertical="true" data-menu-dropdown="true" data-menu-scrollable="true" data-menu-dropdown-timeout="500">
@@ -208,7 +208,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                         </span>
                         <i class="m-menu__ver-arrow la la-angle-right"></i>
                     </a>
-                    <?php if ((isset($design_option) && $design_option) || $selected_theme == 2) : ?>
+                    <?php //if ((isset($design_option) && $design_option) || $selected_theme == 2) : ?>
                     <div class="m-menu__submenu m-menu__submenu--up setting-menu">
                         <!-- <span class="m-menu__arrow"></span> -->
                         <img class="polygonImg" src="<?= site_url()?>assets/image_used/Polygon 16.png" />
@@ -265,6 +265,18 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                             <?php endif; ?>
                             <?php if (in_array($user_role, array(2, 7))) : ?>
                                 <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
+                                    <a href="<?= site_url(); ?>admin/iot_data_upload_list" class="m-menu__link ">
+                                        <i class="m-menu__link-bullet">
+                                            <img class="" src="<?= site_url()?>assets/image_used/story.svg" />
+                                            <span></span>
+                                        </i>
+                                        <span class="m-menu__link-text">
+                                            IOT Sample Data
+                                        </span>
+                                    </a>
+                                </li>
+                                
+                                <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
                                     <a href="<?= site_url(); ?>admin/global/question/tag/list" class="m-menu__link ">
                                         <i class="m-menu__link-bullet">
                                             <img class="" src="<?= site_url()?>assets/image_used/archive-minus.svg" />
@@ -294,7 +306,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                                             <img class="" src="<?= site_url()?>assets/image_used/monitor.svg" />    
                                             <span></span>
                                         </i>
-                                        <span class="m-menu__link-text">Dashboard & Reports</span>
+                                        <span class="m-menu__link-text">Link Dashboard & Reports</span>
                                     </a>
                                 </li>
 
@@ -320,18 +332,6 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                                     </a>
                                 </li>
 
-                                <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
-                                    <a href="<?= site_url(); ?>admin/iot_data_upload_list" class="m-menu__link ">
-                                        <i class="m-menu__link-bullet">
-                                            <img class="" src="<?= site_url()?>assets/image_used/story.svg" />
-                                            <span></span>
-                                        </i>
-                                        <span class="m-menu__link-text">
-                                            IOT Sample Data
-                                        </span>
-                                    </a>
-                                </li>
-
                                 <!-- <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
                                     <a href="<?= site_url(); ?>admin/dynamiclabelnew" class="m-menu__link ">
                                         <i class="m-menu__link-bullet fa fa-folder-open-o">
@@ -353,7 +353,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                             <?php endif; ?>
                         </ul>
                     </div>
-                    <?php else : ?>
+                    <?php /*else : ?>
                     <div class="m-menu__submenu m-menu__submenu--up">
                         <span class="m-menu__arrow"></span>
                         <ul class="m-menu__subnav" style="width: 530px;display: table;">
@@ -483,7 +483,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                             <?php endif; ?>
                         </ul>
                     </div>
-                    <?php endif; ?>
+                    <?php endif; */?>
                 </li>
                 <!-- #userperson@maulik@16082024 -->
                 <?php if (in_array($user_role, array(2))) : ?>
