@@ -50,8 +50,9 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
         text-align: center;
     }
 
-    #sample_1 th:nth-child(4) {
+    #sample_1 th:nth-child(4),#sample_1 td:nth-child(4),#sample_1 th:nth-child(3),#sample_1 td:nth-child(3) {
         max-width: 30px !important;
+        min-width: 10px !important;
         text-align: center;
     }
 </style>
@@ -260,6 +261,12 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
 
         q_countar++;
         $("#sample_1").append(row_html);
+
+        $(".fvf-report-div select").select2({
+            placeholder: "Select Report",
+            allowClear: true,
+            width: '100%'
+        });
     });
     $("#sample_1").on('click', '.remove_kpi2', function() {
         var id = $(this).attr("data-id");
