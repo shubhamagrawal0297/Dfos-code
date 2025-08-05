@@ -318,11 +318,29 @@ $this->load->view("layout/header");
         font-size: 1.3rem;
     }
 
-    span.btn.btn-primary.questionInfo, span.btn.btn-primary.cloneQuestion {
+    span.btn.questionInfo, span.btn.btn-primary.cloneQuestion {
         background-color: #E9ECF8;
         border: none;
         color: #5570F1;
+        width: 124px;
     }
+    span.btn.removeQuestion {
+        background-color: #FDE4E4;
+        border: none;
+        color: #E00000;
+        width: 124px;
+    }
+    a.btn.add_dropdown_question, a.btn.addExternalValue.float-right {
+        background-color: #E9ECF8;
+        color: #5570F1;
+        border: none;
+    }
+    a.btn.addExternalValue {
+        background-color: #E9ECF8;
+        color: #5570F1;
+        border: none;
+    }
+        
 </style>
 
 <!-- //@kiran@23062024#workflowApproveCheck - Disable question edit for Approved or Pending Approval 1,2 status -->
@@ -566,7 +584,7 @@ if (!$isQuestionCreationAvailable):
                                     </div>
                                 </div>
                             </div>
-                            <div class="m-portlet__body">
+                            <div class="m-portlet__body innerElements" id="innerElements_<?= $qvalue->question_id ?>">
                                 <div class="m-portlet__body">
                                     <div class="row">
                                         <div class="col-md-6">
@@ -629,26 +647,25 @@ if (!$isQuestionCreationAvailable):
                                             <!-- //@kiran@15042025#universal_tag_id -->
                                             
                                             <!-- end -->
-                                            <div class="col-md-4 mb-3 float-right">
-                                                <span style="padding: 8px;" class="btn btn-primary questionInfo" data-rel="<?= $qvalue->question_id ?>"> <img src="<?= site_url(); ?>assets/image_used/info-circle.svg"> Information</span>
-                                                <?php if (!$noQuestion) { ?>
-                                                    <span style="padding: 8px;" class="btn btn-primary cloneQuestion" data-rel="<?= $qvalue->question_id ?>"><img src="<?= site_url(); ?>assets/image_used/document-copy.svg"> Clone</span>
+                                            <div class="col-md-9 mb-3 float-right pr-0">
+                                                <span style="padding: 8px;" class="btn btn-danger removeQuestion float-right ml-3" data-rel="<?= $qvalue->question_id ?>"><img src="<?= site_url(); ?>assets/image_used/trash.svg" class="mr-2"> Delete</span>
+                                                <span style="padding: 8px;" class="btn btn-primary questionInfo float-right ml-3" data-rel="<?= $qvalue->question_id ?>"> <img src="<?= site_url(); ?>assets/image_used/info-circle.svg" class="mr-2"> Information</span>
+                                                <?php if ($qvalue->answer_type == "Dropdown") { ?>
+                                                    <span>
+                                                        <input type="hidden" name="dropdown_que_id[<?= $qvalue->question_id ?>]" value="<?= $qvalue->fvf_main_field_id; ?>">
+                                                        <a href="<?= site_url(); ?>admin/formviaform/option/question/add/<?= $qvalue->fvf_main_field_id; ?>" class="btn btn-primary add_dropdown_question float-right ml-3" style="padding: 10px;"> <img src="<?= site_url(); ?>assets/image_used/add icon blue.svg" class="mr-2"> Add Dropdown Question</a>
+                                                    </span>
                                                 <?php } ?>
-                                                <span style="padding: 8px;" class="btn btn-danger removeQuestion" data-rel="<?= $qvalue->question_id ?>"><i class="fa fa-trash"></i> Delete</span>
+                                                <!-- // for external api #vipin@04jan2023 -->
+                                                <?php  if ($qvalue->answer_type == "ExternalApi") { ?>
+                                                    <span>
+                                                        <a href="<?= site_url(); ?>admin/formviaform/question/external/add/<?= $fvf_main_form_id ?>/<?= $section_data->fvf_section_id; ?>/<?= $qvalue->fvf_main_field_id; ?>" class="btn btn-primary addExternalValue float-right ml-3" style="padding: 10px;"><img src="<?= site_url(); ?>assets/image_used/add icon blue.svg" class="mr-2"> Add External Api Values</a>
+                                                    </span>
+                                                <?php } ?>
+                                                <?php if (!$noQuestion) { ?>
+                                                    <span style="padding: 8px;" class="btn btn-primary cloneQuestion float-right ml-3" data-rel="<?= $qvalue->question_id ?>"><img src="<?= site_url(); ?>assets/image_used/document-copy.svg" class="mr-2"> Clone</span>
+                                                <?php } ?>
                                             </div>
-                                            <?php if ($qvalue->answer_type == "Dropdown") { ?>
-                                                <div class="col-md-12">
-                                                    <input type="hidden" name="dropdown_que_id[<?= $qvalue->question_id ?>]" value="<?= $qvalue->fvf_main_field_id; ?>">
-                                                    <a href="<?= site_url(); ?>admin/formviaform/option/question/add/<?= $qvalue->fvf_main_field_id; ?>" class="btn btn-primary add_dropdown_question"> <img src="<?= site_url(); ?>assets/image_used/Group 26086376.svg"> Add Dropdown Question</a>
-                                                </div>
-                                            <?php } ?>
-                                            <?php
-                                            // for external api #vipin@04jan2023
-                                            if ($qvalue->answer_type == "ExternalApi") { ?>
-                                                <div class="col-md-12">
-                                                    <a href="<?= site_url(); ?>admin/formviaform/question/external/add/<?= $fvf_main_form_id ?>/<?= $section_data->fvf_section_id; ?>/<?= $qvalue->fvf_main_field_id; ?>" class="btn btn-primary">Add External Api Values</a>
-                                                </div>
-                                            <?php } ?>
 
                                         </div>
                                         <!-- </div> -->
