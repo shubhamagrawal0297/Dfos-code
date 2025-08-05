@@ -1970,7 +1970,7 @@ class SiteFunction extends CI_Model
     public function uploadFileExtensionValidity($fileName, $fileType)
     {
         //excel,csv,ppt,word,txt,
-        $arr_val['image'] = array("png", "jpg", "jpeg");
+        $arr_val['image'] = array("png", "jpg", "jpeg","svg");
         // $arr_val['pdf'] = array("pdf");
         $arr_val['pdf'] = array("pdf", "PDF");
         $arr_val['video'] = array("mp4", "webm", "ogg", "mov", "wmv", "avi", "flv", "f4v", "swf");
