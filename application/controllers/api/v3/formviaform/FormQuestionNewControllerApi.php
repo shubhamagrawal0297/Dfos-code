@@ -58,7 +58,7 @@ class FormQuestionNewControllerApi extends REST_Controller
                 if ($fvf_main_ans_id):
                     if($rel_option_id) //@mitesh@02072025#HiddenQuestionDrillDown - If rel_option_id found then first find ref audit id and then get its answer
                     {
-                        $getRefQuestionAuditIdQuery = "SELECT a.ref_fvf_main_op_quest_audit_id FROM form_via_form_main_opt_quest_audits a LEFT JOIN form_via_form_main_opt_quest_audits b ON a.ref_fvf_main_op_quest_audit_id = b.fvf_main_op_quest_audit_id WHERE (a.fvf_main_ans_id = $fvf_main_ans_id OR b.fvf_main_ans_id = $fvf_main_ans_id) AND a.opt_question_id={$value->opt_question_id}";
+                        $getRefQuestionAuditIdQuery = "SELECT a.ref_fvf_main_op_quest_audit_id FROM form_via_form_main_opt_quest_audits a LEFT JOIN form_via_form_main_opt_quest_audits b ON a.ref_fvf_main_op_quest_audit_id = b.fvf_main_op_quest_audit_id WHERE (a.fvf_main_ans_id = $fvf_main_ans_id OR b.fvf_main_ans_id = $fvf_main_ans_id) AND a.opt_question_id={$value->opt_question_id} AND a.deleted_at = '0000-00-00 00:00:00' AND b.deleted_at = '0000-00-00 00:00:00'";
                         $getOptQuestionId = $this->db->query($getRefQuestionAuditIdQuery)->row();
                         
                         if($getOptQuestionId && $getOptQuestionId->ref_fvf_main_op_quest_audit_id)
