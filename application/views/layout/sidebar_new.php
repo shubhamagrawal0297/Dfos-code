@@ -2,6 +2,11 @@
 // Retrieve session data once
 $user_data = $this->session->userdata("is_user_logged_in");
 $company_data = $this->session->userdata("company_data");
+$selected_theme = isset($user_data['selected_theme']) ? $user_data['selected_theme'] : 1; // @bhavesh@15072025 - Default to old theme if not set
+$selected_theme = 1;
+if (is_url_in_patterns()){
+	$selected_theme = 2; // @bhavesh@15072025 - If URL matches pattern, set to new theme
+}
 
 // Extract individual fields
 $user_role = $user_data['USER_ROLE'];
@@ -13,7 +18,7 @@ $module_id = $user_data['module_id'];
 $module_weld_dashboard = $user_data['module_weld_dashboard'];
 $company_id = $company_data['company_id'];
 $super_dashboard_status = $company_data['super_dashboard_status'];
-$selected_theme = isset($user_data['selected_theme']) ? $user_data['selected_theme'] : 1; // @bhavesh@15072025 - Default to old theme if not set
+
 // Get view type and report list
 //$view_type = $this->input->get("view_type");//commented by @mitesh@15112024 - As this variable is not in use on sidebar.php page
 //$report_list = $this->Sitefunction->getIdWiseDataAllData("tbl_module_report_list", "module_id", $module_id);//commented by @mitesh@15112024 - As this variable is not in use on sidebar.php page
@@ -116,7 +121,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
         overflow-y: auto;
         display: inline-block;
     }
-    <?php if (isset($design_option) && $design_option) : ?>
+    <?php if ((isset($design_option) && $design_option) || $selected_theme == 2) : ?>
     .polygonImg { position: absolute; margin-top: 20px;}
     .setting-menu .fvfreport_subm {
         border: 1px solid #E2E6EB;
@@ -151,7 +156,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
             ?>
             <?php if (in_array($user_role, array(2))) : ?>
                 <li class="m-menu__item dashboardMenu" aria-haspopup="true">
-                    <a href="<?= site_url(); ?>admin/dashboard<?= $selected_theme == 2 ? '/new' : ''?>" class="m-menu__link ">
+                    <a href="<?= site_url(); ?>admin/dashboard<?= (isset($user_data['selected_theme']) && $user_data['selected_theme'] == 2) ? '/new' : ''?>" class="m-menu__link ">
                         <i class="m-menu__link-icon la la-home"></i>
                         <span class="m-menu__link-text">
                             dFOS
@@ -203,7 +208,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                         </span>
                         <i class="m-menu__ver-arrow la la-angle-right"></i>
                     </a>
-                    <?php if (isset($design_option) && $design_option) : ?>
+                    <?php if ((isset($design_option) && $design_option) || $selected_theme == 2) : ?>
                     <div class="m-menu__submenu m-menu__submenu--up setting-menu">
                         <!-- <span class="m-menu__arrow"></span> -->
                         <img class="polygonImg" src="<?= site_url()?>assets/image_used/Polygon 16.png" />
