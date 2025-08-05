@@ -2699,7 +2699,7 @@
         var mainApproverValue = '<?=$edit_data->approver_users?>';
         var mainApproverNode = '<?= ($edit_data->approver_node) ? $main_approver_node_arr[1] : ""?>';
         
-        $('#node-'+node_number_main[1]).find('.checksheetShowText').text('<?= $checksheetTitle;?> / <?=$control_number;?>');
+        $('#node-'+node_number_main[1]).find('.checksheetShowText').text('<?= $checksheetTitle;?> <?=$control_number?' / '.$control_number:'';?>');
         
         //Bind data-title attr to modal so it can be used when Sequential Modal bind 
         $('#node-'+node_number_main[1]).attr('data-title','<?= $checksheetTitle;?> / <?=$control_number;?>');

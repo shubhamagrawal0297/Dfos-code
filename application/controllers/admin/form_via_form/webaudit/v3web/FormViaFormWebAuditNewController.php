@@ -3627,7 +3627,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 $mainFormlist = $this->Sitefunction->getIdWiseData("form_via_form_main_forms", "fvf_main_form_id", $formId);
                 $columnstyle = $mainFormlist->fvf_main_form_style == 1 ? 'col-md-12' : ($mainFormlist->fvf_main_form_style == 2 ? 'col-md-6' : 'col-md-4');
 
-                $url  = site_url() . "api/v1/checksheet/audit/task/responsibility_list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&form_id=" . $fvf_main_form_id;
+                $url  = site_url() . "api/v1/checksheet/audit/task/responsibility_list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&form_id=" . $formId;
                 $apidata_responsbility = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
 
                 $value_sec = $apiData->section_data[0];
