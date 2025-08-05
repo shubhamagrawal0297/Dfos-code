@@ -2046,6 +2046,46 @@ if ($audit_data->is_nc_marked){
                 success: function(res) {
                     if (res.status) {
                         hiddenQuestionSelector.html(res.view);
+                        showRemarkInCloneAndDraft(hiddenQuestionSelector);//@mitesh@24072025#NextLevelHiddenQuestionRemark
+                        hiddenQuestionSelector.find('.DynamicSelectHidden').select2({
+                            placeholder: "--- Select Value ---",
+                            width: 'style'
+                        });
+
+                        //@mitesh@02072025#HiddenQuestionDrillDown - For existing answer - Draft or Clone. when Option is autoselected then based on its answer call further function
+                        hiddenQuestionSelector.find('.DynamicSelectHidden').each(function(){
+                            let selectedValue = $(this).val();
+                            if(selectedValue)
+                            {   
+                                let hiddenDrilldownParam = {
+                                    clone_id: "0",
+                                    section_id: section_id,
+                                    question_id: question_id,
+                                    selected_option_id: $(this).find('option:selected').attr("data-opt_question_id"),
+                                    rel_option_id: $(this).find('option:selected').attr("data-ans_opt_question_id"),
+                                    rel_option_value: $(this).val(),
+                                    fvf_main_ans_id: <?= $audit_data->fvf_main_ans_id ?>,
+                                    is_open_url: "0"
+                                };
+                                getNextLevelHiddenQuestion(hiddenDrilldownParam);
+                            }
+                        });
+
+                        // Bind change event only if the element exists
+                        hiddenQuestionSelector.find('.DynamicSelectHidden').on('change', function() {
+                            let selectedValue = $(this).val();
+                            let hiddenDrilldownParam = {
+                                clone_id: "0",
+                                section_id: section_id,
+                                question_id: question_id,
+                                selected_option_id: $(this).find('option:selected').attr("data-opt_question_id"),
+                                rel_option_id: $(this).find('option:selected').attr("data-ans_opt_question_id"),
+                                rel_option_value: $(this).val(),
+                                fvf_main_ans_id: "",
+                                is_open_url: "0"
+                            };
+                            getNextLevelHiddenQuestion(hiddenDrilldownParam);//Get Relational Drilldown 
+                        });
                     } else {
                         hiddenQuestionSelector.html("");
                     }

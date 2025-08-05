@@ -24,8 +24,45 @@
         $(".ans_opt_question_value_" + id + "_" + uniqueSectionCount).val(hiddenQuestionVal ? hiddenQuestionVal : "");
     }
 
+    // @mitesh@24072025#NextLevelHiddenQuestionRemark
+    function hideShowHiddenRemark(type,selectedElement,remarkClass)
+    {
+        if(type == 'dropdown') {
+            $selectedElement = $(selectedElement);
+            if ($selectedElement.find('option:selected').attr('data-is-option-remark-required') == '1') {
+                $("."+remarkClass).show();
+                $("."+remarkClass).find('textarea').removeAttr('disabled');
+            } else {
+                $("."+remarkClass).hide();
+                $("."+remarkClass).find('textarea').attr('disabled', 'disabled');
+            }
+        }
+        else if(type == 'checkbox' || type == 'radio') {
+            $selectedElement = selectedElement;
+            var hasRemarkRequired = false;
+            selectedElement.each(function () {
+                if ($(this).attr('data-is-option-remark-required') == 1) {
+                    hasRemarkRequired = true;
+                }
+            });
+
+            if (hasRemarkRequired) {
+                $("."+remarkClass).show();
+                $("."+remarkClass).find('textarea').removeAttr('disabled');
+            } else {
+                $("."+remarkClass).hide();
+                $("."+remarkClass).find('textarea').attr('disabled', 'disabled');
+            }
+        }
+    }
+
+    //@mitesh@24072025#NextLevelHiddenQuestionRemark
     function checkboxCheckedOptionQuestion(thisa, id, uniqueSectionCount = '0') { //@mitesh@31012025 #StoreHiddenQuestionId - Added uniqueSectionCount for proper selection
         var selectedId = ".checkboxQuestionOpQuestion_" + id + "_" + uniqueSectionCount;
+        var $checkboxes = $(thisa).parents('.question-ans-options').find(selectedId + ':checked');
+
+        hideShowHiddenRemark('checkbox', $checkboxes, 'remark-div-' + $(thisa).attr('data-class'));//@mitesh@24072025#NextLevelHiddenQuestionRemark
+
         var data = $(thisa).parents('.question-ans-options').find(selectedId + ':checked').map(function() {
             return this.value;
         }).get().join(',');
@@ -39,5 +76,142 @@
 
         //@mitesh@31012025 #StoreHiddenQuestionId
         $(".ans_opt_question_id_" + id + "_" + uniqueSectionCount).val(ansOptQuestionIds ? ansOptQuestionIds : "");
+    }
+
+    //@mitesh@24072025#NextLevelHiddenQuestionRemark
+    function radioCheckedOptionQuestion(thisa, id, uniqueSectionCount = '0') { //@mitesh@31012025 #StoreHiddenQuestionId - Added uniqueSectionCount for proper selection
+        var selectedId = ".radioQuestionOpQuestion_" + id + "_" + uniqueSectionCount;
+        var $radios = $(thisa).parents('.question-ans-options').find(selectedId + ':checked');
+
+        hideShowHiddenRemark('radio', $radios, 'remark-div-' + $(thisa).attr('data-class'));
+    }
+
+    // @mitesh@02072025#HiddenQuestionDrillDown
+    function getNextLevelHiddenQuestion(param)
+    {
+        if(!param)
+        {
+            return;
+        }
+    
+        var nextLevelHiddenQuestionSelector = $(`.answer-div-${param.question_id}-${param.selected_option_id}-${param.clone_id}`);
+        $.ajax({
+            url: site_url + `admin/web/formviaform/get-hidden-question`,
+            type: "POST",
+            dataType: 'JSON',
+            beforeSend: function() {
+                $("#loading_ajax").show();
+            },
+            data: {
+                clone_id: param.clone_id,
+                section_id: param.section_id,
+                question_id: param.question_id,
+                selected_option_id: param.selected_option_id,
+                fvf_main_ans_id: param.fvf_main_ans_id?param.fvf_main_ans_id:"",
+                rel_option_id: param.rel_option_id?param.rel_option_id:"0",
+                is_open_url: param.isOpenUrl?param.isOpenUrl:"0",
+                is_clone_icon: param.is_clone_icon?param.is_clone_icon:"0"//@mitesh@31072025#HiddenQuestionDrillDown
+            },
+            success: function(res) {
+                if (res.status) {
+                    nextLevelHiddenQuestionSelector.html(res.view);
+                    // Initialize select2
+                    nextLevelHiddenQuestionSelector.find('.DynamicSelectHidden').select2({
+                        placeholder: "--- Select Value ---",
+                        width: 'style'
+                    });
+                    bindSliderJs();
+                    bindCommonFunctions(); //@mitesh@02072025#HiddenQuestionDrillDown - Bind common functions for datepicker, timepicker, etc.
+
+                    showRemarkInCloneAndDraft(nextLevelHiddenQuestionSelector);//@mitesh@25072025#NextLevelHiddenQuestionRemark
+                } else {
+                    nextLevelHiddenQuestionSelector.html("");
+                }
+            },
+            complete: function() {
+               $("#loading_ajax").hide();
+            },
+            error: function(jqXHR, exception) {
+                console.log("Error while fetching hidden question data");
+                console.log(jqXHR);
+                nextLevelHiddenQuestionSelector.html("");
+                $("#loading_ajax").hide();
+            }
+        });
+    }
+
+    //@mitesh@25072025#NextLevelHiddenQuestionRemark - Show remark in clone and draft
+    function showRemarkInCloneAndDraft(hiddenQuestionSelector)
+    {
+        $(hiddenQuestionSelector).find('input[type="radio"]:checked, input[type="checkbox"]:checked, select').each(function () {
+            var $el = $(this);
+            var fieldType = $el.attr('type') || this.tagName.toLowerCase();
+            var nameOrId = $el.attr('name') || $el.attr('id');
+            var value;
+
+            if (fieldType === 'select') {
+                value = $el.val(); // selected option value
+                selectedOption = $el.find('option:selected');
+                if(selectedOption.length) {
+                    hideShowHiddenRemark('dropdown',$el, 'remark-div-' + $el.attr('data-class'));
+                }
+            } else {
+                hideShowHiddenRemark('checkbox',$el, 'remark-div-' + $el.attr('data-class'));
+            }
+
+            console.log("Field:", nameOrId, "| Type:", fieldType, "| Value:", value);
+        });
+    }
+    
+    //@mitesh@02072025#HiddenQuestionDrillDown - Moved from formviaform_mainform_audit_screen.php to here as it is common for all new form and edit form
+    function bindCommonFunctions() {
+        //DateTimePicker
+        $(document).on('focus', '.m_datetimepicker_datetime', function() {
+            $(this).datetimepicker({
+                todayHighlight: true,
+                autoclose: true,
+                format: 'yyyy-mm-dd hh:ii:ss', //@kiran@31052024
+            })
+        });
+
+        //Date Only #@mitesh@16042025#DateInput=DatePicker
+        $(document).on('focus', '.m_datetimepicker_date', function() {
+            var $this = $(this);
+
+            if ($this.data('datepicker')) {
+                return; // already initialized
+            }
+
+            var startDate = $this.attr('data-start-date');
+            var endDate = $this.attr('data-end-date');
+
+            $this.datepicker({
+                format: 'yyyy-mm-dd',
+                todayHighlight: true,
+                autoclose: true,
+                startDate: startDate,
+                endDate: endDate
+            });
+        });
+
+        //Timepicker
+        $(document).on('focus', '.m_datetimepicker_time', function() {
+            $(this).timepicker({
+                showMeridian: false,
+                minuteStep: 1,
+                todayHighlight: true,
+                secondStep: 1, //@kiran@31052024
+                showSeconds: true, //@kiran@31052024
+                autoclose: true
+            })
+            .on('show.timepicker', function() { //@mitesh@16062025
+                // Make the hour, minute, and second inputs inside the popup readonly
+                setTimeout(function() {
+                    $('.bootstrap-timepicker-widget input.bootstrap-timepicker-hour').attr('readonly', true);
+                    $('.bootstrap-timepicker-widget input.bootstrap-timepicker-minute').attr('readonly', true);
+                    $('.bootstrap-timepicker-widget input.bootstrap-timepicker-second').attr('readonly', true);
+                }, 10);
+            });
+        });
     }
 </script>
