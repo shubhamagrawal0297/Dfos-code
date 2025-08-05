@@ -735,13 +735,20 @@
         color: #5670F1;
     }
 
-    .uploadImageButton { position: absolute; margin-left: 18px; z-index:1; padding: 0; background-color: #E9ECF8; width: 10.5%; height: 6%; color: #5570F1; text-transform: none; border-radius: 4px; font-size: 14px; font-weight: 400; }
+    .uploadImageButton { position: absolute; margin-left: 18px; z-index:1; padding: 0; background-color: #E9ECF8; width: 200px; height: 40px; color: #6C7D91; text-transform: none; border-radius: 4px; font-size: 14px; font-weight: 400; border: 1px solid #E1E2E9; }
     .uploadImageButton img { width: 16px; height: 16px; }
-    .previewBtn { visibility: visible; position: absolute; margin-left: 18px; width: 6.3%; height: 6%; margin-top: 10px !important; border-radius: 4px; background-color: #E9ECF8; color: #5570F1; font-weight: 400; font-size: 14px; padding: 0;}
-    .delete-section-image { position: absolute; margin-left: 8.5%; margin-top: 10px; background-color: #FDE4E4; padding: 0; padding-top: 0.7%; text-align: center; width: 3%; height: 6%; border-radius: 4px;}
+    .previewBtn { visibility: visible; display: inline-block; float: left; margin-left: 18px; width: 140px; height: 40px; margin-top: 10px !important; border-radius: 4px; background-color: #E9ECF8; color: #6C7D91; font-weight: 400; font-size: 14px; padding: 7px 8.5px; border: 1px solid #E1E2E9; }
+    .previewBtn img { width: 24px; height: 24px; margin-right: 8px;}
+    .delete-section-image { display: inline-block; float: left; margin-left: 15px; margin-top: 10px; background-color: #FDE4E4; padding: 0; padding-top: 8px; text-align: center; width: 40px; height: 38px; border-radius: 4px;}
 
-    .section-list-container .section-name { background-color: #F8FAFC; border: 1px solid #E1E2E9; padding: 12px 20px; border-radius: 5px;}
-    .section-list-container .section-name li strong { margin-left: 12px; color: #45464E }
+    .section-list-container .section-name, .section-list-container .questions-name { background-color: #F8FAFC; border: 1px solid #E1E2E9; padding: 12px 20px; border-radius: 5px; margin-bottom: 15px; cursor: pointer;}
+    .section-list-container .section-name li strong, .section-list-container .questions-name li strong { margin-left: 12px; color: #45464E; }
+    .section-list-container .section-name li, .section-list-container .questions-name li { list-style: none;}
+    img.dragIcon {
+        float: right;
+        margin-top: 7px;
+    }
+    .back-btn, .change-previewbtn, .addQuestion { background-color: #F8FAFC !important; margin-top: 14px !important; border: none; color: #45464E; height: 38px; line-height: 22px;}
 </style>
 
 <script>

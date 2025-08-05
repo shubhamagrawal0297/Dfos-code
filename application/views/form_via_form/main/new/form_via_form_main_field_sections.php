@@ -346,13 +346,13 @@ if ($mainform_data->is_informationform == 1) {
                 </a>
             </div>
             <?php } ?>
-            <?php if ($is_show && $isSetupInfraNewAvailable) { ?>
+            <?php /*if ($is_show && $isSetupInfraNewAvailable) { ?>
             <div class="btn-div">
                 <a href="<?= site_url(); ?>admin/formviaform/main/field/setup-infra-new/<?= $fvf_main_form_id; ?>" class="btn btn-twins disable-section-buttons-1">
                     Setup Infra New
                 </a>
             </div>
-            <?php } ?>
+            <?php }*/ ?>
             <?php if ($isExcelExportAvailable) { ?>
             <div class="btn-div">
                 <a href="<?= site_url(); ?>admin/formviaform/main/field/export-excel/<?= $fvf_main_form_id; ?>" class="btn btn-twins disable-section-buttons-1">
@@ -461,8 +461,8 @@ if ($mainform_data->is_informationform == 1) {
 
             <div class="m-portlet__body">
             <?php foreach ($sections as $section) : ?>
-                <div class="m-accordion m-accordion--default">
-                    <div class="m-accordion__item" style="display: inline-block; width: 86%;">
+                <div class="m-accordion m-accordion--default" style="width: 100%; display: inline-block">
+                    <div class="m-accordion__item" style="display: inline-block; width: 80%; float: left;">
                         <div class="m-accordion__item-head">
                             <span class="m-accordion__item-title">
                                 <a href="<?= site_url(); ?>admin/formviaform/main/field/sections-questions/<?= $fvf_main_form_id; ?>/<?= $section->fvf_section_id; ?>">
@@ -503,10 +503,10 @@ if ($mainform_data->is_informationform == 1) {
                                 </a>
                                 <img title="Click here to preview" onclick="showDetails('<?= $existingImage; ?>')"  class="m-2 ml-3" style="cursor:pointer" width="20px" src="<?= $existingImage ?>" alt="">
                             </div> -->
-                            <button title="Preview Image" type="button" onclick="showDetails('<?= $existingImage; ?>')" class="btn hidden mt-3 previewBtn"> Preview </button>
+                            <button title="View Image" type="button" onclick="showDetails('<?= $existingImage; ?>')" class="btn hidden mt-3 previewBtn"><img src="<?=site_url();?>assets/image_used/gallery.svg" style="margin-right: 8px;"> View Image </button>
                             <a title="Remove section image" class="delete-section-image" data-section-id="<?= $section->fvf_section_id ?>" data-form-id="<?= $mainform_data->fvf_main_form_id ?>" href="javascript:void(0);"><img src="<?= site_url(); ?>assets/image_used/trash.svg?>" alt="Delete" class="deleteIcon ml-0"> </a>
                         <?php } else { ?>
-                            <button title="Add Image" type="button" class="btn hidden mt-3 uploadImageButton" data-section-id="<?= $section->fvf_section_id ?>" data-form-id="<?= $mainform_data->fvf_main_form_id ?>"><img src="<?=site_url();?>assets/image_used/add icon blue.svg" width="16px" style="margin-right: 8px;">Add image</button>
+                            <button title="Upload Image" type="button" class="btn hidden mt-3 uploadImageButton" data-section-id="<?= $section->fvf_section_id ?>" data-form-id="<?= $mainform_data->fvf_main_form_id ?>"><img src="<?=site_url();?>assets/image_used/Addicongray.svg" width="16px" style="margin-right: 8px;">Upload image</button>
                         <?php } ?>
                         <input type="file" class="imageUploadInput" id="imageUploadInput_<?= $section->fvf_section_id ?>" data-section-id="<?= $section->fvf_section_id ?>" data-form-id="<?= $mainform_data->fvf_main_form_id ?>" style="display:none;" accept="image/*">
                         <?php 

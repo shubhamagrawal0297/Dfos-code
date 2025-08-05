@@ -1,48 +1,4 @@
 <?php $this->load->view("layout/header"); ?>
-<style type="text/css">
-    .section-name {
-        background: lightgrey;
-        padding: 5px;
-        margin-bottom: 10px;
-    }
-
-    .section-name>a>li {
-        list-style: none;
-    }
-
-    .section-name>a>li>strong {
-        padding: 5px;
-        color: black;
-        font-weight: bold;
-        margin-bottom: 0;
-    }
-
-    .section-name>a {
-        text-decoration: none;
-    }
-    .section-name {
-        background-color: lightgray;
-        padding: 15px;
-        border-radius: 10px;
-        font-size: 15px;
-        margin-bottom: 15px;
-        cursor: pointer;
-    }
-
-    .ui-state-highlight {
-        height: 3.2rem;
-        /* Adjust height to match your sections */
-        background-color: #f0f0f0;
-        /* Light background color */
-        border: 2px dashed #ccc;
-        /* Dashed border */
-        margin-bottom: 10px;
-    }
-    img.dragIcon {
-        float: right;
-        margin-top: 7px;
-    }
-</style>
 <link rel="stylesheet" href="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.css">
 
 <div id="section-question-data">
