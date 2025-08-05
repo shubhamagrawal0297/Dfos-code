@@ -542,7 +542,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     for ($sCount = 0; $sCount < $totalSections; $sCount++) {
     ?>
         $('.DynamicSelect_' + <?= $sCount ?>).select2({
-            placeholder: "--- Select ---",
+            placeholder: "--- Select Value ---",
             width:'style'
         });
     <?php
@@ -612,7 +612,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
     function repeatSection(thiselement, section_id, form_id, section_repeat_no = 0) {
         if (!repeatSectionCount[section_id]) { //if no object for same saction id found then initialize it with 1
-            repeatSectionCount[section_id] = 1;
+            // repeatSectionCount[section_id] = 1;
+            repeatSectionCount[section_id] = $(`input[name='fvf_section_name[${section_id}]']`).length;//@mitesh@01082025#RepeatSectionCounterBug
         }
         let repeatSectionNumber = repeatSectionCount[section_id]; //Pass this value to create repeat secion html - to bind [0-0], [1-0] input name
         var nextRepeatSectionNumber = repeatSectionNumber + 1;
@@ -672,6 +673,26 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         $(".section_delete_div_" + section_id).show();
                     }
                     // end@mitesh07052025#FeatureAuditEdit - Hide delete button if only 1 section left of same section id in repeat
+
+
+                    // @mitesh@21072025#FeatureApiAnsTypeExcludeSameOption 
+                    $(`.api-select-${nextRepeatSectionNumber}[data-section-id='${section_id}']`).each(function() {
+                        var apiQuestionSelector = $(this);
+                        var selectedQuestionId = $(this).attr("data-question-id"); //New binded div having api answer type -- on click of repeat section
+                        
+                        $(".api_answer_type_exclude_option").each(function() {
+                            var selectedValue = $(this).val(); // Get the selected value from the select tag
+                            var question_id = $(this).attr("data-question-id"); // Get question ID from the select tag
+                            var selectedOption = $(this).find("option:selected");
+                            var answer = selectedOption.text().trim(); // Get selected option text (answer)
+                            var option_id = selectedOption.attr("data-optionid"); // Get option ID
+                            var excludeSameOption = $(this).attr("data-exclude-same-option"); // if exclude same option == 1 then and then remove the selected option in repeat section
+
+                            if (question_id && option_id && selectedValue && (selectedQuestionId == question_id) && excludeSameOption == 1) {
+                                apiQuestionSelector.find(`option[value='${selectedValue}']`).remove();
+                            }
+                        });
+                    });
                 }
             }
         });
@@ -2311,6 +2332,29 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     }
 
     $(function() {
+
+        //@mitesh@01082025#RepeatSectionCounterBug-Start - Rebind repeat section number on load
+        let prevValue = null;
+
+        $(`input[name^='fvf_section_name[']`).each(function () {
+            const $input = $(this);
+            const nameAttr = $input.attr('name');
+
+            // Extract section_id from the name using RegExp
+            const match = nameAttr.match(/^fvf_section_name\[(\d+)\]$/);
+            if (!match) return;
+
+            const section_id = match[1];
+            const currentValue = $input.val();
+
+            // Compare with previous value
+            if (prevValue == null || currentValue !== prevValue) {
+                repeatSectionNumberBinding(section_id);
+            }
+
+            prevValue = currentValue;
+        });
+        //@mitesh@01082025#RepeatSectionCounterBug-End
 
         $(".dropdownAnswertype").each(function() { //@mitesh@22052025 - When there is preselected values in dropdown then call dropdownselected event for further processing
             if ($(this).val()) {

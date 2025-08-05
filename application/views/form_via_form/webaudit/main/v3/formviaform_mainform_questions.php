@@ -769,14 +769,26 @@
                                 data-sectionkey = section repeat number
                                 data-question-id = question id added                        
                             */
+
+                            // @mitesh@21072025#FeatureApiAnsTypeExcludeSameOption -- if drilldown_exclude_same_option == 1 then and then exclude will work else work normal
+                            $excludeOption = []; 
+                            if(isset($value_sec->saved_api_answer_data) && $value_sec->saved_api_answer_data && $value->drilldown_exclude_same_option == 1)
+                            {
+                                $apiAnswers = $value_sec->saved_api_answer_data;
+                                $excludeOption = isset($apiAnswers->{$value->fvf_main_field_id}) ? $apiAnswers->{$value->fvf_main_field_id} : [];
+                                $excludeOption = array_values(array_filter($excludeOption, function($v) use ($queAnswer) {
+                                    return $v !== $queAnswer;
+                                }));
+                            }
                         ?>
                             <select
                                 data-fieldtype='api'
                                 data-questionid="<?= $value->fvf_main_field_id; ?>"
                                 data-question-sequence="<?= $question_count + 1 ?>"
-                                class="<?= in_array($value->fvf_main_field_type, $drillDownEnabledAnswerTypes) ? 'dropdown_answer_type_drilldown' : '' ?> required_input form-control DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> api_answer_type_<?= $value->fvf_main_field_id; ?> question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
+                                class="<?= in_array($value->fvf_main_field_type, $drillDownEnabledAnswerTypes) ? 'dropdown_answer_type_drilldown' : '' ?> required_input form-control DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> api_answer_type_<?= $value->fvf_main_field_id; ?> question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> api-select-<?= $uniqueSectionCount ?> api_answer_type_exclude_option"
                                 data-question-type='<?= $value->fvf_main_field_type ?>'
                                 data-section-id="<?= $value_sec->fvf_section_id; ?>"
+                                data-exclude-same-option="<?= $value->drilldown_exclude_same_option; ?>"
                                 id="api_answer_type_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>"
                                 name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>]"
                                 onchange="return apiDropdownChange(this,'<?= $value->fvf_main_field_id; ?>','<?= $uniqueSectionCount ?>')"
@@ -786,6 +798,12 @@
                                 <option value="">--- Select Value ---</option>
                                 <?php
                                 foreach ($value->field_options as $key_op => $value_op) {
+
+                                    // @mitesh@21072025#FeatureApiAnsTypeExcludeSameOption
+                                    if($excludeOption && in_array($value_op->fvf_main_field_option_name, $excludeOption)) {
+                                        continue; // Skip options that are in the exclude list
+                                    }
+                                    
                                     //@mitesh@09012025 #isDefaultAnsAccept //@mitesh@15052025#AutofillAns
                                     if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer && $key_op == 0) {
                                         $queAnswer = $value_op->fvf_main_field_option_name;

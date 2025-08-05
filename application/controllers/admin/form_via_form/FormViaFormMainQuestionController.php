@@ -3141,6 +3141,9 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $is_submit_onselect[$qkey] = 0;
             }
 
+            //@mitesh@19032025#DrillDownExcludeRepeatSelection
+            $drilldown_exclude_same_option = $this->input->post("drilldown_exclude_same_option_".strtolower($ans_type)); //@mitesh@23072025#DrillDownExcludeRepeatSelection
+
             //@gunjan@13072024 - Add informationTextColor,informationCheckbox, specificationTextColor,specificationCheckbox for question informationa nd specification in json format
             $infoData = array();
             for ($i = 1; $i <= 5; $i++) {
