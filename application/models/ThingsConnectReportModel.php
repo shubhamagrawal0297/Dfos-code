@@ -245,6 +245,8 @@ Class ThingsConnectReportModel extends CI_Model
         }
         
         foreach ($result as $key => $value) {
+
+
            
             $value->rejection_qty = $this->db->query("SELECT sum(rejection_quantity) as rejected_qty FROM tbl_up_down_time_reason WHERE resource_id = ".$value->machine_id." AND model_id = ".$value->model_id." AND  reason_date = '".$value->shift_date."' AND start_time = '".$value->shift_hour_start."' AND end_time = '".$value->shift_hour_end."'")->row()->rejected_qty ?? 0;
 
@@ -266,6 +268,8 @@ Class ThingsConnectReportModel extends CI_Model
 
             if(isset($arg['is_api']) && $arg['is_api'] == true){
                 $value->rejection_list = $this->SitefunctionIot->get_data_by_id("tbl_up_down_time_reason","resource_id",$value->machine_id,"id,model_id,rejection_quantity,rejection_weight,reason_id,station_master_id,remark",array("reason_date"=>$value->shift_date,"start_time"=>$value->shift_hour_start,"end_time"=>$value->shift_hour_end, "model_id" => $value->model_id),"id","ASC");
+
+                $value->cavity_weight = $this->SitefunctionIot->get_data_by_id("tbl_mould_planning","mould_id",$value->model_id,"cavity_weight")[0]->cavity_weight ?? '';
             }
 
             $data[$key] = $value;
