@@ -262,10 +262,12 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
         q_countar++;
         $("#sample_1").append(row_html);
 
+        //@mitesh@05082025
         $(".fvf-report-div select").select2({
             placeholder: "Select Report",
             allowClear: true,
-            width: '100%'
+            width: '100%',
+            dropdownParent: $('#fvf_report-model')
         });
     });
     $("#sample_1").on('click', '.remove_kpi2', function() {
