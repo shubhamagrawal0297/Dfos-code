@@ -58,14 +58,14 @@ class FormQuestionNewControllerApi extends REST_Controller
                 if ($fvf_main_ans_id):
                     if($rel_option_id) //@mitesh@02072025#HiddenQuestionDrillDown - If rel_option_id found then first find ref audit id and then get its answer
                     {
-                        $arg_clone_option = array("fvf_main_ans_id" => $fvf_main_ans_id);
-
-                        $getRefAuditId = $this->Sitefunction->fetchData("form_via_form_main_opt_quest_audits", $arg_clone_option, "ans_opt_question_id,ans_opt_question_value,fvf_main_op_quest_audit_id")[0] ?? (object)array();
-                        if($getRefAuditId && $getRefAuditId->fvf_main_op_quest_audit_id)
+                        $getRefQuestionAuditIdQuery = "SELECT a.ref_fvf_main_op_quest_audit_id FROM form_via_form_main_opt_quest_audits a LEFT JOIN form_via_form_main_opt_quest_audits b ON a.ref_fvf_main_op_quest_audit_id = b.fvf_main_op_quest_audit_id WHERE (a.fvf_main_ans_id = $fvf_main_ans_id OR b.fvf_main_ans_id = $fvf_main_ans_id) AND a.opt_question_id={$value->opt_question_id}";
+                        $getOptQuestionId = $this->db->query($getRefQuestionAuditIdQuery)->row();
+                        
+                        if($getOptQuestionId && $getOptQuestionId->ref_fvf_main_op_quest_audit_id)
                         {
                             //@mitesh@02072025#HiddenQuestionDrillDown - answer_type is added to get answer type from ref audit - to identify if current question answer type and previously stored answer type is same
                             //@mitesh@25072025#NextLevelHiddenQuestionRemark - answer_remark added to get remark of hidden question
-                            $arg_clone_option = array("ref_fvf_main_op_quest_audit_id" => $getRefAuditId->fvf_main_op_quest_audit_id,"opt_question_id" => $value->opt_question_id);
+                            $arg_clone_option = array("ref_fvf_main_op_quest_audit_id" => $getOptQuestionId->ref_fvf_main_op_quest_audit_id,"opt_question_id" => $value->opt_question_id);
                             $value->answer_object_hide = $this->Sitefunction->fetchData("form_via_form_main_opt_quest_audits", $arg_clone_option, "fvf_main_op_quest_answer as answer,answer_type,is_value,'' as answer_type_image_url,created_at,ans_opt_question_id,ans_opt_question_value,fvf_main_op_quest_audit_id,fvf_main_op_quest_answer_remark as answer_remark")[0] ?? (object)array();
                         }
                     }
