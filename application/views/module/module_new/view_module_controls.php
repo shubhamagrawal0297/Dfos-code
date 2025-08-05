@@ -112,6 +112,11 @@ $this->load->view("layout/header");
     }
     .controls_btn span.m-switch span { margin-right: 10px}
     .m-switch input:checked ~ span:before { box-shadow: none;}
+
+    .modal-dialog {
+        max-width: 95%;
+        margin: 0;
+    }
 </style>
 <div class="m-content">
     <?php $this->load->view('module/module_new/module_header'); ?>
@@ -1046,6 +1051,13 @@ $this->load->view("layout/header");
                 },
                 success: function(response) {
                     $(".fvf-report-div").html(response);
+                    //@mitesh@05082025
+                    $(".fvf-report-div select").select2({
+                        placeholder: "Select Report",
+                        allowClear: true,
+                        width: '100%',
+                        dropdownParent: $('#fvf_report-model')
+                    });
                     $('#fvf_report-model').modal('toggle');
                 }
             });
