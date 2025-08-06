@@ -87,6 +87,10 @@ class FormQuestionNewControllerApi extends REST_Controller
                 $questionOptions = [];
                 if (in_array($value->answer_type, ["Dropdown", "Radio", "Checkbox"])):
                     $questionOptions = $this->getHideQuestionOptions(array("answer_type" => $value->answer_type, "opt_question_id" => $value->opt_question_id));
+                    if(!$questionOptions) //@mitesh@06082025#Remove Hidden Question if there are no options in it
+                    {
+                        continue;
+                    }
                 endif;
                 if ($value->answer_type == 'Material' && $value->question_material):
                     $questionOptions = $this->getHideQuestionOptions(array("answer_type" => $value->answer_type, "question_material" => $value->question_material));
