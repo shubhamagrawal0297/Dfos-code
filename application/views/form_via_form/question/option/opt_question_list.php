@@ -537,13 +537,31 @@ $this->load->view("layout/header");
         if(rowCount <=1) return;
         var id = $(el).attr("rel");
         if(typeof id !='undefined'){
-            var confirm_action = confirm("Are you sure to delete!");
-            if (confirm_action == true) {
-                removeCloneRowFromDatabase(id);
-            }else{
-                return false;
-            }
+            //@mitesh@06082025#BugDeleteHiddenOptions - Confirm before deleting
+            Swal.fire({
+                title: "Are you sure?",
+                text: "Do you really want to delete this?",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#d33",
+                cancelButtonColor: "#3085d6",
+                confirmButtonText: "Yes, delete it!",
+                cancelButtonText: "Cancel"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    removeCloneRowFromDatabase(id);
+                    removeRow(el,$tableBody)
+                }
+            });
         }
+        else
+        {
+            removeRow(el,$tableBody);
+        }
+    }
+
+    function removeRow(el,$tableBody)
+    {
         $(el).parents("tr").fadeOut('slow', function () {
             $(el).parents("tr").remove();
             $(el).remove();
