@@ -864,10 +864,14 @@ class DigitaltwinController extends CI_Controller {
 
                 $plant_start = $startDate.' '.$starttime;
                 $plant_end = $endDate.' '.$endtime;
+
+                $model_name = $this->SitefunctionIot->get_data_by_id("tbl_mould_planning","mould_id",$mouldId,"mould_name",array(),"","","","row")->mould_name ?? "";
+
                 $dataArray = array(
                     // "location_id" => $location_id,
                     "line_id" => $line_id,
                     "mould_id" => $mouldId,
+                    "model_name" => $model_name,
                     "shift_id" => !empty($shift_id[$key]) ? $shift_id[$key] : 0,
                     "confidence" => !empty($confidence[$key]) ? $confidence[$key] : 0,
                     "plan_date" => !empty($plandate[$key]) ? date('Y-m-d',strtotime($plandate[$key])) : date('Y-m-d',strtotime(str_replace('/', '-', $start_date[$key]))),
@@ -1352,9 +1356,12 @@ class DigitaltwinController extends CI_Controller {
                     continue;
                 }
 
+                $model_name = $this->SitefunctionIot->get_data_by_id("tbl_mould_planning","mould_id",$mouldId,"mould_name",array(),"","","","row")->mould_name ?? "";
+
                 $dataArray = array(
                     "location_id" => $location_id,
                     "mould_id" => $mouldId,
+                    "model_name" => $model_name,
                     "shift_id" => !empty($shift_id[$key]) ? $shift_id[$key] : 0,
                     "confidence" => !empty($confidence[$key]) ? $confidence[$key] : 0,
                     "plan_date" => !empty($plandate[$key]) ? date('Y-m-d',strtotime($plandate[$key])) : date('Y-m-d',strtotime(str_replace('/', '-', $start_date[$key]))),
