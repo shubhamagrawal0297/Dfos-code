@@ -158,7 +158,7 @@ class FormQuestionNewControllerApi extends REST_Controller
             $this->db->from("form_via_form_main_fields_opt_question_options qoq");
             $this->db->join("form_via_form_main_fields_opt_questions qo", "qo.rel_option_id = qoq.ans_opt_question_id", "LEFT");
             $this->db->where("qoq.opt_question_id", $arg['opt_question_id']);
-            $this->db->where("qoq.deleted_at", "0000-00-00 00:00:00");
+            //$this->db->where("qoq.deleted_at", "0000-00-00 00:00:00");//@mitesh@06082025
             $this->db->group_by("qoq.ans_opt_question_id"); // Group by unique identifier from qoq
             $res = $this->db->get();
 
