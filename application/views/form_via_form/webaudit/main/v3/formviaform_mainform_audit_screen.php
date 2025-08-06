@@ -542,7 +542,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     for ($sCount = 0; $sCount < $totalSections; $sCount++) {
     ?>
         $('.DynamicSelect_' + <?= $sCount ?>).select2({
-            placeholder: "--- Select ---",
+            placeholder: "--- Select Value ---",
             width:'style'
         });
     <?php
@@ -612,7 +612,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
     function repeatSection(thiselement, section_id, form_id, section_repeat_no = 0) {
         if (!repeatSectionCount[section_id]) { //if no object for same saction id found then initialize it with 1
-            repeatSectionCount[section_id] = 1;
+            // repeatSectionCount[section_id] = 1;
+            repeatSectionCount[section_id] = $(`input[name='fvf_section_name[${section_id}]']`).length;//@mitesh@01082025#RepeatSectionCounterBug
         }
         let repeatSectionNumber = repeatSectionCount[section_id]; //Pass this value to create repeat secion html - to bind [0-0], [1-0] input name
         var nextRepeatSectionNumber = repeatSectionNumber + 1;
@@ -672,6 +673,26 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         $(".section_delete_div_" + section_id).show();
                     }
                     // end@mitesh07052025#FeatureAuditEdit - Hide delete button if only 1 section left of same section id in repeat
+
+
+                    // @mitesh@21072025#FeatureApiAnsTypeExcludeSameOption 
+                    $(`.api-select-${nextRepeatSectionNumber}[data-section-id='${section_id}']`).each(function() {
+                        var apiQuestionSelector = $(this);
+                        var selectedQuestionId = $(this).attr("data-question-id"); //New binded div having api answer type -- on click of repeat section
+                        
+                        $(".api_answer_type_exclude_option").each(function() {
+                            var selectedValue = $(this).val(); // Get the selected value from the select tag
+                            var question_id = $(this).attr("data-question-id"); // Get question ID from the select tag
+                            var selectedOption = $(this).find("option:selected");
+                            var answer = selectedOption.text().trim(); // Get selected option text (answer)
+                            var option_id = selectedOption.attr("data-optionid"); // Get option ID
+                            var excludeSameOption = $(this).attr("data-exclude-same-option"); // if exclude same option == 1 then and then remove the selected option in repeat section
+
+                            if (question_id && option_id && selectedValue && (selectedQuestionId == question_id) && excludeSameOption == 1) {
+                                apiQuestionSelector.find(`option[value='${selectedValue}']`).remove();
+                            }
+                        });
+                    });
                 }
             }
         });
@@ -1282,7 +1303,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         var fvfAnswerId = selectedDropdown.find('option:selected').data('fvf-answer-id');
         var selectedOptionId = selectedDropdown.find('option:selected').data('optionid');
         var sectionId = selectedDropdown.data('section-id');
-        getHiddenQuestions(isParentQuestion, question_id, selectedOptionId, sectionId, fvfAnswerId, cloneId); //#Pending - Change UI of Hidden question list as per new ui whereever required to change it
+        getHiddenQuestions(isParentQuestion, question_id, selectedOptionId, sectionId, fvfAnswerId, cloneId);
         //@end@mitesh@02072024-get hidden question
 
         var thisNc = $(".ncmarked_" + questionSelector);
@@ -1864,33 +1885,96 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 url: site_url + `admin/web/formviaform/get-hidden-question`,
                 type: "POST",
                 dataType: 'JSON',
+                beforeSend: function() {
+                    $("#loading_ajax").show();
+                },
                 data: {
                     clone_id: cloneId,
                     section_id: section_id,
                     question_id: question_id,
                     selected_option_id: selected_option_id,
                     fvf_main_ans_id: fvfAnswerId,
-                    is_open_url: isOpenUrl
+                    is_open_url: isOpenUrl,
+                    is_clone_icon: "<?= $is_clone_icon ?>",//@mitesh@31072025#HiddenQuestionDrillDown
                 },
                 success: function(res) {
                     if (res.status) {
                         hiddenQuestionSelector.html(res.view);
-                        if (res.data[0].answer_type == "Dropdown") {
-                            $('.DynamicSelectHidden').select2({
+                        $("#loading_ajax").hide();
+
+                        showRemarkInCloneAndDraft(hiddenQuestionSelector);//@mitesh@25072025#NextLevelHiddenQuestionRemark
+
+                        // @mitesh@02072025#HiddenQuestionDrillDown
+                        if (hiddenQuestionSelector.find('.DynamicSelectHidden').length > 0) {
+
+                            //@mitesh@02072025#HiddenQuestionDrillDown - For existing answer - Draft or Clone. when Option is autoselected then based on its answer call further function
+                            hiddenQuestionSelector.find('.DynamicSelectHidden').each(function(){
+                                let selectedValue = $(this).val();
+                                if(selectedValue)
+                                {   
+                                    let hiddenDrilldownParam = {
+                                        clone_id: cloneId?cloneId:"0",
+                                        section_id: section_id,
+                                        question_id: question_id,
+                                        selected_option_id: $(this).find('option:selected').attr("data-opt_question_id"),
+                                        rel_option_id: $(this).find('option:selected').attr("data-ans_opt_question_id"),
+                                        rel_option_value: $(this).val(),
+                                        fvf_main_ans_id: fvfAnswerId,
+                                        is_open_url: isOpenUrl,
+                                        is_clone_icon: "<?= $is_clone_icon ?>",
+                                    };
+                                    getNextLevelHiddenQuestion(hiddenDrilldownParam);
+                                }
+                            });
+                            
+                            // Initialize select2
+                            hiddenQuestionSelector.find('.DynamicSelectHidden').select2({
                                 placeholder: "--- Select Value ---",
-                                width:'style'
+                                width: 'style'
+                            });
+
+                            // Bind change event only if the element exists
+                            hiddenQuestionSelector.find('.DynamicSelectHidden').on('change', function() {
+                                let selectedValue = $(this).val();
+                                let hasMoreHiddenQuestion = $(this).find('option:selected').attr("data-rel_option_exists");
+                                let hiddenDrilldownParam = {
+                                        clone_id: cloneId?cloneId:"0",
+                                        section_id: section_id,
+                                        question_id: question_id,
+                                        selected_option_id: $(this).find('option:selected').attr("data-opt_question_id"),
+                                        rel_option_id: $(this).find('option:selected').attr("data-ans_opt_question_id"),
+                                        rel_option_value: $(this).val(),
+                                        fvf_main_ans_id: "",
+                                        is_open_url: isOpenUrl,
+                                        is_clone_icon: "<?= $is_clone_icon ?>",
+                                };
+                                if(selectedValue && hasMoreHiddenQuestion == "1")
+                                {
+                                    getNextLevelHiddenQuestion(hiddenDrilldownParam);//Get Relational Drilldown 
+                                }
+                                else
+                                {
+                                    $(`.answer-div-${hiddenDrilldownParam.question_id}-${hiddenDrilldownParam.selected_option_id}-${hiddenDrilldownParam.clone_id}`).html(""); //Empty the answer div if no value selected or no more hidden question
+                                }
                             });
                         }
+                        // end@mitesh@02072025#HiddenQuestionDrillDown
+
                         // @mitesh@22042024#scoring_in_hidden_question
                         bindSliderJs();
                     } else {
                         hiddenQuestionSelector.html("");
+                        $("#loading_ajax").hide();
                     }
+                },
+                complete: function() {
+                   // $("#loading_ajax").hide();
                 },
                 error: function(jqXHR, exception) {
                     hiddenQuestionSelector.html("");
                     console.log("Error while fetching hidden question data");
                     console.log(jqXHR);
+                    $("#loading_ajax").hide();
                 }
             });
         }
@@ -2197,57 +2281,6 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         }
     });
 
-    function bindCommonFunctions() {
-        //DateTimePicker
-        $(document).on('focus', '.m_datetimepicker_datetime', function() {
-            $(this).datetimepicker({
-                todayHighlight: true,
-                autoclose: true,
-                format: 'yyyy-mm-dd hh:ii:ss', //@kiran@31052024
-            })
-        });
-
-        //Date Only #@mitesh@16042025#DateInput=DatePicker
-        $(document).on('focus', '.m_datetimepicker_date', function() {
-            var $this = $(this);
-
-            if ($this.data('datepicker')) {
-                return; // already initialized
-            }
-
-            var startDate = $this.attr('data-start-date');
-            var endDate = $this.attr('data-end-date');
-
-            $this.datepicker({
-                format: 'yyyy-mm-dd',
-                todayHighlight: true,
-                autoclose: true,
-                startDate: startDate,
-                endDate: endDate
-            });
-        });
-
-        //Timepicker
-        $(document).on('focus', '.m_datetimepicker_time', function() {
-            $(this).timepicker({
-                showMeridian: false,
-                minuteStep: 1,
-                todayHighlight: true,
-                secondStep: 1, //@kiran@31052024
-                showSeconds: true, //@kiran@31052024
-                autoclose: true
-            })
-            .on('show.timepicker', function() { //@mitesh@16062025
-                // Make the hour, minute, and second inputs inside the popup readonly
-                setTimeout(function() {
-                    $('.bootstrap-timepicker-widget input.bootstrap-timepicker-hour').attr('readonly', true);
-                    $('.bootstrap-timepicker-widget input.bootstrap-timepicker-minute').attr('readonly', true);
-                    $('.bootstrap-timepicker-widget input.bootstrap-timepicker-second').attr('readonly', true);
-                }, 10);
-            });
-        });
-    }
-
     function fnCheckRpnValue(event) {
         // #Pending
     }
@@ -2286,8 +2319,11 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         }
                         var is_na = $('#is_na_id_' + id_v).val(); // Check if NA is marked for this question @kiran@03062025
                         if (!sliderInteracted[sliderId] && is_na != 1) {
-                            $("#slider-error" + id_v).show();
-                            hasError = true;
+                            if($("#slider-error" + id_v).length)
+                            {
+                                $("#slider-error" + id_v).show();
+                                hasError = true;
+                            }
                         } else {
                             $("#slider-error" + id_v).hide();
                         }
@@ -2311,6 +2347,29 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     }
 
     $(function() {
+
+        //@mitesh@01082025#RepeatSectionCounterBug-Start - Rebind repeat section number on load
+        let prevValue = null;
+
+        $(`input[name^='fvf_section_name[']`).each(function () {
+            const $input = $(this);
+            const nameAttr = $input.attr('name');
+
+            // Extract section_id from the name using RegExp
+            const match = nameAttr.match(/^fvf_section_name\[(\d+)\]$/);
+            if (!match) return;
+
+            const section_id = match[1];
+            const currentValue = $input.val();
+
+            // Compare with previous value
+            if (prevValue == null || currentValue !== prevValue) {
+                repeatSectionNumberBinding(section_id);
+            }
+
+            prevValue = currentValue;
+        });
+        //@mitesh@01082025#RepeatSectionCounterBug-End
 
         $(".dropdownAnswertype").each(function() { //@mitesh@22052025 - When there is preselected values in dropdown then call dropdownselected event for further processing
             if ($(this).val()) {
@@ -2423,6 +2482,9 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         continue;
                     }
                     if (!sliderInteracted[sliderId]) {
+                        if($("#vrange_slider_" + id_v).length == 0) { //@mitesh@22072025 - Check if slider error element exists
+                            continue; //If slider not found then skip
+                        }
                         let is_question_terminate = $("#vrange_slider_" + id_v).closest('.audit-question-div').attr('class')
                             .includes('disabledbutton');
                         if (is_question_terminate) {
@@ -2431,8 +2493,11 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                             $("#slider-error" + id_v).hide();
                         } else {
                             if ($("#is_na_id_" + id_v).val() != 1 && !isDefaultAnsAccept) { //Check if selected range slider marked as NA or not and isDefaultAnsAccept flag is OFF
-                                $("#slider-error" + id_v).show();
-                                allSlidersInteracted = false;
+                                if($("#slider-error" + id_v).length)
+                                {
+                                    $("#slider-error" + id_v).show();
+                                    allSlidersInteracted = false;
+                                }
                             }
                         }
                     } else {

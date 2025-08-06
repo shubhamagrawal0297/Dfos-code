@@ -603,9 +603,9 @@
         .tab:hover {
             background-color: #F8FAFC;
         }
-        .m-accordion__item-title img {
-            margin-right: 12px;
-        }
+    .m-accordion__item-title img {
+        margin-right: 12px;
+    }
     .order-history-div {
         color: white;
         background-color: #111c31;

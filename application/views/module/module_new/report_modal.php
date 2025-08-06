@@ -50,8 +50,9 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
         text-align: center;
     }
 
-    #sample_1 th:nth-child(4) {
+    #sample_1 th:nth-child(4),#sample_1 td:nth-child(4),#sample_1 th:nth-child(3),#sample_1 td:nth-child(3) {
         max-width: 30px !important;
+        min-width: 10px !important;
         text-align: center;
     }
 </style>
@@ -179,19 +180,12 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
     </div>
     <div class="m-portlet__foot m-portlet__foot--fit">
         <div class="m-form__actions">
-            <div class="row col-md-12">
-                <div class="col-md-8">
-                </div>
-                <div class="col-md-2">
-
+            <div class="row">
+                <div class="col-12">
+                    <button type="Submit" class="btn btn-success">Submit</button>
                     <button type="button" class="btn btn-secondary" data-dismiss="modal">
                         Close
                     </button>
-                </div>
-
-                <div class="col-md-2">
-
-                    <button type="Submit" class="btn btn-success">Submit</button>
                 </div>
             </div>
         </div>
@@ -260,6 +254,14 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
 
         q_countar++;
         $("#sample_1").append(row_html);
+
+        //@mitesh@05082025
+        $(".fvf-report-div select").select2({
+            placeholder: "Select Report",
+            allowClear: true,
+            width: '100%',
+            dropdownParent: $('#fvf_report-model')
+        });
     });
     $("#sample_1").on('click', '.remove_kpi2', function() {
         var id = $(this).attr("data-id");

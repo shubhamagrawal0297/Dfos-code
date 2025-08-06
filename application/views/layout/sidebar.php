@@ -5,6 +5,11 @@ $company_data = $this->session->userdata("company_data");
 $selected_module = isset($user_data['selected_module']) ? strtolower($user_data['selected_module']) : "";
 $selected_theme = isset($user_data['selected_theme']) ? $user_data['selected_theme'] : 1; // @bhavesh@15072025 - Default to old theme if not set
 
+$selected_theme = 1;
+if (is_url_in_patterns()){
+	$selected_theme = 2; // @bhavesh@15072025 - If URL matches pattern, set to new theme
+}
+
 if (!$selected_module || $selected_module == "form_via_form") {
 	//@mitesh@13112024
 	$this->load->view("layout/sidebar_new");

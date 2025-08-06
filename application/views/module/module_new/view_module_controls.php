@@ -112,6 +112,11 @@ $this->load->view("layout/header");
     }
     .controls_btn span.m-switch span { margin-right: 10px}
     .m-switch input:checked ~ span:before { box-shadow: none;}
+
+    .modal-dialog {
+        max-width: 95%;
+        margin: 0;
+    }
 </style>
 <div class="m-content">
     <?php $this->load->view('module/module_new/module_header'); ?>
@@ -259,7 +264,7 @@ $this->load->view("layout/header");
                                 <?php endif; ?>
                                 <div class="col-2 controls_btn">
                                     <!-- 'delete' -->
-                                    <form action="<?= $base_url ?>admin/module/new/delete" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete?');">
+                                    <form action="<?= $base_url ?>admin/module/new/delete" method="POST" style="display: inline;" class="delete-form">
                                         <input type="hidden" name="csrf_token" value="<?= $csrf; ?>" />
                                         <input type="hidden" name="module_id" value="<?= $this->Sitefunction->encrypt($module_id) ?>">
                                         <button type="submit" class="btn" title="Delete" style="background: none; border: none; cursor: pointer;">
@@ -1046,6 +1051,13 @@ $this->load->view("layout/header");
                 },
                 success: function(response) {
                     $(".fvf-report-div").html(response);
+                    //@mitesh@05082025
+                    $(".fvf-report-div select").select2({
+                        placeholder: "Select Report",
+                        allowClear: true,
+                        width: '100%',
+                        dropdownParent: $('#fvf_report-model')
+                    });
                     $('#fvf_report-model').modal('toggle');
                 }
             });
