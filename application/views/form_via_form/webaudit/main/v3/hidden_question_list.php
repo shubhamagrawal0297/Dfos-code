@@ -1,6 +1,8 @@
 <div class="hide-questions-div<?= $question_id; ?> hide-questions-div-section<?= $section_id; ?>" id="hidequestiondiv<?= $value_op->fvf_main_field_option_id; ?>_<?= $uniqueSectionCount ?>">
     <hr>
-    <?php foreach ($option_questions as $key_oqqn => $value_opqn_qn) : $numberidqop = $key_oqqn + 1; 
+    <?php 
+    //@mitesh@06082025#RemoveQuestionWhichDontHaveAnyOptions - From Checkbox, Radio and Dropdown questions, if there are no options then don't show the question
+    foreach ($option_questions as $key_oqqn => $value_opqn_qn) : $numberidqop = $key_oqqn + 1; 
     ?>
         <div class="question-div mt-4">
 
