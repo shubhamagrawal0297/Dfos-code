@@ -108,7 +108,10 @@ class MicroservicesApiController extends REST_Controller
             $message = "Successfully assigned.";
         }
 
-        $this->response(array('status' => $status, 'message' => $message), 200);
+        //@kiran@07082025 - If schedule is created successfully, then return in response
+        $data_return = array("fvf_schedule_id"=>$inserted_id,"fvf_schedule_enddate"=>$fvf_schedule_enddate);
+
+        $this->response(array('status' => $status, 'message' => $message, 'Root' => $data_return), 200);
     }
 
     //@gunjan@20062024-function to update workflow status on basis of main form id.

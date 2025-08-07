@@ -315,6 +315,12 @@ class FormQuestionNewControllerApi extends REST_Controller
                     }
                     //end
 
+                    //@kiran@07082025 - Scoring step range issue
+                    if($question->fvf_main_field_type == 'Scoring'){
+                        $question->scoring_step_range = $question->scoring_step_range > 0 ? $question->scoring_step_range : "1"; //Set default scoring step range
+                    } 
+                    //end
+
                     //Default parameters
                     $question->module_id = $formData->module_id; //@kiran@09072024 - Shift answer type
                     $question->is_sku = '0'; //Used to identify is Sku Question
