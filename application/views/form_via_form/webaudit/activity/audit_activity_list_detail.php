@@ -1,45 +1,39 @@
 <?php $this->load->view("layout/header"); ?>
 <div class="m-content">
- <?php
-    //@kiran@08052024
-    $url_rediect = site_url() . "admin/web/formviaform/main/auditedforms";
-    if ($fvf_section_id) :
-        $url_rediect = $_SERVER['HTTP_REFERER'];
-    endif;
-    //@kiran@23052024#informationForm
-    if($is_informationform == 1){
-        $url_rediect = site_url()."admin/formviaform/gui/flow";
-    }
-    //@kiran@04062024 - detail screen as activity
-    if($is_screen){
-        $url_rediect = $_SERVER['HTTP_REFERER'];
-    }
-
-    if(isset($_GET['audit_id']) && $_GET['audit_id'])
-    {
-        $url_rediect = site_url() . "admin/web/formviaform/main/auditedform/list/detail/" . $_GET['audit_id'];
-    }
-
-    //@kiran@23052025
-    if($backbtn){
-        $url_rediect = $backbtn;
-    }
-    //end
-    ?>
-    <div class="row">
-        <div class="col-md-12">
-            <a href="<?= $url_rediect; ?>" class="btn btn-secondary">BACK</a>
-        </div>
-    </div>
-    <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
+    <div class="m-portlet m-portlet--mobile">
         <div class="m-portlet__head">
             <div class="m-portlet__head-caption">
-                <div class="m-portlet__head-title" style="width:100%;">
-                    <span class="m-portlet__head-icon m--hide">
-                        <i class="la la-gear"></i>
-                    </span>
+                <div class="m-portlet__head-title">
                     <h3 class="m-portlet__head-text">
-                        Activity Detail #<?= $audit_id ?>
+                        <?php
+                        //@kiran@08052024
+                        $url_rediect = site_url() . "admin/web/formviaform/main/auditedforms";
+                        if ($fvf_section_id) :
+                            $url_rediect = $_SERVER['HTTP_REFERER'];
+                        endif;
+                        //@kiran@23052024#informationForm
+                        if($is_informationform == 1){
+                            $url_rediect = site_url()."admin/formviaform/gui/flow";
+                        }
+                        //@kiran@04062024 - detail screen as activity
+                        if($is_screen){
+                            $url_rediect = $_SERVER['HTTP_REFERER'];
+                        }
+
+                        if(isset($_GET['audit_id']) && $_GET['audit_id'])
+                        {
+                            $url_rediect = site_url() . "admin/web/formviaform/main/auditedform/list/detail/" . $_GET['audit_id'];
+                        }
+
+                        //@kiran@23052025
+                        if($backbtn){
+                            $url_rediect = $backbtn;
+                        }
+                        //end
+
+                        ?>
+                        <a href="<?= $url_rediect; ?>" class="btn btn-secondary" style="background: #ccc">BACK</a>
+                        <span class="ml-2">Activity Detail #<?= $audit_id ?></span>
                     </h3>
                 </div>
             </div>
@@ -110,7 +104,7 @@
 </div>
 
 <?php $this->load->view("layout/footer"); ?>
-<?php $this->load->view("layout/newDesignJsCss");?>
+
 <script>
 
 

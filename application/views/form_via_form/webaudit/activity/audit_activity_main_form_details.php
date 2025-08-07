@@ -70,25 +70,6 @@ if(isset($call_from) && $call_from == "audit_screen")
 
 if (!empty($main_form)) {
 ?>
-
-    <div class="col-md-12">
-        <div class="m-portlet m-portlet--mobile mt-20 rounded-12" style="border: 1px solid #E1E2E9; background: #F8FAFC;" >
-            <div class="m-portlet__head">
-                <div class="m-portlet__head-caption">
-                    <div class="m-portlet__head-title" style="width:100%;">
-                        <span class="m-portlet__head-icon m--hide">
-                            <i class="la la-gear"></i>
-                        </span>
-                        <h3 class="m-portlet__head-text">
-                           <button class="btn" style="background-color: #5670F1;border-radius: 5px;"> <img src="<?=site_url();?>assets/image_used/clipboard-text.svg" width="20px" > </button>  <?= $main_form->fvf_main_form_name; ?>
-                        </h3>
-                    </div>
-                </div>
-            </div>
-            <div class="m-portlet__body">
-            </div>
-        </div>
-    </div>
     <div class="m-accordion__item lineno-78 main_form_accordian">
         <div class="m-accordion__item-head collapsed" style="background:#fff;" role="tab"
             id="m_accordion_5_item_<?= $main_form->fvf_main_form_id; ?>_<?= $main_form->lastAuditData->fvf_main_audit_id ?>_head"
