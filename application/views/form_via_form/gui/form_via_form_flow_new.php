@@ -308,15 +308,16 @@ $this->load->view("layout/header");
 
 <div class="m-content">
 
-    <?php if (isset($_GET['reference_form_id']) > 0) {
-        $refvar = 1; ?>
-            <a href="<?= site_url('admin/formviaform/gui/flow'); ?>" class="btn btn-success">Back</a>
-    <?php } 
-        else {
-        $refvar = 0;
-    } ?>
+  
     <div class="row">
         <div class="col-md-6 d-flex align-items-center flex-wrap">
+            <?php if (isset($_GET['reference_form_id']) > 0) {
+                $refvar = 1; ?>
+                    <a href="<?= site_url('admin/formviaform/gui/flow'); ?>" class="btn btn-white hidden mr-3">Back</a>
+            <?php } 
+                else {
+                $refvar = 0;
+            } ?>
             <?php if ($refvar == 0) { ?>
                 <?php if ($isAllScheduleAvailable) : ?>
                     <a href="<?= site_url('admin/formviaform/schedules-all'); ?>" class="btn btn-white hidden mr-3" style="width: 180px;height : 36px;"><img src="<?=site_url();?>/assets/image_used/note.svg" width="16px" style="margin-right: 8px;">All-Schedules</a>
