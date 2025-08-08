@@ -576,7 +576,7 @@ $this->load->view("layout/header");
                     </div>
                     <div class="col-2 controls_btn">
                         <a class="btn checksheet_setting" rel="<?= $fvf_main_form_id; ?>" title="Setting">
-                            <img src="<?= site_url(); ?>assets/image_used/category.svg" style="height:40px;width: 40px;" alt="no img" />
+                            <img src="<?= site_url(); ?>assets/image_used/categorie.svg" style="height:40px;width: 40px;" alt="no img" />
                             <h5>Settings</h5>
                         </a>
                     </div>
@@ -745,9 +745,12 @@ $this->load->view("layout/header");
                     <!-- End Shraddha code -->
 
 
-                    <?php if ($user_role == 2 or $user_role == 5) : ?>
+                    <?php if ($user_role == 2 or $user_role == 5 ) : ?>
                         <div class="col-2 controls_btn">
-                            <a href="<?= site_url(); ?>admin/formviaform/digitalaudit/add/<?= $fvf_main_form_id; ?>"><button class="btn btn-primary btn-md" style="margin: 5px;" fdprocessedid="7nku38">Digital Audit</button></a>
+                            <a class="btn checksheet_setting" href="<?= site_url(); ?>admin/formviaform/digitalaudit/add/<?= $fvf_main_form_id; ?>" title="Setting">
+                                <img src="<?= site_url(); ?>assets/image_used/folder-2.svg" style="height:40px;width: 40px;" alt="no img" />
+                                <h5>Digital Audit</h5>
+                            </a>
                         </div>
                     <?php endif; ?>
                     <!-- //@kiran@26112024 <div class="col-2 controls_btn">
