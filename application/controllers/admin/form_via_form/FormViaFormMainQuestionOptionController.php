@@ -174,7 +174,25 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
     {
         $id = $this->input->get("ans_option_id");
         if($id){
+            /*
+            * Old code to delete option
             $this->Sitefunction->deleteData("form_via_form_main_fields_opt_question_options","ans_opt_question_id",$id);
+            */
+
+            // Step 1 - Get the question option id @mitesh@06082025@mitesh@14072025#BugDeleteHiddenOptions
+            $nextLevelQuestionQuery = $this->db->query("SELECT q.rel_option_id,q.opt_question_id from form_via_form_main_fields_opt_questions q WHERE q.rel_option_id = $id");
+            $nextLevelQuestions = $nextLevelQuestionQuery->result();
+            foreach($nextLevelQuestions as $nextLevelQuestion) {
+                // Step 2 - Soft delete next level question options
+                $this->Sitefunction->softDeleteData("form_via_form_main_fields_opt_question_options", "opt_question_id", $nextLevelQuestion->opt_question_id);
+
+                // Step 3 - Soft delete next level questions
+                $this->Sitefunction->softDeleteData("form_via_form_main_fields_opt_questions", "rel_option_id", $nextLevelQuestion->rel_option_id);
+            }
+
+            // Step 4 - Soft delete the main question option
+            $this->Sitefunction->softDeleteData("form_via_form_main_fields_opt_question_options","ans_opt_question_id",$id);
+
         }
     }
 }

@@ -1199,6 +1199,7 @@ Class FormViaFormMainModel extends CI_Model
         $this->db->select('*');
         $this->db->where("opt_question_id", $question_id);
         $this->db->where("answer_type",$type);
+        $this->db->where("deleted_at",'0000-00-00 00:00:00');//@mitesh@14072025#BugDeleteHiddenOptions - To removed deleted options
         $res_login = $this->db->get("form_via_form_main_fields_opt_question_options");
         if ($res_login->num_rows() > 0)
         {
