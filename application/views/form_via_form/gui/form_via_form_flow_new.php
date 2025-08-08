@@ -1091,7 +1091,7 @@ $this->load->view("layout/header");
                                 // <img class='add_btns' src='<?= base_url("assets/image_used/view_controls.svg") ?>' alt='icon'>
                             // </a>`;
 
-                            html += `<a class="mr-2" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC" href="${vcontrolurl}" class="btn btn-primary" rel="${fvf_main_form_id}" title="View Controls"><img src="<?= site_url(); ?>/assets/image_used/category.svg"  width="16px" ></a>`;
+                            html += `<a class="mr-2" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC" href="${vcontrolurl}" class="btn btn-primary" rel="${fvf_main_form_id}" title="View Controls"><img src="<?= site_url(); ?>/assets/image_used/checksheet-control.svg"  width="16px" ></a>`;
                         }
 
                         if (isScheduleIconAvailable && is_schedule_node_connected && workApprovalStatus != 25) {
