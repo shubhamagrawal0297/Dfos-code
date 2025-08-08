@@ -5250,6 +5250,80 @@ class FormViaFormMainQuestionController extends CI_Controller
             exit;
         }
 
+        //@gunjan@06082025 - Added validation for Modle,Part Name, Part No, Class, Rev No, Source, Critical Grade, Rev Date, Location 
+        $modelValue = $worksheet->getCell('B1')->getValue();
+        if (empty($modelValue)) {
+            // Handle error: B1 colunm is blank
+            $this->session->set_flashdata('error', 'Error: Row B1 cannot be blank in column B for Model.');
+            echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+            exit;
+        }
+
+        $partName = $worksheet->getCell('B2')->getValue();
+        if (empty($partName)) {
+            // Handle error: B2 colunm is blank
+            $this->session->set_flashdata('error', 'Error: Row B2 cannot be blank in column B for Part Name.');
+            echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+            exit;
+        }
+
+        $partNo = $worksheet->getCell('B3')->getValue();
+        if (empty($partNo)) {
+            // Handle error: B3 colunm is blank
+            $this->session->set_flashdata('error', 'Error: Row B3 cannot be blank in column B for Part No.');
+            echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+            exit;
+        }
+
+        $class = $worksheet->getCell('D1')->getValue();
+        if (empty($class)) {
+            // Handle error: D1 colunm is blank
+            $this->session->set_flashdata('error', 'Error: Row D1 cannot be blank in column D for Class.');
+            echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+            exit;
+        }
+
+        $revNo = $worksheet->getCell('D2')->getValue();
+        if (empty($revNo)) {
+            // Handle error: D2 colunm is blank
+            $this->session->set_flashdata('error', 'Error: Row D2 cannot be blank in column D for Revision No.');
+            echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+            exit;
+        }
+
+        $source = $worksheet->getCell('D3')->getValue();
+        if (empty($source)) {
+            // Handle error: D3 colunm is blank
+            $this->session->set_flashdata('error', 'Error: Row D3 cannot be blank in column D for Source');
+            echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+            exit;
+        }
+
+        $criticalGrade = $worksheet->getCell('F1')->getValue();
+        if (empty($criticalGrade)) {
+            // Handle error: F1 colunm is blank
+            $this->session->set_flashdata('error', 'Error: Row F1 cannot be blank in column F for Critical grade');
+            echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+            exit;
+        }
+
+        $revDate = $worksheet->getCell('F2')->getValue();
+        if (empty($revDate)) {
+            // Handle error: F2 colunm is blank
+            $this->session->set_flashdata('error', 'Error: Row F2 cannot be blank in column F for Rev Date');
+            echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+            exit;
+        }
+
+        $location = $worksheet->getCell('F3')->getValue();
+        if (empty($location)) {
+            // Handle error: F3 colunm is blank
+            $this->session->set_flashdata('error', 'Error: Row F3 cannot be blank in column F for Location');
+            echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+            exit;
+        }
+        //@gunjan@06082025 - end
+
         $cellValue = $worksheet->getCell('F2')->getValue();
         if (!empty($cellValue) && !is_numeric($cellValue)) {
             // Handle error: Not a valid date in column F
@@ -10894,7 +10968,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                                     'answer_type' => 'Checkbox',
                                     'answer_values' => $staticCheckboxValues
                                 ],
-                                'is_notok_flag' => null,
+                                'is_notok_flag' => 1,
                                 'is_option_remark_required' => 1,
                                 'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
                                 'is_color_flag' => '#ff7d7d' #mitesh16072024 - Color hex code
@@ -13667,11 +13741,12 @@ class FormViaFormMainQuestionController extends CI_Controller
         $question = [
             [
                 'question_name' => 'Critical Point',
-                'question_type' => 'Textbox',
+                //'question_type' => 'Textbox', @gunjan@07082025 - code commented by gunjan
+                'question_type' => 'Dropdown', // @gunjan@07082025 - Added answer type dropdown in place 
             ],
             [
                 'question_name' => 'IPPT Violation',
-                'question_type' => 'Dropdown',
+                'question_type' => 'Dropdown', 
             ]
         ];
         return $question;
