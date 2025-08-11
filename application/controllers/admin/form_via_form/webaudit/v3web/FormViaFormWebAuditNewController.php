@@ -84,9 +84,16 @@ class FormViaFormWebAuditNewController extends CI_Controller
             //     }
             // }
             //@kiran@11082025 - User should be company admin for Open URL account
+            $conditionCheck = array(
+                "user_role" => 2,
+                "deleted_at"=>"0000-00-00 00:00:00"
+            );
+            if($this->company_id){
+                $conditionCheck['company_id'] = $this->company_id;
+            }
             $companyAdmin = $this->Sitefunction->fetchDataSingleRow(
                 "users",
-                array("user_role" => 2,"deleted_at"=>"0000-00-00 00:00:00"),
+                $conditionCheck,
                 "user_id,company_id,email,user_role,Authorization"
             );
             if(!$companyAdmin->Authorization){
