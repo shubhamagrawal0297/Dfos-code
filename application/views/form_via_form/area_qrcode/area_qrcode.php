@@ -20,9 +20,9 @@ $this->load->view("layout/header");
                         Create QRCode : <?= $form_data->fvf_main_form_name; ?>
                     </h3>
                 </div>
-                <!-- <div style="float: right; margin-top: -50px;">
-                    <a href="<?= site_url(); ?>admin/formviaform/gui/flow-new/view-controls/<?= $form_id; ?>" class="btn btn-primary mb-3">Back</a>
-                </div> -->
+                <div style="float: right; margin-top: -50px;">
+                    <a href="<?= site_url(); ?>admin/formviaform/gui/flow-new/view-controls/<?= $form_id; ?>" style="background-color:#F2F3F8;" class="btn btn-white mb-3">Back</a>
+                </div>
             </div>
         </div>
 
@@ -79,9 +79,9 @@ $this->load->view("layout/header");
                     <div class="m-form__actions">
                         <div class="row">
                             <div class="col-12">
-                                <button type="Submit" class="btn btn-success"> Submit </button>
-                                <a href="<?= site_url(); ?>admin/formviaform/gui/flow-new/view-controls/<?= $form_id; ?>"> <button type="button" class="btn btn-secondary">Cancel</button></a>
-                            </div>
+                                <button type="Submit" class="btn btn-success hidden"> Submit </button>
+                                <button type="button" class="btn btn-secondary hidden" onclick="location.reload();">Cancel</button>
+                              </div>
                         </div>
                     </div>
                 </div>
