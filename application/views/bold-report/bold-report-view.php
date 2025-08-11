@@ -34,8 +34,8 @@
 	<link rel="shortcut icon" href="<?= site_url(); ?>assets/image_used/logo_login.png" />
 	<!--end::Base Styles -->
 
-    <link href="https://cdn.boldreports.com/10.1.17/content/v2.0/tailwind-light/bold.report-designer.min.css" rel="stylesheet" />
-    <link href="https://cdn.boldreports.com/10.1.17/content/v2.0/tailwind-light/bold.report-viewer.min.css" rel="stylesheet" />
+    <link href="https://cdn.boldreports.com/8.1.5/content/v2.0/tailwind-light/bold.report-designer.min.css" rel="stylesheet" />
+    <link href="https://cdn.boldreports.com/8.1.5/content/v2.0/tailwind-light/bold.report-viewer.min.css" rel="stylesheet" />
     <link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/codemirror.min.css" rel="stylesheet" />
     <link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/addon/hint/show-hint.min.css" rel="stylesheet" />
 
@@ -257,12 +257,12 @@
     type="text/javascript"></script>
 
 <!-- Report Designer component dependent scripts -->
-<script src="https://cdn.boldreports.com/10.1.17/scripts/v2.0/common/bold.reports.common.min.js"></script>
-<script src="https://cdn.boldreports.com/10.1.17/scripts/v2.0/common/bold.reports.widgets.min.js"></script>
+<script src="https://cdn.boldreports.com/8.1.5/scripts/v2.0/common/bold.reports.common.min.js"></script>
+<script src="https://cdn.boldreports.com/8.1.5/scripts/v2.0/common/bold.reports.widgets.min.js"></script>
 
 <!-- Report Viewer and Designer component scripts -->
-<script src="https://cdn.boldreports.com/10.1.17/scripts/v2.0/bold.report-viewer.min.js"></script>
-<script src="https://cdn.boldreports.com/10.1.17/scripts/v2.0/bold.report-designer.min.js"></script>
+<script src="https://cdn.boldreports.com/8.1.5/scripts/v2.0/bold.report-viewer.min.js"></script>
+<script src="https://cdn.boldreports.com/8.1.5/scripts/v2.0/bold.report-designer.min.js"></script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/crypto-js.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/hmac-sha256.min.js"></script>
@@ -716,8 +716,8 @@
                 <title>Drill Viewer</title>
                 
                 <!-- Report Designer component styles -->
-                <link href="https://cdn.boldreports.com/10.1.17/content/v2.0/tailwind-light/bold.report-designer.min.css" rel="stylesheet" />
-                <link href="https://cdn.boldreports.com/10.1.17/content/v2.0/tailwind-light/bold.report-viewer.min.css" rel="stylesheet" />  
+                <link href="https://cdn.boldreports.com/8.1.5/content/v2.0/tailwind-light/bold.report-designer.min.css" rel="stylesheet" />
+                <link href="https://cdn.boldreports.com/8.1.5/content/v2.0/tailwind-light/bold.report-viewer.min.css" rel="stylesheet" />  
                 <link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/codemirror.min.css" rel="stylesheet" />
                 <link href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.37.0/addon/hint/show-hint.min.css" rel="stylesheet" />
                     
@@ -732,12 +732,12 @@
 
 
                 <!-- Report Designer component dependent scripts -->
-                <script src="https://cdn.boldreports.com/10.1.17/scripts/v2.0/common/bold.reports.common.min.js"><\/script>
-                <script src="https://cdn.boldreports.com/10.1.17/scripts/v2.0/common/bold.reports.widgets.min.js"><\/script>
+                <script src="https://cdn.boldreports.com/8.1.5/scripts/v2.0/common/bold.reports.common.min.js"><\/script>
+                <script src="https://cdn.boldreports.com/8.1.5/scripts/v2.0/common/bold.reports.widgets.min.js"><\/script>
 
                 <!-- Report Viewer and Designer component scripts -->
-                <script src="https://cdn.boldreports.com/10.1.17/scripts/v2.0/bold.report-viewer.min.js"><\/script>
-                <script src="https://cdn.boldreports.com/10.1.17/scripts/v2.0/bold.report-designer.min.js"><\/script>
+                <script src="https://cdn.boldreports.com/8.1.5/scripts/v2.0/bold.report-viewer.min.js"><\/script>
+                <script src="https://cdn.boldreports.com/8.1.5/scripts/v2.0/bold.report-designer.min.js"><\/script>
 
                 <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/crypto-js.min.js"><\/script>
                 <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/hmac-sha256.min.js"><\/script>
