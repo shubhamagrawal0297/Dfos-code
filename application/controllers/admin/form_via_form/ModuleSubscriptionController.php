@@ -30,7 +30,7 @@ class ModuleSubscriptionController extends CI_Controller
     public function getSubscriptionPage($module_id)
     {
         //@kiran@26112024#brokenaccesscontrol
-        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
 
         $this->data['module_id'] = $module_id;
         $this->data['company_id'] = $this->company_id;
@@ -38,7 +38,7 @@ class ModuleSubscriptionController extends CI_Controller
         $arg = array("module_id" => $module_id);
         $module_subscription_list = $this->getModuleSubscriptionList($arg);
         $this->data['highestId'] = $module_subscription_list['highestId'];
-
+        $this->data['active_module'] = 'module_controls';
         // echo '<pre>';print_r($this->data); echo '</pre>';exit;
         $this->load->view('module/module_new/module_subscription', $this->data);
     }
@@ -55,8 +55,8 @@ class ModuleSubscriptionController extends CI_Controller
         $subscription_id = $this->input->post('subscription_id');
 
         //@kiran@26112024#brokenaccesscontrol
-        $this->UrlAccessModel->validateModuleAccess(array("module_id"=>$module_id,"is_page"=>"module"));
-        
+        $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
+
         if ($module_id) {
             $update_module_data = array(
                 "expiry_date" => date('Y-m-d', strtotime($expiryDate)),
@@ -82,7 +82,7 @@ class ModuleSubscriptionController extends CI_Controller
             $year = date('Y', strtotime($date));
             $month = date('m', strtotime($date));
             $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/payment-documents/';
-            $argFile = (object)array("fileName" => 'po_upload',"upload_path" => $upload_path,"is_date" => 1);
+            $argFile = (object)array("fileName" => 'po_upload', "upload_path" => $upload_path, "is_date" => 1);
             $payment_temp_file = $this->ImageUpload->imageUploadNew($argFile);
             if ($payment_temp_file) {
                 $insert_module_subs_data['po_upload'] = 'uploads/' . $this->company_id .
@@ -112,7 +112,7 @@ class ModuleSubscriptionController extends CI_Controller
             "is_total" => 1,
         ];
         $totalRecords = $this->getModuleSubscriptionList($arg_total);
-        
+
         $arg = [
             "module_id" => $module_id,
             "is_limit" => 1,
@@ -121,7 +121,7 @@ class ModuleSubscriptionController extends CI_Controller
             "start" => $start,
         ];
         $subscriptionsList = $this->getModuleSubscriptionList($arg);
-        
+
         // Get filtered data
         $arg["is_limit"] = 0;
         $arg["is_total"] = 1;
@@ -135,7 +135,7 @@ class ModuleSubscriptionController extends CI_Controller
         );
         echo json_encode($response);
     }
-    
+
     public function getModuleSubscriptionList($arg)
     {
         $this->db->select('*');
@@ -147,7 +147,7 @@ class ModuleSubscriptionController extends CI_Controller
             $this->db->limit($arg['rowperpage'], $arg['start']);
         }
         if ($arg['searchValue']) {
-            $this->db->having("(id LIKE '%" . $arg['searchValue'] . "%' OR module_id LIKE '%" . $arg['searchValue'] . "%' OR subscription_date LIKE '%" . $arg['searchValue'] ."%' OR expiry_date LIKE '%" . $arg['searchValue'] ."%' OR po_received_date LIKE '%" . $arg['searchValue'] ."%' OR po_amount LIKE '%" . $arg['searchValue'] ."%' OR po_number LIKE '%" . $arg['searchValue'] ."%')");
+            $this->db->having("(id LIKE '%" . $arg['searchValue'] . "%' OR module_id LIKE '%" . $arg['searchValue'] . "%' OR subscription_date LIKE '%" . $arg['searchValue'] . "%' OR expiry_date LIKE '%" . $arg['searchValue'] . "%' OR po_received_date LIKE '%" . $arg['searchValue'] . "%' OR po_amount LIKE '%" . $arg['searchValue'] . "%' OR po_number LIKE '%" . $arg['searchValue'] . "%')");
         }
         $this->db->order_by('id', 'DESC');
         $res = $this->db->get();
@@ -193,9 +193,9 @@ class ModuleSubscriptionController extends CI_Controller
             //$res = $this->sendEmailV($email, $subject, $email_content);//commented kiran
             $email_message = $this->load->view('emailtemplate/module_subscription_notification', $email_content, true);
             $argmail = (object)array(
-                "email"=>$email,
-                "subject"=>$subject,
-                "message"=>$email_message
+                "email" => $email,
+                "subject" => $subject,
+                "message" => $email_message
             );
             $res = $this->EmailModel->sendMailNew($argmail);
             //end@kiran
@@ -292,6 +292,8 @@ class ModuleSubscriptionController extends CI_Controller
 
         $this->data['subscription_id'] = $subscriptionId;
         $this->data['module_data'] = $moduleData;
+        $this->data['active_module'] = 'module_controls';
+        $this->data['module_id'] = $subscriptionData->module_id;
 
         // echo '<pre>';print_r($this->data); echo '</pre>';exit;
         $this->load->view('module/module_new/module_subscription_renew', $this->data);

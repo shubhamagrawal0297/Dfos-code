@@ -5864,7 +5864,7 @@ class CronJobController extends CI_Controller {
             return false;
         }
         $total_hours = $this->SitefunctionIot->get_data_by_id("tbl_shift","company_id",$company_id,"SUM(total_hours) as total_hours",array(),"","","","row");
-        $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? $total_hours->total_hours : 0;
+        $shift_hours = !empty($total_hours) && !empty($total_hours->total_hours) ? round($total_hours->total_hours) : 0;
         $shiftStart = $this->SitefunctionIot->get_id_wise_shift($company_id,"asc");
         $working_days = !empty($shiftStart->working_days) ? explode(",", $shiftStart->working_days) : array();
         $start_Time = !empty($shiftStart->start_time) ? $shiftStart->start_time : '00:00:00';

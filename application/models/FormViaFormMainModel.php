@@ -1176,11 +1176,30 @@ Class FormViaFormMainModel extends CI_Model
             return array();
         }   
     }
+
+    // @mitesh@02072025#HiddenQuestionDrillDown 
+    public function getOptionDrilldownQuestionList($question_id)
+    {
+        $this->db->select('qa.*,op.ans_opt_question_name as option_name');
+        $this->db->from("form_via_form_main_fields_opt_questions qa");
+        $this->db->join("form_via_form_main_fields_opt_question_options op","op.ans_opt_question_id = qa.rel_option_id");
+        $this->db->where("qa.rel_opt_question_id", $question_id);
+        $this->db->where("qa.deleted_at","0000-00-00 00:00:00");
+        $this->db->group_by("qa.opt_question_id");
+        $res = $this->db->get();
+        if ($res->num_rows() > 0){
+            return $res->result();
+        }else{
+            return array();
+        }  
+    }
+
     public function getOptQuesOptions($question_id,$type)
     {
         $this->db->select('*');
         $this->db->where("opt_question_id", $question_id);
         $this->db->where("answer_type",$type);
+        $this->db->where("deleted_at",'0000-00-00 00:00:00');//@mitesh@14072025#BugDeleteHiddenOptions - To removed deleted options
         $res_login = $this->db->get("form_via_form_main_fields_opt_question_options");
         if ($res_login->num_rows() > 0)
         {
@@ -1219,6 +1238,7 @@ Class FormViaFormMainModel extends CI_Model
     }
     public function getFvfOptionQuestionOptionsApi($question_id){
         $this->db->where("opt_question_id", $question_id);
+        $this->db->where("deleted_at", "0000-00-00 00:00:00");//@mitesh@14072025#BugDeleteHiddenOptions - To removed deleted options
         $res = $this->db->get("form_via_form_main_fields_opt_question_options");
         if ($res->num_rows() > 0){
             return $res->result();

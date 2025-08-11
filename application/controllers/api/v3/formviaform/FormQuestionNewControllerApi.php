@@ -31,6 +31,7 @@ class FormQuestionNewControllerApi extends REST_Controller
             $fvf_main_field_id = $this->input->get("fvf_main_field_id");
             $fvf_main_field_option_id = $this->input->get("fvf_main_field_option_id");
             $fvf_main_ans_id = $this->input->get("fvf_main_ans_id"); //@kiran@04072024#hideqnauditedit 
+            $rel_option_id = $this->input->get("rel_option_id"); //@mitesh@02072025#HiddenQuestionDrillDown
 
             $param_req = ['fvf_main_field_id', 'fvf_main_field_option_id', 'user_id'];
             $param_error = $this->authorizationcheck->checkRequiredParameters($param_req, 'get');
@@ -39,7 +40,7 @@ class FormQuestionNewControllerApi extends REST_Controller
             endif;
 
             // Query to get question data
-            $hideQuestions = $this->getHideQuestions($fvf_main_field_id, $fvf_main_field_option_id);
+            $hideQuestions = $this->getHideQuestions($fvf_main_field_id, $fvf_main_field_option_id,$rel_option_id);//@mitesh@02072025#HiddenQuestionDrillDown - $rel_option_id added as argument
             if (empty($hideQuestions)):
                 $response = [
                     'status' => 'error',
@@ -55,8 +56,27 @@ class FormQuestionNewControllerApi extends REST_Controller
                 //@kiran@04072024#hideqnauditedit
                 $value->answer_object_hide = (object)array();
                 if ($fvf_main_ans_id):
-                    $arg_clone_option = array("opt_question_id" => $value->opt_question_id, "fvf_main_ans_id" => $fvf_main_ans_id);
-                    $value->answer_object_hide = $this->Sitefunction->fetchData("form_via_form_main_opt_quest_audits", $arg_clone_option, "fvf_main_op_quest_answer as answer,is_value,'' as answer_type_image_url,created_at,ans_opt_question_id,ans_opt_question_value")[0] ?? (object)array();
+                    if($rel_option_id) //@mitesh@02072025#HiddenQuestionDrillDown - If rel_option_id found then first find ref audit id and then get its answer
+                    {
+                        $getRefQuestionAuditIdQuery = "SELECT a.ref_fvf_main_op_quest_audit_id FROM form_via_form_main_opt_quest_audits a LEFT JOIN form_via_form_main_opt_quest_audits b ON a.ref_fvf_main_op_quest_audit_id = b.fvf_main_op_quest_audit_id WHERE (a.fvf_main_ans_id = $fvf_main_ans_id OR b.fvf_main_ans_id = $fvf_main_ans_id) AND a.opt_question_id={$value->opt_question_id} AND a.deleted_at = '0000-00-00 00:00:00' AND b.deleted_at = '0000-00-00 00:00:00'";
+                        $getOptQuestionId = $this->db->query($getRefQuestionAuditIdQuery)->row();
+                        
+                        if($getOptQuestionId && $getOptQuestionId->ref_fvf_main_op_quest_audit_id)
+                        {
+                            //@mitesh@02072025#HiddenQuestionDrillDown - answer_type is added to get answer type from ref audit - to identify if current question answer type and previously stored answer type is same
+                            //@mitesh@25072025#NextLevelHiddenQuestionRemark - answer_remark added to get remark of hidden question
+                            $arg_clone_option = array("ref_fvf_main_op_quest_audit_id" => $getOptQuestionId->ref_fvf_main_op_quest_audit_id,"opt_question_id" => $value->opt_question_id);
+                            $value->answer_object_hide = $this->Sitefunction->fetchData("form_via_form_main_opt_quest_audits", $arg_clone_option, "fvf_main_op_quest_answer as answer,answer_type,is_value,'' as answer_type_image_url,created_at,ans_opt_question_id,ans_opt_question_value,fvf_main_op_quest_audit_id,fvf_main_op_quest_answer_remark as answer_remark")[0] ?? (object)array();
+                        }
+                    }
+                    else //@mitesh@02072025#HiddenQuestionDrillDown - Existing code below
+                    {
+                        //@mitesh@02072025#HiddenQuestionDrillDown - answer_type is added to get answer type from ref audit - to identify if current question answer type and previously stored answer type is same
+                        //@mitesh@25072025#NextLevelHiddenQuestionRemark - answer_remark added to get remark of hidden question
+                        $arg_clone_option = array("opt_question_id" => $value->opt_question_id, "fvf_main_ans_id" => $fvf_main_ans_id);
+                        $value->answer_object_hide = $this->Sitefunction->fetchData("form_via_form_main_opt_quest_audits", $arg_clone_option, "fvf_main_op_quest_answer as answer,answer_type,is_value,'' as answer_type_image_url,created_at,ans_opt_question_id,ans_opt_question_value,fvf_main_op_quest_answer_remark as answer_remark")[0] ?? (object)array();
+                    }
+
                     if ($value->answer_type == 'Image' && $value->answer_object_hide->answer) {
                         $path_hide = $this->ImageUpload->getAnswerImageUrl($value->answer_object_hide->answer, $value->answer_object_hide->created_at);
                         $value->answer_object_hide->answer_type_image_url = $path_hide ? $path_hide : "";
@@ -67,6 +87,10 @@ class FormQuestionNewControllerApi extends REST_Controller
                 $questionOptions = [];
                 if (in_array($value->answer_type, ["Dropdown", "Radio", "Checkbox"])):
                     $questionOptions = $this->getHideQuestionOptions(array("answer_type" => $value->answer_type, "opt_question_id" => $value->opt_question_id));
+                    if(!$questionOptions) //@mitesh@06082025#Remove Hidden Question if there are no options in it
+                    {
+                        continue;
+                    }
                 endif;
                 if ($value->answer_type == 'Material' && $value->question_material):
                     $questionOptions = $this->getHideQuestionOptions(array("answer_type" => $value->answer_type, "question_material" => $value->question_material));
@@ -89,11 +113,20 @@ class FormQuestionNewControllerApi extends REST_Controller
             $this->response($response, 400);
         }
     }
-    function getHideQuestions($question_id, $option_id)
+    function getHideQuestions($question_id, $option_id,$rel_option_id=null) //@mitesh@02072025#HiddenQuestionDrillDown - $rel_option_id added as parameter
     {
         $this->db->select('*,IFNULL(is_value,0) as is_value,IFNULL(is_value_operation,0) as is_value_operation');
         $this->db->where("question_id", $question_id);
-        $this->db->where("option_id", $option_id);
+        if($rel_option_id) //@mitesh@02072025#HiddenQuestionDrillDown
+        {
+            $this->db->where("rel_option_id", $rel_option_id);
+            $this->db->where("option_id", null);
+            $this->db->where("rel_opt_question_id", $option_id);
+        }
+        else //@mitesh@02072025#HiddenQuestionDrillDown - Earlier default working code
+        {
+            $this->db->where("option_id", $option_id);
+        }
         $this->db->where("deleted_at", "0000-00-00 00:00:00");
         $res = $this->db->get("form_via_form_main_fields_opt_questions");
         if ($res->num_rows() == 0) {
@@ -105,12 +138,37 @@ class FormQuestionNewControllerApi extends REST_Controller
     {
         $options = [];
         if (in_array($arg['answer_type'], ["Dropdown", "Radio", "Checkbox"])):
+            /*
+            #Old working query commented @mitesh@02072025#HiddenQuestionDrillDown
             $this->db->select("*");
             $this->db->where("opt_question_id", $arg['opt_question_id']);
+            $this->db->where("deleted_at", "0000-00-00 00:00:00");//@mitesh@14072025#BugDeleteHiddenOptions - To removed deleted options
             $res = $this->db->get("form_via_form_main_fields_opt_question_options");
             if ($res->num_rows() > 0):
                 $options = $res->result();
-            endif;
+            }
+            */
+
+            /*
+            @mitesh@02072025#HiddenQuestionDrillDown - New query
+            Reason for new query - To identify if selected option has more question (Level 2 Drilldown case)
+            - Only selected columns returned instead of select *
+            */
+            $this->db->select("qoq.ans_opt_question_id,qoq.opt_question_id,qoq.ans_opt_question_name,qoq.ans_opt_question_value,qoq.answer_type,qoq.is_option_remark_required,
+                CASE 
+                    WHEN qo.rel_option_id IS NOT NULL THEN 1 
+                    ELSE 0 
+                END AS rel_option_exists", false); //is_option_remark_required key added - @mitesh@24072025#NextLevelHiddenQuestionRemark
+            $this->db->from("form_via_form_main_fields_opt_question_options qoq");
+            $this->db->join("form_via_form_main_fields_opt_questions qo", "qo.rel_option_id = qoq.ans_opt_question_id", "LEFT");
+            $this->db->where("qoq.opt_question_id", $arg['opt_question_id']);
+            $this->db->where("qoq.deleted_at", "0000-00-00 00:00:00");//@mitesh@06082025
+            $this->db->group_by("qoq.ans_opt_question_id"); // Group by unique identifier from qoq
+            $res = $this->db->get();
+
+            if ($res->num_rows() > 0) {
+                $options = $res->result();
+            }
         endif;
         if ($arg['answer_type'] == 'Material'):
             $this->db->select("material_id as ans_opt_question_id,material_name as ans_opt_question_name,'Material' as answer_type");
@@ -227,6 +285,7 @@ class FormQuestionNewControllerApi extends REST_Controller
             }
             //end@kiran@30042025
 
+            $apiAnswersData = []; //@mitesh@23072024#FeatureApiAnsTypeExcludeSameOption - Save as draft api answers data
             foreach ($sections as $key => $section) {
                 $fvf_section_id = $section->fvf_section_id;
                 
@@ -254,6 +313,12 @@ class FormQuestionNewControllerApi extends REST_Controller
                     if($question->number_min_range === null){
                         $question->number_min_range = '0';
                     }
+                    //end
+
+                    //@kiran@07082025 - Scoring step range issue
+                    if($question->fvf_main_field_type == 'Scoring'){
+                        $question->scoring_step_range = $question->scoring_step_range > 0 ? $question->scoring_step_range : "1"; //Set default scoring step range
+                    } 
                     //end
 
                     //Default parameters
@@ -299,6 +364,9 @@ class FormQuestionNewControllerApi extends REST_Controller
                         if ($answerData):
                             $answerData->fvf_main_field_workflow_targetdate = $question->fvf_main_field_workflow_targetdate; //TargetDate issue workflow
                             $question->answer_object = $this->getAuditCloneData($answerData);
+
+                            //@mitesh@23072024#FeatureApiAnsTypeExcludeSameOption - Save as draft api answers data
+                            $apiAnswersData[$fvf_main_field_id][] = $question->answer_object->answer ?? ''; 
                         endif;
                     endif;
                     //End Clone //End@kiran@02082024#saveasdraftapikiran
@@ -483,6 +551,12 @@ class FormQuestionNewControllerApi extends REST_Controller
                     $questionArray[] = $question;
                 }
                 $section->question_data = $questionArray;
+
+                //@mitesh@23072024#FeatureApiAnsTypeExcludeSameOption - Save as draft api answers data
+                if ($isDraftClone && $fvf_main_audit_id)
+                {
+                    $section->saved_api_answer_data = $apiAnswersData;
+                }
                 $section->is_repeat_label = $section->is_repeat_label ?? 'Repeat Questions(s)';
 
                 //@kiran@02082024#saveasdraftapikiran

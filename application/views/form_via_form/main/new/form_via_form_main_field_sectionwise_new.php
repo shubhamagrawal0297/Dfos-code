@@ -1181,6 +1181,14 @@ if (!$isQuestionCreationAvailable):
                                                                         endif; ?>
                                                                     </select>
                                                                 </div>
+                                                                <!-- //@mitesh@23072025#DrillDownExcludeRepeatSelection -->
+                                                                <div class="col-md-12 mt-3">
+                                                                    <label class="round-switch" title="In case of repeat section, exclude all those values which selected in another section(s)">
+                                                                        <input type="checkbox" name="drilldown_exclude_same_option_api[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->drilldown_exclude_same_option == 1) ? "checked" : ''; ?>>
+                                                                        <span class="round-slider"></span>
+                                                                    </label>
+                                                                    &nbsp; Exclude Same Option Selection (In Repeat Section)&nbsp;&nbsp;&nbsp;
+                                                                </div>
                                                             </div>
                                                         </div>
                                                     <?php endif; ?>
@@ -1982,8 +1990,9 @@ if (!$isQuestionCreationAvailable):
                                                                                         &nbsp; Enable Answer Reference Audit (Data as Checksheet List)&nbsp;&nbsp;&nbsp;
                                                                                     </div>
                                                                                     <div class="col-md-6">
+                                                                                        <!-- //@mitesh@23072025#DrillDownExcludeRepeatSelection - field name changed as per requirement -->
                                                                                         <label class="round-switch" title="In case of repeat section, exclude all those values which selected in another section(s)">
-                                                                                            <input type="checkbox" name="drilldown_exclude_same_option[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->drilldown_exclude_same_option == 1) ? "checked" : ''; ?>>
+                                                                                            <input type="checkbox" name="drilldown_exclude_same_option_drilldown[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->drilldown_exclude_same_option == 1) ? "checked" : ''; ?>>
                                                                                             <span class="round-slider"></span>
                                                                                         </label>
                                                                                         &nbsp; Exclude Same Option Selection&nbsp;&nbsp;&nbsp;
@@ -2492,6 +2501,14 @@ if (!$isQuestionCreationAvailable):
                                                 <label class="form-label">Parameters</label>
                                                 <select class="form-control m-select2" name="api_parameters[]" id="api_parameters" style="width: 100%;" multiple="">
                                                 </select>
+                                            </div>
+                                            <!-- //@mitesh@23072025#DrillDownExcludeRepeatSelection -->
+                                            <div class="col-md-12 mt-3">
+                                                <label class="round-switch" title="In case of repeat section, exclude all those values which selected in another section(s)">
+                                                    <input type="checkbox" name="drilldown_exclude_same_option_api[]" value="1">
+                                                    <span class="round-slider"></span>
+                                                </label>
+                                                &nbsp; Exclude Same Option Selection (In Repeat Section)&nbsp;&nbsp;&nbsp;
                                             </div>
                                         </div>
                                     </div>
@@ -4538,6 +4555,7 @@ if (!$isQuestionCreationAvailable):
             if (inputType == 'Api') {
                 var html = $('#QuestionOptions #apiOption').clone();
                 html.find('[name="api_url[]"]').attr('name', 'api_url[' + id_split[1] + ']');
+                html.find('[name="drilldown_exclude_same_option_api[]"]').attr('name', 'drilldown_exclude_same_option_api[' + id_split[1] + ']'); //@mitesh@23072025#DrillDownExcludeRepeatSelection
                 html.find('[name="api_param_name[]"]').attr('name', 'api_param_name[' + id_split[1] + ']');
                 html.find('[name="api_parameters[]"]').attr('name', 'api_parameters[' + id_split[1] + '][]');
                 html.find('[name="api_view_type[]"]').attr('name', 'api_view_type[' + id_split[1] + ']');
@@ -5506,7 +5524,7 @@ if (!$isQuestionCreationAvailable):
     
     $('#section_users').select2({
         placeholder: "Select Users",
-        dropdownParent: $('#exampleModal'),
+        //dropdownParent: $('#exampleModal'),
         // display: 'block',
 
     }).next().show();;

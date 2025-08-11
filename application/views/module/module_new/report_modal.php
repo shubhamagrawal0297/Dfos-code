@@ -34,91 +34,166 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
         min-width: 50px !important;
         white-space: normal;
     }
+
+    table.dataTable.no-footer {
+        border-bottom: none;
+    }
+
+    .remove_kpi2 {
+        height: 20px;
+        width: 20px;
+
+
+    }
+
+    #sample_1 tr td:nth-child(5) {
+        text-align: center;
+    }
+
+    #sample_1 th:nth-child(4),#sample_1 td:nth-child(4),#sample_1 th:nth-child(3),#sample_1 td:nth-child(3) {
+        max-width: 30px !important;
+        min-width: 10px !important;
+        text-align: center;
+    }
 </style>
 <form action="<?= site_url('admin/module/ModuleController/addThingsReport'); ?>" method="post">
     <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
     <input type="hidden" name="module_id" value="<?= $module_id; ?>">
-    <label>
-        <strong>Module :</strong> <?= $module->module_name; ?>
-    </label>
-    <div class="row">
-        <div class="col-md-12 table-responsive">
-            <table class="table table-bordered display nowrap" style="width:100%" id="sample_22">
-                <thead>
-                    <tr>
-                        <th id="status">Status</th>
-                        <th>Reports</th>
-                        <th>Display Label</th>
-                        <th id="status">Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php if (!empty($edit_data)) { ?>
-                        <?php foreach ($edit_data as $key => $row) { ?>
+
+    <div class="m-portlet__body">
+        <div class="row">
+            <div class="col-md-12 ml-2">
+                <label>
+                    <strong>Module :</strong> <?= $module->module_name; ?>
+                </label>
+            </div>
+            <div class="col-md-12 table-responsive">
+                <table class="table table-bordered display nowrap resourceTbl" style="width:100%" id="sample_1">
+                    <thead>
+                        <tr>
+
+                            <th style="color:black;text-align: center;" class=""> Reports</th>
+                            <th style="color:black; text-align: center;">Display Label</th>
+                            <th id="status" style="color:black; text-align: center;">Status</th>
+                            <th style="color:black;text-align: center;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php if (!empty($edit_data)) { ?>
+                            <?php foreach ($edit_data as $key => $row) { ?>
+                                <tr>
+
+                                    <td>
+                                        <select class="form-control m-input" name="report_id[]" required>
+                                            <option value="">Select Report</option>
+                                            <?php if (!empty($report_list)) : ?>
+                                                <?php foreach ($report_list as $rkey => $rvalue) : ?>
+                                                    <option value="<?= $rvalue->id; ?>" <?= $row->report_id == $rvalue->id ? 'selected' : ''; ?>><?= $rvalue->report_name; ?> (<?= $rvalue->module_type; ?>)</option>
+                                                <?php endforeach; ?>
+                                            <?php endif; ?>
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <input type="text" class="form-control m-input" value="<?= $row->report_name; ?>" name="report_name[]" required pattern="^(?!0$).+">
+                                    </td>
+                                    <td id="status">
+                                        <input type="hidden" name="id[]" value="<?= $row->id; ?>">
+                                        <div class="form-group" style="display:inline-flex;">
+                                            <span class="m-switch m-switch--outline m-switch--warning" style="margin-top: 8px;">
+                                                <label>
+                                                    <input type="checkbox"
+                                                        class="notification_switch"
+                                                        name="report_status[<?= $key; ?>]"
+                                                        rel="<?= $row->id; ?>"
+                                                        <?= $row->report_status == "1" ? "checked" : ""; ?>>
+                                                    <span></span>
+
+                                                </label>
+                                            </span>
+                                        </div>
+                                    </td>
+
+
+                                    <td id="status" style="text-align: center; vertical-align: middle;">
+
+                                        <img src="<?= site_url() ?>assets/image_used/Delete.svg"
+                                            alt="Delete Icon"
+                                            class="remove_kpi2"
+                                            data-id="<?= $row->id; ?>"
+                                            data-rel="checkboxOptionTable" />
+                                    </td>
+                                </tr>
+                            <?php } ?>
+                        <?php } else { ?>
                             <tr>
-                                <td id="status">
-                                    <input type="hidden" name="id[]" value="<?= $row->id; ?>">
-                                    <div class="form-group" style="display:inline-flex;">
-                                        <input type="checkbox" name="report_status[<?= $key; ?>]" <?= $row->report_status == "1" ? "checked" : ""; ?> style="margin-top: 12px;">
-                                    </div>
-                                </td>
+
                                 <td>
+
                                     <select class="form-control m-input" name="report_id[]" required>
                                         <option value="">Select Report</option>
                                         <?php if (!empty($report_list)) : ?>
                                             <?php foreach ($report_list as $rkey => $rvalue) : ?>
-                                                <option value="<?= $rvalue->id; ?>" <?= $row->report_id == $rvalue->id ? 'selected' : ''; ?>><?= $rvalue->report_name; ?> (<?= $rvalue->module_type; ?>)</option>
+                                                <option value="<?= $rvalue->id; ?>"><?= $rvalue->report_name; ?> (<?= $rvalue->module_type; ?>)</option>
                                             <?php endforeach; ?>
                                         <?php endif; ?>
                                     </select>
                                 </td>
                                 <td>
-                                    <input type="text" class="form-control m-input" value="<?= $row->report_name; ?>" name="report_name[]" required pattern="^(?!0$).+"  >
+                                    <input type="text" class="form-control m-input" value="" name="report_name[]" required pattern="^(?!0$).+">
                                 </td>
                                 <td id="status">
-                                    <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="<?= $row->id; ?>" data-rel="checkboxOptionTable"></i>
+                                    <input type="hidden" name="id[]" value="">
+                                    <!-- <div class="form-group" style="display:inline-flex;">
+                                        <input type="checkbox" name="report_status[0]" style="margin-top: 12px;">
+                                    </div> -->
+
+                                    <div class="form-group" style="display:inline-flex;">
+                                        <span class="m-switch m-switch--outline m-switch--warning" style="margin-top: 8px;">
+                                            <label>
+                                                <input type="checkbox"
+                                                    class="notification_switch"
+                                                    name="report_status[0]">
+                                                <span></span>
+
+                                            </label>
+                                        </span>
+                                    </div>
+                                </td>
+                                <td id="status" style="text-align: center; vertical-align: middle;">
+                                    <img src="<?= site_url() ?>assets/image_used/Delete.svg"
+                                        alt="Delete Icon"
+                                        class="remove_kpi2"
+                                        data-id=""
+                                        data-rel="checkboxOptionTable" />
                                 </td>
                             </tr>
                         <?php } ?>
-                    <?php } else { ?>
-                        <tr>
-                            <td id="status">
-                                <input type="hidden" name="id[]" value="">
-                                <div class="form-group" style="display:inline-flex;">
-                                    <input type="checkbox" name="report_status[0]" style="margin-top: 12px;">
-                                </div>
-                            </td>
-                            <td>
+                    </tbody>
+                </table>
 
-                                <select class="form-control m-input" name="report_id[]" required>
-                                    <option value="">Select Report</option>
-                                    <?php if (!empty($report_list)) : ?>
-                                        <?php foreach ($report_list as $rkey => $rvalue) : ?>
-                                            <option value="<?= $rvalue->id; ?>"><?= $rvalue->report_name; ?> (<?= $rvalue->module_type; ?>)</option>
-                                        <?php endforeach; ?>
-                                    <?php endif; ?>
-                                </select>
-                            </td>
-                            <td>
-                                <input type="text" class="form-control m-input" value="" name="report_name[]" required pattern="^(?!0$).+"  >
-                            </td>
-                            <td id="status">
-                                <i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="" data-rel="checkboxOptionTable"></i>
-                            </td>
-                        </tr>
-                    <?php } ?>
-                </tbody>
-            </table>
+            </div>
+            <div class="col-md-6 pt-3">
+                <button type="button" class="btn btn-white addNewRow" style="border: 1px solid #6C7D91; border-radius: 6px;"><img src="<?= site_url() ?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 4px;">Add New Value</button>
+            </div>
+
         </div>
-        <div class="col-md-12  group-btn" style="text-align: right;margin-top: 15px;">
-            <strong style="text-decoration: underline;cursor: pointer;" class="addNewRow" data-rel="checkboxOptionTable">Add New Value</strong>
-            <button type="Submit" class="btn btn-success">Submit</button>
+    </div>
+    <div class="m-portlet__foot m-portlet__foot--fit">
+        <div class="m-form__actions">
+            <div class="row">
+                <div class="col-12">
+                    <button type="Submit" class="btn btn-success">Submit</button>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                        Close
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 </form>
 
 <script type="text/javascript">
-    $('#sample_22').dataTable({
+    $('#sample_1').dataTable({
         "paging": false,
         "ordering": false,
         "info": false,
@@ -134,11 +209,61 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
     $(".addNewRow").click(function() {
 
         // <td><input type="number" class="form-control m-input" value="0" name="sku_quantity[]" required ></td>
-        var row_html = ' <tr><td id="status"><input type="hidden" name="id[]" value=""><div class="form-group" style="display:inline-flex;"><input type="checkbox" name="report_status[' + q_countar + ']" style="margin-top: 12px;" ></div></td><td><select class="form-control m-input" name="report_id[]" required ><option value="">Select Report</option><?php if (!empty($report_list)) : ?><?php foreach ($report_list as $rkey => $rvalue) : ?><option value="<?= $rvalue->id; ?>"><?= $rvalue->report_name; ?> (<?= $rvalue->module_type; ?>)</option><?php endforeach; ?><?php endif; ?></select></td><td><input type="text" class="form-control m-input" value="" name="report_name[]" required pattern="^(?!0$).+"  ></td><td id="status"><i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="" data-rel="checkboxOptionTable"></i></td></tr>';
+
+        var row_html = `
+<tr>
+  <td>
+    <select class="form-control m-input" name="report_id[]" required>
+      <option value="">Select Report</option>
+      <?php if (!empty($report_list)) : ?>
+        <?php foreach ($report_list as $rkey => $rvalue) : ?>
+          <option value="<?= $rvalue->id; ?>"><?= $rvalue->report_name; ?> (<?= $rvalue->module_type; ?>)</option>
+        <?php endforeach; ?>
+      <?php endif; ?>
+    </select>
+  </td>
+  <td>
+    <input type="text"
+           class="form-control m-input"
+           value=""
+           name="report_name[]"
+           required
+           pattern="^(?!0$).+">
+  </td>
+  <td id="status">
+    <input type="hidden" name="id[]" value="">
+    <div class="form-group" style="display:inline-flex;">
+      <span class="m-switch m-switch--outline m-switch--warning" style="margin-top: 8px;">
+        <label>
+          <input type="checkbox"
+                 class="notification_switch"
+                 name="report_status[${q_countar}]">
+          <span></span>
+        </label>
+      </span>
+    </div>
+  </td>
+  <td id="status" style="text-align: center; vertical-align: middle;">
+    <img src="<?= site_url() ?>assets/image_used/Delete.svg"
+         alt="Delete Icon"
+         class="remove_kpi2"
+         data-id=""
+         data-rel="checkboxOptionTable" />
+  </td>
+</tr>`;
+
         q_countar++;
-        $("#sample_22").append(row_html);
+        $("#sample_1").append(row_html);
+
+        //@mitesh@05082025
+        $(".fvf-report-div select").select2({
+            placeholder: "Select Report",
+            allowClear: true,
+            width: '100%',
+            dropdownParent: $('#fvf_report-model')
+        });
     });
-    $("#sample_22").on('click', '.remove_kpi', function() {
+    $("#sample_1").on('click', '.remove_kpi2', function() {
         var id = $(this).attr("data-id");
         if (typeof id != 'undefined' && id != '') {
             var confirm_action = confirm("Are you sure to delete!");

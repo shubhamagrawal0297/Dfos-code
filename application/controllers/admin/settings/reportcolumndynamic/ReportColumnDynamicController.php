@@ -67,7 +67,7 @@ class ReportColumnDynamicController extends CI_Controller {
         $this->data['reportcolumns'] = $reportcolumns;
         $this->data['report_type'] = $report_type;
         $this->data['module_name'] = $module_data->module_name;
-
+        $this->data['active_module'] = 'module_controls';
         $this->load->view('settings/reportcolumndynamic/reportcolumndynamic',$this->data);
     }
     public function columnDynamicStore(){

@@ -607,6 +607,18 @@ class SiteFunction extends CI_Model
         return $this->db->delete($this->$tablename);
     }
 
+    //@mitesh@14072025
+    public function softDeleteData($table, $id_field_name, $id)
+    {
+        $tablename = 'table_' . $table;
+        $this->db->where($id_field_name, $id);
+        $updateData = [
+            'deleted_at'=>date("Y-m-d H:i:s")
+        ];
+
+        return $this->db->update($this->$tablename,$updateData);
+    }
+
     public function getIdWiseData($table, $fieldname, $id)
     {
         $tablename = 'table_' . $table;
@@ -1958,17 +1970,18 @@ class SiteFunction extends CI_Model
     public function uploadFileExtensionValidity($fileName, $fileType)
     {
         //excel,csv,ppt,word,txt,
-        $arr_val['image'] = array("png", "jpg", "jpeg");
+        $arr_val['image'] = array("png", "jpg", "jpeg","svg");
         // $arr_val['pdf'] = array("pdf");
         $arr_val['pdf'] = array("pdf", "PDF");
         $arr_val['video'] = array("mp4", "webm", "ogg", "mov", "wmv", "avi", "flv", "f4v", "swf");
-        $arr_val['all'] = array("pdf", "png", "jpg", "jpeg", "mp4", "webm", "ogg", "mov", "wmv", "avi", "flv", "f4v", "swf","PNG");
+        $arr_val['all'] = array("pdf", "png", "jpg", "jpeg", "mp4", "webm", "ogg", "mov", "wmv", "avi", "flv", "f4v", "swf","PNG","svg");
         $file_extension = pathinfo($fileName, PATHINFO_EXTENSION);
         if (in_array(strtolower($file_extension), $arr_val[$fileType])) {
             return true;
         } else {
-            print_r($file_extension);
-            echo "hi";die();
+            // print_r($file_extension);
+            echo "Invalid file extension: .$file_extension for type $fileType";
+            die();
             return false;
         }
     }

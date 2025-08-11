@@ -576,7 +576,7 @@ $this->load->view("layout/header");
                     </div>
                     <div class="col-2 controls_btn">
                         <a class="btn checksheet_setting" rel="<?= $fvf_main_form_id; ?>" title="Setting">
-                            <img src="<?= site_url(); ?>assets/image_used/categorie.svg" style="height:40px;width: 40px;" alt="no img" />
+                            <img src="<?= site_url(); ?>assets/image_used/category.svg" style="height:40px;width: 40px;" alt="no img" />
                             <h5>Settings</h5>
                         </a>
                     </div>

@@ -23,7 +23,7 @@
         white-space: normal;
     }
 </style>
-<form action="<?=site_url('admin/things_connect/ThingsConnectReportController/downtimeStore');?>" method="post">
+<form id="downtimeForm" action="<?=site_url('admin/things_connect/ThingsConnectReportController/downtimeStore');?>" method="post">
     <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
     <input type="hidden" name="default_date" value="<?=$default_date;?>">
     <input type="hidden" name="hours_start" value="<?=$hours_start;?>">
@@ -240,7 +240,7 @@
         </div>
         <div class="col-md-12  group-btn" style="text-align: right;margin-top: 15px;">
             <strong style="text-decoration: underline;cursor: pointer;" class="addNewRow" data-rel="checkboxOptionTable" >Add New Value</strong>
-            <button type="Submit" class="btn btn-success">Submit</button>
+            <button type="Submit" id="submitBtn" class="btn btn-success">Submit</button>
         </div>
     </div>
 </form>
@@ -393,4 +393,12 @@
     }
     
 
+</script>
+<script>
+    // @Nilesh@05082025##-downtime form submit disable submit button and show loader image
+    $('#downtimeForm').on('submit', function () {
+        $('#loading_ajax').show();
+        // alert("submitted....");
+        $('#submitBtn').prop('disabled', true);
+    });
 </script>

@@ -15,6 +15,7 @@ class Form_audit_model extends CI_Model
         //@kiran@16082024#processcategoryaudit - added - process_cate_auditcolor
         // @gunjan@13082024 - add f.is_fvf_main_proxydate parameter
         //@kiran@22102024#answerreferenceaudit -  a.reference_answer_id parameter added
+        //@kiran@22072025#areainActivityTTm - area_id added in list
         $this->db->select('
             a.user_id,
             a.fvf_main_audit_id,
@@ -35,6 +36,7 @@ class Form_audit_model extends CI_Model
             a.is_draft_save,
             a.resource_id,
             a.sku_id,
+            a.area_id,
             a.sku_question,
             a.proxy_date,
             a.audit_duration,
@@ -371,6 +373,35 @@ class Form_audit_model extends CI_Model
                         if (in_array($op_audit->answer_type, $edit_arr, true) && $arg->user_id === $auditData->user_id) {
                             $op_audit->is_edit_icon_hideqn = $is_edit_icon_new ? "1" : "0";
                         }
+                        //@mitesh@02072025#HiddenQuestionDrillDown - Get hidden drilldown answers
+                        $nextLevelAnswers = $this->getNextLevelHiddenQuestionAnswers($op_audit->fvf_main_op_quest_audit_id);
+                        
+                        if($nextLevelAnswers)
+                        {
+                            $nextLevelAnsArray = [];
+                            foreach ($nextLevelAnswers as $n_ans) {
+                                if($n_ans->answer_type == "Image" && $n_ans->fvf_main_op_quest_answer)
+                                {
+                                    $n_ans->fvf_main_op_quest_answer = $this->ImageUpload->getAnswerImageUrl($n_ans->fvf_main_op_quest_answer, $n_ans->created_at);
+                                }
+                                $nextLevelAnsArray[] = $n_ans;
+                            }
+
+                            if($nextLevelAnsArray)
+                            {
+                                $op_audit->is_edit_icon_hideqn = "0";//@mitesh@02072025#HiddenQuestionDrillDown - Hide edit icon for next level question
+                                $op_audit->next_level_question_data = $nextLevelAnsArray;
+                            }
+                        }
+                        else
+                        {
+                            $haveOtherQuestionHasMoreOption = $this->db->query("SELECT count(*) as total_count FROM form_via_form_main_fields_opt_questions a WHERE a.rel_opt_question_id=".$op_audit->opt_question_id." AND a.deleted_at = '0000-00-00 00:00:00'")->row();
+                            $otherOptionNextQuestionCount = $haveOtherQuestionHasMoreOption->total_count;
+                            if($otherOptionNextQuestionCount > 0)
+                            {
+                                $op_audit->is_edit_icon_hideqn = "0";//@mitesh@02072025#HiddenQuestionDrillDown - Hide edit icon for next level question
+                            }
+                        }
                         $option_audit_data[] = $op_audit;
                     }
                 }
@@ -560,7 +591,7 @@ class Form_audit_model extends CI_Model
     }
     public function getOptionAuditApi($fvf_main_ans_id, $option_id = null)
     {
-        $this->db->select("fvf_main_op_quest_audit_id, answer_type, fvf_main_op_quest_answer, opt_question_name, fvf_main_op_quest_answer_remark, is_value, created_at");
+        $this->db->select("fvf_main_op_quest_audit_id, answer_type, fvf_main_op_quest_answer, opt_question_name, fvf_main_op_quest_answer_remark as answer_remark, is_value, created_at,opt_question_id"); //@mitesh@02072025#HiddenQuestionDrillDown - opt_question_id column added for select,@mitesh@24072025#NextLevelHiddenQuestionRemark - Added answer_remark column for option audit
         $this->db->where("fvf_main_ans_id", $fvf_main_ans_id);
         // Conditional WHERE clause based on $option_id
         if ($option_id) {
@@ -907,6 +938,7 @@ class Form_audit_model extends CI_Model
             a.created_at as audit_date,
             f.is_display_resource,
             a.resource_id,
+            a.area_id,
             a.sku_id,
             f.fvf_form_main_question,
             a.sku_question,
@@ -1337,13 +1369,41 @@ class Form_audit_model extends CI_Model
             $question_answer = $mainansData->prefixed_answer ?? $audit->answer;
         endif;
 
+        $answer_json_data = $this->getAuditAnswerApi($audit);
+        
+        //@kiran@22072025#areainActivityTTm - 391542 - Area to be shown in Activity & TTM listing screen.
+        if($audit->area_id && $audit->module_id) {
+            $areaData = $this->Sitefunction->fetchDataSingleRow("departments", array("department_id" => $audit->area_id), "department_name as area_name");
+            if($areaData && $areaData->area_name) {
+                $this->load->model('v3/Dynamic_label_model');
+                $findLabelData = $this->Dynamic_label_model->getDynamicSingleLabel((object)[
+                    'module_id' => $audit->module_id,
+                    'label_slug' => "area_activity_ttm_list"
+                ]);
+                if($findLabelData && $findLabelData->label_name){
+                    $areaLabel = $findLabelData->label_name;
+                    $areaLabelData = array(
+                        "question_prefix" => $areaLabel,
+                        "answer" => $areaData->area_name,
+                        "fvf_main_field_type" => "",
+                    );
+                    if (is_array($answer_json_data)) {
+                        $answer_json_data[] = $areaLabelData;
+                    } else {
+                        $answer_json_data = array($areaLabelData);
+                    }
+                }
+            }
+        }
+        //End@kiran
+
         return (object)array(
             "resource_label" => $resource_label ? $resource_label : "Resource",
             "resource_name" => $resource_name,
             "sku_name" => $sku_name,
             "sku_label" => $sku_label ? $sku_label : "SKU",
             "answer" => $question_answer,
-            "answer_json" => $this->getAuditAnswerApi($audit) //@mitesh@31032025#378599 - DisplayPrefixInBold
+            "answer_json" =>  $answer_json_data//@mitesh@31032025#378599 - DisplayPrefixInBold
         );
     }
 
@@ -1648,5 +1708,18 @@ class Form_audit_model extends CI_Model
         }
     }
     //end@kiran
+
+    // @mitesh@02072025#HiddenQuestionDrillDown - To get hidden drilldown answers
+    public function getNextLevelHiddenQuestionAnswers($fvf_main_op_quest_audit_id)
+    {
+        $this->db->select('a.fvf_main_op_quest_audit_id, a.answer_type, a.fvf_main_op_quest_answer, a.opt_question_name, a.fvf_main_op_quest_answer_remark as answer_remark, a.is_value, a.created_at, a.opt_question_id');//@mitesh@24072025#NextLevelHiddenQuestionRemark - added answer_remark
+        $this->db->from('form_via_form_main_opt_quest_audits a');
+        $this->db->where('a.ref_fvf_main_op_quest_audit_id', $fvf_main_op_quest_audit_id);
+        $this->db->where('a.deleted_at', "0000-00-00 00:00:00"); //@mitesh@02072025#HiddenQuestionDrillDown
+        $query = $this->db->get();
+        $result = $query->result(); // or ->result_array() if you want array
+
+        return $result;
+    }
 
 }

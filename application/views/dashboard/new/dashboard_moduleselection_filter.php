@@ -16,38 +16,49 @@
 
     <div class="browser-window mt-[12px]">
         <div class="tab-container">
-            <div class="tab-bar">
-                <?php 
-                $i = 0;
-                foreach ($module_list as $mkey => $mrow) : ?>
-                    <?php
-                    if (!count($mrow)) {
-                        continue;
-                    }
+            <button class="scroll-btn scroll-left" disabled>
+                <img src="<?= site_url()?>assets/image_used/arrow-left.svg" />
+            </button>
+            <div class="tab-bar-wrapper">
+                <div class="tab-bar">
+                    <?php 
+                    $i = 0;
+                    foreach ($module_list as $mkey => $mrow) : ?>
+                        <?php
+                        if (!count($mrow)) {
+                            continue;
+                        }
 
-                    //Sort the array by module_id asc
-                    usort($mrow, function ($a, $b) {
-                        return $a->module_id <=> $b->module_id;
-                    });
+                        //Sort the array by module_id asc
+                        usort($mrow, function ($a, $b) {
+                            return $a->module_id <=> $b->module_id;
+                        });
 
-                    $moduleCategoryName = $mrow[0]->module_category;
-                    if (!$moduleCategoryName) {
-                        continue;
-                    }
-                    //@bhavesh@19032025 - Not to show empty module list
-                    $moduleName = $mrow[0]->module_name;
-                    if (!$moduleName) {
-                        continue;
-                    }
-                    $i++;
-                    ?>
-                    <div class="tab <?= $i == 1 ? 'active' : '';?>" data-tab="tab-<?= htmlspecialchars($mkey) ?>" title="<?= htmlspecialchars($moduleCategoryName) ?>">
-                        <span class="tab-title"><img class="inactiveTabImg" src="<?= site_url()?>assets/image_used/Favicon - Tab 1.svg" /><img class="activeTabImg" src="<?= site_url()?>assets/image_used/WOOHOO - Sign.svg" /><?= htmlspecialchars($moduleCategoryName) ?></span>
-                        <!-- <span class="tab-close">×</span> -->
-                    </div>
-                <?php endforeach; ?>
+                        $moduleCategoryName = $mrow[0]->module_category;
+                        if (!$moduleCategoryName) {
+                            continue;
+                        }
+                        //@bhavesh@19032025 - Not to show empty module list
+                        $moduleName = $mrow[0]->module_name;
+                        if (!$moduleName) {
+                            continue;
+                        }
+                        $i++;
+                        ?>
+                        <div class="tab <?= $i == 1 ? 'active' : '';?>" data-tab="tab-<?= htmlspecialchars($mkey) ?>" title="<?= htmlspecialchars($moduleCategoryName) ?>">
+                            <span class="tab-title">
+                                <img class="inactiveTabImg" src="<?= site_url()?>assets/image_used/Favicon - Tab 1.svg" />
+                                <img class="activeTabImg" src="<?= site_url()?>assets/image_used/WOOHOO - Sign.svg" />
+                                <?= htmlspecialchars($moduleCategoryName) ?>
+                            </span>
+                            <!-- <span class="tab-close">×</span> -->
+                        </div>
+                    <?php endforeach; ?>
+                </div>
             </div>
-            <!-- <button class="new-tab-btn">+</button> -->
+            <button class="scroll-btn scroll-right">
+                <img class="inactiveTabImg" src="<?= site_url()?>assets/image_used/arrow-right.svg" />
+            </button>
         </div>
         
         <?php 

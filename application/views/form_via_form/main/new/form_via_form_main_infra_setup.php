@@ -64,7 +64,7 @@ $this->load->view("layout/header");
                             </div>
 
                             <div class="col-md-10 mt-3">
-                                <label><input type="checkbox" style="width: 16px;height: 16px;" class="" name="is_fvf_main_line" value="1" <?=($mainform_data->is_fvf_main_line == 1) ? "checked": ''; ?>> Enable line</label>
+                                <label><input type="checkbox" style="width: 16px;height: 16px;" class="" name="is_fvf_main_line" value="1" <?=($mainform_data->is_fvf_main_line == 1) ? "checked": ''; ?>> Enable <?=$infra_label->line;?></label>
                                 <select class="form-control" name="fvf_main_lines[]" id="line_ids" multiple="" style="width: 100%">
                                     <option value=""></option>
                                 </select>

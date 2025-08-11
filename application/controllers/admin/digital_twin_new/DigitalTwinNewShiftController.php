@@ -251,6 +251,7 @@ class DigitalTwinNewShiftController extends CI_Controller {
         $this->data['module_id'] = $module_id;
         $this->data['shift_list'] = $this->SitefunctionIot->get_data_by_id("tbl_shift","module_id",$module_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"));
         // echo "<pre>";print_r($this->data['shift_list']);exit();
+         $this->data['active_module'] = 'module_controls';
         $this->load->view("digital_twin_new/shift/shift_list",$this->data);
     }
     public function updateShift(){
