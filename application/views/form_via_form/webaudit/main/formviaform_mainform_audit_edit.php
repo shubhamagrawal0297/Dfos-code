@@ -415,12 +415,12 @@
 
                 <?php if ($audit_data->fvf_main_field_type == "DateTime") { ?>
                     <input type="text" name="answer" id="dateTimeQues" value="<?php echo $audit_data->answer; ?>"
-                        class="form-control m_datetimepicker_datetime dateTimeQues" required>
+                        class="form-control m_datetimepicker_datetime dateTimeQues" required readonly>
                 <?php } ?>
 
                 <?php if ($audit_data->fvf_main_field_type == "Time") { ?>
                     <input type="text" name="answer" value="<?php echo $audit_data->answer; ?>"
-                        class="form-control m_datetimepicker_time" required>
+                        class="form-control m_datetimepicker_time" required readonly>
                 <?php } ?>
 
                 <?php if ($audit_data->fvf_main_field_type == "Dropdown") { ?>
