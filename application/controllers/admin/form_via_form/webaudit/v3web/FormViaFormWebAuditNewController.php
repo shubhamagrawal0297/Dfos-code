@@ -65,24 +65,40 @@ class FormViaFormWebAuditNewController extends CI_Controller
             $this->session->set_userdata('audit_open_url', $openURL);
 
             //@kiran@15072025 - User not able to log production while scanning the qr amber //Validate is user available
-            if(!$this->Authorization){
-                if($this->user_id){
-                    $companyAdmin = $this->Sitefunction->fetchDataSingleRow(
-                        "users",
-                        array("user_role" => 2,"deleted_at"=>"0000-00-00 00:00:00"),
-                        "user_id,company_id,email,user_role,Authorization"
-                    );
-                    if(!$companyAdmin->Authorization){
-                        // Save Token
-                        $tokenArg = array("user_id"=>$companyAdmin->user_id,"email"=>$companyAdmin->email,"timestamp"=>now());
-                        $token = $this->User->saveGenerateJwtToken($tokenArg);
-                        $companyAdmin->Authorization = $token;
-                    }
-                    $this->user_id = $companyAdmin->user_id;
-                    $this->user_role = $companyAdmin->user_role;
-                    $this->Authorization = $companyAdmin->Authorization;
-                }
+            // if(!$this->Authorization){
+            //     if($this->user_id){
+            //         $companyAdmin = $this->Sitefunction->fetchDataSingleRow(
+            //             "users",
+            //             array("user_role" => 2,"deleted_at"=>"0000-00-00 00:00:00"),
+            //             "user_id,company_id,email,user_role,Authorization"
+            //         );
+            //         if(!$companyAdmin->Authorization){
+            //             // Save Token
+            //             $tokenArg = array("user_id"=>$companyAdmin->user_id,"email"=>$companyAdmin->email,"timestamp"=>now());
+            //             $token = $this->User->saveGenerateJwtToken($tokenArg);
+            //             $companyAdmin->Authorization = $token;
+            //         }
+            //         $this->user_id = $companyAdmin->user_id;
+            //         $this->user_role = $companyAdmin->user_role;
+            //         $this->Authorization = $companyAdmin->Authorization;
+            //     }
+            // }
+            //@kiran@11082025 - User should be company admin for Open URL account
+            $companyAdmin = $this->Sitefunction->fetchDataSingleRow(
+                "users",
+                array("user_role" => 2,"deleted_at"=>"0000-00-00 00:00:00"),
+                "user_id,company_id,email,user_role,Authorization"
+            );
+            if(!$companyAdmin->Authorization){
+                // Save Token
+                $tokenArg = array("user_id"=>$companyAdmin->user_id,"email"=>$companyAdmin->email,"timestamp"=>now());
+                $token = $this->User->saveGenerateJwtToken($tokenArg);
+                $companyAdmin->Authorization = $token;
             }
+            $this->user_id = $companyAdmin->user_id;
+            $this->user_role = $companyAdmin->user_role;
+            $this->Authorization = $companyAdmin->Authorization;
+            //end@kiran@11082025
             //end@kiran
 
             return ['fvf_main_form_id' => $fvf_main_form_id];
