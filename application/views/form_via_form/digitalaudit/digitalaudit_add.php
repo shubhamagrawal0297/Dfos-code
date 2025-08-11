@@ -16,6 +16,10 @@ $this->load->view("layout/header");
                     <h3 class="m-portlet__head-text">
                         Digital Audit
                     </h3>
+
+                </div>
+                <div style="float: right; margin-top: -50px;">
+                    <a href="<?= site_url(); ?>admin/formviaform/gui/flow-new/view-controls/<?= $fvf_main_form_id ?>" style="background-color:#F2F3F8;" class="btn btn-white mb-3">Back</a>
                 </div>
             </div>
         </div>
@@ -37,9 +41,10 @@ $this->load->view("layout/header");
                     <div class="m-form__actions">
                         <div class="row">
                             <div class="col-12">
-                                <a href="<?= site_url(); ?>admin/formviaform/gui/flow-new/view-controls/<?= $fvf_main_form_id ?>"> <button style="background-color: #F2F3F8;" type="button" class="btn btn-white">Back</button></a>
+                                <button type="button" class="btn btn-secondary hidden" onclick="location.reload();">Cancel</button>
+                                
 
-                                <button type="submit" class="btn btn-success">Submit</button>
+                                <button type="submit" class="btn btn-success hidden">Submit</button>
                             </div>
                         </div>
                     </div>
@@ -52,5 +57,4 @@ $this->load->view("layout/header");
 
 </div>
 <?php $this->load->view("layout/footer"); ?>
-<?php $this->load->view("layout/DatatableJsCss"); ?>
 <?php $this->load->view("layout/newDesignJsCss"); ?>
