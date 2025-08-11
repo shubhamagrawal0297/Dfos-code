@@ -6519,4 +6519,28 @@ class DashboardController extends CI_Controller
             $this->session->set_userdata('is_user_logged_in', $sessionData);
         }
     }
+
+    // @Nilesh@11082025##-machine status dashboard style 3 auto refresh 
+    public function machineStatusDashboardFilter(){
+        $module_id = $this->input->get('module_id');
+
+        $user_data = $this->Sitefunction->getIdWiseData("users", "user_id", $this->user_id);
+        $user_resources = !empty($user_data) && $user_data->user_resources != '' ? explode(",", $user_data->user_resources) : [];
+        // get user wise resources 
+        $module_resources = $this->ModuleModel->getResourceListModuleWise($module_id);
+        $selectedIds = array();
+        if (!empty($user_resources)) {
+            foreach ($module_resources as $key => $value) {
+                if (in_array($value->location_id, $user_resources)) {
+                    $selectedIds[] = $value->location_id;
+                }
+            }
+        }
+        // get module wise location list 
+        $data['location_list'] = $this->SitefunctionIot->getModuleResourceList($this->module_id, $selectedIds, true);
+        $data['module_id'] = $this->module_id;
+
+        $this->load->view('dashboard/new/iot_dashboard_style3_filter', $data);
+    }
+    // end
 }
