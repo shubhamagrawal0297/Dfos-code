@@ -113,7 +113,7 @@ Class FormViaFormAuditApprovalModel extends CI_Model {
         //$sql .= " AND (a.approve_status = 1 OR approval_type = 0)"; // approval_type 0 means no approval flow
         //End
         
-        $sql .=") ORDER BY audit_date DESC
+        $sql .=" GROUP BY ans.fvf_main_ans_id ) ORDER BY audit_date DESC
         LIMIT {$arg->offset}, {$arg->pagelimit}";
 
         $res = $this->db->query($sql);

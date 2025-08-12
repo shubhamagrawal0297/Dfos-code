@@ -1130,7 +1130,11 @@ class FormViaFormMainControllerApi extends REST_Controller {
         }
         //end
 
-        $is_deleted = $this->db->query("DELETE FROM form_via_form_main_audits WHERE fvf_main_audit_id = '".$fvf_main_audit_id."' AND is_draft_save = 1");
+        //@kiran@11082025 - Hard delete code removed and soft delete code added
+        $current_datetime = CURRENT_DATETIME;
+        $is_deleted = $this->db->query("UPDATE form_via_form_main_audits SET deleted_at = '{$current_datetime}' WHERE fvf_main_audit_id = '{$fvf_main_audit_id}' AND is_draft_save = 1");
+        $is_deleted = $this->db->query("UPDATE form_via_form_main_audit_answers SET deleted_at = '{$current_datetime}' WHERE fvf_main_audit_id = '{$fvf_main_audit_id}'");
+        //end@kiran
         
         $status = "success";
         $message = "Draft deleted successfully";

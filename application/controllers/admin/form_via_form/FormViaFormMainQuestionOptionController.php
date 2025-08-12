@@ -60,8 +60,11 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
         $data['material_list'] = $this->MaterialModel->getAssignedMaterialDropdown($array_arg);
         $this->load->view('form_via_form/question/option/opt_question_list',$data);
     }
+
     public function optionQuestionStore()
     {
+        $this->db->trans_start(); #StartTransaction  @mitesh@11082025#HiddenQuestionDrillDown
+
         $rel_option_id =  $this->input->post('rel_option_id');// @mitesh@02072025#HiddenQuestionDrillDown
         $rel_opt_question_id =  $this->input->post('rel_opt_question_id');// @mitesh@02072025#HiddenQuestionDrillDown
         $option_id = $this->input->post("option_id");
@@ -162,6 +165,16 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
                 }                
             }
         }
+
+        //@mitesh@11082025#HiddenQuestionDrillDown
+        if ($this->db->trans_status() === FALSE) {
+            $this->db->trans_rollback(); #Rollback
+            $this->session->set_flashdata('error', 'Something went wrong! Please try again');
+        } else {
+            $this->db->trans_complete(); #Commit
+            //$this->session->set_flashdata('success', 'Inserted Successfully.');
+        }
+
         redirect($url);
     }
     public function optionQuestionDelete($opt_question_id){
