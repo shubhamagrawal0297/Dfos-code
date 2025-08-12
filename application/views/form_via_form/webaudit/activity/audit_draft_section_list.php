@@ -66,7 +66,6 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 			if (isset($_GET['backUrl']) && $_GET['backUrl']) {#it will redirect to Excel upload page //@gunjan@23052025
 				$url_back = $_GET['backUrl']; 
 			} 
-
 			?>
 			<a href="<?=$url_back;?>" class="btn btn-white hidden show_loader" style="width: 76px;text-transform: none !important;" >Back</a>
 		</div>
