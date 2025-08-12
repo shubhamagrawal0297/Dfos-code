@@ -330,7 +330,7 @@ $this->load->view("layout/header");
         color: #E00000;
         width: 124px;
     }
-    a.btn.add_dropdown_question, a.btn.addExternalValue.float-right {
+    a.btn.add_dropdown_question, a.btn.addExternalValue {
         background-color: #E9ECF8;
         color: #5570F1;
         border: none;
@@ -340,7 +340,7 @@ $this->load->view("layout/header");
         color: #5570F1;
         border: none;
     }
-        
+    .innerElements{ box-shadow: none;} 
 </style>
 
 <!-- //@kiran@23062024#workflowApproveCheck - Disable question edit for Approved or Pending Approval 1,2 status -->
