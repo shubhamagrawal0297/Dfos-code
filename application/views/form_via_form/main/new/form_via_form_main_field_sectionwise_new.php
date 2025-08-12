@@ -2089,7 +2089,7 @@ if (!$isQuestionCreationAvailable):
                                                 <!-- //@kiran@15042025#universal_tag_id -->
                                                 <div class="col-md-12 mb-3">
                                                     <label>Universal Tag Id</label> 
-                                                    <input type="number" name="universal_tag_id[<?= $qvalue->question_id ?>]" value="<?=$qvalue->universal_tag_id;?>" placeholder="Universal Tag Id" class="form-control"/>
+                                                    <input type="number" name="universal_tag_id[<?= $qvalue->question_id ?>]" value="<?=$qvalue->universal_tag_id;?>" placeholder="Universal Tag Id" class="form-control universal_tag_id"/>
                                                 </div>
                                                 <!-- end -->
                                                 <div class="col-md-12 mb-3">
@@ -3365,7 +3365,7 @@ if (!$isQuestionCreationAvailable):
                         <!-- //@kiran@15042025#universal_tag_id -->
                         <div class="col-md-12 mb-3">
                             <label>Universal Tag Id</label> 
-                            <input type="number" name="universal_tag_id[1]" value="" placeholder="Universal Tag Id" class="form-control"/>
+                            <input type="number" name="universal_tag_id[1]" value="" placeholder="Universal Tag Id" class="form-control universal_tag_id"/>
                         </div>
                         <!-- end -->
                         <div class="col-md-12">
@@ -3931,7 +3931,7 @@ if (!$isQuestionCreationAvailable):
                         <!-- //@kiran@15042025#universal_tag_id -->
                         <div class="col-md-12 mb-3">
                             <label>Universal Tag Id</label> 
-                            <input type="number" name="universal_tag_id[1]" value="" placeholder="Universal Tag Id" class="form-control"/>
+                            <input type="number" name="universal_tag_id[1]" value="" placeholder="Universal Tag Id" class="form-control universal_tag_id"/>
                         </div>
                         <!-- end -->
                         <div class="col-md-12">
