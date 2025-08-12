@@ -154,7 +154,8 @@
 		var url = window.location.href;
 		$(".m-menu__nav a").each(function() {
 			if (url == (this.href)) {
-				$(this).closest("li").addClass("m-menu__item--active");
+				//$(this).closest("li").addClass("m-menu__item--active");//@kiran@12082025#sidebardesign - line commented
+				$(this).closest("li").find('a').addClass("m-menu__item--active"); //@kiran@12082025#sidebardesign - line added sidebar new design
 			}
 		});
 		$(".m-menu__subnav a").each(function() {
