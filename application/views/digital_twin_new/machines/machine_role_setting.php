@@ -3,8 +3,9 @@
 		width: 100% !important;
 		margin-top: 0 !important;
 	}
-	#sample_2 th:nth-child(1) {
+	#sample_2 th:nth-child(1), #sample_2 td:nth-child(1) {
         min-width: 150px;
+		max-width: 150px;
     }
 	#sample_2 th:nth-child(5) {
         max-width: 40px !important;
@@ -14,6 +15,7 @@
         text-align: center;
     }
 	.addNewRow { margin-top: 16px; margin-bottom: 13px;}
+	.select2-container { display: inline;}
 </style>
 <div class="modal-header">
     <h5 class="modal-title">Machine : <?=$machine_data->location_name ?? '';?> / Map Resource Operator</h5>
@@ -43,7 +45,7 @@
                                     <tr>
                                         <td>
                                             <input type="hidden" name="operator_id[<?=$key;?>]" value="<?=$row->operator_id;?>" >
-                                           	<select class="form-control m-input" name="operator_user_id[<?=$key;?>]">
+                                           	<select class="form-control m-input" name="operator_user_id[<?=$key;?>]" data-placeholder="Select Operator">
                                            		<option value="">Select Operator</option>
                                            		<?php if(!empty($users_list)) : ?>
                                            			<?php foreach ($users_list as $ukey => $uvalue) : ?>
@@ -93,7 +95,7 @@
                            		<tr>
                                     <td>
                                         <input type="hidden" name="operator_id[1]" value="" >
-                                       	<select class="form-control m-input" name="operator_user_id[1]">
+                                       	<select class="form-control m-input" name="operator_user_id[1]" data-placeholder="Select Operator">
                                        		<option value="">Select Operator</option>
                                        		<?php if(!empty($users_list)) : ?>
                                        			<?php foreach ($users_list as $ukey => $uvalue) : ?>
@@ -299,7 +301,12 @@
     <?php endif; ?>
     $(".cloneTableRow").click(function(){
     	index++;
-        $("#sample_2").append('<tr><td><input type="hidden" name="operator_id['+index+']" value="" ><select class="form-control m-input" name="operator_user_id['+index+']"><option value="">Select Operator</option><?php if(!empty($users_list)) : ?><?php foreach ($users_list as $ukey => $uvalue) : ?><option value="<?=$uvalue->user_id;?>" ><?=$uvalue->firstname;?> <?=$uvalue->lastname;?></option><?php endforeach; ?><?php endif; ?></select></td><td><div class="m-form__group form-group"><div class="m-checkbox-list"><label class="m-checkbox m-checkbox--brand"><input type="checkbox" value="1" name="planning_role['+index+']">Planning Role<span></span></label></div></div></td><td><div class="m-form__group form-group"><div class="m-checkbox-list"><label class="m-checkbox m-checkbox--brand"><input type="checkbox" value="1" name="downtime_role['+index+']">Downtime Role<span></span></label></div></div></td><td><div class="m-form__group form-group"><div class="m-checkbox-list"><label class="m-checkbox m-checkbox--brand"><input type="checkbox" value="1" name="rejection_role['+index+']" >Rejection Role<span></span></label></div></div></td><td><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" class="removeCloneRow" data-rel="checkboxOptionTable" data-id="" /></td></tr>');
+        $("#sample_2").append('<tr><td><input type="hidden" name="operator_id['+index+']" value="" ><select class="form-control m-input" name="operator_user_id['+index+']" data-placeholder="Select Operator"><option value="">Select Operator</option><?php if(!empty($users_list)) : ?><?php foreach ($users_list as $ukey => $uvalue) : ?><option value="<?=$uvalue->user_id;?>" ><?=$uvalue->firstname;?> <?=$uvalue->lastname;?></option><?php endforeach; ?><?php endif; ?></select></td><td><div class="m-form__group form-group"><div class="m-checkbox-list"><label class="m-checkbox m-checkbox--brand"><input type="checkbox" value="1" name="planning_role['+index+']">Planning Role<span></span></label></div></div></td><td><div class="m-form__group form-group"><div class="m-checkbox-list"><label class="m-checkbox m-checkbox--brand"><input type="checkbox" value="1" name="downtime_role['+index+']">Downtime Role<span></span></label></div></div></td><td><div class="m-form__group form-group"><div class="m-checkbox-list"><label class="m-checkbox m-checkbox--brand"><input type="checkbox" value="1" name="rejection_role['+index+']" >Rejection Role<span></span></label></div></div></td><td><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" class="removeCloneRow" data-rel="checkboxOptionTable" data-id="" /></td></tr>');
+		
+		$('select[name^="operator_user_id"]').select2({
+			placeholder: "Select Operator",
+			dropdownParent: $(this).closest('.modal-content'),
+		});
     });
     $(document).on('click','.removeCloneRow',function(){
         var id = $(this).attr("data-id");
