@@ -345,13 +345,13 @@ $this->load->view("layout/header");
                             //@kiran@05072024#botforbutton - BOT button 
                             if ($workflow_button->button_url_type == 2) :
                             ?>
-                                <a href='javascript:void(0)' data-id="<?= $workflow_button->modules_url_id ?>" class="btn btn-white hidden float-right btn-dynamic ml-3 mr-3 botApibutton" style="width: 180px;height : 36px;"><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" width="16px" style="margin-right: 8px;"><?= $workflow_button->title ?></a>
+                                <a href='javascript:void(0)' data-id="<?= $workflow_button->modules_url_id ?>" class="btn btn-white hidden float-right btn-dynamic ml-3 botApibutton" style="height : 36px;width: fit-content;"><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" width="16px" style="margin-right: 8px;"><?= $workflow_button->title ?></a>
                                 <!--ml-3 mr-3-->
                                 <!-- mr-3 -->
                             <?php elseif ($workflow_button->disp_new_tab == 2) : ?>
-                                <a href='javascript:void(0)' data-url="<?= $workflow_button->url ?>" class="btn btn-white hidden float-right btn-dynamic ml-3 mr-3  api-button" style="width: 180px;height : 36px;"><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" width="16px" style="margin-right: 8px;"><?= $workflow_button->title ?> </a>
+                                <a href='javascript:void(0)' data-url="<?= $workflow_button->url ?>" class="btn btn-white hidden float-right btn-dynamic ml-3  api-button" style="height : 36px;width: fit-content;"><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" width="16px" style="margin-right: 8px;"><?= $workflow_button->title ?> </a>
                             <?php else : ?>
-                                <a href='<?= $workflow_button->url ?>' class="btn btn-white hidden float-right" style="width: 180px;height : 36px;" <?= $workflow_button->disp_new_tab == 1 ? 'target="_blank"' : '' ?>><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" width="16px" style="margin-right: 8px;"><?= $workflow_button->title ?> </a>
+                                <a href='<?= $workflow_button->url ?>' class="btn btn-white hidden float-right ml-3" style="height : 36px;width: fit-content;" <?= $workflow_button->disp_new_tab == 1 ? 'target="_blank"' : '' ?>><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" width="16px" style="margin-right: 8px;"><?= $workflow_button->title ?> </a>
                             <?php endif; ?>
                         <?php endforeach; ?>
                     <?php endif; ?>
@@ -505,7 +505,7 @@ $this->load->view("layout/header");
         <form action="<?= site_url('admin/formviaform/form/clone-checksheet'); ?>" method="post" id="versionCopy">
             <div class="modal-content modal-content-560width">
                 <div class="modal-header" style="padding-left: 26px;padding-bottom: 5px;padding-top: 13px;">
-                    <h3 class="modal-title">
+                    <h3 class="modal-title" style="word-break: break-word;">
                         <span class="clonning_checksheet_name"></span>
                     </h3>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="margin-top: -9px;font-weight: bold;margin-right: -21px;">
@@ -1165,7 +1165,6 @@ $this->load->view("layout/header");
                                     ${isLongName ? viewMoreHtml : data} ${editData}
                                     <span class="form_name_input${fvf_main_form_id}"></span>
                                 </div>
-                                <br/>
                                 <span class="addbuttons addbuttons${fvf_main_form_id}"></span>
                             `;
                         } else {
@@ -1177,7 +1176,6 @@ $this->load->view("layout/header");
                                     </a>
                                     <span class="form_name_input${fvf_main_form_id}"></span>
                                 </div>
-                                <br/>
                                 <span class="addbuttons addbuttons${fvf_main_form_id}"></span>
                             `;
                         }
