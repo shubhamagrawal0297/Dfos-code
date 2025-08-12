@@ -10961,8 +10961,10 @@ class FormViaFormMainQuestionController extends CI_Controller
                             "Same Line/Jigs/Fixtures/Dies shifting to new Location"
                         ];
 
-                        $staticDropDownAnswers = [
-                            "Yes" => [
+                        if($question['question_name'] == 'Critical Point')
+                        {
+                            $staticDropDownAnswers = [
+                            "NG" => [
                                 'question' => [
                                     'question_name' => 'IPPT Conditions',
                                     'answer_type' => 'Checkbox',
@@ -10973,7 +10975,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                                 'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
                                 'is_color_flag' => '#ff7d7d' #mitesh16072024 - Color hex code
                             ],
-                            "No" => [
+                            "Not Needed" => [
                                 'question' => [],
                                 'is_notok_flag' => null,
                                 'is_option_remark_required' => 0,
@@ -10981,6 +10983,30 @@ class FormViaFormMainQuestionController extends CI_Controller
                                 'is_color_flag' => '#c5e0b4' #mitesh16072024 - Color hex code
                             ]
                         ];
+                        }
+                        else{
+                            $staticDropDownAnswers = [
+                                "Yes" => [
+                                    'question' => [
+                                        'question_name' => 'IPPT Conditions',
+                                        'answer_type' => 'Checkbox',
+                                        'answer_values' => $staticCheckboxValues
+                                    ],
+                                    'is_notok_flag' => 1,
+                                    'is_option_remark_required' => 1,
+                                    'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
+                                    'is_color_flag' => '#ff7d7d' #mitesh16072024 - Color hex code
+                                ],
+                                "No" => [
+                                    'question' => [],
+                                    'is_notok_flag' => null,
+                                    'is_option_remark_required' => 0,
+                                    'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
+                                    'is_color_flag' => '#c5e0b4' #mitesh16072024 - Color hex code
+                                ]
+                            ];
+                        }
+                        
 
                         #Save Dropdown Answers
                         $queAnswer = new stdClass();
@@ -11812,80 +11838,6 @@ class FormViaFormMainQuestionController extends CI_Controller
             //     $this->session->set_flashdata('error', 'Data must be entered between column A to U');
             //     echo site_url().'admin/formviaform/main/field/excel-upload/'.$fvf_main_form_id;exit;
             // }
-
-            //@gunjan@06082025 - Added validation for Modle,Part Name, Part No, Class, Rev No, Source, Critical Grade, Rev Date, Location 
-            $modelValue = $worksheet->getCell('B1')->getValue();
-            if (empty($modelValue)) {
-                // Handle error: B1 colunm is blank
-                $this->session->set_flashdata('error', 'Error: Row B1 cannot be blank in column B for Model.');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
-            }
-
-            $partName = $worksheet->getCell('B2')->getValue();
-            if (empty($partName)) {
-                // Handle error: B2 colunm is blank
-                $this->session->set_flashdata('error', 'Error: Row B2 cannot be blank in column B for Part Name.');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
-            }
-
-            $partNo = $worksheet->getCell('B3')->getValue();
-            if (empty($partNo)) {
-                // Handle error: B3 colunm is blank
-                $this->session->set_flashdata('error', 'Error: Row B3 cannot be blank in column B for Part No.');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
-            }
-
-            $class = $worksheet->getCell('D1')->getValue();
-            if (empty($class)) {
-                // Handle error: D1 colunm is blank
-                $this->session->set_flashdata('error', 'Error: Row D1 cannot be blank in column D for Class.');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
-            }
-
-            $revNo = $worksheet->getCell('D2')->getValue();
-            if (empty($revNo)) {
-                // Handle error: D2 colunm is blank
-                $this->session->set_flashdata('error', 'Error: Row D2 cannot be blank in column D for Revision No.');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
-            }
-
-            $source = $worksheet->getCell('D3')->getValue();
-            if (empty($source)) {
-                // Handle error: D3 colunm is blank
-                $this->session->set_flashdata('error', 'Error: Row D3 cannot be blank in column D for Source');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
-            }
-
-            $criticalGrade = $worksheet->getCell('F1')->getValue();
-            if (empty($criticalGrade)) {
-                // Handle error: F1 colunm is blank
-                $this->session->set_flashdata('error', 'Error: Row F1 cannot be blank in column F for Critical grade');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
-            }
-
-            $revDate = $worksheet->getCell('F2')->getValue();
-            if (empty($revDate)) {
-                // Handle error: F2 colunm is blank
-                $this->session->set_flashdata('error', 'Error: Row F2 cannot be blank in column F for Rev Date');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
-            }
-
-            $location = $worksheet->getCell('F3')->getValue();
-            if (empty($location)) {
-                // Handle error: F3 colunm is blank
-                $this->session->set_flashdata('error', 'Error: Row F3 cannot be blank in column F for Location');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
-            }
-            //@gunjan@06082025 - end
 
             $highestRow = 0;
             // Iterate through the rows to find the highest row number in column K
@@ -15820,6 +15772,80 @@ class FormViaFormMainQuestionController extends CI_Controller
         //     $this->session->set_flashdata('error', 'Data must be entered between column A to S'); 
         //     echo site_url().'admin/formviaform/main/field/excel-upload/'.$fvf_main_form_id;exit; 
         // }
+
+        //@gunjan@06082025 - Added validation for Modle,Part Name, Part No, Class, Rev No, Source, Critical Grade, Rev Date, Location 
+            $modelValue = $worksheet->getCell('B1')->getValue();
+            if (empty($modelValue)) {
+                // Handle error: B1 colunm is blank
+                $this->session->set_flashdata('error', 'Error: Row B1 cannot be blank in column B for Model.');
+                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                exit;
+            }
+
+            $partName = $worksheet->getCell('B2')->getValue();
+            if (empty($partName)) {
+                // Handle error: B2 colunm is blank
+                $this->session->set_flashdata('error', 'Error: Row B2 cannot be blank in column B for Part Name.');
+                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                exit;
+            }
+
+            $partNo = $worksheet->getCell('B3')->getValue();
+            if (empty($partNo)) {
+                // Handle error: B3 colunm is blank
+                $this->session->set_flashdata('error', 'Error: Row B3 cannot be blank in column B for Part No.');
+                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                exit;
+            }
+
+            $class = $worksheet->getCell('D1')->getValue();
+            if (empty($class)) {
+                // Handle error: D1 colunm is blank
+                $this->session->set_flashdata('error', 'Error: Row D1 cannot be blank in column D for Class.');
+                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                exit;
+            }
+
+            $revNo = $worksheet->getCell('D2')->getValue();
+            if (empty($revNo)) {
+                // Handle error: D2 colunm is blank
+                $this->session->set_flashdata('error', 'Error: Row D2 cannot be blank in column D for Revision No.');
+                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                exit;
+            }
+
+            $source = $worksheet->getCell('D3')->getValue();
+            if (empty($source)) {
+                // Handle error: D3 colunm is blank
+                $this->session->set_flashdata('error', 'Error: Row D3 cannot be blank in column D for Source');
+                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                exit;
+            }
+
+            $criticalGrade = $worksheet->getCell('F1')->getValue();
+            if (empty($criticalGrade)) {
+                // Handle error: F1 colunm is blank
+                $this->session->set_flashdata('error', 'Error: Row F1 cannot be blank in column F for Critical grade');
+                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                exit;
+            }
+
+            $revDate = $worksheet->getCell('F2')->getValue();
+            if (empty($revDate)) {
+                // Handle error: F2 colunm is blank
+                $this->session->set_flashdata('error', 'Error: Row F2 cannot be blank in column F for Rev Date');
+                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                exit;
+            }
+
+            $location = $worksheet->getCell('F3')->getValue();
+            if (empty($location)) {
+                // Handle error: F3 colunm is blank
+                $this->session->set_flashdata('error', 'Error: Row F3 cannot be blank in column F for Location');
+                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
+                exit;
+            }
+            //@gunjan@06082025 - end
 
         // Define the range to check for merged cells (A1 to F3)
         $startCell = 'A1';
