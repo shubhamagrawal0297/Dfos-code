@@ -54,8 +54,6 @@ $remarkDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
 $this->load->view("layout/header");
 ?>
 
-
-
 <link href="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.css" rel="stylesheet">
 <style type="text/css">
 
@@ -81,7 +79,7 @@ $this->load->view("layout/header");
 
     table.dataTable tbody th,
     table.dataTable tbody td {
-        padding: 12px 10px !important;
+        /* padding: 12px 10px !important; */
     }
 
     .editIcon,
@@ -117,22 +115,20 @@ $this->load->view("layout/header");
     }
 
     .sort-option {
-        display: flex;
-        position: relative;
-        left: 17rem;
-        /* @maulik@29102024 - ## datatable default record selection dropdown added */
-        /* top: 4rem; */
-        top: 47px;
+        /* display: flex; */
+        /* position: relative; */
+        /* left: 17rem; */
+        /* top: 47px; */
         z-index: 95;
     }
 
     /* design start by pravesh for rename of form name edit functionality */
     .form_name_edit,
     .form_remark_edit {
-        float: right;
+        /* float: right; */
         font-weight: bold;
         font-size: 16px;
-        position: relative;
+        /* position: relative; */
     }
 
     .form_name_edit:hover,
@@ -252,14 +248,15 @@ $this->load->view("layout/header");
     }
 
     #sample_1 tbody div.d-flex {
-        scale: 0.8;
+        /* scale: 0.8; */
     }
 
     /* .select2-container {
         width: 110px !important;
     } */
     #sort_order {
-        width: 110px !important;
+        width: 180px !important;
+        padding: 9.5px 8px !important;
     }
 
     /* @maulik@29102024 - ## datatable default record selection dropdown added */
@@ -294,102 +291,124 @@ $this->load->view("layout/header");
     } */
 
     /* design ends by pravesh for rename of form name edit functionality */
+    .btn.btn-white{
+        width: 175px;
+        height: 38px;
+    }
+    .dt-buttons{
+        right: 0 !important;
+    }
+    .dt-buttons > button{
+        margin-right: 0 !important;
+    }
+    .btn-status{
+        width: auto !important;
+    }
 </style>
 
 <div class="m-content">
-    <div class="mb-4">
-    	<?php if (isset($_GET['reference_form_id']) > 0) {
-        	$refvar = 1; ?>
-            	<a href="<?= site_url('admin/formviaform/gui/flow'); ?>" class="btn btn-success">Back</a>
-    	<?php } 
-        	else {
-        	$refvar = 0;
-    	} ?>
 
-        <?php if ($fvfflowview) { ?>
-            <!-- <a href="<?= site_url('admin/formviaform/gui/flow'); ?>" class="btn btn-success">OLD FLOW DATA</a> -->
-            <!-- <a href="<?= site_url('admin/formviaform/gui/flow/create/new'); ?>" class="btn btn-primary">Create New flow</a> -->
-        <?php } else { ?>
-            <!-- <a href="<?= site_url('admin/formviaform/gui/flow?fvfflowview=1'); ?>" class="btn btn-success">NEW FLOW DATA</a> -->
-            <!-- <a href="<?= site_url('admin/formviaform/gui/flow/create'); ?>" class="btn btn-primary">Create Form flow</a> -->
-        <?php } ?>
-
-        <!-- <a href="<?= site_url('admin/formviaform/gui/flow-old'); ?>" class="btn btn-secondary mr-3">Switch To Old</a> -->
-        <!-- @Maulik @27-05-2024 nc dynamic report button -->
-        <?php if (!empty($workflow_buttons)) : ?>
-            <?php foreach ($workflow_buttons as $workflow_button) : ?>
-                <!-- #M0307@maulik@03072024 - API button -->
-                <?php
-                //@kiran@05072024#botforbutton - BOT button 
-                if ($workflow_button->button_url_type == 2) :
-                ?>
-                    <a href='javascript:void(0)' data-id="<?= $workflow_button->modules_url_id ?>" class="btn btn-dark float-right btn-dynamic ml-3 mr-3 botApibutton"> <?= $workflow_button->title ?></a>
-                <?php elseif ($workflow_button->disp_new_tab == 2) : ?>
-                    <a href='javascript:void(0)' data-url="<?= $workflow_button->url ?>" class="btn btn-dark float-right btn-dynamic ml-3 mr-3 api-button"> <?= $workflow_button->title ?> </a>
-                <?php else : ?>
-                    <a href='<?= $workflow_button->url ?>' class="btn btn-dark mr-3" <?= $workflow_button->disp_new_tab == 1 ? 'target="_blank"' : '' ?>> <?= $workflow_button->title ?> </a>
+  
+    <div class="row">
+        <div class="col-md-6 d-flex align-items-center flex-wrap">
+            <?php if (isset($_GET['reference_form_id']) > 0) {
+                $refvar = 1; ?>
+                    <a href="<?= site_url('admin/formviaform/gui/flow'); ?>" class="btn btn-white hidden mr-3">Back</a>
+            <?php } 
+                else {
+                $refvar = 0;
+            } ?>
+            <?php if ($refvar == 0) { ?>
+                <?php if ($isAllScheduleAvailable) : ?>
+                    <a href="<?= site_url('admin/formviaform/schedules-all'); ?>" class="btn btn-white hidden mr-3" style="width: 180px;height : 36px;"><img src="<?=site_url();?>/assets/image_used/note.svg" width="16px" style="margin-right: 8px;">All-Schedules</a>
                 <?php endif; ?>
-            <?php endforeach; ?>
-        <?php endif; ?>
-        <!-- End -->
-        <?php if ($refvar == 0) { ?>
-            <?php if ($isAllScheduleAvailable) : ?>
-                <a href="<?= site_url('admin/formviaform/schedules-all'); ?>" class="btn btn-secondary mr-3">All-Schedules</a>
-            <?php endif; ?>
-            <?php if ($isAddNewWorkflowAvailable) : ?>
-                <a href="<?= site_url('admin/formviaform/gui/flow/create/new'); ?>" class="btn btn-primary">Create New flow</a>
-            <?php endif; ?>
-        <?php } ?>
-    </div>
+                <?php if ($isAddNewWorkflowAvailable) : ?>
+                    <a href="<?= site_url('admin/formviaform/gui/flow/create/new'); ?>" class="btn btn-white hidden mr-3" style="width: 180px;height : 36px;" ><img src="<?=site_url();?>/assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Create New flow</a>
+                <?php endif; ?>
+            <?php } ?>
 
-    <div class="m-portlet m-portlet--mobile">
-        <?php $this->load->view("layout/flash_messages"); ?>
-        <div class="m-portlet__body">
-            <div class="form-group col-md-3 sort-option" style="display: none;">
-                <label for="sort_order" style="position: relative;top:7px !important;">Sorting : &nbsp;&nbsp;</label>
-                <select class="form-control" id="sort_order">
+            <div class="sort-option mr-3">
+                <select class="m-input form-control hidden" id="sort_order">
                     <option value="asc" selected>ASC</option>
                     <option value="desc">DESC</option>
                 </select>
             </div>
+        </div>
+        <div class="col-md-6">
+            <!-- <div class="row"> -->
+                
+                <!-- <div class="col-md-6"> -->
+                    <?php if (!empty($workflow_buttons)) : ?>
+                        <?php foreach ($workflow_buttons as $workflow_button) : ?>
+                            <!-- #M0307@maulik@03072024 - API button -->
+                            <?php
+                            //@kiran@05072024#botforbutton - BOT button 
+                            if ($workflow_button->button_url_type == 2) :
+                            ?>
+                                <a href='javascript:void(0)' data-id="<?= $workflow_button->modules_url_id ?>" class="btn btn-white hidden float-right btn-dynamic ml-3 botApibutton" style="height : 36px;width: fit-content;"><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" width="16px" style="margin-right: 8px;"><?= $workflow_button->title ?></a>
+                                <!--ml-3 mr-3-->
+                                <!-- mr-3 -->
+                            <?php elseif ($workflow_button->disp_new_tab == 2) : ?>
+                                <a href='javascript:void(0)' data-url="<?= $workflow_button->url ?>" class="btn btn-white hidden float-right btn-dynamic ml-3  api-button" style="height : 36px;width: fit-content;"><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" width="16px" style="margin-right: 8px;"><?= $workflow_button->title ?> </a>
+                            <?php else : ?>
+                                <a href='<?= $workflow_button->url ?>' class="btn btn-white hidden float-right ml-3" style="height : 36px;width: fit-content;" <?= $workflow_button->disp_new_tab == 1 ? 'target="_blank"' : '' ?>><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" width="16px" style="margin-right: 8px;"><?= $workflow_button->title ?> </a>
+                            <?php endif; ?>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                <!-- </div> -->
+                
+                <!-- <div class="col-md-6">
+                    <span id="customExcelBtnContainer"></span>
+                    <span id="customSearchContainer"></span>
+                </div> -->
+            <!-- </div> -->
+        </div>
+    </div>
 
-            <table id="sample_1" class="table-responsive table-bordered display nowrap" style="width:100%">
-                <thead>
-                    <tr>
-                        <th>ID No.</th>
-                        <th>Controls</th>
-                        <th>Form Name</th>
-                        <th>Workflow Status</th> <!-- @pravesh@24052024 - Workflow Update status  -->
-                        <th>Version</th>
-                        <th><?=$remarkDynamicName->label_name?$remarkDynamicName->label_name:'Clone Remark';?></th>
-                        <!-- <th>Sub Forms</th> -->
-                        <th>Secondary-Forms</th>
-                        <th>Information-Form</th> <!--//@kiran@23052024#informationForm -->
-                        <!-- <th>Form type</th> -->
-                        <th>Upload Excel</th> <!--@pravesh@12062024 - Upload excel -->
-                        <!-- <th>Is Scheduled</th> -->
-                        <!-- <th>Workflow thumb</th> -->
-                        <th>Assigned Users</th>
-                        <th>Approvers</th>
-                        <?php if ($user_role == 2) : ?><!--  @maulik@20122024 -- ## show only to company admin -->
-                            <th>Send To Master</th> <!-- @Maulik@18122024 -##issendtomaster -->
-                        <?php endif; ?>
-                        <!-- <th>Resources</th> -->
-                        <!-- <th>Action</th> -->
-                        <!-- <th>Area Qrcodes</th> -->
-                        <!-- <th>Resource Qrcodes</th> -->
-                        <!-- <th>Only Access Via QR Code</th> -->
-                        <!-- <th>Only Allow Calendar</th> -->
-                        <!-- <?php if ($user_role == 2 || $user_role == 5) : ?>
-                        <th>Digital Audit</th>
-                    <?php endif; ?> -->
-                        <!-- <th>Cronjob Status</th> -->
-                        <!-- <th>Form Sequence</th> -->
-                    </tr>
-                </thead>
-                <tbody>
-                </tbody>
-            </table>
+    <div class="row">
+		<div class="col-md-12">
+            <!-- bg-white -->
+			<div class="m-portlet m-portlet--mobile  mt-20 rounded-12">
+				<!-- <div class="m-portlet__head bg-white">
+					<div class="m-portlet__head-caption">
+						<div class="m-portlet__head-title" style="width:100%;">
+							<span class="m-portlet__head-icon m--hide">
+								<i class="la la-gear"></i>
+							</span>
+							<h3 class="m-portlet__head-text">
+                                Workflow
+							</h3>
+						</div>
+					</div>
+				</div> -->
+                <?php $this->load->view("layout/flash_messages"); ?>
+                <div class="m-portlet__body">
+                    
+
+                    <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Controls</th>
+                                <th>Form Name</th>
+                                <th>Workflow Status</th> <!-- @pravesh@24052024 - Workflow Update status  -->
+                                <th>Version</th>
+                                <th><?=$remarkDynamicName->label_name?$remarkDynamicName->label_name:'Clone Remark';?></th>
+                                <th>Secondary-Forms</th>
+                                <th>Information-Form</th> <!--//@kiran@23052024#informationForm -->
+                                <th>Upload Excel</th> <!--@pravesh@12062024 - Upload excel -->
+                                <th>Assigned Users</th>
+                                <th>Approvers</th>
+                                <?php if ($user_role == 2) : ?><!--  @maulik@20122024 -- ## show only to company admin -->
+                                    <th>Send To Master</th> <!-- @Maulik@18122024 -##issendtomaster -->
+                                <?php endif; ?>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     </div>
 </div>
@@ -435,14 +454,21 @@ $this->load->view("layout/header");
                 </button>
             </div>
             <div class="modal-body">
-                <div class="secondary_form_model_div">
+                <div class="m-portlet__body">
+                    <div class="secondary_form_model_div">
 
+                    </div>
                 </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">
-                    Close
-                </button>
+                <div class="m-portlet__foot m-portlet__foot--fit">
+                    <div class="m-form__actions">
+                        <div class="row">
+                            <div class="col-12">
+                                <!-- <button type="Submit" class="btn btn-success remarkSubmissionbtn">Submit</button> -->
+                                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -479,7 +505,7 @@ $this->load->view("layout/header");
         <form action="<?= site_url('admin/formviaform/form/clone-checksheet'); ?>" method="post" id="versionCopy">
             <div class="modal-content modal-content-560width">
                 <div class="modal-header" style="padding-left: 26px;padding-bottom: 5px;padding-top: 13px;">
-                    <h3 class="modal-title">
+                    <h3 class="modal-title" style="word-break: break-word;">
                         <span class="clonning_checksheet_name"></span>
                     </h3>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="margin-top: -9px;font-weight: bold;margin-right: -21px;">
@@ -489,94 +515,108 @@ $this->load->view("layout/header");
                     </button>
                 </div>
                 <div class="modal-body">
-                    <input type="hidden" name="form_id">
-                    <p class="clone-text">Cloning of the complete workflow</p>
-                    <div class="mt-4">
-                        <div class="container form-check create_new_version">
-                            <input class="form-check-input creation" onClick="_create_version_copy()" type="radio" name="clone_type" id="create_new_type_version" value="create_new_type_version" checked>
-                            <!-- <input class="form-check-input creation" onClick="" type="radio" name="clone_type" id="create_new_type_version" value="create_new_type_version" checked> -->
-                            <label class="form-check-label" for="create_new_type_version">
-                                Create a new version
-                            </label>
-                        </div>
-                        <div class="container form-check create_copy">
-                            <input class="form-check-input creation" onClick="_create_version_copy()" type="radio" name="clone_type" id="create_a_copy" value="create_a_copy">
-                            <!-- <input class="form-check-input creation" onClick="" type="radio" name="clone_type" id="create_a_copy" value="create_a_copy"> -->
-                            <label class="form-check-label" for="create_a_copy">
-                                Create a copy
-                            </label>
-                        </div>
-                        <?php if ($user_role == 5) : ?>
-                            <div class="form-group mt-4 selectOptionFD">
-                                <label for="select_option" class="select_option">Select Option<span style="color:red;">*</span></label>
-                                <select class="form-control" name="select_option" id="select_option" style="width:100%">
-                                    <option value="0">Select Option</option>
-                                    <option value="without_question">Without Questions</option>
-                                </select>
-                                <div class="select_error"></div>
-                            </div>
-                            <div class="form-group mt-1 destinationFD" style="display:none;">
-                                <label for="clone_destination" class="clone_destination">Destination</label>
-                                <select class="form-control" name="clone_destination" id="clone_destination" style="width:100%">
-                                    <option value="" disabled selected>Select Destination</option>
-                                    <?php foreach ($moduleData as $mData) { ?>
-                                        <option value="<?= $mData->module_id ?>" <?= $mData->module_id == $currentModuleId ? 'selected' : '' ?>>#<?= $mData->module_id ?> - <?= $mData->module_name ?></option>
-                                    <?php  }  ?>
-                                </select>
-                            </div>
-                        <?php elseif ($user_role == 2 || $user_role == 7) : ?>
-                            <div class="form-group mt-4 selectOptionFD">
-                                <label for="select_option" class="select_option">Select Option<span style="color:red;">*</span></label>
-                                <select class="form-control" name="select_option" id="select_option" style="width:100%">
-                                    <option value="0">Select Option</option>
-                                    <option value="with_question">With Questions</option>
-                                    <option value="without_question">Without Questions</option>
-                                </select>
-                                <div class="select_error"></div>
-                            </div>
-                            <div class="form-group mt-1 destinationFD" style="display:none;">
-                                <label for="clone_destination" class="clone_destination">Destination</label>
-                                <select class="form-control" name="clone_destination" id="clone_destination" style="width:100%">
-                                    <option value="" disabled selected>Select Destination</option>
-                                    <?php foreach ($moduleData as $mData) { ?>
-                                        <option value="<?= $mData->module_id ?>" <?= $mData->module_id == $currentModuleId ? 'selected' : '' ?>>#<?= $mData->module_id ?> - <?= $mData->module_name ?></option>
-                                    <?php  }  ?>
-                                </select>
-                            </div>
-                        <?php endif; ?>
-                        
-                        <!-- @kiran@22012025#checksheetclonenewkiran - Assigned users in case of clone to diffrent module -->
-                        <div class="clone_assigneduserdiv" style="display:none;">
-                            <div class="form-group mt-4">
-                                <label for="clone_assigned_users" class="clone_assigned_users">
-                                    Assign Users
+                    <div class="m-portlet__body">
+                        <input type="hidden" name="form_id">
+                        <p class="clone-text">Cloning of the complete workflow</p>
+                        <div class="mt-4">
+                            <div class="container form-check create_new_version">
+                                <input class="form-check-input creation" onClick="_create_version_copy()" type="radio" name="clone_type" id="create_new_type_version" value="create_new_type_version" checked>
+                                <!-- <input class="form-check-input creation" onClick="" type="radio" name="clone_type" id="create_new_type_version" value="create_new_type_version" checked> -->
+                                <label class="form-check-label" for="create_new_type_version">
+                                    Create a new version
                                 </label>
-                                <select class="form-control" name="clone_assigned_users[]" id="clone_assigned_users" style="width:100%" multiple>
-                                </select>
-                                <!-- @mitesh@12052025#clone_workflow_selectAllUsers -->
-                                <div class="form-check mt-2 ml-4">
-                                    <input type="checkbox" class="form-check-input" id="selectAllUsers">
-                                    <label class="form-check-label" for="selectAllUsers">Select All Users</label>
+                            </div>
+                            <div class="container form-check create_copy">
+                                <input class="form-check-input creation" onClick="_create_version_copy()" type="radio" name="clone_type" id="create_a_copy" value="create_a_copy">
+                                <!-- <input class="form-check-input creation" onClick="" type="radio" name="clone_type" id="create_a_copy" value="create_a_copy"> -->
+                                <label class="form-check-label" for="create_a_copy">
+                                    Create a copy
+                                </label>
+                            </div>
+                            <?php if ($user_role == 5) : ?>
+                                <div class="form-group mt-4 selectOptionFD">
+                                    <label for="select_option" class="select_option">Select Option<span style="color:red;">*</span></label>
+                                    <select class="form-control" name="select_option" id="select_option" style="width:100%">
+                                        <option value="0">Select Option</option>
+                                        <option value="without_question">Without Questions</option>
+                                    </select>
+                                    <div class="select_error"></div>
                                 </div>
-                                <div class="assignuser_error"></div>
+                                <div class="form-group mt-1 destinationFD" style="display:none;">
+                                    <label for="clone_destination" class="clone_destination">Destination</label>
+                                    <select class="form-control" name="clone_destination" id="clone_destination" style="width:100%">
+                                        <option value="" disabled selected>Select Destination</option>
+                                        <?php foreach ($moduleData as $mData) { ?>
+                                            <option value="<?= $mData->module_id ?>" <?= $mData->module_id == $currentModuleId ? 'selected' : '' ?>>#<?= $mData->module_id ?> - <?= $mData->module_name ?></option>
+                                        <?php  }  ?>
+                                    </select>
+                                </div>
+                            <?php elseif ($user_role == 2 || $user_role == 7) : ?>
+                                <div class="form-group mt-4 selectOptionFD">
+                                    <label for="select_option" class="select_option">Select Option<span style="color:red;">*</span></label>
+                                    <select class="form-control" name="select_option" id="select_option" style="width:100%">
+                                        <option value="0">Select Option</option>
+                                        <option value="with_question">With Questions</option>
+                                        <option value="without_question">Without Questions</option>
+                                    </select>
+                                    <div class="select_error"></div>
+                                </div>
+                                <div class="form-group mt-1 destinationFD" style="display:none;">
+                                    <label for="clone_destination" class="clone_destination">Destination</label>
+                                    <select class="form-control" name="clone_destination" id="clone_destination" style="width:100%">
+                                        <option value="" disabled selected>Select Destination</option>
+                                        <?php foreach ($moduleData as $mData) { ?>
+                                            <option value="<?= $mData->module_id ?>" <?= $mData->module_id == $currentModuleId ? 'selected' : '' ?>>#<?= $mData->module_id ?> - <?= $mData->module_name ?></option>
+                                        <?php  }  ?>
+                                    </select>
+                                </div>
+                            <?php endif; ?>
+                            
+                            <!-- @kiran@22012025#checksheetclonenewkiran - Assigned users in case of clone to diffrent module -->
+                            <div class="clone_assigneduserdiv" style="display:none;">
+                                <div class="form-group mt-4">
+                                    <label for="clone_assigned_users" class="clone_assigned_users">
+                                        Assign Users
+                                    </label>
+                                    <select class="form-control" name="clone_assigned_users[]" id="clone_assigned_users" style="width:100%" multiple>
+                                    </select>
+                                    <!-- @mitesh@12052025#clone_workflow_selectAllUsers -->
+                                    <div class="form-check mt-2 ml-4">
+                                        <input type="checkbox" class="form-check-input" id="selectAllUsers">
+                                        <label class="form-check-label" for="selectAllUsers">Select All Users</label>
+                                    </div>
+                                    <div class="assignuser_error"></div>
+                                </div>
+                            </div>
+                            <!-- End -->
+                            <div class="remarkFD">
+                                <label class="form-group remark" for="remark"> <?=$remarkDynamicName->label_name?$remarkDynamicName->label_name:'Clone Remark';?> <span style="color:red;">*</span></label>
+                                <textarea class="form-control" rows="2" name="remark" id="remark"></textarea>
+                                <div class="remark_error"></div>
                             </div>
                         </div>
-                        <!-- End -->
-                        <div class="remarkFD">
-                            <label class="form-group remark" for="remark"> <?=$remarkDynamicName->label_name?$remarkDynamicName->label_name:'Clone Remark';?> <span style="color:red;">*</span></label>
-                            <textarea class="form-control" rows="2" name="remark" id="remark"></textarea>
-                            <div class="remark_error"></div>
+                    </div>
+                    <div class="m-portlet__foot m-portlet__foot--fit">
+                        <div class="m-form__actions">
+                            <div class="row">
+                                <div class="col-12">
+                                    <button type="Submit" class="btn btn-success">
+                                        Clone
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer">
+                <!-- <div class="modal-footer">
                     <button type="submit" class="btn btn-primary">
                         Clone
                     </button>
                     <button type="button" class="btn btn-secondary" data-dismiss="modal">
                         Close
                     </button>
-                </div>
+                </div> -->
             </div>
         </form>
     </div>
@@ -587,48 +627,108 @@ $this->load->view("layout/header");
 <div class="modal hide fade" role="dialog" aria-labelledby="edit_formName_modal" aria-hidden="true" id="edit_formName_modal">
     <div class="modal-dialog modal-md">
         <!-- <form action="<?= site_url('admin/formviaform/form/clone-checksheet'); ?>" method="post" id="versionCopy"> -->
-        <form method="post" id="form_name_edit">
-            <div class="modal-content modal-content-560width">
-                <div class="modal-header" style="padding-left: 26px;padding-bottom: 5px;padding-top: 13px;">
-                    <h3 class="modal-title">
-                        <span class="clonning_checksheet_name"></span>
-                    </h3>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="margin-top: -9px;font-weight: bold;margin-right: -21px;">
-                        <span aria-hidden="true">
-                            &times;
-                        </span>
-                    </button>
-                </div>
-                <div class="modal-body">
+        <div class="modal-content modal-content-560width">
+            <div class="modal-header" style="padding-left: 26px;padding-bottom: 5px;padding-top: 13px;">
+                <h3 class="modal-title">
+                    <span class="clonning_checksheet_name"></span>
+                </h3>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="margin-top: -9px;font-weight: bold;margin-right: -21px;">
+                    <span aria-hidden="true">
+                        &times;
+                    </span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form method="post" id="form_name_edit">
                     <input type="hidden" name="form_id">
-                    <p class="clone-text">Form Name</p>
-                    <div class="mt-4">
-
-                        <div class="remarkFD">
-                            <!-- <label class="form-group remark" for="remark"> Remark <span style="color:red;">*</span></label> -->
-                            <input type="text" class="form-control" name="formName" id="formName">
-                            <input type="hidden" class="form-control" name="formId" id="formId">
-
-                            <div class="remark_error"></div>
+                    <div class="m-portlet__body">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <label class="clone-text" for="remark">Form Name</label>
+                                <input type="text" class="form-control m-input" name="formName" id="formName">
+                                <input type="hidden" name="formId" id="formId">
+                                <div class="remark_error"></div>
+                            </div>
                         </div>
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-primary continue1" data-dismiss="modal">
-                        Submit
-                    </button>
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">
-                        Close
-                    </button>
-                </div>
+                    <div class="m-portlet__foot m-portlet__foot--fit">
+                        <div class="m-form__actions">
+                            <div class="row">
+                                <div class="col-12">
+                                    <button type="Submit" class="btn btn-success continue1">
+                                        Submit
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
             </div>
-        </form>
+            <!-- <div class="modal-footer">
+                <button type="button" class="btn btn-primary continue1" data-dismiss="modal">
+                    Submit
+                </button>
+            </div> -->
+        </div>
+    </div>
+</div>
+<!--/ Edit Form Name modal -->
+
+<!--@nilesh@25072025 - Edit Form remark modal -->
+<div class="modal hide fade" role="dialog" aria-labelledby="edit_formremark_modal" aria-hidden="true" id="edit_formremark_modal">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content modal-content-560width">
+            <div class="modal-header" style="padding-left: 26px;padding-bottom: 5px;padding-top: 13px;">
+                <h3 class="modal-title">
+                    <span class="clonning_checksheet_name"></span>
+                </h3>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="margin-top: -9px;font-weight: bold;margin-right: -21px;">
+                    <span aria-hidden="true">
+                        &times;
+                    </span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form method="post" id="form_remark_edit">
+                    <div class="m-portlet__body">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <label class="clone-text" for="remark">Form Clone Remark</label>
+                                <textarea class="form-control m-input" name="formRemark" id='formRemark' rows="3"></textarea>
+                                <!-- <input type="text" class="form-control m-input" name="formRemark" id="formRemark"> -->
+                                <input type="hidden" name="formRemarkId" id="formRemarkId">
+                                <div class="remark_error"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="m-portlet__foot m-portlet__foot--fit">
+                        <div class="m-form__actions">
+                            <div class="row">
+                                <div class="col-12">
+                                    <button type="Submit" class="btn btn-success remarkSubmissionbtn">
+                                        Submit
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <!-- <div class="modal-footer">
+                <button type="button" class="btn btn-primary continue1" data-dismiss="modal">
+                    Submit
+                </button>
+            </div> -->
+        </div>
     </div>
 </div>
 <!--/ Edit Form Name modal -->
 
 
 <?php $this->load->view("layout/footer"); ?>
+<?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 
 
@@ -636,7 +736,6 @@ $this->load->view("layout/header");
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js" integrity="sha512-VEd+nq25CkR676O+pLBnDW09R7VQX9Mdiij052gVCp5yVH3jGtH70Ho/UUv4mJDsEdTvqRCFZg0NKGiojGnUCw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="<?= site_url(); ?>assets/demo/demo3/custom/components/forms/widgets/select2.js" type="text/javascript"></script>
-<!-- <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script> -->
 
 <script type="text/javascript">
     let dataTable;
@@ -738,17 +837,59 @@ $this->load->view("layout/header");
         // @maulik@13092024 - ##WorkflowListingCookie
         dataTable = $('#sample_1').DataTable({
             order: [],
-            // dom: 'Bfrtip',
-            dom: 'lBfrtip',
-            buttons: [{
-                extend: 'excel',
-                text: 'Export to Excel'
-            }, ],
+            dom: 'fBrtlip',
+            scrollX: true,
+            buttons: [
+                //'excel'
+                {
+                    extend: 'excelHtml5',
+                    text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+                    titleAttr: 'Excel',
+                    exportOptions: {
+                        //columns: ':lt(6)', // Export only the first 6 columns (ID, QR, Name, Modules, Status, Show QR)
+                        //columns: ':gt(11)', // Export all columns except the first 11 (ID, Name, Email, Modules, User Role, User Type, Designation, Role Type, DOJ, Employee ID, Status)
+                        columns: [0, 2, 3, 4, 5, 6], // Export all columns
+                        //columns: ':not(:last-child)', // Export all columns except the last one (Action column)
+                        //columns: [0, 1, 3] // Only export columns at index 0, 1, and 3
+                        format: {
+                            body: function(data, row, column, node) {
+                                var table = $.fn.dataTable.Api('#sample_1');
+                                var rowData = table.row($(node).closest('tr')).data();
+                                
+                                // Get the actual DOM node instead of HTML string
+                                var cellContent = $(node).text().trim();    
+                                // Check switch state
+                                if(column === 4) {
+                                    if (rowData && rowData.location_status == 1) {
+                                        return cellContent + ' Active '; // Append 'Active' if switch is checked    
+                                    }    
+                                    return cellContent + ' Disabled '; // Append 'Active' if switch is checked
+                                }
+
+                                if(column === 5) {
+                                    if (rowData && rowData.is_showdetail_qrcode == 1) {
+                                        return cellContent + ' Active '; // Append 'Active' if switch is checked    
+                                    }    
+                                    return cellContent + ' Disabled '; // Append 'Active' if switch is checked
+                                }
+                                return cellContent;
+                            }
+                        }
+                    },
+                },
+            ],
+            "language": {
+                "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+                "searchPlaceholder": "Search",
+                "lengthMenu": '_MENU_ items per page',
+                "info": '_START_ - _END_ of _TOTAL_ items',
+            },
             pageLength: 10,
             "lengthMenu": [10, 50, 100, 200, 500], //@maulik@29102024 - ## datatable default record selection dropdown added
-            // "bSort": true,
+            "bSort": false,
             'processing': true,
             'serverSide': true,
+            "ordering": false,
             'serverMethod': 'post',
             // @maulik@13092024 - ##WorkflowListingCookie
             stateSave: true,
@@ -881,8 +1022,10 @@ $this->load->view("layout/header");
                         let html = '';
                         //@gunjan@10072024-get main form section question.
                         let countQuestion = data.countQuestion;
-                        var backgroundColor = countQuestion > 0 ? 'green' : 'rgba(239, 239, 239)';
-                        var color = countQuestion > 0 ? '#fff' : '#343a40';
+                        var backgroundColor = countQuestion > 0 ? '#F8FAFC' : 'rgba(239, 239, 239)';
+                        var color = countQuestion > 0 ? '#fff' : 'rgba(239, 239, 239)';
+
+                        var imgView = countQuestion > 0 ? 'document-text-active.svg' : 'document-text.svg';
 
                         //@kiran@23062024#workflowApproveCheck - Hide Action buttons based on workflow apr status
                         let workApprovalStatus = parseInt(row.workflow_approve_status);
@@ -898,21 +1041,29 @@ $this->load->view("layout/header");
                         var ref_form_id = `<?=$reference_form_id?>`;//@mitesh@05032025#
                         // end@maulik
 
-                        html += '<div class="d-flex">';
+                        html += '<div class="d-flex">'; 
+                        // d-flex
 
                         // if (userRole == 2 || userRole == 7) { //@maulik@18072024 - add controls same as company admin to IT admin
                         // if (userRole == 2 || userRole == 7) { //@maulik@18072024 - add controls same as company admin to IT admin
                         // Show all controls for userRole 2
                         if (isViewIconAvailable) {
-                            html += '<a class="btn action_btn" title="View" href="<?= site_url(); ?>admin/formviaform/main/field/sections/' + fvf_main_form_id + '" style="background:' + backgroundColor + ' !important;color:' + color + '!important ;"><i class="fa fa-eye" aria-hidden="true"></i></a>';
+                            // html += '<a class="btn action_btn" title="View" href="<?= site_url(); ?>admin/formviaform/main/field/sections/' + fvf_main_form_id + '" style="background:' + backgroundColor + ' !important;color:' + color + '!important ;"><i class="fa fa-eye" aria-hidden="true"></i></a>';
+
+                            html += '<a href="<?= site_url(); ?>admin/formviaform/main/field/sections/' + fvf_main_form_id + '"  class="mr-2" title="View" style="display:inline-block; background:' + backgroundColor + ' !important;padding: 11px;border-radius: 0.25rem;"><img src="<?= site_url(); ?>/assets/image_used/' + imgView + '"  width="16px" ></a>';
                         }
                         if (isEditIconAvailable) {
                             // @maulik@09092024 - pass screen parameter in url so that i can again redirect back to previous url
-                            html += '<a class="btn action_btn mr-3" style="margin-left: 5px;" href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=' + fvf_main_form_id + '&screen=workflow_list" title="Edit"><i class="flaticon-edit-1 editIcon"></i></a>';
+                            // html += '<a class="btn action_btn mr-3" style="margin-left: 5px;" href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=' + fvf_main_form_id + '&screen=workflow_list" title="Edit"><i class="flaticon-edit-1 editIcon"></i></a>';
+
+                            html += '<a class="mr-2" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC" href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=' + fvf_main_form_id + '&screen=workflow_list" title="Edit"><img src="<?= site_url(); ?>/assets/image_used/data-2.svg"  width="16px" ></a>';
                         }
                         if (isCloneAvailable && !ref_form_id) {
-                            html += `<a href="javascript:void(0)" class="btn action_btn" onclick="openChecksheetModal(${fvf_main_form_id},'${data.fvf_main_form_name}','${workApprovalStatus}')" title="Clone Checksheet">
-                                    <img class='add_btns' src='<?= base_url("assets/image_used/copy.svg") ?>' alt='icon'>
+                            // html += `<a href="javascript:void(0)" class="btn action_btn" onclick="openChecksheetModal(${fvf_main_form_id},'${data.fvf_main_form_name}','${workApprovalStatus}')" title="Clone Checksheet">
+                            //         <img class='add_btns' src='<?= base_url("assets/image_used/copy.svg") ?>' alt='icon'>
+                            //     </a>`;
+
+                            html += `<a href="javascript:void(0)" class="mr-2" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC" onclick="openChecksheetModal(${fvf_main_form_id},'${data.fvf_main_form_name}','${workApprovalStatus}')" title="Clone Checksheet"><img src="<?= site_url(); ?>/assets/image_used/document-copy.svg"  width="16px" >
                                 </a>`;
                         }
 
@@ -936,13 +1087,17 @@ $this->load->view("layout/header");
                             vcontrolurl += `&reference_form_id=${reference_form_id}`;
                         }
                         if (isViewControlsAvailable) {
-                            html += `<a href="${vcontrolurl}" style="margin-left: 5px;" class="btn btn-primary view_controls" rel="${fvf_main_form_id}" title="View Controls">
-                                <img class='add_btns' src='<?= base_url("assets/image_used/view_controls.svg") ?>' alt='icon'>
-                            </a>`;
+                            // html += `<a href="${vcontrolurl}" style="margin-left: 5px;" class="btn btn-primary view_controls" rel="${fvf_main_form_id}" title="View Controls">
+                                // <img class='add_btns' src='<?= base_url("assets/image_used/view_controls.svg") ?>' alt='icon'>
+                            // </a>`;
+
+                            html += `<a class="mr-2" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC" href="${vcontrolurl}" class="btn btn-primary" rel="${fvf_main_form_id}" title="View Controls"><img src="<?= site_url(); ?>/assets/image_used/checksheet-control.svg"  width="16px" ></a>`;
                         }
 
                         if (isScheduleIconAvailable && is_schedule_node_connected && workApprovalStatus != 25) {
-                            html += '<a href="<?= site_url(); ?>admin/formviaform/schedule/list/' + fvf_main_form_id + '" target="_blank" style="margin-left: 25px;"><img src="<?= site_url(); ?>assets/flowy-master/demo/assets/event.png" alt="Schedule Image" style="height: 18px;width: 17px;top: 11px;position: relative;transform: scale(3);cursor: pointer;"/></a>';
+                            // html += '<a href="<?= site_url(); ?>admin/formviaform/schedule/list/' + fvf_main_form_id + '" target="_blank" style="margin-left: 25px;"><img src="<?= site_url(); ?>assets/flowy-master/demo/assets/event.png" alt="Schedule Image" style="height: 18px;width: 17px;top: 11px;position: relative;transform: scale(3);cursor: pointer;"/></a>';
+
+                            html += '<a class="mr-2" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC" href="<?= site_url(); ?>admin/formviaform/schedule/list/' + fvf_main_form_id + '" class="btn btn-primary" rel="${fvf_main_form_id}" title="Schedules"><img src="<?= site_url(); ?>/assets/image_used/calendar-edit.svg"  alt="Schedule Image" width="16px" ></a>';
                         }
 
                         // } else { // normal admin user role=5
@@ -994,18 +1149,22 @@ $this->load->view("layout/header");
                             class="viewMoreLink${fvf_main_form_id}" style="margin-left: 27px; color: blue;white-space: nowrap;">View more</a>
                         `;
 
+                        let editData = `<a href="javascript:void(0)" onclick="openFormNameModal(${fvf_main_form_id}, '${datanew}')" class="mr-2" style="padding: 11px;border-radius: 0.25rem;"  title="Edit Form Name"><img src="<?= site_url(); ?>/assets/image_used/form-edit.svg"  width="16px" ></a>`;
+
                         // Decide the display content based on the edit icon availability
                         if (isEditIconAvailable) {
+                            
+                            // <a href="javascript:void(0)" onclick="openFormNameModal(${fvf_main_form_id}, '${datanew}')" 
+                            //         title="Edit Form Name" style="color: #1B7EBC; margin-left: 10px; margin-right: 10px;" 
+                            //         class="btn btn-light-primary font-weight-bold form_name form_name_edit${fvf_main_form_id}">
+                            //             ${isLongName ? viewMoreHtml : data} ${editData}
+                            //         </a>
+
                             return `
                                 <div class="d-flex1">
-                                    <a href="javascript:void(0)" onclick="openFormNameModal(${fvf_main_form_id}, '${datanew}')" 
-                                    title="Edit Form Name" style="color: #1B7EBC; margin-left: 10px; margin-right: 10px;" 
-                                    class="btn btn-light-primary font-weight-bold form_name form_name_edit${fvf_main_form_id}">
-                                        ${isLongName ? viewMoreHtml : data}
-                                    </a>
+                                    ${isLongName ? viewMoreHtml : data} ${editData}
                                     <span class="form_name_input${fvf_main_form_id}"></span>
                                 </div>
-                                <br/>
                                 <span class="addbuttons addbuttons${fvf_main_form_id}"></span>
                             `;
                         } else {
@@ -1017,7 +1176,6 @@ $this->load->view("layout/header");
                                     </a>
                                     <span class="form_name_input${fvf_main_form_id}"></span>
                                 </div>
-                                <br/>
                                 <span class="addbuttons addbuttons${fvf_main_form_id}"></span>
                             `;
                         }
@@ -1031,36 +1189,69 @@ $this->load->view("layout/header");
                     data: 'workflow_approve_status',
                     render: function(data, type, row) {
                         if (data == 0) {
-                            return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air  btn-warning">Pending</a>';
+                            // return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air  btn-warning">Pending</a>';
+
+                            return '<button type="button" id="" rel="" class="btn btn-status planned-color">Pending</button>';
+
+                            
+
                         } else if (data == 1) {
                             //return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air btn-success">Approved</a>'; // @gunjan@2502025 - Code commented by gunjan
-                            return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air btn-success">Accepted</a>';// @gunjan@2502025 - Changed status Approve to Accepted
+                            // return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air btn-success">Accepted</a>';// @gunjan@2502025 - Changed status Approve to Accepted
+
+                            return '<button type="button" id="" rel="" class="btn btn-status active-color">Accepted</button>';
+
                         } else if (data == 2) {
-                            return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air btn-danger">Reject</a>';
+                            // return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air btn-danger">Reject</a>';
+                            return '<button type="button" id="" rel="" class="btn btn-status stopped-color">Reject</button>';
                         } else if (data == 3) { // @maulik@17062024 - add 'draft' status type
-                            return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air btn btn-dark">Draft</a>';
+                            // return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air btn btn-dark">Draft</a>';
+
+                            return '<button type="button" id="" rel="" class="btn btn-status expired-color">Draft</button>';
+
                         } else if (data == 4) { // maulik@17062024 - add 'send for approval' status type
                             //return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air btn btn-info">Sent For Approval</a>';// @gunjan@2502025 - Code commented by gunjan
-                            return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air btn btn-info">Sent for Acceptance</a>'; // @gunjan@2502025 - Sent for Approval to Sent for Acceptance
+                            // return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air btn btn-info">Sent for Acceptance</a>'; // @gunjan@2502025 - Sent for Approval to Sent for Acceptance
+                            
+                            return '<button type="button" id="" rel="" class="btn btn-status send-acceptence-color">Sent for Acceptance</button>';
+
                         } else if (data == 5) { // maulik@20062024 - add 'Pending at Approver 1' status type
-                            return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: cadetblue;color: white;">Pending at Approver 1</a>';
+                            // return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: cadetblue;color: white;">Pending at Approver 1</a>';
+
+                            return '<button type="button" id="" rel="" class="btn btn-status planned-color">Pending at Approver 1</button>';
+
                         } else if (data == 6) { // maulik@20062024 - add 'Pending at Approver 2' status type
-                            return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: #bc7d24;color: white;">Pending at Approver 2</a>';
+                            // return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: #bc7d24;color: white;">Pending at Approver 2</a>';
+                            return '<button type="button" id="" rel="" class="btn btn-status planned-color">Pending at Approver 2</button>'
                         } else if (data == 7) { // maulik@20062024 - add 'Master File' status type
-                            return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: #96284d;color: white;">Master File</a>';
+                            // return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: #96284d;color: white;">Master File</a>';
+
+                            return '<button type="button" id="" rel="" class="btn btn-status master-color">Master File</button>';
                         } else if (data == 8) { // maulik@25062024 - add 'hidden' status type showing for company admin only
-                            return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: #767676;color: white;">Hidden</a>';
+                            // return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: #767676;color: white;">Hidden</a>';
+
+                            return '<button type="button" id="" rel="" class="btn btn-status Hidden-color">Hidden</button>';
                         } else if (data == 9) { // maulik@21112024 - add 'NPD Master' status type showing for company admin only
-                            return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: #1e5c8f;color: white;">NPD Master</a>';
+                            // return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: #1e5c8f;color: white;">NPD Master</a>';
+
+                            return '<button type="button" id="" rel="" class="btn btn-status npd-master-color">NPD Master</button>';
                         } else if (data == 10) { // maulik@21112024 - add 'NPD Draft' status type showing for company admin only
-                            return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: #595d53;color: white;">NPD Draft</a>';
+                            // return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: #595d53;color: white;">NPD Draft</a>';
+
+                            return '<button type="button" id="" rel="" class="btn btn-status npd-draft-color">NPD Draft</button>';
                         } else if (data == 11) { // maulik@21112024 - add 'NPD Qav' status type showing for company admin only
-                            return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: #633aad;color: white;">NPD QAV</a>';
+                            // return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color: #633aad;color: white;">NPD QAV</a>';
+
+                            return '<button type="button" id="" rel="" class="btn btn-status NPD-QAV-color">NPD QAV</button>';
                         } else if (data == 12) { // maulik@27122024 - add 'Cloned From Library' status type showing for company admin only
-                            return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color:rgb(240, 11, 68);color: white;">Cloned From Library </a>';
+                            // return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air" style="background-color:rgb(240, 11, 68);color: white;">Cloned From Library </a>';
+
+                            return '<button type="button" id="" rel="" class="btn btn-status cloned-color">Cloned From Library</button>';
                         } 
                         else {
-                            return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air  btn-warning">Pending</a>';
+                            
+                            return '<button type="button" id="" rel="" class="btn btn-status planned-color">Pending</button>';
+                            // return '<a href="javascript:void(0)" class="btn m-btn--pill m-btn--air  btn-warning">Pending</a>';
                         }
                     }
                 },
@@ -1089,11 +1280,16 @@ $this->load->view("layout/header");
                         approved_status = row.workflow_approve_status;
                         if (approved_status !== '1' && approved_status !== '2') {
                             if (data) {
-                                newdata = data;
+                                let fvf_main_form_id = row.fvf_main_form_id;
+                                let datanew = encodeURIComponent(data);
+                                newdata = data + `<a href="javascript:void(0)" onclick="openFormRemarkModal(${fvf_main_form_id}, '${datanew}')"  class=" ' + fvf_main_form_id + '" data-id="' + fvf_main_form_id + '" data-remark="' + data + '" style="padding: 11px;border-radius: 0.25rem;"  title="Edit Clone Remark"><img src="<?= site_url(); ?>/assets/image_used/form-edit.svg"  width="16px" ></a>`;
                             } else {
                                 newdata = '--';
                             }
-                            return '<div class="d-flex1"> <i class="fa form_remark_edit editRemark' + fvf_main_form_id + '" data-id="' + fvf_main_form_id + '" data-remark="' + data + '">&#xf044;</i> <div id="remark' + fvf_main_form_id + '">' + newdata + '</div> <span class="form_remark_input' + fvf_main_form_id + '"></span> </div><br/><div class="addRemarkbuttons addRemarkbuttons' + fvf_main_form_id + '"></div> ';
+
+                            // <i class="fa form_remark_edit editRemark' + fvf_main_form_id + '" data-id="' + fvf_main_form_id + '" data-remark="' + data + '">&#xf044;</i>
+
+                            return '<div class="d-flex1"><div id="remark' + fvf_main_form_id + '">' + newdata + ' </div> <span class="form_remark_input' + fvf_main_form_id + '"></span> </div><div class="addRemarkbuttons addRemarkbuttons' + fvf_main_form_id + '"></div> ';
                         } else {
                             return data;
                         }
@@ -1122,7 +1318,7 @@ $this->load->view("layout/header");
                         let html = '';
 
                         if (row.secondary_forms > 0) {
-                            html += '<a href="javascript:void(0)" class="btn btn-primary mb-2 secondary_form_model" rel = "' + fvf_main_form_id + '" title = "Secondary Forms Setting">View Forms</a>';
+                            html += '<a href="javascript:void(0)" style="color:#A09700;background-color:#FFFDDA;    border-color: #FFFDDA;" class="btn btn-warning mb-2 secondary_form_model" rel = "' + fvf_main_form_id + '" title = "Secondary Forms Setting"><img src="<?= site_url(); ?>/assets/image_used/document-icon.svg" class="mr-2"  width="16px" >View Forms</a>';
                         }
                         return html;
                     }
@@ -1134,7 +1330,7 @@ $this->load->view("layout/header");
                     render: function(data, type, row) {
                         if (data) {
                             let fvf_main_form_id = row.fvf_main_form_id;
-                            return `<a href="${row.info_audit_url}" style="color white;" class="btn ${row.information_audit_status == 1 ? 'btn-success' : 'btn-warning'} font-weight-bold">${data}</a>`;
+                            return `<a href="${row.info_audit_url}" style="color:#EB8200;background-color:#FFF2E2;    border-color: #FFF2E2;" class="btn ${row.information_audit_status == 1 ? 'btn-success' : 'btn-warning'} font-weight-bold"><img src="<?= site_url(); ?>/assets/image_used/document-icon.svg"  class="mr-2" width="16px" >${data}</a>`;
                         }
                         return "";
                     }
@@ -1161,7 +1357,9 @@ $this->load->view("layout/header");
                         // @maulik@06092024- ##master file conditional checks
                         workflow_approve_status = row.workflow_approve_status;
                         // return '<a href="<?= site_url() ?>admin/formviaform/main/field/excel-upload/' + fvf_main_form_id + '"><i class="fa fa-file-excel-o" aria-hidden="true" style="font-size:36px;margin-left: 38%;"></i></a>';
-                        return workflow_approve_status != 7 ? '<a href="<?= site_url() ?>admin/formviaform/main/field/excel-upload/' + fvf_main_form_id + '?redirect=<?= urlencode($current_url); ?>"><i class="fa fa-file-excel-o" aria-hidden="true" style="font-size:36px;margin-left: 38%;"></i></a>' : '';
+                        // return workflow_approve_status != 7 ? '<a href="<?= site_url() ?>admin/formviaform/main/field/excel-upload/' + fvf_main_form_id + '?redirect=<?= urlencode($current_url); ?>"><i class="fa fa-file-excel-o" aria-hidden="true" style="font-size:36px;margin-left: 38%;"></i></a>' : '';
+
+                        return workflow_approve_status != 7 ? '<a href="<?= site_url() ?>admin/formviaform/main/field/excel-upload/' + fvf_main_form_id + '?redirect=<?= urlencode($current_url); ?>" style="color:#3BA8FE;background-color:#DAEEFF;    border-color: #DAEEFF;" class="btn font-weight-bold"><img src="<?= site_url(); ?>/assets/image_used/document-upload.svg"  class="mr-2" width="16px" >Upload Excel</a>' : '';
                     }
                 },
                 // {
@@ -1195,7 +1393,11 @@ $this->load->view("layout/header");
                         var user_id = <?= $login_id ?>;
                         var base_url = "<?= site_url() ?>";
                         var is_sendToMaster = row.is_sendtomaster;
-                        return is_sendToMaster == 0 ? `<a href="" style="color white;" class="btn btn-primary font-weight-bold send-to-master" data-form-id="${row.fvf_main_form_id}" data-user-id="${user_id}" data-base-url="${base_url}" >Send To Library</a>` : `<a href="" style="color white;" class="btn btn-danger font-weight-bold send-to-master" data-form-id="${row.fvf_main_form_id}" data-user-id="${user_id}" data-base-url="${base_url}" >Re-Send To Library</a>`;
+                        // return is_sendToMaster == 0 ? `<a href="" style="color white;" class="btn btn-primary font-weight-bold send-to-master" data-form-id="${row.fvf_main_form_id}" data-user-id="${user_id}" data-base-url="${base_url}" >Send To Library</a>` : `<a href="" style="color white;" class="btn btn-danger font-weight-bold send-to-master" data-form-id="${row.fvf_main_form_id}" data-user-id="${user_id}" data-base-url="${base_url}" >Re-Send To Library</a>`;
+
+                        return is_sendToMaster == 0 ? `<a href="javascript:void(0)" style="color:#5670F1;background-color:#E4E8FD;    border-color: #E4E8FD;" class="btn btn-warning mb-2 send-to-master"  data-form-id="${row.fvf_main_form_id}" data-user-id="${user_id}" data-base-url="${base_url}"><img src="<?= site_url(); ?>/assets/image_used/send-2.svg" class="mr-2"  width="16px" >Send To Library</a>` : `<a href="javascript:void(0)" style="color:#5670F1;background-color:#E4E8FD;    border-color: #E4E8FD;" class="btn btn-warning font-weight-bold send-to-master" data-form-id="${row.fvf_main_form_id}" data-user-id="${user_id}" data-base-url="${base_url}" ><img src="<?= site_url(); ?>/assets/image_used/send-2.svg" class="mr-2"  width="16px" >Re-Send To Library</a>`;
+
+
                     },
                     // @maulik@20122024 ## add class to td element
                     createdCell: function(td, cellData, rowData, row, col) {
@@ -1214,6 +1416,11 @@ $this->load->view("layout/header");
                 // aTargets: [-1]
             }]
         });
+
+
+        // dataTable.buttons().container().appendTo('#customExcelBtnContainer');
+        // $('#sample_1_filter').appendTo('#customSearchContainer');
+
 
         // @maulik@26-09-2024 modified sorting function
         $('#sort_order').change(function() {
@@ -1330,6 +1537,28 @@ $this->load->view("layout/header");
         }
     });
     //@end
+
+    $(document).on('click', '.remarkSubmissionbtn', function() {
+        var fvf_main_form_id = $('#formRemarkId').val();
+        var formRemark = $("#formRemark").val();
+        if (formRemark !== '') {
+            $.ajax({
+                type: 'get',
+                url: site_url + 'admin/formviaform/gui/update-form-remark',
+                data: {
+                    fn_id: fvf_main_form_id,
+                    remark: formRemark
+                },
+                success: function(response) {
+                    location.reload();
+                },
+            });
+        } else {
+            alert('Failed to update');
+
+        }
+    });
+
 
     $(document).on('click', '.cancel', function() {
         var fvf_main_form_id = $(this).data('id');
@@ -1571,6 +1800,14 @@ $this->load->view("layout/header");
         $('#formId').val(formId);
         $("#edit_formName_modal").modal("show");
     }
+
+    // @Nilesh@25072025# form clone remark edit model
+    function openFormRemarkModal(formId, formRemark){
+        $('#formRemark').val(decodeURIComponent(formRemark)); 
+        $('#formRemarkId').val(formId);
+        $("#edit_formremark_modal").modal("show");
+    }
+    // end
 
     function unbindSelect2() {
         if ($("#clone_destination").data('select2')) {
