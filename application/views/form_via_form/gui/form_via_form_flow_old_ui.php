@@ -942,7 +942,7 @@ $this->load->view("layout/header");
                         }
 
                         if (isScheduleIconAvailable && is_schedule_node_connected && workApprovalStatus != 25) {
-                            html += '<a href="<?= site_url(); ?>admin/formviaform/schedule/list/' + fvf_main_form_id + '" target="_blank" style="margin-left: 25px;"><img src="<?= site_url(); ?>assets/flowy-master/demo/assets/event.png" alt="Schedule Image" style="height: 18px;width: 17px;top: 11px;position: relative;transform: scale(3);cursor: pointer;"/></a>';
+                            html += '<a href="<?= site_url(); ?>admin/formviaform/schedule/list/' + fvf_main_form_id + '?type=schedule" target="_blank" style="margin-left: 25px;"><img src="<?= site_url(); ?>assets/flowy-master/demo/assets/event.png" alt="Schedule Image" style="height: 18px;width: 17px;top: 11px;position: relative;transform: scale(3);cursor: pointer;"/></a>';
                         }
 
                         // } else { // normal admin user role=5

@@ -35,6 +35,8 @@ class FormViaFormScheduleController extends CI_Controller
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
 
+        $screen_type = $this->input->get("type");
+
         $fvf_schedule_id = $this->input->get("id");
         $formdata = $this->Sitefunction->getIdWiseData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id);
         if (!$formdata) {
@@ -67,6 +69,7 @@ class FormViaFormScheduleController extends CI_Controller
         $data['userlist'] = $userlist;
         $data['formdata'] = $formdata;
         $data['fvf_main_form_id'] = $fvf_main_form_id;
+        $data['screen_type'] = $screen_type ?? "";
         $this->load->view("form_via_form/schedule/schedule_list", $data);
     }
 
