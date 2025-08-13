@@ -77,6 +77,7 @@ class FormWebActivityController extends CI_Controller{
     }
 
     public function activityList(){
+        $this->UrlAccessModel->preventAccessForSuperAdmin();//@mitesh@07082025
         $dynamic_labels = $this->getDynamicLabel();
         $is_draft = $this->input->get('is_draft');
         $activity_type = 1;
@@ -138,6 +139,7 @@ class FormWebActivityController extends CI_Controller{
     }
 
     public function activityDataDetail($audit_id){
+        $this->UrlAccessModel->preventAccessForSuperAdmin();//@mitesh@07082025
         $fvf_section_id = $this->input->get('fvf_section_id');//@kiran@08052024
         $is_informationform = $this->input->get('is_informationform');//@kiran@23052024#informationForm
         $is_screen = $this->input->get('is_screen');//@kiran@04062024 - detail screen as activity
@@ -222,6 +224,7 @@ class FormWebActivityController extends CI_Controller{
 
 
     public function draftSectionList($form_id,$audit_id){
+        $this->UrlAccessModel->preventAccessForSuperAdmin();//@mitesh@07082025
         $form_unique_number = $this->input->get("form_unique_number");
         $linked_mainaudit_id = $this->input->get("linked_mainaudit_id");
         $redirect = $this->input->get("redirect");

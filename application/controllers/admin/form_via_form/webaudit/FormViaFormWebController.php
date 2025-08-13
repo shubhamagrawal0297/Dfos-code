@@ -1873,6 +1873,8 @@ class FormViaFormWebController extends CI_Controller
     }
     public function formViaFormSchedule()
     {
+        $this->UrlAccessModel->preventAccessForSuperAdmin();//@mitesh@07082025
+
         $data['current_date'] = date("Y-m-d");
         $this->load->view('form_via_form/webaudit/schedule/formviaform_schedule_new', $data);
     }
