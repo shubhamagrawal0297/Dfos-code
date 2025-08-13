@@ -53,10 +53,6 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
 );
 ?>
 
-<!-- //@kiran@12082025#sidebardesign -->
-<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/sidebar_new.css">
-<!-- end -->
- 
 <style type="text/css">
     .notification-badge {
         position: relative;
@@ -158,7 +154,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                 )
             );
             ?>
-            <?php if (in_array($user_role, array(2))) : ?>
+            <?php if (in_array($user_role, array(2,3,4,5,6,7,8))) : ?>
                 <!-- <li class="m-menu__item dashboardMenu" aria-haspopup="true" style="display: flex; align-items: center;">
                     <a href="<?= site_url(); ?>admin/dashboard<?= (isset($user_data['selected_theme']) && $user_data['selected_theme'] == 2) ? '/new' : ''?>" class="m-menu__link" style="display: flex; align-items: center; width: 100%;">
                         <span style="display: flex; align-items: center; justify-content: center; min-width: 40px;">
@@ -172,7 +168,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                 <!-- @kiran@12082025#sidebardesign -->
                 <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                     <a href="<?= site_url(); ?>admin/dashboard<?= (isset($user_data['selected_theme']) && $user_data['selected_theme'] == 2) ? '/new' : ''?>" class="m-menu__link">
-                        <img src="<?= site_url(); ?>assets/image_used/menu/home.svg" alt="Setup Infra Icon" class="m-menu__link-icon m-menu__link-icon-img">
+                        <img src="<?= site_url(); ?>assets/image_used/menu/new/home.svg" alt="Home" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
                             dFOS
                         </span>
@@ -184,7 +180,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                 <!-- @Maulik@24122024 - ## change setup infra icon -->
                 <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                     <a href="<?= site_url(); ?>admin/infra/view/new" class="m-menu__link">
-                        <img src="<?= site_url(); ?>assets/image_used/menu/setup-infra.svg" alt="Setup Infra Icon" class="m-menu__link-icon m-menu__link-icon-img">
+                        <img src="<?= site_url(); ?>assets/image_used/menu/new/setup-infra.svg" alt="Setup Infra Icon" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
                             <?= isset($dynamicLabelsData['setup_infra']) ? $dynamicLabelsData['setup_infra'] : 'Setup Infra' ?>
                         </span>
@@ -195,7 +191,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
             <?php if (in_array($user_role, array(2, 5, 7))) : ?>
                 <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                     <a href="<?= site_url(); ?>admin/digital-twin-new/users" class="m-menu__link ">
-                        <img src="<?= site_url(); ?>assets/image_used/menu/digital-twin.svg" alt="Setup Infra Icon" class="m-menu__link-icon m-menu__link-icon-img">
+                        <img src="<?= site_url(); ?>assets/image_used/menu/new/digital-twin.svg" alt="Digital Twin" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
                             <?= isset($dynamicLabelsData['digital_twin']) ? $dynamicLabelsData['digital_twin'] : 'Digital Twin' ?>
                         </span>
@@ -206,7 +202,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                     <!-- @Maulik@24122024 - ## change setup infra icon -->
                     <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                         <a href="<?= site_url(); ?>admin/infra/view/new" class="m-menu__link">
-                            <img src="<?= site_url(); ?>assets/image_used/menu/setup-infra.svg" alt="Setup Infra Icon" class="m-menu__link-icon m-menu__link-icon-img">
+                            <img src="<?= site_url(); ?>assets/image_used/menu/new/setup-infra.svg" alt="Setup Infra Icon" class="m-menu__link-icon m-menu__link-icon-img">
                             <span class="m-menu__link-text">
                                 <?= isset($dynamicLabelsData['setup_infra']) ? $dynamicLabelsData['setup_infra'] : 'Setup Infra' ?>
                             </span>
@@ -217,7 +213,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                 <li class="m-menu__item  m-menu__item--submenu m-menu__item--bottom-1" aria-haspopup="true" data-menu-submenu-toggle="hover">
                     <a href="#" class="m-menu__link m-menu__toggle">
                         <span class="m-menu__item-here"></span>
-                        <img src="<?= site_url(); ?>assets/image_used/menu/settings.svg" alt="Setup Infra Icon" class="m-menu__link-icon m-menu__link-icon-img">
+                        <img src="<?= site_url(); ?>assets/image_used/menu/new/settings.svg" alt="Settings" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
                             <!-- Settings -->
                             <?= isset($dynamicLabelsData['settings']) ? $dynamicLabelsData['settings'] : 'Settings' ?>
@@ -506,7 +502,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                     <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                         <a href="<?= site_url(); ?>admin/user-persona/manage-controls" class="m-menu__link ">
                             <!-- <i class="m-menu__link-icon flaticon-user-settings"></i> -->
-                            <img src="<?= site_url(); ?>assets/image_used/menu/user-persona.svg" alt="Setup Infra Icon" class="m-menu__link-icon m-menu__link-icon-img">
+                            <img src="<?= site_url(); ?>assets/image_used/menu/new/user-persona.svg" alt="User Persona" class="m-menu__link-icon m-menu__link-icon-img">
                             <span class="m-menu__link-text">
                                 User Persona
                             </span>
@@ -536,21 +532,21 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                     </a>
                 </li>
             <?php endif; ?>
-            <?php if (in_array($user_role, array(3, 8))) : ?>
+            <!-- <?php if (in_array($user_role, array(3, 8))) : ?>
                 <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                     <a href="" class="m-menu__link ">
-                        <img src="<?= site_url(); ?>assets/image_used/menu/home.svg" alt="Setup Infra Icon" class="m-menu__link-icon m-menu__link-icon-img">
+                        <img src="<?= site_url(); ?>assets/image_used/menu/new/home.svg" alt="Home" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
                             Home
                         </span>
                     </a>
                 </li>
-            <?php endif; ?>
+            <?php endif; ?> -->
 
             <?php if (in_array($user_role, array(1))) : ?>
                 <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                     <a href="<?= site_url(); ?>admin/company/list" class="m-menu__link ">
-                        <i class="m-menu__link-icon flaticon-user-settings"></i>
+                        <img src="<?= site_url(); ?>assets/image_used/menu/new/superad_managecomp.svg" alt="Manage Companies" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
                             Manage Companies
                         </span>
@@ -559,7 +555,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
 
                 <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                     <a href="<?= site_url('admin/company/user/list'); ?>" class="m-menu__link ">
-                        <i class="m-menu__link-icon fa fa-group"></i>
+                        <img src="<?= site_url(); ?>assets/image_used/menu/new/superad_users.svg" alt="Users" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
                             Users
                         </span>
@@ -568,7 +564,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
 
                 <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                     <a href="<?= site_url(); ?>admin/company/cron/job/list" class="m-menu__link ">
-                        <i class="m-menu__link-icon flaticon-alarm-1"></i>
+                        <img src="<?= site_url(); ?>assets/image_used/menu/new/superad_cronjobs.svg" alt="Cron JOBs" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
                             Cron JOBs
                         </span>
@@ -576,7 +572,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                 </li>
                 <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                     <a href="<?= site_url(); ?>admin/company/cron/job/log" class="m-menu__link ">
-                        <i class="m-menu__link-icon flaticon-list-2"></i>
+                        <img src="<?= site_url(); ?>assets/image_used/menu/new/superad_jobslog.svg" alt="JOBs Log" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
                             JOBs Log
                         </span>
@@ -584,7 +580,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                 </li>
                 <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                     <a href="<?= site_url('admin/company/email/log'); ?>" class="m-menu__link ">
-                        <i class="m-menu__link-icon flaticon-folder-2"></i>
+                        <img src="<?= site_url(); ?>assets/image_used/menu/new/superad_emaillogs.svg" alt="Email Log" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
                             Email Log
                         </span>
@@ -592,7 +588,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                 </li>
                 <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                     <a href="<?= site_url('admin/app-version/view'); ?>" class="m-menu__link ">
-                        <i class="m-menu__link-icon flaticon-folder-2"></i>
+                        <img src="<?= site_url(); ?>assets/image_used/menu/new/superad_appver.svg" alt="App Version" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
                             App Version
                         </span>
@@ -601,7 +597,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
 
                 <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                     <a href="<?= site_url('admin/company/app/user/list'); ?>" class="m-menu__link ">
-                        <i class="m-menu__link-icon fa fa-group"></i>
+                        <img src="<?= site_url(); ?>assets/image_used/menu/new/superad_appusers.svg" alt="App Users" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
                             App Users
                         </span>
@@ -609,7 +605,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                 </li>
                 <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                     <a href="<?= site_url(); ?>admin/company/list/in-active" class="m-menu__link ">
-                        <i class="m-menu__link-icon flaticon-delete"></i>
+                        <img src="<?= site_url(); ?>assets/image_used/menu/new/superad_inactivecmp.svg" alt="Inactive Companies" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
                             Inactive Companies
                         </span>
@@ -617,7 +613,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                 </li>
                 <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                     <a href="<?= site_url(); ?>admin/industry/list" class="m-menu__link ">
-                        <i class="m-menu__link-icon flaticon-delete"></i>
+                        <img src="<?= site_url(); ?>assets/image_used/menu/new/superad_industry.svg" alt="Industry" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
                             Industry
                         </span>
@@ -626,7 +622,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                 <!-- @maulik@02082024 - add option in sidebar to add domains -->
                 <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                     <a href="<?= site_url(); ?>admin/server-domain/list" class="m-menu__link ">
-                        <i class="m-menu__link-icon flaticon-user-settings"></i>
+                        <img src="<?= site_url(); ?>assets/image_used/menu/new/superad_serverdomain.svg" alt="Server Domain" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
                             Server Domain
                         </span>
@@ -636,7 +632,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                 <!-- @mitesh@19122024 - Download Image Zip -->
                 <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                     <a href="<?= site_url(); ?>admin/image-repository" class="m-menu__link ">
-                        <i class="m-menu__link-icon flaticon-download"></i>
+                        <img src="<?= site_url(); ?>assets/image_used/menu/new/superad_imagerepo.svg" alt="Image Repository" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
                             Image Repository
                         </span>
@@ -647,7 +643,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                 <!-- @maulik@24-12-2024 - ## add option in sidebar to upload module images -->
                 <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                     <a href="<?= site_url(); ?>admin/module-images/upload" class="m-menu__link">
-                        <img src="<?= site_url(); ?>assets/image_used/module_images.png" alt="Setup Infra Icon" class="m-menu__link-icon" style="width: 30px; height: 30px">
+                        <img src="<?= site_url(); ?>assets/image_used/menu/new/superad_moduleimage.svg" alt="Module Images Upload" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
                             Module Images Upload
                         </span>
@@ -692,12 +688,12 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                     </div>
                 </li>
             <?php endif; ?>
-            <?php if (!empty($external_report) && (count($external_report) > 0) && ($query_string_status == true)) : ?>
+            <?php if (!empty($external_report) && (count($external_report) > 0) && ($query_string_status == true) && $user_role != 1) : ?>
                 <!--  && !in_array($user_role, array(8)) -->
                 <li class="m-menu__item  m-menu__item--submenu m-menu__item--bottom-1" aria-haspopup="true" data-menu-submenu-toggle="hover">
                     <a href="#" class="m-menu__link m-menu__toggle">
                         <span class="m-menu__item-here"></span>
-                        <img src="<?= site_url(); ?>assets/image_used/menu/external-reports.svg" alt="Setup Infra Icon" class="m-menu__link-icon m-menu__link-icon-img">
+                        <img src="<?= site_url(); ?>assets/image_used/menu/new/external-reports.svg" alt="Setup Infra Icon" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
                             <?= isset($externalReportDynamicName->label_name) ? $externalReportDynamicName->label_name : 'External Reports';  ?>
                         </span>
@@ -813,7 +809,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                 ?>
                     <li class="m-menu__item dashboardMenu" aria-haspopup="true">
                         <a href="<?= site_url() . $url_dash; ?>" class="m-menu__link ">
-                            <i class="m-menu__link-icon flaticon-line-graph"></i>
+                            <img src="<?= site_url(); ?>assets/image_used/menu/new/dashboard.svg" alt="Dashboard" class="m-menu__link-icon m-menu__link-icon-img">
                             <span class="m-menu__link-text">
                                 Dashboard
                             </span>
@@ -828,7 +824,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                     <li class="m-menu__item " aria-haspopup="true" data-redirect="true">
                         <!-- <a href="<?= site_url('admin/formviaform/gui/flow'); ?>" class="m-menu__link "> --> <!-- //@gunjan@18052025 - code commented by gunjan-->
                         <a href="<?php echo ($checkDasURLQ <= 0 || $checkDasURLQ != '') ? site_url('admin/formviaform/gui/flow') : '#'; ?>" class="m-menu__link"> <!-- //@gunjan@18052025 - Resolved bug for dashboard url -->
-                            <i class="m-menu__link-icon fa fa-file-text-o"></i>
+                            <img src="<?= site_url(); ?>assets/image_used/menu/new/workflows.svg" alt="Workflows" class="m-menu__link-icon m-menu__link-icon-img">
                             <span class="m-menu__link-text">
                                 <?= isset($workflowDynamicName->label_name) ? $workflowDynamicName->label_name : 'Workflow' ?>
                             </span>
@@ -842,7 +838,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                 <li class="m-menu__item m-menu__item--bottom-1 fvfmyform-menu" aria-haspopup="true">
                     <a href="<?= site_url(); ?>admin/web/formviaform/main/formlist" class="m-menu__link">
                         <span class="m-menu__item-here"></span>
-                        <i class="m-menu__link-icon flaticon-list-1"></i>
+                        <img src="<?= site_url(); ?>assets/image_used/menu/new/myforms.svg" alt="My Forms" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
                             My Forms
                         </span>
@@ -879,7 +875,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                     <li class="m-menu__item m-menu__item--bottom-1 fvfschedule-menu" aria-haspopup="true">
                         <a href="<?= site_url(); ?>admin/web/formviaform/schedule" class="m-menu__link">
                             <span class="m-menu__item-here"></span>
-                            <i class="m-menu__link-icon flaticon-calendar-3"></i>
+                            <img src="<?= site_url(); ?>assets/image_used/menu/new/schedule.svg" alt="Schedules" class="m-menu__link-icon m-menu__link-icon-img">
                             <span class="m-menu__link-text">
                                 <?= isset($ScheduleDynamicName->label_name) ? $ScheduleDynamicName->label_name : 'Schedule';  ?>
                             </span>
@@ -893,7 +889,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                         <a href="<?= site_url(); ?>admin/web/formviaform/main/auditedforms" class="m-menu__link">
 
                             <span class="m-menu__item-here"></span>
-                            <i class="m-menu__link-icon flaticon-list"></i>
+                            <img src="<?= site_url(); ?>assets/image_used/menu/new/activity.svg" alt="Activity" class="m-menu__link-icon m-menu__link-icon-img">
                             <span class="m-menu__link-text">
                                 <?= isset($activityDynamicName->label_name) ? $activityDynamicName->label_name : 'Activity';  ?>
                             </span>
@@ -908,7 +904,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                     <li class="m-menu__item m-menu__item--bottom-1 fvftasktome-menu" aria-haspopup="true">
                         <a href="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-list" class="m-menu__link">
                             <span class="m-menu__item-here"></span>
-                            <i class="m-menu__link-icon flaticon-list-1"></i>
+                            <img src="<?= site_url(); ?>assets/image_used/menu/new/tasktome.svg" alt="Task to me" class="m-menu__link-icon m-menu__link-icon-img">
                             <?php if (!empty($count_data)) { ?>
                                 <div class="notification-badge notification-count">
                                     <!-- Your notification content -->
@@ -922,13 +918,13 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                                     </span> <!-- Replace 5 with your notification count -->
                                 </div>
                             <?php } ?>
+                            <span class="m-menu__link-text">
+                                <?= isset($taskToMeDynamicName->label_name) ? $taskToMeDynamicName->label_name : 'Task To Me';  ?>
+                            </span>
                             <div class="notification-badge notification-count" style="display: none;">
                                 <i class="fa fa-bell1"></i>
                                 <span class="badge1"></span>
                             </div>
-                            <span class="m-menu__link-text">
-                                <?= isset($taskToMeDynamicName->label_name) ? $taskToMeDynamicName->label_name : 'Task To Me';  ?>
-                            </span>
                         </a>
                     </li>
             <?php
@@ -968,7 +964,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                             <li class="m-menu__item  m-menu__item--submenu" aria-haspopup="true" data-menu-submenu-toggle="hover">
                                 <a href="#" class="m-menu__link m-menu__toggle">
                                     <span class="m-menu__item-here"></span>
-                                    <i class="m-menu__link-icon flaticon-list-3"></i>
+                                    <img src="<?= site_url(); ?>assets/image_used/menu/new/reports.svg" alt="Reports" class="m-menu__link-icon m-menu__link-icon-img">
                                     <span class="m-menu__link-text">
                                         <?= isset($reportDynamicName->label_name) ? $reportDynamicName->label_name : 'Reports' ?>
                                     </span>
@@ -1039,7 +1035,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                         <li class="m-menu__item  m-menu__item--submenu" aria-haspopup="true" data-menu-submenu-toggle="hover">
                             <a href="#" class="m-menu__link m-menu__toggle">
                                 <span class="m-menu__item-here"></span>
-                                <i class="m-menu__link-icon flaticon-list-3"></i>
+                                <img src="<?= site_url(); ?>assets/image_used/menu/new/reports.svg" alt="Reports" class="m-menu__link-icon m-menu__link-icon-img">
                                 <span class="m-menu__link-text">
                                     Report
                                 </span>
@@ -1475,7 +1471,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                     <li class="m-menu__item  m-menu__item--submenu m-menu__item--bottom-1" aria-haspopup="true" data-menu-submenu-toggle="hover">
                         <a href="#" class="m-menu__link m-menu__toggle">
                             <span class="m-menu__item-here"></span>
-                            <i class="m-menu__link-icon flaticon-list-3"></i>
+                            <img src="<?= site_url(); ?>assets/image_used/menu/new/external-reports.svg" alt="DIY reports" class="m-menu__link-icon m-menu__link-icon-img">
                             <span class="m-menu__link-text">
                                 <?= $DIYReportsDynamicName ?> 
                             </span>

@@ -3,7 +3,7 @@
     width: 200px;
 }
 .m-aside-menu .m-menu__nav .m-menu__item{
-    padding: 5px 0px 5px 10px;
+    padding: 5px 15px 5px 15px;
 }
 .m-menu__item:not(.fvfreport_subm) > .m-menu__item--active {
     background: #D3D3D3;
@@ -20,22 +20,25 @@
 /* Logo design */
 .m-brand{
     width: 200px;
-    padding: 0px 12px; /**Left side spacing**/
+    padding: 0px 15px; /**Left side spacing**/
 }
 .m-stack.m-stack--general.m-stack--ver > .m-stack__item.m-stack__item--center{
-    text-align: left;
+    text-align: center;
 }
 .m-brand__logo > a > img{
-    width: 120px !important;
+    width: 100px !important;
     height: 40px !important;
     margin-left: 0px;
 }
-/* end */
+/* end logo*/
+.badge1{
+    top:0px !important
+}
 @media (min-width: 993px) {
     .m-aside-menu .m-menu__nav > .m-menu__item:not(.fvfreport_subm) > .m-menu__link > .m-menu__link-title,
     .m-aside-menu .m-menu__nav > .m-menu__item:not(.fvfreport_subm) > .m-menu__link > .m-menu__link-text {
-        margin-top: 0.50rem;
-        margin-left: 1.2rem; /**Left side spacing**/
+        margin-top: 0.25rem;
+        margin-left: 0.75rem; /**Left side spacing**/
         text-align: left;
     }
     li.m-menu__item:not(.fvfreport_subm) > a {
@@ -48,7 +51,7 @@
         margin-left: 200px !important;
     }
     .m-aside-menu .m-menu__nav > .m-menu__item > .m-menu__link{
-        padding: 1.75rem 2rem;
+        padding: 15px 1rem 15px 10px;
     }
 }
 .m-menu__link-text {
