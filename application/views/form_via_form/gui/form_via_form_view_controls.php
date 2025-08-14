@@ -604,6 +604,7 @@ $this->load->view("layout/header");
                             <h5>Workflow Status</h5>
                         </a>
                     </div>
+                    <?php if(false){  ?>
                     <div class="col-2 controls_btn">
                         <input data-switch="true" class="cronjob_status make-switch" rel="<?= $fvf_main_form_id; ?>" type="checkbox" data-on-text="Enable" data-off-text="Disable" <?php if (isset($cronjob_status) && $cronjob_status == 1) { ?> checked="checked" <?php } ?> data-on-color="brand">
                         <!-- <i class="fa fa-cog mt-2" data-toggle="modal" data-target="#cronsettingModel<?= $fvf_main_form_id; ?>" style="font-size: 15px;cursor: pointer;"></i> -->
@@ -658,6 +659,7 @@ $this->load->view("layout/header");
                         </div>
                         <h5>Cronjob Status</h5>
                     </div>
+                    <?php } ?>
 
                     <div class="col-2 controls_btn">
                         <a href="<?= site_url(); ?>admin/formviaform/sub/form/manage-dfd/<?= $fvf_main_form_id; ?>"> <a href="<?= site_url(); ?>admin/formviaform/areaqrcode/list/<?= $fvf_main_form_id; ?>?qr_type=resource" class="btn">
