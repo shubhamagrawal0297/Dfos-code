@@ -48,7 +48,7 @@
         padding-left: 200px;
     }
     .m-aside-menu .m-menu__nav > .m-menu__item > .m-menu__submenu{
-        margin-left: 200px !important;
+        margin-left: 185px !important;
     }
     .m-aside-menu .m-menu__nav > .m-menu__item > .m-menu__link{
         padding: 15px 1rem 15px 10px;
@@ -66,3 +66,14 @@
     width: 30px; height: 30px;
 }
 /**End**/
+
+/* Issue resolved not showing submenus of lastmenu */
+#m_ver_menu {
+    padding-bottom: 150px; /* Creates scrollable space at bottom */
+}
+.m-menu__submenu.m-menu__submenu--up {
+    bottom: 100%;
+    top: auto !important;
+    margin-bottom: 10px; /* Small gap between menu and submenu */
+}
+/* end */

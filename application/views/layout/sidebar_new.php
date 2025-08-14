@@ -116,8 +116,8 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
 
     .m-menu__subnav {
         width: 600px;
-        min-height: 150px;
-        height: 150px;
+        min-height: 190px;
+        height: 190px;
         overflow-y: auto;
         display: inline-block;
     }
@@ -226,7 +226,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                         <img class="polygonImg" src="<?= site_url()?>assets/image_used/Polygon 16.png" />
                         <ul class="m-menu__subnav" style="width: 530px;display: table; margin-left: 30px; padding:0 10px">
                             <li class="m-menu__item  m-menu__item--parent" aria-haspopup="true">
-                                <span class="m-menu__link">
+                                <span class="m-menu__link">`
                                     <span class="m-menu__item-here"></span>
                                     <span class="m-menu__link-text">
                                         Setting
@@ -693,15 +693,15 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                 <li class="m-menu__item  m-menu__item--submenu m-menu__item--bottom-1" aria-haspopup="true" data-menu-submenu-toggle="hover">
                     <a href="#" class="m-menu__link m-menu__toggle">
                         <span class="m-menu__item-here"></span>
-                        <img src="<?= site_url(); ?>assets/image_used/menu/new/external-reports.svg" alt="Setup Infra Icon" class="m-menu__link-icon m-menu__link-icon-img">
+                        <img src="<?= site_url(); ?>assets/image_used/menu/new/external-reports.svg" alt="External Reports" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
                             <?= isset($externalReportDynamicName->label_name) ? $externalReportDynamicName->label_name : 'External Reports';  ?>
                         </span>
                         <i class="m-menu__ver-arrow la la-angle-right"></i>
                     </a>
-                    <div class="m-menu__submenu m-menu__submenu--up">
-                        <span class="m-menu__arrow"></span>
-                        <ul class="m-menu__subnav" style="width: 530px;display: table;">
+                    <div class="m-menu__submenu m-menu__submenu--up setting-menu">
+                        <img class="polygonImg" src="<?= site_url()?>assets/image_used/Polygon 16.png" />
+                        <ul class="m-menu__subnav" style="width: 530px;display: block; margin-left: 30px; padding:0 10px">
                             <li class="m-menu__item  m-menu__item--parent" aria-haspopup="true">
                                 <span class="m-menu__link">
                                     <span class="m-menu__item-here"></span>
@@ -723,7 +723,8 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                                     //end
                                 ?>
                                 <a href="<?= $boldReportViewURL; ?>" <?= $target ?> class="m-menu__link ">
-                                        <i class="m-menu__link-bullet fa fa-folder-open-o">
+                                        <i class="m-menu__link-bullet">
+                                            <img src="<?= site_url(); ?>assets/image_used/menu/new/external-reports.svg" alt="External Reports">
                                             <span></span>
                                         </i>
                                         <span class="m-menu__link-text">
@@ -970,9 +971,10 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                                     </span>
                                     <i class="m-menu__ver-arrow la la-angle-right"></i>
                                 </a>
-                                <div class="m-menu__submenu m-menu__submenu--up">
-                                    <span class="m-menu__arrow"></span>
-                                    <ul class="m-menu__subnav process-cls-reports" style="width: 600px;">
+                                <div class="m-menu__submenu m-menu__submenu--up setting-menu">
+                                    <!-- <span class="m-menu__arrow"></span> -->
+                                    <img class="polygonImg" src="<?= site_url()?>assets/image_used/Polygon 16.png" />
+                                    <ul class="m-menu__subnav" style="width: 530px;display: block; margin-left: 30px; padding:0 10px">
                                         <style type="text/css">
                                             .fvfreport_subm {
                                                 width: 50%;
@@ -983,7 +985,10 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                                             <?php if ($rv->report_type == 'task_open_report' || $rv->report_type == 'task_closed_report' || $rv->report_type == 'mtbf_report' || $rv->report_type == 'checksheet_audit_report' || $rv->report_type == 'nc_open_report' || $rv->report_type == 'nc_closed_report' || $rv->report_type == 'q_a_report') { ?>
                                                 <li class="m-menu__item fvfreport_subm" aria-haspopup="true" data-redirect="true">
                                                     <a href="<?= site_url(); ?><?= $rv->report_url; ?>&rid=<?= $rv->id; ?>" class="m-menu__link ">
-                                                        <i class="m-menu__link-icon fa fa-file-text-o"></i>
+                                                        <i class="m-menu__link-bullet">
+                                                            <img src="<?= site_url(); ?>assets/image_used/menu/new/reports.svg" alt=" Reports">
+                                                            <span></span>
+                                                        </i>
                                                         <span class="m-menu__link-text">
                                                             <?= $rv->report_name; ?>
                                                         </span>
@@ -997,7 +1002,10 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                                                 ?>
                                                     <li class="m-menu__item fvfreport_subm" aria-haspopup="true" data-redirect="true">
                                                         <a href="<?= $report_urlN; ?>" class="m-menu__link ">
-                                                            <i class="m-menu__link-icon fa fa-file-text-o"></i>
+                                                            <i class="m-menu__link-bullet">
+                                                                <img src="<?= site_url(); ?>assets/image_used/menu/new/reports.svg" alt=" Reports">
+                                                                <span></span>
+                                                            </i>
                                                             <span class="m-menu__link-text">
                                                                 <?= $rv->report_name; ?>
                                                             </span>
@@ -1013,7 +1021,10 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                                                 ?>
                                                     <li class="m-menu__item fvfreport_subm" aria-haspopup="true" data-redirect="true">
                                                         <a href="<?= site_url(); ?><?= $rv->report_url; ?><?= $parameters_url; ?>" class="m-menu__link " target="_blank">
-                                                            <i class="m-menu__link-icon fa fa-file-text-o"></i>
+                                                            <i class="m-menu__link-bullet">
+                                                                <img src="<?= site_url(); ?>assets/image_used/menu/new/reports.svg" alt=" Reports">
+                                                                <span></span>
+                                                            </i>
                                                             <span class="m-menu__link-text">
                                                                 <?= $rv->report_name; ?>
                                                             </span>
@@ -1477,9 +1488,9 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                             </span>
                             <i class="m-menu__ver-arrow la la-angle-right"></i>
                         </a>
-                        <div class="m-menu__submenu m-menu__submenu--up">
-                            <span class="m-menu__arrow"></span>
-                            <ul class="m-menu__subnav process-cls-reports" style="width: 530px;display: table;">
+                        <div class="m-menu__submenu m-menu__submenu--up setting-menu">
+                            <img class="polygonImg" src="<?= site_url()?>assets/image_used/Polygon 16.png" />
+                            <ul class="m-menu__subnav" style="width: 530px;display: block; margin-left: 30px; padding:0 10px">
                                 <li class="m-menu__item  m-menu__item--parent" aria-haspopup="true">
                                     <span class="m-menu__link">
                                         <span class="m-menu__item-here"></span>
@@ -1504,7 +1515,8 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
 
                                         ?>
                                         <a href="<?= $boldReportViewURL; ?>" <?= $target ?> class="m-menu__link ">
-                                            <i class="m-menu__link-bullet fa fa-folder-open-o">
+                                            <i class="m-menu__link-bullet">
+                                                <img src="<?= site_url(); ?>assets/image_used/menu/new/external-reports.svg" alt="External Reports">
                                                 <span></span>
                                             </i>
                                             <span class="m-menu__link-text diy-chg">
