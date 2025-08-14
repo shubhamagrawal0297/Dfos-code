@@ -28,6 +28,11 @@ $this->load->view("layout/header");
         right: 0 !important;
     }
 
+    #sample_1 th, #sample_1 td{
+        min-width: 100px;
+        max-width: auto;
+    }
+
     /* end@maulik */
 </style>
  <?php
@@ -270,10 +275,13 @@ $this->load->view("layout/header");
                                 <!-- end -->
                                 <!-- overdue reminder check & users #vipin@06Apr2023-->
                                 <div class="form-group">
-                                    <div style="display: grid;margin-top: 10px;margin-left: 15px;">
-                                        <label>overdue reminder</label>
-                                        <input type="checkbox" id="is_overdue_reminder" <?= (($edit_data->is_overdue_reminder == 1) ? 'checked' : '') ?> name="is_overdue_reminder" style="width: 20px;height: 20px;">&nbsp;&nbsp;
+                                    <div class="m-checkbox-inline mt-1">
+                                        <label for="is_overdue_reminder" class="m-checkbox m-checkbox--brand">
+                                            <input type="checkbox" name="is_overdue_reminder" id="is_overdue_reminder" <?= (($edit_data->is_overdue_reminder == 1) ? 'checked' : '') ?> value="1"> overdue reminder
+                                            <span></span>
+                                        </label>
                                     </div>
+
                                 </div>
 
                                 <div class="form-group m-form__group row" id="overdue_reminder_users_show">
@@ -303,10 +311,10 @@ $this->load->view("layout/header");
                     <div class="m-form__actions">
                         <div class="row">
                             <div class="col-12">
-                                <button type="Submit" class="btn btn-success" id="submit-btn">
+                                <button type="Submit" class="btn btn-success hidden" id="submit-btn">
                                     Submit
                                 </button>
-                                <a href="<?= site_url(); ?>admin/formviaform/schedule/list/<?= $fvf_main_form_id; ?>" class="btn btn-secondary"> Cancel</a>
+                                <a href="<?= site_url(); ?>admin/formviaform/schedule/list/<?= $fvf_main_form_id; ?>" class="btn btn-secondary hidden"> Cancel</a>
                             </div>
                         </div>
                     </div>
@@ -316,7 +324,7 @@ $this->load->view("layout/header");
     </div>
     <?php if (!$edit_data): ?>
         <div class="m-portlet m-portlet--mobile">
-		    <div class="m-portlet__body">
+		    <div class="m-portlet__body table-responsive">
                 <div class="form-group col-sm-2 sort-option" style="display: none;margin-left:60px;">
                     <!-- <label for="sort_order">Sorting &nbsp;&nbsp;&nbsp;&nbsp;</label> -->
                     <select class="form-control" id="sort_order" style="position: relative;top: -7px;min-width:67%;left:10px;">
@@ -324,7 +332,7 @@ $this->load->view("layout/header");
                         <option value="desc">DESC</option>
                     </select>
                 </div>
-                <table id="sample_1" class="table-responsive table-bordered display hidden" style="width:100%">
+                <table id="sample_1" class="table-bordered display hidden" style="width:100%">
                     <thead>
                         <tr>
                             <th>Schedule-ID</th>
@@ -344,7 +352,7 @@ $this->load->view("layout/header");
                             <th>Overdue Reminder</th>
                             <th>Overdue Reminder Users</th>
                             <th>Notify</th>
-                            <th width="20%">Action</th>
+                            <th style="text-align:center;">Action</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -397,14 +405,17 @@ $this->load->view("layout/header");
                                 <td><?= $fvf_overdue_reminder_users ?></td>
                                 <!-- end@maulik -->
                                 <td>
-                                    <a href="<?= site_url(); ?>admin/formviaform/schedule/reminder/<?= $value->fvf_schedule_id; ?>" class="btn btn-secondary">Add Notify</a>
+                                    <!-- <a href="<?= site_url(); ?>admin/formviaform/schedule/reminder/<?= $value->fvf_schedule_id; ?>" class="btn btn-secondary">Add Notify</a> -->
+
+                                    <a href="<?= site_url(); ?>admin/formviaform/schedule/reminder/<?= $value->fvf_schedule_id; ?>" style="background-color: #f3f6f9;text-transform: none;" class="btn btn-white hidden" id="btnAddUser" ><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Add Notify</button>
+
                                 </td>
-                                <td width="20%">
-                                    <a href="<?= site_url(); ?>admin/formviaform/schedule/list/<?= $fvf_main_form_id; ?>?id=<?= $value->fvf_schedule_id; ?>"><i class="flaticon-edit-1 editIcon"></i></a>
-                                    <a href="<?= site_url(); ?>admin/formviaform/schedule/delete/<?= $value->fvf_schedule_id; ?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon"></i></a>
+                                <td align="center">
+                                    <!-- <a href="<?= site_url(); ?>admin/formviaform/schedule/list/<?= $fvf_main_form_id; ?>?id=<?= $value->fvf_schedule_id; ?>"><i class="flaticon-edit-1 editIcon"></i></a> -->
+                                    <!-- <a href="<?= site_url(); ?>admin/formviaform/schedule/delete/<?= $value->fvf_schedule_id; ?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon"></i></a> -->
 
                                     <!-- @kiran Skip schedule -->
-                                    <button class="btn btn-secondary" data-toggle="modal" data-target="#schedule-skip<?= $value->fvf_schedule_id; ?>">Skip schedule</button>
+                                    <!-- <button class="btn btn-secondary" data-toggle="modal" data-target="#schedule-skip<?= $value->fvf_schedule_id; ?>">Skip schedule</button> -->
                                     <div class="modal fade" id="schedule-skip<?= $value->fvf_schedule_id; ?>" tabindex="-1"
                                         role="dialog" aria-hidden="true">
                                         <div class="modal-dialog modal-lg" role="document">
@@ -420,29 +431,38 @@ $this->load->view("layout/header");
                                                     </button>
                                                 </div>
                                                 <div class="modal-body pt-0">
+                                                    
                                                     <form method="post" action="<?= site_url(); ?>admin/schedule/skip-schedule/store">
                                                         <input type="hidden" name="fvf_schedule_id" value="<?= $value->fvf_schedule_id; ?>">
-                                                        <div class="row mt-2">
-                                                            <div class="col-md-6">
-                                                                <div class="form-group m-form__group">
-                                                                    <label>From-Date</label>
-                                                                    <input type="date" class="form-control" name="skip_fromdate" value="<?= $value->skip_fromdate ? $value->skip_fromdate : ''; ?>" min="<?=$value->fvf_schedule_startdate;?>"  max="<?=$value->fvf_schedule_enddate;?>"  required>
-                                                                    <!-- @kiran@12052025-Bug - QA Server - For skip schedule feature, maximum date range for both schedule and skip schedule should be same (Added min,max) -->
+                                                        <div class="m-portlet__body">
+                                                            <div class="row mt-2">
+                                                                <div class="col-md-6">
+                                                                    <div class="form-group m-form__group">
+                                                                        <label>From-Date</label>
+                                                                        <input type="date" class="form-control" name="skip_fromdate" value="<?= $value->skip_fromdate ? date('d-m-Y',strtotime($value->skip_fromdate)) : ''; ?>" min="<?=$value->fvf_schedule_startdate;?>"  max="<?=$value->fvf_schedule_enddate;?>"  required>
+                                                                        <!-- @kiran@12052025-Bug - QA Server - For skip schedule feature, maximum date range for both schedule and skip schedule should be same (Added min,max) -->
+                                                                    </div>
                                                                 </div>
-                                                            </div>
-                                                            <div class="col-md-6">
-                                                                <div class="form-group m-form__group">
-                                                                    <label>To-Date</label>
-                                                                    <input type="date" class="form-control" name="skip_todate" value="<?= $value->skip_todate ? $value->skip_todate : ''; ?>" 
-                                                                    min="<?=$value->fvf_schedule_startdate;?>"  max="<?=$value->fvf_schedule_enddate;?>"
-                                                                    required>
-                                                                    <!-- @kiran@12052025-Bug - QA Server - For skip schedule feature, maximum date range for both schedule and skip schedule should be same (Added min,max) -->
+                                                                <div class="col-md-6">
+                                                                    <div class="form-group m-form__group">
+                                                                        <label>To-Date</label>
+                                                                        <input type="date" class="form-control" name="skip_todate" value="<?= $value->skip_todate ? date('d-m-Y',strtotime($value->skip_todate)) : ''; ?>" 
+                                                                        min="<?=$value->fvf_schedule_startdate;?>"  max="<?=$value->fvf_schedule_enddate;?>"
+                                                                        required>
+                                                                        <!-- @kiran@12052025-Bug - QA Server - For skip schedule feature, maximum date range for both schedule and skip schedule should be same (Added min,max) -->
+                                                                    </div>
                                                                 </div>
                                                             </div>
                                                         </div>
-                                                        <div class="col-12 modal-footer pb-0">
-                                                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                                                            <button type="submit" class="btn btn-success">Submit</button>
+                                                        <div class="m-portlet__foot m-portlet__foot--fit">
+                                                            <div class="m-form__actions">
+                                                                <div class="row">
+                                                                    <div class="col-12">
+                                                                        <button type="submit" class="btn btn-success">Submit</button>
+                                                                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
                                                         </div>
                                                     </form>
                                                 </div>
@@ -450,6 +470,20 @@ $this->load->view("layout/header");
                                         </div>
                                     </div>
                                     <!-- end -->
+
+                                    <div class="dropdown">
+										<a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
+                                			<img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">
+                            			</a>
+						  				<div class="dropdown-menu dropdown-menu-right">
+											<a class="dropdown-item mapUser" href="javascript:void(0)" data-toggle="modal" data-target="#schedule-skip<?= $value->fvf_schedule_id; ?>" ><img src="<?=site_url();?>assets/image_used/Manage.svg?&gt;" alt="Skip schedule"> Skip schedule </a>
+
+											<a class="dropdown-item editSapBtn" href="<?= site_url(); ?>admin/formviaform/schedule/list/<?= $fvf_main_form_id; ?>?id=<?= $value->fvf_schedule_id; ?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit" style="width: 17px; height: 17px;"> Edit </a>
+
+											<a class="dropdown-item" href="<?= site_url(); ?>admin/formviaform/schedule/delete/<?= $value->fvf_schedule_id; ?>" onclick="return confirm('Are you sure want to delete?'')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0" style="width: 17px; height: 17px;"> Delete </a>
+						  				</div>
+									</div>
+
                                 </td>
                             </tr>
                         <?php
@@ -480,6 +514,7 @@ $this->load->view("layout/header");
 </script>
 <script type="text/javascript">
     $('#sample_1').dataTable({
+        // ordering: false, // Disable sorting for all columns
         order: [],
         dom: 'fBrtlip',
         scrollX: true,
@@ -509,10 +544,10 @@ $this->load->view("layout/header");
             "info": '_START_ - _END_ of _TOTAL_ items',
         },
         pageLength: 50,
-        aoColumnDefs: [{
-            bSortable: false,
-            aTargets: [-1]
-        }]
+        // aoColumnDefs: [{
+        //     bSortable: false,
+        //     aTargets: [-1]
+        // }]
     });
 
     $('#sort_order').change(function() {
