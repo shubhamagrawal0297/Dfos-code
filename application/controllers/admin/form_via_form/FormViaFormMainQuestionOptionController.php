@@ -17,6 +17,9 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
     
     public function optionQuestionAdd($fvf_main_field_id)
     {
+        //@kiran@12082025#brokenaccesscontrol
+        $this->UrlAccessModel->validateModuleAccess();
+
         $opt_question_id = $this->input->get("opt_question_id");
         $rel_option_id = $this->input->get("rel_option_id");#@mitesh@02072025#HiddenQuestionDrillDown-To Add Drilldown Question
         if($opt_question_id && $rel_option_id){

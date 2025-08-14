@@ -917,6 +917,7 @@ class User extends CI_Model
         $module_id = $arg && $arg['module_id'] ? $arg['module_id'] : $module_id;
         if ($user_role == 2) return true; //Company Admin
         if ($user_role == 3) return false; //Normal User
+        if(!$module_id) return false; //@kiran@12082025-If module id is not set, then return false
         if ($user_id && $module_id && ($user_role == 5 || $user_role == 7)): // @#ITADMINCHANGES @maulik@18072024 - add it admin role same as normal admin
             $loginData = $this->Sitefunction->fetchData("users", ["user_id" => $user_id], "user_admin_modules")[0] ?? false;
             $adminModules = $loginData->user_admin_modules && is_string($loginData->user_admin_modules) ? array_filter(explode(',', $loginData->user_admin_modules)) : false;
