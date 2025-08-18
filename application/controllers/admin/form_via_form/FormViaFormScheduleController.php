@@ -423,12 +423,22 @@ class FormViaFormScheduleController extends CI_Controller
     /* All Schedules */
     public function scheduleAll()
     {
+        // @Nilesh@18082025##-get theme type new ui or old ui
+        $user_data = $this->session->userdata("is_user_logged_in");
+        $selected_theme = isset($user_data['selected_theme']) ? $user_data['selected_theme'] : 1;
+
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
 
         $data['infra_label'] = $this->Sitefunction->infraLabels(array("company_id" => $this->company_id, "label_type" => "infra"));
         $data['user_role'] = $this->user_role;
-        $this->load->view('form_via_form/schedule/schedule_list_all', $data);
+
+        if(isset($selected_theme) && $selected_theme == 2){
+            $this->load->view('form_via_form/schedule/schedule_list_all', $data);
+        }else{
+            $this->load->view('form_via_form/schedule/schedule_list_all_old', $data);
+        }
+
     }
 
     public function scheduleAllFilter()

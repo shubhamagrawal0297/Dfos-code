@@ -11,7 +11,7 @@
     <input type="hidden" name="is_ajax_edit" value="1">
 
     <div class="m-portlet__body">
-        <div class="row col-md-12 mt-3">
+        <div class="row">
             <div class="col-md-12">
                 <div class="form-group m-form__group row pb-0">
                    <label style="width:100%;text-align: left;" class="form-label"><strong>Id : </strong><?=$edit_data->fvf_schedule_id;?></label>
