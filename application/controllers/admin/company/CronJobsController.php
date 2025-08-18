@@ -13,6 +13,7 @@
 			$this->load->model('LogModal');
 		}
 		public function jobList(){
+			$this->UrlAccessModel->allowAccessForSuperAdmin([1]);//@mitesh@07082025
 			$job_id = $this->input->get("job_id");
 	        if(!empty($job_id) && $job_id > 0){
 	            $this->data['edit_data'] = $this->Sitefunction->getIdWiseData("tbl_cron_job_list","job_id",$job_id);
@@ -48,6 +49,7 @@
 	        redirect($url,'refresh');
 	    }
 	    public function jobLog(){
+			$this->UrlAccessModel->allowAccessForSuperAdmin([1]);//@mitesh@07082025
 	    	// $this->data['jobList'] = $this->Sitefunction->getIdWiseDataAllData("tbl_cron_job_logs","deleted_at","0000-00-00 00:00:00");
 	    	// $this->data['jobList'] = $this->SitefunctionIot->get_data_by_id("tbl_cron_job_logs","deleted_at","0000-00-00 00:00:00","",array(),"created_at","DESC");
 	    	$this->data['company_list'] = $this->CompanyModel->getCompanyList("companies");
@@ -55,6 +57,7 @@
 	    	$this->load->view('company/job/cron_job_log_list',$this->data);
 	    }
 	    public function mailList(){
+			$this->UrlAccessModel->allowAccessForSuperAdmin([1]);//@mitesh@07082025
 	    	$this->data['company_list'] = $this->CompanyModel->getCompanyList("companies");
 	    	$this->load->view('company/job/mail_log_list',$this->data);
 	    }

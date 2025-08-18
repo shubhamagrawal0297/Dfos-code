@@ -951,5 +951,36 @@
 		});
 	}
 	// Close dropdowns when clicking outside
+
+    $('.modal').on('shown.bs.modal', function() {
+        var $selects = $(this).find('select');
+        $selects.each(function() {
+            var $select = $(this);
+            var placeholderText = $select.attr('placeholder') || 
+                                    $select.attr('data-placeholder') || 
+                                    $select.data('placeholder') || 
+                                    'Select option';
+                         //$select.attr('data-placeholder') || 'Select option';
+            
+            $select.select2({
+                placeholder: placeholderText,
+                dropdownParent: $select.closest('.modal-content'),
+                //dropdownAutoWidth: true,
+                //allowClear: true
+            });
+        });
+    });
 	//@bhavesh@18062025 - End Dropdown Manager with Full Interaction Support
+
+
+    //@udit@13082025 - Start - Hide dropdowns on scroll
+    window.addEventListener('scroll', function () {
+    document.querySelectorAll('.dropdown-menu').forEach(function (menu) {
+        if (window.getComputedStyle(menu).display === 'block') {
+            menu.style.display = 'none';
+        }
+    });
+     //@udit@13082025 - End - Hide dropdowns on scroll
+});
+
 </script>
