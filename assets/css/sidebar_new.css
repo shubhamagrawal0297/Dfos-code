@@ -6,7 +6,7 @@
     padding: 5px 15px 5px 15px;
 }
 .m-menu__item:not(.fvfreport_subm) > .m-menu__item--active {
-    background: #D3D3D3;
+    background: #5670f1 !important;
     border-radius: 5px !important;
 }
 .m-aside-menu.m-aside-menu--skin-dark .m-menu__nav > .m-menu__item:not(.m-menu__item--parent):not(.m-menu__item--open):not(.m-menu__item--expanded):not(.m-menu__item--active):hover{
@@ -14,7 +14,7 @@
 }
 .m-aside-menu .m-menu__nav .m-menu__item:not(.fvfreport_subm) > .m-menu__heading:hover,
 .m-aside-menu .m-menu__nav .m-menu__item:not(.fvfreport_subm) > .m-menu__link:hover {
-    background: #D3D3D3;
+    background: #5670f1;
     border-radius: 5px !important;
 }
 /* Logo design */

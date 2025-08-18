@@ -156,6 +156,12 @@
 			if (url == (this.href)) {
 				//$(this).closest("li").addClass("m-menu__item--active");//@kiran@12082025#sidebardesign - line commented
 				$(this).closest("li").find('a').addClass("m-menu__item--active"); //@kiran@12082025#sidebardesign - line added sidebar new design
+
+				//@kiran@18082025#sidebardesign - This code is used to change the image source when the sidebar is active
+				var img = $(this).find('img');
+				var src = img.attr('src');
+				img.attr('src', src.replace('/new/', '/new_white/'));
+				//end@kiran@18082025#sidebardesign
 			}
 		});
 		$(".m-menu__subnav a").each(function() {

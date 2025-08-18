@@ -173,6 +173,13 @@ div#m_login{
   /*color: #2484C5 !important;*/
   color: #fff !important;
 }
+
+/* @kiran@18082025#sidebardesign - Active menu color white */
+.m-aside-menu.m-aside-menu--skin-dark .m-menu__nav > .m-menu__item > .m-menu__item--active > .m-menu__link-text {
+    color: #fff !important;
+}
+/* end@kiran */
+
 .m-aside-menu .m-menu__nav > .m-menu__item.m-menu__item--active > .m-menu__link{
   /*background: -webkit-linear-gradient(30deg, rgb(40, 65, 157) 0%, rgb(35, 118, 183) 0%, rgb(26, 201, 227) 100%, rgb(22, 247, 251) 100%);
   background: -o-linear-gradient(30deg, rgb(40, 65, 157) 0%, rgb(35, 118, 183) 0%, rgb(26, 201, 227) 100%, rgb(22, 247, 251) 100%);
