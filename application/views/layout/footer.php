@@ -151,6 +151,35 @@
 </style>
 <script type="text/javascript">
 	$(function() {
+
+		//@kiran@18082025#sidebardesign - Change the image source on hover for sidebar menu items (excluding submenus)
+		$(".m-menu__link").hover(
+			function() { // Mouse enter (hover in)
+				var $link = $(this);
+				// Skip if parent <li> has a submenu (m-menu__submenu)
+				if ($link.closest("li").hasClass("m-menu__submenu")) {
+					return; // Exit hover function
+				}
+				var img = $link.find('img');
+				var src = img.attr('src');
+				img.attr('data-original-src', src); // Store original src
+				img.attr('src', src.replace('/new/', '/new_white/')); // Change to white
+			},
+			function() { // Mouse leave (hover out)
+				var $link = $(this);
+				// Skip if parent <li> has a submenu
+				if ($link.closest("li").hasClass("m-menu__submenu")) {
+					return;
+				}
+				var img = $link.find('img');
+				var originalSrc = img.attr('data-original-src');
+				if (originalSrc && !$link.hasClass('m-menu__item--active')) {
+					img.attr('src', originalSrc); // Revert to original (if not active)
+				}
+			}
+		);
+		//end@kiran@18082025#sidebardesign
+
 		var url = window.location.href;
 		$(".m-menu__nav a").each(function() {
 			if (url == (this.href)) {
@@ -158,9 +187,11 @@
 				$(this).closest("li").find('a').addClass("m-menu__item--active"); //@kiran@12082025#sidebardesign - line added sidebar new design
 
 				//@kiran@18082025#sidebardesign - This code is used to change the image source when the sidebar is active
-				var img = $(this).find('img');
+				var $link = $(this);
+				var img = $link.find('img');
 				var src = img.attr('src');
-				img.attr('src', src.replace('/new/', '/new_white/'));
+				img.attr('data-original-src', src); // Store original src
+				img.attr('src', src.replace('/new/', '/new_white/')); // Change to white
 				//end@kiran@18082025#sidebardesign
 			}
 		});
