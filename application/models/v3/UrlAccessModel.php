@@ -8,6 +8,7 @@ class UrlAccessModel extends CI_Model
     protected $company_id;
     protected $user_role;
 
+    const ROLE_SUPER_ADMIN = 1;
     const ROLE_COMPANY_ADMIN = 2;
     const ROLE_NORMAL_USER = 3;
     const ROLE_IT_ADMIN = 7;
@@ -207,5 +208,18 @@ class UrlAccessModel extends CI_Model
         //$this->session->set_flashdata('error', 'Access denied for the requested page.');
         $this->User->setSessionModuleId($this->user_id, null);
         redirect("admin/dashboard?clear=1");
+    }
+
+    public function preventAccessForSuperAdmin($not_allowed_roles = array(1,2))
+    {
+        if (in_array($this->user_role, $not_allowed_roles)) {
+            $this->redirectToDashboard();
+        }
+    }
+    public function allowAccessForSuperAdmin($allowed_roles = array(1,2))
+    {
+        if (!in_array($this->user_role, $allowed_roles)) {
+            $this->redirectToDashboard();
+        }
     }
 }

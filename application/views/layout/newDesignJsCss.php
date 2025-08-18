@@ -999,4 +999,16 @@
         });
     });
 	//@bhavesh@18062025 - End Dropdown Manager with Full Interaction Support
+
+
+    //@udit@13082025 - Start - Hide dropdowns on scroll
+    window.addEventListener('scroll', function () {
+    document.querySelectorAll('.dropdown-menu').forEach(function (menu) {
+        if (window.getComputedStyle(menu).display === 'block') {
+            menu.style.display = 'none';
+        }
+    });
+     //@udit@13082025 - End - Hide dropdowns on scroll
+});
+
 </script>

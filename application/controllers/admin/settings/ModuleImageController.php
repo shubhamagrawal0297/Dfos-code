@@ -16,6 +16,7 @@ class ModuleImageController extends CI_Controller {
 
     public function addModuleImage()
     {
+        $this->UrlAccessModel->allowAccessForSuperAdmin([1]);//@mitesh@07082025
         // @maulik@08012024 - ## pass company id
         $company_id = $this->input->get("company_id");
         $data['company_id'] = $company_id;
@@ -27,6 +28,7 @@ class ModuleImageController extends CI_Controller {
     // @maulik@01012025 - ## new changes add images into selected company's folder
     public function storeModuleImage()
     {
+        $this->UrlAccessModel->allowAccessForSuperAdmin([1]);//@mitesh@07082025
         $companyId = $this->input->post("company_id");
         if (isset($_FILES['module_images']) && is_array($_FILES['module_images']['tmp_name'])) {
             $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . $companyId . "/module_logos/";

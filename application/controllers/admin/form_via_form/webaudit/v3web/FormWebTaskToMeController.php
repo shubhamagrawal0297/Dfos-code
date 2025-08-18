@@ -41,6 +41,7 @@ class FormWebTaskToMeController extends CI_Controller
     //Created for audit activity detail new screen #vipin@15Mar2024
     public function ncTaskList()
     {
+        $this->UrlAccessModel->preventAccessForSuperAdmin();//@mitesh@07082025
         $requestHeader = $this->getQueryStringFilter();
         $dynamic_labels = $this->getDynamicLabel();
         $no_header_enable = 0;
@@ -257,6 +258,8 @@ class FormWebTaskToMeController extends CI_Controller
 
     public function secondaryFormTaskList()
     {
+        $this->UrlAccessModel->preventAccessForSuperAdmin();//@mitesh@07082025
+
         $requestHeader = $this->getQueryStringFilter();
         $dynamic_labels = $this->getDynamicLabel();
         if (!isset($dynamic_labels->tab_secondaryform)) {
@@ -307,6 +310,8 @@ class FormWebTaskToMeController extends CI_Controller
 
     public function subFormTaskList()
     {
+        $this->UrlAccessModel->preventAccessForSuperAdmin();//@mitesh@07082025
+
         $requestHeader = $this->getQueryStringFilter();
         $dynamic_labels = $this->getDynamicLabel();
         if (!isset($dynamic_labels->tab_subform)) {
@@ -509,6 +514,8 @@ class FormWebTaskToMeController extends CI_Controller
     //@kiran@25062024#ncapprovalweb - NC approval fuctionality in web
     public function ncApprovalList()
     {
+        $this->UrlAccessModel->preventAccessForSuperAdmin();//@mitesh@07082025
+
         $requestHeader = $this->getQueryStringFilter();
         $dynamic_labels = $this->getDynamicLabel();
         if (!isset($dynamic_labels->tab_nc_approval)) {

@@ -1252,7 +1252,7 @@ if ($is_open_url) {
 	var addMoreLimit = 20;
 	var auditFormCount = 0;
 	var sliderInteracted = {};
-	var sliders; 
+	var sliders = []; 
 	var isDefaultAnsAccept = "<?= $other_data->is_defaultans_accept == 1 ? true : false ?>";
 
 	$(function(){
@@ -1329,8 +1329,20 @@ if ($is_open_url) {
 
 	function bindSlider()
 	{
-		sliders = $(".range_sliderdiv_"+auditFormCount+" input.ex5").slider({
-			tooltip: 'always'
+		$(".range_sliderdiv_" + auditFormCount + " input.ex5").each(function() {
+			// Get the min and max values from the input element's data attributes
+			var min = $(this).data('slider-min');
+			var max = $(this).data('slider-max');
+
+			// Initialize the slider and store it in the sliders array
+			var slider = $(this).slider({
+				tooltip: 'always',
+				ticks: [min, max],  // Ticks at min and max
+				ticks_labels: [min, max],  // Labels for min and max @mitesh@11082025
+			});
+
+			// Push the initialized slider into the sliders array
+			sliders.push(slider);
 		});
 
 		sliders.each(function(index) {
