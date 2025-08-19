@@ -675,7 +675,7 @@ if (!$isQuestionCreationAvailable):
                         </div>
                         <?php 
                     } ?>
-                    <!-- -->
+                    <!-- New Design End -->
 
                     <div class="m-portlet__body contentSection">
                         <div class="creationSection">
