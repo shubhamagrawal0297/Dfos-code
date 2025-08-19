@@ -563,7 +563,7 @@ $this->load->view("layout/header");
             </div> -->
             <div class="col-2 controls_btn">
                 <input data-switch="true" class="form_only_access_qrcode make-switch" rel="<?= $fvf_main_form_id; ?>" type="checkbox" data-on-text="Enable" data-off-text="Disable" <?php if (isset($is_fvfmain_only_access_qrcode) && $is_fvfmain_only_access_qrcode == 1) { ?> checked="checked" <?php } ?> data-on-color="brand">
-                <h5>Access Via Qr Code</h5>
+                <h5>Access Via QR Code Only</h5>
             </div>
             <div class="col-2 controls_btn">
                 <input data-switch="true" class="is_schedule_audit_form make-switch" rel="<?= $fvf_main_form_id; ?>" type="checkbox" data-on-text="Enable" data-off-text="Disable" <?php if (isset($is_schedule_audit_form) && $is_schedule_audit_form == 1) { ?> checked="checked" <?php } ?> data-on-color="brand">
