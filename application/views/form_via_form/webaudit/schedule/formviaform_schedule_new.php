@@ -267,7 +267,7 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                         } else {
                             auditdetail_url = "<?= site_url(); ?>admin/web/formviaform/main/auditview/" + value.fvf_main_audit_id + "?fvf_schedule_id=" + value.fvf_schedule_id;
                         }
-                        is_viewdetail_btn = `<a href="${auditdetail_url}" class="btn btn-primary col-md-5" style="width:100%">View Detail</a>`;
+                        is_viewdetail_btn = `<a href="${auditdetail_url}" class="btn btn-primary col-md-5" style="width:100%;margin-top:5px;">View Detail</a>`;
                     }
                     //end@kiran@19082025
 
@@ -286,7 +286,7 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                         ${remark_html}
                         ${schedule_json_data}
                         ${audit_done_html}
-                        <div class="col-md-12" style="display:flex;">
+                        <div class="col-md-12" style="display: flex;flex-wrap: wrap;">
                             ${audit_btn}
                             ${colspace}
                             ${audit_remark_btn}
