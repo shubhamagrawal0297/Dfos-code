@@ -258,6 +258,19 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                         `;
                     }
 
+                    //@kiran@19082025 - Improvement: On the Schedule Calendar screen, add a 'View Detail' button for submitted schedules.
+                    let is_viewdetail_btn = false;
+                    if(value.fvf_main_audit_id && value.schedule_audit_status == 'Completed'){
+                        let auditdetail_url = "";
+                        if(value.is_draft == 1){
+                            auditdetail_url = `${site_url}admin/web/formviaform/main/draft/section/list/5382/81126?fvf_schedule_id=${value.fvf_schedule_id}&fvf_main_audit_id=${value.fvf_main_audit_id}`;
+                        } else {
+                            auditdetail_url = "<?= site_url(); ?>admin/web/formviaform/main/auditview/" + value.fvf_main_audit_id + "?fvf_schedule_id=" + value.fvf_schedule_id;
+                        }
+                        is_viewdetail_btn = `<a href="${auditdetail_url}" class="btn btn-primary col-md-5" style="width:100%">View Detail</a>`;
+                    }
+                    //end@kiran@19082025
+
                     let schedule_row = `
                     <div class="row schedule-row scheduleData ${status_class}">
                         <div class="col-md-6 mb-2">
@@ -277,6 +290,7 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                             ${audit_btn}
                             ${colspace}
                             ${audit_remark_btn}
+                            ${is_viewdetail_btn}
                         </div>
                     </div>`;
                     schedule_html += schedule_row;

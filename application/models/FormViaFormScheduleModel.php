@@ -776,6 +776,16 @@ Class FormViaFormScheduleModel extends CI_Model
                 }
             }
 
+            //@kiran@19082025 - Improvement: On the Schedule Calendar screen, add a 'View Detail' button for submitted schedules.
+            if($scheduledata->audit_id){
+                $audit_data = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_audits",array("fvf_main_audit_id"=>$scheduledata->audit_id,"deleted_at"=>"0000-00-00 00:00:00"),"created_at,updated_at,fvf_main_audit_id,is_draft_save");
+                if($audit_data){
+                    $return_response['is_draft'] = $audit_data->is_draft_save ? 1 : 0;
+                    $return_response['fvf_main_audit_id'] = $audit_data->fvf_main_audit_id;
+                }
+            }
+            //end@kiran@19082025
+
             $data[] = $return_response;
 
         endforeach;
