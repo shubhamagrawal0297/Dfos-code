@@ -20,7 +20,7 @@
             <div class="m-portlet__head-caption">
                 <div class="m-portlet__head-title" style="width:100%;">
                     <h3 class="m-portlet__head-text">
-                        <span  style="float: left;margin-top:8px;" >Schedule bulk-upload <?=$formData ? "(Form : {$formData->fvf_main_form_name})" : '';?></span>
+                        <span  style="float: left;margin-top:8px;word-break: break-word;" >Schedule bulk-upload <?=$formData ? "(Form : {$formData->fvf_main_form_name})" : '';?></span>
                         <?php $url_back = !$fvf_main_form_id ? "admin/formviaform/schedules-all" : "admin/formviaform/schedule/list/".$fvf_main_form_id;?>
                         <a href="<?=site_url().$url_back;?>" style="float: right;background-color: #F8FAFC;color: #6C7D91;" class="btn btn-white hidden">Back</a>
                     </h3>

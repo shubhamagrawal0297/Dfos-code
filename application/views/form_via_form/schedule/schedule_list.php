@@ -59,7 +59,7 @@ $this->load->view("layout/header");
 		<div class="m-portlet__head">
 			<div class="m-portlet__head-caption">
 				<div class="m-portlet__head-title">
-					<h3 class="m-portlet__head-text">
+					<h3 class="m-portlet__head-text" style="word-break: break-word;" >
 						<strong>Main form schedules </strong>: <?= $formdata->fvf_main_form_name; ?>
 					</h3>
 				</div>
