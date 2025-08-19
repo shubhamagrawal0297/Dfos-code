@@ -174,10 +174,12 @@ div#m_login{
   color: #fff !important;
 }
 
-/* @kiran@18082025#sidebardesign - Active and hover menu color white */
-.m-aside-menu.m-aside-menu--skin-dark .m-menu__nav > .m-menu__item > .m-menu__item--active > .m-menu__link-text,
-.m-aside-menu.m-aside-menu--skin-dark .m-menu__nav > .m-menu__item:hover > .m-menu__link > .m-menu__link-text {
-    color: #fff !important;
+/* @kiran@18082025#sidebardesign - Hover menu color white (only top-level) */
+.m-aside-menu.m-aside-menu--skin-dark .m-menu__nav > .m-menu__item > .m-menu__link:hover > .m-menu__link-text {
+  color: #fff !important;
+}
+.m-aside-menu.m-aside-menu--skin-dark .m-menu__nav > .m-menu__item > .m-menu__heading .m-menu__link-text, .m-aside-menu.m-aside-menu--skin-dark .m-menu__nav > .m-menu__item > .m-menu__item--active .m-menu__link-text {
+  color: #fff !important;
 }
 /* end@kiran */
 

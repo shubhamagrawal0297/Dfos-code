@@ -1,4 +1,12 @@
 /** Sidebar New design css changes by @kiran@12082025#sidebardesign */
+.m-brand .m-brand__tools {
+    display: table-cell !important;
+    text-align: right;
+}
+.m-brand__tools--minimized{
+    text-align: center !important;
+    width: 100% !important;
+}
 .m-aside-left{
     width: 200px;
 }
@@ -24,9 +32,10 @@
 }
 .m-stack.m-stack--general.m-stack--ver > .m-stack__item.m-stack__item--center{
     text-align: center;
+    width: 71%;
 }
 .m-brand__logo > a > img{
-    width: 100px !important;
+    width: 120px !important;
     height: 40px !important;
     margin-left: 0px;
 }
@@ -50,8 +59,11 @@
     .m-aside-menu .m-menu__nav > .m-menu__item > .m-menu__submenu{
         margin-left: 185px !important;
     }
+    .m-aside-menu .m-menu__nav > .m-menu__item > .m-menu__submenu--minimized{
+        margin-left: 60px !important;
+    }
     .m-aside-menu .m-menu__nav > .m-menu__item > .m-menu__link{
-        padding: 15px 1rem 15px 10px;
+        padding: 15px 10px 15px 9px;
     }
 }
 .m-menu__link-text {

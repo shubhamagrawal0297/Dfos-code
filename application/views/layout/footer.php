@@ -157,7 +157,7 @@
 			function() { // Mouse enter (hover in)
 				var $link = $(this);
 				// Skip if parent <li> has a submenu (m-menu__submenu)
-				if ($link.closest("li").hasClass("m-menu__submenu")) {
+				if ($link.parents("ul").hasClass("m-menu__subnav")) {
 					return; // Exit hover function
 				}
 				var img = $link.find('img');
@@ -168,7 +168,7 @@
 			function() { // Mouse leave (hover out)
 				var $link = $(this);
 				// Skip if parent <li> has a submenu
-				if ($link.closest("li").hasClass("m-menu__submenu")) {
+				if ($link.closest("ul").hasClass("m-menu__subnav")) {
 					return;
 				}
 				var img = $link.find('img');
@@ -178,6 +178,10 @@
 				}
 			}
 		);
+		$("#m_aside_left_minimize_toggle").on('toggle', function() {
+			$(".m-brand__tools").toggleClass("m-brand__tools--minimized");
+			$(".m-menu__submenu").toggleClass("m-menu__submenu--minimized");
+		});
 		//end@kiran@18082025#sidebardesign
 
 		var url = window.location.href;

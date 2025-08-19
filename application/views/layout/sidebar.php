@@ -233,7 +233,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 			<?php if (!$selected_module) : ?>
 				<?php if (in_array($user_role, array(2))) : ?>
 					<li class="m-menu__item dashboardMenu" aria-haspopup="true">
-						<a href="<?= site_url(); ?>admin/dashboard<?= $selected_theme == 2 ? '/new' : ''?>" class="m-menu__link ">
+						<a href="<?= site_url(); ?>admin/dashboard<?= $selected_theme == 2 ? '/new' : ''?>?clear=1" class="m-menu__link ">
 							<i class="m-menu__link-icon la la-home"></i>
 							<span class="m-menu__link-text">
 								dFOS

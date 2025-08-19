@@ -78,7 +78,7 @@ $login_logo = $logo_data['login_logo'];
 	<link href="<?= site_url(); ?>assets/css/custom.css?<?= time(); ?>" rel="stylesheet" type="text/css" />
 
 	<!-- //@kiran@12082025#sidebardesign -->
-	<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/sidebar_new.css">
+	<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/sidebar_new.css?<?= time(); ?>">
 	<!-- end -->
 
 	<style type="text/css">
@@ -234,6 +234,13 @@ $login_logo = $logo_data['login_logo'];
 								</a>
 							</div>
 							<div class="m-stack__item m-stack__item--middle m-brand__tools">
+								
+							    <!-- @kiran@18082025#sidebardesign -->
+								<a href="javascript:;" id="m_aside_left_minimize_toggle" class="m-brand__icon m-brand__toggler m-brand__toggler--left m--visible-desktop-inline-block">
+									<span></span>
+								</a>
+								<!-- end@kiran -->
+
 								<!-- BEGIN: Responsive Aside Left Menu Toggler -->
 								<a href="javascript:;" id="m_aside_left_offcanvas_toggle" class="m-brand__icon m-brand__toggler m-brand__toggler--left m--visible-tablet-and-mobile-inline-block">
 									<span></span>

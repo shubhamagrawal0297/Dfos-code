@@ -167,7 +167,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                 </li> -->
                 <!-- @kiran@12082025#sidebardesign -->
                 <li class="m-menu__item dashboardMenu" aria-haspopup="true">
-                    <a href="<?= site_url(); ?>admin/dashboard<?= (isset($user_data['selected_theme']) && $user_data['selected_theme'] == 2) ? '/new' : ''?>" class="m-menu__link">
+                    <a href="<?= site_url(); ?>admin/dashboard<?= (isset($user_data['selected_theme']) && $user_data['selected_theme'] == 2) ? '/new' : ''?>?clear=1" class="m-menu__link">
                         <img src="<?= site_url(); ?>assets/image_used/menu/new/home.svg" alt="Home" class="m-menu__link-icon m-menu__link-icon-img">
                         <span class="m-menu__link-text">
                             dFOS
