@@ -35,6 +35,14 @@ $this->load->view("layout/header");
     div.dt-buttons {
         right: 0 !important;
     }
+    .btn-success.disabled, .btn-success:disabled {
+        background-color: #5570F1 !important;
+        border-color: #5570F1 !important;
+    }
+    button.btn-success{
+        background-color: #5570F1 !important;
+        border-color: #5570F1 !important;
+    }
 </style>
 <div class="m-content">
     <div class="row">
@@ -172,7 +180,12 @@ $this->load->view("layout/header");
 <?php $this->load->view("layout/footer");?>
 <?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
-
+<style>
+    button.btn-success{
+        background-color: #5570F1 !important;
+        border-color: #5570F1 !important;
+    }
+</style>
 <script type="text/javascript">
     var user_role = '<?=$user_role;?>';
 
@@ -257,7 +270,7 @@ $this->load->view("layout/header");
                 },
                 {
                     text: 'Skip Schedule', //@mitesh@17042025#MultipleSkipSchedule
-                    className: 'btn-skip-schedule',
+                    className: 'btn-skip-schedule btn btn-success',
                     action: function (e, dt, node, config) {
                         let selectedIds = [];
 
