@@ -259,7 +259,7 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                     }
 
                     //@kiran@19082025 - Improvement: On the Schedule Calendar screen, add a 'View Detail' button for submitted schedules.
-                    let is_viewdetail_btn = false;
+                    let is_viewdetail_btn = '';
                     if(value.fvf_main_audit_id && value.schedule_audit_status == 'Completed'){
                         let auditdetail_url = "";
                         if(value.is_draft == 1){
