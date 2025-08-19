@@ -265,7 +265,7 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                         if(value.is_draft == 1){
                             auditdetail_url = `${site_url}admin/web/formviaform/main/draft/section/list/${value.fvf_main_form_id}/${value.fvf_main_audit_id}?fvf_schedule_id=${value.fvf_schedule_id}&fvf_main_audit_id=${value.fvf_main_audit_id}`;
                         } else {
-                            auditdetail_url = "<?= site_url(); ?>admin/web/formviaform/main/auditview/" + value.fvf_main_audit_id + "?fvf_schedule_id=" + value.fvf_schedule_id;
+                            auditdetail_url = "<?= site_url(); ?>admin/web/formviaform/main/auditedform/list/detail/" + value.fvf_main_audit_id;
                         }
                         is_viewdetail_btn = `<a href="${auditdetail_url}" class="btn btn-primary col-md-5" style="width:100%;margin-top:5px;">View Detail</a>`;
                     }
