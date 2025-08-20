@@ -784,10 +784,20 @@ Class FormViaFormScheduleModel extends CI_Model
 
             //@kiran@19082025 - Improvement: On the Schedule Calendar screen, add a 'View Detail' button for submitted schedules.
             if($scheduledata->audit_id){
-                $audit_data = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_audits",array("fvf_main_audit_id"=>$scheduledata->audit_id,"deleted_at"=>"0000-00-00 00:00:00"),"created_at,updated_at,fvf_main_audit_id,is_draft_save");
-                if($audit_data && $audit_data->is_draft_save == 1){
-                    $return_response['schedule_audit_status'] = "Draft"; //Show color code as blue in case of audit saved as draft
-                    $return_response['is_daily_frequency'] = 0; //Hide multiple audits for draft save
+                $auditData = $this->db->select('fvf_main_audit_id, is_draft_save')
+                    ->from('form_via_form_main_audits')
+                    ->where('fvf_schedule_interval_id' , $scheduledata->id)
+                    ->where('deleted_at', '0000-00-00 00:00:00')
+                    ->order_by('fvf_main_audit_id', 'DESC')
+                    ->limit(1)
+                    ->get()
+                    ->row();
+                if($auditData){
+                    $return_response['fvf_main_audit_id'] = $auditData->fvf_main_audit_id;
+                    if($auditData->is_draft_save == 1){
+                        $return_response['schedule_audit_status'] = "Draft"; //Show color code as blue in case of audit saved as draft
+                        $return_response['is_daily_frequency'] = 0; 
+                    }
                 }
             }
             //end@kiran@19082025
