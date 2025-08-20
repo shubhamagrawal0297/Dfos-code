@@ -1052,12 +1052,12 @@ $this->load->view("layout/header");
                 success: function(response) {
                     $(".fvf-report-div").html(response);
                     //@mitesh@05082025
-                    $(".fvf-report-div select").select2({
-                        placeholder: "Select Report",
-                        allowClear: true,
-                        width: '100%',
-                        dropdownParent: $('#fvf_report-model')
-                    });
+                    // $(".fvf-report-div select").select2({
+                    //     placeholder: "Select Report",
+                    //     allowClear: true,
+                    //     width: '100%',
+                    //     dropdownParent: $('#fvf_report-model')
+                    // });
                     $('#fvf_report-model').modal('toggle');
                 }
             });
