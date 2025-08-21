@@ -8332,7 +8332,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         $linkedFormResult = $this->db->query("SELECT distinct fvf_main_form_id  FROM form_via_form_main_fields WHERE fvf_main_form_id = (SELECT fvf_main_form_id FROM form_via_form_main_forms WHERE linked_main_form = '" . $formId . "' and is_informationform='1' order by fvf_main_form_id desc limit 1)")->result();
         $linkedFormID = $linkedFormResult[0]->fvf_main_form_id;
         $getAuditCount = $this->db->query("SELECT * FROM form_via_form_main_audits WHERE deleted_at='0000-00-00 00:00:00' AND fvf_main_form_id='" . $linkedFormID . "'")->num_rows(); //@mitesh@14042025#DeletePQCSWorkFlow - Added deleted_at flag in where condition
-        $getAuditId = $this->db->query("SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE fvf_main_form_id='" . $linkedFormID . "'")->result();
+        $getAuditId = $this->db->query("SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE fvf_main_form_id='" . $linkedFormID . "' AND deleted_at = '0000-00-00 00:00:00'")->result();//@kiran@20082025 - Added deleted_at flag in where condition report link ID
 
         //@gunjan@24062024-Get main form audit count to check if questions are uploded or not
         $getMainFormAuditCount = $this->db->query("SELECT * FROM form_via_form_main_fields WHERE fvf_main_form_id='" . $formId . "' AND deleted_at = '0000-00-00 00:00:00'")->num_rows(); //@mitesh@14042025#DeletePQCSWorkFlow - Added deleted_at flag in where condition
