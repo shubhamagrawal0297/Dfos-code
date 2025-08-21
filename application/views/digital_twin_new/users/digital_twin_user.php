@@ -76,13 +76,38 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
 // ));
 ?>
 <style type="text/css">
-    #sample_1 th:nth-child(5) { min-width: 250px; }
-    #sample_1 th:nth-child(3), #sample_1 th:nth-child(8) { min-width: 150px; }
-    #sample_1 th:nth-child(4) { min-width: 200px; }
-    #sample_1 th:nth-child(6), #sample_1 th:nth-child(7), #sample_1 th:nth-child(9), #sample_1 th:nth-child(10) { min-width: 100px; }
-    .buttons-excel{ margin-left: 10px; }
-    th{text-transform: uppercase;}
-    .control_icons{ cursor: pointer; }
+    #sample_1 th:nth-child(5) {
+        min-width: 250px;
+    }
+
+    #sample_1 th:nth-child(3),
+    #sample_1 th:nth-child(8) {
+        min-width: 150px;
+    }
+
+    #sample_1 th:nth-child(4) {
+        min-width: 200px;
+    }
+
+    #sample_1 th:nth-child(6),
+    #sample_1 th:nth-child(7),
+    #sample_1 th:nth-child(9),
+    #sample_1 th:nth-child(10) {
+        min-width: 100px;
+    }
+
+    .buttons-excel {
+        margin-left: 10px;
+    }
+
+    th {
+        text-transform: uppercase;
+    }
+
+    .control_icons {
+        cursor: pointer;
+    }
+
     /* @maulik@27092024 */
     .swal2-icon.swal2-warning {
         font-size: 14px !important;
@@ -304,15 +329,15 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
                         body: function(data, row, column, node) {
                             var table = $.fn.dataTable.Api('#sample_1');
                             var rowData = table.row($(node).closest('tr')).data();
-                            
+
                             // Get the actual DOM node instead of HTML string
-                            var cellContent = $(node).text().trim();    
+                            var cellContent = $(node).text().trim();
 
                             // Check switch state
-                            if(column === 10) {
+                            if (column === 10) {
                                 if (rowData && rowData.user_status == 0) {
                                     return cellContent + ' Active '; // Append 'Active' if switch is checked    
-                                }    
+                                }
                                 return cellContent + ' Disabled '; // Append 'Active' if switch is checked
                             }
                             return cellContent;
@@ -353,8 +378,9 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
             }
         },
         'deferRender': true,
-        'columns': [
-            { data: 'user_id'},
+        'columns': [{
+                data: 'user_id'
+            },
             {
                 data: '',
                 class: 'text-center',
@@ -411,8 +437,12 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
                 },
             },
             //End Action Column
-            { data: 'name' },
-            { data: 'email' },
+            {
+                data: 'name'
+            },
+            {
+                data: 'email'
+            },
             // @maulik@28102024 - ## seemore user module
             {
                 data: 'user_modules_name',
@@ -618,6 +648,8 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
     $(document).on('click', '#btnFilterModule', function() {
         table.draw();
     });
+
+    
 
     $(document).on('click', '.sendMailBtn', function() {
         const userId = $(this).attr('rel');

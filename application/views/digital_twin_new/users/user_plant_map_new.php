@@ -343,6 +343,22 @@
         </td>`).insertAfter($(clonedRow).find("td:eq(0)"));
         $(clonedRow).find('.plant_ids').val('0').trigger('change');
         console.log(clonedRow);
+
+        //start@mitesh@14082025
+        $(clonedRow).find('select[name="plant_ids[]"]').each(function() {
+            if ($(this).hasClass("select2-hidden-accessible") && $(this).data('select2')) {
+                $(this).select2('destroy');
+            }
+            $(this).next('.select2').remove(); // remove generated container
+        });
+
+        // Initialize Select2 fresh only for cloned select
+        $(clonedRow).find('select[name="plant_ids[]"]').select2({
+            placeholder: "Select plant",
+            allowClear: true
+        });
+        //end@mitesh@14082025
+
         // table.appendChild(clonedRow);
         $("#plantlisttable tbody").append(clonedRow);
         $('#area_id' + q_countar).select2({
