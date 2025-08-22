@@ -460,3 +460,57 @@
 		}
 	}
 </script>
+<!-- @kiran@22082025#sidebardesign - Show tooltip on icon hover only if body has m-brand--minimize-->
+<script>
+	document.addEventListener('DOMContentLoaded', function() {
+		// Get all menu link images
+		const menuIcons = document.querySelectorAll('.m-menu__link-icon-img');
+		
+		// Create a tooltip element
+		const tooltip = document.createElement('div');
+		tooltip.className = 'alt-tooltip';
+		document.body.appendChild(tooltip);
+		
+		// Style the tooltip with JavaScript
+		Object.assign(tooltip.style, {
+			position: 'absolute',
+			background: '#2c3e50',
+			color: 'white',
+			padding: '5px',
+			margin:'0px 0px 0px 15px',
+			borderRadius: '4px',
+			fontSize: '11px',
+			pointerEvents: 'none',
+			zIndex: '1000',
+			opacity: '0',
+			overflow:'hidden',
+			transition: 'opacity 0.3s ease',
+			boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)'
+		});
+		
+		// Add event listeners to each icon
+		menuIcons.forEach(icon => {
+			icon.addEventListener('mouseenter', function(e) {
+				// ✅ Show tooltip only if body has "m-brand--minimize"
+				if (document.body.classList.contains('m-brand--minimize')) {
+					const altText = this.getAttribute('alt');
+					if (altText) {
+						// Position and show the tooltip
+						const rect = this.getBoundingClientRect();
+						tooltip.textContent = altText;
+						tooltip.style.top = (rect.bottom + window.scrollY + 10) + 'px';
+						tooltip.style.left = (rect.left + window.scrollX + (rect.width / 2)) + 'px';
+						tooltip.style.transform = 'translateX(-50%)';
+						tooltip.style.opacity = '1';
+					}
+				}
+			});
+			
+			icon.addEventListener('mouseleave', function() {
+				// Hide the tooltip
+				tooltip.style.opacity = '0';
+			});
+		});
+	});
+</script>
+<!-- end -->
