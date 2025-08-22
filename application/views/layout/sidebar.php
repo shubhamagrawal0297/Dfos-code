@@ -811,7 +811,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 					<?php } else { ?>
 						<li class="m-menu__item dashboardMenu" aria-haspopup="true">
 							<a href="<?= site_url() . $url_dash; ?>" class="m-menu__link ">
-								<i class="m-menu__link-icon flaticon-line-graph"></i>
+								<img src="<?= site_url(); ?>assets/image_used/menu/new/dashboard.svg" alt="Dashboard" class="m-menu__link-icon m-menu__link-icon-img">
 								<span class="m-menu__link-text">
 									Dashboard
 								</span>
@@ -1354,7 +1354,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 				<?php if ($this->module_id == 421) : ?>
 					<li class="m-menu__item dashboardMenu" aria-haspopup="true">
 						<a href="<?= site_url(); ?>admin/water/balancing/dashboard" class="m-menu__link ">
-							<i class="m-menu__link-icon flaticon-line-graph"></i>
+							<img src="<?= site_url(); ?>assets/image_used/menu/new/dashboard.svg" alt="Dashboard" class="m-menu__link-icon m-menu__link-icon-img">
 							<span class="m-menu__link-text">
 								Water Balancing Dashboard
 							</span>
@@ -1393,7 +1393,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 					<?php $url_dash = "admin/dashboard/" . $module_type . "?module_id=" . $module_id; ?>
 					<li class="m-menu__item dashboardMenu" aria-haspopup="true">
 						<a href="<?= site_url() . $url_dash; ?>" class="m-menu__link ">
-							<i class="m-menu__link-icon flaticon-line-graph"></i>
+							<img src="<?= site_url(); ?>assets/image_used/menu/new/dashboard.svg" alt="Dashboard" class="m-menu__link-icon m-menu__link-icon-img">
 							<span class="m-menu__link-text">
 								Dashboard
 							</span>
@@ -1548,7 +1548,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 					?>
 						<li class="m-menu__item dashboardMenu" aria-haspopup="true">
 							<a href="<?= site_url() . $url_dash; ?>" class="m-menu__link ">
-								<i class="m-menu__link-icon flaticon-line-graph"></i>
+								<img src="<?= site_url(); ?>assets/image_used/menu/new/dashboard.svg" alt="Dashboard" class="m-menu__link-icon m-menu__link-icon-img">
 								<span class="m-menu__link-text">
 									Dashboard
 								</span>
@@ -2663,7 +2663,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 				?>
 				<li class="m-menu__item dashboardMenu" aria-haspopup="true">
 					<a href="<?= site_url() . $thing_connect_url; ?>" class="m-menu__link ">
-						<i class="m-menu__link-icon flaticon-line-graph"></i>
+						<img src="<?= site_url(); ?>assets/image_used/menu/new/dashboard.svg" alt="Dashboard" class="m-menu__link-icon m-menu__link-icon-img">
 						<span class="m-menu__link-text">
 							Dashboard
 						</span>
@@ -2734,7 +2734,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 				<?php if (empty($view_type) && $view_type != 'dashboard' && !in_array($user_role, array(3, 8))) : ?>
 					<li class="m-menu__item " aria-haspopup="true" data-redirect="true">
 						<a href="<?= site_url(); ?>admin/process/flow/view" class="m-menu__link ">
-							<i class="m-menu__link-icon fa fa-file-text-o"></i>
+							<img src="<?= site_url(); ?>assets/image_used/menu/new/workflows.svg" alt="Workflow" class="m-menu__link-icon m-menu__link-icon-img">
 							<span class="m-menu__link-text">
 								<?= isset($workflowDynamicName->label_name) ? $workflowDynamicName->label_name : 'Workflow' ?>
 							</span>
@@ -2921,7 +2921,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 			<?php elseif ($selected_module == "ttat") : ?>
 				<li class="m-menu__item dashboardMenu" aria-haspopup="true">
 					<a href="<?= site_url(); ?>admin/ttat/dashboard?module_id=<?= $module_id; ?>" class="m-menu__link ">
-						<i class="m-menu__link-icon flaticon-line-graph"></i>
+						<img src="<?= site_url(); ?>assets/image_used/menu/new/dashboard.svg" alt="Dashboard" class="m-menu__link-icon m-menu__link-icon-img">
 						<span class="m-menu__link-text">
 							Dashboard
 						</span>
@@ -3026,7 +3026,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 				<?php if (!in_array($user_role, array(8))) : ?>
 					<li class="m-menu__item dashboardMenu" aria-haspopup="true">
 						<a href="<?= site_url(); ?>admin/dashboard/mom" class="m-menu__link ">
-							<i class="m-menu__link-icon flaticon-line-graph"></i>
+							<img src="<?= site_url(); ?>assets/image_used/menu/new/dashboard.svg" alt="Dashboard" class="m-menu__link-icon m-menu__link-icon-img">
 							<span class="m-menu__link-text">
 								Dashboard
 							</span>
@@ -3170,7 +3170,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 			?>
 				<li class="m-menu__item dashboardMenu" aria-haspopup="true">
 					<a href="<?= site_url('admin/weld/insight/dashobard'); ?>" class="m-menu__link ">
-						<i class="m-menu__link-icon flaticon-line-graph"></i>
+						<img src="<?= site_url(); ?>assets/image_used/menu/new/dashboard.svg" alt="Dashboard" class="m-menu__link-icon m-menu__link-icon-img">
 						<span class="m-menu__link-text">
 							Dashboard
 						</span>
@@ -3214,7 +3214,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 				?>
 				<li class="m-menu__item dashboardMenu" aria-haspopup="true">
 					<a href="<?= $dash_url; ?>" class="m-menu__link" <?= $dashurl_data ? 'target="_blank"' : ''; ?>>
-						<i class="m-menu__link-icon flaticon-line-graph"></i>
+						<img src="<?= site_url(); ?>assets/image_used/menu/new/dashboard.svg" alt="Dashboard" class="m-menu__link-icon m-menu__link-icon-img">
 						<span class="m-menu__link-text">
 							Dashboard
 						</span>
