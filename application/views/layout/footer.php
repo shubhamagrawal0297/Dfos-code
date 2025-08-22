@@ -500,7 +500,7 @@
 						tooltip.textContent = altText;
 						tooltip.style.top = (rect.bottom + window.scrollY + 10) + 'px';
 						tooltip.style.left = (rect.left + window.scrollX + (rect.width / 2)) + 'px';
-						tooltip.style.transform = 'translateX(-50%)';
+						tooltip.style.transform = 'translateX(-30%)';
 						tooltip.style.opacity = '1';
 					}
 				}
