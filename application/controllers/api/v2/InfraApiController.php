@@ -436,13 +436,18 @@ class InfraApiController extends REST_Controller {
         //@kiran@22082025 - Bug : QA Server : Resource selected in Schedule is not coming auto selected while auditing.
         $resource_id = "";
         if($schedule_id){
-            $schedule_data = $this->Sitefunction->fetchData("form_via_form_schedules",array("fvf_schedule_id"=>$schedule_id),"resource_id");
-            $resource_id = $schedule_data ? $schedule_data[0]->resource_id : "";
+            $schedule_data = $this->Sitefunction->fetchDataSingleRow(
+                "form_via_form_schedules",
+                array("fvf_schedule_id"=>$schedule_id),
+                "resource_id"
+            );
+            $resource_id = $schedule_data ? $schedule_data->resource_id : "";
         }
         if($resource_id){
+            // If resource is set → filter by location_id
             $query .=" AND (location_id = '".$resource_id."')";
-        }
-        if($area_id){
+        } elseif($area_id){
+            // Else if no resource, but area is set → filter by department_id
             $query .=" AND (department_id = '".$area_id."' OR department_id = 0)";
         }
         //end@kiran
