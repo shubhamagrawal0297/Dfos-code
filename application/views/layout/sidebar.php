@@ -2862,7 +2862,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 				</li> -->
 						<!-- @Maulik@17062024 add condition for display report section if value is 1 -->
 						<?php if ($reportDynamicName->is_display) : ?>
-							<li class="m-menu__item  m-menu__item--submenu" aria-haspopup="true" data-menu-submenu-toggle="hover">
+							<li class="m-menu__item  m-menu__item--submenu m-menu__item--bottom-1" aria-haspopup="true" data-menu-submenu-toggle="hover">
 								<a href="#" class="m-menu__link m-menu__toggle">
 									<span class="m-menu__item-here"></span>
 									<img src="<?= site_url(); ?>assets/image_used/menu/new/reports.svg" alt="Reports" class="m-menu__link-icon m-menu__link-icon-img">
@@ -2884,7 +2884,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 												$tcp_rp = site_url() . $irvalue->report_url . '?rid=' . $irvalue->id;
 											}
 											?>
-											<li class="m-menu__item" aria-haspopup="true" data-redirect="true">
+											<li class="m-menu__item fvfreport_subm" aria-haspopup="true" data-redirect="true">
 												<a href="<?= $tcp_rp; ?>" class="m-menu__link ">
 													<i class="m-menu__link-bullet">
 														<img src="<?= site_url(); ?>assets/image_used/menu/new/reports.svg" alt=" Reports">
