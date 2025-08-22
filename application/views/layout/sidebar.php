@@ -2770,15 +2770,15 @@ if (!$selected_module || $selected_module == "form_via_form") {
 					<li class="m-menu__item  m-menu__item--submenu m-menu__item--bottom-1" aria-haspopup="true" data-menu-submenu-toggle="hover">
 						<a href="#" class="m-menu__link m-menu__toggle">
 							<span class="m-menu__item-here"></span>
-							<i class="m-menu__link-icon flaticon-list-3"></i>
+							<img src="<?= site_url(); ?>assets/image_used/menu/new/external-reports.svg" alt="DIY reports" class="m-menu__link-icon m-menu__link-icon-img">
 							<span class="m-menu__link-text">
 								<?= $DIYReportsDynamicName ?>
 							</span>
 							<i class="m-menu__ver-arrow la la-angle-right"></i>
 						</a>
-						<div class="m-menu__submenu m-menu__submenu--up">
-							<span class="m-menu__arrow"></span>
-							<ul class="m-menu__subnav" style="width: 530px;display: table;">
+						<div class="m-menu__submenu m-menu__submenu--up setting-menu">
+                            <img class="polygonImg" src="<?= site_url()?>assets/image_used/Polygon 16.png" />
+                            <ul class="m-menu__subnav" style="width: 530px;display: block; margin-left: 30px; padding:0 10px">
 								<li class="m-menu__item  m-menu__item--parent" aria-haspopup="true">
 									<span class="m-menu__link">
 										<span class="m-menu__item-here"></span>
@@ -2803,9 +2803,10 @@ if (!$selected_module || $selected_module == "form_via_form") {
 
 										?>
 										<a href="<?= $boldReportViewURL; ?>" <?= $target ?> class="m-menu__link ">
-											<i class="m-menu__link-bullet fa fa-folder-open-o">
-												<span></span>
-											</i>
+											<i class="m-menu__link-bullet">
+                                                <img src="<?= site_url(); ?>assets/image_used/menu/new/external-reports.svg" alt="External Reports">
+                                                <span></span>
+                                            </i>
 											<span class="m-menu__link-text">
 												<?= $e_row->report_title; ?>
 											</span>
@@ -2825,7 +2826,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 						<li class="m-menu__item  m-menu__item--submenu" aria-haspopup="true" data-menu-submenu-toggle="hover">
 							<a href="#" class="m-menu__link m-menu__toggle">
 								<span class="m-menu__item-here"></span>
-								<i class="m-menu__link-icon flaticon-folder-2"></i>
+								<img src="<?= site_url(); ?>assets/image_used/menu/new/reports.svg" alt="Reports" class="m-menu__link-icon m-menu__link-icon-img">
 								<span class="m-menu__link-text">
 									HPI
 								</span>
@@ -2864,15 +2865,15 @@ if (!$selected_module || $selected_module == "form_via_form") {
 							<li class="m-menu__item  m-menu__item--submenu" aria-haspopup="true" data-menu-submenu-toggle="hover">
 								<a href="#" class="m-menu__link m-menu__toggle">
 									<span class="m-menu__item-here"></span>
-									<i class="m-menu__link-icon flaticon-list-3"></i>
+									<img src="<?= site_url(); ?>assets/image_used/menu/new/reports.svg" alt="Reports" class="m-menu__link-icon m-menu__link-icon-img">
 									<span class="m-menu__link-text">
 										<?= isset($reportDynamicName->label_name) ? $reportDynamicName->label_name : 'Reports' ?>
 									</span>
 									<i class="m-menu__ver-arrow la la-angle-right"></i>
 								</a>
-								<div class="m-menu__submenu m-menu__submenu--up">
-									<span class="m-menu__arrow"></span>
-									<ul class="m-menu__subnav" style="height: auto;">
+								<div class="m-menu__submenu m-menu__submenu--up setting-menu">
+									<img class="polygonImg" src="<?= site_url()?>assets/image_used/Polygon 16.png" />
+									<ul class="m-menu__subnav" style="width: 530px;display: block; margin-left: 30px; padding:0 10px">
 										<?php foreach ($thing_report as $irkey => $irvalue) : ?>
 											<?php
 											if ($irvalue->report_version == 1) {
@@ -2885,9 +2886,12 @@ if (!$selected_module || $selected_module == "form_via_form") {
 											?>
 											<li class="m-menu__item" aria-haspopup="true" data-redirect="true">
 												<a href="<?= $tcp_rp; ?>" class="m-menu__link ">
-													<i class="m-menu__link-icon fa fa-file-text-o"></i>
+													<i class="m-menu__link-bullet">
+														<img src="<?= site_url(); ?>assets/image_used/menu/new/reports.svg" alt=" Reports">
+														<span></span>
+													</i>
 													<span class="m-menu__link-text">
-														<?= $irvalue->report_name; ?>
+														&nbsp;&nbsp;<?= $irvalue->report_name; ?>
 													</span>
 												</a>
 											</li>
@@ -2895,9 +2899,12 @@ if (!$selected_module || $selected_module == "form_via_form") {
 										<?php if ($this->company_id == 103 && $this->module_id == 1020) : ?>
 											<li class="m-menu__item" aria-haspopup="true" data-redirect="true">
 												<a href="<?= site_url('admin/performance/shift/wise-report') ?>" class="m-menu__link ">
-													<i class="m-menu__link-icon fa fa-file-text-o"></i>
+													<i class="m-menu__link-bullet">
+														<img src="<?= site_url(); ?>assets/image_used/menu/new/reports.svg" alt=" Reports">
+														<span></span>
+													</i>
 													<span class="m-menu__link-text">
-														Multi Resource shift Wise Report
+														&nbsp;&nbsp;Multi Resource shift Wise Report
 													</span>
 												</a>
 											</li>
