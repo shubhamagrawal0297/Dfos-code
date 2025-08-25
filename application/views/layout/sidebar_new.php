@@ -154,7 +154,7 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                 )
             );
             ?>
-            <?php if (in_array($user_role, array(2))) : ?>
+            <?php if (in_array($user_role, array(2,3,4,5,6,7,8))) : ?>
                 <!-- <li class="m-menu__item dashboardMenu" aria-haspopup="true" style="display: flex; align-items: center;">
                     <a href="<?= site_url(); ?>admin/dashboard<?= (isset($user_data['selected_theme']) && $user_data['selected_theme'] == 2) ? '/new' : ''?>" class="m-menu__link" style="display: flex; align-items: center; width: 100%;">
                         <span style="display: flex; align-items: center; justify-content: center; min-width: 40px;">
