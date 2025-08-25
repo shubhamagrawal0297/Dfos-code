@@ -89,3 +89,7 @@
     margin-bottom: 10px; /* Small gap between menu and submenu */
 }
 /* end */
+
+.modal-content, .modal-content-preview{
+    margin-left: 18% !important;
+}
