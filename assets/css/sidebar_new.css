@@ -1,0 +1,91 @@
+/** Sidebar New design css changes by @kiran@12082025#sidebardesign */
+.m-brand .m-brand__tools {
+    display: table-cell !important;
+    text-align: right;
+}
+.m-brand__tools--minimized{
+    text-align: center !important;
+    width: 100% !important;
+}
+.m-aside-left{
+    width: 200px;
+}
+.m-aside-menu .m-menu__nav .m-menu__item{
+    padding: 5px 15px 5px 15px;
+}
+.m-menu__item:not(.fvfreport_subm) > .m-menu__item--active {
+    background: #5670f1 !important;
+    border-radius: 5px !important;
+}
+.m-aside-menu.m-aside-menu--skin-dark .m-menu__nav > .m-menu__item:not(.m-menu__item--parent):not(.m-menu__item--open):not(.m-menu__item--expanded):not(.m-menu__item--active):hover{
+    background: none;
+}
+.m-aside-menu .m-menu__nav .m-menu__item:not(.fvfreport_subm) > .m-menu__heading:hover,
+.m-aside-menu .m-menu__nav .m-menu__item:not(.fvfreport_subm) > .m-menu__link:hover {
+    background: #5670f1;
+    border-radius: 5px !important;
+}
+/* Logo design */
+.m-brand{
+    width: 200px;
+    padding: 0px 15px; /**Left side spacing**/
+}
+.m-stack.m-stack--general.m-stack--ver > .m-stack__item.m-stack__item--center{
+    text-align: center;
+    width: 71%;
+}
+.m-brand__logo > a > img{
+    width: 120px !important;
+    height: 40px !important;
+    margin-left: 0px;
+}
+/* end logo*/
+.badge1{
+    top:0px !important
+}
+@media (min-width: 993px) {
+    .m-aside-menu .m-menu__nav > .m-menu__item:not(.fvfreport_subm) > .m-menu__link > .m-menu__link-title,
+    .m-aside-menu .m-menu__nav > .m-menu__item:not(.fvfreport_subm) > .m-menu__link > .m-menu__link-text {
+        margin-top: 0.25rem;
+        margin-left: 0.75rem; /**Left side spacing**/
+        text-align: left;
+    }
+    li.m-menu__item:not(.fvfreport_subm) > a {
+        display: flex !important;
+    }
+    .m-aside-left--fixed .m-body{
+        padding-left: 200px;
+    }
+    .m-aside-menu .m-menu__nav > .m-menu__item > .m-menu__submenu{
+        margin-left: 185px !important;
+    }
+    .m-aside-menu .m-menu__nav > .m-menu__item > .m-menu__submenu--minimized{
+        margin-left: 60px !important;
+    }
+    .m-aside-menu .m-menu__nav > .m-menu__item > .m-menu__link{
+        padding: 15px 10px 15px 9px;
+    }
+}
+.m-menu__link-text {
+    display: inline-block;
+    max-width: 20ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
+}
+.m-menu__link-icon-img{
+    width: 30px; height: 30px;
+}
+/**End**/
+
+/* Issue resolved not showing submenus of lastmenu */
+#m_ver_menu {
+    padding-bottom: 150px; /* Creates scrollable space at bottom */
+}
+.m-menu__submenu.m-menu__submenu--up {
+    bottom: 100%;
+    top: auto !important;
+    margin-bottom: 10px; /* Small gap between menu and submenu */
+}
+/* end */
