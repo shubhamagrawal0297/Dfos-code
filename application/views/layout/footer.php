@@ -474,8 +474,8 @@
 		// Style the tooltip with JavaScript
 		Object.assign(tooltip.style, {
 			position: 'absolute',
-			background: '#2c3e50',
-			color: 'white',
+			background: '#ffffff',
+			color: '#000000',
 			padding: '5px',
 			margin:'0px 0px 0px 15px',
 			borderRadius: '4px',
