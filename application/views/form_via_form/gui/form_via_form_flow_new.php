@@ -310,59 +310,50 @@ $this->load->view("layout/header");
 
   
     <div class="row">
-        <div class="col-md-6 d-flex align-items-center flex-wrap">
+        <div class="col-md-<?=(!empty($workflow_buttons) ? 6 : 12);?> col-sm-12 col-12 d-flex flex-wrap">
+            <!-- align-items-center flex-wrap -->
             <?php if (isset($_GET['reference_form_id']) > 0) {
                 $refvar = 1; ?>
-                    <a href="<?= site_url('admin/formviaform/gui/flow'); ?>" class="btn btn-white hidden mr-3">Back</a>
+                    <a href="<?= site_url('admin/formviaform/gui/flow'); ?>" class="btn btn-white hidden mr-2 mb-2">Back</a>
             <?php } 
                 else {
                 $refvar = 0;
             } ?>
             <?php if ($refvar == 0) { ?>
                 <?php if ($isAllScheduleAvailable) : ?>
-                    <a href="<?= site_url('admin/formviaform/schedules-all'); ?>" class="btn btn-white hidden mr-3" style="width: 180px;height : 36px;"><img src="<?=site_url();?>/assets/image_used/note.svg" width="16px" style="margin-right: 8px;">All-Schedules</a>
+                    <a href="<?= site_url('admin/formviaform/schedules-all'); ?>" class="btn btn-white hidden mr-2 mb-2" style="width: 180px;height : 36px;"><img src="<?=site_url();?>/assets/image_used/note.svg" width="16px" style="margin-right: 8px;">All-Schedules</a>
                 <?php endif; ?>
                 <?php if ($isAddNewWorkflowAvailable) : ?>
-                    <a href="<?= site_url('admin/formviaform/gui/flow/create/new'); ?>" class="btn btn-white hidden mr-3" style="width: 180px;height : 36px;" ><img src="<?=site_url();?>/assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Create New flow</a>
+                    <a href="<?= site_url('admin/formviaform/gui/flow/create/new'); ?>" class="btn btn-white hidden mr-2 mb-2" style="width: 180px;height : 36px;" ><img src="<?=site_url();?>/assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Create New flow</a>
                 <?php endif; ?>
             <?php } ?>
 
-            <div class="sort-option mr-3">
+            <div class="sort-option  mr-2 mb-2">
                 <select class="m-input form-control hidden" id="sort_order">
                     <option value="asc" selected>ASC</option>
                     <option value="desc">DESC</option>
                 </select>
             </div>
         </div>
-        <div class="col-md-6">
-            <!-- <div class="row"> -->
-                
-                <!-- <div class="col-md-6"> -->
-                    <?php if (!empty($workflow_buttons)) : ?>
-                        <?php foreach ($workflow_buttons as $workflow_button) : ?>
-                            <!-- #M0307@maulik@03072024 - API button -->
-                            <?php
-                            //@kiran@05072024#botforbutton - BOT button 
-                            if ($workflow_button->button_url_type == 2) :
-                            ?>
-                                <a href='javascript:void(0)' data-id="<?= $workflow_button->modules_url_id ?>" class="btn btn-white hidden float-right btn-dynamic ml-3 botApibutton" style="height : 36px;width: fit-content;"><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" width="16px" style="margin-right: 8px;"><?= $workflow_button->title ?></a>
-                                <!--ml-3 mr-3-->
-                                <!-- mr-3 -->
-                            <?php elseif ($workflow_button->disp_new_tab == 2) : ?>
-                                <a href='javascript:void(0)' data-url="<?= $workflow_button->url ?>" class="btn btn-white hidden float-right btn-dynamic ml-3  api-button" style="height : 36px;width: fit-content;"><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" width="16px" style="margin-right: 8px;"><?= $workflow_button->title ?> </a>
-                            <?php else : ?>
-                                <a href='<?= $workflow_button->url ?>' class="btn btn-white hidden float-right ml-3" style="height : 36px;width: fit-content;" <?= $workflow_button->disp_new_tab == 1 ? 'target="_blank"' : '' ?>><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" width="16px" style="margin-right: 8px;"><?= $workflow_button->title ?> </a>
-                            <?php endif; ?>
-                        <?php endforeach; ?>
+        <?php if (!empty($workflow_buttons)) : ?>
+            <div class="col-md-6 col-sm-12 col-12 d-flex flex-wrap">
+                <?php foreach ($workflow_buttons as $workflow_button) : ?>
+                    <!-- #M0307@maulik@03072024 - API button -->
+                    <?php
+                    //@kiran@05072024#botforbutton - BOT button 
+                    if ($workflow_button->button_url_type == 2) :
+                    ?>
+                        <a href='javascript:void(0)' data-id="<?= $workflow_button->modules_url_id ?>" class="btn btn-white hidden float-right btn-dynamic ml-2 mb-2 botApibutton" style="height : 36px;width: fit-content;"><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" width="16px" style="margin-right: 8px;"><?= $workflow_button->title ?></a>
+                        <!--ml-3 mr-3-->
+                        <!-- mr-3 -->
+                    <?php elseif ($workflow_button->disp_new_tab == 2) : ?>
+                        <a href='javascript:void(0)' data-url="<?= $workflow_button->url ?>" class="btn btn-white hidden float-right btn-dynamic ml-2 mb-2 api-button" style="height : 36px;width: fit-content;"><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" width="16px" style="margin-right: 8px;"><?= $workflow_button->title ?> </a>
+                    <?php else : ?>
+                        <a href='<?= $workflow_button->url ?>' class="btn btn-white hidden float-right ml-2 mb-2" style="height : 36px;width: fit-content;" <?= $workflow_button->disp_new_tab == 1 ? 'target="_blank"' : '' ?>><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" width="16px" style="margin-right: 8px;"><?= $workflow_button->title ?> </a>
                     <?php endif; ?>
-                <!-- </div> -->
-                
-                <!-- <div class="col-md-6">
-                    <span id="customExcelBtnContainer"></span>
-                    <span id="customSearchContainer"></span>
-                </div> -->
-            <!-- </div> -->
-        </div>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
     </div>
 
     <div class="row">
