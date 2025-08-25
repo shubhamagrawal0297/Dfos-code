@@ -423,8 +423,8 @@ $this->load->view("layout/header");
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">
-                    Close
+                <button type="button" class="btn btn-secondary hidden" data-dismiss="modal">
+                    Cancel
                 </button>
             </div>
         </div>
@@ -455,7 +455,10 @@ $this->load->view("layout/header");
                         <div class="row">
                             <div class="col-12">
                                 <!-- <button type="Submit" class="btn btn-success remarkSubmissionbtn">Submit</button> -->
-                                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                                <!-- <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button> -->
+                                <button type="button" class="btn btn-secondary hidden" style="color:#3BA8FE;background-color:#DAEEFF;border-color: #DAEEFF;" data-dismiss="modal">
+                                    Cancel
+                                </button>
                             </div>
                         </div>
                     </div>
