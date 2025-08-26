@@ -4,7 +4,7 @@ $user_data = $this->session->userdata("is_user_logged_in");
 $company_data = $this->session->userdata("company_data");
 
 //$selected_theme = isset($user_data['selected_theme']) ? $user_data['selected_theme'] : 1; // @bhavesh@15072025 - Default to old theme if not set
-$selected_theme = 1;
+$selected_theme = 2;
 if (is_url_in_patterns()){
 	$selected_theme = 2; // @bhavesh@15072025 - If URL matches pattern, set to new theme
 }
@@ -76,6 +76,11 @@ $login_logo = $logo_data['login_logo'];
 	<!-- <link rel="shortcut icon" href="<?= site_url(); ?>assets/image_used/logo_login.png" /> -->
 	<link rel="shortcut icon" href="<?= $login_logo; ?>" />
 	<link href="<?= site_url(); ?>assets/css/custom.css?<?= time(); ?>" rel="stylesheet" type="text/css" />
+
+	<!-- //@kiran@12082025#sidebardesign -->
+	<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/sidebar_new.css?<?= time(); ?>">
+	<!-- end -->
+
 	<style type="text/css">
 		/*.search_txt{
 	padding: 11px 20px;
@@ -229,6 +234,13 @@ $login_logo = $logo_data['login_logo'];
 								</a>
 							</div>
 							<div class="m-stack__item m-stack__item--middle m-brand__tools">
+								
+							    <!-- @kiran@18082025#sidebardesign -->
+								<a href="javascript:;" id="m_aside_left_minimize_toggle" class="m-brand__icon m-brand__toggler m-brand__toggler--left m--visible-desktop-inline-block">
+									<span></span>
+								</a>
+								<!-- end@kiran -->
+
 								<!-- BEGIN: Responsive Aside Left Menu Toggler -->
 								<a href="javascript:;" id="m_aside_left_offcanvas_toggle" class="m-brand__icon m-brand__toggler m-brand__toggler--left m--visible-tablet-and-mobile-inline-block">
 									<span></span>
@@ -253,8 +265,8 @@ $login_logo = $logo_data['login_logo'];
 						<div id="m_header_menu" class="m-header-menu m-aside-header-menu-mobile m-aside-header-menu-mobile--offcanvas  m-header-menu--skin-light m-header-menu--submenu-skin-light m-aside-header-menu-mobile--skin-dark m-aside-header-menu-mobile--submenu-skin-dark ">
 							<ul class="m-menu__nav  m-menu__nav--submenu-arrow ">
 								<li class="m-menu__item  m-menu__item--submenu m-menu__item--rel" data-menu-submenu-toggle="click" aria-haspopup="true">
-									<a class="m-menu__link m-menu__toggle">
-										<span class="m-menu__link-text" style="font-weight:  bold;font-size: 15px;color:<?=$font_color;?> !important;">
+									<a class=""> <!--@kiran@12082025#sidebardesign - class changed to empty (old : m-menu__link m-menu__toggle) and form span removed : m-menu__link-text -->
+										<span class="" style="font-weight:  bold;font-size: 15px;color:<?=$font_color;?> !important;">
 											Welcome <?= $company_name; ?> <span id="module_name_text"><?= $selected_module != '' ? "- " . $module_name : ""; ?></span>
 										</span>
 									</a>
