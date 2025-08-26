@@ -177,6 +177,8 @@
     .gray-bg{
         background: #dfdfdf !important;
     }
+
+    /* @mitesh@26082025#FlowyUserNodeFilter */
     li[aria-disabled=true] {
         display: none !important; /* Hide disabled options */
     }
