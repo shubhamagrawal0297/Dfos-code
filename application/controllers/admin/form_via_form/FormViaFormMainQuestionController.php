@@ -2136,9 +2136,11 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         $table_columns = array(
             "section_id",
+            "section_universal_tag", //@kiran@26082025#standardexcelupload
             "section_name",
             "question_id",
             "question_name",
+            "question_universal_tag", //@kiran@26082025#standardexcelupload
             "question_image",
             "answer_type",
             "question_options",
