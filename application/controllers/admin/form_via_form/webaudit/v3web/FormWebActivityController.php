@@ -261,19 +261,36 @@ class FormWebActivityController extends CI_Controller{
             }
         }
         #end@mitesh@05042025#FeatureAuditEdit
+        if(isset($selected_theme) && $selected_theme == 2){
 
-        //@kiran@07052024 - added fvf_main_audit_id section wise submission issue
-        $this->load->view('form_via_form/webaudit/activity/audit_draft_section_list',[
-            'section_list' => $data->section_list,
-            'audit_id'=>$audit_id,
-            'dynamic_labels'=>$dynamic_labels,
-            "fvf_main_audit_id"=>$audit_id,
-            "form_unique_number"=>$form_unique_number,
-            "linked_mainaudit_id"=>$linked_mainaudit_id,
-            "is_informationform"=>$is_informationform,
-            "redirect"=>$redirect,
-            "allowEditAudit"=>$allowEditAudit
-        ]);
+            //@kiran@07052024 - added fvf_main_audit_id section wise submission issue
+            $this->load->view('form_via_form/webaudit/activity/audit_draft_section_list',[
+                'section_list' => $data->section_list,
+                'audit_id'=>$audit_id,
+                'dynamic_labels'=>$dynamic_labels,
+                "fvf_main_audit_id"=>$audit_id,
+                "form_unique_number"=>$form_unique_number,
+                "linked_mainaudit_id"=>$linked_mainaudit_id,
+                "is_informationform"=>$is_informationform,
+                "redirect"=>$redirect,
+                "allowEditAudit"=>$allowEditAudit
+            ]);
+        }else{
+
+            //@kiran@07052024 - added fvf_main_audit_id section wise submission issue
+            $this->load->view('form_via_form/webaudit/activity/audit_draft_section_list_old_ui',[
+                'section_list' => $data->section_list,
+                'audit_id'=>$audit_id,
+                'dynamic_labels'=>$dynamic_labels,
+                "fvf_main_audit_id"=>$audit_id,
+                "form_unique_number"=>$form_unique_number,
+                "linked_mainaudit_id"=>$linked_mainaudit_id,
+                "is_informationform"=>$is_informationform,
+                "redirect"=>$redirect,
+                "allowEditAudit"=>$allowEditAudit
+            ]);
+
+        }
     }
 
     public function getDynamicLabel(){

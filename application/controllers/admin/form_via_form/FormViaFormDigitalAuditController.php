@@ -19,7 +19,18 @@ class FormViaFormDigitalAuditController extends CI_Controller {
     
     public function digitalAudit($fvf_main_form_id){
         $data['fvf_main_form_id'] = $fvf_main_form_id;
-        $this->load->view('form_via_form/digitalaudit/digitalaudit_add',$data);
+        $user_data = $this->session->userdata("is_user_logged_in");
+        $selected_theme = isset($user_data['selected_theme']) ? $user_data['selected_theme'] : 1;
+        if(isset($selected_theme) && $selected_theme == 2){
+
+            $this->load->view('form_via_form/digitalaudit/digitalaudit_add',$data);
+        
+        }else{
+        
+            $this->load->view('form_via_form/digitalaudit/digitalaudit_add_old_ui',$data);
+ 
+        }
+
     }
     public function digitalAuditStore(){
         
