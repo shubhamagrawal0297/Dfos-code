@@ -232,7 +232,7 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                     }
 
                     if (is_auditbtn) {
-                        audit_btn = `<a href="${audit_url}" class="btn btn-primary col-md-5" style="width:100%">Click to Perform audit</a>`;
+                        audit_btn = `<a href="${audit_url}" class="btn btn-primary col-md-5" style="width:100%">Start Audit</a>`;
                     }
                     if (status_class != 'schedule-completed' && value.schedule_audit_status !='Draft') {
                         audit_remark_btn = `<button class="btn btn-danger col-md-5" onclick="loadRemarkModel(${value.fvf_schedule_id})" style="width:100%">Add Remark</button>`;

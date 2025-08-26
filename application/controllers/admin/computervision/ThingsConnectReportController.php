@@ -93,17 +93,18 @@ class ThingsConnectReportController extends CI_Controller {
         }else{
             $fromdate = date('Y-m-d');
         }
-
         $year = date('Y',strtotime($fromdate));
         $month = date('m',strtotime($fromdate));
         $tablename = "tbl_combined_oee_".$this->module_id."_".$month."_".$year;
         // $tablename = "tbl_combined_oee_hourly_".$this->module_id."_".$year;
         if(!$this->db->table_exists($tablename)){
+
+            // echo $tablename;exit;
             $response = array(
                 "draw" => 0,
                 "iTotalRecords" => 0,
                 "iTotalDisplayRecords" => 0,
-                "aaData" => false
+                "aaData" => [] // must be an array
             );
             echo json_encode($response);
             exit;

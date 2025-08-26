@@ -2135,9 +2135,11 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         $table_columns = array(
             "section_id",
+            "section_universal_tag", //@kiran@26082025#standardexcelupload
             "section_name",
             "question_id",
             "question_name",
+            "question_universal_tag", //@kiran@26082025#standardexcelupload
             "question_image",
             "answer_type",
             "question_options",
@@ -2175,7 +2177,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             "is_nc_label_third",
             "is_nc_label_fourth",
             "is_energy_difference_report",
-            "display_type(0:Radio, 1:Radio as button)", // @maulik@30012025 ## Add column display_type and options_value
+            "view_as_button", // @maulik@30012025 ## Add column display_type and options_value //display_type(0:Radio, 1:Radio as button) //@kiran@25082025 -Bug : QA server : Check Sheet bulk Upload : Column for - Option Value & View As button are not getting update through bulk upload.
             "number_min_range",
             "number_max_range",
             "is_remark_outrange",
@@ -4388,9 +4390,9 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $columnLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($is_energy_difference_report_index + 1);
                 $is_energy_difference_report = $is_energy_difference_report_index !== false ? $worksheet->getCell($columnLetter . $row)->getValue() : 0;
 
-                $radio_viewtype_index = array_search('view_as_button', $columns_array) ?? '';
-                $columnLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($radio_viewtype_index + 1);
-                $radio_viewtype = $radio_viewtype_index !== false ? $worksheet->getCell($columnLetter . $row)->getValue() : 0;
+                // $radio_viewtype_index = array_search('view_as_button', $columns_array) ?? '';
+                // $columnLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($radio_viewtype_index + 1);
+                // $radio_viewtype = $radio_viewtype_index !== false ? $worksheet->getCell($columnLetter . $row)->getValue() : 0;
 
                 // @maulik@16092024 - ##uploadquestionexcel
                 $number_min_range_index = array_search('number_min_range', $columns_array) ?? '';
@@ -4544,6 +4546,12 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $question_info_display = $question_info_display ? $question_info_display : 0;
                 // end
 
+                //@kiran@25082025 - Bug : QA server : Check Sheet bulk Upload : Column for - Option Value & View As button are not getting update through bulk upload.
+                $question_option_value_index = array_search('options_value', $columns_array) ?? '';
+                $columnLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($question_option_value_index + 1);
+                $question_option_values = $question_option_value_index !== false ? $worksheet->getCell($columnLetter . $row)->getValue() : '';
+                //end@kiran@25082025
+
                 // @maulik@16092024 - ##uploadquestionexcel- Answer types to be replaced by 'Textbox'
                 $replace_answer_types = array("Resource", "Material", "sku", "QrBarCode", "Linked", "SpecialBarcode");
                 if (in_array($fvf_main_field_type, $replace_answer_types)) {
@@ -4691,21 +4699,29 @@ class FormViaFormMainQuestionController extends CI_Controller
                 );
 
 
+                //@kiran@26082025 - code commented
                 //@kiran@28072023
-                $question_options_number = array_filter($question_options ? explode('##', $question_options) : []);
-                if ($fvf_main_field_type == 'Number' && $question_options_number) {
-                    $insert_question['number_min_range'] = $question_options_number[0];
-                    $insert_question['number_max_range'] = $question_options_number[1];
-                    //#vipin@01Feb2024
+                // $question_options_number = array_filter($question_options ? explode('##', $question_options) : []);
+                // if ($fvf_main_field_type == 'Number' && $question_options_number) {
+                //     $insert_question['number_min_range'] = $question_options_number[0];
+                //     $insert_question['number_max_range'] = $question_options_number[1];
+                //     //#vipin@01Feb2024
+                //     $insert_question['is_number_range'] = 1;
+                // }
+
+                // //@kiran@15032024-Scoring range
+                // if ($fvf_main_field_type == 'Scoring' && $question_options_number) {
+                //     $insert_question['scoring_min_range'] = $question_options_number[0];
+                //     $insert_question['scoring_max_range'] = $question_options_number[1];
+                //     $insert_question['scoring_step_range'] = $question_options_number[1];
+                // }
+                //end@kiran
+
+                //@kiran@26082025 - new code added for is number range
+                if($insert_question['fvf_main_field_type'] == 'Number' && $insert_question['number_max_range']){
                     $insert_question['is_number_range'] = 1;
                 }
-
-                //@kiran@15032024-Scoring range
-                if ($fvf_main_field_type == 'Scoring' && $question_options_number) {
-                    $insert_question['scoring_min_range'] = $question_options_number[0];
-                    $insert_question['scoring_max_range'] = $question_options_number[1];
-                    $insert_question['scoring_step_range'] = $question_options_number[1];
-                }
+                //end@kiran
 
                 $array_arg = array("fvf_section_id" => $sectionID, "fvf_main_field_name" => $question_name, "deleted_at" => "0000-00-00 00:00:00");
                 // @Maulik 02-05-2024 Removed duplicate question insert check while bulk uploading
@@ -4740,6 +4756,10 @@ class FormViaFormMainQuestionController extends CI_Controller
                 });
 
                 $question_options_images_ex = array_filter($question_options_images ? explode('##', $question_options_images) : []);
+
+                //@kiran@26082025
+                $question_option_value_ex = array_filter($question_option_values ? explode('##', $question_option_values) : []);
+                //end@kiran
 
                 //color
                 $is_color_flag_ex = [];
@@ -4787,7 +4807,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         "fvf_main_field_type" => $fvf_main_field_type,
                         "fvf_main_field_id" => $questionID,
                         "is_notok_flag" => NULL,
-                        "fvf_main_field_option_value" => NULL,
+                        "fvf_main_field_option_value" => isset($question_option_value_ex[$keyop]) ? $question_option_value_ex[$keyop] : NULL, //@kiran@25082025
                         "fvf_main_field_option_image" => $question_options_images_ex[$keyop] && $question_options_images_ex[$keyop] != 'N/A' && $fvf_main_field_type == 'Radio' ? $question_options_images_ex[$keyop] : NULL,
                         "is_color_flag" => !empty($is_color_flag_ex) && $is_color_flag_ex[$keyop] ? $is_color_flag_ex[$keyop] : '',
                         "enable_color_code_flag" => !empty($is_enable_color_flag_ex[$keyop]) ? '1' : '0',
@@ -4797,7 +4817,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         // end@maulik
                         "created_at" => CURRENT_DATETIME
                     );
-
+                    
                     $check_question_option = $this->Sitefunction->fetchData("form_via_form_main_field_options", array('fvf_main_field_id' => $questionID, 'fvf_main_field_type' => $fvf_main_field_type, 'fvf_main_field_option_name' => $fvf_main_field_option_name, 'deleted_at' => '0000-00-00 00:00:00'))[0] ?? "";
                     if ($check_question_option) {
                         continue;
