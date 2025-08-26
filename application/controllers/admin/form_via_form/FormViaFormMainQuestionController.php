@@ -4685,21 +4685,29 @@ class FormViaFormMainQuestionController extends CI_Controller
                 );
 
 
+                //@kiran@26082025 - code commented
                 //@kiran@28072023
-                $question_options_number = array_filter($question_options ? explode('##', $question_options) : []);
-                if ($fvf_main_field_type == 'Number' && $question_options_number) {
-                    $insert_question['number_min_range'] = $question_options_number[0];
-                    $insert_question['number_max_range'] = $question_options_number[1];
-                    //#vipin@01Feb2024
+                // $question_options_number = array_filter($question_options ? explode('##', $question_options) : []);
+                // if ($fvf_main_field_type == 'Number' && $question_options_number) {
+                //     $insert_question['number_min_range'] = $question_options_number[0];
+                //     $insert_question['number_max_range'] = $question_options_number[1];
+                //     //#vipin@01Feb2024
+                //     $insert_question['is_number_range'] = 1;
+                // }
+
+                // //@kiran@15032024-Scoring range
+                // if ($fvf_main_field_type == 'Scoring' && $question_options_number) {
+                //     $insert_question['scoring_min_range'] = $question_options_number[0];
+                //     $insert_question['scoring_max_range'] = $question_options_number[1];
+                //     $insert_question['scoring_step_range'] = $question_options_number[1];
+                // }
+                //end@kiran
+
+                //@kiran@26082025 - new code added for is number range
+                if($insert_question['fvf_main_field_type'] == 'Number' && $insert_question['number_max_range']){
                     $insert_question['is_number_range'] = 1;
                 }
-
-                //@kiran@15032024-Scoring range
-                if ($fvf_main_field_type == 'Scoring' && $question_options_number) {
-                    $insert_question['scoring_min_range'] = $question_options_number[0];
-                    $insert_question['scoring_max_range'] = $question_options_number[1];
-                    $insert_question['scoring_step_range'] = $question_options_number[1];
-                }
+                //end@kiran
 
                 $array_arg = array("fvf_section_id" => $sectionID, "fvf_main_field_name" => $question_name, "deleted_at" => "0000-00-00 00:00:00");
                 // @Maulik 02-05-2024 Removed duplicate question insert check while bulk uploading
@@ -4734,6 +4742,10 @@ class FormViaFormMainQuestionController extends CI_Controller
                 });
 
                 $question_options_images_ex = array_filter($question_options_images ? explode('##', $question_options_images) : []);
+
+                //@kiran@26082025
+                $question_option_value_ex = array_filter($question_option_values ? explode('##', $question_option_values) : []);
+                //end@kiran
 
                 //color
                 $is_color_flag_ex = [];
@@ -4781,7 +4793,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         "fvf_main_field_type" => $fvf_main_field_type,
                         "fvf_main_field_id" => $questionID,
                         "is_notok_flag" => NULL,
-                        "fvf_main_field_option_value" => isset($question_option_values[$keyop]) ? $question_option_values[$keyop] : NULL, //@kiran@25082025
+                        "fvf_main_field_option_value" => isset($question_option_value_ex[$keyop]) ? $question_option_value_ex[$keyop] : NULL, //@kiran@25082025
                         "fvf_main_field_option_image" => $question_options_images_ex[$keyop] && $question_options_images_ex[$keyop] != 'N/A' && $fvf_main_field_type == 'Radio' ? $question_options_images_ex[$keyop] : NULL,
                         "is_color_flag" => !empty($is_color_flag_ex) && $is_color_flag_ex[$keyop] ? $is_color_flag_ex[$keyop] : '',
                         "enable_color_code_flag" => !empty($is_enable_color_flag_ex[$keyop]) ? '1' : '0',
@@ -4791,7 +4803,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         // end@maulik
                         "created_at" => CURRENT_DATETIME
                     );
-
+                    
                     $check_question_option = $this->Sitefunction->fetchData("form_via_form_main_field_options", array('fvf_main_field_id' => $questionID, 'fvf_main_field_type' => $fvf_main_field_type, 'fvf_main_field_option_name' => $fvf_main_field_option_name, 'deleted_at' => '0000-00-00 00:00:00'))[0] ?? "";
                     if ($check_question_option) {
                         continue;
