@@ -705,7 +705,7 @@
                         </div>
                         
                         <div class="form-group m-form__group col-md-3">
-                            <button type="button" class="btn btn-primary filter_user" style="margin-top:16%">Filter User List</button>
+                            <button type="button" class="btn btn-primary filter_user" style="margin-top:16%">Apply Filter</button>
                         </div>
                         <!-- //end@mitesh@26082025#FlowyUserNodeFilter -->
                         

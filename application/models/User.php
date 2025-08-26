@@ -397,12 +397,6 @@ class User extends CI_Model
         }
     }
 
-
-
-
-
-
-
     public function getNcuserLists()
     {
 
