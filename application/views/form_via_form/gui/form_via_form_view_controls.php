@@ -604,6 +604,7 @@ $this->load->view("layout/header");
                             <h5>Workflow Status</h5>
                         </a>
                     </div>
+                    <?php if(false){  ?>
                     <div class="col-2 controls_btn">
                         <input data-switch="true" class="cronjob_status make-switch" rel="<?= $fvf_main_form_id; ?>" type="checkbox" data-on-text="Enable" data-off-text="Disable" <?php if (isset($cronjob_status) && $cronjob_status == 1) { ?> checked="checked" <?php } ?> data-on-color="brand">
                         <!-- <i class="fa fa-cog mt-2" data-toggle="modal" data-target="#cronsettingModel<?= $fvf_main_form_id; ?>" style="font-size: 15px;cursor: pointer;"></i> -->
@@ -658,6 +659,7 @@ $this->load->view("layout/header");
                         </div>
                         <h5>Cronjob Status</h5>
                     </div>
+                    <?php } ?>
 
                     <div class="col-2 controls_btn">
                         <a href="<?= site_url(); ?>admin/formviaform/sub/form/manage-dfd/<?= $fvf_main_form_id; ?>"> <a href="<?= site_url(); ?>admin/formviaform/areaqrcode/list/<?= $fvf_main_form_id; ?>?qr_type=resource" class="btn">
@@ -745,7 +747,7 @@ $this->load->view("layout/header");
                     <!-- End Shraddha code -->
 
 
-                    <?php if ($user_role == 2 or $user_role == 5 ) : ?>
+                    <?php if ($user_role == 2 or $user_role == 5) : ?>
                         <div class="col-2 controls_btn">
                             <a class="btn checksheet_setting" href="<?= site_url(); ?>admin/formviaform/digitalaudit/add/<?= $fvf_main_form_id; ?>" title="Setting">
                                 <img src="<?= site_url(); ?>assets/image_used/folder-2.svg" style="height:40px;width: 40px;" alt="no img" />
@@ -970,18 +972,18 @@ $this->load->view("layout/header");
     });
 
     // form_only_access_qrcode handle event
-    $('.gui_controls').on('switchChange.bootstrapSwitch', '.form_only_access_qrcode', function(e, state) {
-        var status = e.target.checked;
+    $('.gui_controls').on('change', '.form_only_access_qrcode', function() {
+        var status = $(this).is(':checked') ? 'Enable' : 'Disable';
         var fvf_main_form_id = $(this).attr("rel");
-        status = status == true ? 'Enable' : 'Disable';
         var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
+
         $.ajax({
             type: 'POST',
             url: site_url + 'admin/form_via_form/FormViaFormGuiController/mainFormAccessQrcode',
             data: {
                 status: status,
                 id: fvf_main_form_id,
-                'csrf_token': csrf_token
+                csrf_token: csrf_token
             },
             success: function(data) {
                 location.reload();
@@ -989,12 +991,17 @@ $this->load->view("layout/header");
         });
     });
 
+
     // is_schedule_audit_form handle event
-    $('.gui_controls').on('switchChange.bootstrapSwitch', '.is_schedule_audit_form', function(e, state) {
-        var status = e.target.checked;
+
+
+    $('.gui_controls').on('change', '.is_schedule_audit_form', function(e) {
+        var status = $(this).is(':checked');
         var fvf_main_form_id = $(this).attr("rel");
-        status = status == true ? 'Enable' : 'Disable';
+
+        status = status ? 'Enable' : 'Disable';
         var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
+
         $.ajax({
             type: 'POST',
             url: site_url + 'admin/form_via_form/FormViaFormGuiController/mainFormAccessCalendar',
@@ -1008,7 +1015,6 @@ $this->load->view("layout/header");
             }
         });
     });
-
     // cronjob_status handle event
     $('.gui_controls').on('switchChange.bootstrapSwitch', '.cronjob_status', function(e, state) {
         var status = e.target.checked;
@@ -1030,11 +1036,12 @@ $this->load->view("layout/header");
     });
 
     // @shraddha@03062024 - check sheet status display(update status)
-    $('.gui_controls').on('switchChange.bootstrapSwitch', '.fvf_main_form_status', function(e, state) {
-        var status = e.target.checked;
+    $(document).on('change', '.fvf_main_form_status', function() {
+        var status = this.checked;
         var fvf_main_form_id = $(this).attr("rel");
-        status = status == true ? 'Disable' : 'Enable';
+        status = status ? 'Disable' : 'Enable';
         var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
+
         $.ajax({
             type: 'POST',
             url: site_url + 'admin/form_via_form/FormViaFormGuiController/checkSheetDisplayStatus',
@@ -1047,7 +1054,8 @@ $this->load->view("layout/header");
                 location.reload();
             }
         });
-    }); // End Shraddha code
+    });
+    // End Shraddha code
 </script>
 <script type="text/javascript">
     function copyText(id) {
@@ -1090,8 +1098,10 @@ $this->load->view("layout/header");
 <!-- @maulik@27012025 ## is_allow_share_report -->
 <script type="text/javascript">
     // is_schedule_audit_form handle event
-    $('.gui_controls').on('switchChange.bootstrapSwitch', '.is_allow_share_report', function(e, state) {
+    $(document).on('change', '.is_allow_share_report', function() {
         var $this = $(this);
+        var state = this.checked;
+
         Swal.fire({
             title: 'Are you sure?',
             text: "Do you really want to change report sharing status?",
@@ -1103,10 +1113,10 @@ $this->load->view("layout/header");
             confirmButtonText: 'Yes'
         }).then((result) => {
             if (result.isConfirmed) {
-                var status = e.target.checked;
-                var fvf_main_form_id = $(this).attr("rel");
-                status = status == true ? 'Enable' : 'Disable';
+                var status = state ? 'Enable' : 'Disable';
+                var fvf_main_form_id = $this.attr("rel");
                 var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
+
                 $.ajax({
                     type: 'POST',
                     url: site_url + 'admin/form_via_form/FormViaFormGuiController/isAllowShareReport',
@@ -1116,17 +1126,15 @@ $this->load->view("layout/header");
                         'csrf_token': csrf_token
                     },
                     success: function(data) {
-                        // location.reload();
-                        Swal.fire('Updated!', 'Report Sharing Is ' + status, 'success');
+                        Swal.fire('Updated!', 'Report Sharing is ' + status, 'success');
                     },
                     error: function() {
                         Swal.fire('Error!', 'An unexpected error occurred.', 'error');
-                        $this.bootstrapSwitch('state', !state, true);
+                        $this.prop('checked', !state); // revert on error
                     }
                 });
             } else {
-                // User cancelled the change, revert the checkbox to its previous state
-                $this.bootstrapSwitch('state', !state, true);
+                $this.prop('checked', !state); // revert on cancel
             }
         });
     });

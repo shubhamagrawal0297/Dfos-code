@@ -391,7 +391,19 @@ class FormViaFormGuiNewController extends CI_Controller {
         $this->data['csrf'] = $token;
         
         // echo '<pre>';print_r($this->data); echo '</pre>';exit;
+        $user_data = $this->session->userdata("is_user_logged_in");
+        $selected_theme = isset($user_data['selected_theme']) ? $user_data['selected_theme'] : 1;
+        // echo '<pre>';print_r($this->data); echo '</pre>';exit;
+
+        if(isset($selected_theme) && $selected_theme == 2){
+ 
         $this->load->view('form_via_form/gui/form_via_form_view_controls', $this->data);
+       
+        }else{
+ 
+        $this->load->view('form_via_form/gui/form_via_form_view_controls_old_ui', $this->data);
+     
+        }
     }
 
     // @maulik@17102024 - ##workflowassignusers
