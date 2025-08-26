@@ -76,8 +76,8 @@ $this->load->view("layout/header");
                             <input type="hidden" name="fvf_schedule_type" value="Static">
                             <div class="col-md-4">
                                 <div class="form-group m-form__group row">
-                                    <label class="form-label">Area<span id="alert">*</span></label>
-                                    <select class="form-control m-select2" name="area_id" id="area_id">
+                                    <label class="form-label" for="area_id"><strong>Area</strong></label>
+                                    <select class="form-control m-select2" name="area_id" id="area_id" style="width: 100%;" >
                                         <option value=""></option>
                                         <?php foreach ($arealist as $key => $value): ?>
                                             <option value="<?= $value->department_id; ?>" <?= $edit_data->area_id == $value->department_id ? "selected" : ""; ?>><?= $value->department_name; ?></option>
@@ -87,24 +87,24 @@ $this->load->view("layout/header");
                             </div>
                             <div class="col-md-4">
                                 <div class="form-group m-form__group row">
-                                    <label class="form-label">Resource</label>
-                                    <select class="form-control m-select2" name="resource_id" id="resource_id">
+                                    <label class="form-label"><strong>Resource</strong></label>
+                                    <select class="form-control m-select2" name="resource_id" id="resource_id" style="width: 100%;" >
                                         <option value=""></option>
                                     </select>
                                 </div>
                             </div>
                             <div class="col-md-4 mt-2">
                                 <div class="form-group m-form__group row">
-                                    <label class="form-label">Sub Resource</label>
-                                    <select class="form-control m-select2" name="subresource_id" id="subresource_id">
+                                    <label class="form-label"><strong>Sub Resource</strong></label>
+                                    <select class="form-control m-select2" name="subresource_id" id="subresource_id" style="width: 100%;" >
                                         <option value=""></option>
                                     </select>
                                 </div>
                             </div>
                             <div class="col-md-4  mt-2">
                                 <div class="form-group m-form__group row">
-                                    <label class="form-label">Users<span id="alert">*</span></label>
-                                    <select class="form-control m-select2" id="schedule_users" name="fvf_schedule_users[]" multiple="" required>
+                                    <label class="form-label"><strong>Users<span id="alert">*</span></strong></label>
+                                    <select class="form-control m-select2" id="schedule_users" name="fvf_schedule_users[]" multiple="" required style="width: 100%;" >
                                         <option value="0">All</option><!-- @maulik@20-11-2024 ## add value="all" -->
                                         <?php
                                         foreach ($userlist as $key => $value) {
@@ -118,19 +118,19 @@ $this->load->view("layout/header");
                             </div>
                             <div class="col-md-4 mt-2">
                                 <div class="form-group m-form__group row ">
-                                    <label class="form-label">Start Date<span id="alert">*</span></label>
-                                    <input class="form-control m-input" type="text" value="" id="schedule_start_date_id" name="fvf_schedule_startdate" required="" autocomplete="off" placeholder="Enter Start Date" > <!-- @maulik23102024 - ## prevent autocomplete-->
+                                    <label class="form-label"><strong>Start Date<span id="alert">*</span></strong></label>
+                                    <input class="form-control m-input" type="text" value="" id="schedule_start_date_id" name="fvf_schedule_startdate" required="" autocomplete="off" placeholder="Enter Start Date" style="width: 100%;"  > <!-- @maulik23102024 - ## prevent autocomplete-->
                                 </div>
                             </div>
                             <div class="col-md-4 mt-2" id="scheduleEndDate">
                                 <div class="form-group m-form__group row ">
-                                    <label class="form-label">End Date<span id="alert">*</span></label>
-                                    <input class="form-control m-input" type="text" value="" id="schedule_end_date_id" name="fvf_schedule_enddate" required autocomplete="off" placeholder="Enter End Date" > <!-- @maulik23102024 - ## prevent autocomplete-->
+                                    <label class="form-label"><strong>End Date<span id="alert">*</span></strong></label>
+                                    <input class="form-control m-input" type="text" value="" id="schedule_end_date_id" name="fvf_schedule_enddate" required autocomplete="off" placeholder="Enter End Date" style="width: 100%;"  > <!-- @maulik23102024 - ## prevent autocomplete-->
                                 </div>
                             </div>
                             <div class="col-md-4 mt-2" id="scheduleFrequencyDiv">
                                 <div class="form-group m-form__group row">
-                                    <label class="form-label">Frequency<span id="alert">*</span></label>
+                                    <label class="form-label"><strong>Frequency<span id="alert">*</span></strong></label>
                                     <select class="form-control m-select2" name="fvf_schedule_frequency" id="scheduleFrequency" required style="width: 100%;">
                                         <option value="">Select Frequency</option>
                                         <?php
@@ -146,20 +146,20 @@ $this->load->view("layout/header");
                             </div>
                             <div class="col-md-4 mt-2" id="scheduleFrequencyDays">
                                 <div class="form-group m-form__group row">
-                                    <label class="form-label">Frequency Days</label>
-                                    <input class="form-control m-input" type="text" value="" placeholder="Enter Frequency Days" name="fvf_schedule_frequency_days" id="fvf_schedule_frequency_days_id">
+                                    <label class="form-label"><strong>Frequency Days</strong></label>
+                                    <input class="form-control m-input" type="text" value="" placeholder="Enter Frequency Days" name="fvf_schedule_frequency_days" id="fvf_schedule_frequency_days_id" style="width: 100%;" >
                                 </div>
                             </div>
                             <div class="col-md-4 mt-2" id="scheduleFrequencyDaily">
                                 <div class="form-group m-form__group row">
-                                    <label class="form-label">Frequency Daily (Shift)</label>
-                                    <input class="form-control m-input" type="text" value="" placeholder="Enter Frequency Daily" name="fvf_schedule_frequency_daily" id="fvf_schedule_frequency_daily_id">
+                                    <label class="form-label"><strong>Frequency Daily (Shift)</strong></label>
+                                    <input class="form-control m-input" type="text" value="" placeholder="Enter Frequency Daily" name="fvf_schedule_frequency_daily" id="fvf_schedule_frequency_daily_id" style="width: 100%;"  >
                                 </div>
                             </div>
                             <div class="col-md-4 mt-2">
                                 <div class="form-group m-form__group row">
-                                    <label class="form-label">Shift</label>
-                                    <select class="form-control m-select2" name="shift_id" id="shift_id">
+                                    <label class="form-label"><strong>Shift</strong></label>
+                                    <select class="form-control m-select2" name="shift_id" id="shift_id" style="width: 100%;" >
                                         <option value=""></option>
                                         <?php foreach ($shift_data as $key => $srow): ?>
                                             <option value="<?= $srow->shift_id; ?>" <?= $edit_data->shift_id == $srow->shift_id ? "selected" : ""; ?>><?= $srow->shift_name; ?>(<?= $srow->start_time; ?> - <?= $srow->end_time; ?>)</option>
@@ -170,16 +170,16 @@ $this->load->view("layout/header");
                             <!-- #SCHEDULEDESCRIPTION @maulik@12072024 - Add schedule description field -->
                             <div class="col-md-4 mt-2">
                                 <div class="form-group m-form__group row">
-                                    <label class="form-label" for="schedule_description">Description</label>
-                                    <textarea class="form-control m-input" rows="2" value="" placeholder="Schedule Description" name="schedule_description" id="schedule_description"></textarea>
+                                    <label class="form-label" for="schedule_description"><strong>Description</strong></label>
+                                    <textarea class="form-control m-input" rows="2" value="" placeholder="Schedule Description" name="schedule_description" id="schedule_description" style="width: 100%;" ></textarea>
                                 </div>
                             </div>
                             <!-- End@maulik -->
                             <!-- @maulik@22112024 - ##schedulejsondata -->
                             <div class="col-md-4 mt-2" id="schedule_json_data_div">
                                 <div class="form-group m-form__group row">
-                                    <label class="form-label">Schedule JSON Data</label>
-                                    <textarea class="form-control m-input" type="text" rows="2" placeholder='Eg:- {"Part Name":"Scruw","Model Name":"Plusar-150","Qty":500}' name="schedule_json_data" id="schedule_json_data"></textarea>
+                                    <label class="form-label"><strong>Schedule JSON Data</strong></label>
+                                    <textarea class="form-control m-input" type="text" rows="2" placeholder='Eg:- {"Part Name":"Scruw","Model Name":"Plusar-150","Qty":500}' name="schedule_json_data" id="schedule_json_data" style="width: 100%;" ></textarea>
                                     <p id="jsonStatus" style="color:red;"></p> <!-- To show status messages -->
                                 </div>
                             </div>
@@ -188,7 +188,7 @@ $this->load->view("layout/header");
                                 <div class="form-group ml-3">
                                     <div class="m-checkbox-inline mt-1">
                                         <label for="is_allow_once" class="m-checkbox m-checkbox--brand">
-                                            <input type="checkbox" name="is_allow_once" id="is_allow_once" value="1"> Allow Once
+                                            <input type="checkbox" name="is_allow_once" id="is_allow_once" value="1"> <strong>Allow Once</strong>
                                             <span></span>
                                         </label>
                                     </div>
@@ -196,7 +196,7 @@ $this->load->view("layout/header");
                                 <div class="form-group ml-3">
                                     <div class="m-checkbox-inline mt-1">
                                         <label for="is_not_planned" class="m-checkbox m-checkbox--brand">
-                                            <input type="checkbox" name="is_not_planned" id="is_not_planned" value="1"> Allow Mark as not Planned
+                                            <input type="checkbox" name="is_not_planned" id="is_not_planned" value="1"> <strong>Allow Mark as not Planned</strong>
                                             <span></span>
                                         </label>
                                     </div>
@@ -204,7 +204,7 @@ $this->load->view("layout/header");
                                 <div class="form-group ml-3">
                                     <div class="m-checkbox-inline mt-1">
                                         <label for="is_overdue_reminder" class="m-checkbox m-checkbox--brand">
-                                            <input type="checkbox" name="is_overdue_reminder" id="is_overdue_reminder" value="1"> overdue reminder
+                                            <input type="checkbox" name="is_overdue_reminder" id="is_overdue_reminder" value="1"> <strong>overdue reminder</strong>
                                             <span></span>
                                         </label>
                                     </div>
@@ -213,8 +213,8 @@ $this->load->view("layout/header");
                             <!-- overdue reminder check users #vipin@06Apr2023-->
                             <div class="col-md-4  mt-2" id="overdue_reminder_users_show">
                                 <div class="form-group m-form__group row">
-                                    <label class="form-label">Overdue Reminder Users</label>
-                                    <select class="form-control m-select2" id="overdue_reminder_users" name="fvf_overdue_reminder_users[]" multiple="">
+                                    <label class="form-label"><strong>Overdue Reminder Users</strong></label>
+                                    <select class="form-control m-select2" id="overdue_reminder_users" name="fvf_overdue_reminder_users[]" multiple="" style="width: 100%;" >
                                         <option value="">All</option>
                                         <?php
                                         foreach ($userlist as $key => $value) {
@@ -246,8 +246,8 @@ $this->load->view("layout/header");
                                 </div>
 
                                 <div class="form-group m-form__group row">
-                                    <label class="form-label">Users<span id="alert">*</span></label>
-                                    <select class="form-control m-select2" id="schedule_users" name="fvf_schedule_users[]" multiple="" required>
+                                    <label class="form-label"><strong>Users<span id="alert">*</span></strong></label>
+                                    <select class="form-control m-select2" id="schedule_users" name="fvf_schedule_users[]" multiple="" required style="width: 100%;" >
                                         <option value="0">All</option> <!-- @maulik@13-11-2024 ## add value="all" -->
                                         <?php
                                         foreach ($userlist as $key => $value) {
@@ -266,9 +266,9 @@ $this->load->view("layout/header");
                                 <!-- @maulik@22112024 - ##schedulejsondata -->
                                 <div class="form-group" id="schedule_json_data_div">
                                     <div class="form-group m-form__group row">
-                                        <label class="form-label">Schedule JSON Data</label>
+                                        <label class="form-label"><strong>Schedule JSON Data</strong></label>
                                         <!-- <input class="form-control m-input" type="text" value="<?= htmlspecialchars($edit_data->schedule_json_data ?? '', ENT_QUOTES, 'UTF-8') ?>" placeholder="" name="schedule_json_data" id="schedule_json_data"> -->
-                                        <textarea class="form-control m-input" type="text" rows="5" placeholder='Eg:- {"Part Name":"Scruw","Model Name":"Plusar-150","Qty":500}' name="schedule_json_data" id="schedule_json_data"><?= htmlspecialchars($edit_data->schedule_json_data ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
+                                        <textarea class="form-control m-input" type="text" rows="5" placeholder='Eg:- {"Part Name":"Scruw","Model Name":"Plusar-150","Qty":500}' name="schedule_json_data" id="schedule_json_data" style="width: 100%;" ><?= htmlspecialchars($edit_data->schedule_json_data ?? '', ENT_QUOTES, 'UTF-8') ?></textarea>
                                         <p id="jsonStatus" style="color:red;"></p> <!-- To show status messages -->
                                     </div>
                                 </div>
@@ -277,7 +277,7 @@ $this->load->view("layout/header");
                                 <div class="form-group">
                                     <div class="m-checkbox-inline mt-1">
                                         <label for="is_overdue_reminder" class="m-checkbox m-checkbox--brand">
-                                            <input type="checkbox" name="is_overdue_reminder" id="is_overdue_reminder" <?= (($edit_data->is_overdue_reminder == 1) ? 'checked' : '') ?> value="1"> overdue reminder
+                                            <input type="checkbox" name="is_overdue_reminder" id="is_overdue_reminder" <?= (($edit_data->is_overdue_reminder == 1) ? 'checked' : '') ?> value="1"> <strong>overdue reminder</strong>
                                             <span></span>
                                         </label>
                                     </div>
@@ -285,8 +285,8 @@ $this->load->view("layout/header");
                                 </div>
 
                                 <div class="form-group m-form__group row" id="overdue_reminder_users_show">
-                                    <label class="form-label">Overdue Reminder Users</label>
-                                    <select class="form-control m-select2" id="overdue_reminder_users" name="fvf_overdue_reminder_users[]" multiple="">
+                                    <label class="form-label"><strong>Overdue Reminder Users</strong></label>
+                                    <select class="form-control m-select2" id="overdue_reminder_users" name="fvf_overdue_reminder_users[]" multiple="" style="width: 100%;" >
                                         <option value="">All</option>
                                         <?php
                                         foreach ($userlist as $key => $value) {
