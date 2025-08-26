@@ -266,7 +266,7 @@ class FormWebActivityController extends CI_Controller{
             }
         }
         #end@mitesh@05042025#FeatureAuditEdit
-        if(isset($selected_theme) && $selected_theme == 2){
+        if(isset($selected_theme) && $selected_theme == 2 && false){
 
             //@kiran@07052024 - added fvf_main_audit_id section wise submission issue
             $this->load->view('form_via_form/webaudit/activity/audit_draft_section_list',[
