@@ -336,7 +336,7 @@ $this->load->view("layout/header");
             </div>
         </div>
         <?php if (!empty($workflow_buttons)) : ?>
-            <div class="col-md-6 col-sm-12 col-12 d-flex flex-wrap">
+            <div class="col-md-6 col-sm-12 col-12  flex-wrap">
                 <?php foreach ($workflow_buttons as $workflow_button) : ?>
                     <!-- #M0307@maulik@03072024 - API button -->
                     <?php
