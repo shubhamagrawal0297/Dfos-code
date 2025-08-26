@@ -336,7 +336,7 @@ $this->load->view("layout/header");
             </div>
         </div>
         <?php if (!empty($workflow_buttons)) : ?>
-            <div class="col-md-6 col-sm-12 col-12 d-flex flex-wrap">
+            <div class="col-md-6 col-sm-12 col-12  flex-wrap">
                 <?php foreach ($workflow_buttons as $workflow_button) : ?>
                     <!-- #M0307@maulik@03072024 - API button -->
                     <?php
@@ -735,6 +735,10 @@ $this->load->view("layout/header");
     let dataTable;
     $(document).ready(function() {
 
+        $('#select_option').select2({
+            dropdownParent: $('#clone_chesheet_modal')
+        });
+
         //@mitesh@12052025#clone_workflow_selectAllUsers Handle Select All checkbox click
         $('#selectAllUsers').on('change', function() {
             if (this.checked) {
@@ -1016,7 +1020,8 @@ $this->load->view("layout/header");
                         let html = '';
                         //@gunjan@10072024-get main form section question.
                         let countQuestion = data.countQuestion;
-                        var backgroundColor = countQuestion > 0 ? '#F8FAFC' : 'rgba(239, 239, 239)';
+                        // @nilesh@26082025## new color changes from deep old color: #F8FAFC new color: #32936F29 !important
+                        var backgroundColor = countQuestion > 0 ? '#32936F29' : 'rgba(239, 239, 239)';
                         var color = countQuestion > 0 ? '#fff' : 'rgba(239, 239, 239)';
 
                         var imgView = countQuestion > 0 ? 'document-text-active.svg' : 'document-text.svg';
@@ -1044,7 +1049,7 @@ $this->load->view("layout/header");
                         if (isViewIconAvailable) {
                             // html += '<a class="btn action_btn" title="View" href="<?= site_url(); ?>admin/formviaform/main/field/sections/' + fvf_main_form_id + '" style="background:' + backgroundColor + ' !important;color:' + color + '!important ;"><i class="fa fa-eye" aria-hidden="true"></i></a>';
 
-                            html += '<a href="<?= site_url(); ?>admin/formviaform/main/field/sections/' + fvf_main_form_id + '"  class="mr-2" title="View" style="display:inline-block; background:' + backgroundColor + ' !important;padding: 11px;border-radius: 0.25rem;"><img src="<?= site_url(); ?>/assets/image_used/' + imgView + '"  width="16px" ></a>';
+                            html += '<a href="<?= site_url(); ?>admin/formviaform/main/field/sections/' + fvf_main_form_id + '"  class="mr-2 active-color" title="View" style="display:inline-block; background:' + backgroundColor + ' !important;padding: 11px;border-radius: 0.25rem;"><img src="<?= site_url(); ?>/assets/image_used/' + imgView + '"  width="16px" ></a>';
                         }
                         if (isEditIconAvailable) {
                             // @maulik@09092024 - pass screen parameter in url so that i can again redirect back to previous url
@@ -1818,9 +1823,13 @@ $this->load->view("layout/header");
     }
 
     function bindSelect2() {
+        // $('#clone_destination').select2({
+        //     placeholder: "Select CheckSheet",
+        //     //dropdownParent: $("#clone_chesheet_modal")
+        // });
+
         $('#clone_destination').select2({
-            placeholder: "Select CheckSheet",
-            //dropdownParent: $("#clone_chesheet_modal")
+            dropdownParent: $('#clone_chesheet_modal')
         });
     }
 </script>
