@@ -681,7 +681,13 @@ Class FormViaFormScheduleModel extends CI_Model
             $this->db->having(" ( form_name LIKE '%".$search_value."%' OR area_name LIKE '%".$search_value."%' OR resource_name LIKE '%".$search_value."%' )");
         endif;
         if($filter_status == 1): 
+            //$this->db->where("(sdinter.audit_id = 0 OR sdinter.audit_id IS NULL)");//@kiran@19082025 - line commented
+            //@kiran@19082025 - Improvement: On the Schedule Calendar screen, add a 'View Detail' button for submitted schedules.
+            $this->db->group_start();
             $this->db->where("(sdinter.audit_id = 0 OR sdinter.audit_id IS NULL)");
+            $this->db->or_where("sdinter.audit_id IS NOT NULL AND sdinter.audit_id IN (SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE is_draft_save = 1 AND deleted_at = '0000-00-00 00:00:00')");
+            $this->db->group_end();
+            //end@kiran
         endif;
         if($filter_status == 2): $this->db->where("sdinter.audit_id > ",0); endif;
         if($offset !==''):
@@ -778,10 +784,20 @@ Class FormViaFormScheduleModel extends CI_Model
 
             //@kiran@19082025 - Improvement: On the Schedule Calendar screen, add a 'View Detail' button for submitted schedules.
             if($scheduledata->audit_id){
-                $audit_data = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_audits",array("fvf_main_audit_id"=>$scheduledata->audit_id,"deleted_at"=>"0000-00-00 00:00:00"),"created_at,updated_at,fvf_main_audit_id,is_draft_save");
-                if($audit_data){
-                    $return_response['is_draft'] = $audit_data->is_draft_save ? 1 : 0;
-                    $return_response['fvf_main_audit_id'] = $audit_data->fvf_main_audit_id;
+                $auditData = $this->db->select('fvf_main_audit_id, is_draft_save')
+                    ->from('form_via_form_main_audits')
+                    ->where('fvf_schedule_interval_id' , $scheduledata->id)
+                    ->where('deleted_at', '0000-00-00 00:00:00')
+                    ->order_by('fvf_main_audit_id', 'DESC')
+                    ->limit(1)
+                    ->get()
+                    ->row();
+                if($auditData){
+                    $return_response['fvf_main_audit_id'] = $auditData->fvf_main_audit_id;
+                    if($auditData->is_draft_save == 1){
+                        $return_response['schedule_audit_status'] = "Draft"; //Show color code as blue in case of audit saved as draft
+                        $return_response['is_daily_frequency'] = 0; 
+                    }
                 }
             }
             //end@kiran@19082025

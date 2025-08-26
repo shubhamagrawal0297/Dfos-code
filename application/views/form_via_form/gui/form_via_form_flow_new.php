@@ -310,59 +310,50 @@ $this->load->view("layout/header");
 
   
     <div class="row">
-        <div class="col-md-6 d-flex align-items-center flex-wrap">
+        <div class="col-md-<?=(!empty($workflow_buttons) ? 6 : 12);?> col-sm-12 col-12 d-flex flex-wrap">
+            <!-- align-items-center flex-wrap -->
             <?php if (isset($_GET['reference_form_id']) > 0) {
                 $refvar = 1; ?>
-                    <a href="<?= site_url('admin/formviaform/gui/flow'); ?>" class="btn btn-white hidden mr-3">Back</a>
+                    <a href="<?= site_url('admin/formviaform/gui/flow'); ?>" class="btn btn-white hidden mr-2 mb-2">Back</a>
             <?php } 
                 else {
                 $refvar = 0;
             } ?>
             <?php if ($refvar == 0) { ?>
                 <?php if ($isAllScheduleAvailable) : ?>
-                    <a href="<?= site_url('admin/formviaform/schedules-all'); ?>" class="btn btn-white hidden mr-3" style="width: 180px;height : 36px;"><img src="<?=site_url();?>/assets/image_used/note.svg" width="16px" style="margin-right: 8px;">All-Schedules</a>
+                    <a href="<?= site_url('admin/formviaform/schedules-all'); ?>" class="btn btn-white hidden mr-2 mb-2" style="width: 180px;height : 36px;"><img src="<?=site_url();?>/assets/image_used/note.svg" width="16px" style="margin-right: 8px;">All-Schedules</a>
                 <?php endif; ?>
                 <?php if ($isAddNewWorkflowAvailable) : ?>
-                    <a href="<?= site_url('admin/formviaform/gui/flow/create/new'); ?>" class="btn btn-white hidden mr-3" style="width: 180px;height : 36px;" ><img src="<?=site_url();?>/assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Create New flow</a>
+                    <a href="<?= site_url('admin/formviaform/gui/flow/create/new'); ?>" class="btn btn-white hidden mr-2 mb-2" style="width: 180px;height : 36px;" ><img src="<?=site_url();?>/assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Create New flow</a>
                 <?php endif; ?>
             <?php } ?>
 
-            <div class="sort-option mr-3">
+            <div class="sort-option  mr-2 mb-2">
                 <select class="m-input form-control hidden" id="sort_order">
                     <option value="asc" selected>ASC</option>
                     <option value="desc">DESC</option>
                 </select>
             </div>
         </div>
-        <div class="col-md-6">
-            <!-- <div class="row"> -->
-                
-                <!-- <div class="col-md-6"> -->
-                    <?php if (!empty($workflow_buttons)) : ?>
-                        <?php foreach ($workflow_buttons as $workflow_button) : ?>
-                            <!-- #M0307@maulik@03072024 - API button -->
-                            <?php
-                            //@kiran@05072024#botforbutton - BOT button 
-                            if ($workflow_button->button_url_type == 2) :
-                            ?>
-                                <a href='javascript:void(0)' data-id="<?= $workflow_button->modules_url_id ?>" class="btn btn-white hidden float-right btn-dynamic ml-3 botApibutton" style="height : 36px;width: fit-content;"><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" width="16px" style="margin-right: 8px;"><?= $workflow_button->title ?></a>
-                                <!--ml-3 mr-3-->
-                                <!-- mr-3 -->
-                            <?php elseif ($workflow_button->disp_new_tab == 2) : ?>
-                                <a href='javascript:void(0)' data-url="<?= $workflow_button->url ?>" class="btn btn-white hidden float-right btn-dynamic ml-3  api-button" style="height : 36px;width: fit-content;"><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" width="16px" style="margin-right: 8px;"><?= $workflow_button->title ?> </a>
-                            <?php else : ?>
-                                <a href='<?= $workflow_button->url ?>' class="btn btn-white hidden float-right ml-3" style="height : 36px;width: fit-content;" <?= $workflow_button->disp_new_tab == 1 ? 'target="_blank"' : '' ?>><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" width="16px" style="margin-right: 8px;"><?= $workflow_button->title ?> </a>
-                            <?php endif; ?>
-                        <?php endforeach; ?>
+        <?php if (!empty($workflow_buttons)) : ?>
+            <div class="col-md-6 col-sm-12 col-12 d-flex flex-wrap">
+                <?php foreach ($workflow_buttons as $workflow_button) : ?>
+                    <!-- #M0307@maulik@03072024 - API button -->
+                    <?php
+                    //@kiran@05072024#botforbutton - BOT button 
+                    if ($workflow_button->button_url_type == 2) :
+                    ?>
+                        <a href='javascript:void(0)' data-id="<?= $workflow_button->modules_url_id ?>" class="btn btn-white hidden float-right btn-dynamic ml-2 mb-2 botApibutton" style="height : 36px;width: fit-content;"><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" width="16px" style="margin-right: 8px;"><?= $workflow_button->title ?></a>
+                        <!--ml-3 mr-3-->
+                        <!-- mr-3 -->
+                    <?php elseif ($workflow_button->disp_new_tab == 2) : ?>
+                        <a href='javascript:void(0)' data-url="<?= $workflow_button->url ?>" class="btn btn-white hidden float-right btn-dynamic ml-2 mb-2 api-button" style="height : 36px;width: fit-content;"><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" width="16px" style="margin-right: 8px;"><?= $workflow_button->title ?> </a>
+                    <?php else : ?>
+                        <a href='<?= $workflow_button->url ?>' class="btn btn-white hidden float-right ml-2 mb-2" style="height : 36px;width: fit-content;" <?= $workflow_button->disp_new_tab == 1 ? 'target="_blank"' : '' ?>><img src="<?=site_url();?>/assets/image_used/document-text-active.svg" width="16px" style="margin-right: 8px;"><?= $workflow_button->title ?> </a>
                     <?php endif; ?>
-                <!-- </div> -->
-                
-                <!-- <div class="col-md-6">
-                    <span id="customExcelBtnContainer"></span>
-                    <span id="customSearchContainer"></span>
-                </div> -->
-            <!-- </div> -->
-        </div>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
     </div>
 
     <div class="row">
@@ -432,8 +423,8 @@ $this->load->view("layout/header");
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">
-                    Close
+                <button type="button" class="btn btn-secondary hidden" data-dismiss="modal">
+                    Cancel
                 </button>
             </div>
         </div>
@@ -464,7 +455,10 @@ $this->load->view("layout/header");
                         <div class="row">
                             <div class="col-12">
                                 <!-- <button type="Submit" class="btn btn-success remarkSubmissionbtn">Submit</button> -->
-                                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                                <!-- <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button> -->
+                                <button type="button" class="btn btn-secondary hidden" style="color:#3BA8FE;background-color:#DAEEFF;border-color: #DAEEFF;" data-dismiss="modal">
+                                    Cancel
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -1097,7 +1091,7 @@ $this->load->view("layout/header");
                         if (isScheduleIconAvailable && is_schedule_node_connected && workApprovalStatus != 25) {
                             // html += '<a href="<?= site_url(); ?>admin/formviaform/schedule/list/' + fvf_main_form_id + '" target="_blank" style="margin-left: 25px;"><img src="<?= site_url(); ?>assets/flowy-master/demo/assets/event.png" alt="Schedule Image" style="height: 18px;width: 17px;top: 11px;position: relative;transform: scale(3);cursor: pointer;"/></a>';
 
-                            html += '<a class="mr-2" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC" href="<?= site_url(); ?>admin/formviaform/schedule/list/' + fvf_main_form_id + '" class="btn btn-primary" rel="${fvf_main_form_id}" title="Schedules"><img src="<?= site_url(); ?>/assets/image_used/calendar-edit.svg"  alt="Schedule Image" width="16px" ></a>';
+                            html += '<a class="mr-2" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC" href="<?= site_url(); ?>admin/formviaform/schedule/list/' + fvf_main_form_id + '?type=schedule" class="btn btn-primary" rel="${fvf_main_form_id}" title="Schedules"><img src="<?= site_url(); ?>/assets/image_used/calendar-edit.svg"  alt="Schedule Image" width="16px" ></a>';
                         }
 
                         // } else { // normal admin user role=5
@@ -1329,8 +1323,16 @@ $this->load->view("layout/header");
                     data: 'information_form_name',
                     render: function(data, type, row) {
                         if (data) {
+                            let bg_color = "#FFF2E2";
+                            let ft_color = "#EB8200";
+                            let icon = "document-icon.svg";
+                            if(row.information_audit_status == 1){
+                                bg_color = "#DAEEFF";
+                                ft_color = "#3BA8FE";
+                                icon = "document-cloud.svg";
+                            }
                             let fvf_main_form_id = row.fvf_main_form_id;
-                            return `<a href="${row.info_audit_url}" style="color:#EB8200;background-color:#FFF2E2;    border-color: #FFF2E2;" class="btn ${row.information_audit_status == 1 ? 'btn-success' : 'btn-warning'} font-weight-bold"><img src="<?= site_url(); ?>/assets/image_used/document-icon.svg"  class="mr-2" width="16px" >${data}</a>`;
+                            return `<a href="${row.info_audit_url}" style="color:${ft_color};background-color:${bg_color};    border-color: ${bg_color};" class="btn ${row.information_audit_status == 1 ? 'btn-success' : 'btn-warning'} font-weight-bold"><img src="<?= site_url(); ?>/assets/image_used/${icon}"  class="mr-2" width="16px" >${data}</a>`;
                         }
                         return "";
                     }

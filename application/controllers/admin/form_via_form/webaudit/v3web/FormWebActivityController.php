@@ -224,6 +224,11 @@ class FormWebActivityController extends CI_Controller{
 
 
     public function draftSectionList($form_id,$audit_id){
+        
+        // @Nilesh@12052025##- get theme type new ui or old ui
+        $user_data = $this->session->userdata("is_user_logged_in");
+        $selected_theme = isset($user_data['selected_theme']) ? $user_data['selected_theme'] : 1;
+
         $this->UrlAccessModel->preventAccessForSuperAdmin();//@mitesh@07082025
         $form_unique_number = $this->input->get("form_unique_number");
         $linked_mainaudit_id = $this->input->get("linked_mainaudit_id");

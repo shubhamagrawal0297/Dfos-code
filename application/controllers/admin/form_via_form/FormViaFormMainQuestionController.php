@@ -2176,7 +2176,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             "is_nc_label_third",
             "is_nc_label_fourth",
             "is_energy_difference_report",
-            "display_type(0:Radio, 1:Radio as button)", // @maulik@30012025 ## Add column display_type and options_value
+            "view_as_button", // @maulik@30012025 ## Add column display_type and options_value //display_type(0:Radio, 1:Radio as button) //@kiran@25082025 -Bug : QA server : Check Sheet bulk Upload : Column for - Option Value & View As button are not getting update through bulk upload.
             "number_min_range",
             "number_max_range",
             "is_remark_outrange",
@@ -4376,9 +4376,9 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $columnLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($is_energy_difference_report_index + 1);
                 $is_energy_difference_report = $is_energy_difference_report_index !== false ? $worksheet->getCell($columnLetter . $row)->getValue() : 0;
 
-                $radio_viewtype_index = array_search('view_as_button', $columns_array) ?? '';
-                $columnLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($radio_viewtype_index + 1);
-                $radio_viewtype = $radio_viewtype_index !== false ? $worksheet->getCell($columnLetter . $row)->getValue() : 0;
+                // $radio_viewtype_index = array_search('view_as_button', $columns_array) ?? '';
+                // $columnLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($radio_viewtype_index + 1);
+                // $radio_viewtype = $radio_viewtype_index !== false ? $worksheet->getCell($columnLetter . $row)->getValue() : 0;
 
                 // @maulik@16092024 - ##uploadquestionexcel
                 $number_min_range_index = array_search('number_min_range', $columns_array) ?? '';
@@ -4531,6 +4531,12 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $question_info_display = $question_info_display_index !== false ? $worksheet->getCell($columnLetter . $row)->getValue() : "";
                 $question_info_display = $question_info_display ? $question_info_display : 0;
                 // end
+
+                //@kiran@25082025 - Bug : QA server : Check Sheet bulk Upload : Column for - Option Value & View As button are not getting update through bulk upload.
+                $question_option_value_index = array_search('options_value', $columns_array) ?? '';
+                $columnLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($question_option_value_index + 1);
+                $question_option_values = $question_option_value_index !== false ? $worksheet->getCell($columnLetter . $row)->getValue() : '';
+                //end@kiran@25082025
 
                 // @maulik@16092024 - ##uploadquestionexcel- Answer types to be replaced by 'Textbox'
                 $replace_answer_types = array("Resource", "Material", "sku", "QrBarCode", "Linked", "SpecialBarcode");
@@ -4775,7 +4781,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         "fvf_main_field_type" => $fvf_main_field_type,
                         "fvf_main_field_id" => $questionID,
                         "is_notok_flag" => NULL,
-                        "fvf_main_field_option_value" => NULL,
+                        "fvf_main_field_option_value" => isset($question_option_values[$keyop]) ? $question_option_values[$keyop] : NULL, //@kiran@25082025
                         "fvf_main_field_option_image" => $question_options_images_ex[$keyop] && $question_options_images_ex[$keyop] != 'N/A' && $fvf_main_field_type == 'Radio' ? $question_options_images_ex[$keyop] : NULL,
                         "is_color_flag" => !empty($is_color_flag_ex) && $is_color_flag_ex[$keyop] ? $is_color_flag_ex[$keyop] : '',
                         "enable_color_code_flag" => !empty($is_enable_color_flag_ex[$keyop]) ? '1' : '0',
@@ -8332,7 +8338,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         $linkedFormResult = $this->db->query("SELECT distinct fvf_main_form_id  FROM form_via_form_main_fields WHERE fvf_main_form_id = (SELECT fvf_main_form_id FROM form_via_form_main_forms WHERE linked_main_form = '" . $formId . "' and is_informationform='1' order by fvf_main_form_id desc limit 1)")->result();
         $linkedFormID = $linkedFormResult[0]->fvf_main_form_id;
         $getAuditCount = $this->db->query("SELECT * FROM form_via_form_main_audits WHERE deleted_at='0000-00-00 00:00:00' AND fvf_main_form_id='" . $linkedFormID . "'")->num_rows(); //@mitesh@14042025#DeletePQCSWorkFlow - Added deleted_at flag in where condition
-        $getAuditId = $this->db->query("SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE fvf_main_form_id='" . $linkedFormID . "'")->result();
+        $getAuditId = $this->db->query("SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE fvf_main_form_id='" . $linkedFormID . "' AND deleted_at = '0000-00-00 00:00:00'")->result();//@kiran@20082025 - Added deleted_at flag in where condition report link ID
 
         //@gunjan@24062024-Get main form audit count to check if questions are uploded or not
         $getMainFormAuditCount = $this->db->query("SELECT * FROM form_via_form_main_fields WHERE fvf_main_form_id='" . $formId . "' AND deleted_at = '0000-00-00 00:00:00'")->num_rows(); //@mitesh@14042025#DeletePQCSWorkFlow - Added deleted_at flag in where condition
