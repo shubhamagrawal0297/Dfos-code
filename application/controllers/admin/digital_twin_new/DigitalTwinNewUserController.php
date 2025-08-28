@@ -262,6 +262,29 @@ class DigitalTwinNewUserController extends CI_Controller
             ->result_array();
         $data['role_types'] = $roleTypes;
         $data['emp_id_prefix'] = $this->Sitefunction->fetchData("companies", array("company_id" => $this->company_id), "emp_id_prefix")[0]->emp_id_prefix ?? "";
+
+        //start@mitesh@28082025#DigitalTwinDepartmentDesignationDropdown
+        $userDesignations = $this->db->distinct()
+            ->select("user_designation")
+            ->from("users")
+            ->where("user_designation IS NOT NULL") // Exclude NULL values
+            ->where("user_designation != ''")     // Exclude blank values
+            ->where("company_id", $this->company_id)
+            ->get()
+            ->result_array();
+        $data['user_designations'] = $userDesignations;
+
+        $userDepartment = $this->db->distinct()
+            ->select("department")
+            ->from("users")
+            ->where("department IS NOT NULL") // Exclude NULL values
+            ->where("department != ''")     // Exclude blank values
+            ->where("company_id", $this->company_id)
+            ->get()
+            ->result_array();
+        $data['user_departments'] = $userDepartment;
+        //end@mitesh@28082025#DigitalTwinDepartmentDesignationDropdown
+
         $this->load->view("digital_twin_new/users/user_add_new", $data);
     }
 

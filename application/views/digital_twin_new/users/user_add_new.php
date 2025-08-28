@@ -112,8 +112,25 @@
         <div class="row row_margin10">
             <div class="col-md-6">
                 <div class="form-group">
-                    <label class="form-label">Designation</label>
-                    <input id="user_designation" class="form-control m-input" type="text" value="<?= $user_data->user_designation ?? ''; ?>" name="user_designation" placeholder="Designation" title="Designation" autocomplete="off">
+                    <label for="user_designation">Designation</label>
+                    <input list="designation_list"
+                        id="user_designation"
+                        class="form-control m-input"
+                        type="text"
+                        name="user_designation"
+                        placeholder="Designation"
+                        title="Designation"
+                        autocomplete="off"
+                        value="<?= $user_data->user_designation ?? ''; ?>">
+
+                    <!-- @mitesh@28082025#DigitalTwinDepartmentDesignationDropdown -->
+                    <datalist id="designation_list">
+                        <?php if (!empty($user_designations)): ?>
+                            <?php foreach ($user_designations as $designation): ?>
+                                <option value="<?= htmlspecialchars($designation['user_designation']); ?>">
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </datalist>
                 </div>
             </div>
 
@@ -138,8 +155,19 @@
         <div class="row row_margin10">
             <div class="col-md-6">
                 <div class="form-group">
-                    <label class="form-label" style="width:100%;">Department </label>
-                    <input type="text" class="form-control" name="department" id="department" placeholder="Enter Department" value="<?= $user_data->department ?? ''; ?>">
+                    <label class="form-label" style="width:100%;">Department</label>
+                    <input list="department_list" class="form-control" name="department" id="department"
+                        placeholder="Enter Department"
+                        value="<?= $user_data->department ?? ''; ?>">
+
+                        <!-- @mitesh@28082025#DigitalTwinDepartmentDesignationDropdown -->
+                        <datalist id="department_list">
+                            <?php if (!empty($user_departments)): ?>
+                                <?php foreach ($user_departments as $dept): ?>
+                                    <option value="<?= htmlspecialchars($dept['department']); ?>">
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                        </datalist>
                 </div>
             </div>
             <div class="col-md-6">
