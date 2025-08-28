@@ -1334,19 +1334,21 @@ class FormViaFormMainController extends CI_Controller
         if ($latestForm->latest_form) {
             // Prepare update data
             $data_up = ["clone_reference_id" => $latestForm->latest_form];
-            
+
             if ($latestForm->total_forms == 1) {
                 $data_up['workflow_version'] = 0;
             }
-            
+
             // Update all forms with this clone reference
             $this->db
                 ->where('clone_reference_id', $id)
+                ->where('deleted_at', '0000-00-00 00:00:00') // Only update non-deleted forms
                 ->update('form_via_form_main_forms', $data_up);
-            
+
             // Update the latest form
             $this->db
                 ->where('fvf_main_form_id', $latestForm->latest_form)
+                ->where('deleted_at', '0000-00-00 00:00:00') // Only update non-deleted forms
                 ->update('form_via_form_main_forms', ["clone_reference_id" => 0]);
         }
         
