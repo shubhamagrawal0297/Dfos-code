@@ -211,7 +211,7 @@
     .m-portlet .m-portlet__body { padding: 0;}
     .downloadBtn { background-color: #F8FAFC !important; color: #6C7D91; padding: 10px;}
     .btn-secondary img { width: 17px; height: 17px; margin-right: 8px;}
-    .m-checkbox-inline .m-checkbox > span {
+    .m-checkbox-inline .m-checkbox > span, .m-checkbox-list .m-checkbox > span {
         border: 1px solid #CFD3D4;
         border-radius: 8px;
         -webkit-border-radius: 8px;
