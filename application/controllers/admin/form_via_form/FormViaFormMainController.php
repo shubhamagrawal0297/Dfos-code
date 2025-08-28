@@ -100,7 +100,7 @@ class FormViaFormMainController extends CI_Controller
         redirect($url);
     }
 
-    public function formViaFormMainDelete()
+    public function formViaFormMainDelete_28082025()
     {
         //Validate CSRF token //@mitesh@30102024
         validateCsrf("custom_csrf_token_view_controls");
@@ -1249,6 +1249,126 @@ class FormViaFormMainController extends CI_Controller
         redirect($_SERVER['HTTP_REFERER']);
     }
 
+
+    //@kiran@28082025 - Delete form new code
+    public function formViaFormMainDelete()
+    {
+        // Validate CSRF token
+        validateCsrf("custom_csrf_token_view_controls");
+
+        // Validate module access
+        $this->UrlAccessModel->validateModuleAccess();
+
+        $id = $this->Sitefunction->decrypt($this->input->post('fvf_main_form_id'));
+        if (!$id) {
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+
+        // Fetch form data with specific columns only
+        $formdata = $this->Sitefunction->fetchData(
+            "form_via_form_main_forms", 
+            ["fvf_main_form_id" => $id], 
+            "fvf_main_form_id,clone_reference_id,workflow_version,fvf_main_form_name"
+        )[0] ?? null;
+
+        if (!$formdata) {
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+
+        $this->db->trans_start(); # Start Transaction
+
+        # Activity Log
+        $logData = [
+            "action" => "delete",
+            "table_name" => "form_via_form_main_forms",
+            "table_id" => $id,
+            "log_type" => 'workflow_delete',
+            "existing_entry" => null
+        ];
+        $this->ActivityLogModel->log_activity($logData);
+
+        $deleteUp = ["deleted_at" => CURRENT_DATETIME];
+        $delete_time = CURRENT_DATETIME;
+
+        // Handle workflow versioning
+        if ($formdata->workflow_version) {
+            $this->handleWorkflowVersioning($id, $deleteUp);
+        }
+
+        // Update main form and linked forms
+        $this->updateForms($id, $deleteUp);
+
+        // Track activity
+        $this->MixPanelModal->trackActivity(
+            $this->user_id,
+            'Admin - Workflow Deleted',
+            [
+                "Module ID" => $this->module_id,
+                "Form Name" => $formdata->fvf_main_form_name,
+                "Company ID" => $this->company_id
+            ]
+        );
+
+        if ($this->db->trans_status() === FALSE) {
+            $this->db->trans_rollback();
+            $this->session->set_flashdata('error', 'Something went wrong! Please try again');
+        } else {
+            $this->db->trans_complete();
+            $this->session->set_flashdata('success', 'Deleted Successfully.');
+        }
+
+        redirect(site_url() . "admin/formviaform/gui/flow");
+    }
+    /** * Handle workflow versioning logic */
+    private function handleWorkflowVersioning($id, &$deleteUp)
+    {
+        // Get latest form data in a single query
+        $latestForm = $this->db
+            ->select('MAX(fvf_main_form_id) as latest_form, COUNT(fvf_main_form_id) as total_forms')
+            ->from('form_via_form_main_forms')
+            ->where('clone_reference_id', $id)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->get()
+            ->row();
+
+        if ($latestForm->latest_form) {
+            // Prepare update data
+            $data_up = ["clone_reference_id" => $latestForm->latest_form];
+
+            if ($latestForm->total_forms == 1) {
+                $data_up['workflow_version'] = 0;
+            }
+
+            // Update all forms with this clone reference
+            $this->db
+                ->where('clone_reference_id', $id)
+                ->where('deleted_at', '0000-00-00 00:00:00') // Only update non-deleted forms
+                ->update('form_via_form_main_forms', $data_up);
+
+            // Update the latest form
+            $this->db
+                ->where('fvf_main_form_id', $latestForm->latest_form)
+                ->where('deleted_at', '0000-00-00 00:00:00') // Only update non-deleted forms
+                ->update('form_via_form_main_forms', ["clone_reference_id" => 0]);
+        }
+        
+        $deleteUp['workflow_version'] = 0;
+        $deleteUp['clone_reference_id'] = 0;
+    }
+    /*** Update forms with deletion timestamp */
+    private function updateForms($id, $deleteUp)
+    {
+        // Update main form
+        $this->db
+            ->where('fvf_main_form_id', $id)
+            ->update('form_via_form_main_forms', $deleteUp);
+        
+        // Update linked forms
+        $this->db
+            ->where('linked_main_form', $id)
+            ->update('form_via_form_main_forms', $deleteUp);
+    }
+    //end@kiran@28082025
 }
 
 ?>
