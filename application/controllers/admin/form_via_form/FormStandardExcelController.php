@@ -177,8 +177,8 @@ class FormStandardExcelController extends CI_Controller {
                 }
                 
                 // Handle answer type replacements
-                if (in_array($rowData['fvf_main_field_type'], $replace_answer_types)) {
-                    $rowData['fvf_main_field_type'] = "Textbox";
+                if (in_array($rowData['answer_type'], $replace_answer_types)) {
+                    $rowData['answer_type'] = "Textbox";
                     $rowData['type_settings'] = 1;
                 }
                 
