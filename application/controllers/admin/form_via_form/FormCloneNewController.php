@@ -456,11 +456,21 @@ class FormCloneNewController extends CI_Controller {
                 
                 if ($new_question_id) {
                     
-                    //Update ifblock conditions question ID #updateblockupdate
-                    $this->db->query("UPDATE form_via_form_if_blocks SET question_id = {$new_question_id} WHERE left_form_id = {$new_form_id} AND question_id = {$question->fvf_main_field_id}");
+                    //Update ifblock conditions question ID #updateblockupdate //@kiran@28082025 - check any conditions exists before update
+                    $ifblockExists = $this->db->where('left_form_id', $new_form_id)
+                        ->where('question_id', $question->fvf_main_field_id)
+                        ->count_all_results('form_via_form_if_blocks');
+                    if ($ifblockExists > 0) {
+                        $this->db->query("UPDATE form_via_form_if_blocks SET question_id = {$new_question_id} WHERE left_form_id = {$new_form_id} AND question_id = {$question->fvf_main_field_id}");
+                    }
 
-                    //Update process conditions question ID
-                    $this->db->query("UPDATE form_via_form_processcate_conditions SET question_id = {$new_question_id} WHERE left_form_id = {$new_form_id} AND question_id = {$question->fvf_main_field_id}");
+                    //Update process conditions question ID //@kiran@28082025 - check any conditions exists before update
+                    $processExists = $this->db->where('left_form_id', $new_form_id)
+                        ->where('question_id', $question->fvf_main_field_id)
+                        ->count_all_results('form_via_form_processcate_conditions');
+                    if ($processExists > 0) {
+                        $this->db->query("UPDATE form_via_form_processcate_conditions SET question_id = {$new_question_id} WHERE left_form_id = {$new_form_id} AND question_id = {$question->fvf_main_field_id}");
+                    }
 
                     $options = $this->db->get_where('form_via_form_main_field_options', [
                         'fvf_main_field_id' => $question->fvf_main_field_id,
