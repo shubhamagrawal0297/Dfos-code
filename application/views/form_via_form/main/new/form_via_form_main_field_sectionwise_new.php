@@ -1426,18 +1426,10 @@ if (!$isQuestionCreationAvailable):
                                                                                                     <span></span>
                                                                                                 </label>
                                                                                             </span>
-                                                                                            <!-- <label class="round-switch">
-                                                                                                <input type="checkbox" name="is_displayIn_lesserEqual[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->displayInlesserEqual == 1) ? "checked" : ''; ?>>
-                                                                                                <span class="round-slider"></span>
-                                                                                            </label> -->
                                                                                             &nbsp; Enable <=&nbsp;&nbsp;&nbsp;
                                                                                         </div>
 
                                                                                         <div class="col-md-3 border">
-                                                                                            <!-- <label class="round-switch">
-                                                                                                <input type="checkbox" name="is_displayIn_greaterEqual[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->displayIngreaterEqual == 1) ? "checked" : ''; ?>>
-                                                                                                <span class="round-slider"></span>
-                                                                                            </label> -->
                                                                                             <span class="m-switch m-switch--outline m-switch--warning">
                                                                                                 <label class="round-switch">
                                                                                                     <input type="checkbox" name="is_displayIn_greaterEqual[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->displayIngreaterEqual == 1) ? "checked" : ''; ?>>
@@ -1448,10 +1440,6 @@ if (!$isQuestionCreationAvailable):
                                                                                         </div>
 
                                                                                         <div class="col-md-3 border">
-                                                                                            <!-- <label class="round-switch">
-                                                                                                <input type="checkbox" name="is_displayIn_QR[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_displayIn_QR == 1) ? "checked" : ''; ?>>
-                                                                                                <span class="round-slider"></span>
-                                                                                            </label> -->
                                                                                             <span class="m-switch m-switch--outline m-switch--warning">
                                                                                                 <label class="round-switch">
                                                                                                     <input type="checkbox" name="is_displayIn_QR[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_displayIn_QR == 1) ? "checked" : ''; ?>>
@@ -1462,10 +1450,6 @@ if (!$isQuestionCreationAvailable):
                                                                                         </div>
 
                                                                                         <div class="col-md-3 border">
-                                                                                            <!-- <label class="round-switch">
-                                                                                                <input type="checkbox" name="is_critical_point_mapping[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_critical_point_mapping == 1) ? "checked" : ''; ?>>
-                                                                                                <span class="round-slider"></span>
-                                                                                            </label> -->
                                                                                             <span class="m-switch m-switch--outline m-switch--warning">
                                                                                                 <label class="round-switch">
                                                                                                     <input type="checkbox" name="is_critical_point_mapping[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_critical_point_mapping == 1) ? "checked" : ''; ?>>
@@ -1475,10 +1459,6 @@ if (!$isQuestionCreationAvailable):
                                                                                             &nbsp; Critical Point Mapping&nbsp;&nbsp;&nbsp;
                                                                                         </div>
                                                                                         <div class="col-md-3 border">
-                                                                                            <!-- <label class="round-switch">
-                                                                                                <input type="checkbox" name="is_countermeasure_required[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_countermeasure_required == 1) ? "checked" : ''; ?>>
-                                                                                                <span class="round-slider"></span>
-                                                                                            </label> -->
                                                                                             <span class="m-switch m-switch--outline m-switch--warning">
                                                                                                 <label class="round-switch">
                                                                                                     <input type="checkbox" name="is_countermeasure_required[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_countermeasure_required == 1) ? "checked" : ''; ?>>
@@ -1488,10 +1468,6 @@ if (!$isQuestionCreationAvailable):
                                                                                             &nbsp; Countermeasure Show&nbsp;&nbsp;&nbsp;
                                                                                         </div>
                                                                                         <div class="col-md-3 border">
-                                                                                            <!-- <label class="round-switch">
-                                                                                                <input type="checkbox" name="is_targetdate_required[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_targetdate_required == 1) ? "checked" : ''; ?>>
-                                                                                                <span class="round-slider"></span>
-                                                                                            </label> -->
                                                                                             <span class="m-switch m-switch--outline m-switch--warning">
                                                                                                 <label class="round-switch">
                                                                                                     <input type="checkbox" name="is_targetdate_required[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_targetdate_required == 1) ? "checked" : ''; ?>>
@@ -1501,10 +1477,6 @@ if (!$isQuestionCreationAvailable):
                                                                                             &nbsp; Targetdate Show&nbsp;&nbsp;&nbsp;
                                                                                         </div>
                                                                                         <div class="col-md-3 border">
-                                                                                            <!-- <label class="round-switch">
-                                                                                                <input type="checkbox" name="show_external_view_flag[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->show_external_view_flag == 1) ? "checked" : ''; ?> class="show_external_view_flag">
-                                                                                                <span class="round-slider"></span>
-                                                                                            </label> -->
                                                                                             <span class="m-switch m-switch--outline m-switch--warning">
                                                                                                 <label class="round-switch">
                                                                                                     <input type="checkbox" name="show_external_view_flag[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->show_external_view_flag == 1) ? "checked" : ''; ?> class="show_external_view_flag">
@@ -1515,10 +1487,6 @@ if (!$isQuestionCreationAvailable):
                                                                                         </div>
 
                                                                                         <div class="col-md-3 border">
-                                                                                            <!-- <label class="round-switch">
-                                                                                                <input type="checkbox" name="is_camera_only[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_camera_only == 1) ? "checked" : ''; ?>>
-                                                                                                <span class="round-slider"></span>
-                                                                                            </label> -->
                                                                                             <span class="m-switch m-switch--outline m-switch--warning">
                                                                                                 <label class="round-switch">
                                                                                                     <input type="checkbox" name="is_camera_only[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_camera_only == 1) ? "checked" : ''; ?>>
@@ -1528,10 +1496,6 @@ if (!$isQuestionCreationAvailable):
                                                                                             &nbsp; Allow Camera Only &nbsp;&nbsp;&nbsp;
                                                                                         </div>
                                                                                         <div class="col-md-3 border">
-                                                                                            <!-- <label class="round-switch">
-                                                                                                <input type="checkbox" name="is_autofill_answer[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->is_autofill_answer == 1) ? "checked" : ''; ?>>
-                                                                                                <span class="round-slider"></span>
-                                                                                            </label> -->
                                                                                             <span class="m-switch m-switch--outline m-switch--warning">
                                                                                                 <label class="round-switch">
                                                                                                     <input type="checkbox" name="is_autofill_answer[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->is_autofill_answer == 1) ? "checked" : ''; ?>>
@@ -1542,10 +1506,6 @@ if (!$isQuestionCreationAvailable):
                                                                                         </div>
                                                                                         <?php if ($mainform_data->is_hira_checksheet) : ?>
                                                                                             <div class="col-md-3 border">
-                                                                                                <!-- <label class="round-switch">
-                                                                                                    <input type="checkbox" name="is_concern_question[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_concern_question == 1) ? "checked" : ''; ?> id="is_concern_question">
-                                                                                                    <span class="round-slider"></span>
-                                                                                                </label> -->
                                                                                                 <span class="m-switch m-switch--outline m-switch--warning">
                                                                                                     <label class="round-switch">
                                                                                                         <input type="checkbox" name="is_concern_question[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_concern_question == 1) ? "checked" : ''; ?> id="is_concern_question">
@@ -1556,10 +1516,6 @@ if (!$isQuestionCreationAvailable):
                                                                                             </div>
 
                                                                                             <div class="col-md-3 border">
-                                                                                                <!-- <label class="round-switch">
-                                                                                                    <input type="checkbox" name="is_rpn_question[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_rpn_question == 1) ? "checked" : ''; ?> id="is_rpn_question">
-                                                                                                    <span class="round-slider"></span>
-                                                                                                </label> -->
                                                                                                 <span class="m-switch m-switch--outline m-switch--warning">
                                                                                                 <label class="round-switch">
                                                                                                     <input type="checkbox" name="is_rpn_question[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_rpn_question == 1) ? "checked" : ''; ?> id="is_rpn_question">
@@ -1571,12 +1527,6 @@ if (!$isQuestionCreationAvailable):
                                                                                         <?php endif; ?>
 
                                                                                         <div class="col-md-3 border">
-                                                                                            <!-- <label class="round-switch">
-                                                                                                on change removed @mitesh@20052025 -->
-                                                                                                <!-- <input type="checkbox" id="is_info_display_view_<?= $qvalue->question_id ?>" onchange="displayCheckbox('<?= $qvalue->question_id ?>')" name="is_info_display_view[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_info_display_view == 1) ? "checked" : ''; ?>>
-                                                                                                <input type="checkbox" id="is_info_display_view_<?= $qvalue->question_id ?>" name="is_info_display_view[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_info_display_view == 1) ? "checked" : ''; ?>>
-                                                                                                <span class="round-slider"></span>
-                                                                                            </label> -->
                                                                                             <span class="m-switch m-switch--outline m-switch--warning">
                                                                                                 <label class="round-switch">
                                                                                                     <input type="checkbox" id="is_info_display_view_<?= $qvalue->question_id ?>" name="is_info_display_view[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_info_display_view == 1) ? "checked" : ''; ?>>
@@ -1588,10 +1538,6 @@ if (!$isQuestionCreationAvailable):
 
                                                                                         <span class="col-md-3 border" id="is_submit_onselect_<?= $qvalue->question_id ?>" style="<?= ($qvalue->answer_type != 'Radio') ? 'display: none' : ''; ?>;">
                                                                                             <div>
-                                                                                                <!-- <label class="round-switch">
-                                                                                                    <input type="checkbox" name="is_submit_onselect[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_submit_onselect == 1) ? "checked" : ''; ?>>
-                                                                                                    <span class="round-slider"></span>
-                                                                                                </label> -->
                                                                                                 <span class="m-switch m-switch--outline m-switch--warning">
                                                                                                     <label class="round-switch">
                                                                                                         <input type="checkbox" name="is_submit_onselect[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_submit_onselect == 1) ? "checked" : ''; ?>>
@@ -1603,10 +1549,6 @@ if (!$isQuestionCreationAvailable):
                                                                                         </span>
 
                                                                                         <div class="col-md-3 border">
-                                                                                            <!-- <label class="round-switch">
-                                                                                                <input type="checkbox" name="image_attachment[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->image_attachment == 1) ? "checked" : ''; ?> id="image_attachment">
-                                                                                                <span class="round-slider"></span>
-                                                                                            </label> -->
                                                                                             <span class="m-switch m-switch--outline m-switch--warning">
                                                                                                 <label class="round-switch">
                                                                                                     <input type="checkbox" name="image_attachment[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->image_attachment == 1) ? "checked" : ''; ?> id="image_attachment">
@@ -1618,10 +1560,6 @@ if (!$isQuestionCreationAvailable):
 
                                                                                         <span class="mandatory_image col-md-3 border" <?= (isset($qvalue) && $qvalue->image_attachment == 1) ? 'style="display: block;"' : 'style="display: none;"' ?>>
                                                                                             <div>
-                                                                                                <!-- <label class="round-switch">
-                                                                                                    <input type="checkbox" name="image_attachment_mandatory[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->image_attachment_mandatory == 1) ? "checked" : ''; ?>>
-                                                                                                    <span class="round-slider"></span>
-                                                                                                </label> -->
                                                                                                 <span class="m-switch m-switch--outline m-switch--warning">
                                                                                                     <label class="round-switch">
                                                                                                         <input type="checkbox" name="image_attachment_mandatory[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->image_attachment_mandatory == 1) ? "checked" : ''; ?>>
@@ -1632,10 +1570,6 @@ if (!$isQuestionCreationAvailable):
                                                                                             </div>
                                                                                         </span>
                                                                                         <div class="col-md-3 border"><!-- @shraddha#06062024- do change in class -->
-                                                                                            <!-- <label class="round-switch">
-                                                                                                <input type="checkbox" name="is_hide_question[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_hide_question == 1) ? "checked" : ''; ?>>
-                                                                                                <span class="round-slider"></span>
-                                                                                            </label> -->
                                                                                             <span class="m-switch m-switch--outline m-switch--warning">
                                                                                                 <label class="round-switch">
                                                                                                     <input type="checkbox" name="is_hide_question[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_hide_question == 1) ? "checked" : ''; ?>>
@@ -1647,10 +1581,6 @@ if (!$isQuestionCreationAvailable):
                                                                                         <!-- @shraddha#06062024- add new block -->
                                                                                         <?php if ($mainform_data->is_informationform == 1) { ?>
                                                                                             <div class="col-md-3 border">
-                                                                                                <!-- <label class="round-switch">
-                                                                                                    <input type="checkbox" name="is_information_node_qn[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_information_node_qn == 1) ? "checked" : ''; ?>>
-                                                                                                    <span class="round-slider"></span>
-                                                                                                </label> -->
                                                                                                 <span class="m-switch m-switch--outline m-switch--warning">
                                                                                                     <label class="round-switch">
                                                                                                         <input type="checkbox" name="is_information_node_qn[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_information_node_qn == 1) ? "checked" : ''; ?>>
@@ -1664,10 +1594,6 @@ if (!$isQuestionCreationAvailable):
                                                                                                 
                                                                                         <!-- @kiran@16042025- Date Auto select based on flag-->
                                                                                         <div class="col-md-3 border" id="is_defaultdate_selected_<?= $qvalue->question_id ?>" style="<?= ($qvalue->answer_type != 'Date') ? 'display: none' : ''; ?>;">
-                                                                                            <!-- <label class="round-switch">
-                                                                                                <input type="checkbox" name="is_defaultdate_selected[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_defaultdate_selected == 1) ? "checked" : ''; ?>>
-                                                                                                <span class="round-slider"></span>
-                                                                                            </label> -->
                                                                                             <span class="m-switch m-switch--outline m-switch--warning">
                                                                                                 <label class="round-switch">
                                                                                                     <input type="checkbox" name="is_defaultdate_selected[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_defaultdate_selected == 1) ? "checked" : ''; ?>>
@@ -1680,14 +1606,9 @@ if (!$isQuestionCreationAvailable):
 
                                                                                         <!-- </div> -->
                                                                                         <!-- Show this while external view is enable -->
-                                                                                        <div class="form-group m-form__group row externalViewOptions" style="<?= ($qvalue->show_external_view_flag == 1) ? '' : 'display: none;' ?> padding-left: 24px;">
-                                                                                            <div class="row form-group m-form__group row pl-0" style="border: 1px solid #ccc; border-radius: 0.30rem;">
-
+                                                                                        <div class="row externalViewOptions pl-3 pr-3" style="<?= ($qvalue->show_external_view_flag == 1) ? '' : 'display: none;' ?> ">
+                                                                                            <!-- <div class="row form-group m-form__group row pl-0" style="border: 1px solid #ccc; border-radius: 0.30rem;"> -->
                                                                                                 <div class="col-md-3 border">
-                                                                                                    <!-- <label class="round-switch">
-                                                                                                        <input type="checkbox" name="is_question_remark[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->is_answer_remark == 1) ? "checked" : ''; ?>>
-                                                                                                        <span class="round-slider"></span>
-                                                                                                    </label> -->
                                                                                                     <span class="m-switch m-switch--outline m-switch--warning">
                                                                                                         <label class="round-switch">
                                                                                                             <input type="checkbox" name="is_question_remark[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->is_answer_remark == 1) ? "checked" : ''; ?>>
@@ -1696,12 +1617,7 @@ if (!$isQuestionCreationAvailable):
                                                                                                     </span>
                                                                                                     &nbsp; Remark&nbsp;&nbsp;&nbsp;
                                                                                                 </div>
-
                                                                                                 <div class="col-md-3 border">
-                                                                                                    <!-- <label class="round-switch">
-                                                                                                        <input type="checkbox" name="is_answer_remark_required[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->is_answer_remark_required == 1) ? "checked" : ''; ?>>
-                                                                                                        <span class="round-slider"></span>
-                                                                                                    </label> -->
                                                                                                     <span class="m-switch m-switch--outline m-switch--warning">
                                                                                                         <label class="round-switch">
                                                                                                             <input type="checkbox" name="is_answer_remark_required[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->is_answer_remark_required == 1) ? "checked" : ''; ?>>
@@ -1710,12 +1626,7 @@ if (!$isQuestionCreationAvailable):
                                                                                                     </span>
                                                                                                     &nbsp; Remark Mandatory&nbsp;&nbsp;&nbsp;
                                                                                                 </div>
-
                                                                                                 <div class="col-md-3 border">
-                                                                                                    <!-- <label class="round-switch">
-                                                                                                        <input type="checkbox" name="is_question_nc[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->is_nc_flag == 1) ? "checked" : ''; ?>>
-                                                                                                        <span class="round-slider"></span>
-                                                                                                    </label> -->
                                                                                                     <span class="m-switch m-switch--outline m-switch--warning">
                                                                                                         <label class="round-switch">
                                                                                                             <input type="checkbox" name="is_question_nc[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->is_nc_flag == 1) ? "checked" : ''; ?>>
@@ -1724,13 +1635,7 @@ if (!$isQuestionCreationAvailable):
                                                                                                     </span>
                                                                                                     &nbsp; NC &nbsp;&nbsp;&nbsp;
                                                                                                 </div>
-
-
                                                                                                 <div class="col-md-3 border">
-                                                                                                    <!-- <label class="round-switch">
-                                                                                                        <input type="checkbox" name="is_na[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->is_na == 1) ? "checked" : ''; ?>>
-                                                                                                        <span class="round-slider"></span>
-                                                                                                    </label> -->
                                                                                                     <span class="m-switch m-switch--outline m-switch--warning">
                                                                                                         <label class="round-switch">
                                                                                                             <input type="checkbox" name="is_na[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->is_na == 1) ? "checked" : ''; ?>>
@@ -1739,12 +1644,7 @@ if (!$isQuestionCreationAvailable):
                                                                                                     </span>
                                                                                                     &nbsp; NA &nbsp;&nbsp;&nbsp;
                                                                                                 </div>
-
                                                                                                 <div class="col-md-3 border">
-                                                                                                    <!-- <label class="round-switch">
-                                                                                                        <input type="checkbox" name="is_question_improvement[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->is_improvement == 1) ? "checked" : ''; ?>>
-                                                                                                        <span class="round-slider"></span>
-                                                                                                    </label> -->
                                                                                                     <span class="m-switch m-switch--outline m-switch--warning">
                                                                                                         <label class="round-switch">
                                                                                                             <input type="checkbox" name="is_question_improvement[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->is_improvement == 1) ? "checked" : ''; ?>>
@@ -1755,10 +1655,6 @@ if (!$isQuestionCreationAvailable):
                                                                                                 </div>
 
                                                                                                 <div class="col-md-3 border">
-                                                                                                    <!-- <label class="round-switch">
-                                                                                                        <input type="checkbox" name="is_question_rnc[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->is_rnc == 1) ? "checked" : ''; ?>>
-                                                                                                        <span class="round-slider"></span>
-                                                                                                    </label> -->
                                                                                                     <span class="m-switch m-switch--outline m-switch--warning">
                                                                                                         <label class="round-switch">
                                                                                                             <input type="checkbox" name="is_question_rnc[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->is_rnc == 1) ? "checked" : ''; ?>>
@@ -1768,10 +1664,6 @@ if (!$isQuestionCreationAvailable):
                                                                                                     &nbsp; RNC&nbsp;&nbsp;&nbsp;
                                                                                                 </div>
                                                                                                 <div class="col-md-3 border">
-                                                                                                    <!-- <label class="round-switch">
-                                                                                                        <input type="checkbox" name="is_task_completion_image_required[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->is_task_completion_image_required == 1) ? "checked" : ''; ?>>
-                                                                                                        <span class="round-slider"></span>
-                                                                                                    </label> -->
                                                                                                     <span class="m-switch m-switch--outline m-switch--warning">
                                                                                                         <label class="round-switch">
                                                                                                             <input type="checkbox" name="is_task_completion_image_required[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->is_task_completion_image_required == 1) ? "checked" : ''; ?>>
@@ -1781,10 +1673,7 @@ if (!$isQuestionCreationAvailable):
                                                                                                     &nbsp; Task Completion Image Mandatory&nbsp;&nbsp;&nbsp;
                                                                                                 </div>
 
-                                                                                                <div class="col-md-6 border">
-                                                                                                    <!-- <label class="round-switch">
-                                                                                                        <input type="checkbox" name="is_dynamic_completion_date[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->is_dynamic_completion_date == 1) ? "checked" : ''; ?>><span class="round-slider"></span>
-                                                                                                    </label> -->
+                                                                                                <div class="col-md-3 border">
                                                                                                     <span class="m-switch m-switch--outline m-switch--warning">
                                                                                                         <label class="round-switch">
                                                                                                             <input type="checkbox" name="is_dynamic_completion_date[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->is_dynamic_completion_date == 1) ? "checked" : ''; ?>>
@@ -1794,11 +1683,7 @@ if (!$isQuestionCreationAvailable):
                                                                                                     &nbsp; Enable Dynamic Completion Date&nbsp;&nbsp;&nbsp;
                                                                                                 </div>
                                                                                                 <!-- number value edit mode @Maulik@11062024 -->
-                                                                                                <div class="col-md-6 row border" style="padding-left: 30px;"><!--  @shraddha- commented by shraddha -->
-                                                                                                    <!-- <label class="round-switch">
-                                                                                                        <input type="checkbox" class="isNumberVal" name="is_number_value[<?= $qvalue->question_id ?>]" id="numberValue_<?= $qvalue->question_id ?>" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->is_number_value != 0) ? "checked" : ''; ?> />
-                                                                                                        <span class="round-slider"></span>
-                                                                                                    </label> -->
+                                                                                                <div class="col-md-3 border"><!--  @shraddha- commented by shraddha -->
                                                                                                     <span class="m-switch m-switch--outline m-switch--warning">
                                                                                                         <label class="round-switch">
                                                                                                             <input type="checkbox" class="isNumberVal" name="is_number_value[<?= $qvalue->question_id ?>]" id="numberValue_<?= $qvalue->question_id ?>" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->is_number_value != 0) ? "checked" : ''; ?> />
@@ -1806,20 +1691,24 @@ if (!$isQuestionCreationAvailable):
                                                                                                         </label>
                                                                                                     </span>
                                                                                                     &nbsp; Number Value&nbsp;&nbsp;&nbsp;
-                                                                                                    <div class="alphaNumericVal" id="alphaNumeric_<?= $qvalue->question_id ?>" style="<?php if ($qvalue->is_number_value == 0) {
-                                                                                                                                                                                            echo 'display:none;';
-                                                                                                                                                                                        } ?>">
-                                                                                                        <input type="radio" name="is_number_val<?= $qvalue->question_id ?>" id="value<?= $qvalue->question_id ?>" value="1" <?= ($qvalue->is_number_value == 1) ? "checked" : 'checked'; ?> style="scale:1.3" />&nbsp; Value&nbsp;&nbsp;&nbsp;<!-- default checked -->
-                                                                                                        <input type="radio" name="is_number_val<?= $qvalue->question_id ?>" id="alpha_numeric<?= $qvalue->question_id ?>" value="2" <?= ($qvalue->is_number_value == 2) ? "checked" : ''; ?> style="scale:1.3">&nbsp; Alpha Numeric&nbsp;&nbsp;&nbsp;
+                                                                                                    <div class="alphaNumericVal mt-3" id="alphaNumeric_<?= $qvalue->question_id ?>" style="<?php if ($qvalue->is_number_value == 0) { echo 'display:none;'; } ?>">
+                                                                                                        <div class="m-radio-inline">
+                                                                                                            <label class="m-radio mt-3">
+                                                                                                                <input type="radio" id="value<?= $qvalue->question_id ?>" name="is_number_val<?= $qvalue->question_id ?>" value="1" <?= ($qvalue->is_number_value == 1) ? "checked" : 'checked'; ?> style="scale:1.3" /> Value
+                                                                                                                <span></span>
+                                                                                                            </label>
+                                                                                                            <label class="m-radio">
+                                                                                                                <input type="radio" name="is_number_val<?= $qvalue->question_id ?>" id="alpha_numeric<?= $qvalue->question_id ?>" value="2" <?= ($qvalue->is_number_value == 2) ? "checked" : ''; ?> style="scale:1.3" /> Alpha Numeric
+                                                                                                                <span></span>
+                                                                                                            </label>
+                                                                                                        </div>
+                                                                                                        <!-- <input type="radio" name="is_number_val<?= $qvalue->question_id ?>" id="value<?= $qvalue->question_id ?>" value="1" <?= ($qvalue->is_number_value == 1) ? "checked" : 'checked'; ?> style="scale:1.3" />&nbsp; Value&nbsp;&nbsp;&nbsp;default checked -->
+                                                                                                        <!-- <input type="radio" name="is_number_val<?= $qvalue->question_id ?>" id="alpha_numeric<?= $qvalue->question_id ?>" value="2" <?= ($qvalue->is_number_value == 2) ? "checked" : ''; ?> style="scale:1.3">&nbsp; Alpha Numeric&nbsp;&nbsp;&nbsp; -->
                                                                                                     </div>
                                                                                                 </div>
 
                                                                                                 <!-- enable attachment edit mode @Maulik@11062024 -->
-                                                                                                <div class="col-md-6 row border" style="padding-left: 30px;">
-                                                                                                    <!-- <label class="round-switch">
-                                                                                                        <input type="checkbox" class="enableAttachment" name="enable_attachment[<?= $qvalue->question_id ?>]" id="enableAttachment_<?= $qvalue->question_id ?>" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->enable_attachment != 0) ? "checked" : ''; ?> />
-                                                                                                        <span class="round-slider"></span>
-                                                                                                    </label> -->
+                                                                                                <div class="col-md-3 border">
                                                                                                     <span class="m-switch m-switch--outline m-switch--warning">
                                                                                                         <label class="round-switch">
                                                                                                             <input type="checkbox" class="enableAttachment" name="enable_attachment[<?= $qvalue->question_id ?>]" id="enableAttachment_<?= $qvalue->question_id ?>" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->enable_attachment != 0) ? "checked" : ''; ?> />
@@ -1827,14 +1716,22 @@ if (!$isQuestionCreationAvailable):
                                                                                                         </label>
                                                                                                     </span>
                                                                                                     &nbsp; Enable Attachment&nbsp;&nbsp;&nbsp;
-                                                                                                    <div class="emageAttachmentVal" id="enable_attachment<?= $qvalue->question_id ?>" style="<?php if ($qvalue->enable_attachment == 0) {
-                                                                                                                                                                                                    echo 'display:none;';
-                                                                                                                                                                                                } ?>">
-                                                                                                        <input type="radio" name="enable_attachment_val<?= $qvalue->question_id ?>" id="mendatory<?= $qvalue->question_id ?>" value="1" <?= ($qvalue->enable_attachment == 1) ? "checked" : 'checked'; ?> style="scale:1.3" />&nbsp; Mandatory&nbsp;&nbsp;&nbsp;<!-- default checked -->
-                                                                                                        <input type="radio" name="enable_attachment_val<?= $qvalue->question_id ?>" id="non_mendatory<?= $qvalue->question_id ?>" value="2" <?= ($qvalue->enable_attachment == 2) ? "checked" : ''; ?> style="scale:1.3">&nbsp; Non Mandatory&nbsp;&nbsp;&nbsp;
+                                                                                                    <div class="emageAttachmentVal mt-3" id="enable_attachment<?= $qvalue->question_id ?>" style="<?php if ($qvalue->enable_attachment == 0) { echo 'display:none;'; } ?>">
+                                                                                                        <div class="m-radio-inline">
+                                                                                                            <label class="m-radio mt-3">
+                                                                                                                <input type="radio" id="mendatory<?= $qvalue->question_id ?>" name="enable_attachment_val<?= $qvalue->question_id ?>" value="1" <?= ($qvalue->enable_attachment == 1) ? "checked" : 'checked'; ?> style="scale:1.3" /> Mandatory
+                                                                                                                <span></span>
+                                                                                                            </label>
+                                                                                                            <label class="m-radio">
+                                                                                                                <input type="radio" name="enable_attachment_val<?= $qvalue->question_id ?>" id="non_mendatory<?= $qvalue->question_id ?>" value="2" <?= ($qvalue->enable_attachment == 2) ? "checked" : ''; ?> style="scale:1.3" /> Non Mandatory
+                                                                                                                <span></span>
+                                                                                                            </label>
+                                                                                                        </div>
+                                                                                                        <!-- <input type="radio" name="enable_attachment_val<?= $qvalue->question_id ?>" id="mendatory<?= $qvalue->question_id ?>" value="1" <?= ($qvalue->enable_attachment == 1) ? "checked" : 'checked'; ?> style="scale:1.3" />&nbsp; Mandatory&nbsp;&nbsp;&nbsp;<!-- default checked -->
+                                                                                                        <!-- <input type="radio" name="enable_attachment_val<?= $qvalue->question_id ?>" id="non_mendatory<?= $qvalue->question_id ?>" value="2" <?= ($qvalue->enable_attachment == 2) ? "checked" : ''; ?> style="scale:1.3">&nbsp; Non Mandatory&nbsp;&nbsp;&nbsp; --> -->
                                                                                                     </div>
                                                                                                 </div>
-                                                                                            </div>
+                                                                                            <!-- </div> -->
                                                                                         </div>
                                                                                         <!-- end -->
                                                                                     </div>
