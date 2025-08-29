@@ -1289,7 +1289,7 @@ Class FormViaFormMainModel extends CI_Model
     public function mainformSections($fvf_main_form_id,$fvf_section_id=null){
         //add is_repeat_label #vipin@15Apr2023
         //add fvf_section_users #vipin@27Apr2023
-        $this->db->select("fvf_section_id,fvf_section_id as section_id,fvf_section_name,fvf_section_name as section_name,is_repeat_section,is_repeat_label,is_hide_section,order_sequence,fvf_main_form_id,openurl_qr_code,open_url_status,nc_form_open_url,fvf_section_users");
+        $this->db->select("fvf_section_id,fvf_section_id as section_id,fvf_section_name,fvf_section_name as section_name,is_repeat_section,is_repeat_label,is_hide_section,order_sequence,fvf_main_form_id,openurl_qr_code,open_url_status,nc_form_open_url,fvf_section_users,universal_tag_id");
         $this->db->where("fvf_main_form_id",$fvf_main_form_id);
         $this->db->where("deleted_at","0000-00-00 00:00:00");
         if($fvf_section_id){

@@ -1523,9 +1523,11 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         $table_columns = array(
             "section_id",
+            "section_universal_tag", //@kiran@26082025#standardexcelupload
             "section_name",
             "question_id",
             "question_name",
+            "question_universal_tag", //@kiran@26082025#standardexcelupload
             "question_image",
             "answer_type",
             "question_options",
@@ -1563,7 +1565,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             "is_nc_label_third",
             "is_nc_label_fourth",
             "is_energy_difference_report",
-            "display_type(0:Radio, 1:Radio as button)", // @maulik@30012025 ## Add column display_type and options_value
+            "view_as_button", // @maulik@30012025 ## Add column display_type and options_value //display_type(0:Radio, 1:Radio as button) //@kiran@25082025 -Bug : QA server : Check Sheet bulk Upload : Column for - Option Value & View As button are not getting update through bulk upload.
             "number_min_range",
             "number_max_range",
             "is_remark_outrange",
@@ -1619,90 +1621,92 @@ class FormViaFormMainQuestionController extends CI_Controller
             $sectionQues = $this->FormViaFormMainModel->fvfQuestionListSectionWise($form_id, $value_a->fvf_section_id);
             foreach ($sectionQues as $value) {
                 $sheet->setCellValue(Coordinate::stringFromColumnIndex(1) . $excel_row, $value_a->fvf_section_id);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(2) . $excel_row, $value_a->fvf_section_name);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(3) . $excel_row, $value->fvf_main_field_id);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(4) . $excel_row, $value->fvf_main_field_name);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(5) . $excel_row, $value->fvf_main_field_image);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(6) . $excel_row, $value->fvf_main_field_type);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(2) . $excel_row, $value_a->universal_tag_id);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(3) . $excel_row, $value_a->fvf_section_name);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(4) . $excel_row, $value->fvf_main_field_id);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(5) . $excel_row, $value->fvf_main_field_name);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(6) . $excel_row, $value->universal_tag_id);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(7) . $excel_row, $value->fvf_main_field_image);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(8) . $excel_row, $value->fvf_main_field_type);
 
                 // Get Options
                 $question_options = $this->getFieldOptionsExcelExport($value->fvf_main_field_id, $value->fvf_main_field_type);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(7) . $excel_row, $question_options->options);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(8) . $excel_row, $question_options->option_images);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(9) . $excel_row, $question_options->options);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(10) . $excel_row, $question_options->option_images);
 
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(9) . $excel_row, $value->is_info_display_view);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(10) . $excel_row, $value->fvf_main_field_info);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(11) . $excel_row, $value->fvf_main_field_info2);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(12) . $excel_row, $value->fvf_main_field_info3);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(13) . $excel_row, $value->fvf_main_field_info4);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(14) . $excel_row, $value->fvf_main_field_info5);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(15) . $excel_row, $value->is_hide_question);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(16) . $excel_row, $value->is_critical_point_mapping);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(17) . $excel_row, $value->image_attachment);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(18) . $excel_row, $value->image_attachment_mandatory);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(19) . $excel_row, $value->show_external_view_flag);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(20) . $excel_row, $value->is_answer_remark);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(21) . $excel_row, $value->is_number_value);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(22) . $excel_row, $value->is_nc_flag);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(23) . $excel_row, $value->is_targetdate_required);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(24) . $excel_row, $question_options->enable_color_code_flag);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(25) . $excel_row, $question_options->is_color_flag);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(26) . $excel_row, $value->is_na);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(11) . $excel_row, $value->is_info_display_view);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(12) . $excel_row, $value->fvf_main_field_info);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(13) . $excel_row, $value->fvf_main_field_info2);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(14) . $excel_row, $value->fvf_main_field_info3);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(15) . $excel_row, $value->fvf_main_field_info4);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(16) . $excel_row, $value->fvf_main_field_info5);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(17) . $excel_row, $value->is_hide_question);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(18) . $excel_row, $value->is_critical_point_mapping);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(19) . $excel_row, $value->image_attachment);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(20) . $excel_row, $value->image_attachment_mandatory);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(21) . $excel_row, $value->show_external_view_flag);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(22) . $excel_row, $value->is_answer_remark);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(23) . $excel_row, $value->is_number_value);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(24) . $excel_row, $value->is_nc_flag);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(25) . $excel_row, $value->is_targetdate_required);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(26) . $excel_row, $question_options->enable_color_code_flag);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(27) . $excel_row, $question_options->is_color_flag);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(28) . $excel_row, $value->is_na);
 
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(27) . $excel_row, $value->is_option_shuffle);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(28) . $excel_row, $value->is_submit_onselect);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(29) . $excel_row, $value->is_countermeasure_required);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(30) . $excel_row, $value->is_answer_remark_required);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(31) . $excel_row, $value->is_nc_hold);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(32) . $excel_row, $value->is_improvement);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(33) . $excel_row, $value->is_rnc);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(34) . $excel_row, $value->is_task_completion_image_required);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(35) . $excel_row, $value->is_dynamic_completion_date);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(36) . $excel_row, $value->is_nc_label_first);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(37) . $excel_row, $value->is_nc_label_second);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(38) . $excel_row, $value->is_nc_label_third);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(39) . $excel_row, $value->is_nc_label_fourth);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(40) . $excel_row, $value->is_energy_difference_report);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(41) . $excel_row, $value->radio_viewtype);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(29) . $excel_row, $value->is_option_shuffle);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(30) . $excel_row, $value->is_submit_onselect);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(31) . $excel_row, $value->is_countermeasure_required);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(32) . $excel_row, $value->is_answer_remark_required);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(33) . $excel_row, $value->is_nc_hold);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(34) . $excel_row, $value->is_improvement);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(35) . $excel_row, $value->is_rnc);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(36) . $excel_row, $value->is_task_completion_image_required);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(37) . $excel_row, $value->is_dynamic_completion_date);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(38) . $excel_row, $value->is_nc_label_first);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(39) . $excel_row, $value->is_nc_label_second);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(40) . $excel_row, $value->is_nc_label_third);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(41) . $excel_row, $value->is_nc_label_fourth);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(42) . $excel_row, $value->is_energy_difference_report);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(43) . $excel_row, $value->radio_viewtype);
 
                 // @maulik@16092024 - ##uploadquestionexcel
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(42) . $excel_row, $value->number_min_range);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(43) . $excel_row, $value->number_max_range);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(44) . $excel_row, $value->is_remark_outrange);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(45) . $excel_row, $value->scoring_min_range);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(46) . $excel_row, $value->scoring_max_range);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(47) . $excel_row, $value->scoring_step_range);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(48) . $excel_row, $value->is_displayIn_QR);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(49) . $excel_row, $value->enable_attachment);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(50) . $excel_row, $value->multi_imageupload_limit);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(51) . $excel_row, $value->past_days);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(52) . $excel_row, $value->future_days);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(53) . $excel_row, $value->type_settings);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(54) . $excel_row, $value->question_user);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(55) . $excel_row, $value->question_sku);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(56) . $excel_row, $value->question_material);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(57) . $excel_row, $value->question_resources);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(58) . $excel_row, $value->special_barcode_module_id);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(59) . $excel_row, $value->special_barcode_checksheet_id);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(60) . $excel_row, $value->special_barcode_question_id);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(61) . $excel_row, $value->special_barcode_parameters);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(62) . $excel_row, $value->is_qrcode_answer);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(63) . $excel_row, $value->is_qrcode_showalert);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(64) . $excel_row, $value->qrcode_type);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(44) . $excel_row, $value->number_min_range);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(45) . $excel_row, $value->number_max_range);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(46) . $excel_row, $value->is_remark_outrange);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(47) . $excel_row, $value->scoring_min_range);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(48) . $excel_row, $value->scoring_max_range);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(49) . $excel_row, $value->scoring_step_range);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(50) . $excel_row, $value->is_displayIn_QR);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(51) . $excel_row, $value->enable_attachment);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(52) . $excel_row, $value->multi_imageupload_limit);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(53) . $excel_row, $value->past_days);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(54) . $excel_row, $value->future_days);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(55) . $excel_row, $value->type_settings);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(56) . $excel_row, $value->question_user);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(57) . $excel_row, $value->question_sku);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(58) . $excel_row, $value->question_material);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(59) . $excel_row, $value->question_resources);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(60) . $excel_row, $value->special_barcode_module_id);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(61) . $excel_row, $value->special_barcode_checksheet_id);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(62) . $excel_row, $value->special_barcode_question_id);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(63) . $excel_row, $value->special_barcode_parameters);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(64) . $excel_row, $value->is_qrcode_answer);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(65) . $excel_row, $value->is_qrcode_showalert);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(66) . $excel_row, $value->qrcode_type);
 
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(65) . $excel_row, $question_options->is_notok_flag);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(66) . $excel_row, $question_options->is_option_remark_required);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(67) . $excel_row, $value->displayIngreaterEqual);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(68) . $excel_row, $value->displayInlesserEqual);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(69) . $excel_row, $value->is_camera_only);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(70) . $excel_row, $value->is_autofill_answer);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(71) . $excel_row, $value->fvf_max_question_number);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(72) . $excel_row, $value->is_energy_difference_report);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(73) . $excel_row, $value->is_local_directory);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(74) . $excel_row, $value->local_directory_path);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(75) . $excel_row, $value->number_value_label);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(76) . $excel_row, $value->esg_answer_formula);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(77) . $excel_row, $question_options->options_value);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(67) . $excel_row, $question_options->is_notok_flag);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(68) . $excel_row, $question_options->is_option_remark_required);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(69) . $excel_row, $value->displayIngreaterEqual);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(70) . $excel_row, $value->displayInlesserEqual);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(71) . $excel_row, $value->is_camera_only);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(72) . $excel_row, $value->is_autofill_answer);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(73) . $excel_row, $value->fvf_max_question_number);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(74) . $excel_row, $value->is_energy_difference_report);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(75) . $excel_row, $value->is_local_directory);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(76) . $excel_row, $value->local_directory_path);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(77) . $excel_row, $value->number_value_label);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(78) . $excel_row, $value->esg_answer_formula);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(79) . $excel_row, $question_options->options_value);
                 // end@maulik
                 // Add other fields as per the original logic
                 // Mapping values to corresponding cells based on table_columns...
@@ -3753,9 +3757,9 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $columnLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($is_energy_difference_report_index + 1);
                 $is_energy_difference_report = $is_energy_difference_report_index !== false ? $worksheet->getCell($columnLetter . $row)->getValue() : 0;
 
-                $radio_viewtype_index = array_search('view_as_button', $columns_array) ?? '';
-                $columnLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($radio_viewtype_index + 1);
-                $radio_viewtype = $radio_viewtype_index !== false ? $worksheet->getCell($columnLetter . $row)->getValue() : 0;
+                // $radio_viewtype_index = array_search('view_as_button', $columns_array) ?? '';
+                // $columnLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($radio_viewtype_index + 1);
+                // $radio_viewtype = $radio_viewtype_index !== false ? $worksheet->getCell($columnLetter . $row)->getValue() : 0;
 
                 // @maulik@16092024 - ##uploadquestionexcel
                 $number_min_range_index = array_search('number_min_range', $columns_array) ?? '';
@@ -3909,6 +3913,12 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $question_info_display = $question_info_display ? $question_info_display : 0;
                 // end
 
+                //@kiran@25082025 - Bug : QA server : Check Sheet bulk Upload : Column for - Option Value & View As button are not getting update through bulk upload.
+                $question_option_value_index = array_search('options_value', $columns_array) ?? '';
+                $columnLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($question_option_value_index + 1);
+                $question_option_values = $question_option_value_index !== false ? $worksheet->getCell($columnLetter . $row)->getValue() : '';
+                //end@kiran@25082025
+
                 // @maulik@16092024 - ##uploadquestionexcel- Answer types to be replaced by 'Textbox'
                 $replace_answer_types = array("Resource", "Material", "sku", "QrBarCode", "Linked", "SpecialBarcode");
                 if (in_array($fvf_main_field_type, $replace_answer_types)) {
@@ -4056,21 +4066,29 @@ class FormViaFormMainQuestionController extends CI_Controller
                 );
 
 
+                //@kiran@26082025 - code commented
                 //@kiran@28072023
-                $question_options_number = array_filter($question_options ? explode('##', $question_options) : []);
-                if ($fvf_main_field_type == 'Number' && $question_options_number) {
-                    $insert_question['number_min_range'] = $question_options_number[0];
-                    $insert_question['number_max_range'] = $question_options_number[1];
-                    //#vipin@01Feb2024
+                // $question_options_number = array_filter($question_options ? explode('##', $question_options) : []);
+                // if ($fvf_main_field_type == 'Number' && $question_options_number) {
+                //     $insert_question['number_min_range'] = $question_options_number[0];
+                //     $insert_question['number_max_range'] = $question_options_number[1];
+                //     //#vipin@01Feb2024
+                //     $insert_question['is_number_range'] = 1;
+                // }
+
+                // //@kiran@15032024-Scoring range
+                // if ($fvf_main_field_type == 'Scoring' && $question_options_number) {
+                //     $insert_question['scoring_min_range'] = $question_options_number[0];
+                //     $insert_question['scoring_max_range'] = $question_options_number[1];
+                //     $insert_question['scoring_step_range'] = $question_options_number[1];
+                // }
+                //end@kiran
+
+                //@kiran@26082025 - new code added for is number range
+                if($insert_question['fvf_main_field_type'] == 'Number' && $insert_question['number_max_range']){
                     $insert_question['is_number_range'] = 1;
                 }
-
-                //@kiran@15032024-Scoring range
-                if ($fvf_main_field_type == 'Scoring' && $question_options_number) {
-                    $insert_question['scoring_min_range'] = $question_options_number[0];
-                    $insert_question['scoring_max_range'] = $question_options_number[1];
-                    $insert_question['scoring_step_range'] = $question_options_number[1];
-                }
+                //end@kiran
 
                 $array_arg = array("fvf_section_id" => $sectionID, "fvf_main_field_name" => $question_name, "deleted_at" => "0000-00-00 00:00:00");
                 // @Maulik 02-05-2024 Removed duplicate question insert check while bulk uploading
@@ -4105,6 +4123,10 @@ class FormViaFormMainQuestionController extends CI_Controller
                 });
 
                 $question_options_images_ex = array_filter($question_options_images ? explode('##', $question_options_images) : []);
+
+                //@kiran@26082025
+                $question_option_value_ex = array_filter($question_option_values ? explode('##', $question_option_values) : []);
+                //end@kiran
 
                 //color
                 $is_color_flag_ex = [];
@@ -4152,7 +4174,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         "fvf_main_field_type" => $fvf_main_field_type,
                         "fvf_main_field_id" => $questionID,
                         "is_notok_flag" => NULL,
-                        "fvf_main_field_option_value" => NULL,
+                        "fvf_main_field_option_value" => isset($question_option_value_ex[$keyop]) ? $question_option_value_ex[$keyop] : NULL, //@kiran@25082025
                         "fvf_main_field_option_image" => $question_options_images_ex[$keyop] && $question_options_images_ex[$keyop] != 'N/A' && $fvf_main_field_type == 'Radio' ? $question_options_images_ex[$keyop] : NULL,
                         "is_color_flag" => !empty($is_color_flag_ex) && $is_color_flag_ex[$keyop] ? $is_color_flag_ex[$keyop] : '',
                         "enable_color_code_flag" => !empty($is_enable_color_flag_ex[$keyop]) ? '1' : '0',
@@ -4162,7 +4184,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         // end@maulik
                         "created_at" => CURRENT_DATETIME
                     );
-
+                    
                     $check_question_option = $this->Sitefunction->fetchData("form_via_form_main_field_options", array('fvf_main_field_id' => $questionID, 'fvf_main_field_type' => $fvf_main_field_type, 'fvf_main_field_option_name' => $fvf_main_field_option_name, 'deleted_at' => '0000-00-00 00:00:00'))[0] ?? "";
                     if ($check_question_option) {
                         continue;
@@ -5233,7 +5255,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         $linkedFormResult = $this->db->query("SELECT distinct fvf_main_form_id  FROM form_via_form_main_fields WHERE fvf_main_form_id = (SELECT fvf_main_form_id FROM form_via_form_main_forms WHERE linked_main_form = '" . $formId . "' and is_informationform='1' order by fvf_main_form_id desc limit 1)")->result();
         $linkedFormID = $linkedFormResult[0]->fvf_main_form_id;
         $getAuditCount = $this->db->query("SELECT * FROM form_via_form_main_audits WHERE deleted_at='0000-00-00 00:00:00' AND fvf_main_form_id='" . $linkedFormID . "'")->num_rows(); //@mitesh@14042025#DeletePQCSWorkFlow - Added deleted_at flag in where condition
-        $getAuditId = $this->db->query("SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE fvf_main_form_id='" . $linkedFormID . "'")->result();
+        $getAuditId = $this->db->query("SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE fvf_main_form_id='" . $linkedFormID . "' AND deleted_at = '0000-00-00 00:00:00'")->result();//@kiran@20082025 - Added deleted_at flag in where condition report link ID
 
         //@gunjan@24062024-Get main form audit count to check if questions are uploded or not
         $getMainFormAuditCount = $this->db->query("SELECT * FROM form_via_form_main_fields WHERE fvf_main_form_id='" . $formId . "' AND deleted_at = '0000-00-00 00:00:00'")->num_rows(); //@mitesh@14042025#DeletePQCSWorkFlow - Added deleted_at flag in where condition

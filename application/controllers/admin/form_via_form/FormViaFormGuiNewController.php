@@ -25,6 +25,12 @@ class FormViaFormGuiNewController extends CI_Controller {
      
     public function formViaFormGuiFlowNew(){
 
+        // @Nilesh@12052025##- get theme type new ui or old ui
+        $user_data = $this->session->userdata("is_user_logged_in");
+        $selected_theme = isset($user_data['selected_theme']) ? $user_data['selected_theme'] : 1;
+
+        // echo $selected_theme;exit;
+
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
         
@@ -54,7 +60,11 @@ class FormViaFormGuiNewController extends CI_Controller {
             );
         }
 
-        $this->load->view('form_via_form/gui/form_via_form_flow_new',$this->data);
+        if(isset($selected_theme) && $selected_theme == 2){
+            $this->load->view('form_via_form/gui/form_via_form_flow_new',$this->data);
+        }else{
+            $this->load->view('form_via_form/gui/form_via_form_flow_old_ui',$this->data);
+        }
     }
     
     //@pravesh @09052024 update Form name value
@@ -381,7 +391,19 @@ class FormViaFormGuiNewController extends CI_Controller {
         $this->data['csrf'] = $token;
         
         // echo '<pre>';print_r($this->data); echo '</pre>';exit;
+        $user_data = $this->session->userdata("is_user_logged_in");
+        $selected_theme = isset($user_data['selected_theme']) ? $user_data['selected_theme'] : 1;
+        // echo '<pre>';print_r($this->data); echo '</pre>';exit;
+
+        if(isset($selected_theme) && $selected_theme == 2){
+ 
         $this->load->view('form_via_form/gui/form_via_form_view_controls', $this->data);
+       
+        }else{
+ 
+        $this->load->view('form_via_form/gui/form_via_form_view_controls_old_ui', $this->data);
+     
+        }
     }
 
     // @maulik@17102024 - ##workflowassignusers

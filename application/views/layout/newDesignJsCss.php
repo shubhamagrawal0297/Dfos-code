@@ -256,6 +256,34 @@
         background-color: #FFF2E2 !important;
         color: #1C1D22;
     }
+    .send-acceptence-color{
+        background-color: #4b7394 !important;
+        color: #ffffff;
+    }
+    .master-color {
+        background-color: #96284d !important;
+        color: #ffffff;
+    }
+    .Hidden-color {
+        background-color: #767676 !important;
+        color: #ffffff;
+    }
+    .npd-master-color {
+        background-color: #1e5c8f !important;
+        color: #ffffff;
+    }
+    .npd-draft-color {
+        background-color: #595d53 !important;
+        color: #ffffff;
+    }
+    .NPD-QAV-color {
+        background-color: #633aad !important;
+        color: #ffffff;
+    }
+    .cloned-color {
+        background-color: rgb(240, 11, 68) !important;
+        color: #ffffff;
+    }
     .btn-status {
         text-align: center;
         border-radius: 8px;
