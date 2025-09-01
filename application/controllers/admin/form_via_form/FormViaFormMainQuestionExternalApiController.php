@@ -46,7 +46,13 @@ class FormViaFormMainQuestionExternalApiController extends CI_Controller {
         $data['section_id'] = $section_id;
         $data['btype'] = $btype;
 
-        $this->load->view('form_via_form/question/externalApi/external_api',$data);
+        //@bhavesh@01092025 - New design for section questions
+        if(isset($selected_theme) && $selected_theme == 2){ 
+            $this->load->view('form_via_form/question/externalApi/external_api_new',$data);
+        } else {
+            $this->load->view('form_via_form/question/externalApi/external_api',$data);
+        }
+
     }
 
 
@@ -368,6 +374,5 @@ class FormViaFormMainQuestionExternalApiController extends CI_Controller {
 
         return false;
     }
-
 
 }

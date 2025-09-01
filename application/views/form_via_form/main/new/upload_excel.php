@@ -444,61 +444,7 @@ if ($mainform_data->is_secondary == 1) {
         </div>
     <?php } else {  ?>
         <!-- standard excel show -->
-        
-        <div class="m-portlet m-portlet--mobile bg-white mt-4 rounded-12">
-            <div class="m-portlet__head">
-                <div class="m-portlet__head-caption">
-                    <div class="m-portlet__head-title">
-                        <h3 class="m-portlet__head-text">
-                            Standard Excel Upload
-                        </h3>
-                    </div>
-                </div>
-            </div>
-            <div class="m-portlet__body">
-                <!--begin::Form-->
-                <form name="uploadform" class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/field/store/new/sectionwise/excelupload/new" enctype="multipart/form-data">
-                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
-                    <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
-
-                    <div class="m-portlet__body">
-                        <div class="row">
-                            <div class="col-9">
-                                <div class="form-group">
-                                    <input class="form-control m-input" type="file" value="" name="question_excel_file" placeholder="Upload Question" required="" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" style="margin-bottom:10px;">
-                                </div>
-                            </div>
-                        
-                            <div class="col-3">
-                                <div class="form-group">
-                                    <button type="button" onclick="window.location.href='<?= site_url(); ?>sample_csv/form_via_form_question_upload.xlsx'" download="" class="btn btn-secondary downloadBtn"><img src="<?= site_url(); ?>assets/image_used/import.svg">Download sample file</button>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-md-12 mb-3">
-                                <strong>Note:- </strong>Questions with the mentioned answer type will be replaced with Textbox : Resources, Materials, SKU, QRBarCode, Linked, SpecialBarCode
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="m-portlet__foot m-portlet__foot--fit">
-                        <div class="m-form__actions">
-                            <div class="row">
-                                <div class="col-12">
-                                    <button type="Submit" class="btn btn-success">
-                                        Submit
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </form>
-                <!--end::Form-->
-            </div>
-        </div>
-
-        <!-- <div class="row" style="padding-top: 19px;display:block">
+        <div class="row" style="padding-top: 19px;display:block">
             <div class="col-md-12">
                 
                 <div class="m-portlet m-portlet--tab">
@@ -518,20 +464,19 @@ if ($mainform_data->is_secondary == 1) {
                                     Sample File
                                 </a>  
                             </div>
-                            
+                            <!-- @maulik@20092024 - add note -->
                             <div style="margin-left: 30px;"><strong>Note:- </strong>Questions with the mentioned answer type will be replaced with Textbox : Resources, Materials, SKU, QRBarCode, Linked, SpecialBarCode</div>
                         </div>
                     </form>
                 </div>
             </div>
-        </div> -->
+        </div>
     <?php } ?>
     <!--  end -->
 
 </div>
 
 <?php $this->load->view("layout/footer"); ?>
-<?php $this->load->view("layout/newDesignJsCss");?>
 <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/j9query.min.js"></script>
     <script>
         $(document).ready(function() {

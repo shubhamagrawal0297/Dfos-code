@@ -23,339 +23,13 @@ $this->load->view("layout/header");
     .select2-container--default{
         width:100% !important;
     }
-    img.removeCloneRow {     cursor: pointer; background-color: #F8FAFC; padding: 10px; border-radius: 5px; }
-    #radioOptionTable th:nth-child(3), #radioOptionTable td:nth-child(3), #dropdownOptionTable th:nth-child(3), #dropdownOptionTable td:nth-child(3) { text-align: center; }
-    #checkboxOptionTable th:nth-child(2), #checkboxOptionTable td:nth-child(2) { text-align: center; }
 </style>
 
 <div class="m-content">
-    <div class="m-portlet__head bg-white rounded-5 p-3 mb-4">
-        <div class="m-portlet__head-caption">
-            <div class="m-portlet__head-title">
-                <h3 class="m-portlet__head-text text-center mb-0">
-                    <?=$question_name;?>
-                </h3>
-            </div>
-        </div>
-    </div>
-    
-    <div class="m-portlet m-portlet--mobile bg-white rounded-5">
-		<div class="m-portlet__head">
-			<div class="m-portlet__head-caption">
-				<div class="m-portlet__head-title">
-					<h3 class="m-portlet__head-text">
-						Option question add
-					</h3>
-				</div>
-			</div>
-			<?php if($user_role != 5):?>
-			<a href="<?=site_url();?>admin/formviaform/main/field/sections-questions/<?=$fvf_main_form_id;?>/<?=$fvf_section_id;?>" title="Back to Question" class="btn btn-white hidden mt-3 add-site-icon" style="position: absolute; right: 40px; z-index:1; padding: 12px 18px; background-color: rgb(248, 250, 252); width: 150px;">Back to Question</a>
-			<?php endif;?>
-		</div>
-        <?php $this->load->view("layout/flash_messages"); ?>
-        <div class="m-portlet__body">
-            <form class="m-form m-form--fit m-form--label-align-right" method="post" id="questionForm" action="<?=site_url();?>admin/formviaform/option/question/store" enctype="multipart/form-data" novalidate>
-                <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
-                <?php if(isset($opt_question_id)) { ?>
-                    <input type="hidden" name="opt_question_id" value="<?=$opt_question_id;?>">
-                <?php } ?>
-                <input type="hidden" name="fvf_main_field_id" value="<?=$fvf_main_field_id;?>">
-                <div class="m-portlet__body">
-                    <div class="row">
-                        <div class="col-md-4">
-                            <div class="form-group">
-                                <label class="form-label">Option Name<span id="alert">*</span></label>
-                                <select placeholder="Select Section" class="form-control m-input m-select2" id="optionlist" name="option_id" required>
-                                    <option value="">---Select Section---</option>
-                                    <?php
-                                    foreach ($options as $key => $value) {
-                                    ?>
-                                    <option value="<?=$value->fvf_main_field_option_id;?>"  <?=isset($edit_data) && $edit_data->option_id == $value->fvf_main_field_option_id ? 'selected' : '';?>><?=$value->fvf_main_field_option_name;?></option>
-                                    <?php
-                                    }
-                                    ?>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="col-md-8">
-                            <div class="form-group">
-                                <label class="form-label"> Question Name<span id="alert">*</span> </label>
-                                <input placeholder="Enter Question" class="form-control m-input" type="text" value="<?=isset($opt_question_id) ? $edit_data->opt_question_name : '';?>" name="opt_question_name" required="">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-4 mt-3">
-                            <div class="form-group">
-                                <label class="form-label">Answer Type<span id="alert">*</span></label>
-                                <select placeholder="Select Answer Type" class="form-control m-input m-select2" id="answerTypeList" name="answer_type" required>
-                                    <option value="">---Select Answer Type---</option>
-                                    <?php
-                                    // error_reporting(E_ALL);
-                                    // ini_set('display_errors', '1');
-                                    $answer_type = $this->FormViaFormMainModel->formViaFormFieldTypes("form_via_form_field_types");
-                                    foreach ($answer_type as $key => $value) {
-                                    ?>
-                                    <option value="<?=$value->fvf_field_type_name;?>"  <?=isset($edit_data) && $edit_data->answer_type == $value->fvf_field_type_name ? 'selected' : '';?>><?=$value->fvf_field_type_label;?></option>
-                                    <?php 
-                                        }
-                                    ?>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-12 mt-3">
-                            <div id="QuestionOptions">
-                                <div id="RadioOption" style="<?=isset($edit_data) && $edit_data->answer_type == "Radio" ? '' : 'display: none;';?>">
-                                    <div id="RadioDiv">
-                                        <table class="table table-bordered resourceTbl" id="radioOptionTable" border="1" width="100%">
-                                            <thead>
-                                                <tr>
-                                                    <th>Option Name</th>
-                                                    <th>Option Value</th>
-                                                    <th>Action</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <?php
-                                                    if(isset($opt_question_id)){
-                                                        $answer_options = $this->FormViaFormMainModel->getOptQuesOptions($opt_question_id,"Radio");
-                                                        foreach ($answer_options as $key => $value) {
-                                                ?>
-                                                    <tr>
-                                                        <td>
-                                                            <input type="text" name="answer_option[]" value="<?=$value->ans_opt_question_name;?>" class="form-control m-input" placeholder="Enter Option Name" />
-                                                        </td>
-                                                        <td>
-                                                            <input type="text" name="ans_option_value[]" value="<?=$value->ans_opt_question_value;?>" class="form-control m-input" placeholder="Enter Option Value" />
-                                                        </td>
-                                                        <td>
-                                                            <img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" class="removeCloneRow" rel="<?=$value->ans_opt_question_id;?>" onclick="return removeCloneRow('radioOptionTable',this)" />
-                                                            <i style="float: left;cursor: pointer;" class="fa fa-close ml-3" rel="<?=$value->ans_opt_question_id;?>" onclick="return removeCloneRow('radioOptionTable',this)"></i>
-                                                        </td>
-                                                    </tr>
-                                                <?php
-                                                        }
-                                                    }
-                                                ?>
-                                                <tr>
-                                                    <td>
-                                                        <input type="text" name="answer_option[]" value="" class="form-control m-input" placeholder="Enter Option Name" />
-                                                    </td>
-                                                    <td>
-                                                        <input type="text" name="ans_option_value[]" value="" class="form-control m-input" placeholder="Enter Option Value" />
-                                                    </td>
-                                                    <td>
-                                                        <img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" class="removeCloneRow" onclick="return removeCloneRow('radioOptionTable',this)" />
-                                                        <!-- <i style="float: left;cursor: pointer;" class="fa fa-close ml-3" onclick="return removeCloneRow('radioOptionTable',this)"></i> -->
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                        <div class="row mt-3">
-                                            <div class="col-12">
-                                                <button type="button" class="btn btn-add addNewRow" onclick="return cloneTableRow('radioOptionTable')"><img src="<?= site_url(); ?>assets/image_used/Group 1182.svg" style="margin-right:6px;">Add New</button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <!-- @maulik@21-10-2024 - add dropdown value in relationational dropdown questions screen when selecting answer type is dropdown -->
-                                <div id="DropdownOption" style="<?=isset($edit_data) && $edit_data->answer_type == "Dropdown" ? '' : 'display: none;';?>">
-                                    <div id="DropdownDiv">
-                                        <table class="table table-bordered" id="dropdownOptionTable">
-                                            <thead>
-                                                <tr>
-                                                    <th>Dropdown Name</th>
-                                                    <th>Dropdown value</th>
-                                                    <th>Action</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <?php
-                                                    if(isset($opt_question_id)){
-                                                        $answer_options = $this->FormViaFormMainModel->getOptQuesOptions($opt_question_id,"Dropdown");
-                                                        foreach ($answer_options as $key => $value) {
-                                                ?>
-                                                    <tr>
-                                                        <td>
-                                                            <input type="text" name="answer_option[]" value="<?=$value->ans_opt_question_name;?>" class="form-control m-input" placeholder="Enter Dropdown Name" />
-                                                        </td>
-                                                        <td>
-                                                            <input type="text" name="ans_option_value[]" value="<?=$value->ans_opt_question_value;?>" class="form-control m-input" placeholder="Enter Dropdown Value" />
-                                                        </td>
-                                                        <td>
-                                                            <img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" class="removeCloneRow" rel="<?=$value->ans_opt_question_id;?>" onclick="return removeCloneRow('dropdownOptionTable',this)" />
-                                                        </td>
-                                                    </tr>
-                                                <?php
-                                                        }
-                                                    }
-                                                ?>
-                                                <tr>
-                                                    <td>
-                                                        <input type="text" name="answer_option[]" value="" class="form-control m-input" placeholder="Enter Dropdown Nme" />
-                                                    </td>
-                                                    <td>
-                                                        <input type="text" name="ans_option_value[]" value="" class="form-control m-in[ut" placeholder="Enter Dropdown Value" />
-                                                    </td>
-                                                    <td>
-                                                        <img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" class="removeCloneRow" onclick="return removeCloneRow('dropdownOptionTable',this)" />
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                        <div class="row mt-3">
-                                            <div class="col-12">
-                                                <button type="button" class="btn btn-add addNewRow" onclick="return cloneTableRow('dropdownOptionTable')"><img src="<?= site_url(); ?>assets/image_used/Group 1182.svg" style="margin-right:6px;">Add New</button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <!-- end -->
-                                <div id="CheckboxOption" style="<?=isset($edit_data) && $edit_data->answer_type == "Checkbox" ? '' : 'display: none;';?>">
-                                    <div id="CheckboxDiv">
-                                        <table class="table table-bordered" id="checkboxOptionTable">
-                                            <thead>
-                                                <tr>
-                                                    <th>Checkbox value</th>
-                                                    <th>Action</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <?php
-                                                    if(isset($opt_question_id)){
-                                                        $answer_options = $this->FormViaFormMainModel->getOptQuesOptions($opt_question_id,"Checkbox");
-                                                        foreach ($answer_options as $key => $value) {
-                                                ?>
-                                                    <tr>
-                                                        <td>
-                                                            <input type="text" name="answer_option[]" value="<?=$value->ans_opt_question_name;?>" class="form-control m-input" placehodler="Enter Checkbox Value" />
-                                                        </td>
-                                                        <td>
-                                                            <img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" class="removeCloneRow" rel="<?=$value->ans_opt_question_id;?>" onclick="return removeCloneRow('checkboxOptionTable',this)" />
-                                                        </td>
-                                                    </tr>
-                                                <?php
-                                                        }
-                                                    }
-                                                ?>
-                                                <tr>
-                                                    <td>
-                                                        <input type="text" name="answer_option[]" value="" class="form-control m-input" placeholder="Enter Checkbox Value" />
-                                                    </td>
-                                                    <td>
-                                                        <img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" class="removeCloneRow" onclick="return removeCloneRow('checkboxOptionTable',this)" />
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                        <div class="row mt-3">
-                                            <div class="col-12">
-                                                <button type="button" class="btn btn-add addNewRow" onclick="return cloneTableRow('checkboxOptionTable')"><img src="<?= site_url(); ?>assets/image_used/Group 1182.svg" style="margin-right:6px;">Add New</button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <!-- @mitesh@22042024#scoring_in_hidden_question -->
-                                <div id="ScoringOption" style="<?=isset($edit_data) && $edit_data->answer_type == "Scoring" ? '' : 'display: none;';?>">
-                                    <div id="ScoringDiv" class="row col-md-12 pl-0 pr-0">
-                                        <div class="col-md-4">
-                                            <div class="form-group">
-                                                <label class="form-label">Min Score<span id="alert">*</span></label>
-                                                <input class="form-control m-input number-only-input" type="text" placeholder="Enter Min Score" name="scoring_min_range" value="<?=isset($edit_data) ? $edit_data->scoring_min_range : '';?>" required="">
-                                            </div>
-                                        </div>
-                                        <div class="col-md-4"> 
-                                            <div class="form-group">
-                                                <label class="form-label">Max Score<span id="alert">*</span></label>
-                                                <input class="form-control m-input number-only-input" type="text" placeholder="Enter Max Score" name="scoring_max_range" value="<?=isset($edit_data) ? $edit_data->scoring_max_range : '';?>" required="">
-                                            </div>
-                                        </div>
-                                        <!-- // @mitesh@22042024#scoring_in_hidden_question -->
-                                        <div class="col-md-4">
-                                            <div class="form-group">
-                                                <label class="form-label">Step Range<span id="alert">*</span></label>
-                                                <input class="form-control m-input number-only-input" type="text" placeholder="Enter Step Range" name="scoring_step_range" value="<?=isset($edit_data) ? $edit_data->scoring_step_range : '';?>" required="">
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
 
-                                <div id="materialOption" style="<?=isset($edit_data) && $edit_data->answer_type == "Material" ? '' : 'display: none;';?>">
-                                    <div class="form-group d-flex">
-                                        <div class="m-checkbox-inline">
-                                            <label class="m-checkbox m-checkbox--brand">
-                                                <input type="checkbox" value="1" name="is_value" <?=($edit_data && $edit_data->is_value == 1) ? "checked": ''; ?> /> Is value
-                                                <span></span>
-                                            </label>
-                                        </div>
-                                        <div class="m-radio-inline ml-3">
-                                            <label class="m-radio">
-                                                <input type="radio" <?=($edit_data->is_value_operation == 2) ? "checked": ''; ?> name="is_value_operation" value="2" /> Plus
-                                                <span></span>
-                                            </label>
-                                            <label class="m-radio">
-                                                <input type="radio" <?=($edit_data->is_value_operation == 1) ? "checked": ''; ?> name="is_value_operation" value="1" <?=!$edit_data ? 'checked' : '';?> /> Minus
-                                                <span></span>
-                                            </label>
-                                        </div>
-                                    </div>
-                                    <div class="form-group">
-                                        <label class="form-label">Material</label>
-                                        <select placeholder="Select Material" class="form-control m-input m-select2" id="question_material" name="question_material[]" multiple="" style="width: 100%;">
-                                            <option value="">---Select Material---</option>
-                                            <?php foreach ($material_list as $mkey => $mvalue) {
-                                                if($edit_data && in_array($mvalue->material_id, explode(',', $edit_data->question_material))) {
-                                                    $selected = "selected";
-                                                }else{
-                                                    $selected = "";
-                                                }
-                                            ?>
-                                            <option value="<?=$mvalue->material_id;?>" <?=$selected;?>><?=$mvalue->material_name;?></option>
-                                            <?php } ?>
-                                        </select>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="extraChecks">
-                                <div class="ImageRequiredCheck" style="<?=isset($edit_data) && $edit_data->answer_type == "Image" ? '' : 'display: none;';?>">
-                                    <div class="form-group d-flex">
-                                        <div class="m-checkbox-inline">
-                                            <label class="m-checkbox m-checkbox--brand">
-                                                <input type="checkbox" value="1" name="image_attachment_mandatory" <?=$edit_data && $edit_data->image_attachment_mandatory ? 'checked' : '';?> /> Image Attachment Mandatory
-                                                <span></span>
-                                            </label>
-                                        </div>
-                                    </div>
-                                    <!-- <input type="checkbox" name="image_attachment_mandatory" value="1" <?=$edit_data && $edit_data->image_attachment_mandatory ? 'checked' : '';?> style="width: 20px;height: 20px;"><span style="vertical-align: top;margin-left: 10px">Image Attachment Mandatory</span> -->
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="m-portlet__foot m-portlet__foot--fit">
-                    <div class="m-form__actions">
-                        <div class="row">
-                            <div class="col-12">
-                                <button type="Submit" class="btn btn-success">
-                                    Submit
-                                </button>
-                                <a href="<?=site_url();?>admin/formviaform/option/question/add/<?=$fvf_main_field_id;?>" class="btn btn-secondary">
-                                    Cancel
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    
+    <h4 style="text-align: center;color: darkblue;"><?=$question_name;?></h4>
     
     <!-- Question start -->
-    <?php /*
     <div class="row">
         <div class="col-md-12 mb-3" style="text-align: right;">
             <a class="btn btn-primary" href="<?=site_url();?>admin/formviaform/main/field/sections-questions/<?=$fvf_main_form_id;?>/<?=$fvf_section_id;?>">Back to Question</a>
@@ -630,15 +304,14 @@ $this->load->view("layout/header");
             </div>
         </div>
     </div>
-    */ ?>
     <!-- end question -->
 
     <div class="m-portlet m-portlet--mobile">
         <div class="m-portlet__body">
             <div id="questionListFilter" class="table-responsive">
-                <!-- <div class="form-group">
+                <div class="form-group">
                     <span class="btn btn-blueButton resetFilter">Reset</span>
-                </div> -->
+                </div>
                 <table id="sample_1" class="table-bordered display nowrap" style="width:100%">
                     <thead>
                         <tr>
@@ -658,17 +331,8 @@ $this->load->view("layout/header");
                             <td><?=$value->option_name;?></td>
                             <td><?=$value->answer_type;?></td>
                             <td>
-                                <div class="dropdown">
-                                    <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
-                                        <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">
-                                    </a>
-                                    <div class="dropdown-menu dropdown-menu-right">
-                                        <a title="Edit" class="dropdown-item" href="<?=site_url();?>admin/formviaform/option/question/add/<?=$fvf_main_field_id;?>?opt_question_id=<?=$value->opt_question_id;?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>
-                                        <a title="Delete" class="dropdown-item" href="<?=site_url();?>admin/formviaform/option/question/delete/<?=$value->opt_question_id;?>" onclick="return confirm('Are you sure want to delete?')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
-                                    </div>
-                                </div>
-                                <!-- <a href="<?=site_url();?>admin/formviaform/option/question/add/<?=$fvf_main_field_id;?>?opt_question_id=<?=$value->opt_question_id;?>"><i class="flaticon-edit-1 editIcon"></i></a>
-                                <a href="<?=site_url();?>admin/formviaform/option/question/delete/<?=$value->opt_question_id;?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon"></i></a> -->
+                                <a href="<?=site_url();?>admin/formviaform/option/question/add/<?=$fvf_main_field_id;?>?opt_question_id=<?=$value->opt_question_id;?>"><i class="flaticon-edit-1 editIcon"></i></a>
+                                <a href="<?=site_url();?>admin/formviaform/option/question/delete/<?=$value->opt_question_id;?>" onclick="return confirm('Are you sure want to delete?')"><i class="fa fa-trash-o deleteIcon"></i></a>
                             </td>
                         </tr>
                         <?php
@@ -684,24 +348,10 @@ $this->load->view("layout/header");
 </div>
 
 <?php $this->load->view("layout/footer");?>
-<?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
 <script type="text/javascript">
     $('#sample_1').dataTable({
-        "bSort":false,
-        "ordering": false,
         order: [],
-        dom: 'fBrtlip',
-        scrollX: true,
-        buttons: [
-            //'excel'
-        ],
-        "language": {
-            "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
-            "searchPlaceholder": "Search",
-            "lengthMenu": '_MENU_ items per page',
-            "info": '_START_ - _END_ of _TOTAL_ items',
-        },
         aoColumnDefs: [
             {
                 bSortable: false,

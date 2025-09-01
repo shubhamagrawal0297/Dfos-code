@@ -37,7 +37,13 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
         $array_arg = array("company_id"=>$this->company_id,"module_id"=>$this->module_id);
         $data['material_list'] = $this->MaterialModel->getAssignedMaterialDropdown($array_arg);
 
-        $this->load->view('form_via_form/question/option/opt_question_list',$data);
+        //@bhavesh@01092025 - New design for section questions
+        if(isset($selected_theme) && $selected_theme == 2){ 
+            $this->load->view('form_via_form/question/option/opt_question_list_new',$data);
+        } else {
+            $this->load->view('form_via_form/question/option/opt_question_list',$data);
+        }
+        
     }
     public function optionQuestionStore()
     {
@@ -133,4 +139,5 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
             $this->Sitefunction->deleteData("form_via_form_main_fields_opt_question_options","ans_opt_question_id",$id);
         }
     }
+
 }

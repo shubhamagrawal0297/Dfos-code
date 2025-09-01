@@ -1,13 +1,34 @@
 <?php $this->load->view("layout/header"); ?>
 <style>
-    
+    .questions-name {
+        background-color: lightgray;
+        padding: 15px;
+        border-radius: 10px;
+        font-size: 15px;
+        margin-bottom: 15px;
+        cursor: pointer;
+    }
+    .questions-name > li{
+        list-style: none;
+    }
+    .questions-name>li>span>strong {
+        padding: 5px;
+        color: black;
+        font-weight: bold;
+        margin-bottom: 0;
+    }
+    .questions-name > li > strong{
+        padding: 5px;color: black;font-weight: bold;margin-bottom: 0;
+    }
+    .ui-state-highlight {
+        height: 3.2rem; /* Adjust height to match your sections */
+        background-color: #f0f0f0; /* Light background color */
+        border: 2px dashed #ccc; /* Dashed border */
+        margin-bottom: 10px;
+    }
 </style>
 <link rel="stylesheet" href="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.css">
 <div class="m-content">
-    <div class="row ml-1">
-        <a href="<?=$redirect;?>" class="btn btn-white float-left" style="width: 75px;"> Back </a>
-    </div>
-    <?php /*
     <div class="row">
         <div class="col-md-2">
             <!-- @kiran@10092024 - Bug :- change preview button in question list screen not working  -->
@@ -20,68 +41,27 @@
             <input type='button' value='Save Sequence' class="btn btn-primary mb-3" style="float: right;" onclick='saveOrder();'/>
         </div>
     </div>
-    */?>
 
     <!-- <input type='button' value='Save Sequence' class="btn btn-primary mb-3" style="float: right;" onclick='saveOrder();'/> -->
 
-    <div class="m-portlet m-portlet--mobile bg-white mt-4 rounded-12">
-        <div class="m-portlet__head">
-            <div class="m-portlet__head-caption">
-                <div class="m-portlet__head-title">
-                    <h3 class="m-portlet__head-text">
-                        Change Questions Sequence - <?= $section_data->fvf_section_name ?>
-                    </h3>
-                </div>
-            </div>
-        </div>
-        <div class="m-portlet__body">
-            <div class="m-portlet__body">
-                <div class="section-list-container sortable-questions">
-                    <?php foreach($questions as $key=>$question) : ?>
-                        <div class="questions-name">
-                            <li id="<?= $question->fvf_main_field_id ?>" class="question" data-section-id="<?= $question->fvf_section_id ?>" sort="<?=$question->order_sequence;?>">
-                                <img src="<?= site_url(); ?>assets/image_used/Frame 1618873294.svg" />
-                                <span><strong><?= $question->fvf_main_field_name ?></strong></span>
-                                <span style="float: right; margin-top: 10px;"><strong>(<?= $question->fvf_main_field_type ?>)</strong></span>
-                                <img class="dragIcon" src="<?= site_url(); ?>assets/image_used/drag-icon.svg" />
-                            </li>
-                        </div>
-                    <?php endforeach; ?>
-                </div>
-                <!-- <input type='button' value='Save Sequence' class="btn btn-primary" style="float: right;" onclick='saveOrder();' /> -->
-            </div>
-            <div class="m-portlet__foot m-portlet__foot--fit">
-                <div class="m-form__actions text-left">
-                    <div class="row">
-                        <div class="col-12">
-                            <button type="button" class="btn btn-success" onclick='saveOrder();'>
-                                Save
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <!-- <div class="m-portlet__body" style="padding-bottom: 3.2rem ;">
+    <div class="m-portlet m-portlet--mobile">
+        <div class="m-portlet__body" style="padding-bottom: 3.2rem ;">
             <div class="section-list-container sortable-questions">
                 <?php foreach($questions as $key=>$question) : ?>
                     <div class="questions-name">
                         <li id="<?= $question->fvf_main_field_id ?>" class="question" data-section-id="<?= $question->fvf_section_id ?>" sort="<?=$question->order_sequence;?>">
-                            <img src="<?= site_url(); ?>assets/image_used/Frame 1618873294.svg" />
                             <span><strong><?= $question->fvf_main_field_name ?></strong></span>
                             <span style="float: right;"><strong>(<?= $question->fvf_main_field_type ?>)</strong></span>
-                            <img class="dragIcon" src="<?= site_url(); ?>assets/image_used/drag-icon.svg" />
                         </li>
                     </div>
                 <?php endforeach; ?>
             </div>
             <input type='button' value='Save Sequence' class="btn btn-primary" style="float: right;" onclick='saveOrder();'/>
-        </div> -->
+        </div>
         <div id="questions-container"></div>
     </div>
 </div>
 <?php $this->load->view("layout/footer"); ?>
-<?php $this->load->view("layout/newDesignJsCss");?>
 <script src="<?= site_url(); ?>assets/externaljscss/jquery/jquery-ui.js"></script>
 
 <script type="text/javascript">

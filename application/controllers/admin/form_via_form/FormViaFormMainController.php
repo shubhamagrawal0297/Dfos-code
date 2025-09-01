@@ -27,6 +27,8 @@ class FormViaFormMainController extends CI_Controller
         $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
         $this->plant_id = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
         $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
+
+        $this->selected_theme = isset($this->session->userdata("is_user_logged_in")['selected_theme']) ? $this->session->userdata("is_user_logged_in")['selected_theme'] : 1;
     }
 
     /* main form start */
@@ -1092,7 +1094,12 @@ class FormViaFormMainController extends CI_Controller
 
         $data['fvf_main_form_id'] = $fvf_main_form_id;
 
-        $this->load->view('form_via_form/main/new/form_via_form_main_infra_setup', $data);
+        //@bhavesh@01092025 - New design for section questions
+        if($this->selected_theme == 2){
+            $this->load->view('form_via_form/main/new/form_via_form_main_infra_setup_new', $data);
+        } else {
+            $this->load->view('form_via_form/main/new/form_via_form_main_infra_setup', $data);
+        }
     }
 
     /* Checksheet gallery*/
@@ -1122,7 +1129,12 @@ class FormViaFormMainController extends CI_Controller
 
         endforeach;
 
-        $this->load->view("form_via_form/checksheet_gallery/list", ["checksheet_data" => $checksheet_data, "gallery_images" => $gallery_images]);
+        //@bhavesh@01092025 - New design for section questions
+        if($this->selected_theme == 2){
+            $this->load->view("form_via_form/checksheet_gallery/list_new", ["checksheet_data" => $checksheet_data, "gallery_images" => $gallery_images]);
+        } else {
+            $this->load->view("form_via_form/checksheet_gallery/list", ["checksheet_data" => $checksheet_data, "gallery_images" => $gallery_images]);
+        }
     }
 
     /* Checksheet control*/
