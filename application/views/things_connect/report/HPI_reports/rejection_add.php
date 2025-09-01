@@ -113,7 +113,7 @@
                         <?php endif;?>
                         <?php if($cl_rejection_reason->is_display): ?>
                             <td>
-                                <select class="form-control m-input" name="rejection_id[]" required >
+                                <select class="form-control resonSelect m-input" name="rejection_id[]" required >
                                     <option value="">Select Reason</option>
                                     <?php if(!empty($rejection_list)) : ?>
                                         <?php foreach ($rejection_list as $rkey => $rvalue) : ?>
@@ -176,7 +176,7 @@
                         <?php endif;?>
                         <?php if($cl_rejection_reason->is_display): ?>
                             <td>
-                                <select class="form-control m-input" name="rejection_id[]" required >
+                                <select class="form-control resonSelect m-input" name="rejection_id[]" required >
                                     <option value="">Select Reason</option>
                                     <?php if(!empty($rejection_list)) : ?>
                                         <?php foreach ($rejection_list as $rkey => $rvalue) : ?>
@@ -228,6 +228,11 @@
         "info":     false,
         "searching": false
     });
+
+    $(".resonSelect").select2({
+        dropdownParent: $('#editModalData')
+    });
+
     <?php if(!empty($dataList)) { ?>
         var q_countar = "<?=count($dataList);?>";
     <?php }else{ ?>
@@ -248,7 +253,7 @@
             row_html += '<td><input type="number" class="form-control m-input" value="0" name="rejection_weight[]" id="rejectionWeight_'+q_countar+'"  step="any"></td>';
         <?php endif;?>
         <?php if($cl_rejection_reason->is_display): ?>
-            row_html += '<td><select class="form-control m-input" name="rejection_id[]" required ><option value="">Select Reason</option><?php if(!empty($rejection_list)) : ?><?php foreach ($rejection_list as $rkey => $rvalue) : ?><option value="<?=$rvalue->id;?>"><?=$rvalue->reason;?></option><?php endforeach; ?><?php endif; ?><option value="123456" >Rework/Trial</option></select></td>';
+            row_html += '<td><select class="form-control m-input" id="resonSelect'+q_countar+'" name="rejection_id[]" required ><option value="">Select Reason</option><?php if(!empty($rejection_list)) : ?><?php foreach ($rejection_list as $rkey => $rvalue) : ?><option value="<?=$rvalue->id;?>"><?=$rvalue->reason;?></option><?php endforeach; ?><?php endif; ?><option value="123456" >Rework/Trial</option></select></td>';
         <?php endif;?>
         <?php if($cl_station_master->is_display): ?>
             row_html += '<td><select class="form-control m-input" name="station_master_id[]" ><option value="">Select Station Master</option><?php if(!empty($station_master_list)) : ?><?php foreach ($station_master_list as $mkey => $mvalue) : ?><option value="<?=$mvalue->id;?>" ><?=$mvalue->master_name;?></option><?php endforeach; ?><?php endif; ?></select></td>';
@@ -260,8 +265,10 @@
             row_html += '<td id="status"><i style="float: left;cursor: pointer;" class="fa fa-close ml-3 remove_kpi" data-id="" data-rel="checkboxOptionTable"></i></td>';
         <?php endif;?>
         row_html += '</tr>';
-
         $("#sample_2").append(row_html);
+
+        $("#resonSelect" + q_countar).select2({dropdownParent: $('#editModalData')});
+        
         $("input[type='number']").bind("input", function() {
             var total_usedtime = 0;
             $("input[name='rejection_quantity[]']").each(function () {

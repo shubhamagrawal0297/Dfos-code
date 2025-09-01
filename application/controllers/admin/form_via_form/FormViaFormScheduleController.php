@@ -329,7 +329,12 @@ class FormViaFormScheduleController extends CI_Controller
 
             if ($fvf_schedule_users && $fvf_main_form_id) {
                 $array_noti = array("user_id" => $this->user_id, "schedule_user" => $fvf_schedule_users, "module_id" => $this->module_id, "fvf_main_form_id" => $fvf_main_form_id, "fvf_schedule_id" => $inserted_id);
-                $this->NotificationModel->sendProcessScheduleUserNotification($array_noti);
+                try {
+                    $this->NotificationModel->sendProcessScheduleUserNotification($array_noti);
+                } catch (\Throwable $e) {
+                    // Log the error if needed, but do not stop the process
+                    log_message('error', 'Notification error: ' . $e->getMessage());
+                }
             }
 
             if ($is_ajax_edit) {

@@ -109,7 +109,7 @@
                         <?php endif;?>
                         <?php if($cl_downtime_reason->is_display): ?>
                             <td>
-                                <select class="form-control m-input" name="rejection_id[]" onchange="updateSubReason(this,'<?=($key + 1);?>')" required >
+                                <select class="form-control resonSelect m-input" name="rejection_id[]" onchange="updateSubReason(this,'<?=($key + 1);?>')" required >
                                     <option value="">Select Reason</option>
                                     <?php if(!empty($rejection_list)) : ?>
                                         <?php foreach ($rejection_list as $rkey => $rvalue) : ?>
@@ -185,7 +185,7 @@
                         <?php endif;?>
                         <?php if($cl_downtime_reason->is_display): ?>
                             <td>
-                                <select class="form-control m-input"  name="rejection_id[]" onchange="updateSubReason(this,1)" required >
+                                <select class="form-control resonSelect m-input"  name="rejection_id[]" onchange="updateSubReason(this,1)" required >
                                     <option value="">Select Reason</option>
                                     <?php if(!empty($rejection_list)) : ?>
                                         <?php foreach ($rejection_list as $rkey => $rvalue) : ?>
@@ -252,6 +252,10 @@
         "info":     false,
         "searching": false
     });
+    
+    $(".resonSelect").select2({
+        dropdownParent: $('#downtimeReasonModel')
+    });
     <?php if(!empty($dataList)) { ?>
         var q_countar = "<?=count($dataList);?>";
     <?php }else{ ?>
@@ -276,7 +280,7 @@
         <?php endif;?>
 
         <?php if($cl_downtime_reason->is_display): ?>
-            row_html += '<td><select class="form-control m-input" name="rejection_id[]" onchange="updateSubReason(this,'+ q_countar +')" required ><option value="">Select Reason</option><?php if(!empty($rejection_list)) : ?><?php foreach ($rejection_list as $rkey => $rvalue) : ?><option value="<?=$rvalue->id;?>"><?=$rvalue->reason;?></option><?php endforeach; ?><?php endif; ?><option value="123456">Planned Downtime</option><option value="123457">Preventive Maintenance</option><option value="123458">Tool Preventive Maintenance</option><option value="123459">Other Downtime No Plan</option></select></td>';
+            row_html += '<td><select class="form-control m-input" id="resonSelect'+q_countar+'" name="rejection_id[]" onchange="updateSubReason(this,'+ q_countar +')" required ><option value="">Select Reason</option><?php if(!empty($rejection_list)) : ?><?php foreach ($rejection_list as $rkey => $rvalue) : ?><option value="<?=$rvalue->id;?>"><?=$rvalue->reason;?></option><?php endforeach; ?><?php endif; ?><option value="123456">Planned Downtime</option><option value="123457">Preventive Maintenance</option><option value="123458">Tool Preventive Maintenance</option><option value="123459">Other Downtime No Plan</option></select></td>';
         <?php endif;?>
 
         <?php if($cl_sub_reason->is_display && $is_sub_reason_show && !$report_type): ?>
@@ -302,6 +306,10 @@
         // console.log(row_html);
         // 
         $("#sample_2").append(row_html);
+
+        $("#resonSelect" + q_countar).select2({dropdownParent: $('#downtimeReasonModel')});
+
+
         $("input[type='number']").bind("input", function() {
             var total_usedtime = 0;
             $("input[name='downtime_minutes[]']").each(function () {
