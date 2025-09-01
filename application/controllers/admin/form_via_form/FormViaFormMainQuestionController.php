@@ -3114,6 +3114,11 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         $answer_remark_label = $this->input->post("answer_remark_label"); //@kiran@03072025#feature_answer_remark_label
 
+        //@kiran@01092025#isrepeatquestion
+        $is_repeat_question = $this->input->post("is_repeat_question");
+        $repeat_question_label = $this->input->post("repeat_question_label");
+        //end
+
         //  echo '<pre>';
         // print_r($_POST);
         // die;
@@ -3284,6 +3289,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                 "question_prefix" => $question_prefix[$qkey] ? $question_prefix[$qkey] : '', //@maulik@12-11-2024 ##-question-prefix
                 "question_nc_approvers" => isset($question_nc_approvers[$qkey]) && is_array($question_nc_approvers[$qkey]) ? implode(',', $question_nc_approvers[$qkey]) : null, //@kiran@10012025#questionncapprovers
                 "answer_remark_label" => $answer_remark_label[$qkey] ? $answer_remark_label[$qkey] : null, //@kiran@03072025#feature_answer_remark_label
+                "is_repeat_question" => $is_repeat_question[$qkey] ? 1 : 0, //@kiran@01092025#isrepeatquestion
+                "repeat_question_label" => $repeat_question_label[$qkey] ? $repeat_question_label[$qkey] : null, //@kiran@01092025#isrepeatquestion
             );
             //@udit 17022024  attachment add 
             if (isset($model_type[$qkey]) && $model_type[$qkey] == 'Attachment') {
