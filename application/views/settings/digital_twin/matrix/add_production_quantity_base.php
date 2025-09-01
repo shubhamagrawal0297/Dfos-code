@@ -856,9 +856,9 @@ $this->load->view("layout/header");
 	});
 	// end
 
-	//@bhavesh@10062025 - view detail button click
-	$(".viewDetailBtn").on("click", function(){
-    	var active_multipler = $(this).attr('rel_am');
+	// @Nilesh@06082025## view detail button click model not showing bugs resolved in amber
+	$("#sample_1").on("click", ".viewDetailBtn", function(){
+		var active_multipler = $(this).attr('rel_am');
 		var total_plan_production = $(this).attr('rel_tpp');
 		var planned_production_sec = $(this).attr('rel_pps');
 		var production_weight = $(this).attr('rel_ppw');
@@ -867,7 +867,7 @@ $this->load->view("layout/header");
 		var total_available_min = $(this).attr('rel_tam');
 		var plan_npa = $(this).attr('rel_pn');
 
-    	$(".active_multipler").text(active_multipler);
+		$(".active_multipler").text(active_multipler);
 		$(".total_plan_production").text(total_plan_production);
 		$(".planned_production_sec").text(planned_production_sec);
 		$(".production_weight").text(production_weight);
@@ -876,7 +876,30 @@ $this->load->view("layout/header");
 		$(".total_available_min").text(total_available_min);
 		$(".plan_npa").text(plan_npa);
     	$('#viewDetailModel').modal('toggle');
-    });
+	});
+	// end
+
+	//@bhavesh@10062025 - view detail button click
+	// $(".viewDetailBtn").on("click", function(){
+    // 	var active_multipler = $(this).attr('rel_am');
+	// 	var total_plan_production = $(this).attr('rel_tpp');
+	// 	var planned_production_sec = $(this).attr('rel_pps');
+	// 	var production_weight = $(this).attr('rel_ppw');
+	// 	var production_weight_min = $(this).attr('rel_pwm');
+	// 	var production_energy = $(this).attr('rel_pe');
+	// 	var total_available_min = $(this).attr('rel_tam');
+	// 	var plan_npa = $(this).attr('rel_pn');
+
+    // 	$(".active_multipler").text(active_multipler);
+	// 	$(".total_plan_production").text(total_plan_production);
+	// 	$(".planned_production_sec").text(planned_production_sec);
+	// 	$(".production_weight").text(production_weight);
+	// 	$(".production_weight_min").text(production_weight_min);
+	// 	$(".production_energy").text(production_energy);
+	// 	$(".total_available_min").text(total_available_min);
+	// 	$(".plan_npa").text(plan_npa);
+    // 	$('#viewDetailModel').modal('toggle');
+    // });
 
 </script>
 <script src="<?=site_url();?>assets/demo/demo3/custom/components/forms/widgets/bootstrap-switch.js" type="text/javascript"></script>

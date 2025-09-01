@@ -324,12 +324,18 @@ $this->load->view("layout/header");
 		// Calculate the time difference
 		var duration = moment.duration(endDate.diff(startDate));
 		var hours = duration.asHours();
+
+		// var hours = duration.asHours();
+
+    	// Round to 2 decimal places
+    	var roundedHours = parseFloat(hours.toFixed(2));
+
 		if(start_day_status == '' || end_day_status == '') {
 			hours = 0;
 			$('#total_hours').val(hours);
 		} else {
 			//hours = hours.toFixed(2); // Round to 2 decimal places
-			$('#total_hours').val(hours);
+			$('#total_hours').val(roundedHours);
 		}
 		//$('#total_hours').val(hours);
 		// total_hours

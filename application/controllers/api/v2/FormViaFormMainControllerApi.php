@@ -1042,7 +1042,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
         
         //$formdata = $this->FormViaFormMainModel->getMainFormDetailApi($fvf_main_form_id);//@kiran@27052025 - line commented
         //@kiran@27052025 - new code added with deleted_at check and status check
-        $formdata = $this->db->select('fv.fvf_main_form_id, fv.fvf_main_form_name, fv.is_fvf_main_site, fv.is_fvf_main_plant, fv.is_fvf_main_area, fv.is_signature, fv.control_number, fv.fvf_main_type, fv.is_section_wise_audit, fv.module_id, fv.is_section_shift_audit, fv.is_section_show, fv.is_section_shift_timecheck, fv.assigned_users')
+        $formdata = $this->db->select('fv.fvf_main_form_id, fv.fvf_main_form_name, fv.is_fvf_main_site, fv.is_fvf_main_plant, fv.is_fvf_main_area, fv.is_signature, fv.control_number, fv.fvf_main_type, fv.is_section_wise_audit, fv.module_id, fv.is_section_shift_audit, fv.is_section_show, fv.is_section_shift_timecheck, fv.assigned_users,fvf_main_form_status')
             ->from('form_via_form_main_forms fv')
             ->where('fvf_main_form_id', $fvf_main_form_id)
             ->where('deleted_at','0000-00-00 00:00:00')
@@ -1130,7 +1130,11 @@ class FormViaFormMainControllerApi extends REST_Controller {
         }
         //end
 
-        $is_deleted = $this->db->query("DELETE FROM form_via_form_main_audits WHERE fvf_main_audit_id = '".$fvf_main_audit_id."' AND is_draft_save = 1");
+        //@kiran@11082025 - Hard delete code removed and soft delete code added
+        $current_datetime = CURRENT_DATETIME;
+        $is_deleted = $this->db->query("UPDATE form_via_form_main_audits SET deleted_at = '{$current_datetime}' WHERE fvf_main_audit_id = '{$fvf_main_audit_id}' AND is_draft_save = 1");
+        $is_deleted = $this->db->query("UPDATE form_via_form_main_audit_answers SET deleted_at = '{$current_datetime}' WHERE fvf_main_audit_id = '{$fvf_main_audit_id}'");
+        //end@kiran
         
         $status = "success";
         $message = "Draft deleted successfully";
@@ -1492,6 +1496,14 @@ class FormViaFormMainControllerApi extends REST_Controller {
         
         $is_updated = $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$fvf_main_ans_id,$update_ans);
 
+        //@mitesh@02072025#HiddenQuestionDrillDown - Soft Delete the existing answers if found
+        $existingRefAuditIds = $this->Sitefunction->fetchDataSingleRow("form_via_form_main_opt_quest_audits",['fvf_main_ans_id'=>$fvf_main_ans_id],"GROUP_CONCAT(fvf_main_op_quest_audit_id) as fvf_main_op_quest_audit_id_list");
+        $existingRefAuditIds = $existingRefAuditIds->fvf_main_op_quest_audit_id_list;
+        if($existingRefAuditIds)
+        {
+            $this->db->query("UPDATE form_via_form_main_opt_quest_audits SET deleted_at = '".CURRENT_DATETIME."' WHERE ref_fvf_main_op_quest_audit_id IN ($existingRefAuditIds)");
+        }
+
         //@kiran@04072024#hideqnauditedit
         if($answer_data->fvf_main_field_type == 'Dropdown'):
             $option_question_answer_decode = $option_question_answer ? json_decode($option_question_answer) : false;
@@ -1504,19 +1516,57 @@ class FormViaFormMainControllerApi extends REST_Controller {
                         "opt_question_name"=>$opqn_answer->opt_question_name,
                         "answer_type"=>$opqn_answer->answer_type,
                         "fvf_main_op_quest_answer"=> ($opqn_answer->fvf_main_op_quest_answer !=='') ? $opqn_answer->fvf_main_op_quest_answer : "",
-                        "fvf_main_op_quest_answer_remark"=>$opqn_answer->fvf_main_op_quest_answer_remark ?? "",
+                        //"fvf_main_op_quest_answer_remark"=>$opqn_answer->fvf_main_op_quest_answer_remark ?? "",//@mitesh@25072025#NextLevelHiddenQuestionRemark - Code line commented
                         "is_value"=>$opqn_answer->is_value ? $opqn_answer->is_value : NULL,
                         "ans_opt_question_id" => $opqn_answer->ans_opt_question_id ? $opqn_answer->ans_opt_question_id : null, //@kiran@05022025#dropdownoptionquestionaudit
                         "ans_opt_question_value" => $opqn_answer->ans_opt_question_value !=='' ? $opqn_answer->ans_opt_question_value : null, //@kiran@05022025#dropdownoptionquestionaudit
+                        "fvf_main_op_quest_answer_remark" => $opqn_answer->answer_remark !=='' ? $opqn_answer->answer_remark : null, //@mitesh@25072025#NextLevelHiddenQuestionRemark
                         "updated_at"=>CURRENT_DATETIME
                     );
-                    $hideAuditData = $this->Sitefunction->fetchData("form_via_form_main_opt_quest_audits",array("opt_question_id"=>$opqn_answer->opt_question_id,"fvf_main_ans_id"=>$fvf_main_ans_id),"fvf_main_op_quest_audit_id")[0] ?? false;
+                    
+                    //@mitesh@02072025#HiddenQuestionDrillDown - if audit id found then update the record against it 
+                    if(isset($opqn_answer->fvf_main_op_quest_audit_id) && $opqn_answer->fvf_main_op_quest_audit_id)
+                    {
+                        $whereCondition = array("fvf_main_op_quest_audit_id"=>$opqn_answer->fvf_main_op_quest_audit_id);
+                    }
+                    else
+                    {
+                        $whereCondition = array("opt_question_id"=>$opqn_answer->opt_question_id,"fvf_main_ans_id"=>$fvf_main_ans_id);
+                    }
+
+                    $hideAuditData = $this->Sitefunction->fetchData("form_via_form_main_opt_quest_audits",$whereCondition,"fvf_main_op_quest_audit_id")[0] ?? false;
+
                     if($hideAuditData):
+                        $insertHideQn['deleted_at'] = "0000-00-00 00:00:00"; //@mitesh@02072025#HiddenQuestionDrillDown - Update the deleted flag if record matched
                         $this->Sitefunction->updateData("form_via_form_main_opt_quest_audits","fvf_main_op_quest_audit_id",$hideAuditData->fvf_main_op_quest_audit_id,$insertHideQn);
                     else:
                         $insertHideQn['created_at'] = CURRENT_DATETIME;
-                        $this->Sitefunction->insertData("form_via_form_main_opt_quest_audits",$insertHideQn);
+                        $inserted_id = $this->Sitefunction->insertData("form_via_form_main_opt_quest_audits",$insertHideQn);
+
+                        // @mitesh@02072025#HiddenQuestionDrillDown - Map the audit id with ref audit id
+                        $refHiddenDrilldown = $this->getRefHiddenDrilldown($opqn_answer->opt_question_id,$fvf_main_ans_id);
+                        if($refHiddenDrilldown && $refHiddenDrilldown->fvf_main_op_quest_audit_id)
+                        {
+                            $ref_fvf_main_op_quest_audit_id = $inserted_id;
+                            $updateData = [
+                                'ref_fvf_main_op_quest_audit_id'=>$refHiddenDrilldown->fvf_main_op_quest_audit_id,
+                                'fvf_main_ans_id'=>null, #Updating fvf_main_ans_id as null due to avoid report related changes, as it fetch all data related to fvf_main_ans_id, To get this ans id we can join on same table with PK =  fvf_main_op_quest_audit_id with ref_fvf_main_op_quest_audit_id
+                            ];
+                            $this->Sitefunction->updateData("form_via_form_main_opt_quest_audits","fvf_main_op_quest_audit_id",$ref_fvf_main_op_quest_audit_id,$updateData);
+
+                            /*
+                            To get all record based on answer id use below query 
+
+                            SELECT a.*
+                            FROM form_via_form_main_opt_quest_audits a
+                            LEFT JOIN form_via_form_main_opt_quest_audits b 
+                                ON a.ref_fvf_main_op_quest_audit_id = b.fvf_main_op_quest_audit_id
+                            WHERE a.fvf_main_ans_id = 1442737 OR b.fvf_main_ans_id = 1442737
+
+                            */
+                        }
                     endif;
+
                 endforeach;
             else:
                 //Delete data in-case of no answer selected for qn
@@ -1597,6 +1647,18 @@ class FormViaFormMainControllerApi extends REST_Controller {
         $message = "Answer Updated";
         $techfiles = (object) array();
         $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
+    }
+
+    //@mitesh@02072025#HiddenQuestionDrillDown
+    public function getRefHiddenDrilldown($opt_question_id,$fvfMainAnsId)
+    {
+        $this->db->select('a.fvf_main_op_quest_audit_id');
+        $this->db->from('form_via_form_main_fields_opt_questions f');
+        $this->db->join('form_via_form_main_opt_quest_audits a', 'f.rel_opt_question_id = a.opt_question_id');
+        $this->db->where('f.opt_question_id', $opt_question_id);
+        $this->db->where('a.fvf_main_ans_id', $fvfMainAnsId);
+        $query = $this->db->get();
+        return $query->row(); // returns a single object
     }
     
     public function formDataUniqueNumber_post(){
@@ -2126,6 +2188,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
         //@kiran@05022025#dropdownoptionquestionaudit
         $ans_opt_question_id = trim($this->input->post("ans_opt_question_id"));
         $ans_opt_question_value = trim($this->input->post("ans_opt_question_value"));
+        $hidden_answer_remark = trim($this->input->post("answer_remark"));//@mitesh@24072025#NextLevelHiddenQuestionRemark
         
         if(!$user_id || !$fvf_main_op_quest_audit_id) {
             $status = 'incomplete';
@@ -2156,6 +2219,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
             "fvf_main_op_quest_answer"=>$fvf_main_op_quest_answer,
             "ans_opt_question_id" => $ans_opt_question_id ? $ans_opt_question_id : null,
             "ans_opt_question_value" => $ans_opt_question_value !=='' ? $ans_opt_question_value : null,
+            "fvf_main_op_quest_answer_remark" => $hidden_answer_remark,//@mitesh@24072025#NextLevelHiddenQuestionRemark
         );
         $is_updated = $this->Sitefunction->updateData("form_via_form_main_opt_quest_audits","fvf_main_op_quest_audit_id",$fvf_main_op_quest_audit_id,$update_ans);
 

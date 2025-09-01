@@ -1176,11 +1176,30 @@ Class FormViaFormMainModel extends CI_Model
             return array();
         }   
     }
+
+    // @mitesh@02072025#HiddenQuestionDrillDown 
+    public function getOptionDrilldownQuestionList($question_id)
+    {
+        $this->db->select('qa.*,op.ans_opt_question_name as option_name');
+        $this->db->from("form_via_form_main_fields_opt_questions qa");
+        $this->db->join("form_via_form_main_fields_opt_question_options op","op.ans_opt_question_id = qa.rel_option_id");
+        $this->db->where("qa.rel_opt_question_id", $question_id);
+        $this->db->where("qa.deleted_at","0000-00-00 00:00:00");
+        $this->db->group_by("qa.opt_question_id");
+        $res = $this->db->get();
+        if ($res->num_rows() > 0){
+            return $res->result();
+        }else{
+            return array();
+        }  
+    }
+
     public function getOptQuesOptions($question_id,$type)
     {
         $this->db->select('*');
         $this->db->where("opt_question_id", $question_id);
         $this->db->where("answer_type",$type);
+        $this->db->where("deleted_at",'0000-00-00 00:00:00');//@mitesh@14072025#BugDeleteHiddenOptions - To removed deleted options
         $res_login = $this->db->get("form_via_form_main_fields_opt_question_options");
         if ($res_login->num_rows() > 0)
         {
@@ -1219,6 +1238,7 @@ Class FormViaFormMainModel extends CI_Model
     }
     public function getFvfOptionQuestionOptionsApi($question_id){
         $this->db->where("opt_question_id", $question_id);
+        $this->db->where("deleted_at", "0000-00-00 00:00:00");//@mitesh@14072025#BugDeleteHiddenOptions - To removed deleted options
         $res = $this->db->get("form_via_form_main_fields_opt_question_options");
         if ($res->num_rows() > 0){
             return $res->result();
@@ -1269,7 +1289,7 @@ Class FormViaFormMainModel extends CI_Model
     public function mainformSections($fvf_main_form_id,$fvf_section_id=null){
         //add is_repeat_label #vipin@15Apr2023
         //add fvf_section_users #vipin@27Apr2023
-        $this->db->select("fvf_section_id,fvf_section_id as section_id,fvf_section_name,fvf_section_name as section_name,is_repeat_section,is_repeat_label,is_hide_section,order_sequence,fvf_main_form_id,openurl_qr_code,open_url_status,nc_form_open_url,fvf_section_users");
+        $this->db->select("fvf_section_id,fvf_section_id as section_id,fvf_section_name,fvf_section_name as section_name,is_repeat_section,is_repeat_label,is_hide_section,order_sequence,fvf_main_form_id,openurl_qr_code,open_url_status,nc_form_open_url,fvf_section_users,universal_tag_id");
         $this->db->where("fvf_main_form_id",$fvf_main_form_id);
         $this->db->where("deleted_at","0000-00-00 00:00:00");
         if($fvf_section_id){

@@ -256,6 +256,34 @@
         background-color: #FFF2E2 !important;
         color: #1C1D22;
     }
+    .send-acceptence-color{
+        background-color: #4b7394 !important;
+        color: #ffffff;
+    }
+    .master-color {
+        background-color: #96284d !important;
+        color: #ffffff;
+    }
+    .Hidden-color {
+        background-color: #767676 !important;
+        color: #ffffff;
+    }
+    .npd-master-color {
+        background-color: #1e5c8f !important;
+        color: #ffffff;
+    }
+    .npd-draft-color {
+        background-color: #595d53 !important;
+        color: #ffffff;
+    }
+    .NPD-QAV-color {
+        background-color: #633aad !important;
+        color: #ffffff;
+    }
+    .cloned-color {
+        background-color: rgb(240, 11, 68) !important;
+        color: #ffffff;
+    }
     .btn-status {
         text-align: center;
         border-radius: 8px;
@@ -575,9 +603,9 @@
         .tab:hover {
             background-color: #F8FAFC;
         }
-        .m-accordion__item-title img {
-            margin-right: 12px;
-        }
+    .m-accordion__item-title img {
+        margin-right: 12px;
+    }
     .order-history-div {
         color: white;
         background-color: #111c31;
@@ -1019,5 +1047,36 @@
 		});
 	}
 	// Close dropdowns when clicking outside
+
+    $('.modal').on('shown.bs.modal', function() {
+        var $selects = $(this).find('select');
+        $selects.each(function() {
+            var $select = $(this);
+            var placeholderText = $select.attr('placeholder') || 
+                                    $select.attr('data-placeholder') || 
+                                    $select.data('placeholder') || 
+                                    'Select option';
+                         //$select.attr('data-placeholder') || 'Select option';
+            
+            $select.select2({
+                placeholder: placeholderText,
+                dropdownParent: $select.closest('.modal-content'),
+                //dropdownAutoWidth: true,
+                //allowClear: true
+            });
+        });
+    });
 	//@bhavesh@18062025 - End Dropdown Manager with Full Interaction Support
+
+
+    //@udit@13082025 - Start - Hide dropdowns on scroll
+    window.addEventListener('scroll', function () {
+    document.querySelectorAll('.dropdown-menu').forEach(function (menu) {
+        if (window.getComputedStyle(menu).display === 'block') {
+            menu.style.display = 'none';
+        }
+    });
+     //@udit@13082025 - End - Hide dropdowns on scroll
+});
+
 </script>

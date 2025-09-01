@@ -490,6 +490,9 @@ class FormViaFormGuiController extends CI_Controller
                 redirect($_SERVER['HTTP_REFERER']);
             }
 
+            //@kiran@05082025-Bug :- Prevent adding Special Character via Copy-Paste
+            $fvf_main_form_name = str_replace("'", " ", $fvf_main_form_name);
+
             //$arr = $_REQUEST['node'];
             //$subFormKey = array_filter ($arr, 'sub_form');
 
@@ -784,7 +787,13 @@ class FormViaFormGuiController extends CI_Controller
 
                     //Secondary Form, main concept here is to identify which is its actual form id as secondary form itself is a main form.
                     if ($_POST['node'][$nodeID] == 'secondary_form') {
+
                         $secondaryFormName = $_POST['secondary_form_name'][$nodeID] ?? null;
+                        //@kiran@05082025-Bug :- Prevent adding Special Character via Copy-Paste
+                        if($secondaryFormName){
+                            $secondaryFormName = str_replace("'", " ", $secondaryFormName);
+                        }
+                        //end@kiran
                         $array_arg_sec_check = array("fvf_main_form_name" => $secondaryFormName, "company_id" => $this->company_id, "module_id" => $module_id_new, "deleted_at" => "0000-00-00 00:00:00");
                         
                         // @Maulik 14-05-24 checking for main form and secondary form name can;t be the same
@@ -1263,6 +1272,13 @@ class FormViaFormGuiController extends CI_Controller
             //UPDATE secondary form user and approver
             if (isset($_POST['secondary_form_name']) && $_POST['secondary_form_name']) {
                 foreach ($_POST['secondary_form_name'] as $seckey => $secvalue) {
+
+                    //@kiran@05082025-Bug :- Prevent adding Special Character via Copy-Paste
+                    if($secvalue){
+                        $secvalue = str_replace("'", " ", $secvalue);
+                    }
+                    //end@kiran
+                    
                     ///
                     $getSecondaryFormIDConnector = $this->Sitefunction->fetchDataSingleRow("form_via_form_node_connector", array("fvf_main_form_id" => $inserted_id, "node2" => $seckey));
                     $secondaryFormID = $getSecondaryFormIDConnector->typeID ?? null;

@@ -31,7 +31,7 @@
         }
     }
 </style>
-<form action="<?=site_url('admin/things_connect/ThingsConnectReportController/rejectionStore');?>" method="post">
+<form id="rejectionForm"  action="<?=site_url('admin/things_connect/ThingsConnectReportController/rejectionStore');?>" method="post">
     <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
     <input type="hidden" name="resource_id" value="<?=$resource_id;?>">
     <input type="hidden" name="reason_date" value="<?=$reason_date;?>">
@@ -216,7 +216,7 @@
         </div>
         <div class="col-md-12  group-btn" style="text-align: right;margin-top: 15px;">
             <strong style="text-decoration: underline;cursor: pointer;" class="addNewRow" data-rel="checkboxOptionTable" >Add New Value</strong>
-            <button type="Submit" class="btn btn-success">Submit</button>
+            <button type="Submit" id="submitBtn" class="btn btn-success">Submit</button>
         </div>
     </div>
 </form>
@@ -375,4 +375,12 @@
         }
         $(rejectionWeightId).val(rejection_weight_value);
     }
+</script>
+
+<script>
+    // @Nilesh@05082025##-rejection form submit disable submit button and show loader image
+    $('#rejectionForm').on('submit', function () {
+        $('#loading_ajax').show();
+        $('#submitBtn').prop('disabled', true);
+    });
 </script>

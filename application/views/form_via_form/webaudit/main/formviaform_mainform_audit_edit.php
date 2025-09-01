@@ -415,12 +415,12 @@
 
                 <?php if ($audit_data->fvf_main_field_type == "DateTime") { ?>
                     <input type="text" name="answer" id="dateTimeQues" value="<?php echo $audit_data->answer; ?>"
-                        class="form-control m_datetimepicker_datetime dateTimeQues" required>
+                        class="form-control m_datetimepicker_datetime dateTimeQues" required readonly>
                 <?php } ?>
 
                 <?php if ($audit_data->fvf_main_field_type == "Time") { ?>
                     <input type="text" name="answer" value="<?php echo $audit_data->answer; ?>"
-                        class="form-control m_datetimepicker_time" required>
+                        class="form-control m_datetimepicker_time" required readonly>
                 <?php } ?>
 
                 <?php if ($audit_data->fvf_main_field_type == "Dropdown") { ?>
@@ -1136,7 +1136,9 @@
                 min: min,
                 max: max,
                 step: step,
-                value: sliderValue
+                value: sliderValue,
+                ticks: [min, max], // Ticks at min and max @mitesh@11082025
+                ticks_labels: [min, max], // Labels for min and max @mitesh@11082025
             });
         });
     }
@@ -1441,67 +1443,81 @@
             processData: false,
             contentType: false,
             success: function(res) {
-                var data = JSON.parse(res);
-                //console.log(data);
-                if (requestFrom != "MultipleImage" && requestFrom != "Attachment") {
-                    $("#csrf_token_id").val(data.csrf_token);
-                    var image_name_div = $('.cameraDiv' + id).parent('div').find("#audit_temp_image_id" + id);
-                    var image_file_name_div = $('.cameraDiv' + id).parent('div').find("#audit_temp_image_file_id" +
-                        id).val();
-                    var old_names = image_name_div.val();
+                res = res.trim();            
+                if(res !== '' && res !== '[]')
+                {
+                    var data = JSON.parse(res);
+                    console.log(data);
 
-                    list = old_names ? old_names.split(',') : [];
-                    let index = list.indexOf(image_file_name_div);
-                    if (index !== -1) {
-                        list.splice(index, 1); // Removes 'banana' from the array
-                    }
-                    // list.splice(list.indexOf(image_file_name_div), 1);
-                    old_names = list.join(',');
+                    if (requestFrom != "MultipleImage" && requestFrom != "Attachment") {
+                        $("#csrf_token_id").val(data.csrf_token);
+                        var image_name_div = $('.cameraDiv' + id).parent('div').find("#audit_temp_image_id" + id);
+                        var image_file_name_div = $('.cameraDiv' + id).parent('div').find("#audit_temp_image_file_id" +
+                            id).val();
+                        var old_names = image_name_div.val();
 
-                    //var new_names = old_names != '' ? old_names + "," + data.audit_temp_image : data.audit_temp_image; //@mitesh@17012024 - We have to replace the old image with new image
-                    var new_names = data.audit_temp_image;
-                    image_name_div.val(new_names);
-
-                    $(thisa).closest('div').find("#audit_temp_image_id" + id).val(new_names);
-                    $(thisa).closest('div').find("#audit_temp_image_file_id" + id).val(data.audit_temp_image);
-                    $(thisa).closest('div').find("#answer_file" + id).prop('required', false);
-                } else {
-                    //@mitesh@25022025-#editMultipleImage
-                    let currentAnswer = $("input[name=answer]").val();
-                    let currentImage = $(thisa).attr("data-current-img");
-                    var newAnswer = '';
-
-                    if (requestFrom == "Attachment") {
-                        if (!currentImage) {
-                            if (currentAnswer) {
-                                newAnswer = currentAnswer + "," + data.audit_temp_file;
-                            } else {
-                                newAnswer = data.audit_temp_file;
-                            }
-                        } else {
-                            newAnswer = currentAnswer.replace(currentImage, data.audit_temp_file);
+                        list = old_names ? old_names.split(',') : [];
+                        let index = list.indexOf(image_file_name_div);
+                        if (index !== -1) {
+                            list.splice(index, 1); // Removes 'banana' from the array
                         }
-                        $(thisa).attr("data-current-img", data.audit_temp_file);
+                        // list.splice(list.indexOf(image_file_name_div), 1);
+                        old_names = list.join(',');
 
-                        $(thisa).closest('.col-md-8').find('.cancel-image').click();
-                        $(thisa).closest('.col-md-8').find('.delete-file').removeClass('hide-btn');
-                        $(thisa).closest('.col-md-8').siblings('.view_uploaded_file').html(`<a href="${data.audit_temp_file_url}" target="_blank" id="attachment_preview${id}">View Attachment</a>`);
+                        //var new_names = old_names != '' ? old_names + "," + data.audit_temp_image : data.audit_temp_image; //@mitesh@17012024 - We have to replace the old image with new image
+                        var new_names = data.audit_temp_image;
+                        image_name_div.val(new_names);
+
+                        $(thisa).closest('div').find("#audit_temp_image_id" + id).val(new_names);
+                        $(thisa).closest('div').find("#audit_temp_image_file_id" + id).val(data.audit_temp_image);
+                        $(thisa).closest('div').find("#answer_file" + id).prop('required', false);
                     } else {
-                        if (!currentImage) {
-                            newAnswer = currentAnswer + "," + data.audit_temp_image;
+                        //@mitesh@25022025-#editMultipleImage
+                        let currentAnswer = $("input[name=answer]").val();
+                        let currentImage = $(thisa).attr("data-current-img");
+                        var newAnswer = '';
+
+                        if (requestFrom == "Attachment") {
+                            if (!currentImage) {
+                                if (currentAnswer) {
+                                    newAnswer = currentAnswer + "," + data.audit_temp_file;
+                                } else {
+                                    newAnswer = data.audit_temp_file;
+                                }
+                            } else {
+                                newAnswer = currentAnswer.replace(currentImage, data.audit_temp_file);
+                            }
+                            $(thisa).attr("data-current-img", data.audit_temp_file);
+
+                            $(thisa).closest('.col-md-8').find('.cancel-image').click();
+                            $(thisa).closest('.col-md-8').find('.delete-file').removeClass('hide-btn');
+                            $(thisa).closest('.col-md-8').siblings('.view_uploaded_file').html(`<a href="${data.audit_temp_file_url}" target="_blank" id="attachment_preview${id}">View Attachment</a>`);
                         } else {
-                            newAnswer = currentAnswer.replace(currentImage, data.audit_temp_image);
+                            if (!currentImage) {
+                                newAnswer = currentAnswer + "," + data.audit_temp_image;
+                            } else {
+                                newAnswer = currentAnswer.replace(currentImage, data.audit_temp_image);
+                            }
+                            $(thisa).attr("data-current-img", data.audit_temp_image);
+
+                            $(thisa).closest('.col-md-8').find('.cancel-image').click();
+                            $(thisa).closest('.col-md-8').find('.delete-file').removeClass('hide-btn');
                         }
-                        $(thisa).attr("data-current-img", data.audit_temp_image);
 
-                        $(thisa).closest('.col-md-8').find('.cancel-image').click();
-                        $(thisa).closest('.col-md-8').find('.delete-file').removeClass('hide-btn');
+                        newAnswer = cleanCommaSeperatedString(newAnswer);
+
+                        $("input[name=answer]").val(newAnswer);
+                        $(".current-img-" + id).attr("data-current-img", data.audit_temp_image);
                     }
-
-                    newAnswer = cleanCommaSeperatedString(newAnswer);
-
-                    $("input[name=answer]").val(newAnswer);
-                    $(".current-img-" + id).attr("data-current-img", data.audit_temp_image);
+                }
+                else
+                {
+                    swal.fire({
+                        title: "Error",
+                        text: "Something went wrong while uploading the file.",
+                        icon: "error",
+                        confirmButtonText: "OK"
+                    });
                 }
             }
         });
@@ -1509,9 +1525,13 @@
 
     function cleanCommaSeperatedString(str)
     {
-        return str.split(',')        // Split into array
-                 .filter(Boolean)   // Remove empty values
-                 .join(',');
+        if(str)
+        {
+            return str.split(',')        // Split into array
+                    .filter(Boolean)   // Remove empty values
+                    .join(',');
+        }
+        return '';
     }
 
     function isNAMarked(thiselement, answer_id) {
@@ -2028,6 +2048,46 @@ if ($audit_data->is_nc_marked){
                 success: function(res) {
                     if (res.status) {
                         hiddenQuestionSelector.html(res.view);
+                        showRemarkInCloneAndDraft(hiddenQuestionSelector);//@mitesh@24072025#NextLevelHiddenQuestionRemark
+                        hiddenQuestionSelector.find('.DynamicSelectHidden').select2({
+                            placeholder: "--- Select Value ---",
+                            width: 'style'
+                        });
+
+                        //@mitesh@02072025#HiddenQuestionDrillDown - For existing answer - Draft or Clone. when Option is autoselected then based on its answer call further function
+                        hiddenQuestionSelector.find('.DynamicSelectHidden').each(function(){
+                            let selectedValue = $(this).val();
+                            if(selectedValue)
+                            {   
+                                let hiddenDrilldownParam = {
+                                    clone_id: "0",
+                                    section_id: section_id,
+                                    question_id: question_id,
+                                    selected_option_id: $(this).find('option:selected').attr("data-opt_question_id"),
+                                    rel_option_id: $(this).find('option:selected').attr("data-ans_opt_question_id"),
+                                    rel_option_value: $(this).val(),
+                                    fvf_main_ans_id: <?= $audit_data->fvf_main_ans_id ?>,
+                                    is_open_url: "0"
+                                };
+                                getNextLevelHiddenQuestion(hiddenDrilldownParam);
+                            }
+                        });
+
+                        // Bind change event only if the element exists
+                        hiddenQuestionSelector.find('.DynamicSelectHidden').on('change', function() {
+                            let selectedValue = $(this).val();
+                            let hiddenDrilldownParam = {
+                                clone_id: "0",
+                                section_id: section_id,
+                                question_id: question_id,
+                                selected_option_id: $(this).find('option:selected').attr("data-opt_question_id"),
+                                rel_option_id: $(this).find('option:selected').attr("data-ans_opt_question_id"),
+                                rel_option_value: $(this).val(),
+                                fvf_main_ans_id: "",
+                                is_open_url: "0"
+                            };
+                            getNextLevelHiddenQuestion(hiddenDrilldownParam);//Get Relational Drilldown 
+                        });
                     } else {
                         hiddenQuestionSelector.html("");
                     }

@@ -65,24 +65,47 @@ class FormViaFormWebAuditNewController extends CI_Controller
             $this->session->set_userdata('audit_open_url', $openURL);
 
             //@kiran@15072025 - User not able to log production while scanning the qr amber //Validate is user available
-            if(!$this->Authorization){
-                if($this->user_id){
-                    $companyAdmin = $this->Sitefunction->fetchDataSingleRow(
-                        "users",
-                        array("user_role" => 2,"deleted_at"=>"0000-00-00 00:00:00"),
-                        "user_id,company_id,email,user_role,Authorization"
-                    );
-                    if(!$companyAdmin->Authorization){
-                        // Save Token
-                        $tokenArg = array("user_id"=>$companyAdmin->user_id,"email"=>$companyAdmin->email,"timestamp"=>now());
-                        $token = $this->User->saveGenerateJwtToken($tokenArg);
-                        $companyAdmin->Authorization = $token;
-                    }
-                    $this->user_id = $companyAdmin->user_id;
-                    $this->user_role = $companyAdmin->user_role;
-                    $this->Authorization = $companyAdmin->Authorization;
-                }
+            // if(!$this->Authorization){
+            //     if($this->user_id){
+            //         $companyAdmin = $this->Sitefunction->fetchDataSingleRow(
+            //             "users",
+            //             array("user_role" => 2,"deleted_at"=>"0000-00-00 00:00:00"),
+            //             "user_id,company_id,email,user_role,Authorization"
+            //         );
+            //         if(!$companyAdmin->Authorization){
+            //             // Save Token
+            //             $tokenArg = array("user_id"=>$companyAdmin->user_id,"email"=>$companyAdmin->email,"timestamp"=>now());
+            //             $token = $this->User->saveGenerateJwtToken($tokenArg);
+            //             $companyAdmin->Authorization = $token;
+            //         }
+            //         $this->user_id = $companyAdmin->user_id;
+            //         $this->user_role = $companyAdmin->user_role;
+            //         $this->Authorization = $companyAdmin->Authorization;
+            //     }
+            // }
+            //@kiran@11082025 - User should be company admin for Open URL account
+            $conditionCheck = array(
+                "user_role" => 2,
+                "deleted_at"=>"0000-00-00 00:00:00"
+            );
+            if($this->company_id){
+                $conditionCheck['company_id'] = $this->company_id;
             }
+            $companyAdmin = $this->Sitefunction->fetchDataSingleRow(
+                "users",
+                $conditionCheck,
+                "user_id,company_id,email,user_role,Authorization"
+            );
+            if(!$companyAdmin->Authorization){
+                // Save Token
+                $tokenArg = array("user_id"=>$companyAdmin->user_id,"email"=>$companyAdmin->email,"timestamp"=>now());
+                $token = $this->User->saveGenerateJwtToken($tokenArg);
+                $companyAdmin->Authorization = $token;
+            }
+            $this->user_id = $companyAdmin->user_id;
+            $this->user_role = $companyAdmin->user_role;
+            $this->Authorization = $companyAdmin->Authorization;
+            //end@kiran@11082025
             //end@kiran
 
             return ['fvf_main_form_id' => $fvf_main_form_id];
@@ -91,6 +114,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
 
     public function formViaFormMainList()
     {
+        $this->UrlAccessModel->preventAccessForSuperAdmin();//@mitesh@07082025
+
         $form_unique_number = $this->input->get("form_unique_number"); //From Scan unique number
         $module_data = $this->Sitefunction->getIdWiseData("modules", "module_id", $this->module_id);
         $dashboard_style = !empty($module_data) ? $module_data->dashboard_style : 1;
@@ -1046,6 +1071,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
         //@mitesh@31012025 #StoreHiddenQuestionId
         $ans_opt_question_id = $this->input->post("ans_opt_question_id");
         $ans_opt_question_value = $this->input->post("ans_opt_question_value");
+        $fvf_main_op_quest_audit_id = $this->input->post("fvf_main_op_quest_audit_id");//@mitesh@02072025#HiddenQuestionDrillDown
+        $hidden_answer_remark = $this->input->post("hidden_answer_remark");//@mitesh@24072025#NextLevelHiddenQuestionRemark
 
         $option_question_answer = $this->input->post("option_question_answer");
         $option_question_answer = ($option_question_answer && is_array($option_question_answer)) ? array_filter($option_question_answer) : [];
@@ -1279,6 +1306,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
                                     //@mitesh@31012025 #StoreHiddenQuestionId
                                     $ar_add['ans_opt_question_id'] = $ans_opt_question_id[$key][$keyA][$keyQ][$keyoq];
                                     $ar_add['ans_opt_question_value'] = $ans_opt_question_value[$key][$keyA][$keyQ][$keyoq];
+                                    $ar_add['fvf_main_op_quest_audit_id'] = $fvf_main_op_quest_audit_id[$key][$keyA][$keyQ][$keyoq];//@mitesh@02072025#HiddenQuestionDrillDown
+                                    $ar_add['answer_remark'] = $hidden_answer_remark[$key][$keyA][$keyQ][$keyoq];//@mitesh@24072025#NextLevelHiddenQuestionRemark
 
                                     $option_question_answer_pass[] = $ar_add;
                                 }
@@ -1298,6 +1327,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                                     //@mitesh@31012025 #StoreHiddenQuestionId
                                     $ar_add['ans_opt_question_id'] = $ans_opt_question_id[$key][$keyA][$keyQ][$keyoq];
                                     $ar_add['ans_opt_question_value'] = $ans_opt_question_value[$key][$keyA][$keyQ][$keyoq];
+                                    $ar_add['fvf_main_op_quest_audit_id'] = $fvf_main_op_quest_audit_id[$key][$keyA][$keyQ][$keyoq]; //@mitesh@02072025#HiddenQuestionDrillDown
 
                                     $option_question_answer_pass[] = $ar_add;
                                 }
@@ -3565,9 +3595,12 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $clone_id = $clone_id ? $clone_id : 0;
         $fvf_main_ans_id = $this->input->post('fvf_main_ans_id');
         $fvf_main_ans_id = $fvf_main_ans_id ? $fvf_main_ans_id : '';
+        $rel_option_id = $this->input->post('rel_option_id');
+        $is_clone_icon = $this->input->post('is_clone_icon');//@mitesh@31072025#HiddenQuestionDrillDown
+        $rel_option_id = $rel_option_id?$rel_option_id:'';
 
         if ($question_id && $selected_option_id) {
-            $url = site_url() . "api/v3/formviaform/question/hide-questions?user_id=" . $this->user_id . "&fvf_main_field_id=" . $question_id . "&fvf_main_field_option_id=" . $selected_option_id . '&fvf_main_ans_id=' . $fvf_main_ans_id;
+            $url = site_url() . "api/v3/formviaform/question/hide-questions?user_id=" . $this->user_id . "&fvf_main_field_id=" . $question_id . "&fvf_main_field_option_id=" . $selected_option_id . '&fvf_main_ans_id=' . $fvf_main_ans_id.'&rel_option_id='.$rel_option_id;
             $question_data = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, 'return');
             if ($question_data && $question_data->status == 'success') {
                 $response['status'] = true;
@@ -3580,6 +3613,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                         'option_questions' => $question_data->Root->records,
                         'question_id' => $question_id,
                         'section_id' => $section_id,
+                        'is_clone_icon' => $is_clone_icon,
                     ],
                     true
                 );
@@ -3618,7 +3652,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 $mainFormlist = $this->Sitefunction->getIdWiseData("form_via_form_main_forms", "fvf_main_form_id", $formId);
                 $columnstyle = $mainFormlist->fvf_main_form_style == 1 ? 'col-md-12' : ($mainFormlist->fvf_main_form_style == 2 ? 'col-md-6' : 'col-md-4');
 
-                $url  = site_url() . "api/v1/checksheet/audit/task/responsibility_list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&form_id=" . $fvf_main_form_id;
+                $url  = site_url() . "api/v1/checksheet/audit/task/responsibility_list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&form_id=" . $formId;
                 $apidata_responsbility = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
 
                 $value_sec = $apiData->section_data[0];

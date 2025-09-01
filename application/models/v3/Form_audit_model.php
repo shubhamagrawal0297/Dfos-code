@@ -373,6 +373,35 @@ class Form_audit_model extends CI_Model
                         if (in_array($op_audit->answer_type, $edit_arr, true) && $arg->user_id === $auditData->user_id) {
                             $op_audit->is_edit_icon_hideqn = $is_edit_icon_new ? "1" : "0";
                         }
+                        //@mitesh@02072025#HiddenQuestionDrillDown - Get hidden drilldown answers
+                        $nextLevelAnswers = $this->getNextLevelHiddenQuestionAnswers($op_audit->fvf_main_op_quest_audit_id);
+                        
+                        if($nextLevelAnswers)
+                        {
+                            $nextLevelAnsArray = [];
+                            foreach ($nextLevelAnswers as $n_ans) {
+                                if($n_ans->answer_type == "Image" && $n_ans->fvf_main_op_quest_answer)
+                                {
+                                    $n_ans->fvf_main_op_quest_answer = $this->ImageUpload->getAnswerImageUrl($n_ans->fvf_main_op_quest_answer, $n_ans->created_at);
+                                }
+                                $nextLevelAnsArray[] = $n_ans;
+                            }
+
+                            if($nextLevelAnsArray)
+                            {
+                                $op_audit->is_edit_icon_hideqn = "0";//@mitesh@02072025#HiddenQuestionDrillDown - Hide edit icon for next level question
+                                $op_audit->next_level_question_data = $nextLevelAnsArray;
+                            }
+                        }
+                        else
+                        {
+                            $haveOtherQuestionHasMoreOption = $this->db->query("SELECT count(*) as total_count FROM form_via_form_main_fields_opt_questions a WHERE a.rel_opt_question_id=".$op_audit->opt_question_id." AND a.deleted_at = '0000-00-00 00:00:00'")->row();
+                            $otherOptionNextQuestionCount = $haveOtherQuestionHasMoreOption->total_count;
+                            if($otherOptionNextQuestionCount > 0)
+                            {
+                                $op_audit->is_edit_icon_hideqn = "0";//@mitesh@02072025#HiddenQuestionDrillDown - Hide edit icon for next level question
+                            }
+                        }
                         $option_audit_data[] = $op_audit;
                     }
                 }
@@ -562,7 +591,7 @@ class Form_audit_model extends CI_Model
     }
     public function getOptionAuditApi($fvf_main_ans_id, $option_id = null)
     {
-        $this->db->select("fvf_main_op_quest_audit_id, answer_type, fvf_main_op_quest_answer, opt_question_name, fvf_main_op_quest_answer_remark, is_value, created_at");
+        $this->db->select("fvf_main_op_quest_audit_id, answer_type, fvf_main_op_quest_answer, opt_question_name, fvf_main_op_quest_answer_remark as answer_remark, is_value, created_at,opt_question_id"); //@mitesh@02072025#HiddenQuestionDrillDown - opt_question_id column added for select,@mitesh@24072025#NextLevelHiddenQuestionRemark - Added answer_remark column for option audit
         $this->db->where("fvf_main_ans_id", $fvf_main_ans_id);
         // Conditional WHERE clause based on $option_id
         if ($option_id) {
@@ -1679,5 +1708,18 @@ class Form_audit_model extends CI_Model
         }
     }
     //end@kiran
+
+    // @mitesh@02072025#HiddenQuestionDrillDown - To get hidden drilldown answers
+    public function getNextLevelHiddenQuestionAnswers($fvf_main_op_quest_audit_id)
+    {
+        $this->db->select('a.fvf_main_op_quest_audit_id, a.answer_type, a.fvf_main_op_quest_answer, a.opt_question_name, a.fvf_main_op_quest_answer_remark as answer_remark, a.is_value, a.created_at, a.opt_question_id');//@mitesh@24072025#NextLevelHiddenQuestionRemark - added answer_remark
+        $this->db->from('form_via_form_main_opt_quest_audits a');
+        $this->db->where('a.ref_fvf_main_op_quest_audit_id', $fvf_main_op_quest_audit_id);
+        $this->db->where('a.deleted_at', "0000-00-00 00:00:00"); //@mitesh@02072025#HiddenQuestionDrillDown
+        $query = $this->db->get();
+        $result = $query->result(); // or ->result_array() if you want array
+
+        return $result;
+    }
 
 }
