@@ -1162,8 +1162,8 @@ if (!$isQuestionCreationAvailable):
                                                                         ?>
                                                                     </select>
                                                                 </div>
-                                                                <div class="form-group col-md-2">
-                                                                    <button type="button" class="btn btn-primary filter_user" style="margin-top:23%">Apply Filter</button>
+                                                                <div class="form-group col-md-2 d-flex align-items-end">
+                                                                    <button type="button" class="btn btn-primary filter_user w-100">Apply Filter</button>
                                                                 </div>
                                                             </div>
                                                             <div class="form-group m-form__group row ml-3">
@@ -2530,14 +2530,14 @@ if (!$isQuestionCreationAvailable):
                                                         ?>
                                                     </select>
                                                 </div>
-                                                <div class="form-group col-md-2">
-                                                    <button type="button" class="btn btn-primary filter_user" style="margin-top:23%">Apply Filter</button>
+                                                <div class="form-group col-md-2 d-flex align-items-end">
+                                                    <button type="button" class="btn btn-primary filter_user w-100">Apply Filter</button>
                                                 </div>
                                             </div>
                                         <div class="form-group m-form__group row ml-3">
                                             <!-- @gunjan@07082024 - Add Select all option for Users -->
                                             <div class="select_all_user"><input type="checkbox" class="checked_user" data-id="1">&nbsp;
-                                                <span style="position: absolute;">Select All Users - Add</span>
+                                                <span style="position: absolute;">Select All Users</span>
                                             </div>
                                             <!-- @end -->
                                             <select class="form-control m-select2" id="question_user" name="question_user[]" multiple="" style="width: 100%;">
