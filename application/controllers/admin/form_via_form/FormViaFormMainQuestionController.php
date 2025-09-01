@@ -4835,6 +4835,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                             "linked_main_form" => NULL,
                             "is_secondary" => 0,
                             "created_at" => CURRENT_DATETIME,
+                            "parent_form_id" => $fvf_main_form_id,
+                            "workflow_approve_status" => 3, #3 = Draft
                         ];
 
                         $fvfMainFormId = $this->Sitefunction->insertData("form_via_form_main_forms", $insertWorkFlow);
@@ -8298,6 +8300,28 @@ class FormViaFormMainQuestionController extends CI_Controller
                 ";
                 $this->db->query($query);
 
+                #Delete Dynamically Created Forms
+                $query = "SELECT fvf_main_form_id FROM form_via_form_main_forms where parent_form_id = $formId AND deleted_at = '0000-00-00 00:00:00';";
+                $dynamicForms = $this->db->query($query)->result_array();
+                // echo "<pre>";
+                // print_r($dynamicForms);
+                // die;
+                if ($dynamicForms) {
+                    $deleteUp = ["deleted_at" => CURRENT_DATETIME];
+
+                    foreach ($dynamicForms as $form) {
+                        // Update main form
+                        $this->db
+                            ->where('fvf_main_form_id', $form['fvf_main_form_id'])
+                            ->update('form_via_form_main_forms', $deleteUp);
+                        
+                        // Update linked forms
+                        $this->db
+                            ->where('linked_main_form', $form['fvf_main_form_id'])
+                            ->update('form_via_form_main_forms', $deleteUp);
+                    }
+                }
+
                 if ($this->db->trans_status() === FALSE) {
                     $this->db->trans_rollback(); #Rollback
                 } else {
@@ -8549,6 +8573,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                     "linked_main_form" => NULL,
                     "is_secondary" => 0,
                     "created_at" => CURRENT_DATETIME,
+                    "parent_form_id" => $mainFormId,
+                    "workflow_approve_status" => 3, #3 = Draft
                 ];
 
                 $fvfMainFormId = $this->Sitefunction->insertData("form_via_form_main_forms", $insertWorkFlow);
