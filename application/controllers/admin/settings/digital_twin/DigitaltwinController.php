@@ -1985,9 +1985,11 @@ class DigitaltwinController extends CI_Controller {
                 }
             }
             if($total_allnpa > 0){
-                $addNPADate = date('Y-m-d',strtotime($last_data));
+
+                $addNPADate = date('Y-m-d',strtotime($last_data)); 
                 $addNPAStartDate = date('Y-m-d H:i:s',strtotime($last_data));
                 $addNPAEndDate = date('Y-m-d H:i:s', strtotime(' + '.$total_allnpa.' minutes', strtotime($last_data)));
+
                 $Npa_time = $this->SitefunctionIot->npaCount($this->company_id,$addNPAStartDate,$addNPAEndDate,$addNPADate,TRUE);
                 if($Npa_time > 0){
                     $last_data = date('Y-m-d H:i:s', strtotime(' + '.$Npa_time.' minutes', strtotime($addNPAEndDate)));
