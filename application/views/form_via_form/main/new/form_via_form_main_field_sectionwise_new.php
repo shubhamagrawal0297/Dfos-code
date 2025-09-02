@@ -6679,6 +6679,7 @@ if (!$isQuestionCreationAvailable):
             });
 
             $selectedUserId.val(validSelected);
+            $(".checked_user").prop("checked",false);
 
             // Reinitialize Select2 after updating options
             $selectedUserId.select2('destroy').select2({
