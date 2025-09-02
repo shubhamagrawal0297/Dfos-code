@@ -10994,11 +10994,12 @@ class FormViaFormMainQuestionController extends CI_Controller
                         {
                             $staticDropDownAnswers = [
                             "NG" => [
-                                'question' => [
-                                    'question_name' => 'IPPT Conditions',
-                                    'answer_type' => 'Checkbox',
-                                    'answer_values' => $staticCheckboxValues
-                                ],
+                                //@gunjan@01092025 - Relation question is not required for Critical Point question
+                                // 'question' => [
+                                //     'question_name' => 'IPPT Conditions',
+                                //     'answer_type' => 'Checkbox',
+                                //     'answer_values' => $staticCheckboxValues
+                                // ],
                                 'is_notok_flag' => 1,
                                 'is_option_remark_required' => 1,
                                 'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
