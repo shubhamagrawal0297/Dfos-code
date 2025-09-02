@@ -18,7 +18,7 @@ if ($mainform_data->is_secondary == '1') {
 
     .process-fdiv {
         overflow-x: hidden;
-        min-height: 200px;
+        min-height: 260px;
         overflow-y: scroll;
         height: 200px;
     }
@@ -46,32 +46,32 @@ if ($mainform_data->is_secondary == '1') {
     }
 
     /* conditional overrides */
-    .newbtn.btn-green {
-        background-color: #5670F1 !important;
-        color: white !important;
-    }
-
     .newbtn.btn-yellow {
-        background-color: #F2F3F8 !important;
-        color: #000 !important;
+        background-color: #5670F1 !important;
+        color: #FFF !important;
     }
+    .newbtn.btn-success {
+        background-color: #00BF16 !important;
+        color: #fff !important;
+    }
+    .file-upload-button:after { background-color: #fff !important; margin-left: 25px; padding: 8px 12px !important; font-weight: 500; color: #5670F1 !important;}
+    .info { float: right;}
+    span.switch-label { width: 225px; margin-left: 15px; margin-right: 10px; }
+    span.select2-selection.select2-selection--single { height: 40px;}
 </style>
 
 <div class="m-content">
-
-
-
-    <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
-        <div class="m-portlet__head">
-            <div class="m-portlet__head-caption pt-3" style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+    <div class="m-portlet m-portlet--mobile mb-4 bg-white rounded-5">
+        <div class="m-portlet__head pl-4 pr-4">
+            <div class="m-portlet__head-caption" style="display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 16px;">
 
                 <!-- Back button on the left -->
-                <a href="<?= site_url(); ?>admin/formviaform/main/field/sections/<?= $fvf_main_form_id; ?>" class="btn btn-white" style="background-color: #F2F3F8;">Back</a>
+                <a href="<?= site_url(); ?>admin/formviaform/main/field/sections/<?= $fvf_main_form_id; ?>" class="btn btn-default" style="color: #6C7D91">Back</a>
 
                 <!-- Centered title -->
-                <h3 class="m-portlet__head-text" style="margin: 0 auto; text-align: center;">
+                <h4 class="m-portlet__head-text" style="margin: 0 auto; text-align: center; font-weight: 600">
                     Manage Controls for <?= $mainform_data->fvf_main_form_name; ?>
-                </h3>
+                </h4>
 
                 <!-- Empty div to balance flex space -->
                 <div style="width: 80px;"></div>
@@ -79,16 +79,12 @@ if ($mainform_data->is_secondary == '1') {
         </div>
     </div>
 
-
-
-
-    <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
+    <div class="m-portlet m-portlet--mobile bg-white mb-4 rounded-5">
         <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/masking/assign" enctype="multipart/form-data">
-            <div class="m-portlet__head">
-                <div class="m-portlet__head-caption pt-4" style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
-
+            <div class="m-portlet__head pl-4 pr-4">
+                <div class="m-portlet__head-caption" style="display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 13px;">
                     <!-- Back button on the left -->
-                    <div class="m-radio-inline">
+                    <div class="m-radio-inline mt-1">
                         <label class="m-radio">
                             <input type="radio" name="is_checksheet_display_type" value="1"
                                 onclick="changeChecksheetType(1);"
@@ -114,18 +110,26 @@ if ($mainform_data->is_secondary == '1') {
                         </label>
                     </div>
 
-
                     <!-- Empty div to balance flex space -->
-                    <div style="width: 80px;"></div>
+                    <div style="width: 175px;">
+                        <div class="" style="<?= $display; ?>">
+                            <input type="hidden" name="form_logo_name" value="<?= $mainform_data->form_logo; ?>" id="form_logo_name">
+                            <label for="file-upload" class="file-upload-button" data-text="Upload from logo" style="border: 1px solid #5670F1; border-radius: 5px;">
+                                <img src="<?= site_url(); ?>assets/image_used/upload-blue.svg" style="position: absolute; margin-top: 10px; margin-left: 10px;" />
+                                <input type="file" accept="image/*" class="form-control m-input"  name="form_logo" id="file-upload" />
+                            </label>
+                            <?php if ($mainform_data->form_logo) : ?>
+                                <a href="<?= site_url() . "uploads/form_via_form/form_logo/" . $mainform_data->form_logo; ?>" target="_blank">View Logo</a>
+                                | <a href="javascript::void" onclick="$('#form_logo_name').val('');$(this).remove();">Remove-Logo</a>
+                            <?php endif; ?>
+                        </div>
+                    </div>
                 </div>
             </div>
             <div class="m-portlet__body p-4">
-
                 <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                 <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
-
-                <div class="col-12 row " style="<?= $display; ?>">
-
+                <!-- <div class="col-12 row " style="<?= $display; ?>">
                     <div class="form-group m-form__group pt-4 col-md-12">
                         <input type="hidden" name="form_logo_name" value="<?= $mainform_data->form_logo; ?>" id="form_logo_name">
                         <strong>Form-Logo</strong>
@@ -135,7 +139,7 @@ if ($mainform_data->is_secondary == '1') {
                             | <a href="javascript::void" onclick="$('#form_logo_name').val('');$(this).remove();">Remove-Logo</a>
                         <?php endif; ?>
                     </div>
-                </div>
+                </div> -->
                 <div class="col-12 row">
                     <div class="form-group m-form__group col-md-12" id="is_checksheet_question" style="margin-top: 15px; display: none;">
                         <label>Form Main Masking Question</label>
@@ -157,295 +161,465 @@ if ($mainform_data->is_secondary == '1') {
                     </div>
                 </div>
                 <!-- Add deep link option in form #vipin@21Apr2023 -->
-                <div class="row p-4">
+                <div class="row pl-4 pr-4">
                     <!-- Row 1 -->
-                    <div class="form-group m-form__group col-md-3 switch-wrapper pt-4">
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
                         <span class="m-switch m-switch--outline m-switch--warning">
                             <label>
                                 <input type="checkbox" name="is_section_shift_audit" <?= $mainform_data->is_section_shift_audit == '1' ? 'checked' : ''; ?>>
-                                <span></span>&nbsp;&nbsp;Is Section Shift Audit
+                                <span></span>
                             </label>
-
                         </span>
-                        <span class="switch-label"></span>
+                        <span class="switch-label">Is Section Shift Audit</span>
+                        <span class="info" title="This flag used for section-wise auditing, where the user will be able to submit saved draft sections by clicking on the checksheet (Scan only works for Resource QRCode)">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </span>
                     </div>
 
-                    <div class="form-group m-form__group col-md-3 switch-wrapper pt-4">
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
                         <span class="m-switch m-switch--outline m-switch--warning">
                             <label>
                                 <input type="checkbox" name="is_lastsubmitdate_show" <?= $mainform_data->is_lastsubmitdate_show == '1' ? 'checked' : ''; ?>>
-                                <span></span>&nbsp;&nbsp;Is Last Date Submit Show
+                                <span></span>
                             </label>
                         </span>
-                        <span class="switch-label"></span>
+                        <span class="switch-label">Is Last Date Submit Show</span>
+                        <span class="info" title="This flag used to enable/disable the display of the last submission date in the checksheet listing">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </span>
                     </div>
 
-                    <div class="form-group m-form__group col-md-3 switch-wrapper pt-4">
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
                         <span class="m-switch m-switch--outline m-switch--warning">
                             <label>
                                 <input type="checkbox" name="is_sequence_wise_audit" <?= $mainform_data->is_sequence_wise_audit == '1' ? 'checked' : ''; ?>>
-                                <span></span>&nbsp; &nbsp;Enable Sequence Wise Audit
+                                <span></span>
                             </label>
                         </span>
-                        <span class="switch-label"></span>
+                        <span class="switch-label">Enable Sequence Wise Audit</span>
+                        <span class="info" title="This parameter is used to audit subforms in a defined sequence from the preview screen of the subforms. When this flag is enabled in the subform list, all subforms except the first one will display as Yellow(Auditable). Once the first one is audited, the second one will be enabled and all others will be disabled.">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </span>
                     </div>
 
-                    <div class="form-group m-form__group col-md-3 switch-wrapper pt-4">
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
                         <span class="m-switch m-switch--outline m-switch--warning">
                             <label>
                                 <input type="checkbox" name="is_signature" <?= $mainform_data->is_signature == '1' ? 'checked' : ''; ?>>
-                                <span></span>&nbsp; &nbsp;Enable Signature
+                                <span></span>
                             </label>
                         </span>
-                        <span class="switch-label"></span>
+                        <span class="switch-label">Enable Signature</span>
+                        <span class="info" title="This option will be available at the bottom of the question audit creation screen. This option allows users to add a signature.">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </span>
                     </div>
 
                     <!-- Row 2 -->
-                    <div class="form-group m-form__group col-md-3 switch-wrapper pt-4">
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
                         <span class="m-switch m-switch--outline m-switch--warning">
                             <label>
                                 <input type="checkbox" id="is_section_wise_audit" name="is_section_wise_audit" <?= $mainform_data->is_section_wise_audit == '1' ? 'checked' : ''; ?>>
-                                <span></span>&nbsp; &nbsp;Enable Section Wise Audit
+                                <span></span>
                             </label>
                         </span>
-                        <span class="switch-label"></span>
+                        <span class="switch-label">Enable Section Wise Audit</span>
+                        <span class="info" title="This flag allows users to audit a checksheet by sections. When this flag is enabled, all sections of the checksheet will appear when the user clicks on it, and they can audit any section they choose. If all sections have not been audited, the audit will be saved as a draft. Once all sections have been audited, the audit will be marked as completed.">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </span>
                     </div>
 
 
-                    <div class="form-group m-form__group col-md-3 switch-wrapper pt-4 is_section_show"
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 <?= $mainform_data->is_section_wise_audit == '1' ? 'd-flex' : ''; ?> is_section_show"
                         style="display: <?= $mainform_data->is_section_wise_audit == '1' ? 'block' : 'none'; ?>;">
-                        <span class="m-switch m-switch--outline m-switch--warning" title="This flag is used for a dynamic check when users click on the checksheet. 
-                                When enabled, the user will be shown a list of sections. 
-                                If disabled, the user will be redirected automatically to the first section of the checksheet. 
-                                This option only works when 'Enable Section Wise Audit' is active.">
+                        <span class="m-switch m-switch--outline m-switch--warning">
                             <label>
                                 <input type="checkbox" name="is_section_show"
                                     <?= $mainform_data->is_section_show == '1' ? 'checked' : ''; ?>>
-                                <span></span>&nbsp; &nbsp;Is Section Show
+                                <span></span>
                             </label>
+                        </span>
+                        <span class="switch-label">Is Section Show</span>
+                        <span class="info" title="This flag used for a dynamic check when users click on the checksheet. When this flag is set to 1, the user will be shown a list of sections. If it is set to 0, the user will be automatically redirected to the first section of the checksheet. This check only works when the 'is_section_wise_audit' flag is enabled for the checksheet.">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
                         </span>
                     </div>
 
-                    <div class="form-group m-form__group col-md-3 switch-wrapper pt-4">
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
                         <span class="m-switch m-switch--outline m-switch--warning">
                             <label>
                                 <input type="checkbox" name="is_hira_checksheet" <?= $mainform_data->is_hira_checksheet == '1' ? 'checked' : ''; ?>>
-                                <span></span>&nbsp; &nbsp;Is Hira Checksheet
+                                <span></span>
                             </label>
                         </span>
-                        <span class="switch-label"></span>
+                        <span class="switch-label">Is Hira Checksheet</span>
+                        <span class="info" title="This flag is used to mark a checksheet as a Hira checksheet because there are some calculations specific to Hira checksheets. This is why we have added a separate flag to check if a checksheet is a Hira checksheet or not.">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </span>
                     </div>
 
-                    <div class="form-group m-form__group col-md-3 switch-wrapper pt-4">
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
                         <span class="m-switch m-switch--outline m-switch--warning">
                             <label>
                                 <input type="checkbox" name="is_ncclose_mandatory" <?= $mainform_data->is_ncclose_mandatory == '1' ? 'checked' : ''; ?>>
-                                <span></span>&nbsp; &nbsp;Enable Mandatory NC Close
+                                <span></span>
                             </label>
                         </span>
-                        <span class="switch-label"></span>
+                        <span class="switch-label">Enable Mandatory NC Close</span>
+                        <span class="info" title="This flag prevents users from auditing any subform until all non-conformities (NC) of the main form have been completed.">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </span>
                     </div>
 
-                    <div class="form-group m-form__group col-md-3 switch-wrapper pt-4">
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
                         <span class="m-switch m-switch--outline m-switch--warning">
                             <label>
                                 <input type="checkbox" name="is_esg_form" <?= $mainform_data->is_esg_form == '1' ? 'checked' : ''; ?>>
-                                <span></span>&nbsp; &nbsp;Is ESG Form
+                                <span></span>
                             </label>
                         </span>
-                        <span class="switch-label"></span>
+                        <span class="switch-label">Is ESG Form</span>
+                        <span class="info" title="This flag used to check whether the form is ESG-based or not? This flag is mostly developed for ESG monitoring related companies like Dabur.">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </span>
                     </div>
 
                     <!-- Row 3 -->
-                    <div class="form-group m-form__group col-md-3 switch-wrapper pt-4 ">
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
                         <span class="m-switch m-switch--outline m-switch--warning">
                             <label>
                                 <input type="checkbox" name="is_hide_submit_btn" <?= $mainform_data->is_hide_submit_btn == '1' ? 'checked' : ''; ?>>
-                                <span></span>&nbsp; &nbsp;Is Hide Submit Btn
+                                <span></span>
                             </label>
                         </span>
-                        <span class="switch-label"></span>
+                        <span class="switch-label">Is Hide Submit Btn</span>
+                        <span class="info" title="This flag used to hide the submit button? When this flag is enabled, the submit button will be hidden from the question list audit create screen.">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </span>
                     </div>
 
-                    <div class="form-group m-form__group col-md-3 switch-wrapper pt-4">
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
                         <span class="m-switch m-switch--outline m-switch--warning">
                             <label>
                                 <input type="checkbox" name="is_defaultans_accept" <?= $mainform_data->is_defaultans_accept == '1' ? 'checked' : ''; ?>>
-                                <span></span>&nbsp; &nbsp;Is Default Ans Accept
+                                <span></span>
                             </label>
                         </span>
-                        <span class="switch-label"></span>
+                        <span class="switch-label">Is Default Ans Accept</span>
+                        <span class="info" title="This flag used to set the default answer for the question audit create screen? By enabling this flag, all the questions of the checksheet will show the default answer for all questions in the app and web as 'NA'.">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </span>
                     </div>
 
-                    <div class="form-group m-form__group col-md-3 switch-wrapper pt-4">
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
                         <span class="m-switch m-switch--outline m-switch--warning">
                             <label>
                                 <input type="checkbox" name="is_hide_disabled_subform" <?= $mainform_data->is_hide_disabled_subform == '1' ? 'checked' : ''; ?>>
-                                <span></span>&nbsp; &nbsp;Is Hide Disabled(Grey Form)
+                                <span></span>
                             </label>
                         </span>
-                        <span class="switch-label"></span>
+                        <span class="switch-label">Is Hide Disabled(Grey Form)</span>
+                        <span class="info" title="In the subform list API, there is a condition for disabling a form for users by checking the 'Hide Disabled (Grey) Subform' flag. This flag ensures that disabled forms are not listed in the subform list on the Activity Detail screen in the app.">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </span>
                     </div>
 
-                    <div class="form-group m-form__group col-md-3 switch-wrapper pt-4">
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
                         <span class="m-switch m-switch--outline m-switch--warning">
                             <label>
                                 <input type="checkbox" name="is_allow_multiple_audit" <?= $mainform_data->is_allow_multiple_audit == '1' ? 'checked' : ''; ?>>
-                                <span></span>&nbsp; &nbsp;Is Allow Multiple Audit
+                                <span></span>
                             </label>
                         </span>
-                        <span class="switch-label"></span>
+                        <span class="switch-label">Is Allow Multiple Audit</span>
+                        <span class="info" title="Is allow multiple audit">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </span>
                     </div>
 
                     <!-- Row 4 -->
-                    <div class="form-group m-form__group col-md-3 switch-wrapper pt-4">
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
                         <span class="m-switch m-switch--outline m-switch--warning">
                             <label>
                                 <input type="checkbox" name="is_watermark" <?= $mainform_data->is_watermark == '1' ? 'checked' : ''; ?>>
-                                <span></span>&nbsp; &nbsp;Is Watermark Show
+                                <span></span>
                             </label>
                         </span>
-                        <span class="switch-label"></span>
+                        <span class="switch-label">Is Watermark Show</span>
+                        <span class="info" title="This flag is used to show scanned unique number on captured answer images in app">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </span>
                     </div>
 
-                    <div class="form-group m-form__group col-md-3 switch-wrapper pt-4">
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
                         <span class="m-switch m-switch--outline m-switch--warning">
                             <label>
                                 <input type="checkbox" name="is_validation_form" <?= $mainform_data->is_validation_form == '1' ? 'checked' : ''; ?>>
-                                <span></span>&nbsp; &nbsp;Is Validation Form
+                                <span></span>
                             </label>
                         </span>
-                        <span class="switch-label"></span>
+                        <span class="switch-label">Is Validation Form</span>
+                        <span class="info" title="This flag is used calculate according to formula, NC Raised if exceed from range. This is used for only number type of question">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </span>
                     </div>
 
-                    <div class="form-group m-form__group col-md-3 switch-wrapper pt-4">
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
                         <span class="m-switch m-switch--outline m-switch--warning">
                             <label>
                                 <input type="checkbox" name="is_closure_form" <?= $mainform_data->is_closure_form == '1' ? 'checked' : ''; ?>>
-                                <span></span>&nbsp; &nbsp;Is Closure Form
+                                <span></span>
                             </label>
                         </span>
-                        <span class="switch-label"></span>
+                        <span class="switch-label">Is Closure Form</span>
+                        <span class="info" title="Is closure form">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </span>
                     </div>
 
-                    <div class="form-group m-form__group col-md-3 switch-wrapper pt-4">
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
                         <span class="m-switch m-switch--outline m-switch--warning">
                             <label>
                                 <input type="checkbox" name="edit_option_disable" <?= $mainform_data->edit_option_disable == '1' ? 'checked' : ''; ?>>
-                                <span></span>&nbsp; &nbsp;Edit Option Disable
+                                <span></span>
                             </label>
                         </span>
-                        <span class="switch-label"></span>
+                        <span class="switch-label">Edit Option Disable <small>(Enable the check to hide the edit icon in the activity detail)</small> </span>
+                        <span class="info" title="Edit Option Disable">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </span>
                     </div>
 
+                    <!-- //@kiran@05052025 - Feature - Repeat Section to work in Audit Editing and allow multiple submission - API -->
+                    <?php if ($mainform_data->is_secondary == 0) : ?>
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
+                        <span class="m-switch m-switch--outline m-switch--warning">
+                            <label>
+                                <input type="checkbox" value="1" name="enable_edit_auditing" <?= $mainform_data->enable_edit_auditing == '1' ? 'checked' : ''; ?>>
+                                <span></span>
+                            </label>
+                        </span>
+                        <span class="switch-label">Audit Level Edit <small>(Enable the check to show the edit icon in the activity list)</small> </span>
+                        <span class="info" title="Enable the check to show the edit icon in the activity list">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </span>
+                    </div>
+                    <?php endif;?>
+                    <!-- end -->
+
+                    <!-- @kiran@26052025 - 385905 - Audit Level Edit in Secondary form (repeat section) as well same as main form - API -->
+                    <?php if ($mainform_data->is_secondary == 1) : ?>
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
+                        <span class="m-switch m-switch--outline m-switch--warning">
+                            <label>
+                                <input type="checkbox" value="1" name="enable_edit_auditing" <?= $mainform_data->enable_edit_auditing == '1' ? 'checked' : ''; ?>>
+                                <span></span>
+                            </label>
+                        </span>
+                        <span class="switch-label">Allow Repeat Section To Add <small>(Enable this checkbox to allow adding more repeat sections even after completion in the secondary form on the audit detail screen.) </span>
+                        <span class="info" title="Enable this checkbox to allow adding more repeat sections even after completion in the secondary form on the audit detail screen.">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </span>
+                    </div>
+                    <div class="pb-3 form-group m-form__group col-md-3">
+                        <input type="checkbox" value="1" class="checkbox" <?= $mainform_data->enable_edit_auditing == '1' ? 'checked' : ''; ?> name="enable_edit_auditing">&nbsp;<span title="Enable this checkbox to allow adding more repeat sections even after completion in the secondary form on the audit detail screen.">Allow Repeat Section To Add <small>(Enable this checkbox to allow adding more repeat sections even after completion in the secondary form on the audit detail screen.)</small></span> &emsp;
+                    </div>
+                    <?php endif;?>
+                    <!-- end -->
+
                     <!-- Row 5 -->
-                    <div class="form-group m-form__group col-md-3 switch-wrapper pt-4">
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
                         <span class="m-switch m-switch--outline m-switch--warning">
                             <label>
                                 <input type="checkbox" name="is_api_validation" <?= $mainform_data->is_api_validation == '1' ? 'checked' : ''; ?>>
-                                <span></span>&nbsp; &nbsp;Is API Validation
+                                <span></span>
                             </label>
                         </span>
-                        <span class="switch-label"></span>
+                        <span class="switch-label">Is API Validation</span>
+                        <span class="info" title="This flag is used for material,machine,model validation by external api as a hide question">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </span>
                     </div>
 
-                    <div class="form-group m-form__group col-md-3 switch-wrapper pt-4">
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
                         <span class="m-switch m-switch--outline m-switch--warning">
                             <label>
                                 <input type="checkbox" name="is_min_max_sku" <?= $mainform_data->is_min_max_sku == '1' ? 'checked' : ''; ?>>
-                                <span></span>&nbsp; &nbsp;Check SKU(Min/Max)
+                                <span></span>
                             </label>
                         </span>
-                        <span class="switch-label"></span>
+                        <span class="switch-label">Check SKU(Min/Max)</span>
+                        <span class="info" title="Compare min/max values of radio, Bluetooth, number, and scoring answers with the selected SKU's min/max in infra audit. Prohibit audit submission if SKU limits exceed answer min and max value">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </span>
                     </div>
 
-                    <div class="form-group m-form__group col-md-3 switch-wrapper pt-4">
+                    <!-- Used for secondary form approval #Maulik@15Mar2024 -->
+                    <?php if ($mainform_data->is_secondary == 1) : ?>
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
+                        <span class="m-switch m-switch--outline m-switch--warning">
+                            <label>
+                                <input type="checkbox" value="1" name="is_approval_required" <?= $mainform_data->is_approval_required == '1' ? 'checked' : ''; ?>>
+                                <span></span>
+                            </label>
+                        </span>
+                        <span class="switch-label">Is Approval Required</span>
+                        <span class="info" title="This flag is used for secondary form approval">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </span>
+                    </div>
+                    <?php endif; ?>
+
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
                         <span class="m-switch m-switch--outline m-switch--warning">
                             <label>
                                 <input type="checkbox" onclick="is_enable_deep_link1(this);" name="is_enable_deep_link" <?= $mainform_data->is_enable_deep_link == '1' ? 'checked' : ''; ?>>
-                                <span></span>&nbsp; &nbsp;Enable Deep Linking
+                                <span></span>
                             </label>
                         </span>
-                        <span class="switch-label"></span>
+                        <span class="switch-label">Enable Deep Linking</span>
+                        <span class="info" title="Deep Linking">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </span>
                     </div>
 
-                    <div class="form-group m-form__group col-md-3 switch-wrapper pt-4">
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
                         <span class="m-switch m-switch--outline m-switch--warning">
                             <label>
                                 <input type="checkbox" name="is_audit_clone_feature" <?= $mainform_data->is_audit_clone_feature == '1' ? 'checked' : ''; ?>>
-                                <span></span>&nbsp; &nbsp;Is Audit Clone
+                                <span></span>
                             </label>
                         </span>
-                        <span class="switch-label"></span>
+                        <span class="switch-label">Is Audit Clone</span>
+                        <span class="info" title="This flag is used to show audit clone icon in mobile based on 0 and 1.">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </span>
                     </div>
 
                     <!-- Row 6 -->
-                    <div class="form-group m-form__group col-md-3 switch-wrapper pt-4">
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
                         <span class="m-switch m-switch--outline m-switch--warning">
                             <label>
                                 <input type="checkbox" name="is_soft_interlock" <?= $mainform_data->is_soft_interlock == '1' ? 'checked' : ''; ?>>
-                                <span></span>&nbsp; &nbsp;Is Soft Interlock
+                                <span></span>
                             </label>
                         </span>
-                        <span class="switch-label"></span>
+                        <span class="switch-label">Is Soft Interlock</span>
+                        <span class="info" title="This flag is used to check latest model match with given resource id">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </span>
                     </div>
 
-                    <div class="form-group m-form__group col-md-3 switch-wrapper pt-4">
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
                         <span class="m-switch m-switch--outline m-switch--warning">
                             <label>
                                 <input type="checkbox" name="is_total_score" <?= $mainform_data->is_total_score == '1' ? 'checked' : ''; ?>>
-                                <span></span>&nbsp; &nbsp;Show Total Score
+                                <span></span>
                             </label>
                         </span>
-                        <span class="switch-label"></span>
+                        <span class="switch-label">Show Total Score</span>
+                        <span class="info" title="This flag is used to show total score label in audit form">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </span>
                     </div>
 
-                    <div class="form-group m-form__group col-md-3 switch-wrapper pt-4">
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
                         <span class="m-switch m-switch--outline m-switch--warning">
                             <label>
                                 <input type="checkbox" name="is_min_max_avg" <?= $mainform_data->is_min_max_avg == '1' ? 'checked' : ''; ?>>
-                                <span></span>&nbsp; &nbsp;Show(Min,Max,Avg)
+                                <span></span>
                             </label>
                         </span>
-                        <span class="switch-label"></span>
+                        <span class="switch-label">Show(Min,Max,Avg)</span>
+                        <span class="info" title="This flag is used to show min max and avg in audit form">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </span>
                     </div>
 
-                    <div class="form-group m-form__group col-md-3 switch-wrapper pt-4">
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
                         <span class="m-switch m-switch--outline m-switch--warning">
                             <label>
                                 <input type="checkbox" name="is_section_shift_timecheck" <?= $mainform_data->is_section_shift_timecheck == '1' ? 'checked' : ''; ?>>
-                                <span></span>&nbsp; &nbsp;Redirect Draft Audit IF Within Shift Timing
+                                <span></span>
                             </label>
                         </span>
-                        <span class="switch-label"></span>
+                        <span class="switch-label">Redirect Draft Audit IF Within Shift Timing</span>
+                        <span class="info" title="This flag operates when you have enabled the Section Shift Audit feature. When you set this flag to true, it verifies whether the last submitted audit's shift has been completed. If the shift is completed, you can proceed with a new audit. Otherwise, you must complete the existing audit before creating a new one.">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </span>
                     </div>
 
-                    <div class="form-group m-form__group col-md-3 switch-wrapper pt-4">
-                        <span class="m-switch m-switch--outline m-switch--warning">
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
+                        <span class="m-switch m-switch--outline m-switch--warning ">
                             <label>
                                 <input type="checkbox" name="is_disable_sno" <?= $mainform_data->is_disable_sno == '1' ? 'checked' : ''; ?>>
-                                <span></span> &nbsp; &nbsp;Disable S.No
+                                <span></span> 
                             </label>
                         </span>
-                        <span class="switch-label"></span>
+                        <span class="switch-label">Disable S.No</span>
+                        <span class="info" title="This flag is used to disable serial no of questions in audit screen.">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </span>
+                    </div>
+
+                    <!-- //@kiran@30042025 - 383562 - Min/Max values of a Bluetooth answer type to be auto fetched & displayed while auditing. -->
+                    <?php if($mainform_data->is_secondary == 1):?>
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
+                        <span class="m-switch m-switch--outline m-switch--warning ">
+                            <label>
+                                <input type="checkbox" value="1" name="enable_auto_apply_sku_ranges" <?= $mainform_data->enable_auto_apply_sku_ranges == '1' ? 'checked' : ''; ?>>
+                                <span></span> 
+                            </label>
+                        </span>
+                        <span class="switch-label">Enable Auto Apply SKU ranges</span>
+                        <span class="info" title="When TRUE, Bluetooth questions range replaced with SKU min/max ranges">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </span>
+                    </div>
+                    <?php endif;?>
+                    <!-- end -->
+                </div>
+
+                <div class="row ml-2 mr-2 mt-5 pt-3">
+                    <div class="col-md-6">
+                        <div class="form-group package" id="android_package" style="display: <?= $mainform_data->is_enable_deep_link == '1' ? 'block' : 'none'; ?>;">
+                            <label class="label-for">Android Package</label>
+                            <input placeholder="Enter Android Package" class="form-control m-input" type="text" value="<?= $mainform_data->android_package; ?>" name="android_package">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group package" id="android_package" style="display: <?= $mainform_data->is_enable_deep_link == '1' ? 'block' : 'none'; ?>;">
+                            <label class="label-for">Android Screen Package</label>
+                            <input placeholder="Enter Android Screen Package" class="form-control m-input" type="text" value="<?= $mainform_data->android_screen_package; ?>" name="android_screen_package">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group package" id="ios_package" style="display: <?= $mainform_data->is_enable_deep_link == '1' ? 'block' : 'none'; ?>;">
+                            <label class="label-for">IOS Package</label>
+                            <input placeholder="Enter IOS Package" class="form-control m-input" type="text" value="<?= $mainform_data->ios_package; ?>" name="ios_package">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group package" id="web_package" style="display: <?= $mainform_data->is_enable_deep_link == '1' ? 'block' : 'none'; ?>;">
+                            <label class="label-for">Web Package</label>
+                            <input placeholder="Enter Web Package" class="form-control m-input" type="text" value="<?= $mainform_data->web_package; ?>" name="web_package">
+                        </div>
                     </div>
                 </div>
+                <!-- End Add deep link option in form #vipin@21Apr2023 -->
+
             </div>
             <!-- End Add deep link option in form #vipin@21Apr2023 -->
-            <div class="m-portlet__foot m-portlet__foot--fit">
-                <div class="m-form__actions">
+            <div class="m-portlet__foot m-portlet__foot--fit p-4">
+                <div class="m-form__actions text-left">
                     <div class="row">
-                        <div class="col-12 p-5">
-                            <button type="Submit" class="btn btn-success mt-1"><!-- <?= $mainform_data->is_display_resource ? "disabled" : ""; ?> -->
-                                Submit
-                            </button>
-                            <button type="button" class="btn btn-secondary mt-1" onclick="window.location.reload();">Cancel</button>
-
+                        <div class="col-12">
+                            <button type="Submit" class="btn btn-success"> Submit </button>
+                            <button type="button" class="btn btn-secondary" onclick="window.location.reload();">Cancel</button>
                         </div>
                     </div>
                 </div>
             </div>
-
         </form>
     </div>
 
@@ -454,7 +628,7 @@ if ($mainform_data->is_secondary == '1') {
 
     <div>
         <!-- vipin@27mar2023  For Masking Form Name-->
-        <div class="col-md-12" style="padding-top: 22px;">
+        <div class="col-md-12">
             <div class="m-portlet m-portlet--tab">
 
             </div>
@@ -465,8 +639,8 @@ if ($mainform_data->is_secondary == '1') {
         <?php
         if ($mainform_data->is_secondary == 0) :
         ?>
-            <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
-                <div class="m-portlet__head">
+            <div class="m-portlet m-portlet--mobile bg-white mb-4 rounded-5">
+                <div class="m-portlet__head p-4">
                     <div class="m-portlet__head-caption">
                         <div class="m-portlet__head-title">
                             <h3 class="m-portlet__head-text">
@@ -477,74 +651,73 @@ if ($mainform_data->is_secondary == '1') {
                 </div>
                 <div class="m-portlet__body">
                     <form method="post" action="<?= site_url(); ?>admin/formviaform/process-categorization/checksheet-level-store">
-
-                        <div class="p-2 process-fdiv">
-                            <table class="table table-bordered" style="width:100%;">
-                                <thead>
-                                    <tr>
-                                        <th style="text-align:center;"><strong>Form</strong></th>
-                                        <!-- <th><strong>Color</strong></th> -->
-                                        <th style="text-align:center;"><strong>Edit Disable Condition</strong></th>
-                                        <!--@gunjan@08102024 FEATURE - Activity tab to be color based on Checksheet Control Condition - Admin -->
-                                        <th style="text-align:center;"><strong>Activity Color Condition</strong></th>
-                                        <!-- @end -->
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <?php foreach ($secondary_forms as $form) : ?>
-                                        <tr style="height: 100px !important;">
-                                            <td style="text-align:center;"><?= $form->fvf_main_form_name; ?></td>
-                                            <!-- <td>
-                                                        <input type="hidden" name="process_cate_color[<?= $form->fvf_main_form_id; ?>]" value="<?= $form->process_cate_color; ?>" id="colorText<?= $form->fvf_main_form_id; ?>" value="">
-                                                        <input type="color" name="colorname[]" value="<?= $form->process_cate_color; ?>" id="colorInput<?= $form->fvf_main_form_id; ?>" onchange="updateColor(this.value,<?= $form->fvf_main_form_id; ?>)">
-                                                        &nbsp;&nbsp;
-                                                        <button type="button" class="btn btn-default" onclick="clearFormColor(<?= $form->fvf_main_form_id; ?>)">Remove</button>
-                                                    </td> -->
-                                            <td style="text-align:center;">
-                                                <?php
-                                                $checkCnd = $this->Sitefunction->fetchData("form_via_form_processcate_conditions", array("left_form_id" => $form->fvf_main_form_id, "process_type" => 3), "id")[0] ?? "";
-                                                $checkCnd1 = $this->Sitefunction->fetchData("form_via_form_processcate_conditions", array("left_form_id" => $form->fvf_main_form_id, "process_type" => 5), "id")[0] ?? "";
-                                                ?>
-                                                <a href="<?= site_url(); ?>admin/formviaform/process-categorization/question-level/<?= $fvf_main_form_id; ?>?left_form_id=<?= $form->fvf_main_form_id; ?>&process_type=3">
-                                                    <button type="button" class="btn hidden mt-3 newbtn <?= $checkCnd ? 'btn-green' : 'btn-yellow'; ?>">
-                                                        <?php if ($checkCnd) { ?>
-                                                            <img src="<?= site_url(); ?>assets/image_used/plus_white.svg" style="width: 20px; height: 20px;" alt="Add Disable Condition">
-                                                        <?php  } else { ?>
-                                                            <img src="<?= site_url(); ?>assets/image_used/plus_blue.svg" style="width: 20px; height: 20px;" alt="Add Disable Condition">
-                                                        <?php } ?>
-                                                        Add Disable Condition
-                                                    </button>
-                                                </a>
-                                            </td>
-
+                        <div class="m-portlet__body p-4">
+                            <div class="p-2 process-fdiv">
+                                <table class="table table-bordered resourceTbl" style="width:100%;">
+                                    <thead>
+                                        <tr>
+                                            <th style="text-align:center;"><strong>Form</strong></th>
+                                            <!-- <th><strong>Color</strong></th> -->
+                                            <th style="text-align:center;"><strong>Edit Disable Condition</strong></th>
                                             <!--@gunjan@08102024 FEATURE - Activity tab to be color based on Checksheet Control Condition - Admin -->
-                                            <td style="text-align:center;">
-                                                <!-- <a href="<?= site_url(); ?>admin/formviaform/process-categorization/question-color/<?= $fvf_main_form_id; ?>?left_form_id=<?= $form->fvf_main_form_id; ?>&process_type=3" class="btn btn-primary" >󠀼󠀼󠀫󠀫󠀫󠀫+</a> -->
-                                                <a href="<?= site_url(); ?>admin/formviaform/process-categorization/question-level/<?= $fvf_main_form_id; ?>?left_form_id=<?= $form->fvf_main_form_id; ?>&process_type=5">
-                                                    <button type="button" class="btn hidden mt-3 newbtn <?= $checkCnd1 ? 'btn-green' : 'btn-yellow'; ?>">
-                                                        <?php if ($checkCnd1) { ?>
-                                                            <img src="<?= site_url(); ?>assets/image_used/plus_white.svg" style="width: 20px; height: 20px;" alt="Add Disable Condition">
-                                                        <?php  } else { ?>
-                                                            <img src="<?= site_url(); ?>assets/image_used/plus_blue.svg" style="width: 20px; height: 20px;" alt="Add Disable Condition">
-                                                        <?php } ?>
-
-                                                        Add Color Condition
-                                                    </button>
-                                                </a>
-                                            </td>
+                                            <th style="text-align:center;"><strong>Activity Color Condition</strong></th>
                                             <!-- @end -->
                                         </tr>
-                                    <?php endforeach; ?>
-                                </tbody>
-                            </table>
-                        </div>
+                                    </thead>
+                                    <tbody>
+                                        <?php foreach ($secondary_forms as $form) : ?>
+                                            <tr>
+                                                <td style="text-align:center;"><?= $form->fvf_main_form_name; ?></td>
+                                                <!-- <td>
+                                                            <input type="hidden" name="process_cate_color[<?= $form->fvf_main_form_id; ?>]" value="<?= $form->process_cate_color; ?>" id="colorText<?= $form->fvf_main_form_id; ?>" value="">
+                                                            <input type="color" name="colorname[]" value="<?= $form->process_cate_color; ?>" id="colorInput<?= $form->fvf_main_form_id; ?>" onchange="updateColor(this.value,<?= $form->fvf_main_form_id; ?>)">
+                                                            &nbsp;&nbsp;
+                                                            <button type="button" class="btn btn-default" onclick="clearFormColor(<?= $form->fvf_main_form_id; ?>)">Remove</button>
+                                                        </td> -->
+                                                <td style="text-align:center;">
+                                                    <?php
+                                                    $checkCnd = $this->Sitefunction->fetchData("form_via_form_processcate_conditions", array("left_form_id" => $form->fvf_main_form_id, "process_type" => 3), "id")[0] ?? "";
+                                                    $checkCnd1 = $this->Sitefunction->fetchData("form_via_form_processcate_conditions", array("left_form_id" => $form->fvf_main_form_id, "process_type" => 5), "id")[0] ?? "";
+                                                    ?>
+                                                    <a href="<?= site_url(); ?>admin/formviaform/process-categorization/question-level/<?= $fvf_main_form_id; ?>?left_form_id=<?= $form->fvf_main_form_id; ?>&process_type=3">
+                                                        <button type="button" class="btn hidden newbtn <?= $checkCnd ? 'btn-success' : 'btn-yellow'; ?>">
+                                                            <?php if ($checkCnd) { ?>
+                                                                <img src="<?= site_url(); ?>assets/image_used/plus_white.svg" style="width: 13px; height: 13px; margin-right: 8px" alt="Add Disable Condition">
+                                                            <?php  } else { ?>
+                                                                <img src="<?= site_url(); ?>assets/image_used/plus_white.svg" style="width: 13px; height: 13px; margin-right: 8px" alt="Add Disable Condition">
+                                                            <?php } ?>
+                                                            Add Disable Condition
+                                                        </button>
+                                                    </a>
+                                                </td>
 
+                                                <!--@gunjan@08102024 FEATURE - Activity tab to be color based on Checksheet Control Condition - Admin -->
+                                                <td style="text-align:center;">
+                                                    <!-- <a href="<?= site_url(); ?>admin/formviaform/process-categorization/question-color/<?= $fvf_main_form_id; ?>?left_form_id=<?= $form->fvf_main_form_id; ?>&process_type=3" class="btn btn-primary" >󠀼󠀼󠀫󠀫󠀫󠀫+</a> -->
+                                                    <a href="<?= site_url(); ?>admin/formviaform/process-categorization/question-level/<?= $fvf_main_form_id; ?>?left_form_id=<?= $form->fvf_main_form_id; ?>&process_type=5">
+                                                        <button type="button" class="btn hidden newbtn <?= $checkCnd1 ? 'btn-success' : 'btn-default'; ?>">
+                                                            <?php if ($checkCnd1) { ?>
+                                                                <img src="<?= site_url(); ?>assets/image_used/plus_white.svg" style="width: 13px; height: 13px; margin-right: 8px" alt="Add Disable Condition">
+                                                            <?php  } else { ?>
+                                                                <img src="<?= site_url(); ?>assets/image_used/plus_blue.svg" style="width: 13px; height: 13px; margin-right: 8px" alt="Add Disable Condition">
+                                                            <?php } ?>
+
+                                                            Add Color Condition
+                                                        </button>
+                                                    </a>
+                                                </td>
+                                                <!-- @end -->
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
                         <!-- <div class="mt-3">
                                 <button class="btn btn-primary" type="submit">Submit</button>
                             </div> -->
                     </form>
                 </div>
-
             </div>
         <?php
         endif;
@@ -553,14 +726,13 @@ if ($mainform_data->is_secondary == '1') {
 
         <!-- Add prefix textbox #Maulik01042024 -->
 
-        <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12" style="padding-top: 22px; <?= $display; ?>">
-            <div class="m-portlet__head">
+        <div class="m-portlet m-portlet--mobile bg-white mb-4 rounded-12" style=" <?= $display; ?>">
+            <div class="m-portlet__head p-4">
                 <div class="m-portlet__head-caption">
                     <div class="m-portlet__head-title">
                         <h3 class="m-portlet__head-text">
                             Form Main Question
                         </h3>
-
                     </div>
                 </div>
             </div>
@@ -569,41 +741,42 @@ if ($mainform_data->is_secondary == '1') {
                     <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                     <div class="m-portlet__body">
-                        <div class="col-12 row">
+                        <div class="row">
                             <div class="col-md-12">
-                                <!-- #Maulik#18-03-2024 multiselect form main question -->
-                                <select class="form-control" name="fvf_form_main_question[]" id="fvf_form_main_question" multiple="">
-                                    <option value="">No Question</option>
-                                    <?php
-                                    foreach ($formfield_list as $key => $value) {
-                                        $selected = in_array($value->fvf_main_field_id, explode(',', $mainform_data->fvf_form_main_question)) ? 'selected' : '';
-                                    ?>
-                                        <option value="<?= $value->fvf_main_field_id; ?>" <?= $selected; ?>><?= $value->fvf_main_field_name; ?> (<?= $value->form_name; ?>)</option>
-                                    <?php
-                                    }
-                                    ?>
-                                </select>
-                                <div class="col-6 row">
-                                    <div class="mt-4">
-                                        <div class="m-checkbox-inline mt-1">
-                                            <label class="m-checkbox m-checkbox--brand">
-                                                <input type="checkbox"
-                                                    id="is_display_resource"
-                                                    data-target="<?= site_url(); ?>admin/formviaform/main/question/displayresource?fvf_main_form_id=<?= $fvf_main_form_id; ?>"
-                                                    name="is_display_resource"
-                                                    value="1"
-                                                    <?= $mainform_data->is_display_resource ? "checked" : ""; ?>>
-                                                Display Resource
-                                                <span></span>
-                                            </label>
+                                <div class="form-group">
+                                    <!-- #Maulik#18-03-2024 multiselect form main question -->
+                                    <label class="label-for">Form Main Question</label>
+                                    <select placeholder="Enter Question" class="form-control m-input" name="fvf_form_main_question[]" id="fvf_form_main_question" multiple="">
+                                        <option value="">No Question</option>
+                                        <?php
+                                        foreach ($formfield_list as $key => $value) {
+                                            $selected = in_array($value->fvf_main_field_id, explode(',', $mainform_data->fvf_form_main_question)) ? 'selected' : '';
+                                        ?>
+                                            <option value="<?= $value->fvf_main_field_id; ?>" <?= $selected; ?>><?= $value->fvf_main_field_name; ?> (<?= $value->form_name; ?>)</option>
+                                        <?php
+                                        }
+                                        ?>
+                                    </select>
+                                    <div class="col-6 row">
+                                        <div class="mt-4">
+                                            <div class="m-checkbox-inline mt-1">
+                                                <label class="m-checkbox m-checkbox--brand">
+                                                    <input type="checkbox"
+                                                        id="is_display_resource"
+                                                        data-target="<?= site_url(); ?>admin/formviaform/main/question/displayresource?fvf_main_form_id=<?= $fvf_main_form_id; ?>"
+                                                        name="is_display_resource"
+                                                        value="1"
+                                                        <?= $mainform_data->is_display_resource ? "checked" : ""; ?>>
+                                                    Display Resource
+                                                    <span></span>
+                                                </label>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
-
                             </div>
                         </div>
                     </div>
-
                     <div class="m-portlet__foot m-portlet__foot--fit">
                         <div class="m-form__actions">
                             <div class="row">
@@ -612,26 +785,22 @@ if ($mainform_data->is_secondary == '1') {
                                         Submit
                                     </button>
                                     <button type="button" class="btn btn-secondary mt-1" onclick="window.location.reload();">Cancel</button>
-
                                 </div>
                             </div>
                         </div>
                     </div>
-
                 </form>
             </div>
-
         </div>
 
         <!-- Nilesh 18/04/2023 -->
-        <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12" style="padding-top: 22px; <?= $display; ?>">
-            <div class="m-portlet__head">
+        <div class="m-portlet m-portlet--mobile bg-white mb-4 rounded-12" style="<?= $display; ?>">
+            <div class="m-portlet__head pl-4 pr-4">
                 <div class="m-portlet__head-caption">
                     <div class="m-portlet__head-title">
                         <h3 class="m-portlet__head-text">
                             <strong>Checksheet Window</strong>
                         </h3>
-
                     </div>
                 </div>
             </div>
@@ -643,36 +812,37 @@ if ($mainform_data->is_secondary == '1') {
                         <!-- <div class="col-md-12"> -->
                         <!-- <h3 class="m-head-title">Checksheet Winodw</h3> -->
                         <!-- </div> -->
-                        <div class="col-12 row">
-
-                            <div class="form-group m-form__group col-md-4 pt-3" id="">
-                                <label>No Of Submission</label>
-                                <input type="number" class="form-control m-input" name="no_of_submission" value="<?= $mainform_data->window_submission_count ?? 0; ?>">
-                            </div>
-
-                            <div class="form-group m-form__group col-md-4" id="">
-                                <label>Start Date</label>
-                                <div class='input-group date' id='startdate'>
-                                    <input type='text' class="form-control m-input" name="startdate" id="startdate" value="<?= !empty($mainform_data->window_startdate) && $mainform_data->window_startdate != '0000-00-00' ? date("m/d/Y", strtotime($mainform_data->window_startdate)) : ''; ?>" readonly placeholder="MM/DD/YYYY" />
-                                    <span class="input-group-addon">
-                                        <i class="la la-calendar"></i>
-                                    </span>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group">
+                                    <label>No Of Submission</label>
+                                    <input type="number" class="form-control m-input" name="no_of_submission" value="<?= $mainform_data->window_submission_count ?? 0; ?>">
                                 </div>
                             </div>
-                            <div class="form-group m-form__group col-md-4" id="">
-                                <label>End Date</label>
-                                <div class='input-group date' id='enddate'>
-                                    <input type='text' class="form-control m-input" name="enddate" id="enddate" value="<?= !empty($mainform_data->window_enddate) && $mainform_data->window_enddate != '0000-00-00' ? date("m/d/Y", strtotime($mainform_data->window_enddate)) : ''; ?>" readonly placeholder="MM/DD/YYYY" />
-                                    <span class="input-group-addon">
-                                        <i class="la la-calendar"></i>
-                                    </span>
+                            <div class="col-md-4">
+                                <div class="form-group" id="">
+                                    <label>Start Date</label>
+                                    <div class='input-group date' id='startdate'>
+                                        <input type='text' class="form-control m-input" name="startdate" id="startdate" value="<?= !empty($mainform_data->window_startdate) && $mainform_data->window_startdate != '0000-00-00' ? date("m/d/Y", strtotime($mainform_data->window_startdate)) : ''; ?>" readonly placeholder="MM/DD/YYYY" />
+                                        <span class="input-group-addon">
+                                            <i class="la la-calendar"></i>
+                                        </span>
+                                    </div>
                                 </div>
                             </div>
-
+                            <div class="col-md-4">
+                                <div class="form-group" id="">
+                                    <label>End Date</label>
+                                    <div class='input-group date' id='enddate'>
+                                        <input type='text' class="form-control m-input" name="enddate" id="enddate" value="<?= !empty($mainform_data->window_enddate) && $mainform_data->window_enddate != '0000-00-00' ? date("m/d/Y", strtotime($mainform_data->window_enddate)) : ''; ?>" readonly placeholder="MM/DD/YYYY" />
+                                        <span class="input-group-addon">
+                                            <i class="la la-calendar"></i>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-
                     </div>
-
                     <div class="m-portlet__foot m-portlet__foot--fit">
                         <div class="m-form__actions">
                             <div class="row">
@@ -681,27 +851,22 @@ if ($mainform_data->is_secondary == '1') {
                                         Submit
                                     </button>
                                     <button type="button" class="btn btn-secondary mt-1" onclick="window.location.reload();">Cancel</button>
-
                                 </div>
                             </div>
                         </div>
                     </div>
-
-
                 </form>
             </div>
-
         </div>
         <!-- Nilesh end -->
 
-        <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12" style="padding-top: 22px; <?= $display; ?>">
-            <div class="m-portlet__head">
+        <div class="m-portlet m-portlet--mobile bg-white mb-4 rounded-12" style="<?= $display; ?>">
+            <div class="m-portlet__head pl-4 pr-4">
                 <div class="m-portlet__head-caption">
                     <div class="m-portlet__head-title">
                         <h3 class="m-portlet__head-text">
                             <strong>Checksheet Window</strong>
                         </h3>
-
                     </div>
                 </div>
             </div>
@@ -710,31 +875,32 @@ if ($mainform_data->is_secondary == '1') {
                     <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                     <div class="m-portlet__body pb-0">
-                        <div class="col-12 row">
-                            <div class="form-group m-form__group col-md-9">
-                                <label>Form Main Image Question</label>
-                                <select class="form-control" name="fvf_form_main_image_question" id="fvf_form_main_image_question">
-                                    <option value=""></option>
-                                    <option value="0">No Question</option> <!-- @maulik@18102024 ## add option to deselect questions -->
-                                    <?php
-                                    foreach ($formfield_list as $key => $value) {
-                                    ?>
-                                        <option value="<?= $value->fvf_main_field_id; ?>" <?= $value->fvf_main_field_id == $mainform_data->fvf_form_main_image_question ? "selected" : ""; ?>><?= $value->fvf_main_field_name; ?></option>
-                                    <?php
-                                    }
-                                    ?>
-                                </select>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label class="label-form">Form Main Image Question</label>
+                                    <select placeholder="Select Question" class="form-control m-input" name="fvf_form_main_image_question" id="fvf_form_main_image_question">
+                                        <option value=""></option>
+                                        <option value="0">No Question</option> <!-- @maulik@18102024 ## add option to deselect questions -->
+                                        <?php
+                                        foreach ($formfield_list as $key => $value) {
+                                        ?>
+                                            <option value="<?= $value->fvf_main_field_id; ?>" <?= $value->fvf_main_field_id == $mainform_data->fvf_form_main_image_question ? "selected" : ""; ?>><?= $value->fvf_main_field_name; ?></option>
+                                        <?php
+                                        }
+                                        ?>
+                                    </select>
+                                </div>
                             </div>
-                            <div class="col-12 mt-4 ml-3" style="padding-top: 4px;">
-
-                                <a href="<?= site_url(); ?>admin/formviaform/mainform/external-form/<?= $mainform_data->fvf_main_form_id; ?>">
-                                    <button type="button" class="btn btn-white mt-1" style="background-color: #F2F3F8; width:15%;">
-
-                                        <img src="<?= site_url(); ?>assets/image_used/plus_black.svg" style="width: 25px; height: 15px;" alt="Add Disable Condition">
-                                        Add-External-Form
-                                    </button>
-                                </a>
-
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <a href="<?= site_url(); ?>admin/formviaform/mainform/external-form/<?= $mainform_data->fvf_main_form_id; ?>">
+                                        <button type="button" class="btn btn-white mt-1" style="background-color: #F2F3F8; width:200px;">
+                                            <img src="<?= site_url(); ?>assets/image_used/plus_black.svg" style="width: 13px; height: 13px; margin-right: 8px" alt="Add Disable Condition">
+                                            Add-External-Form
+                                        </button>
+                                    </a>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -747,20 +913,16 @@ if ($mainform_data->is_secondary == '1') {
                                         Submit
                                     </button>
                                     <button type="button" class="btn btn-secondary mt-1" onclick="window.location.reload();">Cancel</button>
-
                                 </div>
                             </div>
                         </div>
                     </div>
                 </form>
-                <div class="col-12 pb-2">
+                <div class="col-12">
                     <div class="form-group m-form__group col-md-12 row">
-
-
                     </div>
                 </div>
             </div>
-
         </div>
 
         <!-- <div class="col-md-12">
@@ -797,160 +959,153 @@ if ($mainform_data->is_secondary == '1') {
             </div>
         </div> -->
 
-
-
-
-
-
-
-        <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
-            <div class="m-portlet__head">
+        <div class="m-portlet m-portlet--mobile bg-white mb-4 rounded-12">
+            <div class="m-portlet__head pl-4 pr-4">
                 <div class="m-portlet__head-caption">
                     <div class="m-portlet__head-title">
                         <h3 class="m-portlet__head-text">
                             NC
                         </h3>
-
                     </div>
                 </div>
             </div>
-            <div class="m-portlet__body row">
-                <div class="col-md-4" style="border-right: 1px solid lightgrey;">
-                    <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/mainform/ncusers/store">
-                        <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
-                        <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
-                        <div class="m-portlet__body pb-3">
-                            <div class="col-12 row">
-                                <div class="col-md-12">
-                                    <label>NC users</label>
-                                    <select class="form-control" name="fvf_nc_users[]" id="nc_users" multiple="">
-                                        <option value=""></option>
-                                        <?php foreach ($company_user_list as $ukey => $uvalue) {
-                                            if (in_array($uvalue->user_id, explode(',', $mainform_data->fvf_nc_users))) {
-                                                $uselected = "selected";
-                                            } else {
-                                                $uselected = "";
-                                            }
-                                        ?>
-                                            <option value="<?= $uvalue->user_id; ?>" <?= $uselected; ?>><?= $uvalue->name; ?></option>
-                                        <?php } ?>
-                                    </select>
-                                </div>
-
-                            </div>
-                            <div class="col-12 row pt-4">
-                                <div class="col-md-12">
-                                    &nbsp;
-                                </div>
-                            </div>
-                        </div>
-                        <div class="m-portlet__foot m-portlet__foot--fit">
-                            <div class="m-form__actions">
+            <div class="m-portlet__body">
+                <div class="row">
+                    <div class="col-md-4 pr-0" style="border-right: 1px solid lightgrey;">
+                        <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/mainform/ncusers/store">
+                            <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                            <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
+                            <div class="m-portlet__body">
                                 <div class="row">
-                                    <div class="col-12">
-                                        <button type="Submit" class="btn btn-success mt-4">Submit</button>
-                                        <button type="button" class="btn btn-secondary mt-4" onclick="window.location.reload();">Cancel</button>
-
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-                <div class="col-md-4" style="border-right: 1px solid lightgrey;">
-                    <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/mainform/ncapprovers/store">
-                        <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
-                        <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
-                        <div class="m-portlet__body pb-2">
-                            <div class="col-12 row">
-                                <div class="col-md-12">
-                                    <label>NC approvers</label>
-                                    <select class="form-control" name="fvf_nc_approvers[]" id="nc_approvers" multiple="">
-                                        <option value=""></option>
-                                        <?php foreach ($company_user_list as $ukey => $uvalue) {
-                                            if ($uvalue->user_type != 'Approver') :
-                                                continue;
-                                            endif;
-                                            if (in_array($uvalue->user_id, explode(',', $mainform_data->fvf_nc_approvers))) {
-                                                $uselected = "selected";
-                                            } else {
-                                                $uselected = "";
-                                            }
-                                        ?>
-                                            <option value="<?= $uvalue->user_id; ?>" <?= $uselected; ?>><?= $uvalue->name; ?></option>
-                                        <?php } ?>
-                                    </select>
-                                </div>
-
-
-                            </div>
-                            <div class="col-12 row pt-2">
-                                <div class="col-md-12">
-
-                                    <div class="m-checkbox-inline mt-1">
-                                        <label class="m-checkbox m-checkbox--brand">
-                                            <input type="checkbox"
-                                                name="selfNcApprove"
-                                                value="1"
-                                                <?= $mainform_data->is_self_nc_approve == '1' ? 'checked' : ''; ?>>
-                                            Self NC Approve
-                                            <span></span>
-                                        </label>
+                                    <div class="col-md-12">
+                                        <div class="form-group">
+                                            <label>NC users</label>
+                                            <select placeholder="Select User" class="form-control m-input" name="fvf_nc_users[]" id="nc_users" multiple="" style="width: 100%;">
+                                                <option value=""></option>
+                                                <?php foreach ($company_user_list as $ukey => $uvalue) {
+                                                    if (in_array($uvalue->user_id, explode(',', $mainform_data->fvf_nc_users))) {
+                                                        $uselected = "selected";
+                                                    } else {
+                                                        $uselected = "";
+                                                    }
+                                                ?>
+                                                    <option value="<?= $uvalue->user_id; ?>" <?= $uselected; ?>><?= $uvalue->name; ?></option>
+                                                <?php } ?>
+                                            </select>
+                                        </div>
                                     </div>
 
                                 </div>
-                            </div>
-                        </div>
-                        <div class="m-portlet__foot m-portlet__foot--fit">
-                            <div class="m-form__actions">
                                 <div class="row">
-                                    <div class="col-12">
-                                        <button type="Submit" class="btn btn-success mt-4">Submit</button>
-                                        <button type="button" class="btn btn-secondary mt-4" onclick="window.location.reload();">Cancel</button>
-
+                                    <div class="col-md-12" style="padding-top: 30px;">
+                                        &nbsp;
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                    </form>
-                </div>
-                <div class="col-md-4">
-                    <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/mainform/ncform/store">
-                        <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
-                        <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
-                        <div class="m-portlet__body pb-2">
-                            <div class="col-12 row">
-                                <div class="col-md-12">
-                                    <label>NC Form</label>
-                                    <select class="form-control" name="nc_form_id" id="nc_form_id">
-                                        <option value="0">No form</option>
-                                        <?php foreach ($forms as $form) : ?>
-                                            <option value="<?= $form->fvf_main_form_id; ?>" <?= $mainform_data->nc_form_id == $form->fvf_main_form_id ? 'selected' : ''; ?>><?= $form->fvf_main_form_name; ?></option>
-                                        <?php endforeach; ?>
-                                    </select>
-                                </div>
-
-                            </div>
-                            <div class="col-12 row pt-4">
-                                <div class="col-md-12">
-
-                                    &nbsp;
+                            <div class="m-portlet__foot m-portlet__foot--fit">
+                                <div class="m-form__actions">
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <button type="Submit" class="btn btn-success">Submit</button>
+                                            <button type="button" class="btn btn-secondary" onclick="window.location.reload();">Cancel</button>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                        <div class="m-portlet__foot m-portlet__foot--fit">
-                            <div class="m-form__actions">
+                        </form>
+                    </div>
+                    <div class="col-md-4 pl-0 pr-0" style="border-right: 1px solid lightgrey;">
+                        <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/mainform/ncapprovers/store">
+                            <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                            <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
+                            <div class="m-portlet__body">
                                 <div class="row">
-                                    <div class="col-12">
-
-                                        <button type="Submit" class="btn btn-success mt-4">Submit</button>
-                                        <button type="button" class="btn btn-secondary mt-4" onclick="window.location.reload();">Cancel</button>
-
+                                    <div class="col-md-12">
+                                        <div class="form-group">
+                                            <label class="label-for">NC approvers</label>
+                                            <select placeholder="Select User" class="form-control m-input" name="fvf_nc_approvers[]" id="nc_approvers" multiple="" style="widdth: 100%">
+                                                <option value=""></option>
+                                                <?php foreach ($company_user_list as $ukey => $uvalue) {
+                                                    if ($uvalue->user_type != 'Approver') :
+                                                        continue;
+                                                    endif;
+                                                    if (in_array($uvalue->user_id, explode(',', $mainform_data->fvf_nc_approvers))) {
+                                                        $uselected = "selected";
+                                                    } else {
+                                                        $uselected = "";
+                                                    }
+                                                ?>
+                                                    <option value="<?= $uvalue->user_id; ?>" <?= $uselected; ?>><?= $uvalue->name; ?></option>
+                                                <?php } ?>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row pt-2">
+                                    <div class="col-md-12">
+                                        <div class="form-group">
+                                            <div class="m-checkbox-inline mt-1">
+                                                <label class="m-checkbox m-checkbox--brand">
+                                                    <input type="checkbox"
+                                                        name="selfNcApprove"
+                                                        value="1"
+                                                        <?= $mainform_data->is_self_nc_approve == '1' ? 'checked' : ''; ?>>
+                                                    Self NC Approve
+                                                    <span></span>
+                                                </label>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                    </form>
+                            <div class="m-portlet__foot m-portlet__foot--fit">
+                                <div class="m-form__actions">
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <button type="Submit" class="btn btn-success">Submit</button>
+                                            <button type="button" class="btn btn-secondary" onclick="window.location.reload();">Cancel</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="col-md-4 pl-0">
+                        <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/mainform/ncform/store">
+                            <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                            <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
+                            <div class="m-portlet__body pb-2">
+                                <div class="row">
+                                    <div class="col-md-12">
+                                        <div class="form-group">
+                                            <label class="label-form">NC Form</label>
+                                            <select placehder="No form" class="form-control m-input" name="nc_form_id" id="nc_form_id">
+                                                <option value="0">No form</option>
+                                                <?php foreach ($forms as $form) : ?>
+                                                    <option value="<?= $form->fvf_main_form_id; ?>" <?= $mainform_data->nc_form_id == $form->fvf_main_form_id ? 'selected' : ''; ?>><?= $form->fvf_main_form_name; ?></option>
+                                                <?php endforeach; ?>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-12" style="padding-top: 30px;">
+                                        &nbsp;
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="m-portlet__foot m-portlet__foot--fit">
+                                <div class="m-form__actions">
+                                    <div class="row">
+                                        <div class="col-12">
+                                            <button type="Submit" class="btn btn-success">Submit</button>
+                                            <button type="button" class="btn btn-secondary" onclick="window.location.reload();">Cancel</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             </div>
 
@@ -963,15 +1118,11 @@ if ($mainform_data->is_secondary == '1') {
         <!--  create section -->
         <!-- <div class="row"> -->
 
-        <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
-
-            <div class="m-portlet__head">
+        <div class="m-portlet m-portlet--mobile bg-white mb-4 rounded-12">
+            <div class="m-portlet__head pl-4 pr-4">
                 <div class="m-portlet__head-caption">
                     <div class="m-portlet__head-title">
-                        <h3 class="m-portlet__head-text">
-                            Checksheet
-                        </h3>
-
+                        <h3 class="m-portlet__head-text"> Checksheet </h3>
                     </div>
                 </div>
             </div>
@@ -980,47 +1131,46 @@ if ($mainform_data->is_secondary == '1') {
                     <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                     <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
                     <div class="m-portlet__body" style="padding-left: 30px;padding-right: 30px;padding-top: 22px;padding-bottom: 36px;">
-                        <div class="col-12 row">
-                            <div class="form-group m-form__group col-md-6 mt-2">
-                                <label>Checksheet Tag</label>
-                                <select class="form-control" name="global_tag_id" id="global_tag_id_id">
-                                    <option value="">No Tag</option>
-                                    <option value="0">No Tag</option> <!-- @maulik@18102024 - add option to deselect global tag id-->
-                                    <?php
-                                    foreach ($global_tags as $key => $value) {
-                                    ?>
-                                        <option value="<?= $value->global_tag_id; ?>" <?= $value->global_tag_id == $mainform_data->global_tag_id ? "selected" : ""; ?>><?= $value->global_tag_name; ?></option>
-                                    <?php
-                                    }
-                                    ?>
-                                </select>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Checksheet Tag</label>
+                                    <select placeholder="Select Tag" class="form-control m-input" name="global_tag_id" id="global_tag_id_id">
+                                        <option value="">No Tag</option>
+                                        <option value="0">No Tag</option> <!-- @maulik@18102024 - add option to deselect global tag id-->
+                                        <?php
+                                        foreach ($global_tags as $key => $value) {
+                                        ?>
+                                            <option value="<?= $value->global_tag_id; ?>" <?= $value->global_tag_id == $mainform_data->global_tag_id ? "selected" : ""; ?>><?= $value->global_tag_name; ?></option>
+                                        <?php
+                                        }
+                                        ?>
+                                    </select>
+                                </div>
                             </div>
                             <!-- //@kiran@15042025#universal_tag_id -->
-                            <div class="form-group m-form__group col-md-6 pt-2">
-                                <label>Universal Tag Id </label>
-                                <input type="number" name="universal_tag_id" value="<?= $mainform_data->universal_tag_id; ?>" class="form-control" />
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">Universal Tag Id </label>
+                                    <input type="number" name="universal_tag_id" value="<?= $mainform_data->universal_tag_id; ?>" class="form-control m-input" />
+                                </div>
                             </div>
                             <!-- end -->
-
                         </div>
                     </div>
                     <div class="m-portlet__foot m-portlet__foot--fit">
                         <div class="m-form__actions">
                             <div class="row">
                                 <div class="col-12">
-
                                     <button type="Submit" class="btn btn-success mt-1">Submit
                                     </button>
                                     <button type="button" class="btn btn-secondary mt-1" onclick="window.location.reload();">Cancel</button>
-
                                 </div>
                             </div>
                         </div>
                     </div>
-
                 </form>
             </div>
-
         </div>
         <!-- </div> -->
         <!--  end -->
@@ -1360,8 +1510,10 @@ if ($mainform_data->is_secondary == '1') {
 
         if ($(this).is(":checked")) {
             $(".is_section_show").css("display", "block");
+            $(".is_section_show").addClass("d-flex");
         } else {
             $(".is_section_show").css("display", "none");
+            $(".is_section_show").removeClass("d-flex");
         }
     });
 </script>
