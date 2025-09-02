@@ -12221,6 +12221,9 @@ class FormViaFormMainQuestionController extends CI_Controller
                         'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
                         'is_color_flag' => '#ff7d7d' #mitesh16072024 - Color hex code
                     ],
+                    /*
+                    * * OK - OPFI option commented as per requirement @mitesh@02092025
+                    *
                     "OK - OPFI" => [
                         'question' => [
                             'question_name' => 'Category of NCs',
@@ -12233,6 +12236,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
                         'is_color_flag' => '#fce49c' #mitesh16072024 - Color hex code
                     ]
+                    */
                 ];
 
                 $chunkSize = 100;  // Set the chunk size (number of rows to process at a time)
