@@ -548,6 +548,9 @@ class FormQuestionNewControllerApi extends REST_Controller
                     }
                     // @kiran@30042025
                     
+                    //@kiran@01092025#isrepeatquestion - Set default value if not available
+                    $question->repeat_question_label = $question->repeat_question_label ?? 'Repeat Question';
+                    
                     $questionArray[] = $question;
                 }
                 $section->question_data = $questionArray;
