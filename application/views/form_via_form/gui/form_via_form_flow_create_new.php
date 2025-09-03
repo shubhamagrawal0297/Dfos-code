@@ -182,6 +182,15 @@
     li[aria-disabled=true] {
         display: none !important; /* Hide disabled options */
     }
+
+    /* Make the selected option text fully visible @mitesh@03092025*/
+	.select2-container .select2-selection--multiple .select2-selection__rendered {
+		display: flex !important;
+		flex-wrap: wrap !important;     /* allows wrapping to new lines */
+		max-height: none !important;    /* remove height restriction */
+		overflow: visible !important;   /* prevent cutting off */
+		white-space: normal !important; /* allow wrapping text */
+	}
 </style>
 
 <style type="text/css">
