@@ -94,7 +94,7 @@ $this->load->view("layout/header");
                                 </select>
                             </div>
                         </div>
-                        <div class="col-md-9">
+                        <div class="col-md-8">
                             <div class="form-group mb-0">
                                 <div class="m-checkbox-inline mt-2">
                                     <label class="m-checkbox m-checkbox--brand">
@@ -105,11 +105,11 @@ $this->load->view("layout/header");
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-1 text-right">
-                            <button type="button" class="btn btn-primary get_lines">Fetch Lines</button>
-                        </div>
-                        <div class="col-md-2 text-right">
-                            <button type="button" class="btn btn-primary get_resources">Fetch Resources</button>
+                        <div class="col-md-4">
+                            <div class="form-group float-right">
+                                <button type="button" class="btn btn-primary get_lines mr-3">Fetch Lines</button>
+                                <button type="button" class="btn btn-primary get_resources">Fetch Resources</button>
+                            </div>
                         </div>
                         <div class="col-md-12 mt-3">
                             <div class="form-group">
