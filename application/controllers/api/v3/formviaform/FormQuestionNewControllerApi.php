@@ -198,6 +198,9 @@ class FormQuestionNewControllerApi extends REST_Controller
             $is_draft_audit = trim($this->input->get("is_draft_audit"));
             $is_open_url = trim($this->input->get("is_open_url")); //@mitesh@18092024
 
+            //@kiran@02092025#isrepeatquestion - Repeat Question Button
+            $fvf_main_field_id = trim($this->input->get("fvf_main_field_id"));
+
             $param_req = ['user_id', 'fvf_main_form_id'];
             $param_error = $this->authorizationcheck->checkRequiredParameters($param_req, 'get');
             if ($param_error):
@@ -213,9 +216,9 @@ class FormQuestionNewControllerApi extends REST_Controller
                 $this->response($response, 403);
             endif;
 
-            //@kiran@02082024#saveasdraftapikiran - added draft_audit and audit_id in argument
+            //@kiran@02082024#saveasdraftapikiran - added draft_audit and audit_id in argument //@kiran@02092025#isrepeatquestion - Passed fvf_main_field_id in argument
             $isDraftClone = ($is_clone_icon || $is_draft_audit) ? 1 : 0;
-            $argsn = (object) array("form_id" => $fvf_main_form_id, "section_id" => $fvf_section_id, "isDraftClone" => $isDraftClone, "audit_id" => $fvf_main_audit_id);
+            $argsn = (object) array("form_id" => $fvf_main_form_id, "section_id" => $fvf_section_id, "isDraftClone" => $isDraftClone, "audit_id" => $fvf_main_audit_id, "fvf_main_field_id" => $fvf_main_field_id);
             $sections = $this->getSections($argsn);
             if (empty($sections)):
                 $response = [
@@ -782,6 +785,11 @@ class FormQuestionNewControllerApi extends REST_Controller
         if ($arg->section_id) {
             $this->db->where("fvf_section_id", $arg->section_id);
         }
+        //@kiran@02092025#isrepeatquestion - Filter question for repeat question section
+        if ($arg->fvf_main_field_id) {
+            $this->db->where("fvf_main_field_id", $arg->fvf_main_field_id);
+        }
+        //end@kiran@02092025
         $res = $this->db->get();
         if ($res->num_rows() == 0) return array();
         return $res->result();
