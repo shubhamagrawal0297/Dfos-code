@@ -304,6 +304,15 @@ $this->load->view("layout/header");
     .btn-status{
         width: auto !important;
     }
+    tr td:nth-child(2) a {
+        width: 37px;
+        height: 37px;
+        padding: 8px !important;
+        margin-right: 8px !important;
+    }
+    tr td:nth-child(2) a img {
+        width: 20px;
+    }
 </style>
 
 <div class="m-content">
@@ -1049,20 +1058,20 @@ $this->load->view("layout/header");
                         if (isViewIconAvailable) {
                             // html += '<a class="btn action_btn" title="View" href="<?= site_url(); ?>admin/formviaform/main/field/sections/' + fvf_main_form_id + '" style="background:' + backgroundColor + ' !important;color:' + color + '!important ;"><i class="fa fa-eye" aria-hidden="true"></i></a>';
 
-                            html += '<a href="<?= site_url(); ?>admin/formviaform/main/field/sections/' + fvf_main_form_id + '"  class="mr-2 active-color" title="View" style="display:inline-block; background:' + backgroundColor + ' !important;padding: 11px;border-radius: 0.25rem;"><img src="<?= site_url(); ?>/assets/image_used/' + imgView + '"  width="16px" ></a>';
+                            html += '<a href="<?= site_url(); ?>admin/formviaform/main/field/sections/' + fvf_main_form_id + '"  class="mr-2 active-color" title="View" style="display:inline-block; background:' + backgroundColor + ' !important;padding: 11px;border-radius: 0.25rem;"><img src="<?= site_url(); ?>assets/image_used/' + imgView + '"  width="16px" ></a>';
                         }
                         if (isEditIconAvailable) {
                             // @maulik@09092024 - pass screen parameter in url so that i can again redirect back to previous url
                             // html += '<a class="btn action_btn mr-3" style="margin-left: 5px;" href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=' + fvf_main_form_id + '&screen=workflow_list" title="Edit"><i class="flaticon-edit-1 editIcon"></i></a>';
 
-                            html += '<a class="mr-2" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC" href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=' + fvf_main_form_id + '&screen=workflow_list" title="Edit"><img src="<?= site_url(); ?>/assets/image_used/data-2.svg"  width="16px" ></a>';
+                            html += '<a class="mr-2" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC" href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=' + fvf_main_form_id + '&screen=workflow_list" title="Edit"><img src="<?= site_url(); ?>assets/image_used/data-2.svg"  width="16px" ></a>';
                         }
                         if (isCloneAvailable && !ref_form_id) {
                             // html += `<a href="javascript:void(0)" class="btn action_btn" onclick="openChecksheetModal(${fvf_main_form_id},'${data.fvf_main_form_name}','${workApprovalStatus}')" title="Clone Checksheet">
                             //         <img class='add_btns' src='<?= base_url("assets/image_used/copy.svg") ?>' alt='icon'>
                             //     </a>`;
 
-                            html += `<a href="javascript:void(0)" class="mr-2" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC" onclick="openChecksheetModal(${fvf_main_form_id},'${data.fvf_main_form_name}','${workApprovalStatus}')" title="Clone Checksheet"><img src="<?= site_url(); ?>/assets/image_used/document-copy.svg"  width="16px" >
+                            html += `<a href="javascript:void(0)" class="mr-2" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC" onclick="openChecksheetModal(${fvf_main_form_id},'${data.fvf_main_form_name}','${workApprovalStatus}')" title="Clone Checksheet"><img src="<?= site_url(); ?>assets/image_used/document-copy-gray.svg"  width="16px" >
                                 </a>`;
                         }
 
