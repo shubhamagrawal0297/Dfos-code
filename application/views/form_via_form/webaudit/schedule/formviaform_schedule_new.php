@@ -293,6 +293,19 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                     }
                     //end@kiran@19082025
 
+                    //@kiran@03092025#reschedulebutton - 394460 - Feature - Dynamic Button for Schedule (Re-Schedule) - Pass data of reschedule button
+                    let rescheduleBtnhtml = '';
+                    if(value.is_reschedule_button == 1){
+                        let current_url = new URL(window.location.href);
+                        current_url = base64Encode(current_url);
+                        let target="";
+                        if(value.disp_new_tab == 1){
+                            target = 'target="_blank"';
+                        }
+                        rescheduleBtnhtml = `<a href="${value.reschedule_button_url}?backBtn=${current_url}" ${target} class="btn btn-primary col-md-5" style="width:100%;margin-top:5px;background:#2C88D9">${value.reschedule_button_name}</a>`;
+                    }
+                    //end
+
                     let schedule_row = `
                     <div class="row schedule-row scheduleData ${status_class}">
                         <div class="col-md-6 mb-2">
@@ -313,6 +326,7 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                             ${colspace}
                             ${audit_remark_btn}
                             ${is_viewdetail_btn}
+                            ${rescheduleBtnhtml}
                         </div>
                     </div>`;
                     schedule_html += schedule_row;

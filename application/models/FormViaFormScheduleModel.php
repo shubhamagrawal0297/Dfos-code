@@ -802,6 +802,24 @@ Class FormViaFormScheduleModel extends CI_Model
             }
             //end@kiran@19082025
 
+            //@kiran@03092025#reschedulebutton - 394460 - Feature - Dynamic Button for Schedule (Re-Schedule) - Pass data of reschedule button
+            $rescheduleButtonData = $this->db->select('title as button_name,url as button_url,checksheet_id,disp_new_tab')
+                ->from('modules_url')
+                ->where('module_id' , $scheduledata->module_id)
+                ->where('checksheet_id' , $scheduledata->fvf_main_form_id)
+                ->where('is_button_location',12)
+                ->where('button_url_type','1')
+                ->get()
+                ->row();
+            if($rescheduleButtonData){
+                $return_response['is_reschedule_button'] = 1;
+                $return_response['reschedule_button_name'] = $rescheduleButtonData->button_name;
+                $return_response['fvf_main_form_id'] = $rescheduleButtonData->checksheet_id;
+                $return_response['reschedule_button_url'] = $rescheduleButtonData->button_url;
+                $return_response['disp_new_tab'] = $rescheduleButtonData->disp_new_tab;
+            }
+            //end
+
             $data[] = $return_response;
 
         endforeach;
