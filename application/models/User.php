@@ -608,6 +608,14 @@ class User extends CI_Model
         if (!$arg['user_modules']) {
             return array();
         }
+        //@kiran@03092025 - Ensure user_modules is a string before explode
+        if (is_string($arg['user_modules'])) {
+            $arg['user_modules'] = implode(',',array_filter(explode(',', $arg['user_modules'])));
+            if(empty($arg['user_modules'])){
+                return array();
+            }
+        }
+        //end@kiran
         $this->db->select("location_id as resource_id,location_name as resource_name");
         $this->db->where("deleted_at", "0000-00-00 00:00:00");
         $this->db->where("location_status", 1);
