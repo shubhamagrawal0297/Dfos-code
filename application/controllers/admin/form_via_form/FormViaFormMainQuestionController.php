@@ -67,7 +67,6 @@ class FormViaFormMainQuestionController extends CI_Controller
         $userArg = array("company_id" => $this->company_id, "module_id" => $this->module_id);
         $company_user_list = $this->User->getUserlistResponsiblity($userArg);
         $data['company_user_list'] = $company_user_list;
-
         $data['mainform_data'] = $mainform;
 
         /* modules fvf */
@@ -2161,6 +2160,19 @@ class FormViaFormMainQuestionController extends CI_Controller
         $userArg = array("company_id" => $this->company_id, "module_id" => $this->module_id);
         $company_user_list = $this->User->getUserlistResponsiblity($userArg);
         $data['company_user_list'] = $company_user_list;
+
+        //start@mitesh@26082025#FlowyUserNodeFilter
+        $arrayDepartment = $array_arg;
+        $arrayDepartment['column'] = "department";
+        $user_department = $this->User->getUserDesignationAndDepartment($arrayDepartment);
+        $data['user_department'] = $user_department;
+        
+        $arrayDesignation = $array_arg;
+        $arrayDesignation['column'] = "user_designation";
+        $user_designation = $this->User->getUserDesignationAndDepartment($arrayDesignation);
+        $data['user_designation'] = $user_designation;
+        //end@mitesh@26082025#FlowyUserNodeFilter
+
         // get assigned user #vipin@27Apr2023
         $data['assigned_user'] = $this->User->getUserdataFromIds($mainform->assigned_users);
 
