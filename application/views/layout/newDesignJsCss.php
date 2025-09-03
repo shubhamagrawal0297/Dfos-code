@@ -984,18 +984,39 @@
         var $selects = $(this).find('select');
         $selects.each(function() {
             var $select = $(this);
+            var id = $select.attr('id');
             var placeholderText = $select.attr('placeholder') || 
                                     $select.attr('data-placeholder') || 
                                     $select.data('placeholder') || 
                                     'Select option';
                          //$select.attr('data-placeholder') || 'Select option';
             
-            $select.select2({
-                placeholder: placeholderText,
-                dropdownParent: $select.closest('.modal-content'),
-                //dropdownAutoWidth: true,
-                //allowClear: true
-            });
+            // @mitesh@28082025#DigitalTwinDepartmentDesignationDropdown -- Addded if else conditions
+            if(id=="digital_twin_department")
+            {
+                $select.select2({
+                    tags: true,
+                    placeholder: "Select Department",
+                    dropdownParent: $select.closest('.modal-content'),
+                });
+            }
+            else if(id=="digital_twin_designation")
+            {
+                $select.select2({
+                    tags: true,
+                    placeholder: "Select Designation",
+                    dropdownParent: $select.closest('.modal-content'),
+                });
+            }
+            else
+            {
+                $select.select2({
+                    placeholder: placeholderText,
+                    dropdownParent: $select.closest('.modal-content'),
+                    //dropdownAutoWidth: true,
+                    //allowClear: true
+                });
+            }
         });
     });
 	//@bhavesh@18062025 - End Dropdown Manager with Full Interaction Support
