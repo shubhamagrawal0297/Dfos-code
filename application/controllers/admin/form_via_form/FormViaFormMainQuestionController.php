@@ -4855,8 +4855,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                             $sectionId = $this->getSectionId($values->fvf_section_name, $fvfMainFormId);
                             
                             //Get Questions for PQCS in reference of linked form
-                            $mainFormQuestions = $this->db->query("SELECT * FROM form_via_form_main_fields f WHERE f.fvf_main_form_id = $linkedFormID")->result_array();
-                            
+                            $mainFormQuestions = $this->db->query("SELECT * FROM form_via_form_main_fields f WHERE f.fvf_main_form_id = $linkedFormID AND f.fvf_section_id = ".$values->fvf_section_id)->result_array();
+
                             //Create Questions
                             foreach ($mainFormQuestions as $question) {
                                 // Remove primary key field
@@ -8541,7 +8541,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             $formName = $this->db->query("SELECT fvf_main_form_name FROM form_via_form_main_forms WHERE fvf_main_form_id = $mainFormId")->row();
             if($formName)
             {
-                $checkSheetName = $formName->fvf_main_form_name. " - ".$type;
+                $checkSheetName = $type ." - ". $formName->fvf_main_form_name;
                 $originalName = $checkSheetName;
                 $counter = 1;
 
