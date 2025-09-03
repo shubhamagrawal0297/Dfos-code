@@ -1064,7 +1064,7 @@ class FormViaFormMainControllerApi extends REST_Controller {
             $message = "The display status for this form checksheet is set to disabled.Please contact your administrator.";
             //@kiran@03092025 - 394405 - PPAP - Checksheet status disabled alert to be changed to (This checksheet audit has been submitted and requires no further action)
             if (isset($_SERVER['HTTP_HOST']) && $_SERVER['HTTP_HOST'] == 'web.dfos.co' && isset($_SERVER['REQUEST_URI']) && strpos($_SERVER['REQUEST_URI'], '/ppap') !== false) {
-                $message = "This checksheet audit has been submitted and requires no further action.";
+                $message = "This checksheet audit has already been submitted. No further action required.";
             }
             //end@kiran
             $techfiles = (object) array();
