@@ -126,7 +126,7 @@ Task : Popup view for section setting
                     </div>
                 </div>  
             </div>
-            <div class="col-md-3"  style="<?= ($section->is_repeat_section) ? "display:block;" : 'display:none;'; ?>">
+            <div class="col-md-6 repeat_label_div"  style="<?= ($section->is_repeat_section) ? "display:block;" : 'display:none;'; ?>">
 				<div class="form-group">
 					<label for="example-email-input" class="form-label">
 						Repeat Label 
