@@ -17,19 +17,24 @@
 <style type="text/css">
     #sample_2 tbody td{
         max-width: 750px !important; 
-        min-width: 100px !important;
+        min-width: 150px !important;
         white-space: normal;
     }
     #sample_2 thead th{
         max-width: 750px !important; 
-        min-width: 100px !important;
+        min-width: 150px !important;
         white-space: normal;
     }
     @media (min-width: 992px){
         .modal-lg {
-            max-width: 1100px !important;
+            max-width: 1150px !important;
         }
     }
+    #sample_2 th:nth-child(4),
+    #sample_2 td:nth-child(4) {
+        width: 200px;
+    }
+
 </style>
 <form id="rejectionForm"  action="<?=site_url('admin/things_connect/ThingsConnectReportController/rejectionStore');?>" method="post">
     <input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
@@ -50,7 +55,7 @@
     </label>
     <div class="row">
         <div class="col-md-12 table-responsive">
-            <table class="table table-bordered display nowrap" style="width:100%" id="sample_2">
+            <table class="table  table-bordered display nowrap" style="width:100%" id="sample_2">
                 <thead>
                     <tr>
                     <?php if($cl_sku->is_display): ?>
@@ -113,7 +118,7 @@
                         <?php endif;?>
                         <?php if($cl_rejection_reason->is_display): ?>
                             <td>
-                                <select class="form-control resonSelect m-input" name="rejection_id[]" required >
+                                <select class="form-control resonSelect m-input" name="rejection_id[]" required style="width:100%;" >
                                     <option value="">Select Reason</option>
                                     <?php if(!empty($rejection_list)) : ?>
                                         <?php foreach ($rejection_list as $rkey => $rvalue) : ?>
@@ -176,7 +181,7 @@
                         <?php endif;?>
                         <?php if($cl_rejection_reason->is_display): ?>
                             <td>
-                                <select class="form-control resonSelect m-input" name="rejection_id[]" required >
+                                <select class="form-control resonSelect m-input" name="rejection_id[]" required style="width:100%;" >
                                     <option value="">Select Reason</option>
                                     <?php if(!empty($rejection_list)) : ?>
                                         <?php foreach ($rejection_list as $rkey => $rvalue) : ?>
@@ -253,7 +258,7 @@
             row_html += '<td><input type="number" class="form-control m-input" value="0" name="rejection_weight[]" id="rejectionWeight_'+q_countar+'"  step="any"></td>';
         <?php endif;?>
         <?php if($cl_rejection_reason->is_display): ?>
-            row_html += '<td><select class="form-control m-input" id="resonSelect'+q_countar+'" name="rejection_id[]" required ><option value="">Select Reason</option><?php if(!empty($rejection_list)) : ?><?php foreach ($rejection_list as $rkey => $rvalue) : ?><option value="<?=$rvalue->id;?>"><?=$rvalue->reason;?></option><?php endforeach; ?><?php endif; ?><option value="123456" >Rework/Trial</option></select></td>';
+            row_html += '<td><select class="form-control m-input" id="resonSelect'+q_countar+'" name="rejection_id[]" required style="width:100%;" ><option value="">Select Reason</option><?php if(!empty($rejection_list)) : ?><?php foreach ($rejection_list as $rkey => $rvalue) : ?><option value="<?=$rvalue->id;?>"><?=$rvalue->reason;?></option><?php endforeach; ?><?php endif; ?><option value="123456" >Rework/Trial</option></select></td>';
         <?php endif;?>
         <?php if($cl_station_master->is_display): ?>
             row_html += '<td><select class="form-control m-input" name="station_master_id[]" ><option value="">Select Station Master</option><?php if(!empty($station_master_list)) : ?><?php foreach ($station_master_list as $mkey => $mvalue) : ?><option value="<?=$mvalue->id;?>" ><?=$mvalue->master_name;?></option><?php endforeach; ?><?php endif; ?></select></td>';

@@ -55,6 +55,13 @@
         color: white;
     }
 
+	div.modal-lg{
+		max-width: 1150px !important;
+	}
+	.modal-content, .modal-content-preview{
+		margin-left: auto !important;
+	}
+
 </style>
 <div class="m-content">
 	<div class="m-portlet m-portlet--mobile">

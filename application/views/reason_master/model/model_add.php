@@ -145,7 +145,7 @@ $this->load->view("layout/header");
 			<div class="col-4 pl-0 hidden" style="display: flex; position: absolute; margin-left: calc(16vw); maragin-top: -22px; z-index: 1;">
 				<div>
                     <button type="button" class="btn btn-white btn-custom" id="btnDelete" style="padding: 9px 30px;">
-						<img src="https://devn.dfos.co/dev-dfos/nilesh/assets/image_used/Delete.svg" width="16px" style="margin-right: 8px;"> Delete
+						<img src="<?=site_url();?>assets/image_used/Delete.svg" width="16px" style="margin-right: 8px;"> Delete
 					</button>
                 </div>
 			</div>
@@ -197,17 +197,34 @@ function ajaxTableLoad(is_filter=null){
                 text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
                 titleAttr: 'Excel',
                 exportOptions: {
-                    columns: ':not(:last-child)', // Export all columns except the last one (Action column)
-                    format: {
-                        body: function(data, row, column, node) {
-                            if (column === 3 || column === 4) {
-                                // For columns 3 and 4, format the data as text
-                                return '="' + data + '"';  // Excel formula to force text
-                            }
-                            return data;
-                        }
-                    }
-                }
+					columns: ':not(:first-child):not(:last-child)', // Skip first & last
+					format: {
+						body: function (data, row, column, node) {
+							// Force column 3 & 4 as text
+							// if (column === 3 || column === 4) {
+							// 	return '="' + $(data).text() + '"';  
+							// }
+
+							// If data looks like HTML → parse with jQuery
+							if (/<[a-z][\s\S]*>/i.test(data)) {
+								let $el = $('<div>' + data + '</div>'); // wrap safely
+
+								if ($el.find('img').length) {
+									return $el.find('img').attr('src'); // image URL
+								}
+								if ($el.find('a').length) {
+									return $el.find('a').attr('href'); // link URL
+								}
+
+								return $el.text();
+							}
+
+							// If it's plain text, return as-is
+							return data;
+						}
+					}
+				},
+
             },
         ],
        "language": {
@@ -225,7 +242,7 @@ function ajaxTableLoad(is_filter=null){
 			$("#qrcode-btn").attr("href", pdf_url);
         },
 	   	initComplete: function(){
-	      	$("div.dt-buttons").append('<a href="'+pdf_url+'" class="btn btn-white" id="qrcode-btn" > <img src="https://devn.dfos.co/dev-dfos/nilesh/assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> QR Code PDF</a>');           
+	      	$("div.dt-buttons").append('<a href="'+pdf_url+'" class="btn btn-white" id="qrcode-btn" > <img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> QR Code PDF</a>');           
 	   	},       
         "lengthMenu": [ 10, 20, 50 , 100 , 200 , 500 ,1000,2000],
         "bSort":false,
@@ -250,9 +267,12 @@ function ajaxTableLoad(is_filter=null){
 				render: function(data, type, detail, meta) {
 					var html_action = '';
 					if (detail.mould_id) {
-							html_action += `<input type="checkbox" class="rowCheckbox" rel="${detail.mould_id}" /> `;
+							html_action += `<div class="d-flex"><input type="checkbox" class="rowCheckbox" rel="${detail.mould_id}" />`;
 					}
 					html_action += detail.sr_no;
+
+					html_action += `</div> `;
+
 					return html_action;
 				},
 			},
@@ -281,9 +301,11 @@ function ajaxTableLoad(is_filter=null){
                 render: function (data, type, detail, meta) {
 					var is_checkd = detail.model_status == 1 ? 'checked' : '';
 
+					var status_text = detail.model_status == 1 ? 'Active' : 'Inactive';
+
 					// return `<input type="checkbox" value="${detail.model_status}" ${is_checkd} onclick="model_status(this);" id="model_status" style="width:18px;height:18px;" rel="${detail.mould_id}" name="model_status">`;
 
-					return `<span class="m-switch m-switch--outline m-switch--warning"><label><input type="checkbox" class="model_status" name="model_status" rel="${detail.mould_id}" ${is_checkd} id="model_status"><span></span></label></span>`;
+					return `<div class="d-flex"><span class="m-switch m-switch--outline m-switch--warning"><label><input type="checkbox" class="model_status" name="model_status" rel="${detail.mould_id}" ${is_checkd} id="model_status"><span></span></label></span><span class="ml-2">${status_text}</span></div>`;
 
                 },
             },
@@ -429,6 +451,9 @@ function ajaxTableLoad(is_filter=null){
 							'Model status has been updated successfully.',
 							'success'
 						);
+						$('#sample_1').dataTable().fnDestroy();
+
+						ajaxTableLoad();
 					},
 					error: function(xhr, status, error) {
 						$this.prop('checked', !status_state);
