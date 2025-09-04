@@ -50,9 +50,15 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
         text-align: center;
     }
 
-    #sample_1 th:nth-child(4) {
+    #sample_1 th:nth-child(4),#sample_1 td:nth-child(4),#sample_1 th:nth-child(3),#sample_1 td:nth-child(3) {
         max-width: 30px !important;
+        min-width: 10px !important;
         text-align: center;
+    }
+    .select2-container { display: inline;}
+    #sample_1 th:nth-child(1), #sample_1 td:nth-child(1) {
+        max-width: 130px !important;
+        max-width: 130px !important;
     }
 </style>
 <form action="<?= site_url('admin/module/ModuleController/addThingsReport'); ?>" method="post">
@@ -71,8 +77,8 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
                     <thead>
                         <tr>
 
-                            <th style="color:black;text-align: center;" class=""> Reports</th>
-                            <th style="color:black; text-align: center;">Display Label</th>
+                            <th style="color:black; text-align: center; width:40%;" class=""> Reports</th>
+                            <th style="color:black; text-align: center; width:40%;">Display Label</th>
                             <th id="status" style="color:black; text-align: center;">Status</th>
                             <th style="color:black;text-align: center;">Action</th>
                         </tr>
@@ -83,7 +89,7 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
                                 <tr>
 
                                     <td>
-                                        <select class="form-control m-input" name="report_id[]" required>
+                                        <select class="form-control m-input" name="report_id[]" required data-placeholder="Select Report">
                                             <option value="">Select Report</option>
                                             <?php if (!empty($report_list)) : ?>
                                                 <?php foreach ($report_list as $rkey => $rvalue) : ?>
@@ -179,19 +185,12 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
     </div>
     <div class="m-portlet__foot m-portlet__foot--fit">
         <div class="m-form__actions">
-            <div class="row col-md-12">
-                <div class="col-md-8">
-                </div>
-                <div class="col-md-2">
-
+            <div class="row">
+                <div class="col-12">
+                    <button type="Submit" class="btn btn-success">Submit</button>
                     <button type="button" class="btn btn-secondary" data-dismiss="modal">
                         Close
                     </button>
-                </div>
-
-                <div class="col-md-2">
-
-                    <button type="Submit" class="btn btn-success">Submit</button>
                 </div>
             </div>
         </div>
@@ -217,49 +216,63 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
         // <td><input type="number" class="form-control m-input" value="0" name="sku_quantity[]" required ></td>
 
         var row_html = `
-<tr>
-  <td>
-    <select class="form-control m-input" name="report_id[]" required>
-      <option value="">Select Report</option>
-      <?php if (!empty($report_list)) : ?>
-        <?php foreach ($report_list as $rkey => $rvalue) : ?>
-          <option value="<?= $rvalue->id; ?>"><?= $rvalue->report_name; ?> (<?= $rvalue->module_type; ?>)</option>
-        <?php endforeach; ?>
-      <?php endif; ?>
-    </select>
-  </td>
-  <td>
-    <input type="text"
-           class="form-control m-input"
-           value=""
-           name="report_name[]"
-           required
-           pattern="^(?!0$).+">
-  </td>
-  <td id="status">
-    <input type="hidden" name="id[]" value="">
-    <div class="form-group" style="display:inline-flex;">
-      <span class="m-switch m-switch--outline m-switch--warning" style="margin-top: 8px;">
-        <label>
-          <input type="checkbox"
-                 class="notification_switch"
-                 name="report_status[${q_countar}]">
-          <span></span>
-        </label>
-      </span>
-    </div>
-  </td>
-  <td id="status" style="text-align: center; vertical-align: middle;">
-    <img src="<?= site_url() ?>assets/image_used/Delete.svg"
-         alt="Delete Icon"
-         class="remove_kpi2"
-         data-id=""
-         data-rel="checkboxOptionTable" />
-  </td>
-</tr>`;
+                        <tr>
+                        <td>
+                            <select class="form-control m-input" name="report_id[]" required data-placeholder="Select Report">
+                            <option value="">Select Report</option>
+                            <?php if (!empty($report_list)) : ?>
+                                <?php foreach ($report_list as $rkey => $rvalue) : ?>
+                                <option value="<?= $rvalue->id; ?>"><?= $rvalue->report_name; ?> (<?= $rvalue->module_type; ?>)</option>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                            </select>
+                        </td>
+                        <td>
+                            <input type="text"
+                                class="form-control m-input"
+                                value=""
+                                name="report_name[]"
+                                required
+                                pattern="^(?!0$).+">
+                        </td>
+                        <td id="status">
+                            <input type="hidden" name="id[]" value="">
+                            <div class="form-group" style="display:inline-flex;">
+                            <span class="m-switch m-switch--outline m-switch--warning" style="margin-top: 8px;">
+                                <label>
+                                <input type="checkbox"
+                                        class="notification_switch"
+                                        name="report_status[${q_countar}]">
+                                <span></span>
+                                </label>
+                            </span>
+                            </div>
+                        </td>
+                        <td id="status" style="text-align: center; vertical-align: middle;">
+                            <img src="<?= site_url() ?>assets/image_used/Delete.svg"
+                                alt="Delete Icon"
+                                class="remove_kpi2"
+                                data-id=""
+                                data-rel="checkboxOptionTable" />
+                        </td>
+                        </tr>`;
 
         q_countar++;
-        $("#sample_1").append(row_html);
+        var newRow = $("#sample_1").append(row_html);
+        // newRow.find('select[name="report_id[]"]').select2({
+        //     placeholder: "Select Report",
+        //     dropdownAutoWidth: true,
+        //     width: '100%',
+        //     dropdownParent: $(this).closest('.modal-content'),
+        // });
+
+        //@mitesh@05082025
+        // $(".fvf-report-div select").select2({
+        //     placeholder: "Select Report",
+        //     allowClear: true,
+        //     width: '100%',
+        //     dropdownParent: $('#fvf_report-model')
+        // });
     });
     $("#sample_1").on('click', '.remove_kpi2', function() {
         var id = $(this).attr("data-id");

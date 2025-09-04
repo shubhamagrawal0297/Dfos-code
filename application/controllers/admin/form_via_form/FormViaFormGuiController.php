@@ -207,6 +207,19 @@ class FormViaFormGuiController extends CI_Controller
         $array_arg = array("company_id" => $this->company_id, "module_id" => $this->module_id);
         $user_list = $this->User->getUserlistResponsiblity($array_arg);
         $data['user_list'] = $user_list;
+
+        //start@mitesh@26082025#FlowyUserNodeFilter
+        $arrayDepartment = $array_arg;
+        $arrayDepartment['column'] = "department";
+        $user_department = $this->User->getUserDesignationAndDepartment($arrayDepartment);
+        $data['user_department'] = $user_department;
+        
+        $arrayDesignation = $array_arg;
+        $arrayDesignation['column'] = "user_designation";
+        $user_designation = $this->User->getUserDesignationAndDepartment($arrayDesignation);
+        $data['user_designation'] = $user_designation;
+        //end@mitesh@26082025#FlowyUserNodeFilter
+        
         $data['fvf_main_form_id'] = $fvf_main_form_id ?? NULL;
 
         $data['editorRules'] = [
@@ -489,6 +502,9 @@ class FormViaFormGuiController extends CI_Controller
                 $this->session->set_flashdata('error', 'Checksheet name required');
                 redirect($_SERVER['HTTP_REFERER']);
             }
+
+            //@kiran@05082025-Bug :- Prevent adding Special Character via Copy-Paste
+            $fvf_main_form_name = str_replace("'", " ", $fvf_main_form_name);
 
             //$arr = $_REQUEST['node'];
             //$subFormKey = array_filter ($arr, 'sub_form');
@@ -784,7 +800,13 @@ class FormViaFormGuiController extends CI_Controller
 
                     //Secondary Form, main concept here is to identify which is its actual form id as secondary form itself is a main form.
                     if ($_POST['node'][$nodeID] == 'secondary_form') {
+
                         $secondaryFormName = $_POST['secondary_form_name'][$nodeID] ?? null;
+                        //@kiran@05082025-Bug :- Prevent adding Special Character via Copy-Paste
+                        if($secondaryFormName){
+                            $secondaryFormName = str_replace("'", " ", $secondaryFormName);
+                        }
+                        //end@kiran
                         $array_arg_sec_check = array("fvf_main_form_name" => $secondaryFormName, "company_id" => $this->company_id, "module_id" => $module_id_new, "deleted_at" => "0000-00-00 00:00:00");
                         
                         // @Maulik 14-05-24 checking for main form and secondary form name can;t be the same
@@ -1263,6 +1285,13 @@ class FormViaFormGuiController extends CI_Controller
             //UPDATE secondary form user and approver
             if (isset($_POST['secondary_form_name']) && $_POST['secondary_form_name']) {
                 foreach ($_POST['secondary_form_name'] as $seckey => $secvalue) {
+
+                    //@kiran@05082025-Bug :- Prevent adding Special Character via Copy-Paste
+                    if($secvalue){
+                        $secvalue = str_replace("'", " ", $secvalue);
+                    }
+                    //end@kiran
+                    
                     ///
                     $getSecondaryFormIDConnector = $this->Sitefunction->fetchDataSingleRow("form_via_form_node_connector", array("fvf_main_form_id" => $inserted_id, "node2" => $seckey));
                     $secondaryFormID = $getSecondaryFormIDConnector->typeID ?? null;

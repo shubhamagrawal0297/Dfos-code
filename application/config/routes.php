@@ -3272,7 +3272,7 @@ $route['admin/cron-job/modules-expiration'] = 'admin/module/ModuleCronjobControl
 $route['api/v3/module/expiry-new'] = 'api/v3/module/ModuleControllerApi/moduleExpiryNew';
 // end
 $route['admin/cron/job/count-bool/to-quarter-table'] = 'admin/settings/cronJob/CronJobController/countboolToQuarterTable';
-$route['admin/formviaform/main/field/store/new/sectionwise/excelupload/new'] = 'admin/form_via_form/FormViaFormMainQuestionController/excelUploadMainFormNew';
+//$route['admin/formviaform/main/field/store/new/sectionwise/excelupload/new'] = 'admin/form_via_form/FormViaFormMainQuestionController/excelUploadMainFormNew'; //@kiran@26082025#standardexcelupload - line commented
 // end
 
 #Mitesh@08April2024
@@ -3834,6 +3834,8 @@ $route['admin/module/cr/points/data/store'] = "admin/module/ModuleController/CRP
 $route['admin/module/cr/points/data/delete/(:num)'] = "admin/module/ModuleController/CRPointDelete/$1";
 // end
 
+// @maulik@25072025 ## insert query script
+$route['api/v3/insertData'] = "api/v3/microservices/MicroservicesApiController/insertScript";
 //@bhavesh@08072025 - New Dashboard for Module Listing
 $route['admin/dashboard/new'] = 'admin/DashboardController/dashboardModuleNewDesign';
 
@@ -3843,5 +3845,9 @@ $route['api/v3/dashboard/data/api'] = 'api/v3/module/ModuleControllerApi/getComp
 // @Nilesh@21072025#tags creation bulk upload 
 $route['admin/resource/tag/add'] = "admin/computervision/ComputerVisionController/tagCSV";
 $route['admin/resource/tag/csv/store'] = "admin/computervision/ComputerVisionController/tagCSVStore";
+
+//@kiran@26082025#standardexcelupload - Standard excel upload new-code
+$route['admin/formviaform/main/field/store/new/sectionwise/excelupload/new'] = 'admin/form_via_form/FormStandardExcelController/standardExcelUpload';
+//end@kiran
 
 ?>

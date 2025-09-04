@@ -46,6 +46,10 @@ $this->load->view("layout/header");
         background: #EA4334 !important;
     }
 
+    .schedule-draft{
+        background: #64C9FA !important;
+    }
+
     .datepicker-inline {
         z-index: 99 !important;
     }
@@ -187,7 +191,20 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                     let audit_remark_btn = '';
                     let schedule_json_data = '';
 
-                    let status_class = value.schedule_audit_status == 'Pending' ? 'schedule-pending' : (value.schedule_audit_status == 'Completed' ? 'schedule-completed' : 'schedule-skip');
+                    //let status_class = value.schedule_audit_status == 'Pending' ? 'schedule-pending' : (value.schedule_audit_status == 'Completed' ? 'schedule-completed' : 'schedule-skip');
+
+                    let status_class = "schedule-skip";
+                    if (value.schedule_audit_status == 'Pending') {
+                        status_class = 'schedule-pending';
+                    } else if (value.schedule_audit_status == 'Completed') {
+                        status_class = 'schedule-completed';
+                    } else if (value.schedule_audit_status == 'Skip') {
+                        status_class = 'schedule-skip';
+                    } else if (value.schedule_audit_status == 'Draft') {
+                        status_class = 'schedule-draft';
+                    }
+
+
                     let is_auditbtn = false;
                     if (value.schedule_audit_status == "Pending" && date == current_date) {
                         is_auditbtn = true;
@@ -215,9 +232,9 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                     }
 
                     if (is_auditbtn) {
-                        audit_btn = `<a href="${audit_url}" class="btn btn-primary col-md-5" style="width:100%">Click to Perform audit</a>`;
+                        audit_btn = `<a href="${audit_url}" class="btn btn-primary col-md-5" style="width:100%">Start Audit</a>`;
                     }
-                    if (status_class != 'schedule-completed') {
+                    if (status_class != 'schedule-completed' && value.schedule_audit_status !='Draft') {
                         audit_remark_btn = `<button class="btn btn-danger col-md-5" onclick="loadRemarkModel(${value.fvf_schedule_id})" style="width:100%">Add Remark</button>`;
                     }
 
@@ -258,6 +275,24 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                         `;
                     }
 
+                    //@kiran@19082025 - Improvement: On the Schedule Calendar screen, add a 'View Detail' button for submitted schedules.
+                    function base64Encode(str) {
+                        return btoa(unescape(encodeURIComponent(str)));
+                    }
+                    let is_viewdetail_btn = '';
+                    if(value.fvf_main_audit_id){
+                        let auditdetail_url = "";
+                        let current_url = new URL(window.location.href);
+                        if(value.schedule_audit_status == "Draft"){
+                            auditdetail_url = `${site_url}admin/web/formviaform/main/draft/section/list/${value.fvf_main_form_id}/${value.fvf_main_audit_id}?fvf_schedule_id=${value.fvf_schedule_id}&fvf_main_audit_id=${value.fvf_main_audit_id}&backUrl=${current_url}`;
+                        } else {
+                            current_url = base64Encode(current_url);
+                            auditdetail_url = `${site_url}admin/web/formviaform/main/auditedform/list/detail/${value.fvf_main_audit_id}?backbtn=${current_url}`;
+                        }
+                        is_viewdetail_btn = `<a href="${auditdetail_url}" class="btn btn-primary col-md-5" style="width:100%;margin-top:5px;">View Detail</a>`;
+                    }
+                    //end@kiran@19082025
+
                     let schedule_row = `
                     <div class="row schedule-row scheduleData ${status_class}">
                         <div class="col-md-6 mb-2">
@@ -273,10 +308,11 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                         ${remark_html}
                         ${schedule_json_data}
                         ${audit_done_html}
-                        <div class="col-md-12" style="display:flex;">
+                        <div class="col-md-12" style="display: flex;flex-wrap: wrap;">
                             ${audit_btn}
                             ${colspace}
                             ${audit_remark_btn}
+                            ${is_viewdetail_btn}
                         </div>
                     </div>`;
                     schedule_html += schedule_row;

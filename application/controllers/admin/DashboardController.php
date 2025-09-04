@@ -626,157 +626,206 @@ class DashboardController extends CI_Controller
             die();
         }
 
-        $insertData['created_at'] = CURRENT_DATETIME;
-        
-        // @maulik@01012025 ## copy uploaded image to new directory
-        $uploaded_module_image = $insertData['module_image'];
-        $oldImageDir = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id .  '/module_logos/';
-        $newImageDir = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/module-images/';
+        try{
 
-        // Construct the full paths for the source and destination
-        $oldImagePath = $oldImageDir . $uploaded_module_image;
-        $newImagePath = $newImageDir . $uploaded_module_image;
-
-        //@kiran@15072025 - 391176 - Improvement - Default module image to be shown in select image while module creation
-        $default_images = array(
-            "assets/image_used/module_icons/static_icon_checklist.png",
-            "assets/image_used/module_icons/static_icon_file.png"
-        );
-        if (in_array($uploaded_module_image, $default_images)) {
-            $oldImagePath = FCPATH . $uploaded_module_image;
-        }
-        //end
-
-        // Check if the source file exists before copying
-        if (file_exists($oldImagePath)) 
-        {
-            if($uploaded_module_image)
+            $this->db->trans_start(); //@kiran@04082025
+    
+            $insertData['created_at'] = CURRENT_DATETIME;
+            
+            // @maulik@01012025 ## copy uploaded image to new directory
+            $uploaded_module_image = $insertData['module_image'];
+            $oldImageDir = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id .  '/module_logos/';
+            $newImageDir = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/module-images/';
+    
+            // Construct the full paths for the source and destination
+            $oldImagePath = $oldImageDir . $uploaded_module_image;
+            $newImagePath = $newImageDir . $uploaded_module_image;
+    
+            //@kiran@15072025 - 391176 - Improvement - Default module image to be shown in select image while module creation
+            $default_images = array(
+                "assets/image_used/module_icons/static_icon_checklist.png",
+                "assets/image_used/module_icons/static_icon_file.png"
+            );
+            if (in_array($uploaded_module_image, $default_images)) {
+                $oldImagePath = FCPATH . $uploaded_module_image;
+            }
+            //end
+    
+            // Check if the source file exists before copying
+            if (file_exists($oldImagePath)) 
             {
-                // Ensure the destination directory exists, or create it
-                if (!is_dir($newImageDir)) {
-                    if (!mkdir($newImageDir, 0777, true)) {
-                        error_log("Failed to create directory: $newImageDir");
-                        die("Error: Unable to create destination directory.");
+                if($uploaded_module_image)
+                {
+                    // Ensure the destination directory exists, or create it
+                    if (!is_dir($newImageDir)) {
+                        if (!mkdir($newImageDir, 0777, true)) {
+                            error_log("Failed to create directory: $newImageDir");
+                            die("Error: Unable to create destination directory.");
+                        }
+                        $this->createIndexHtml($newImageDir);
                     }
-                    $this->createIndexHtml($newImageDir);
+                    copy($oldImagePath, $newImagePath);
                 }
-                copy($oldImagePath, $newImagePath);
             }
-        }
-        // end @maulik@01012025
-
-        //@gunjan@11062024-Module image uploading code
-        // if (isset($_FILES['module_image']) && $_FILES['module_image'] != '' && $_FILES['module_image']['name'] != '') {
-        //     $date = date('Y-m-d', strtotime(CURRENT_DATETIME));
-        //     $year = date('Y', strtotime($date));
-        //     $month = date('m', strtotime($date));
-        //     $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/module-images/';
-        //     $argFile = (object)array("fileName" => 'module_image', "upload_path" => $upload_path, "is_date" => 0); //is_date=>1
-        //     $audit_temp_image = $this->ImageUpload->imageUploadNew($argFile);
-        //     if ($audit_temp_image) {
-        //         $insertData['module_image'] = $audit_temp_image;
-        //     }
-        // }
-        //@end
-
-        $data_insert_id = $this->CommonConnectionModel->insertData("modules", $insertData);
-        // @maulik@21012025 ## map module_id in admin purpose when it admin creates  
-        if ($this->user_role == 7) {
-            // Fetch the existing user_admin_modules value
-            $userAdminModules = $this->Sitefunction->fetchData(
-                "users",
-                array('user_id' => $this->user_id),
-                "user_admin_modules"
-            )[0] ?? null; // Fetch the first result or default to null
-
-            // Check and append the new module ID
-            if (!empty($userAdminModules->user_admin_modules)) {
-                // Convert to array and ensure no duplicates
-                $modulesArray = explode(',', $userAdminModules->user_admin_modules);
-
-                if (!in_array($data_insert_id, $modulesArray)) {
-                    $modulesArray[] = $data_insert_id;
+            // end @maulik@01012025
+    
+            //@gunjan@11062024-Module image uploading code
+            // if (isset($_FILES['module_image']) && $_FILES['module_image'] != '' && $_FILES['module_image']['name'] != '') {
+            //     $date = date('Y-m-d', strtotime(CURRENT_DATETIME));
+            //     $year = date('Y', strtotime($date));
+            //     $month = date('m', strtotime($date));
+            //     $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . $this->company_id . '/module-images/';
+            //     $argFile = (object)array("fileName" => 'module_image', "upload_path" => $upload_path, "is_date" => 0); //is_date=>1
+            //     $audit_temp_image = $this->ImageUpload->imageUploadNew($argFile);
+            //     if ($audit_temp_image) {
+            //         $insertData['module_image'] = $audit_temp_image;
+            //     }
+            // }
+            //@end
+    
+            $data_insert_id = $this->CommonConnectionModel->insertData("modules", $insertData);
+    
+            //@kiran@04082025
+            if(!$data_insert_id) {
+                $error = $this->db->error();
+                $this->db->trans_rollback();
+                $this->session->set_flashdata('error', "Something went wrong while creating module. Please try again later.");
+                redirect($url);
+            }
+            //end@kiran
+    
+            // @maulik@21012025 ## map module_id in admin purpose when it admin creates  
+            /*
+            //code commented by //@kiran@04082025 - Improvement - IT admin creating new Modules are adding in Admin Purpose this needs to be deprecated
+            if ($this->user_role == 7) {
+                // Fetch the existing user_admin_modules value
+                $userAdminModules = $this->Sitefunction->fetchData(
+                    "users",
+                    array('user_id' => $this->user_id),
+                    "user_admin_modules"
+                )[0] ?? null; // Fetch the first result or default to null
+    
+                // Check and append the new module ID
+                if (!empty($userAdminModules->user_admin_modules)) {
+                    // Convert to array and ensure no duplicates
+                    $modulesArray = explode(',', $userAdminModules->user_admin_modules);
+    
+                    if (!in_array($data_insert_id, $modulesArray)) {
+                        $modulesArray[] = $data_insert_id;
+                    }
+                    $updatedModules = implode(',', $modulesArray);
+                } else {
+                    // If empty, set the new module ID as the only value
+                    $updatedModules = (string)$data_insert_id;
                 }
-                $updatedModules = implode(',', $modulesArray);
-            } else {
-                // If empty, set the new module ID as the only value
-                $updatedModules = (string)$data_insert_id;
-            }
-
-            // Update the database
-            $this->Sitefunction->updateData(
-                "users",
-                "user_id",
-                $this->user_id,
-                array("user_admin_modules" => $updatedModules)
-            );
-        }
-        // end@maulik
-        //@maulik@mixpanel-11/11/2024
-        $moduleData = $this->Sitefunction->fetchData("modules", array("module_id" => $data_insert_id), "module_name")[0] ?? "";
-
-        $this->MixPanelModal->trackActivity(
-            $this->user_id,
-            'Admin - Module Created',
-            array(
-                // "Module ID" => $this->module_id,
-                "Company ID" =>  $this->company_id,
-                'Module Id' => $data_insert_id,
-                'Module Name' => $moduleData->module_name
-            )
-        );
-
-        if (!empty($data_insert_id) && $data_insert_id > 0 && $insertData['module_type'] == 'audit') {
-            $iot_url = site_url('admin/iot/dashboard/view') . '?module_id=' . $data_insert_id;
-            $dataArray = array(
-                "module_id" => $data_insert_id,
-                "title" => "iOT",
-                "url" => $iot_url,
-                "height" => 1200,
-                "url_status" => "0",
-                "created_at" => CURRENT_DATETIME
-            );
-            $this->Sitefunction->insertData("modules_url", $dataArray);
-        }
-        // @Maulik@11-04-2024 inserting create date and expiry date to module_subscription table when module is created
-        else if (!empty($data_insert_id) && $data_insert_id > 0) {
-            $current_date = date('Y-m-d'); // Get the current date
-            $expiry_date = date('Y-m-d', strtotime($current_date . ' +1 year'));
-            // @Maulik@11-04-2024 updating expiry_date in modules table when new module is created
-            if ($data_insert_id) {
-                $update_module_data = array(
-                    "expiry_date" => date('Y-m-d', strtotime($expiry_date)),
-                    "updated_at" => CURRENT_DATETIME
-                );
-                $this->Sitefunction->updateData("modules", "module_id", $data_insert_id, $update_module_data);
-                //@maulik@mixpanel-11/11/2024
-
-                $this->MixPanelModal->trackActivity(
+    
+                // Update the database
+                $this->Sitefunction->updateData(
+                    "users",
+                    "user_id",
                     $this->user_id,
-                    'Admin - Module Updated',
-                    array(
-                        // "Module ID" => $this->module_id,
-                        "Company ID" =>  $this->company_id,
-                        'Module Id' => $data_insert_id,
-                        'Module Name' => $moduleData->module_name
-                    )
+                    array("user_admin_modules" => $updatedModules)
                 );
             }
-            $module_subs_Array = array(
-                "module_id" => $data_insert_id,
-                "subscription_date" => $current_date,
-                "expiry_date" => $expiry_date,
-                "created_at" => CURRENT_DATETIME,
-                "updated_at" => CURRENT_DATETIME
-
+            // end@maulik
+            */
+    
+            //@kiran@04082025 - Improvement - IT admin creating new Modules are adding in Admin Purpose this needs to be deprecated
+            if($this->user_role == 7) {
+                // Fetch the existing user_admin_modules value
+                $userModuleData = $this->Sitefunction->fetchData(
+                    "users",
+                    array('user_id' => $this->user_id),
+                    "user_modules"
+                )[0] ?? null;
+                if(!empty($userModuleData->user_modules)) {
+                    $existingModules = explode(',', $userModuleData->user_modules);
+                    if (!in_array($data_insert_id, $existingModules)) {
+                        $existingModules[] = $data_insert_id;
+                    }
+                    $this->Sitefunction->updateData(
+                        "users",
+                        "user_id",
+                        $this->user_id,
+                        array("user_modules" => implode(',', array_filter($existingModules)))
+                    );
+                }
+            }
+            //end@kiran@04082025
+    
+            //@maulik@mixpanel-11/11/2024
+            $moduleData = $this->Sitefunction->fetchData("modules", array("module_id" => $data_insert_id), "module_name")[0] ?? "";
+    
+            $this->MixPanelModal->trackActivity(
+                $this->user_id,
+                'Admin - Module Created',
+                array(
+                    // "Module ID" => $this->module_id,
+                    "Company ID" =>  $this->company_id,
+                    'Module Id' => $data_insert_id,
+                    'Module Name' => $moduleData->module_name
+                )
             );
-            $this->Sitefunction->insertData("module_subscriptions", $module_subs_Array);
+    
+            if (!empty($data_insert_id) && $data_insert_id > 0 && $insertData['module_type'] == 'audit') {
+                $iot_url = site_url('admin/iot/dashboard/view') . '?module_id=' . $data_insert_id;
+                $dataArray = array(
+                    "module_id" => $data_insert_id,
+                    "title" => "iOT",
+                    "url" => $iot_url,
+                    "height" => 1200,
+                    "url_status" => "0",
+                    "created_at" => CURRENT_DATETIME
+                );
+                $this->Sitefunction->insertData("modules_url", $dataArray);
+            }
+            // @Maulik@11-04-2024 inserting create date and expiry date to module_subscription table when module is created
+            else if (!empty($data_insert_id) && $data_insert_id > 0) {
+                $current_date = date('Y-m-d'); // Get the current date
+                $expiry_date = date('Y-m-d', strtotime($current_date . ' +1 year'));
+                // @Maulik@11-04-2024 updating expiry_date in modules table when new module is created
+                if ($data_insert_id) {
+                    $update_module_data = array(
+                        "expiry_date" => date('Y-m-d', strtotime($expiry_date)),
+                        "updated_at" => CURRENT_DATETIME
+                    );
+                    $this->Sitefunction->updateData("modules", "module_id", $data_insert_id, $update_module_data);
+                    //@maulik@mixpanel-11/11/2024
+    
+                    $this->MixPanelModal->trackActivity(
+                        $this->user_id,
+                        'Admin - Module Updated',
+                        array(
+                            // "Module ID" => $this->module_id,
+                            "Company ID" =>  $this->company_id,
+                            'Module Id' => $data_insert_id,
+                            'Module Name' => $moduleData->module_name
+                        )
+                    );
+                }
+                $module_subs_Array = array(
+                    "module_id" => $data_insert_id,
+                    "subscription_date" => $current_date,
+                    "expiry_date" => $expiry_date,
+                    "created_at" => CURRENT_DATETIME,
+                    "updated_at" => CURRENT_DATETIME
+    
+                );
+                $this->Sitefunction->insertData("module_subscriptions", $module_subs_Array);
+            }
+            
+            $this->db->trans_commit(); //@kiran@04082025
+
+            $this->session->set_flashdata('success', 'Inserted Successfully.');
+            redirect($url);
+
+        } catch (Exception $e) {
+            $error = $this->db->error();
+            $this->db->trans_rollback();
+            $this->session->set_flashdata('error', "Something went wrong while creating module. Please try again later.");
+            redirect($url);
         }
-        $this->session->set_flashdata('success', 'Inserted Successfully.');
-        redirect($url);
     }
-
-
 
     /* New code*/
     // Nilesh Work Start
@@ -6470,4 +6519,28 @@ class DashboardController extends CI_Controller
             $this->session->set_userdata('is_user_logged_in', $sessionData);
         }
     }
+
+    // @Nilesh@11082025##-machine status dashboard style 3 auto refresh 
+    public function machineStatusDashboardFilter(){
+        $module_id = $this->input->get('module_id');
+
+        $user_data = $this->Sitefunction->getIdWiseData("users", "user_id", $this->user_id);
+        $user_resources = !empty($user_data) && $user_data->user_resources != '' ? explode(",", $user_data->user_resources) : [];
+        // get user wise resources 
+        $module_resources = $this->ModuleModel->getResourceListModuleWise($module_id);
+        $selectedIds = array();
+        if (!empty($user_resources)) {
+            foreach ($module_resources as $key => $value) {
+                if (in_array($value->location_id, $user_resources)) {
+                    $selectedIds[] = $value->location_id;
+                }
+            }
+        }
+        // get module wise location list 
+        $data['location_list'] = $this->SitefunctionIot->getModuleResourceList($this->module_id, $selectedIds, true);
+        $data['module_id'] = $this->module_id;
+
+        $this->load->view('dashboard/new/iot_dashboard_style3_filter', $data);
+    }
+    // end
 }

@@ -31,9 +31,14 @@ class FormViaFormScheduleController extends CI_Controller
 
     public function scheduleCreate($fvf_main_form_id)
     {
+        // @Nilesh@12052025##- get theme type new ui or old ui
+        $user_data = $this->session->userdata("is_user_logged_in");
+        $selected_theme = isset($user_data['selected_theme']) ? $user_data['selected_theme'] : 1;
 
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
+
+        $screen_type = $this->input->get("type");
 
         $fvf_schedule_id = $this->input->get("id");
         $formdata = $this->Sitefunction->getIdWiseData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id);
@@ -63,11 +68,17 @@ class FormViaFormScheduleController extends CI_Controller
             $data['listdata'] = $listdata;
         endif;
 
-
         $data['userlist'] = $userlist;
         $data['formdata'] = $formdata;
         $data['fvf_main_form_id'] = $fvf_main_form_id;
-        $this->load->view("form_via_form/schedule/schedule_list", $data);
+        $data['screen_type'] = $screen_type ?? "";
+
+        if(isset($selected_theme) && $selected_theme == 2){
+            $this->load->view("form_via_form/schedule/schedule_list", $data);
+        }else{
+            $this->load->view("form_via_form/schedule/schedule_list_old", $data);
+        }
+
     }
 
     public function scheduleStore()
@@ -318,7 +329,12 @@ class FormViaFormScheduleController extends CI_Controller
 
             if ($fvf_schedule_users && $fvf_main_form_id) {
                 $array_noti = array("user_id" => $this->user_id, "schedule_user" => $fvf_schedule_users, "module_id" => $this->module_id, "fvf_main_form_id" => $fvf_main_form_id, "fvf_schedule_id" => $inserted_id);
-                $this->NotificationModel->sendProcessScheduleUserNotification($array_noti);
+                try {
+                    $this->NotificationModel->sendProcessScheduleUserNotification($array_noti);
+                } catch (\Throwable $e) {
+                    // Log the error if needed, but do not stop the process
+                    log_message('error', 'Notification error: ' . $e->getMessage());
+                }
             }
 
             if ($is_ajax_edit) {
@@ -412,12 +428,22 @@ class FormViaFormScheduleController extends CI_Controller
     /* All Schedules */
     public function scheduleAll()
     {
+        // @Nilesh@18082025##-get theme type new ui or old ui
+        $user_data = $this->session->userdata("is_user_logged_in");
+        $selected_theme = isset($user_data['selected_theme']) ? $user_data['selected_theme'] : 1;
+
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
 
         $data['infra_label'] = $this->Sitefunction->infraLabels(array("company_id" => $this->company_id, "label_type" => "infra"));
         $data['user_role'] = $this->user_role;
-        $this->load->view('form_via_form/schedule/schedule_list_all', $data);
+
+        if(isset($selected_theme) && $selected_theme == 2){
+            $this->load->view('form_via_form/schedule/schedule_list_all', $data);
+        }else{
+            $this->load->view('form_via_form/schedule/schedule_list_all_old', $data);
+        }
+
     }
 
     public function scheduleAllFilter()
@@ -1299,6 +1325,9 @@ class FormViaFormScheduleController extends CI_Controller
     /*@kiran@18092023 - Schedule Reminder */
     public function scheduleReminderNew($schedule_id)
     {
+        // @Nilesh@12052025##- get theme type new ui or old ui
+        $user_data = $this->session->userdata("is_user_logged_in");
+        $selected_theme = isset($user_data['selected_theme']) ? $user_data['selected_theme'] : 1;
 
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess();
@@ -1324,7 +1353,11 @@ class FormViaFormScheduleController extends CI_Controller
         $data['scheduledata'] = $scheduledata;
         $data['users'] = $this->User->getUserdataFromIds($scheduledata->fvf_schedule_users);
         $data['list'] = $list;
-        $this->load->view('form_via_form/schedule/schedule_reminder', $data);
+        if(isset($selected_theme) && $selected_theme == 2){
+            $this->load->view('form_via_form/schedule/schedule_reminder', $data);
+        }else{
+            $this->load->view('form_via_form/schedule/schedule_reminder_old', $data);
+        }
     }
     public function scheduleReminderStore()
     {

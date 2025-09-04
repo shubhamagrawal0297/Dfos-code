@@ -91,6 +91,13 @@ foreach ($form_list as $key => $value_f) {
 		if ($value_f->is_section_wise_audit) {
 			if ($value_f->is_section_wise_audit == 1 && $value_f->is_section_show == 1) {
 				$url = site_url() . 'admin/web/formviaform/main/section/' . $value_f->fvf_main_form_id . '?fvf_main_audit_id=' . $value_f->fvf_main_audit_id.'&form_unique_number='.$form_unique_number;
+
+				//@kiran@14082025- line added
+				if($value_f->fvf_main_audit_id){
+					$url = site_url() . 'admin/web/formviaform/main/draft/section/list/' . $value_f->fvf_main_form_id . '/' . $value_f->fvf_main_audit_id . '?form_unique_number=' . $form_unique_number;
+				}
+				//end@kiran
+
 			} else if ($value_f->is_section_wise_audit == 1 && $value_f->is_section_show == 0) {
 				$url = site_url() . 'admin/web/formviaform/main/formfields/' . $value_f->fvf_main_form_id . '?fvf_section_id=' . $value_f->fvf_section_id . '&fvf_main_audit_id=' . $value_f->fvf_main_audit_id.'&form_unique_number='.$form_unique_number;
 			} else if ($value_f->is_section_wise_audit == 0 && $value_f->is_section_show == 1) {
@@ -262,7 +269,14 @@ foreach ($form_list as $key => $value_f) {
 						// Dynamic option for shift wise section audit (Is section show)
 						if (value.is_section_wise_audit && value.fvf_main_form_style != 4) { 
 							if (value.is_section_wise_audit == 1 && value.is_section_show == 1) {
-							url = site_url + 'admin/web/formviaform/main/section/' + value.fvf_main_form_id + '?fvf_main_audit_id=' + value.fvf_main_audit_id + '&form_unique_number=' + form_unique_number;
+								//url = site_url + 'admin/web/formviaform/main/section/' + value.fvf_main_form_id + '?fvf_main_audit_id=' + value.fvf_main_audit_id + '&form_unique_number=' + form_unique_number;//@kiran@14082025-line commented
+								//@kiran@14082025- line added
+								if(value.fvf_main_audit_id){
+									url = `${site_url}admin/web/formviaform/main/draft/section/list/${value.fvf_main_form_id}/${value.fvf_main_audit_id}?form_unique_number=${form_unique_number}`;
+								}else{
+									url = site_url + 'admin/web/formviaform/main/section/' + value.fvf_main_form_id + '?fvf_main_audit_id=' + value.fvf_main_audit_id + '&form_unique_number=' + form_unique_number;
+								}
+								//end@kiran
 							} else if (value.is_section_wise_audit == 1 && value.is_section_show == 0) {
 							url = site_url + 'admin/web/formviaform/main/formfields/' + value.fvf_main_form_id + '?fvf_section_id=' + value.fvf_section_id + '&fvf_main_audit_id=' + value.fvf_main_audit_id + '&form_unique_number=' + form_unique_number;
 							} else if (value.is_section_wise_audit == 0 && value.is_section_show == 1) {

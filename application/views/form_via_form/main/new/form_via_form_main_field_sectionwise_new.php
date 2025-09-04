@@ -72,6 +72,12 @@ $this->load->view("layout/header");
 
     .fm_select_all_user {
         margin-left: 20px;
+        margin-top: 3px;
+    }
+
+    .select_all_user {
+        /* margin-left: 20px; */
+        margin-top: 3px;
     }
 
     /* start@mitesh@01052025#input_date_number_text */
@@ -319,6 +325,11 @@ $this->load->view("layout/header");
         left: 13px;
         transform: translate(-55%, -47%);
         font-size: 1.3rem;
+    }
+
+    /* @mitesh@26082025#FlowyUserNodeFilter */
+    li[aria-disabled=true] {
+        display: none !important; /* Hide disabled options */
     }
 </style>
 
@@ -1122,15 +1133,46 @@ if (!$isQuestionCreationAvailable):
                                                     <?php endif; ?>
 
                                                     <?php if ($qvalue->answer_type == 'User') : ?>
+                                                        <div class="modal-header pt-0 mt-0">User</div>
                                                         <div id="userOption_<?= $qvalue->question_id ?>" class="User">
+                                                            <div class="form-group m-form__group row ml-1 mb-4 row">
+                                                                <div class="form-group  col-md-4">
+                                                                    <label>Department</label>
+                                                                    <select name="user_department[]" class="form-control user_department" multiple style="width: 100%;">
+                                                                        <?php
+                                                                        foreach ($user_department as $key => $value) 
+                                                                        {
+                                                                        ?>
+                                                                        <option value="<?=$value->department;?>"><?=$value->department;?></option>
+                                                                        <?php 
+                                                                        } 
+                                                                        ?>
+                                                                    </select>
+                                                                </div>
+                                                                <div class="form-group col-md-4">
+                                                                    <label>Designation</label>
+                                                                    <select name="user_designation[]" class="form-control user_designation" multiple style="width: 100%;">
+                                                                        <?php
+                                                                        foreach ($user_designation as $key => $value) 
+                                                                        {
+                                                                        ?>
+                                                                        <option value="<?=$value->user_designation;?>"><?=$value->user_designation;?></option>
+                                                                        <?php 
+                                                                        } 
+                                                                        ?>
+                                                                    </select>
+                                                                </div>
+                                                                <div class="form-group col-md-2 d-flex align-items-end">
+                                                                    <button type="button" class="btn btn-primary filter_user w-100">Apply Filter</button>
+                                                                </div>
+                                                            </div>
                                                             <div class="form-group m-form__group row ml-3">
-                                                                <label class="form-label">User</label>
                                                                 <!-- @gunjan@06082024 - Add Select all option for Resources -->
-                                                                <div class="fm_select_all_user"><input type="checkbox" class="checked_user" data-id="<?php echo $qvalue->question_id; ?>">&nbsp;
+                                                                <div class="select_all_user"><input type="checkbox" class="checked_user" data-id="<?php echo $qvalue->question_id; ?>">&nbsp;
                                                                     <span style="position: absolute;">Select All Users</span>
                                                                 </div>
                                                                 <!-- @end -->
-                                                                <select class="form-control m-select2" id="question_user" name="question_user[<?= $qvalue->question_id ?>][]" multiple="" style="width: 100%;">
+                                                                <select class="form-control m-select2 mt-3" id="question_user" name="question_user[<?= $qvalue->question_id ?>][]" multiple="" style="width: 100%;maring-left:2%">
                                                                     <!-- <option value="">---Select User---</option> -->
                                                                     <!-- <option value="select_all">Select all</option> -->
                                                                     <?php foreach ($company_user_list as $ukey => $uvalue) {
@@ -1140,7 +1182,12 @@ if (!$isQuestionCreationAvailable):
                                                                             $uselected = "";
                                                                         }
                                                                     ?>
-                                                                        <option value="<?= $uvalue->user_id; ?>" <?= $uselected; ?>><?= $uvalue->name; ?></option>
+                                                                        <option 
+                                                                        value="<?= $uvalue->user_id; ?>" 
+                                                                        data-designation="<?=$uvalue->user_designation?>" 
+                                                                        data-department="<?=$uvalue->department?>"
+                                                                        <?= $uselected; ?>
+                                                                        ><?= $uvalue->name; ?></option>
                                                                     <?php } ?>
                                                                 </select>
                                                             </div>
@@ -1180,6 +1227,14 @@ if (!$isQuestionCreationAvailable):
                                                                         <?php endforeach;
                                                                         endif; ?>
                                                                     </select>
+                                                                </div>
+                                                                <!-- //@mitesh@23072025#DrillDownExcludeRepeatSelection -->
+                                                                <div class="col-md-12 mt-3">
+                                                                    <label class="round-switch" title="In case of repeat section, exclude all those values which selected in another section(s)">
+                                                                        <input type="checkbox" name="drilldown_exclude_same_option_api[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->drilldown_exclude_same_option == 1) ? "checked" : ''; ?>>
+                                                                        <span class="round-slider"></span>
+                                                                    </label>
+                                                                    &nbsp; Exclude Same Option Selection (In Repeat Section)&nbsp;&nbsp;&nbsp;
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -1972,8 +2027,9 @@ if (!$isQuestionCreationAvailable):
                                                                                         &nbsp; Enable Answer Reference Audit (Data as Checksheet List)&nbsp;&nbsp;&nbsp;
                                                                                     </div>
                                                                                     <div class="col-md-6">
+                                                                                        <!-- //@mitesh@23072025#DrillDownExcludeRepeatSelection - field name changed as per requirement -->
                                                                                         <label class="round-switch" title="In case of repeat section, exclude all those values which selected in another section(s)">
-                                                                                            <input type="checkbox" name="drilldown_exclude_same_option[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->drilldown_exclude_same_option == 1) ? "checked" : ''; ?>>
+                                                                                            <input type="checkbox" name="drilldown_exclude_same_option_drilldown[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->drilldown_exclude_same_option == 1) ? "checked" : ''; ?>>
                                                                                             <span class="round-slider"></span>
                                                                                         </label>
                                                                                         &nbsp; Exclude Same Option Selection&nbsp;&nbsp;&nbsp;
@@ -2070,7 +2126,7 @@ if (!$isQuestionCreationAvailable):
                                                 <!-- //@kiran@15042025#universal_tag_id -->
                                                 <div class="col-md-12 mb-3">
                                                     <label>Universal Tag Id</label> 
-                                                    <input type="number" name="universal_tag_id[<?= $qvalue->question_id ?>]" value="<?=$qvalue->universal_tag_id;?>" placeholder="Universal Tag Id" class="form-control"/>
+                                                    <input type="number" name="universal_tag_id[<?= $qvalue->question_id ?>]" value="<?=$qvalue->universal_tag_id;?>" placeholder="Universal Tag Id" class="form-control universal_tag_id"/>
                                                 </div>
                                                 <!-- end -->
                                                 <div class="col-md-12 mb-3">
@@ -2437,11 +2493,41 @@ if (!$isQuestionCreationAvailable):
 
                                     </div>
                                     <div id="userOption">
+                                        <div class="form-group m-form__group row ml-1 mb-4 row">
+                                                <div class="form-group  col-md-4">
+                                                    <label>Department</label>
+                                                    <select name="user_department[]" class="form-control user_department" multiple style="width: 100%;">
+                                                        <?php
+                                                        foreach ($user_department as $key => $value) 
+                                                        {
+                                                        ?>
+                                                        <option value="<?=$value->department;?>"><?=$value->department;?></option>
+                                                        <?php 
+                                                        } 
+                                                        ?>
+                                                    </select>
+                                                </div>
+                                                <div class="form-group col-md-4">
+                                                    <label>Designation</label>
+                                                    <select name="user_designation[]" class="form-control user_designation" multiple style="width: 100%;">
+                                                        <?php
+                                                        foreach ($user_designation as $key => $value) 
+                                                        {
+                                                        ?>
+                                                        <option value="<?=$value->user_designation;?>"><?=$value->user_designation;?></option>
+                                                        <?php 
+                                                        } 
+                                                        ?>
+                                                    </select>
+                                                </div>
+                                                <div class="form-group col-md-2 d-flex align-items-end">
+                                                    <button type="button" class="btn btn-primary filter_user w-100">Apply Filter</button>
+                                                </div>
+                                            </div>
                                         <div class="form-group m-form__group row ml-3">
-                                            <label class="form-label">User</label>
                                             <!-- @gunjan@07082024 - Add Select all option for Users -->
-                                            <div class="fm_select_all_user"><input type="checkbox" class="checked_user" data-id="1">&nbsp;
-                                                <span style="position: absolute;margin-left: 16px;">Select All User</span>
+                                            <div class="select_all_user"><input type="checkbox" class="checked_user" data-id="1">&nbsp;
+                                                <span style="position: absolute;">Select All Users</span>
                                             </div>
                                             <!-- @end -->
                                             <select class="form-control m-select2" id="question_user" name="question_user[]" multiple="" style="width: 100%;">
@@ -2454,7 +2540,12 @@ if (!$isQuestionCreationAvailable):
                                                         $selected = "";
                                                     }
                                                 ?>
-                                                    <option value="<?= $uvalue->user_id; ?>" <?= $selected; ?>><?= $uvalue->name; ?></option>
+                                                    <option 
+                                                    value="<?= $uvalue->user_id; ?>" 
+                                                    <?= $selected; ?>
+                                                    data-designation="<?=$uvalue->user_designation?>" 
+                                                    data-department="<?=$uvalue->department?>"
+                                                    ><?= $uvalue->name; ?></option>
                                                 <?php } ?>
                                             </select>
                                         </div>
@@ -2482,6 +2573,14 @@ if (!$isQuestionCreationAvailable):
                                                 <label class="form-label">Parameters</label>
                                                 <select class="form-control m-select2" name="api_parameters[]" id="api_parameters" style="width: 100%;" multiple="">
                                                 </select>
+                                            </div>
+                                            <!-- //@mitesh@23072025#DrillDownExcludeRepeatSelection -->
+                                            <div class="col-md-12 mt-3">
+                                                <label class="round-switch" title="In case of repeat section, exclude all those values which selected in another section(s)">
+                                                    <input type="checkbox" name="drilldown_exclude_same_option_api[]" value="1">
+                                                    <span class="round-slider"></span>
+                                                </label>
+                                                &nbsp; Exclude Same Option Selection (In Repeat Section)&nbsp;&nbsp;&nbsp;
                                             </div>
                                         </div>
                                     </div>
@@ -3329,7 +3428,7 @@ if (!$isQuestionCreationAvailable):
                         <!-- //@kiran@15042025#universal_tag_id -->
                         <div class="col-md-12 mb-3">
                             <label>Universal Tag Id</label> 
-                            <input type="number" name="universal_tag_id[1]" value="" placeholder="Universal Tag Id" class="form-control"/>
+                            <input type="number" name="universal_tag_id[1]" value="" placeholder="Universal Tag Id" class="form-control universal_tag_id"/>
                         </div>
                         <!-- end -->
                         <div class="col-md-12">
@@ -3895,7 +3994,7 @@ if (!$isQuestionCreationAvailable):
                         <!-- //@kiran@15042025#universal_tag_id -->
                         <div class="col-md-12 mb-3">
                             <label>Universal Tag Id</label> 
-                            <input type="number" name="universal_tag_id[1]" value="" placeholder="Universal Tag Id" class="form-control"/>
+                            <input type="number" name="universal_tag_id[1]" value="" placeholder="Universal Tag Id" class="form-control universal_tag_id"/>
                         </div>
                         <!-- end -->
                         <div class="col-md-12">
@@ -4154,7 +4253,6 @@ if (!$isQuestionCreationAvailable):
 
     //vipin
     function showDataPopUp(question_id) {
-
         var sec_ques = '_' + question_id;
         var inputType = $('#answer_type' + sec_ques).val();
 
@@ -4274,6 +4372,15 @@ if (!$isQuestionCreationAvailable):
                 $('#' + eleID).find('.hiddenTypes1 .modalBodyContent').find('#question_user').select2({
                     placeholder: 'Select User'
                 });
+                $('#' + eleID).find('.hiddenTypes1 .modalBodyContent').find('.user_designation').select2({
+                    placeholder: 'Select Designation'
+                });
+                $('#' + eleID).find('.hiddenTypes1 .modalBodyContent').find('.user_department').select2({
+                    placeholder: 'Select Department'
+                });
+
+                $('#' + eleID).find('.hiddenTypes1 .modalBodyContent').find('.filter_user').attr("id","filter_user_"+eleID).attr("data-id",eleID).attr('edit-data',true);
+
             }
 
             if (inputType == 'Api') {
@@ -4513,12 +4620,12 @@ if (!$isQuestionCreationAvailable):
                 html = $('#QuestionOptions #userOption').clone();
                 html.find('[name="question_user[]"]').attr('name', 'question_user[' + id_split[1] + '][]');
                 html.find('[name="qr_linked_checksheet_id[]"]').attr('name', 'qr_linked_checksheet_id[' + id_split[1] + ']');
-
             }
 
             if (inputType == 'Api') {
                 var html = $('#QuestionOptions #apiOption').clone();
                 html.find('[name="api_url[]"]').attr('name', 'api_url[' + id_split[1] + ']');
+                html.find('[name="drilldown_exclude_same_option_api[]"]').attr('name', 'drilldown_exclude_same_option_api[' + id_split[1] + ']'); //@mitesh@23072025#DrillDownExcludeRepeatSelection
                 html.find('[name="api_param_name[]"]').attr('name', 'api_param_name[' + id_split[1] + ']');
                 html.find('[name="api_parameters[]"]').attr('name', 'api_parameters[' + id_split[1] + '][]');
                 html.find('[name="api_view_type[]"]').attr('name', 'api_view_type[' + id_split[1] + ']');
@@ -4594,6 +4701,22 @@ if (!$isQuestionCreationAvailable):
                     $('#innerElements_' + id_split[1]).find('.modalBodyContent').find('#question_user').select2({
                         placeholder: 'Select User'
                     });
+
+                    //start@mitesh@26082025#FlowyUserNodeFilter
+                    let eleId = 'innerElements_' + id_split[1];
+
+                    $('#' + eleID).find('.modalBodyContent').find('.user_designation').select2({
+                        placeholder: 'Select Designation'
+                    });
+
+                    $('#' + eleID).find('.modalBodyContent').find('.user_department').select2({
+                        placeholder: 'Select Department'
+                    });
+
+                    $('#' + eleID).find('.modalBodyContent').find('.filter_user').attr("id","filter_user_"+eleID).attr("data-id",eleID).attr('edit-data',false);
+
+                    userFilterFn();
+                    //end@mitesh@26082025#FlowyUserNodeFilter
                 }
                 if (inputType == 'Api') {
                     $('#innerElements_' + id_split[1]).find('.modalBodyContent').find('#api_param_name').select2({
@@ -4649,10 +4772,7 @@ if (!$isQuestionCreationAvailable):
                 }
             }
         }
-
     }
-
-
     //end
 
     function updateTypeSetting(question_id) {
@@ -6489,9 +6609,60 @@ if (!$isQuestionCreationAvailable):
             var dropdown = $(this).closest('.form-group').find('select'); // Find the select element within the same form-group
 
             // Select or deselect all options in the dropdown
-            dropdown.find('option').prop('selected', $(this).prop('checked'));
+            dropdown.find('option').not(':disabled').prop('selected', $(this).prop('checked'));
 
             // Trigger change event to update the UI
             dropdown.trigger('change');
         });
+
+    $(function(){
+        //@mitesh@26082025#FlowyUserNodeFilter
+        userFilterFn();
+    });
+
+    //@mitesh@26082025#FlowyUserNodeFilter
+    function userFilterFn()
+    {
+        $(".filter_user").click(function() {
+            var dataId = $(this).attr("data-id");
+            var isEditData = $(this).attr("edit-data");
+            var selector = '.hiddenTypes1 .modalBodyContent';
+            if(isEditData == 'false')
+            {
+                selector = '.modalBodyContent';
+            }
+            // alert(selector);
+            var $selectedUserId = $('#' + dataId).find(selector).find('#question_user');
+            var selectedDepartments = $('#' + dataId).find(selector).find('.user_department').val();
+            var selectedDesignations = $('#' + dataId).find(selector).find('.user_designation').val();
+
+            var validSelected = [];
+
+            // Show all options by default
+            $selectedUserId.find('option').each(function() {
+                var $option = $(this);
+                var department = $option.data('department');
+                var designation = $option.data('designation');
+
+                // Check if any department/designation is selected
+                var shouldShow = 
+                    (selectedDepartments.length === 0 || selectedDepartments.includes(department)) && 
+                    (selectedDesignations.length === 0 || selectedDesignations.includes(designation));
+                
+                if (shouldShow && $option.is(':selected')) {
+                    validSelected.push($option.val()); // keep it selected
+                }
+
+                $option.toggle(shouldShow).prop('disabled', !shouldShow);
+            });
+
+            $selectedUserId.val(validSelected);
+            $(".checked_user").prop("checked",false);
+
+            // Reinitialize Select2 after updating options
+            $selectedUserId.select2('destroy').select2({
+                placeholder: "Select User"
+            });
+        });
+    }
 </script>
