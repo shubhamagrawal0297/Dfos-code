@@ -66,12 +66,12 @@ if ($mainform_data->is_secondary == '1') {
             <div class="m-portlet__head-caption" style="display: flex; align-items: center; width: 100%;">
 
                 <!-- Back button on the left -->
-                <a href="<?= site_url(); ?>admin/formviaform/main/field/sections/<?= $fvf_main_form_id; ?>" class="btn btn-default" style="color: #6C7D91">Back</a>
+                <a href="<?= site_url(); ?>admin/formviaform/main/field/sections/<?= $fvf_main_form_id; ?>" class="btn btn-default mr-5" style="color: #6C7D91">Back</a>
 
                 <!-- Centered title -->
-                <h4 class="m-portlet__head-text" style="margin: 0 auto; text-align: center; font-weight: 600">
+                <h5 class="m-portlet__head-text" style="margin: 0 auto; text-align: center; font-weight: 600; word-break: break-all;">
                     Manage Controls for <?= $mainform_data->fvf_main_form_name; ?>
-                </h4>
+                </h5>
 
                 <!-- Empty div to balance flex space -->
                 <div style="width: 80px;"></div>

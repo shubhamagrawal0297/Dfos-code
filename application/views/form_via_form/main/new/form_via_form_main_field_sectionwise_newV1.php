@@ -383,15 +383,15 @@ if (!$isQuestionCreationAvailable):
 <div class="m-content">
 
     <div class="m-portlet m-portlet--mobile bg-white rounded-12 mb-0">
-        <div class="m-portlet__head rounded-5 bg-white pl-4 pr-4">
+        <div class="m-portlet__head rounded-5 bg-white p-4">
             <div class="m-portlet__head-caption">
                 <div class="m-portlet__head-title" style="width: 100%;">
-                    <a href="<?= site_url(); ?>admin/formviaform/main/field/sections/<?= $fvf_main_form_id; ?>" class="btn btn-white back-btn float-left" style="width: 75px;"> Back </a>
+                    <a href="<?= site_url(); ?>admin/formviaform/main/field/sections/<?= $fvf_main_form_id; ?>" class="btn btn-white back-btn float-left mr-3" style="width: 75px;"> Back </a>
                     
                     <a class="btn btn-secondary float-right ml-3 addQuestion" data-attr="edit"><img src="<?= site_url(); ?>assets/image_used/Addicongray.svg"> Add Questions</a>
-                    <a href="<?= site_url(); ?>admin/formviaform/main/field/questions/<?= $fvf_section_id ?>/<?= $fvf_main_form_id; ?>?redirect=<?= urlencode(current_url()); ?>" class="btn btn-secondary mb-2 ml-0 change-previewbtn float-right"> <img src="<?= site_url(); ?>assets/image_used/arrow-3.svg"> Change Preview</a>
+                    <a href="<?= site_url(); ?>admin/formviaform/main/field/questions/<?= $fvf_section_id ?>/<?= $fvf_main_form_id; ?>?redirect=<?= urlencode(current_url()); ?>" class="btn btn-secondary ml-3 change-previewbtn float-right"> <img src="<?= site_url(); ?>assets/image_used/arrow-3.svg"> Change Preview</a>
 
-                    <h5 style="text-align: center;color: #45464E;margin-bottom: 0px; line-height: 64px;"><?= $mainform_data->fvf_main_form_name; ?> > <?= $section_data->section_name ?></h5>
+                    <h5 style="text-align: center;color: #45464E;margin-bottom: 0px; word-break: break-all; width: 70%;"><?= $mainform_data->fvf_main_form_name; ?> > <?= $section_data->section_name ?></h5>
                 </div>
             </div>
         </div>

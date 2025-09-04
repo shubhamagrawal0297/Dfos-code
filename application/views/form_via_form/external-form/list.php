@@ -2,16 +2,16 @@
 $this->load->view("layout/header");
 ?>
 <div class="m-content">
-    <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
-        <div class="m-portlet__head">
+    <div class="m-portlet m-portlet--mobile bg-white rounded-12">
+        <div class="m-portlet__head p-4">
             <div class="m-portlet__head-caption">
                 <div class="m-portlet__head-title">
                     <h3 class="m-portlet__head-text">
                         <strong>External Form - </strong><?= $formdata->fvf_main_form_name; ?> (Used : SPC and PCRO Report)
                         &nbsp;
                     </h3>
-                    <a href="<?= site_url(); ?>admin/formviaform/main/field/sections/<?= $form_id; ?>" class="btn btn-white" style="background-color:#F2F3F8; position: absolute; right: 20px; z-index: 1; padding: 12px 18px 0px; margin-top:15px;margin-right:15px; visibility: visible;">Back</a>
-
+                    <!-- <a href="<?= site_url(); ?>admin/formviaform/main/field/sections/<?= $form_id; ?>" class="btn btn-white" style="background-color:#F2F3F8; position: absolute; right: 20px; z-index: 1; padding: 12px 18px 0px; margin-top:15px;margin-right:15px; visibility: visible;">Back</a> -->
+                    <a href="<?= site_url(); ?>admin/formviaform/main/field/sections/<?= $form_id; ?>" class="btn btn-white back-btn" style="width: 75px;"> Back </a>
                 </div>
             </div>
         </div>

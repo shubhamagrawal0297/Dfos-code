@@ -741,4 +741,5 @@
         float: right;
         margin-top: 7px;
     }
-    .back-btn, .change-previewbtn, .addQuestion { background-color: #F8FAFC !important; margin-top: 14px !important; border: none; color: #45464E; height: 38px; line-height: 22px;}
+    .back-btn, .change-previewbtn, .addQuestion { background-color: #F8FAFC !important; margin-top: 0px !important; border: none; color: #45464E; height: 38px; line-height: 22px;}
+    .m-portlet__head-text { word-break: break-all; width: 90%; }
