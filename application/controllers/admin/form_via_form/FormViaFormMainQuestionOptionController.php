@@ -70,7 +70,6 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
         } else {
             $this->load->view('form_via_form/question/option/opt_question_list',$data);
         }
-        
     }
 
     public function optionQuestionStore()
