@@ -158,6 +158,10 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                     <!-- //@kiran@06062025#allowauditresubmit - 386658 - 386658 - User clicked on resubmit button -->
                     <input type="hidden" name="is_resubmit_icon" value="<?= $is_resubmit_icon; ?>">
 
+                    <!-- //@kiran@03092025#reschedulebutton - 394460 -->
+                    <input type="hidden" name="botref_schedule_id" value="<?= $botref_schedule_id; ?>">
+                    <!-- end@kiran -->
+
                     <?php
                     // start@mitesh07052025#FeatureAuditEdit
                     if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit) && $is_audit_edit ==  1)) {
