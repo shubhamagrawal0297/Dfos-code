@@ -13,6 +13,8 @@ class FormViaFormMainQuestionExternalApiController extends CI_Controller {
         $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
         $this->company_id = $this->session->userdata('company_data')['company_id'];
         $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
+
+        $this->selected_theme = isset($this->session->userdata("is_user_logged_in")['selected_theme']) ? $this->session->userdata("is_user_logged_in")['selected_theme'] : 1;
     }
 
     /* add and edit view of external api configuration
@@ -46,7 +48,13 @@ class FormViaFormMainQuestionExternalApiController extends CI_Controller {
         $data['section_id'] = $section_id;
         $data['btype'] = $btype;
 
-        $this->load->view('form_via_form/question/externalApi/external_api',$data);
+        //@bhavesh@01092025 - New design for section questions
+        if(isset($selected_theme) && $selected_theme == 2){ 
+            $this->load->view('form_via_form/question/externalApi/external_api_new',$data);
+        } else {
+            $this->load->view('form_via_form/question/externalApi/external_api',$data);
+        }
+
     }
 
 
@@ -368,6 +376,5 @@ class FormViaFormMainQuestionExternalApiController extends CI_Controller {
 
         return false;
     }
-
 
 }

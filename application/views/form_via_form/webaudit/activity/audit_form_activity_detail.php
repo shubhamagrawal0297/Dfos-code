@@ -563,7 +563,9 @@ $this->load->view("layout/image_preview");
                 $(`#auditEditModel<?= $other_data->fvf_main_audit_id; ?>`).modal({
                     backdrop: 'static',
                     keyboard: false
-                }).modal('toggle');;
+                }).modal('toggle').on('shown.bs.modal', function () {
+                    $(".ex5").slider('relayout'); // @mitesh@11082025
+                });
 
                 //@shraddha@23052024- search functionality
                 $(".DynamicSelect").select2({

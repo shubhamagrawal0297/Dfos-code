@@ -275,6 +275,10 @@ class ChecksheetController extends CI_Controller {
     }
     public function create_process_flow_view()
     {
+        // @Nilesh@25082025##-get theme type(newUi/OldUI) from the user login 
+        $user_data = $this->session->userdata("is_user_logged_in");
+        $selected_theme = isset($user_data['selected_theme']) ? $user_data['selected_theme'] : 1;
+
         $fvfflowview = $this->input->get("flowview");
         $data['checksheet_list'] = $this->ChecksheetModel->CheckSheetListFlowNew($this->company_id);
         $data['alarm_list'] = $this->AlarmModel->alarmListFlowNew($this->company_id);

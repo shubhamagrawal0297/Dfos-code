@@ -1136,7 +1136,9 @@
                 min: min,
                 max: max,
                 step: step,
-                value: sliderValue
+                value: sliderValue,
+                ticks: [min, max], // Ticks at min and max @mitesh@11082025
+                ticks_labels: [min, max], // Labels for min and max @mitesh@11082025
             });
         });
     }

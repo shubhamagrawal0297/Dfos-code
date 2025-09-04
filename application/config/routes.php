@@ -2494,7 +2494,7 @@ $route['admin/dashboard/parameter-chart-filter-new'] = 'admin/form_via_form/Aggr
 $route['admin/formviaform/main/field/sections/(:num)'] = 'admin/form_via_form/FormViaFormMainQuestionController/mainSections/$1';
 $route['admin/formviaform/main/field/sections-questions/(:num)/(:num)'] = 'admin/form_via_form/FormViaFormMainQuestionController/mainSectionQuestionsNew/$1/$2';
 /*Vipin #31Oct2023*/
-$route['admin/formviaform/main/field/sections-questions/new/(:num)/(:num)'] = 'admin/form_via_form/FormViaFormMainQuestionController/mainSectionQuestions/$1/$2';
+$route['admin/formviaform/main/field/sections-questions/new-old/(:num)/(:num)'] = 'admin/form_via_form/FormViaFormMainQuestionController/mainSectionQuestionsOld/$1/$2';
 $route['admin/formviaform/main/sections-store'] = 'admin/form_via_form/FormViaFormMainQuestionController/mainSectionStore';
 $route['admin/formviaform/main/field/store/sectionwise/new'] = 'admin/form_via_form/FormViaFormMainQuestionController/formViaFormNewMainFieldStore';
 
@@ -3272,7 +3272,7 @@ $route['admin/cron-job/modules-expiration'] = 'admin/module/ModuleCronjobControl
 $route['api/v3/module/expiry-new'] = 'api/v3/module/ModuleControllerApi/moduleExpiryNew';
 // end
 $route['admin/cron/job/count-bool/to-quarter-table'] = 'admin/settings/cronJob/CronJobController/countboolToQuarterTable';
-$route['admin/formviaform/main/field/store/new/sectionwise/excelupload/new'] = 'admin/form_via_form/FormViaFormMainQuestionController/excelUploadMainFormNew';
+//$route['admin/formviaform/main/field/store/new/sectionwise/excelupload/new'] = 'admin/form_via_form/FormViaFormMainQuestionController/excelUploadMainFormNew'; //@kiran@26082025#standardexcelupload - line commented
 // end
 
 #Mitesh@08April2024
@@ -3845,5 +3845,9 @@ $route['api/v3/dashboard/data/api'] = 'api/v3/module/ModuleControllerApi/getComp
 // @Nilesh@21072025#tags creation bulk upload 
 $route['admin/resource/tag/add'] = "admin/computervision/ComputerVisionController/tagCSV";
 $route['admin/resource/tag/csv/store'] = "admin/computervision/ComputerVisionController/tagCSVStore";
+
+//@kiran@26082025#standardexcelupload - Standard excel upload new-code
+$route['admin/formviaform/main/field/store/new/sectionwise/excelupload/new'] = 'admin/form_via_form/FormStandardExcelController/standardExcelUpload';
+//end@kiran
 
 ?>

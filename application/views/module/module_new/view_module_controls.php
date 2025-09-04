@@ -127,7 +127,7 @@ $this->load->view("layout/header");
 
             <?php $this->load->view("layout/flash_messages"); ?>
             <div style="padding: 19px 0px 19px 19px; border-bottom: 1px solid #ccc;">
-                <h4 style="margin: 0;"><b>Module Controls</b> : <?= $module_data->module_name ?></h4>
+                <h4 style="margin: 0; white-space: normal; word-break: break-word; width:80%"><b>Module Controls</b> : <?= $module_data->module_name ?></h4>
             </div>
             <div class="m-content" style="min-height: auto !important;">
                 <div class="m-portlet m-portlet--mobile bg-white mb-0 ">
@@ -1052,12 +1052,12 @@ $this->load->view("layout/header");
                 success: function(response) {
                     $(".fvf-report-div").html(response);
                     //@mitesh@05082025
-                    $(".fvf-report-div select").select2({
-                        placeholder: "Select Report",
-                        allowClear: true,
-                        width: '100%',
-                        dropdownParent: $('#fvf_report-model')
-                    });
+                    // $(".fvf-report-div select").select2({
+                    //     placeholder: "Select Report",
+                    //     allowClear: true,
+                    //     width: '100%',
+                    //     dropdownParent: $('#fvf_report-model')
+                    // });
                     $('#fvf_report-model').modal('toggle');
                 }
             });

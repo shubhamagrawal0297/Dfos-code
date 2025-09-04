@@ -77,8 +77,8 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
                     <thead>
                         <tr>
 
-                            <th style="color:black;text-align: center;" class=""> Reports</th>
-                            <th style="color:black; text-align: center;">Display Label</th>
+                            <th style="color:black; text-align: center; width:40%;" class=""> Reports</th>
+                            <th style="color:black; text-align: center; width:40%;">Display Label</th>
                             <th id="status" style="color:black; text-align: center;">Status</th>
                             <th style="color:black;text-align: center;">Action</th>
                         </tr>
@@ -259,18 +259,20 @@ $default_date = !empty($dashboard_data) ? date("Y-m-d", strtotime($dashboard_dat
 
         q_countar++;
         var newRow = $("#sample_1").append(row_html);
-        newRow.find('select[name="report_id[]"]').select2({
-            placeholder: "Select Report",
-            dropdownParent: $(this).closest('.modal-content'),
-        });
+        // newRow.find('select[name="report_id[]"]').select2({
+        //     placeholder: "Select Report",
+        //     dropdownAutoWidth: true,
+        //     width: '100%',
+        //     dropdownParent: $(this).closest('.modal-content'),
+        // });
 
         //@mitesh@05082025
-        $(".fvf-report-div select").select2({
-            placeholder: "Select Report",
-            allowClear: true,
-            width: '100%',
-            dropdownParent: $('#fvf_report-model')
-        });
+        // $(".fvf-report-div select").select2({
+        //     placeholder: "Select Report",
+        //     allowClear: true,
+        //     width: '100%',
+        //     dropdownParent: $('#fvf_report-model')
+        // });
     });
     $("#sample_1").on('click', '.remove_kpi2', function() {
         var id = $(this).attr("data-id");

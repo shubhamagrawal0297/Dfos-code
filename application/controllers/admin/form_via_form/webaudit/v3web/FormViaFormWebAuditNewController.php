@@ -114,6 +114,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
 
     public function formViaFormMainList()
     {
+        $this->UrlAccessModel->preventAccessForSuperAdmin();//@mitesh@07082025
+
         $form_unique_number = $this->input->get("form_unique_number"); //From Scan unique number
         $module_data = $this->Sitefunction->getIdWiseData("modules", "module_id", $this->module_id);
         $dashboard_style = !empty($module_data) ? $module_data->dashboard_style : 1;

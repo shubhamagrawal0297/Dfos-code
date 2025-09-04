@@ -19,99 +19,140 @@ class MicroservicesApiController extends REST_Controller
     //@gunjan@20062024-function to create schedule.
     public function scheduleStores_post()
     {
-        $json = file_get_contents('php://input');
+        // Start transaction
+        $this->db->trans_begin();
 
-        // Decode the JSON data into a PHP array
-        $data = json_decode($json, true);
+        try {
+            $json = file_get_contents('php://input');
 
-        $fvf_schedule_by = $data['schedule_by'];
-        $fvf_main_form_id = $data['FORM_ID'];
-        $fvf_schedule_type = '0';
-        $fvf_schedule_users = $data['scheduled_User'];
-        $fvf_overdue_reminder_users = 0;
-        $fvf_schedule_startdate = $data['audit date'];
-        //$fvf_schedule_enddate = $data['audit date'];
-        $fvf_schedule_enddate = $data['endDate'];
-        $fvf_schedule_frequency = $data['Frequency'];
-        $fvf_schedule_description = $data['schedule_description'];
-        //$fvf_schedule_frequency_days = '1';
-        $fvf_schedule_frequency_days = isset($data['fvf_schedule_frequency_days']) ? $data['fvf_schedule_frequency_days'] : '1';
-        $fvf_schedule_frequency_daily = '1';
-        $company_id = $data['Company_ID'];
-        $module_id = $data['Module_id'];
-        $is_allow_once = $data['AllowOnce'];
-        $is_not_planned = 0;
-        $is_overdue_reminder = 0;
-        $area_id = 0;
-        $plant_id = 0;
-        $site_id = 0;
-        $shift_id = 0;
-        $resource_id = 0;
-        $subresource_id = 0;
-        $reference_audit_id = $data['reference_audit_id']; //@gunjan@19112024 - added reference_audit_id column to store reference_audit_id
-        $schedule_json_data = $data['schedule_json_data']; //@gunjan@28112024 - added schedule_json_data column to store schedule json data
+            // Decode the JSON data into a PHP array
+            $data = json_decode($json, true);
 
-        $is_schedule = $this->FormViaFormScheduleModel->checkScheduleEnabled($company_id);
-        if (!$is_schedule):
-            $status = "error";
-            $message = "Schedule feature is not enabled for your company.";
-            $techfiles = $fvf_schedule_enddate;
-        endif;
+            $fvf_schedule_by = $data['schedule_by'];
+            $fvf_main_form_id = $data['FORM_ID'];
+            $fvf_schedule_type = '0';
+            $fvf_schedule_users = $data['scheduled_User'];
+            $fvf_overdue_reminder_users = 0;
+            $fvf_schedule_startdate = $data['audit date'];
+            //$fvf_schedule_enddate = $data['audit date'];
+            $fvf_schedule_enddate = $data['endDate'];
+            $fvf_schedule_frequency = $data['Frequency'];
+            $fvf_schedule_description = $data['schedule_description'];
+            //$fvf_schedule_frequency_days = '1';
+            $fvf_schedule_frequency_days = isset($data['fvf_schedule_frequency_days']) ? $data['fvf_schedule_frequency_days'] : '1';
+            $fvf_schedule_frequency_daily = '1';
+            $company_id = $data['Company_ID'];
+            $module_id = $data['Module_id'];
+            $is_allow_once = $data['AllowOnce'];
+            $is_not_planned = 0;
+            $is_overdue_reminder = 0;
+            $area_id = 0;
+            $plant_id = 0;
+            $site_id = 0;
+            $shift_id = 0;
+            $resource_id = 0;
+            $subresource_id = 0;
+            $reference_audit_id = $data['reference_audit_id']; //@gunjan@19112024 - added reference_audit_id column to store reference_audit_id
+            $schedule_json_data = $data['schedule_json_data']; //@gunjan@28112024 - added schedule_json_data column to store schedule json data
 
-        $fvf_schedule_startdate = $fvf_schedule_startdate ? date("Y-m-d", strtotime($fvf_schedule_startdate)) : date("Y-m-d");
-        $fvf_schedule_enddate = $fvf_schedule_enddate ? date("Y-m-d", strtotime($fvf_schedule_enddate)) : $fvf_schedule_startdate;
+            // @maulik@12082025 - add check to verify form id exists in module and module id exist in company or not
+            $module_exists = $this->Sitefunction->fetchData("modules",array("module_id" => $module_id, "company_id" => $company_id, "deleted_at" => '0000-00-00 00:00:00'),"module_id")[0]??[];
+            if (!$module_exists) {
+                $this->response([
+                    'status' => 'error',
+                    'message' => 'Module does not exist for the given company or has been deleted.'
+                ], 400);
+                return;
+            }
 
-        $array_insert = array(
-            "fvf_schedule_scheduled_by" => $fvf_schedule_by,
-            "module_id" => $module_id,
-            "company_id" => $company_id,
-            "fvf_main_form_id" => $fvf_main_form_id,
-            "fvf_schedule_type" => $fvf_schedule_type,
-            "fvf_schedule_users" => $fvf_schedule_users,
-            "fvf_overdue_reminder_users" => $fvf_overdue_reminder_users,
-            "fvf_schedule_frequency" => $fvf_schedule_frequency,
-            "fvf_schedule_startdate" => $fvf_schedule_startdate,
-            "fvf_schedule_enddate" => $fvf_schedule_enddate,
-            "fvf_schedule_frequency_days" => $fvf_schedule_frequency_days,
-            "is_allow_once" => $is_allow_once ? 1 : 0,
-            "is_not_planned" => $is_not_planned ? 1 : 0,
-            "is_overdue_reminder" => $is_overdue_reminder ? 1 : 0,
-            "site_id" => $site_id ?? null,
-            "plant_id" => $plant_id ?? null,
-            "area_id" => $area_id ? $area_id : 0,
-            "shift_id" => $shift_id ?? 0,
-            "resource_id" => $resource_id ? $resource_id : 0,
-            "subresource_id" => $subresource_id ? $subresource_id : 0,
-            "fvf_schedule_frequency_daily" => $fvf_schedule_frequency_daily ?? 1, //@gunjan@23052025 - Added fvf_schedule_frequency_daily as per json or else it will be 1
-            "schedule_description" => $fvf_schedule_description,
-            "reference_audit_id" => $reference_audit_id, //@gunjan@19112024 - added reference_audit_id column to store reference_audit_id
-            "schedule_json_data" => $schedule_json_data //@gunjan@28112024 - added schedule_json_data column to store schedule json data
-        );
+            $form_exists = $this->Sitefunction->fetchData("form_via_form_main_forms",array("fvf_main_form_id" => $fvf_main_form_id, "module_id" => $module_id, "deleted_at" => '0000-00-00 00:00:00'),"fvf_main_form_id")[0]??[];
+            if (!$form_exists) {
+                $this->response([
+                    'status' => 'error',
+                    'message' => 'Form does not exist for the given module or has been deleted.'
+                ], 400);
+                return;
+            }
+            // @maulik@12082025 - schedule end date must be greater then start date
+            if (strtotime($fvf_schedule_enddate) < strtotime($fvf_schedule_startdate)) {
+                $this->response([
+                    'status' => 'error',
+                    'message' => 'Schedule end date must be greater then start date.'
+                ], 400);
+                return;
+            }
+            // end
+            
+            $is_schedule = $this->FormViaFormScheduleModel->checkScheduleEnabled($company_id);
+            if (!$is_schedule):
+                $status = "error";
+                $message = "Schedule feature is not enabled for your company.";
+                $techfiles = $fvf_schedule_enddate;
+            endif;
 
-        $array_insert['created_at'] = CURRENT_DATETIME;
-        $inserted_id = $this->Sitefunction->insertData("form_via_form_schedules", $array_insert);
+            $fvf_schedule_startdate = $fvf_schedule_startdate ? date("Y-m-d", strtotime($fvf_schedule_startdate)) : date("Y-m-d");
+            $fvf_schedule_enddate = $fvf_schedule_enddate ? date("Y-m-d", strtotime($fvf_schedule_enddate)) : $fvf_schedule_startdate;
 
-        if ($fvf_schedule_users):
-            $scheduledata = $this->Sitefunction->fetchData("form_via_form_schedules", array("fvf_schedule_id" => $inserted_id))[0] ?? "";
-            $date_intervals = $this->FormViaFormScheduleModel->createScheduleIntervals($scheduledata);
-        endif;
+            $array_insert = array(
+                "fvf_schedule_scheduled_by" => $fvf_schedule_by,
+                "module_id" => $module_id,
+                "company_id" => $company_id,
+                "fvf_main_form_id" => $fvf_main_form_id,
+                "fvf_schedule_type" => $fvf_schedule_type,
+                "fvf_schedule_users" => $fvf_schedule_users,
+                "fvf_overdue_reminder_users" => $fvf_overdue_reminder_users,
+                "fvf_schedule_frequency" => $fvf_schedule_frequency,
+                "fvf_schedule_startdate" => $fvf_schedule_startdate,
+                "fvf_schedule_enddate" => $fvf_schedule_enddate,
+                "fvf_schedule_frequency_days" => $fvf_schedule_frequency_days,
+                "is_allow_once" => $is_allow_once ? 1 : 0,
+                "is_not_planned" => $is_not_planned ? 1 : 0,
+                "is_overdue_reminder" => $is_overdue_reminder ? 1 : 0,
+                "site_id" => $site_id ?? null,
+                "plant_id" => $plant_id ?? null,
+                "area_id" => $area_id ? $area_id : 0,
+                "shift_id" => $shift_id ?? 0,
+                "resource_id" => $resource_id ? $resource_id : 0,
+                "subresource_id" => $subresource_id ? $subresource_id : 0,
+                "fvf_schedule_frequency_daily" => $fvf_schedule_frequency_daily ?? 1, //@gunjan@23052025 - Added fvf_schedule_frequency_daily as per json or else it will be 1
+                "schedule_description" => $fvf_schedule_description,
+                "reference_audit_id" => $reference_audit_id, //@gunjan@19112024 - added reference_audit_id column to store reference_audit_id
+                "schedule_json_data" => $schedule_json_data //@gunjan@28112024 - added schedule_json_data column to store schedule json data
+            );
 
-        if (!$inserted_id) {
-            $status = "error";
-            $message = "Assign error";
+            $array_insert['created_at'] = CURRENT_DATETIME;
+            $inserted_id = $this->Sitefunction->insertData("form_via_form_schedules", $array_insert);
+
+            if ($fvf_schedule_users):
+                $scheduledata = $this->Sitefunction->fetchData("form_via_form_schedules", array("fvf_schedule_id" => $inserted_id))[0] ?? "";
+                $date_intervals = $this->FormViaFormScheduleModel->createScheduleIntervals($scheduledata);
+            endif;
+
+            if (!$inserted_id) {
+                $status = "error";
+                $message = "Assign error";
+                // Rollback transaction on error
+                $this->db->trans_rollback();
+                return;
+            }
+            
+            
+            if ($fvf_schedule_users && $fvf_main_form_id) {
+                $array_noti = array("user_id" => $fvf_schedule_by, "schedule_user" => $fvf_schedule_users, "module_id" => $module_id, "fvf_main_form_id" => $fvf_main_form_id, "fvf_schedule_id" => $inserted_id);
+                $this->NotificationModel->sendProcessScheduleUserNotification($array_noti);
+                $status = "success";
+                $message = "Successfully assigned.";
+            }
+            // Commit transaction if all good
+            $this->db->trans_commit();
+
+            //@kiran@07082025 - If schedule is created successfully, then return in response
+            $data_return = array("fvf_schedule_id"=>$inserted_id,"fvf_schedule_enddate"=>$fvf_schedule_enddate);
+
+            $this->response(array('status' => $status, 'message' => $message, 'Root' => $data_return), 200);
+        } catch (Exception $e) {
+            $this->response(array('status' => "error", 'message' => $e->getMessage()), 500);
         }
-
-        if ($fvf_schedule_users && $fvf_main_form_id) {
-            $array_noti = array("user_id" => $this->user_id, "schedule_user" => $fvf_schedule_users, "module_id" => $this->module_id, "fvf_main_form_id" => $fvf_main_form_id, "fvf_schedule_id" => $inserted_id);
-            $this->NotificationModel->sendProcessScheduleUserNotification($array_noti);
-            $status = "success";
-            $message = "Successfully assigned.";
-        }
-
-        //@kiran@07082025 - If schedule is created successfully, then return in response
-        $data_return = array("fvf_schedule_id"=>$inserted_id,"fvf_schedule_enddate"=>$fvf_schedule_enddate);
-
-        $this->response(array('status' => $status, 'message' => $message, 'Root' => $data_return), 200);
     }
 
     //@gunjan@20062024-function to update workflow status on basis of main form id.

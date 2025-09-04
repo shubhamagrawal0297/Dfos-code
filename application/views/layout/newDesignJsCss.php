@@ -211,7 +211,7 @@
     .m-portlet .m-portlet__body { padding: 0;}
     .downloadBtn { background-color: #F8FAFC !important; color: #6C7D91; padding: 10px;}
     .btn-secondary img { width: 17px; height: 17px; margin-right: 8px;}
-    .m-checkbox-inline .m-checkbox > span {
+    .m-checkbox-inline .m-checkbox > span, .m-checkbox-list .m-checkbox > span {
         border: 1px solid #CFD3D4;
         border-radius: 8px;
         -webkit-border-radius: 8px;
@@ -255,6 +255,34 @@
     .planned-color {
         background-color: #FFF2E2 !important;
         color: #1C1D22;
+    }
+    .send-acceptence-color{
+        background-color: #4b7394 !important;
+        color: #ffffff;
+    }
+    .master-color {
+        background-color: #96284d !important;
+        color: #ffffff;
+    }
+    .Hidden-color {
+        background-color: #767676 !important;
+        color: #ffffff;
+    }
+    .npd-master-color {
+        background-color: #1e5c8f !important;
+        color: #ffffff;
+    }
+    .npd-draft-color {
+        background-color: #595d53 !important;
+        color: #ffffff;
+    }
+    .NPD-QAV-color {
+        background-color: #633aad !important;
+        color: #ffffff;
+    }
+    .cloned-color {
+        background-color: rgb(240, 11, 68) !important;
+        color: #ffffff;
     }
     .btn-status {
         text-align: center;
@@ -681,6 +709,74 @@
             max-width: 17px;
         }
 
+    .btn-twins {
+        width: 100%;
+        /* box-shadow: 1px 1px 5px 1px grey !important; */
+        border-radius: 4px;
+    }
+
+    .btn-div {
+        /* width: 15%; */
+        width: 100%;
+        /* Standard fallback */
+        width: -webkit-fill-available;
+        /* Chrome, Safari */
+        width: -moz-available;
+        /* Firefox */
+        width: stretch;
+        /* Older Safari */
+        margin-right: 10px;
+    }
+
+    .btn-div:last-child {
+        margin-right: 0;
+    }
+
+    .btn-twin-header {
+        display: flex;
+    }
+
+    .btn.btn-default {
+        background: #F8FAFC !important;
+        border-color: transparent !important;
+    }
+
+    .btn-success {
+        background-color: #5670F1 !important;
+        border-color: transparent !important;
+    }
+
+    .btn-div a {
+        font-size: 14px;
+        font-weight: 400;
+    }
+
+    .btn-div a.btn-default {
+        color: #6C7D91;
+    }
+
+    .btn-div img.m-menu__link-icon {
+        margin-right: 5px;
+    }
+    .disable-section-buttons-1 {
+        background-color: #E4E8FD;
+        color: #5670F1;
+    }
+
+    .uploadImageButton { position: absolute; margin-left: 18px; z-index:1; padding: 0; background-color: #E9ECF8; width: 200px; height: 40px; color: #6C7D91; text-transform: none; border-radius: 4px; font-size: 14px; font-weight: 400; border: 1px solid #E1E2E9; }
+    .uploadImageButton img { width: 16px; height: 16px; }
+    .previewBtn { visibility: visible; display: inline-block; float: left; margin-left: 18px; width: 140px; height: 40px; margin-top: 10px !important; border-radius: 4px; background-color: #E9ECF8; color: #6C7D91; font-weight: 400; font-size: 14px; padding: 7px 8.5px; border: 1px solid #E1E2E9; }
+    .previewBtn img { width: 24px; height: 24px; margin-right: 8px;}
+    .delete-section-image { display: inline-block; float: left; margin-left: 15px; margin-top: 10px; background-color: #FDE4E4; padding: 0; padding-top: 8px; text-align: center; width: 40px; height: 38px; border-radius: 4px;}
+
+    .section-list-container .section-name, .section-list-container .questions-name { background-color: #F8FAFC; border: 1px solid #E1E2E9; padding: 12px 20px; border-radius: 5px; margin-bottom: 15px; cursor: pointer;}
+    .section-list-container .section-name li strong, .section-list-container .questions-name li strong { margin-left: 12px; color: #45464E; }
+    .section-list-container .section-name li, .section-list-container .questions-name li { list-style: none;}
+    img.dragIcon {
+        float: right;
+        margin-top: 7px;
+    }
+    .back-btn, .change-previewbtn, .addQuestion { background-color: #F8FAFC !important; margin-top: 14px !important; border: none; color: #45464E; height: 38px; line-height: 22px;}
 </style>
 
 <script>
@@ -971,4 +1067,16 @@
         });
     });
 	//@bhavesh@18062025 - End Dropdown Manager with Full Interaction Support
+
+
+    //@udit@13082025 - Start - Hide dropdowns on scroll
+    window.addEventListener('scroll', function () {
+    document.querySelectorAll('.dropdown-menu').forEach(function (menu) {
+        if (window.getComputedStyle(menu).display === 'block') {
+            menu.style.display = 'none';
+        }
+    });
+     //@udit@13082025 - End - Hide dropdowns on scroll
+});
+
 </script>
