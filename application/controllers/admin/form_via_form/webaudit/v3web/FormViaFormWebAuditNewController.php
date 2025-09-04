@@ -976,7 +976,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         }
         */
         // by date picker => 06-2024,  > 2024-02
-        //echo '<pre>';print_r($_REQUEST); echo '</pre>';exit;
+        echo '<pre>';print_r($_REQUEST); echo '</pre>';exit;
 
         /*
         ** @mitesh@23092024 - get back url value from hidden input 
@@ -3677,7 +3677,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
     }
 
     //@kiran@02092025#isrepeatquestion - Repeat Question Button
-    public function clone_question(){
+    public function cloneQuestion(){
         $response = [
             'status' => false
         ];
@@ -3714,6 +3714,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                     'main_form_data' => $mainFormlist, #@mitesh@29012025 - For disable serial number 
                     'value_sec' => $value_sec,
                     'numberid' => $question_repeat_no,
+                    'uniqueQuestionCount' => ($question_repeat_no-1),
                     'value' => $value_sec->question_data[0], // only for clone question
                     'uniqueSectionCount' => $repeat_section_count,
                     'question_count' => 1,

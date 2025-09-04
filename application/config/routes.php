@@ -3850,4 +3850,8 @@ $route['admin/resource/tag/csv/store'] = "admin/computervision/ComputerVisionCon
 $route['admin/formviaform/main/field/store/new/sectionwise/excelupload/new'] = 'admin/form_via_form/FormStandardExcelController/standardExcelUpload';
 //end@kiran
 
+// @mitesh@03092025
+$route['admin/web/formviaform/main/form/repeat-question'] = 'admin/form_via_form/webaudit/v3web/FormViaFormWebAuditNewController/cloneQuestion';
+// end@mitesh@03092025
+
 ?>

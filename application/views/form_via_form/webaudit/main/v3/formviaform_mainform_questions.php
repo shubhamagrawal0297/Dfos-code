@@ -45,11 +45,14 @@
         //@kiran@02092025#isrepeatquestion - Repeat Question Button
         // Pass all variables needed by question_item.php
         $numberid = $key + 1;
+
+        $uniqueQuestionCount = 0;
         $question_data = [
             'value' => $value,
             'numberid' => $numberid,
             'value_sec' => $value_sec,
             'uniqueSectionCount' => $uniqueSectionCount,
+            'uniqueQuestionCount' => $uniqueQuestionCount,
             'other_data' => $other_data,
             'main_form_data' => $main_form_data,
             'responsibility_list' => $responsibility_list,
@@ -70,9 +73,6 @@
         <div class="form-group m-form__group">
             <button type="button" class="btn default btn-repeat-question mb-3" style="box-shadow:0px 0px 5px 0px black !important" 
             onclick="return repeatQuestion(this,<?= $value_sec->fvf_section_id; ?>,<?= $value->fvf_main_field_id; ?>,'<?= $other_data->fvf_main_form_id; ?>', <?=$uniqueSectionCount;?>,'<?= $key ?>')"><i class="fa fa-plus mr-2"></i><?= $value->repeat_question_label ?></button> 
-            <span class="mt-2">
-                <span class="repeatCountNumberBtn<?= $value->fvf_main_field_id; ?> repeatCountBtnQn"><?= ($repeatQuestionCounter) ?></span>
-            </span>
         </div>
     </div>
     <?php } ?>
