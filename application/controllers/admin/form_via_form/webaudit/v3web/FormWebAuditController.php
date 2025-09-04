@@ -616,10 +616,10 @@ class FormWebAuditController extends CI_Controller
             $api_responsedata = $api_response->Root;
 
             //@kiran@26042024#ifblockapicall
-            if ($api_responsedata->is_final_audited):
+            /*if ($api_responsedata->is_final_audited):
                 $this->load->model("v3/Form_audit_model");
                 $this->Form_audit_model->fnIfblockApiCall($this->user_id, $api_responsedata->fvf_main_audit_id, $isAjaxCall);
-            endif;
+            endif;*/ //@kiran@01092025 - IFblock api call moved to auditsubmit api
             //End
 
         }

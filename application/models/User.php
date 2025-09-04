@@ -336,7 +336,8 @@ class User extends CI_Model
 
     public function getUserlistResponsiblity($array_arg)
     {
-        $sql = "SELECT CONCAT(firstname,' ',lastname) as name,user_id,user_type FROM users where company_id = '" . $array_arg['company_id'] . "' AND (user_role > 2 AND user_role !=4) AND deleted_at = '0000-00-00 00:00:00' AND user_status = 0";
+        //@mitesh@26082025#FlowyUserNodeFilter - user_designation,department added in select list
+        $sql = "SELECT CONCAT(firstname,' ',lastname) as name,user_id,user_type,user_designation,department FROM users where company_id = '" . $array_arg['company_id'] . "' AND (user_role > 2 AND user_role !=4) AND deleted_at = '0000-00-00 00:00:00' AND user_status = 0";
         if ($array_arg['module_id']) {
             $sql .= " AND (FIND_IN_SET('" . $array_arg['module_id'] . "', user_modules))"; //OR user_modules = ''
         }
@@ -368,11 +369,33 @@ class User extends CI_Model
         }
     }
 
+    //@mitesh@26082025#FlowyUserNodeFilter
+    public function getUserDesignationAndDepartment($array_arg)
+    {
+        $sql = "SELECT ".$array_arg['column']." FROM users where company_id = '" . $array_arg['company_id'] . "' AND (user_role > 2 AND user_role !=4) AND deleted_at = '0000-00-00 00:00:00' AND user_status = 0 AND ".$array_arg['column']." IS NOT NULL AND ".$array_arg['column']."!=''";
+        if ($array_arg['module_id']) {
+            $sql .= " AND (FIND_IN_SET('" . $array_arg['module_id'] . "', user_modules))"; //OR user_modules = ''
+        }
+        //@kiran@07072023 - based on area selection set NC userlist
+        if ($array_arg['area_id']):
+            $sql .= " AND user_id IN (SELECT user_id FROM user_areas WHERE area_id = '" . $array_arg['area_id'] . "')";
+        endif;
+        if (isset($array_arg['formdata']) && $array_arg['formdata']):
+            $fvf_nc_users = $array_arg['formdata']->fvf_nc_users;
+            if ($fvf_nc_users): //@kiran@25042024#areawisencusers
+                $sql .= " AND (user_id IN (" . $fvf_nc_users . "))";
+            endif;
+        endif;
 
+        $sql.= " GROUP BY ".$array_arg['column']." ORDER BY ".$array_arg['column']." ASC";
 
-
-
-
+        $res = $this->db->query($sql);
+        if ($res->num_rows() > 0) {
+            return $res->result();
+        } else {
+            return array();
+        }
+    }
 
     public function getNcuserLists()
     {
@@ -608,6 +631,14 @@ class User extends CI_Model
         if (!$arg['user_modules']) {
             return array();
         }
+        //@kiran@03092025 - Ensure user_modules is a string before explode
+        if (is_string($arg['user_modules'])) {
+            $arg['user_modules'] = implode(',',array_filter(explode(',', $arg['user_modules'])));
+            if(empty($arg['user_modules'])){
+                return array();
+            }
+        }
+        //end@kiran
         $this->db->select("location_id as resource_id,location_name as resource_name");
         $this->db->where("deleted_at", "0000-00-00 00:00:00");
         $this->db->where("location_status", 1);

@@ -219,6 +219,7 @@ padding-right: 142.8625px !important;
 							$this->db->from('form_via_form_main_audits a');
 							$this->db->join('form_via_form_main_audit_answers ans', 'a.fvf_main_audit_id = ans.fvf_main_audit_id');
                             $this->db->where('nc_id', $data->answer_id);
+							$this->db->order_by('a.fvf_main_audit_id', 'DESC');//@kiran@01092025 - NC approval detail - show latest audit submitted against NC first
 							$query = $this->db->get();
                             $auditDetails1 = $query->result(); 
 							$numRows = $query->num_rows();

@@ -69,7 +69,6 @@ class FormViaFormMainQuestionController extends CI_Controller
         $userArg = array("company_id" => $this->company_id, "module_id" => $this->module_id);
         $company_user_list = $this->User->getUserlistResponsiblity($userArg);
         $data['company_user_list'] = $company_user_list;
-
         $data['mainform_data'] = $mainform;
 
         /* modules fvf */
@@ -2807,6 +2806,19 @@ class FormViaFormMainQuestionController extends CI_Controller
         $userArg = array("company_id" => $this->company_id, "module_id" => $this->module_id);
         $company_user_list = $this->User->getUserlistResponsiblity($userArg);
         $data['company_user_list'] = $company_user_list;
+
+        //start@mitesh@26082025#FlowyUserNodeFilter
+        $arrayDepartment = $array_arg;
+        $arrayDepartment['column'] = "department";
+        $user_department = $this->User->getUserDesignationAndDepartment($arrayDepartment);
+        $data['user_department'] = $user_department;
+        
+        $arrayDesignation = $array_arg;
+        $arrayDesignation['column'] = "user_designation";
+        $user_designation = $this->User->getUserDesignationAndDepartment($arrayDesignation);
+        $data['user_designation'] = $user_designation;
+        //end@mitesh@26082025#FlowyUserNodeFilter
+
         // get assigned user #vipin@27Apr2023
         $data['assigned_user'] = $this->User->getUserdataFromIds($mainform->assigned_users);
 
@@ -11023,11 +11035,12 @@ class FormViaFormMainQuestionController extends CI_Controller
                         {
                             $staticDropDownAnswers = [
                             "NG" => [
-                                'question' => [
-                                    'question_name' => 'IPPT Conditions',
-                                    'answer_type' => 'Checkbox',
-                                    'answer_values' => $staticCheckboxValues
-                                ],
+                                //@gunjan@01092025 - Relation question is not required for Critical Point question
+                                // 'question' => [
+                                //     'question_name' => 'IPPT Conditions',
+                                //     'answer_type' => 'Checkbox',
+                                //     'answer_values' => $staticCheckboxValues
+                                // ],
                                 'is_notok_flag' => 1,
                                 'is_option_remark_required' => 1,
                                 'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
@@ -11897,80 +11910,6 @@ class FormViaFormMainQuestionController extends CI_Controller
             //     $this->session->set_flashdata('error', 'Data must be entered between column A to U');
             //     echo site_url().'admin/formviaform/main/field/excel-upload/'.$fvf_main_form_id;exit;
             // }
-
-            //@gunjan@06082025 - Added validation for Modle,Part Name, Part No, Class, Rev No, Source, Critical Grade, Rev Date, Location 
-            $modelValue = $worksheet->getCell('B1')->getValue();
-            if (empty($modelValue)) {
-                // Handle error: B1 colunm is blank
-                $this->session->set_flashdata('error', 'Error: Row B1 cannot be blank in column B for Model.');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
-            }
-
-            $partName = $worksheet->getCell('B2')->getValue();
-            if (empty($partName)) {
-                // Handle error: B2 colunm is blank
-                $this->session->set_flashdata('error', 'Error: Row B2 cannot be blank in column B for Part Name.');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
-            }
-
-            $partNo = $worksheet->getCell('B3')->getValue();
-            if (empty($partNo)) {
-                // Handle error: B3 colunm is blank
-                $this->session->set_flashdata('error', 'Error: Row B3 cannot be blank in column B for Part No.');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
-            }
-
-            $class = $worksheet->getCell('D1')->getValue();
-            if (empty($class)) {
-                // Handle error: D1 colunm is blank
-                $this->session->set_flashdata('error', 'Error: Row D1 cannot be blank in column D for Class.');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
-            }
-
-            $revNo = $worksheet->getCell('D2')->getValue();
-            if (empty($revNo)) {
-                // Handle error: D2 colunm is blank
-                $this->session->set_flashdata('error', 'Error: Row D2 cannot be blank in column D for Revision No.');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
-            }
-
-            $source = $worksheet->getCell('D3')->getValue();
-            if (empty($source)) {
-                // Handle error: D3 colunm is blank
-                $this->session->set_flashdata('error', 'Error: Row D3 cannot be blank in column D for Source');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
-            }
-
-            $criticalGrade = $worksheet->getCell('F1')->getValue();
-            if (empty($criticalGrade)) {
-                // Handle error: F1 colunm is blank
-                $this->session->set_flashdata('error', 'Error: Row F1 cannot be blank in column F for Critical grade');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
-            }
-
-            $revDate = $worksheet->getCell('F2')->getValue();
-            if (empty($revDate)) {
-                // Handle error: F2 colunm is blank
-                $this->session->set_flashdata('error', 'Error: Row F2 cannot be blank in column F for Rev Date');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
-            }
-
-            $location = $worksheet->getCell('F3')->getValue();
-            if (empty($location)) {
-                // Handle error: F3 colunm is blank
-                $this->session->set_flashdata('error', 'Error: Row F3 cannot be blank in column F for Location');
-                echo site_url() . 'admin/formviaform/main/field/excel-upload/' . $fvf_main_form_id;
-                exit;
-            }
-            //@gunjan@06082025 - end
 
             $highestRow = 0;
             // Iterate through the rows to find the highest row number in column K
