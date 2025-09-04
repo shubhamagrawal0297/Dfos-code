@@ -36,8 +36,8 @@ if ($mainform_data->is_secondary == '1') {
         padding: 9px 10px;
         background-color: #E9ECF8;
         /* default */
-        width: 50% !important;
-        height: 6%;
+        /* width: 50% !important;
+        height: 6%; */
         color: #5570F1;
         text-transform: none;
         border-radius: 4px;
@@ -62,8 +62,8 @@ if ($mainform_data->is_secondary == '1') {
 
 <div class="m-content">
     <div class="m-portlet m-portlet--mobile mb-4 bg-white rounded-5">
-        <div class="m-portlet__head pl-4 pr-4">
-            <div class="m-portlet__head-caption" style="display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 16px;">
+        <div class="m-portlet__head p-4">
+            <div class="m-portlet__head-caption" style="display: flex; align-items: center; width: 100%;">
 
                 <!-- Back button on the left -->
                 <a href="<?= site_url(); ?>admin/formviaform/main/field/sections/<?= $fvf_main_form_id; ?>" class="btn btn-default" style="color: #6C7D91">Back</a>
@@ -384,8 +384,8 @@ if ($mainform_data->is_secondary == '1') {
                                 <span></span>
                             </label>
                         </span>
-                        <span class="switch-label">Edit Option Disable <small>(Enable the check to hide the edit icon in the activity detail)</small> </span>
-                        <span class="info" title="Edit Option Disable">
+                        <span class="switch-label">Edit Option Disable </span>
+                        <span class="info" title="Enable the check to hide the edit icon in the activity detail">
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
                         </span>
                     </div>
@@ -399,7 +399,7 @@ if ($mainform_data->is_secondary == '1') {
                                 <span></span>
                             </label>
                         </span>
-                        <span class="switch-label">Audit Level Edit <small>(Enable the check to show the edit icon in the activity list)</small> </span>
+                        <span class="switch-label">Audit Level Edit </span>
                         <span class="info" title="Enable the check to show the edit icon in the activity list">
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
                         </span>
@@ -416,7 +416,7 @@ if ($mainform_data->is_secondary == '1') {
                                 <span></span>
                             </label>
                         </span>
-                        <span class="switch-label">Allow Repeat Section To Add <small>(Enable this checkbox to allow adding more repeat sections even after completion in the secondary form on the audit detail screen.) </span>
+                        <span class="switch-label">Allow Repeat Section To Add  </span>
                         <span class="info" title="Enable this checkbox to allow adding more repeat sections even after completion in the secondary form on the audit detail screen.">
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
                         </span>
@@ -469,19 +469,6 @@ if ($mainform_data->is_secondary == '1') {
                         </span>
                     </div>
                     <?php endif; ?>
-
-                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
-                        <span class="m-switch m-switch--outline m-switch--warning">
-                            <label>
-                                <input type="checkbox" onclick="is_enable_deep_link1(this);" name="is_enable_deep_link" <?= $mainform_data->is_enable_deep_link == '1' ? 'checked' : ''; ?>>
-                                <span></span>
-                            </label>
-                        </span>
-                        <span class="switch-label">Enable Deep Linking</span>
-                        <span class="info" title="Deep Linking">
-                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
-                        </span>
-                    </div>
 
                     <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
                         <span class="m-switch m-switch--outline m-switch--warning">
@@ -578,6 +565,19 @@ if ($mainform_data->is_secondary == '1') {
                     </div>
                     <?php endif;?>
                     <!-- end -->
+
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
+                        <span class="m-switch m-switch--outline m-switch--warning">
+                            <label>
+                                <input type="checkbox" onclick="is_enable_deep_link1(this);" name="is_enable_deep_link" <?= $mainform_data->is_enable_deep_link == '1' ? 'checked' : ''; ?>>
+                                <span></span>
+                            </label>
+                        </span>
+                        <span class="switch-label">Enable Deep Linking</span>
+                        <span class="info" title="Deep Linking">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </span>
+                    </div>
                 </div>
 
                 <div class="row ml-2 mr-2 mt-5 pt-3">
@@ -656,7 +656,7 @@ if ($mainform_data->is_secondary == '1') {
                                 <table class="table table-bordered resourceTbl" style="width:100%;">
                                     <thead>
                                         <tr>
-                                            <th style="text-align:center;"><strong>Form</strong></th>
+                                            <th style="text-align:center; max-width: 400px;"><strong>Form</strong></th>
                                             <!-- <th><strong>Color</strong></th> -->
                                             <th style="text-align:center;"><strong>Edit Disable Condition</strong></th>
                                             <!--@gunjan@08102024 FEATURE - Activity tab to be color based on Checksheet Control Condition - Admin -->
@@ -667,7 +667,7 @@ if ($mainform_data->is_secondary == '1') {
                                     <tbody>
                                         <?php foreach ($secondary_forms as $form) : ?>
                                             <tr>
-                                                <td style="text-align:center;"><?= $form->fvf_main_form_name; ?></td>
+                                                <td style="text-align:center; max-width: 400px;"><?= $form->fvf_main_form_name; ?></td>
                                                 <!-- <td>
                                                             <input type="hidden" name="process_cate_color[<?= $form->fvf_main_form_id; ?>]" value="<?= $form->process_cate_color; ?>" id="colorText<?= $form->fvf_main_form_id; ?>" value="">
                                                             <input type="color" name="colorname[]" value="<?= $form->process_cate_color; ?>" id="colorInput<?= $form->fvf_main_form_id; ?>" onchange="updateColor(this.value,<?= $form->fvf_main_form_id; ?>)">
