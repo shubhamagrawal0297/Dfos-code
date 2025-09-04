@@ -194,9 +194,9 @@ $this->load->view("layout/header");
         /* 15% from the top and centered */
         padding: 20px;
         border: 1px solid #888;
-        width: 80%;
+        /* width: 80%; */
         /* Could be more or less, depending on screen size */
-        margin-left: 15%;
+        margin-left: 0% !important;
     }
     .modal-open .modal { background-color: rgba(0, 0, 0, 0.4) !important; }
 
@@ -354,6 +354,7 @@ $this->load->view("layout/header");
     #dropdownOptionTable th:nth-child(3), #dropdownOptionTable td:nth-child(3), #dropdownOptionTable th:nth-child(4), #dropdownOptionTable td:nth-child(4), #dropdownOptionTable th:nth-child(5), #dropdownOptionTable td:nth-child(5), #dropdownOptionTable th:nth-child(6), #dropdownOptionTable td:nth-child(6), #dropdownOptionTable th:nth-child(7), #dropdownOptionTable td:nth-child(7) { text-align: center; }
     #radioOptionTable th:nth-child(4), #radioOptionTable td:nth-child(4), #radioOptionTable th:nth-child(5), #radioOptionTable td:nth-child(5), #radioOptionTable th:nth-child(6), #radioOptionTable td:nth-child(6), #radioOptionTable th:nth-child(7), #radioOptionTable td:nth-child(7), #radioOptionTable th:nth-child(8), #radioOptionTable td:nth-child(8) { text-align: center; } 
     .btn-minus-new, .btn-plus-new { background-color: #F8FAFC !important; width: 40px; height: 40px; border-radius: 50%; padding: 5px; line-height: 30px; }
+    .select2-search__field { width: auto !important;}
 </style>
 
 <!-- //@kiran@23062024#workflowApproveCheck - Disable question edit for Approved or Pending Approval 1,2 status -->
@@ -604,83 +605,141 @@ if (!$isQuestionCreationAvailable):
                                         <div class="hiddenTypes1">
                                             <div class="modal">
                                                 <!-- Modal content -->
-                                                <div class="modal-content pl-0 pr-0 pt-0">
-                                                    <input type="hidden" name="element_id" class="element_id" value="innerElements_<?= $qvalue->question_id ?>" />
-                                                    <div class="modalBodyContent">
-                                                        <?php if ($qvalue->answer_type == 'Radio') : ?>
-                                                            <div id="RadioOption_<?= $qvalue->fvf_main_field_id ?>" class="Radio">
-                                                                <div class="modal-header">
-                                                                    <h5 class="modal-title">Radio Option</h5>
-                                                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                                                                </div>
-                                                                <div class="modal-body">
-                                                                    <div id="RadioCheckboxes" class="row">
-                                                                        <div class="col-md-12">
-                                                                            <div class="m-portlet__body">
-                                                                                <div class="row">
-                                                                                    <div class="col-md-12">
-                                                                                        <div class="form-group">
-                                                                                            <div class="m-checkbox-inline">
-                                                                                                <label class="m-checkbox m-checkbox--brand">
-                                                                                                    <input type="checkbox" value="1" name="radio_viewtype[<?= $qvalue->question_id ?>]" <?= ($qvalue->radio_viewtype == 1) ? "checked" : ''; ?> /> View as button
-                                                                                                    <span></span>
-                                                                                                </label>
+                                                <div class="modal-dialog" role="document" style="max-width: 1000px;">
+                                                    <div class="modal-content pl-0 pr-0 pt-0">
+                                                        <input type="hidden" name="element_id" class="element_id" value="innerElements_<?= $qvalue->question_id ?>" />
+                                                        <div class="modalBodyContent">
+                                                            <?php if ($qvalue->answer_type == 'Radio') : ?>
+                                                                <div id="RadioOption_<?= $qvalue->fvf_main_field_id ?>" class="Radio">
+                                                                    <div class="modal-header">
+                                                                        <h5 class="modal-title">Radio Option</h5>
+                                                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                                                    </div>
+                                                                    <div class="modal-body">
+                                                                        <div id="RadioCheckboxes" class="row">
+                                                                            <div class="col-md-12">
+                                                                                <div class="m-portlet__body">
+                                                                                    <div class="row">
+                                                                                        <div class="col-md-12">
+                                                                                            <div class="form-group">
+                                                                                                <div class="m-checkbox-inline">
+                                                                                                    <label class="m-checkbox m-checkbox--brand">
+                                                                                                        <input type="checkbox" value="1" name="radio_viewtype[<?= $qvalue->question_id ?>]" <?= ($qvalue->radio_viewtype == 1) ? "checked" : ''; ?> /> View as button
+                                                                                                        <span></span>
+                                                                                                    </label>
+                                                                                                </div>
                                                                                             </div>
                                                                                         </div>
                                                                                     </div>
-                                                                                </div>
 
-                                                                                <table class="table table-bordered resourceTbl mb-0" id="radioOptionTable" style="width: 100% !important;">
-                                                                                    <thead>
-                                                                                        <tr>
-                                                                                            <th>Radio Name</th>
-                                                                                            <th>Radio Value</th>
-                                                                                            <th>Image</th>
-                                                                                            <th>Is NotOk</th>
-                                                                                            <th>Is Remark Req</th>
-                                                                                            <th>Enable Color Code</th>
-                                                                                            <th>Select Color</th>
-                                                                                            <th>Action</th>
-                                                                                        </tr>
-                                                                                    </thead>
-                                                                                    <tbody>
-                                                                                        <?php
-                                                                                        if (count($answer_options) > 0 && $qvalue->answer_type == 'Radio') {
-                                                                                            foreach ($answer_options as $okey => $ovalue) {
-                                                                                        ?>
+                                                                                    <table class="table table-bordered resourceTbl mb-0" id="radioOptionTable" style="width: 100% !important;">
+                                                                                        <thead>
+                                                                                            <tr>
+                                                                                                <th>Radio Name</th>
+                                                                                                <th>Radio Value</th>
+                                                                                                <th>Image</th>
+                                                                                                <th>Is NotOk</th>
+                                                                                                <th>Is Remark Req</th>
+                                                                                                <th>Enable Color Code</th>
+                                                                                                <th>Select Color</th>
+                                                                                                <th>Action</th>
+                                                                                            </tr>
+                                                                                        </thead>
+                                                                                        <tbody>
+                                                                                            <?php
+                                                                                            if (count($answer_options) > 0 && $qvalue->answer_type == 'Radio') {
+                                                                                                foreach ($answer_options as $okey => $ovalue) {
+                                                                                            ?>
+                                                                                                    <tr>
+                                                                                                        <td>
+                                                                                                            <div class="form-group">
+                                                                                                                <input type="text" name="answer_option[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" value="<?= $ovalue->fvf_main_field_option_name; ?>" class="form-control m-input" placeholder="Enter Radio Name">
+                                                                                                            </div>
+                                                                                                        </td>
+                                                                                                        <td>
+                                                                                                            <div class="form-group">
+                                                                                                                <input type="text" name="ans_option_value[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" value="<?= $ovalue->fvf_main_field_option_value; ?>" class="form-control m-input" placeholder="Enter Radio Value">
+                                                                                                            </div>
+                                                                                                        </td>
+                                                                                                        <td style="width: 250px">
+                                                                                                            <input class="form-control m-input" type="file" accept="image/*" name="ans_option_image[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" id="ans_option_image[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" onchange="loadFile('<?= $qvalue->fvf_main_field_id ?>', '<?= $ovalue->ans_option_id ?>')" value="" />
+                                                                                                            <?php
+                                                                                                            if (isset($ovalue) && $ovalue->fvf_main_field_option_image) {
+                                                                                                                $fvf_main_field_option_image_name = $ovalue->fvf_main_field_option_image;
+                                                                                                                $fvf_main_field_option_image = site_url() . IMAGES_UPLOAD_DISPLAY_PATH . 'form_via_form/option_image/' . $ovalue->fvf_main_field_option_image;
+                                                                                                            ?>
+                                                                                                                <i style="float: right;cursor: pointer; padding-top:10px; display:block;" class="fa fa-close ml-3" name="removeimg('<?= $qvalue->fvf_main_field_id ?>', '<?= $ovalue->ans_option_id ?>')" id="removeimg[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" onclick="removeimg('<?= $qvalue->fvf_main_field_id ?>', '<?= $ovalue->ans_option_id ?>','<?= $fvf_main_field_option_image_name ?>')" data-rel="radioOptionTable"></i>
+                                                                                                                <img style="padding-top:8px;" id="imagepreview[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" name="imagepreview[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" src="<?= $fvf_main_field_option_image; ?>" value="" class="imagepreview" alt="" width="150" height="150">
+                                                                                                                <!-- <img style="border: 1px solid black;" src="<?= $fvf_main_field_option_image; ?>" width="150" height="150"> -->
+                                                                                                            <?php } else { ?>
+
+                                                                                                                <i style="float: right;cursor: pointer; padding-top:10px; display:none;" class="fa fa-close ml-3" name="removeimg('<?= $qvalue->fvf_main_field_id ?>', '<?= $ovalue->ans_option_id ?>')" id="removeimg[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" onclick="removeimg('<?= $qvalue->fvf_main_field_id ?>', '<?= $ovalue->ans_option_id ?>','<?= $fvf_main_field_option_image_name ?>')" data-rel="radioOptionTable"></i>
+                                                                                                                <img style="padding-top:8px;" id="imagepreview[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" name="imagepreview[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" value="" class="imagepreview" alt="" />
+
+                                                                                                            <?php } ?>
+                                                                                                        </td>
+                                                                                                        <td>
+                                                                                                            <div class="form-group">
+                                                                                                                <div class="m-checkbox-inline">
+                                                                                                                    <label class="m-checkbox m-checkbox--brand">
+                                                                                                                        <input type="checkbox" value="1" name="is_notok_flag[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" class="IsNotOkFlag" <?= ($ovalue->is_notok_flag) ? "checked" : ''; ?> />
+                                                                                                                        <span></span>
+                                                                                                                    </label>
+                                                                                                                </div>
+                                                                                                            </div>
+                                                                                                        </td>
+                                                                                                        <td>
+                                                                                                            <div class="form-group">
+                                                                                                                <div class="m-checkbox-inline">
+                                                                                                                    <label class="m-checkbox m-checkbox--brand">
+                                                                                                                        <input type="checkbox" value="1" name="is_option_remark_required[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" class="dataFlag" <?= ($ovalue->is_option_remark_required) ? "checked" : ''; ?> />
+                                                                                                                        <span></span>
+                                                                                                                    </label>
+                                                                                                                </div>
+                                                                                                            </div>
+                                                                                                        </td>
+                                                                                                        <td>
+                                                                                                            <div class="form-group">
+                                                                                                                <div class="m-checkbox-inline">
+                                                                                                                    <label class="m-checkbox m-checkbox--brand">
+                                                                                                                        <input type="checkbox" value="1" name="enable_color_code_flag[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" class="enableColorCodeFlag" <?= ($ovalue->enable_color_code_flag) ? "checked" : ''; ?> />
+                                                                                                                        <span></span>
+                                                                                                                    </label>
+                                                                                                                </div>
+                                                                                                            </div>
+                                                                                                        </td>
+                                                                                                        <td>
+                                                                                                            <div class="form-group mb-0 mt-3">
+                                                                                                                <input type="color" id="favcolor" name="is_color_flag[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" value="<?= $ovalue->is_color_flag ?>">
+                                                                                                            </div>
+                                                                                                        </td>
+                                                                                                        <td>
+                                                                                                            <img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" class="removeCloneRow" data-rel="radioOptionTable" data-id="<?= $ovalue->fvf_main_field_option_id; ?>" />
+                                                                                                        </td>
+                                                                                                    </tr>
+                                                                                            <?php
+                                                                                                }
+                                                                                            } else { // @maulik@23092024 - ## defaultRow add if no options selected and submit                                                                    
+                                                                                                ?>
                                                                                                 <tr>
                                                                                                     <td>
                                                                                                         <div class="form-group">
-                                                                                                            <input type="text" name="answer_option[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" value="<?= $ovalue->fvf_main_field_option_name; ?>" class="form-control m-input" placeholder="Enter Radio Name">
+                                                                                                            <input type="text" name="answer_option[<?= $qvalue->fvf_main_field_id ?>][]" value="" class="form-control m-input" placeholder="Enter Radio Name">
                                                                                                         </div>
                                                                                                     </td>
                                                                                                     <td>
                                                                                                         <div class="form-group">
-                                                                                                            <input type="text" name="ans_option_value[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" value="<?= $ovalue->fvf_main_field_option_value; ?>" class="form-control m-input" placeholder="Enter Radio Value">
+                                                                                                            <input type="text" name="ans_option_value[<?= $qvalue->fvf_main_field_id ?>][]" value="" class="form-control m-input" placeholder="Enter Radio Value">
                                                                                                         </div>
                                                                                                     </td>
                                                                                                     <td style="width: 250px">
-                                                                                                        <input class="form-control m-input" type="file" accept="image/*" name="ans_option_image[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" id="ans_option_image[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" onchange="loadFile('<?= $qvalue->fvf_main_field_id ?>', '<?= $ovalue->ans_option_id ?>')" value="" />
-                                                                                                        <?php
-                                                                                                        if (isset($ovalue) && $ovalue->fvf_main_field_option_image) {
-                                                                                                            $fvf_main_field_option_image_name = $ovalue->fvf_main_field_option_image;
-                                                                                                            $fvf_main_field_option_image = site_url() . IMAGES_UPLOAD_DISPLAY_PATH . 'form_via_form/option_image/' . $ovalue->fvf_main_field_option_image;
-                                                                                                        ?>
-                                                                                                            <i style="float: right;cursor: pointer; padding-top:10px; display:block;" class="fa fa-close ml-3" name="removeimg('<?= $qvalue->fvf_main_field_id ?>', '<?= $ovalue->ans_option_id ?>')" id="removeimg[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" onclick="removeimg('<?= $qvalue->fvf_main_field_id ?>', '<?= $ovalue->ans_option_id ?>','<?= $fvf_main_field_option_image_name ?>')" data-rel="radioOptionTable"></i>
-                                                                                                            <img style="padding-top:8px;" id="imagepreview[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" name="imagepreview[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" src="<?= $fvf_main_field_option_image; ?>" value="" class="imagepreview" alt="" width="150" height="150">
-                                                                                                            <!-- <img style="border: 1px solid black;" src="<?= $fvf_main_field_option_image; ?>" width="150" height="150"> -->
-                                                                                                        <?php } else { ?>
-
-                                                                                                            <i style="float: right;cursor: pointer; padding-top:10px; display:none;" class="fa fa-close ml-3" name="removeimg('<?= $qvalue->fvf_main_field_id ?>', '<?= $ovalue->ans_option_id ?>')" id="removeimg[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" onclick="removeimg('<?= $qvalue->fvf_main_field_id ?>', '<?= $ovalue->ans_option_id ?>','<?= $fvf_main_field_option_image_name ?>')" data-rel="radioOptionTable"></i>
-                                                                                                            <img style="padding-top:8px;" id="imagepreview[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" name="imagepreview[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" value="" class="imagepreview" alt="" />
-
-                                                                                                        <?php } ?>
+                                                                                                        <input class="form-control m-input" type="file" accept="image/*" name="ans_option_image[<?= $qvalue->fvf_main_field_id ?>]" id="ans_option_image[<?= $qvalue->fvf_main_field_id ?>][]" onchange="loadFile('<?= $qvalue->fvf_main_field_id ?>', '<?= $ovalue->ans_option_id ?>')">
                                                                                                     </td>
                                                                                                     <td>
                                                                                                         <div class="form-group">
                                                                                                             <div class="m-checkbox-inline">
                                                                                                                 <label class="m-checkbox m-checkbox--brand">
-                                                                                                                    <input type="checkbox" value="1" name="is_notok_flag[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" class="IsNotOkFlag" <?= ($ovalue->is_notok_flag) ? "checked" : ''; ?> />
+                                                                                                                    <input type="checkbox" value="1" name="is_notok_flag[<?= $qvalue->fvf_main_field_id ?>][]" class="IsNotOkFlag" />
                                                                                                                     <span></span>
                                                                                                                 </label>
                                                                                                             </div>
@@ -690,7 +749,7 @@ if (!$isQuestionCreationAvailable):
                                                                                                         <div class="form-group">
                                                                                                             <div class="m-checkbox-inline">
                                                                                                                 <label class="m-checkbox m-checkbox--brand">
-                                                                                                                    <input type="checkbox" value="1" name="is_option_remark_required[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" class="dataFlag" <?= ($ovalue->is_option_remark_required) ? "checked" : ''; ?> />
+                                                                                                                    <input type="checkbox" value="1" name="is_option_remark_required[<?= $qvalue->fvf_main_field_id ?>][]" class="dataFlag" />
                                                                                                                     <span></span>
                                                                                                                 </label>
                                                                                                             </div>
@@ -700,7 +759,7 @@ if (!$isQuestionCreationAvailable):
                                                                                                         <div class="form-group">
                                                                                                             <div class="m-checkbox-inline">
                                                                                                                 <label class="m-checkbox m-checkbox--brand">
-                                                                                                                    <input type="checkbox" value="1" name="enable_color_code_flag[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" class="enableColorCodeFlag" <?= ($ovalue->enable_color_code_flag) ? "checked" : ''; ?> />
+                                                                                                                    <input type="checkbox" value="1" name="enable_color_code_flag[<?= $qvalue->fvf_main_field_id ?>][]" class="enableColorCodeFlag" />
                                                                                                                     <span></span>
                                                                                                                 </label>
                                                                                                             </div>
@@ -708,83 +767,27 @@ if (!$isQuestionCreationAvailable):
                                                                                                     </td>
                                                                                                     <td>
                                                                                                         <div class="form-group mb-0 mt-3">
-                                                                                                            <input type="color" id="favcolor" name="is_color_flag[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" value="<?= $ovalue->is_color_flag ?>">
+                                                                                                            <input type="color" id="favcolor" name="is_color_flag[<?= $qvalue->fvf_main_field_id ?>][]" value="#FFFFF">
                                                                                                         </div>
                                                                                                     </td>
                                                                                                     <td>
                                                                                                         <img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" class="removeCloneRow" data-rel="radioOptionTable" data-id="<?= $ovalue->fvf_main_field_option_id; ?>" />
                                                                                                     </td>
                                                                                                 </tr>
-                                                                                        <?php
-                                                                                            }
-                                                                                        } else { // @maulik@23092024 - ## defaultRow add if no options selected and submit                                                                    
-                                                                                            ?>
-                                                                                            <tr>
-                                                                                                <td>
-                                                                                                    <div class="form-group">
-                                                                                                        <input type="text" name="answer_option[<?= $qvalue->fvf_main_field_id ?>][]" value="" class="form-control m-input" placeholder="Enter Radio Name">
-                                                                                                    </div>
-                                                                                                </td>
-                                                                                                <td>
-                                                                                                    <div class="form-group">
-                                                                                                        <input type="text" name="ans_option_value[<?= $qvalue->fvf_main_field_id ?>][]" value="" class="form-control m-input" placeholder="Enter Radio Value">
-                                                                                                    </div>
-                                                                                                </td>
-                                                                                                <td style="width: 250px">
-                                                                                                    <input class="form-control m-input" type="file" accept="image/*" name="ans_option_image[<?= $qvalue->fvf_main_field_id ?>]" id="ans_option_image[<?= $qvalue->fvf_main_field_id ?>][]" onchange="loadFile('<?= $qvalue->fvf_main_field_id ?>', '<?= $ovalue->ans_option_id ?>')">
-                                                                                                </td>
-                                                                                                <td>
-                                                                                                    <div class="form-group">
-                                                                                                        <div class="m-checkbox-inline">
-                                                                                                            <label class="m-checkbox m-checkbox--brand">
-                                                                                                                <input type="checkbox" value="1" name="is_notok_flag[<?= $qvalue->fvf_main_field_id ?>][]" class="IsNotOkFlag" />
-                                                                                                                <span></span>
-                                                                                                            </label>
-                                                                                                        </div>
-                                                                                                    </div>
-                                                                                                </td>
-                                                                                                <td>
-                                                                                                    <div class="form-group">
-                                                                                                        <div class="m-checkbox-inline">
-                                                                                                            <label class="m-checkbox m-checkbox--brand">
-                                                                                                                <input type="checkbox" value="1" name="is_option_remark_required[<?= $qvalue->fvf_main_field_id ?>][]" class="dataFlag" />
-                                                                                                                <span></span>
-                                                                                                            </label>
-                                                                                                        </div>
-                                                                                                    </div>
-                                                                                                </td>
-                                                                                                <td>
-                                                                                                    <div class="form-group">
-                                                                                                        <div class="m-checkbox-inline">
-                                                                                                            <label class="m-checkbox m-checkbox--brand">
-                                                                                                                <input type="checkbox" value="1" name="enable_color_code_flag[<?= $qvalue->fvf_main_field_id ?>][]" class="enableColorCodeFlag" />
-                                                                                                                <span></span>
-                                                                                                            </label>
-                                                                                                        </div>
-                                                                                                    </div>
-                                                                                                </td>
-                                                                                                <td>
-                                                                                                    <div class="form-group mb-0 mt-3">
-                                                                                                        <input type="color" id="favcolor" name="is_color_flag[<?= $qvalue->fvf_main_field_id ?>][]" value="#FFFFF">
-                                                                                                    </div>
-                                                                                                </td>
-                                                                                                <td>
-                                                                                                    <img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" class="removeCloneRow" data-rel="radioOptionTable" data-id="<?= $ovalue->fvf_main_field_option_id; ?>" />
-                                                                                                </td>
-                                                                                            </tr>
-                                                                                        <?php } ?> <!-- @maulik@23092024 - ## defaultRow add if no options selected and submit -->
-                                                                                    </tbody>
-                                                                                </table>
-                                                                                <div class="row mt-3">
-                                                                                    <div class="col-12">
-                                                                                        <button type="button" class="cloneTableRow btn btn-add addNewRow" data-rel="radioOptionTable"><img src="<?= site_url(); ?>assets/image_used/Group 1182.svg" style="margin-right:6px;">Add New</button>
+                                                                                            <?php } ?> <!-- @maulik@23092024 - ## defaultRow add if no options selected and submit -->
+                                                                                        </tbody>
+                                                                                    </table>
+                                                                                    <div class="row mt-3">
+                                                                                        <div class="col-12">
+                                                                                            <button type="button" class="cloneTableRow btn btn-add addNewRow" data-rel="radioOptionTable"><img src="<?= site_url(); ?>assets/image_used/Group 1182.svg" style="margin-right:6px;">Add New</button>
+                                                                                        </div>
                                                                                     </div>
                                                                                 </div>
-                                                                            </div>
-                                                                            <div class="m-portlet__foot m-portlet__foot--fit">
-                                                                                <div class="m-form__actions">
-                                                                                    <div class="row">
-                                                                                        <div class="col-12">
+                                                                                <div class="m-portlet__foot m-portlet__foot--fit">
+                                                                                    <div class="m-form__actions">
+                                                                                        <div class="row">
+                                                                                            <div class="col-12">
+                                                                                            </div>
                                                                                         </div>
                                                                                     </div>
                                                                                 </div>
@@ -792,143 +795,143 @@ if (!$isQuestionCreationAvailable):
                                                                         </div>
                                                                     </div>
                                                                 </div>
-                                                            </div>
-                                                        <?php endif; ?>
+                                                            <?php endif; ?>
 
-                                                        <?php if ($qvalue->answer_type == 'Dropdown') : ?>
-                                                            <div id="DropdownOption_<?= $qvalue->question_id ?>" class="Dropdown">
-                                                                <div class="modal-header">
-                                                                    <h5 class="modal-title">Dropdown</h5>
-                                                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                                                                </div>
-                                                                <div class="modal-body">
-                                                                    <div id="DropdownDiv" class="row">
-                                                                        <div class="col-md-12">
-                                                                            <div class="m-portlet__body">
-                                                                                <table class="table table-bordered resourceTbl mb-0" id="dropdownOptionTable" style="width: 100% !important;">
-                                                                                    <thead>
-                                                                                        <tr>
-                                                                                            <th>Dropdown Name</th>
-                                                                                            <th>Dropdown value</th>
-                                                                                            <th>Is Remark Req</th>
-                                                                                            <th>Is NotOk</th>
-                                                                                            <th>Enable Color Code</th>
-                                                                                            <th>Select Color</th>
-                                                                                            <th>Action</th>
-                                                                                        </tr>
-                                                                                    </thead>
-                                                                                    <tbody>
-                                                                                        <?php
-                                                                                        if (count($answer_options) > 0 && $qvalue->answer_type == 'Dropdown') {
-                                                                                            foreach ($answer_options as $okey => $ovalue) {
-                                                                                        ?>
+                                                            <?php if ($qvalue->answer_type == 'Dropdown') : ?>
+                                                                <div id="DropdownOption_<?= $qvalue->question_id ?>" class="Dropdown">
+                                                                    <div class="modal-header">
+                                                                        <h5 class="modal-title">Dropdown</h5>
+                                                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                                                    </div>
+                                                                    <div class="modal-body">
+                                                                        <div id="DropdownDiv" class="row">
+                                                                            <div class="col-md-12">
+                                                                                <div class="m-portlet__body">
+                                                                                    <table class="table table-bordered resourceTbl mb-0" id="dropdownOptionTable" style="width: 100% !important;">
+                                                                                        <thead>
                                                                                             <tr>
-                                                                                                <td>
-                                                                                                    <input placeholder="Enter dropdown name" type="text" name="answer_option[<?= $qvalue->question_id; ?>][<?= $ovalue->ans_option_id ?>]" value="<?= $ovalue->ans_option_name; ?>" class="form-control m-input" style="width: 96%;float: left;">
-                                                                                                </td>
-                                                                                                <td>
-                                                                                                    <input placeholder="Enter dropdown value" type="text" name="ans_option_value[<?= $qvalue->question_id; ?>][<?= $ovalue->ans_option_id ?>]" value="<?= $ovalue->fvf_main_field_option_value; ?>" class="form-control m-input" style="width: 96%;float: left;">
-                                                                                                </td>
-                                                                                                <td>
-                                                                                                    <div class="form-group">
-                                                                                                        <div class="m-checkbox-inline">
-                                                                                                            <label class="m-checkbox m-checkbox--brand">
-                                                                                                                <input type="checkbox" value="1" name="is_option_remark_required[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" <?= ($ovalue->is_option_remark_required) ? "checked" : ''; ?> class="form-control" />
-                                                                                                                <span></span>
-                                                                                                            </label>
-                                                                                                        </div>
-                                                                                                    </div>
-                                                                                                </td>
-                                                                                                <td>
-                                                                                                    <!-- @Maulik @16Apr2024 Add Is NotOk, Enable color code and color selector -->
-                                                                                                    <div class="form-group">
-                                                                                                        <div class="m-checkbox-inline">
-                                                                                                            <label class="m-checkbox m-checkbox--brand">
-                                                                                                                <input type="checkbox" value="1" name="is_notok_flag[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" <?= ($ovalue->is_notok_flag) ? "checked" : ''; ?> class="IsNotOkFlag" />
-                                                                                                                <span></span>
-                                                                                                            </label>
-                                                                                                        </div>
-                                                                                                    </div>
-                                                                                                </td>
-                                                                                                <td>
-                                                                                                    <div class="form-group">
-                                                                                                        <div class="m-checkbox-inline">
-                                                                                                            <label class="m-checkbox m-checkbox--brand">
-                                                                                                                <input type="checkbox" value="1" name="enable_color_code_flag[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" <?= ($ovalue->enable_color_code_flag) ? "checked" : ''; ?> class="enableColorCodeFlag" />
-                                                                                                                <span></span>
-                                                                                                            </label>
-                                                                                                        </div>
-                                                                                                    </div>
-                                                                                                </td>
-                                                                                                <td>
-                                                                                                    <input type="color" id="favcolor" name="is_color_flag[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" value="<?= $ovalue->is_color_flag ?>"><br><br>
-                                                                                                </td>
-                                                                                                <td>
-                                                                                                    <img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" class="removeCloneRow" data-rel="dropdownOptionTable" data-id="<?= $ovalue->ans_option_id; ?>" />
-                                                                                                </td>
+                                                                                                <th>Dropdown Name</th>
+                                                                                                <th>Dropdown value</th>
+                                                                                                <th>Is Remark Req</th>
+                                                                                                <th>Is NotOk</th>
+                                                                                                <th>Enable Color Code</th>
+                                                                                                <th>Select Color</th>
+                                                                                                <th>Action</th>
                                                                                             </tr>
-                                                                                        <?php
-                                                                                            }
-                                                                                        } else { // @maulik@24092024 - ## defaultRow add if no options selected and submit                                                                    
+                                                                                        </thead>
+                                                                                        <tbody>
+                                                                                            <?php
+                                                                                            if (count($answer_options) > 0 && $qvalue->answer_type == 'Dropdown') {
+                                                                                                foreach ($answer_options as $okey => $ovalue) {
                                                                                             ?>
-                                                                                            <tr>
-                                                                                                <td>
-                                                                                                    <input placeholder="Enter dropdown name" type="text" name="answer_option[<?= $qvalue->question_id; ?>][]" value="" class="form-control m-input" style="width: 96%;float: left;">
-                                                                                                </td>
-                                                                                                <td>
-                                                                                                    <input placeholder="Enter dropdown value" type="text" name="ans_option_value[<?= $qvalue->question_id; ?>][]" value="" class="form-control m-input" style="width: 96%;float: left;">
-                                                                                                </td>
-                                                                                                <td>
-                                                                                                    <div class="form-group">
-                                                                                                        <div class="m-checkbox-inline">
-                                                                                                            <label class="m-checkbox m-checkbox--brand">
-                                                                                                                <input type="checkbox" value="1" name="is_option_remark_required[<?= $qvalue->fvf_main_field_id ?>][]" class="form-control" />
-                                                                                                                <span></span>
-                                                                                                            </label>
+                                                                                                <tr>
+                                                                                                    <td>
+                                                                                                        <input placeholder="Enter dropdown name" type="text" name="answer_option[<?= $qvalue->question_id; ?>][<?= $ovalue->ans_option_id ?>]" value="<?= $ovalue->ans_option_name; ?>" class="form-control m-input" style="width: 96%;float: left;">
+                                                                                                    </td>
+                                                                                                    <td>
+                                                                                                        <input placeholder="Enter dropdown value" type="text" name="ans_option_value[<?= $qvalue->question_id; ?>][<?= $ovalue->ans_option_id ?>]" value="<?= $ovalue->fvf_main_field_option_value; ?>" class="form-control m-input" style="width: 96%;float: left;">
+                                                                                                    </td>
+                                                                                                    <td>
+                                                                                                        <div class="form-group">
+                                                                                                            <div class="m-checkbox-inline">
+                                                                                                                <label class="m-checkbox m-checkbox--brand">
+                                                                                                                    <input type="checkbox" value="1" name="is_option_remark_required[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" <?= ($ovalue->is_option_remark_required) ? "checked" : ''; ?> class="form-control" />
+                                                                                                                    <span></span>
+                                                                                                                </label>
+                                                                                                            </div>
                                                                                                         </div>
-                                                                                                    </div>
-                                                                                                </td>
-                                                                                                <td>
-                                                                                                    <!-- @Maulik @16Apr2024 Add Is NotOk, Enable color code and color selector -->
-                                                                                                    <div class="form-group">
-                                                                                                        <div class="m-checkbox-inline">
-                                                                                                            <label class="m-checkbox m-checkbox--brand">
-                                                                                                                <input type="checkbox" value="1" name="is_notok_flag[<?= $qvalue->fvf_main_field_id ?>][]" class="IsNotOkFlag" />
-                                                                                                                <span></span>
-                                                                                                            </label>
+                                                                                                    </td>
+                                                                                                    <td>
+                                                                                                        <!-- @Maulik @16Apr2024 Add Is NotOk, Enable color code and color selector -->
+                                                                                                        <div class="form-group">
+                                                                                                            <div class="m-checkbox-inline">
+                                                                                                                <label class="m-checkbox m-checkbox--brand">
+                                                                                                                    <input type="checkbox" value="1" name="is_notok_flag[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" <?= ($ovalue->is_notok_flag) ? "checked" : ''; ?> class="IsNotOkFlag" />
+                                                                                                                    <span></span>
+                                                                                                                </label>
+                                                                                                            </div>
                                                                                                         </div>
-                                                                                                    </div>
-                                                                                                </td>
-                                                                                                <td>
-                                                                                                    <div class="form-group">
-                                                                                                        <div class="m-checkbox-inline">
-                                                                                                            <label class="m-checkbox m-checkbox--brand">
-                                                                                                                <input type="checkbox" value="1" name="enable_color_code_flag[<?= $qvalue->fvf_main_field_id ?>][]" class="enableColorCodeFlag" />
-                                                                                                                <span></span>
-                                                                                                            </label>
+                                                                                                    </td>
+                                                                                                    <td>
+                                                                                                        <div class="form-group">
+                                                                                                            <div class="m-checkbox-inline">
+                                                                                                                <label class="m-checkbox m-checkbox--brand">
+                                                                                                                    <input type="checkbox" value="1" name="enable_color_code_flag[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" <?= ($ovalue->enable_color_code_flag) ? "checked" : ''; ?> class="enableColorCodeFlag" />
+                                                                                                                    <span></span>
+                                                                                                                </label>
+                                                                                                            </div>
                                                                                                         </div>
-                                                                                                    </div>
-                                                                                                </td>
-                                                                                                <td>
-                                                                                                    <input type="color" id="favcolor" name="is_color_flag[<?= $qvalue->fvf_main_field_id ?>][]" value="#FFFFF"><br><br>
-                                                                                                </td>
-                                                                                                <td>
-                                                                                                    <img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" class="removeCloneRow" data-rel="dropdownOptionTable" data-id="" />
-                                                                                                </td>
-                                                                                            </tr>
-                                                                                        <?php } ?><!-- @maulik@23092024 - ## defaultRow add if no options selected and submit -->
-                                                                                    </tbody>
-                                                                                </table>
-                                                                                <div class="row mt-3">
-                                                                                    <div class="col-12">
-                                                                                        <button type="button" class="cloneTableRow btn btn-add addNewRow" data-rel="dropdownOptionTable"><img src="<?= site_url(); ?>assets/image_used/Group 1182.svg" style="margin-right:6px;">Add New</button>
+                                                                                                    </td>
+                                                                                                    <td>
+                                                                                                        <input type="color" id="favcolor" name="is_color_flag[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" value="<?= $ovalue->is_color_flag ?>"><br><br>
+                                                                                                    </td>
+                                                                                                    <td>
+                                                                                                        <img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" class="removeCloneRow" data-rel="dropdownOptionTable" data-id="<?= $ovalue->ans_option_id; ?>" />
+                                                                                                    </td>
+                                                                                                </tr>
+                                                                                            <?php
+                                                                                                }
+                                                                                            } else { // @maulik@24092024 - ## defaultRow add if no options selected and submit                                                                    
+                                                                                                ?>
+                                                                                                <tr>
+                                                                                                    <td>
+                                                                                                        <input placeholder="Enter dropdown name" type="text" name="answer_option[<?= $qvalue->question_id; ?>][]" value="" class="form-control m-input" style="width: 96%;float: left;">
+                                                                                                    </td>
+                                                                                                    <td>
+                                                                                                        <input placeholder="Enter dropdown value" type="text" name="ans_option_value[<?= $qvalue->question_id; ?>][]" value="" class="form-control m-input" style="width: 96%;float: left;">
+                                                                                                    </td>
+                                                                                                    <td>
+                                                                                                        <div class="form-group">
+                                                                                                            <div class="m-checkbox-inline">
+                                                                                                                <label class="m-checkbox m-checkbox--brand">
+                                                                                                                    <input type="checkbox" value="1" name="is_option_remark_required[<?= $qvalue->fvf_main_field_id ?>][]" class="form-control" />
+                                                                                                                    <span></span>
+                                                                                                                </label>
+                                                                                                            </div>
+                                                                                                        </div>
+                                                                                                    </td>
+                                                                                                    <td>
+                                                                                                        <!-- @Maulik @16Apr2024 Add Is NotOk, Enable color code and color selector -->
+                                                                                                        <div class="form-group">
+                                                                                                            <div class="m-checkbox-inline">
+                                                                                                                <label class="m-checkbox m-checkbox--brand">
+                                                                                                                    <input type="checkbox" value="1" name="is_notok_flag[<?= $qvalue->fvf_main_field_id ?>][]" class="IsNotOkFlag" />
+                                                                                                                    <span></span>
+                                                                                                                </label>
+                                                                                                            </div>
+                                                                                                        </div>
+                                                                                                    </td>
+                                                                                                    <td>
+                                                                                                        <div class="form-group">
+                                                                                                            <div class="m-checkbox-inline">
+                                                                                                                <label class="m-checkbox m-checkbox--brand">
+                                                                                                                    <input type="checkbox" value="1" name="enable_color_code_flag[<?= $qvalue->fvf_main_field_id ?>][]" class="enableColorCodeFlag" />
+                                                                                                                    <span></span>
+                                                                                                                </label>
+                                                                                                            </div>
+                                                                                                        </div>
+                                                                                                    </td>
+                                                                                                    <td>
+                                                                                                        <input type="color" id="favcolor" name="is_color_flag[<?= $qvalue->fvf_main_field_id ?>][]" value="#FFFFF"><br><br>
+                                                                                                    </td>
+                                                                                                    <td>
+                                                                                                        <img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" class="removeCloneRow" data-rel="dropdownOptionTable" data-id="" />
+                                                                                                    </td>
+                                                                                                </tr>
+                                                                                            <?php } ?><!-- @maulik@23092024 - ## defaultRow add if no options selected and submit -->
+                                                                                        </tbody>
+                                                                                    </table>
+                                                                                    <div class="row mt-3">
+                                                                                        <div class="col-12">
+                                                                                            <button type="button" class="cloneTableRow btn btn-add addNewRow" data-rel="dropdownOptionTable"><img src="<?= site_url(); ?>assets/image_used/Group 1182.svg" style="margin-right:6px;">Add New</button>
+                                                                                        </div>
                                                                                     </div>
                                                                                 </div>
-                                                                            </div>
-                                                                            <div class="m-portlet__foot m-portlet__foot--fit">
-                                                                                <div class="m-form__actions">
-                                                                                    <div class="row">
-                                                                                        <div class="col-12">
+                                                                                <div class="m-portlet__foot m-portlet__foot--fit">
+                                                                                    <div class="m-form__actions">
+                                                                                        <div class="row">
+                                                                                            <div class="col-12">
+                                                                                            </div>
                                                                                         </div>
                                                                                     </div>
                                                                                 </div>
@@ -936,245 +939,426 @@ if (!$isQuestionCreationAvailable):
                                                                         </div>
                                                                     </div>
                                                                 </div>
-                                                            </div>
-                                                        <?php endif; ?>
+                                                            <?php endif; ?>
 
-                                                        <?php if ($qvalue->answer_type == 'Checkbox') : ?>
-                                                            <div id="CheckboxOption_<?= $qvalue->question_id ?>" class="Checkbox">
-                                                                <div class="modal-header">
-                                                                    <h5 class="modal-title">Checkbox</h5>
-                                                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                                                                </div>
-                                                                <div class="modal-body">
-                                                                    <div id="CheckboxDiv" class="row">
-                                                                        <div class="col-md-12">
-                                                                            <div class="m-portlet__body">
-                                                                                <table class="table table-bordered resourceTbl mb-0" id="checkboxOptionTable" style="width: 100% !important;">
-                                                                                    <thead>
-                                                                                        <tr>
-                                                                                            <th>Checkbox value</th>
-                                                                                            <th></th>
-                                                                                            <th>Action</th>
-                                                                                        </tr>
-                                                                                    </thead>
-                                                                                    <tbody>
-                                                                                        <?php
-                                                                                        if (count($answer_options) > 0 && $qvalue->answer_type == 'Checkbox') {
-                                                                                            foreach ($answer_options as $okey => $ovalue) {
-                                                                                        ?>
-                                                                                        <tr>
-                                                                                            <td>
-                                                                                                <input placeholder="Enter answer" type="text" name="answer_option[<?= $qvalue->question_id ?>][<?= $ovalue->ans_option_id ?>][]" value="<?= $ovalue->ans_option_name; ?>" class="form-control m-input" style="width: 96%;float: left;">
-                                                                                            </td>
-                                                                                            <td>
-                                                                                                <div class="form-group">
-                                                                                                    <div class="m-checkbox-inline">
-                                                                                                        <label class="m-checkbox m-checkbox--brand">
-                                                                                                            <input type="checkbox" value="1" name="is_option_remark_required[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>][]" <?= ($ovalue->is_option_remark_required) ? "checked" : ''; ?> class="dataFlag" />Is Remark Req
-                                                                                                            <span></span>
-                                                                                                        </label>
+                                                            <?php if ($qvalue->answer_type == 'Checkbox') : ?>
+                                                                <div id="CheckboxOption_<?= $qvalue->question_id ?>" class="Checkbox">
+                                                                    <div class="modal-header">
+                                                                        <h5 class="modal-title">Checkbox</h5>
+                                                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                                                    </div>
+                                                                    <div class="modal-body">
+                                                                        <div id="CheckboxDiv" class="row">
+                                                                            <div class="col-md-12">
+                                                                                <div class="m-portlet__body">
+                                                                                    <table class="table table-bordered resourceTbl mb-0" id="checkboxOptionTable" style="width: 100% !important;">
+                                                                                        <thead>
+                                                                                            <tr>
+                                                                                                <th>Checkbox value</th>
+                                                                                                <th></th>
+                                                                                                <th>Action</th>
+                                                                                            </tr>
+                                                                                        </thead>
+                                                                                        <tbody>
+                                                                                            <?php
+                                                                                            if (count($answer_options) > 0 && $qvalue->answer_type == 'Checkbox') {
+                                                                                                foreach ($answer_options as $okey => $ovalue) {
+                                                                                            ?>
+                                                                                            <tr>
+                                                                                                <td>
+                                                                                                    <input placeholder="Enter answer" type="text" name="answer_option[<?= $qvalue->question_id ?>][<?= $ovalue->ans_option_id ?>][]" value="<?= $ovalue->ans_option_name; ?>" class="form-control m-input" style="width: 96%;float: left;">
+                                                                                                </td>
+                                                                                                <td>
+                                                                                                    <div class="form-group">
+                                                                                                        <div class="m-checkbox-inline">
+                                                                                                            <label class="m-checkbox m-checkbox--brand">
+                                                                                                                <input type="checkbox" value="1" name="is_option_remark_required[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>][]" <?= ($ovalue->is_option_remark_required) ? "checked" : ''; ?> class="dataFlag" />Is Remark Req
+                                                                                                                <span></span>
+                                                                                                            </label>
+                                                                                                        </div>
                                                                                                     </div>
+                                                                                                </td>
+                                                                                                <td>
+                                                                                                    <img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" class="removeCloneRow" data-rel="checkboxOptionTable" data-id="<?= $ovalue->ans_option_id; ?>" />
+                                                                                                </td>
+                                                                                            </tr>
+                                                                                            <?php
+                                                                                                }
+                                                                                            } else { // @maulik@23092024 - ## defaultRow add if no options selected and submit
+                                                                                                ?>
+                                                                                            <tr>
+                                                                                                <td>
+                                                                                                    <input placeholder="Enter answer" type="text" name="answer_option[<?= $qvalue->question_id ?>][]" value="" class="form-control m-input" style="width: 96%;float: left;">
+                                                                                                </td>
+                                                                                                <td>
+                                                                                                    <div class="form-group">
+                                                                                                        <div class="m-checkbox-inline">
+                                                                                                            <label class="m-checkbox m-checkbox--brand">
+                                                                                                                <input type="checkbox" value="1" name="is_option_remark_required[<?= $qvalue->fvf_main_field_id ?>][]" class="dataFlag" />Is Remark Req
+                                                                                                                <span></span>
+                                                                                                            </label>
+                                                                                                        </div>
+                                                                                                    </div>
+                                                                                                </td>
+                                                                                                <td>
+                                                                                                    <img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" class="removeCloneRow" data-rel="checkboxOptionTable" data-id="<?= $ovalue->ans_option_id; ?>" />
+                                                                                                </td>
+                                                                                            </tr>
+                                                                                            <?php } ?><!-- @maulik@23092024 - ## defaultRow add if no options selected and submit -->
+                                                                                        </tbody>
+                                                                                    </table>
+                                                                                    <div class="row mt-3">
+                                                                                        <div class="col-12">
+                                                                                            <button type="button" class="cloneTableRow btn btn-add addNewRow" data-rel="checkboxOptionTable"><img src="<?= site_url(); ?>assets/image_used/Group 1182.svg" style="margin-right:6px;">Add New</button>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                                <div class="m-portlet__foot m-portlet__foot--fit">
+                                                                                    <div class="m-form__actions">
+                                                                                        <div class="row">
+                                                                                            <div class="col-12">
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            <?php endif; ?>
+
+                                                            <?php if ($qvalue->answer_type == 'Date') : ?>
+                                                                <div id="DateOption_<?= $qvalue->question_id ?>" class="Date">
+                                                                    <div class="modal-header">
+                                                                        <h5 class="modal-title">Date Option</h5>
+                                                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                                                    </div>
+                                                                    <div class="modal-body">
+                                                                        <div class="row">
+                                                                            <div class="col-md-12">
+                                                                                <div class="m-portlet__body">
+                                                                                    <div class="row">
+                                                                                        <div class="col-md-12">
+                                                                                            <div class="from-group">
+                                                                                                <span><strong>Note: </strong>Add value 1 to consider current day</span>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <!-- @mitesh@01052025#input_date_number_text -->
+                                                                                    <div class="row mt-4 mb-3">
+                                                                                        <div class="col-md-6">
+                                                                                            <div class="from-group d-flex">
+                                                                                                <label class="form-label mt-3 mr-3">Past Days</label>
+                                                                                                <button type="button" class="mt-1 btn btn-secondary btn-pastDays-minus d-flex justify-content-center align-items-center control-btn" style="width: 40px; height: 40px;">
+                                                                                                    <i class="fa fa-minus" aria-hidden="true"></i>
+                                                                                                </button>
+                                                                                                <input class="hidden_past_days form-control m-input text-center pastDays_<?= $qvalue->question_id ?> daysCount number-only-input control-input past-day-input" type="text" placeholder="Enter Past Days" name="past_days[<?= $qvalue->fvf_main_field_id ?>]" id="pastDaysCount_<?= $qvalue->question_id ?>" data-question="<?= $qvalue->question_id ?>"  value="<?= $qvalue->past_days ?>" />
+                                                                                                <button type="button" class="mt-1 ml-0 btn btn-secondary btn-pastDays-plus control-btn d-flex justify-content-center align-items-center" style="width: 40px; height: 40px;">
+                                                                                                    <i class="fa fa-plus" aria-hidden="true"></i>
+                                                                                                </button>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                        <div class="col-md-6">
+                                                                                            <div class="from-group d-flex">
+                                                                                                <label class="form-label mt-3 mr-3">Future Days</label>
+                                                                                                <button type="button" class="mt-1 btn btn-secondary btn-futureDays-minus me-2 d-flex justify-content-center align-items-center control-btn" style="width: 40px; height: 40px;">
+                                                                                                    <i class="fa fa-minus" aria-hidden="true"></i>
+                                                                                                </button>
+                                                                                                <input type="text" class="hidden_future_days form-control m-input text-center futureDays_<?= $qvalue->question_id ?> daysCount number-only-input control-input" id="hidden_future_days_value" name="future_days[<?= $qvalue->fvf_main_field_id ?>]"  value="<?= $qvalue->future_days ?>" />
+                                                                                                <butotn type="button" class="mt-1 ml-0 btn btn-secondary btn-futureDays-plus d-flex justify-content-center align-items-center control-btn" style="width: 40px; height: 40px;">
+                                                                                                    <i class="fa fa-plus" aria-hidden="true"></i>
+                                                                                                </button>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <!-- End -->
+                                                                                </div>
+                                                                                <div class="m-portlet__foot m-portlet__foot--fit">
+                                                                                    <div class="m-form__actions">
+                                                                                        <div class="row">
+                                                                                            <div class="col-12">
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            <?php endif; ?>
+
+                                                            <?php if ($qvalue->answer_type == 'Scoring') : ?>
+                                                                <!-- #M0207@maulik@02072024 - score answer change textbox field type text to number -->
+                                                                <div id="ScoringOption_<?= $qvalue->question_id ?>" class="Scoring">
+                                                                    <div class="modal-header">
+                                                                        <h5 class="modal-title">Scoring Option</h5>
+                                                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                                                    </div>
+                                                                    <div class="modal-body">
+                                                                        <div class="row">
+                                                                            <div class="col-md-12">
+                                                                                <div class="m-portlet__body">
+                                                                                    <div id="ScoringDiv" class="row">
+                                                                                        <div class="col-md-4">
+                                                                                            <div class="form-group">
+                                                                                                <label class="form-label">Min Score<span id="alert">*</span></label>
+                                                                                                <input class="form-control m-input" type="number" placeholder="Enter Min Score" name="scoring_min_range[<?= $qvalue->question_id ?>]" value="<?= $qvalue->scoring_min_range; ?>">
+                                                                                            </div>
+                                                                                        </div>
+                                                                                        <div class="col-md-4">
+                                                                                            <div class="form-group">
+                                                                                                <label class="form-label">Max Score<span id="alert">*</span></label>
+                                                                                                <input class="form-control m-input" type="number" placeholder="Enter Max Score" name="scoring_max_range[<?= $qvalue->question_id ?>]" value="<?= $qvalue->scoring_max_range; ?>">
+                                                                                            </div>
+                                                                                        </div>
+                                                                                        <div class="col-md-4">
+                                                                                            <div class="form-group">
+                                                                                                <label class="form-label">Step Range<span id="alert">*</span></label>
+                                                                                                <input class="form-control m-input" type="number" placeholder="Enter Step Range" name="scoring_step_range[<?= $qvalue->question_id ?>]" value="<?= $qvalue->scoring_step_range; ?>">
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                                <div class="m-portlet__foot m-portlet__foot--fit">
+                                                                                    <div class="m-form__actions">
+                                                                                        <div class="row">
+                                                                                            <div class="col-12">
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            <?php endif; ?>
+
+                                                            <?php if ($qvalue->answer_type == 'Number') : ?>
+                                                                <div id="NumberOption_<?= $qvalue->question_id ?>" class="Number">
+                                                                    <div class="modal-header">
+                                                                        <h5 class="modal-title">Number Option</h5>
+                                                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                                                    </div>
+                                                                    <div class="modal-body">
+                                                                        <div id="NumberDiv" class="row">
+                                                                            <div class="col-md-12">
+                                                                                <div class="m-portlet__body">
+                                                                                    <div class="row">
+                                                                                        <div class="col-md-3">
+                                                                                            <div class="form-group">
+                                                                                                <label class="form-label">Min Number</label>
+                                                                                                <input class="form-control m-input number_min_range" type="number" placeholder="Enter Min Number" name="number_min_range[<?= $qvalue->question_id ?>]" value="<?= $qvalue->number_min_range; ?>" step="0.0001">
+                                                                                            </div>
+                                                                                        </div>
+                                                                                        <div class="col-md-3">
+                                                                                            <div class="form-group">
+                                                                                                <label class="form-label">Max Number</label>
+                                                                                                <input class="form-control m-input number_max_range" type="number" placeholder="Enter Max Number" name="number_max_range[<?= $qvalue->question_id ?>]" value="<?= $qvalue->number_max_range; ?>" step="0.0001">
+                                                                                            </div>
+                                                                                        </div>
+                                                                                        <div class="col-md-6">
+                                                                                            <div class="form-group mt-5">
+                                                                                                <div class="m-checkbox-inline">
+                                                                                                    <label class="m-checkbox m-checkbox--brand">
+                                                                                                        <input type="checkbox" value="1" name="is_remark_outrange[<?= $qvalue->question_id ?>]" <?= ($qvalue->is_remark_outrange == 1) ? "checked" : ''; ?> /> Is Remark Mandatory of Outrange
+                                                                                                        <span></span>
+                                                                                                    </label>
+
+                                                                                                    <label class="m-checkbox m-checkbox--brand">
+                                                                                                        <input type="checkbox" value="1" name="is_outrange_nc_enabled[<?= $qvalue->question_id ?>]" <?= ($qvalue->is_outrange_nc_enabled == 1) ? "checked" : ''; ?> /> Is Outrange NC enabled
+                                                                                                        <span></span>
+                                                                                                    </label>
                                                                                                 </div>
-                                                                                            </td>
-                                                                                            <td>
-                                                                                                <img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" class="removeCloneRow" data-rel="checkboxOptionTable" data-id="<?= $ovalue->ans_option_id; ?>" />
-                                                                                            </td>
-                                                                                        </tr>
-                                                                                        <?php
-                                                                                            }
-                                                                                        } else { // @maulik@23092024 - ## defaultRow add if no options selected and submit
-                                                                                            ?>
-                                                                                        <tr>
-                                                                                            <td>
-                                                                                                <input placeholder="Enter answer" type="text" name="answer_option[<?= $qvalue->question_id ?>][]" value="" class="form-control m-input" style="width: 96%;float: left;">
-                                                                                            </td>
-                                                                                            <td>
-                                                                                                <div class="form-group">
-                                                                                                    <div class="m-checkbox-inline">
-                                                                                                        <label class="m-checkbox m-checkbox--brand">
-                                                                                                            <input type="checkbox" value="1" name="is_option_remark_required[<?= $qvalue->fvf_main_field_id ?>][]" class="dataFlag" />Is Remark Req
-                                                                                                            <span></span>
-                                                                                                        </label>
-                                                                                                    </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                                <div class="m-portlet__foot m-portlet__foot--fit">
+                                                                                    <div class="m-form__actions">
+                                                                                        <div class="row">
+                                                                                            <div class="col-12">
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            <?php endif; ?>
+                                                            
+                                                            <!-- @kiran@11042025 - 381899 - In pcro min and max weight of the selected SKU should be always visible while filling the audit. (Bluetooth answer type) - Admin & Api -->
+                                                            <?php if ($qvalue->answer_type == 'Bluetooth') : ?>
+                                                                <div id="BluetoothOption_<?= $qvalue->question_id ?>" class="Bluetooth">
+                                                                    <div class="modal-header">
+                                                                        <h5 class="modal-title">Bluetooth Option</h5>
+                                                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                                                    </div>
+                                                                    <div class="modal-body">
+                                                                        <div class="row">
+                                                                            <div class="col-md-12">
+                                                                                <div class="m-portlet__body">
+                                                                                    <div class="row">
+                                                                                        <div class="col-md-6">
+                                                                                            <div class="form-group">
+                                                                                                <label class="form-label">Bluetooth Min Value</label>
+                                                                                                <input class="form-control m-input bluetooth_min_range" type="number" placeholder="Enter Min Value" name="bluetooth_min_range[<?= $qvalue->question_id ?>]" value="<?= $qvalue->number_min_range; ?>" step="0.0001">
+                                                                                            </div>
+                                                                                        </div>
+                                                                                        <div class="col-md-6">
+                                                                                            <div class="form-group">
+                                                                                                <label class="form-label">Bluetooth Max Value</label>
+                                                                                                <input class="form-control m-input bluetooth_max_range" type="number" placeholder="Enter Max Value" name="bluetooth_max_range[<?= $qvalue->question_id ?>]" value="<?= $qvalue->number_max_range; ?>" step="0.0001">
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                                <div class="m-portlet__foot m-portlet__foot--fit">
+                                                                                    <div class="m-form__actions">
+                                                                                        <div class="row">
+                                                                                            <div class="col-12">
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            <?php endif; ?>
+                                                            <!-- End@kiran@11042025 -->
+
+                                                            <!--@udit 17022024  attachment add
+
+                                                            @Maulik 30-04-2024 Add multiple image upload limit -->
+                                                            <?php if ($qvalue->answer_type == 'MultipleImage' || $qvalue->answer_type == 'Attachment') : ?>
+                                                                <div id="MultipleImageOption_<?= $qvalue->question_id ?>" class="MultipleImage Attachment">
+                                                                    <div class="modal-body">
+                                                                        <div class="row">
+                                                                            <div class="col-md-12">
+                                                                                <div class="m-portlet__body">
+                                                                                    <div class="row" id="MultiImageDiv">
+                                                                                    <?php if ($qvalue->answer_type == 'MultipleImage') {  ?>
+                                                                                        
+                                                                                        <div class="col-md-12">
+                                                                                            <div class="form-group mb-1">
+                                                                                                <label class="form-label">Number of files required</label>
+                                                                                            </div>
+                                                                                            <div class="form-group d-flex">
+                                                                                                <input type="hidden" class="modal_type" name="model_type[<?= $qvalue->fvf_main_field_id ?>]" value="MultipleImage">
+                                                                                                <input class="form-control m-input multi_imageupload_limit_hidden" name="multi_imageupload_limit_hidden[<?= $qvalue->fvf_main_field_id ?>]" type="hidden" value="<?= $qvalue->multi_imageupload_limit; ?>" readonly>
+                                                                                                <input class="form-control m-input multi_imageupload_limit col-md-3" name="multi_imageupload_limit[<?= $qvalue->fvf_main_field_id ?>]" type="text" value="<?= $qvalue->multi_imageupload_limit; ?>" placeholder="Enter number of files" readonly>
+
+                                                                                                <a class="btn btn-secondary btn-minus-<?= $qvalue->question_id ?>" data-question="<?= $qvalue->fvf_main_field_id ?>">
+                                                                                                    <i class="fa fa-minus" aria-hidden="true"></i>
+                                                                                                </a>
+                                                                                                <a class="btn btn-secondary btn-plus-<?= $qvalue->question_id ?>" data-question="<?= $qvalue->fvf_main_field_id ?>">
+                                                                                                    <i class="fa fa-plus" aria-hidden="true"></i>
+                                                                                                </a>
+                                                                                            </div>
+                                                                                            
+                                                                                        </div>
+                                                                                        <div class="col-md-12 mt-3">
+                                                                                            <div class="form-group">
+                                                                                                <div class="m-checkbox-inline">
+                                                                                                    <label class="m-checkbox m-checkbox--brand">
+                                                                                                        <input type="hidden" class="is_multiimage_mandatory_required_hidden-<?= $qvalue->fvf_main_field_id ?>" name="is_multiimage_mandatory_required_hidden[<?= $qvalue->fvf_main_field_id ?>]" value="<?= $qvalue->is_multiimage_mandatory_required ? "1" : '0'; ?>">
+                                                                                                        <input type="checkbox" name="is_multiimage_mandatory_required[<?= $qvalue->fvf_main_field_id ?>]" data-key="<?= $qvalue->fvf_main_field_id ?>" value="<?= $qvalue->is_multiimage_mandatory_required; ?>" class="form-control dataFlag checkbox-round is_multiimage_mandatory_required" <?= ($qvalue->is_multiimage_mandatory_required) ? "checked" : ''; ?> /> Is Mandatory Required
+                                                                                                        <span></span>
+                                                                                                    </label>
                                                                                                 </div>
-                                                                                            </td>
-                                                                                            <td>
-                                                                                                <img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" class="removeCloneRow" data-rel="checkboxOptionTable" data-id="<?= $ovalue->ans_option_id; ?>" />
-                                                                                            </td>
-                                                                                        </tr>
-                                                                                        <?php } ?><!-- @maulik@23092024 - ## defaultRow add if no options selected and submit -->
-                                                                                    </tbody>
-                                                                                </table>
-                                                                                <div class="row mt-3">
-                                                                                    <div class="col-12">
-                                                                                        <button type="button" class="cloneTableRow btn btn-add addNewRow" data-rel="checkboxOptionTable"><img src="<?= site_url(); ?>assets/image_used/Group 1182.svg" style="margin-right:6px;">Add New</button>
-                                                                                    </div>
-                                                                                </div>
-                                                                            </div>
-                                                                            <div class="m-portlet__foot m-portlet__foot--fit">
-                                                                                <div class="m-form__actions">
-                                                                                    <div class="row">
-                                                                                        <div class="col-12">
+                                                                                            </div>
                                                                                         </div>
-                                                                                    </div>
-                                                                                </div>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        <?php endif; ?>
+                                                                                    <?php } else { ?>
 
-                                                        <?php if ($qvalue->answer_type == 'Date') : ?>
-                                                            <div id="DateOption_<?= $qvalue->question_id ?>" class="Date">
-                                                                <div class="modal-header">
-                                                                    <h5 class="modal-title">Date Option</h5>
-                                                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                                                                </div>
-                                                                <div class="modal-body">
-                                                                    <div class="row">
-                                                                        <div class="col-md-12">
-                                                                            <div class="m-portlet__body">
-                                                                                <div class="row">
-                                                                                    <div class="col-md-12">
-                                                                                        <div class="from-group">
-                                                                                            <span><strong>Note: </strong>Add value 1 to consider current day</span>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
-                                                                                <!-- @mitesh@01052025#input_date_number_text -->
-                                                                                <div class="row mt-4 mb-3">
-                                                                                    <div class="col-md-6">
-                                                                                        <div class="from-group d-flex">
-                                                                                            <label class="form-label mt-3 mr-3">Past Days</label>
-                                                                                            <button type="button" class="mt-1 btn btn-secondary btn-pastDays-minus d-flex justify-content-center align-items-center control-btn" style="width: 40px; height: 40px;">
-                                                                                                <i class="fa fa-minus" aria-hidden="true"></i>
-                                                                                            </button>
-                                                                                            <input class="hidden_past_days form-control m-input text-center pastDays_<?= $qvalue->question_id ?> daysCount number-only-input control-input past-day-input" type="text" placeholder="Enter Past Days" name="past_days[<?= $qvalue->fvf_main_field_id ?>]" id="pastDaysCount_<?= $qvalue->question_id ?>" data-question="<?= $qvalue->question_id ?>"  value="<?= $qvalue->past_days ?>" />
-                                                                                            <button type="button" class="mt-1 ml-0 btn btn-secondary btn-pastDays-plus control-btn d-flex justify-content-center align-items-center" style="width: 40px; height: 40px;">
-                                                                                                <i class="fa fa-plus" aria-hidden="true"></i>
-                                                                                            </button>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                    <div class="col-md-6">
-                                                                                        <div class="from-group d-flex">
-                                                                                            <label class="form-label mt-3 mr-3">Future Days</label>
-                                                                                            <button type="button" class="mt-1 btn btn-secondary btn-futureDays-minus me-2 d-flex justify-content-center align-items-center control-btn" style="width: 40px; height: 40px;">
-                                                                                                <i class="fa fa-minus" aria-hidden="true"></i>
-                                                                                            </button>
-                                                                                            <input type="text" class="hidden_future_days form-control m-input text-center futureDays_<?= $qvalue->question_id ?> daysCount number-only-input control-input" id="hidden_future_days_value" name="future_days[<?= $qvalue->fvf_main_field_id ?>]"  value="<?= $qvalue->future_days ?>" />
-                                                                                            <butotn type="button" class="mt-1 ml-0 btn btn-secondary btn-futureDays-plus d-flex justify-content-center align-items-center control-btn" style="width: 40px; height: 40px;">
-                                                                                                <i class="fa fa-plus" aria-hidden="true"></i>
-                                                                                            </button>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
-                                                                                <!-- End -->
-                                                                            </div>
-                                                                            <div class="m-portlet__foot m-portlet__foot--fit">
-                                                                                <div class="m-form__actions">
-                                                                                    <div class="row">
-                                                                                        <div class="col-12">
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        <?php endif; ?>
+                                                                                        <div class="col-md-12">
+                                                                                            <div class="form-group mb-1">
+                                                                                                <label class="form-label">Number of files required</label>
+                                                                                            </div>
+                                                                                            <div class="form-group d-flex">
+                                                                                                <input type="hidden" class="modal_type" name="model_type[<?= $qvalue->fvf_main_field_id ?>]" value="Attachment">
+                                                                                                <input class="form-control m-input multi_imageupload_limit_hidden" name="multi_imageupload_limit_hidden[<?= $qvalue->fvf_main_field_id ?>]" value="<?= $qvalue->attachment_upload_limit; ?>" type="hidden" readonly>
+                                                                                                <input class="form-control m-input col-md-3" name="multi_imageupload_limit[<?= $qvalue->fvf_main_field_id ?>]" value="<?= $qvalue->attachment_upload_limit; ?>" type="text" placeholder="Enter number of files" readonly>
 
-                                                        <?php if ($qvalue->answer_type == 'Scoring') : ?>
-                                                            <!-- #M0207@maulik@02072024 - score answer change textbox field type text to number -->
-                                                            <div id="ScoringOption_<?= $qvalue->question_id ?>" class="Scoring">
-                                                                <div class="modal-header">
-                                                                    <h5 class="modal-title">Scoring Option</h5>
-                                                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                                                                </div>
-                                                                <div class="modal-body">
-                                                                    <div class="row">
-                                                                        <div class="col-md-12">
-                                                                            <div class="m-portlet__body">
-                                                                                <div id="ScoringDiv" class="row">
-                                                                                    <div class="col-md-4">
-                                                                                        <div class="form-group">
-                                                                                            <label class="form-label">Min Score<span id="alert">*</span></label>
-                                                                                            <input class="form-control m-input" type="number" placeholder="Enter Min Score" name="scoring_min_range[<?= $qvalue->question_id ?>]" value="<?= $qvalue->scoring_min_range; ?>">
+                                                                                                <a class="btn btn-secondary btn-minus-<?= $qvalue->question_id ?>" data-question="<?= $qvalue->fvf_main_field_id ?>">
+                                                                                                    <i class="fa fa-minus" aria-hidden="true"></i>
+                                                                                                </a>
+                                                                                                <a class="btn btn-secondary btn-plus-<?= $qvalue->question_id ?>" data-question="<?= $qvalue->fvf_main_field_id ?>">
+                                                                                                    <i class="fa fa-plus" aria-hidden="true"></i>
+                                                                                                </a>
+                                                                                            </div>
+                                                                                            
                                                                                         </div>
-                                                                                    </div>
-                                                                                    <div class="col-md-4">
-                                                                                        <div class="form-group">
-                                                                                            <label class="form-label">Max Score<span id="alert">*</span></label>
-                                                                                            <input class="form-control m-input" type="number" placeholder="Enter Max Score" name="scoring_max_range[<?= $qvalue->question_id ?>]" value="<?= $qvalue->scoring_max_range; ?>">
+                                                                                        <div class="col-md-12 mt-3">
+                                                                                            <div class="form-group">
+                                                                                                <div class="m-checkbox-inline">
+                                                                                                    <label class="m-checkbox m-checkbox--brand">
+                                                                                                        <input type="hidden" class="is_multiimage_mandatory_required_hidden-<?= $qvalue->fvf_main_field_id ?>" name="is_multiimage_mandatory_required_hidden[<?= $qvalue->fvf_main_field_id ?>]" value="<?= $qvalue->is_attachment_mandatory_required ? "1" : '0'; ?>">
+                                                                                                        <input type="checkbox" name="is_multiimage_mandatory_required[<?= $qvalue->fvf_main_field_id ?>]" data-key="<?= $qvalue->fvf_main_field_id ?>" value="<?= $qvalue->is_multiimage_mandatory_required; ?>" class="form-control dataFlag checkbox-round is_multiimage_mandatory_required" <?= ($qvalue->is_attachment_mandatory_required) ? "checked" : ''; ?> /> Is Mandatory Required
+                                                                                                        <span></span>
+                                                                                                    </label>
+                                                                                                </div>
+                                                                                            </div>
                                                                                         </div>
-                                                                                    </div>
-                                                                                    <div class="col-md-4">
-                                                                                        <div class="form-group">
-                                                                                            <label class="form-label">Step Range<span id="alert">*</span></label>
-                                                                                            <input class="form-control m-input" type="number" placeholder="Enter Step Range" name="scoring_step_range[<?= $qvalue->question_id ?>]" value="<?= $qvalue->scoring_step_range; ?>">
-                                                                                        </div>
+                                                                                    <?php } ?>
                                                                                     </div>
                                                                                 </div>
-                                                                            </div>
-                                                                            <div class="m-portlet__foot m-portlet__foot--fit">
-                                                                                <div class="m-form__actions">
-                                                                                    <div class="row">
-                                                                                        <div class="col-12">
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        <?php endif; ?>
-
-                                                        <?php if ($qvalue->answer_type == 'Number') : ?>
-                                                            <div id="NumberOption_<?= $qvalue->question_id ?>" class="Number">
-                                                                <div class="modal-header">
-                                                                    <h5 class="modal-title">Number Option</h5>
-                                                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                                                                </div>
-                                                                <div class="modal-body">
-                                                                    <div id="NumberDiv" class="row">
-                                                                        <div class="col-md-12">
-                                                                            <div class="m-portlet__body">
-                                                                                <div class="row">
-                                                                                    <div class="col-md-3">
-                                                                                        <div class="form-group">
-                                                                                            <label class="form-label">Min Number</label>
-                                                                                            <input class="form-control m-input number_min_range" type="number" placeholder="Enter Min Number" name="number_min_range[<?= $qvalue->question_id ?>]" value="<?= $qvalue->number_min_range; ?>" step="0.0001">
-                                                                                        </div>
-                                                                                    </div>
-                                                                                    <div class="col-md-3">
-                                                                                        <div class="form-group">
-                                                                                            <label class="form-label">Max Number</label>
-                                                                                            <input class="form-control m-input number_max_range" type="number" placeholder="Enter Max Number" name="number_max_range[<?= $qvalue->question_id ?>]" value="<?= $qvalue->number_max_range; ?>" step="0.0001">
-                                                                                        </div>
-                                                                                    </div>
-                                                                                    <div class="col-md-6">
-                                                                                        <div class="form-group mt-5">
-                                                                                            <div class="m-checkbox-inline">
-                                                                                                <label class="m-checkbox m-checkbox--brand">
-                                                                                                    <input type="checkbox" value="1" name="is_remark_outrange[<?= $qvalue->question_id ?>]" <?= ($qvalue->is_remark_outrange == 1) ? "checked" : ''; ?> /> Is Remark Mandatory of Outrange
-                                                                                                    <span></span>
-                                                                                                </label>
-
-                                                                                                <label class="m-checkbox m-checkbox--brand">
-                                                                                                    <input type="checkbox" value="1" name="is_outrange_nc_enabled[<?= $qvalue->question_id ?>]" <?= ($qvalue->is_outrange_nc_enabled == 1) ? "checked" : ''; ?> /> Is Outrange NC enabled
-                                                                                                    <span></span>
-                                                                                                </label>
+                                                                                <div class="m-portlet__foot m-portlet__foot--fit">
+                                                                                    <div class="m-form__actions">
+                                                                                        <div class="row">
+                                                                                            <div class="col-12">
                                                                                             </div>
                                                                                         </div>
                                                                                     </div>
                                                                                 </div>
                                                                             </div>
-                                                                            <div class="m-portlet__foot m-portlet__foot--fit">
-                                                                                <div class="m-form__actions">
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            <?php endif; ?>
+                                                            <!-- End -->
+
+                                                            <?php if ($qvalue->answer_type == 'Resource') : ?>
+                                                                <div id="resourceOption_<?= $qvalue->question_id ?>" class="Resource">
+                                                                    <div class="modal-header">
+                                                                        <h5 class="modal-title">Resource</h5>
+                                                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                                                    </div>
+                                                                    <div class="modal-body">
+                                                                        <div class="row">
+                                                                            <div class="col-md-12">
+                                                                                <div class="m-portlet__body">
                                                                                     <div class="row">
-                                                                                        <div class="col-12">
+                                                                                        <div class="col-md-12">
+                                                                                            <div class="form-group">
+                                                                                                <label class="form-label">Resources</label>
+                                                                                                <select placeholder="Select Resource" class="form-control m-select2" id="question_resources" name="question_resources[<?= $qvalue->question_id ?>][]" multiple="" style="width: 100%;">
+                                                                                                    <?php foreach ($resource_list as $key => $resvalue) {
+                                                                                                        if (in_array($resvalue->location_id, explode(',', $qvalue->question_resources))) {
+                                                                                                            $selected = "selected";
+                                                                                                        } else {
+                                                                                                            $selected = "";
+                                                                                                        } ?>
+
+                                                                                                        <option value="<?= $resvalue->location_id; ?>" <?= $selected; ?>><?= $resvalue->location_name; ?></option>
+                                                                                                    <?php } ?>
+                                                                                                </select>
+
+                                                                                                <div class="m-checkbox-inline ml-0 mt-3">
+                                                                                                    <label class="m-checkbox m-checkbox--brand fm_select_all_user">
+                                                                                                        <input type="checkbox" data-id="<?php echo $qvalue->question_id; ?>" class="checked_resource" />Select All Resources
+                                                                                                        <span></span>
+                                                                                                    </label>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                                <div class="m-portlet__foot m-portlet__foot--fit">
+                                                                                    <div class="m-form__actions">
+                                                                                        <div class="row">
+                                                                                            <div class="col-12">
+                                                                                            </div>
                                                                                         </div>
                                                                                     </div>
                                                                                 </div>
@@ -1182,39 +1366,80 @@ if (!$isQuestionCreationAvailable):
                                                                         </div>
                                                                     </div>
                                                                 </div>
-                                                            </div>
-                                                        <?php endif; ?>
-                                                        
-                                                        <!-- @kiran@11042025 - 381899 - In pcro min and max weight of the selected SKU should be always visible while filling the audit. (Bluetooth answer type) - Admin & Api -->
-                                                        <?php if ($qvalue->answer_type == 'Bluetooth') : ?>
-                                                            <div id="BluetoothOption_<?= $qvalue->question_id ?>" class="Bluetooth">
-                                                                <div class="modal-header">
-                                                                    <h5 class="modal-title">Bluetooth Option</h5>
-                                                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                                                                </div>
-                                                                <div class="modal-body">
-                                                                    <div class="row">
-                                                                        <div class="col-md-12">
-                                                                            <div class="m-portlet__body">
-                                                                                <div class="row">
-                                                                                    <div class="col-md-6">
-                                                                                        <div class="form-group">
-                                                                                            <label class="form-label">Bluetooth Min Value</label>
-                                                                                            <input class="form-control m-input bluetooth_min_range" type="number" placeholder="Enter Min Value" name="bluetooth_min_range[<?= $qvalue->question_id ?>]" value="<?= $qvalue->number_min_range; ?>" step="0.0001">
+                                                            <?php endif; ?>
+
+                                                            <?php if ($qvalue->answer_type == 'Material') : ?>
+                                                                <div id="materialOption_<?= $qvalue->question_id ?>" class="Material">
+                                                                    <div class="modal-header">
+                                                                        <h5 class="modal-title">Material</h5>
+                                                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                                                    </div>
+                                                                    <div class="modal-body">
+                                                                        <div class="row">
+                                                                            <div class="col-md-12">
+                                                                                <div class="m-portlet__body">
+                                                                                    <div class="row">
+                                                                                        <div class="col-md-5">
+                                                                                            <div class="form-group">
+                                                                                                <label class="form-label">Material </label>
+                                                                                                <select placeholder="Select Material" class="form-control m-select2" id="question_material" name="question_material[<?= $qvalue->question_id ?>][]" multiple="" style="width: 100%;">
+                                                                                                    <!-- <option value="">---Select Material---</option> -->
+                                                                                                    <?php foreach ($material_list as $mkey => $mvalue) {
+                                                                                                        if (in_array($mvalue->materialsubsku_id, explode(',', $qvalue->question_material))) {
+                                                                                                            $selected = "selected";
+                                                                                                        } else {
+                                                                                                            $selected = "";
+                                                                                                        }
+                                                                                                    ?>
+                                                                                                        <option value="<?= $mvalue->materialsubsku_id; ?>" <?= $selected; ?>><?= $mvalue->material_sub_sku; ?></option>
+                                                                                                    <?php } ?>
+                                                                                                </select>
+
+                                                                                                <div class="m-checkbox-inline ml-0 mt-3">
+                                                                                                    <label class="m-checkbox m-checkbox--brand">
+                                                                                                        <input type="checkbox" class="checked_material" data-id="<?= $qvalue->question_id ?>" /> Select All Material
+                                                                                                        <span></span>
+                                                                                                    </label>
+                                                                                                </div>
+                                                                                            </div>
                                                                                         </div>
-                                                                                    </div>
-                                                                                    <div class="col-md-6">
-                                                                                        <div class="form-group">
-                                                                                            <label class="form-label">Bluetooth Max Value</label>
-                                                                                            <input class="form-control m-input bluetooth_max_range" type="number" placeholder="Enter Max Value" name="bluetooth_max_range[<?= $qvalue->question_id ?>]" value="<?= $qvalue->number_max_range; ?>" step="0.0001">
+                                                                                        <div class="col-md-7">
+                                                                                            <div class="form-group mt-5">
+                                                                                                <div class="m-checkbox-inline">
+                                                                                                    <label class="m-checkbox m-checkbox--brand">
+                                                                                                        <input type="checkbox" name="is_value[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->is_value == 1) ? "checked" : ''; ?> /> Is value
+                                                                                                        <span></span>
+                                                                                                    </label>
+
+                                                                                                    <label class="m-checkbox m-checkbox--brand">
+                                                                                                        <input type="checkbox" name="is_fetchqty_btn[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->is_fetchqty_btn == 1) ? "checked" : ''; ?> /> Is Fetch Qty Btn
+                                                                                                        <span></span>
+                                                                                                    </label>
+
+                                                                                                    <label class="m-checkbox m-checkbox--brand">
+                                                                                                        <input type="checkbox" name="is_value_approval[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->is_value_approval == 1) ? "checked" : ''; ?> /> Is value approval
+                                                                                                        <span></span>
+                                                                                                    </label>
+                                                                                                </div>
+                                                                                                <div class="m-radio-inline mt-4">
+                                                                                                    <label class="m-radio">
+                                                                                                        <input type="radio" name="is_value_operation[<?= $qvalue->question_id ?>]" value="2" <?= ($qvalue->is_value_operation == 2) ? "checked" : ''; ?> /> Plus
+                                                                                                        <span></span>
+                                                                                                    </label>
+                                                                                                    <label class="m-radio">
+                                                                                                        <input type="radio" name="is_value_operation[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->is_value_operation == 1) ? "checked" : ''; ?> /> Minus
+                                                                                                        <span></span>
+                                                                                                    </label>
+                                                                                                </div>
+                                                                                            </div>
                                                                                         </div>
                                                                                     </div>
                                                                                 </div>
-                                                                            </div>
-                                                                            <div class="m-portlet__foot m-portlet__foot--fit">
-                                                                                <div class="m-form__actions">
-                                                                                    <div class="row">
-                                                                                        <div class="col-12">
+                                                                                <div class="m-portlet__foot m-portlet__foot--fit">
+                                                                                    <div class="m-form__actions">
+                                                                                        <div class="row">
+                                                                                            <div class="col-12">
+                                                                                            </div>
                                                                                         </div>
                                                                                     </div>
                                                                                 </div>
@@ -1222,89 +1447,50 @@ if (!$isQuestionCreationAvailable):
                                                                         </div>
                                                                     </div>
                                                                 </div>
-                                                            </div>
-                                                        <?php endif; ?>
-                                                        <!-- End@kiran@11042025 -->
+                                                            <?php endif; ?>
 
-                                                        <!--@udit 17022024  attachment add
-
-                                                        @Maulik 30-04-2024 Add multiple image upload limit -->
-                                                        <?php if ($qvalue->answer_type == 'MultipleImage' || $qvalue->answer_type == 'Attachment') : ?>
-                                                            <div id="MultipleImageOption_<?= $qvalue->question_id ?>" class="MultipleImage Attachment">
-                                                                <div class="modal-body">
-                                                                    <div class="row">
-                                                                        <div class="col-md-12">
-                                                                            <div class="m-portlet__body">
-                                                                                <div class="row" id="MultiImageDiv">
-                                                                                <?php if ($qvalue->answer_type == 'MultipleImage') {  ?>
-                                                                                    
-                                                                                    <div class="col-md-12">
-                                                                                        <div class="form-group mb-1">
-                                                                                            <label class="form-label">Number of files required</label>
-                                                                                        </div>
-                                                                                        <div class="form-group d-flex">
-                                                                                            <input type="hidden" class="modal_type" name="model_type[<?= $qvalue->fvf_main_field_id ?>]" value="MultipleImage">
-                                                                                            <input class="form-control m-input multi_imageupload_limit_hidden" name="multi_imageupload_limit_hidden[<?= $qvalue->fvf_main_field_id ?>]" type="hidden" value="<?= $qvalue->multi_imageupload_limit; ?>" readonly>
-                                                                                            <input class="form-control m-input multi_imageupload_limit col-md-3" name="multi_imageupload_limit[<?= $qvalue->fvf_main_field_id ?>]" type="text" value="<?= $qvalue->multi_imageupload_limit; ?>" placeholder="Enter number of files" readonly>
-
-                                                                                            <a class="btn btn-secondary btn-minus-<?= $qvalue->question_id ?>" data-question="<?= $qvalue->fvf_main_field_id ?>">
-                                                                                                <i class="fa fa-minus" aria-hidden="true"></i>
-                                                                                            </a>
-                                                                                            <a class="btn btn-secondary btn-plus-<?= $qvalue->question_id ?>" data-question="<?= $qvalue->fvf_main_field_id ?>">
-                                                                                                <i class="fa fa-plus" aria-hidden="true"></i>
-                                                                                            </a>
-                                                                                        </div>
-                                                                                        
-                                                                                    </div>
-                                                                                    <div class="col-md-12 mt-3">
-                                                                                        <div class="form-group">
-                                                                                            <div class="m-checkbox-inline">
-                                                                                                <label class="m-checkbox m-checkbox--brand">
-                                                                                                    <input type="hidden" class="is_multiimage_mandatory_required_hidden-<?= $qvalue->fvf_main_field_id ?>" name="is_multiimage_mandatory_required_hidden[<?= $qvalue->fvf_main_field_id ?>]" value="<?= $qvalue->is_multiimage_mandatory_required ? "1" : '0'; ?>">
-                                                                                                    <input type="checkbox" name="is_multiimage_mandatory_required[<?= $qvalue->fvf_main_field_id ?>]" data-key="<?= $qvalue->fvf_main_field_id ?>" value="<?= $qvalue->is_multiimage_mandatory_required; ?>" class="form-control dataFlag checkbox-round is_multiimage_mandatory_required" <?= ($qvalue->is_multiimage_mandatory_required) ? "checked" : ''; ?> /> Is Mandatory Required
-                                                                                                    <span></span>
-                                                                                                </label>
-                                                                                            </div>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                <?php } else { ?>
-
-                                                                                    <div class="col-md-12">
-                                                                                        <div class="form-group mb-1">
-                                                                                            <label class="form-label">Number of files required</label>
-                                                                                        </div>
-                                                                                        <div class="form-group d-flex">
-                                                                                            <input type="hidden" class="modal_type" name="model_type[<?= $qvalue->fvf_main_field_id ?>]" value="Attachment">
-                                                                                            <input class="form-control m-input multi_imageupload_limit_hidden" name="multi_imageupload_limit_hidden[<?= $qvalue->fvf_main_field_id ?>]" value="<?= $qvalue->attachment_upload_limit; ?>" type="hidden" readonly>
-                                                                                            <input class="form-control m-input col-md-3" name="multi_imageupload_limit[<?= $qvalue->fvf_main_field_id ?>]" value="<?= $qvalue->attachment_upload_limit; ?>" type="text" placeholder="Enter number of files" readonly>
-
-                                                                                            <a class="btn btn-secondary btn-minus-<?= $qvalue->question_id ?>" data-question="<?= $qvalue->fvf_main_field_id ?>">
-                                                                                                <i class="fa fa-minus" aria-hidden="true"></i>
-                                                                                            </a>
-                                                                                            <a class="btn btn-secondary btn-plus-<?= $qvalue->question_id ?>" data-question="<?= $qvalue->fvf_main_field_id ?>">
-                                                                                                <i class="fa fa-plus" aria-hidden="true"></i>
-                                                                                            </a>
-                                                                                        </div>
-                                                                                        
-                                                                                    </div>
-                                                                                    <div class="col-md-12 mt-3">
-                                                                                        <div class="form-group">
-                                                                                            <div class="m-checkbox-inline">
-                                                                                                <label class="m-checkbox m-checkbox--brand">
-                                                                                                    <input type="hidden" class="is_multiimage_mandatory_required_hidden-<?= $qvalue->fvf_main_field_id ?>" name="is_multiimage_mandatory_required_hidden[<?= $qvalue->fvf_main_field_id ?>]" value="<?= $qvalue->is_attachment_mandatory_required ? "1" : '0'; ?>">
-                                                                                                    <input type="checkbox" name="is_multiimage_mandatory_required[<?= $qvalue->fvf_main_field_id ?>]" data-key="<?= $qvalue->fvf_main_field_id ?>" value="<?= $qvalue->is_multiimage_mandatory_required; ?>" class="form-control dataFlag checkbox-round is_multiimage_mandatory_required" <?= ($qvalue->is_attachment_mandatory_required) ? "checked" : ''; ?> /> Is Mandatory Required
-                                                                                                    <span></span>
-                                                                                                </label>
-                                                                                            </div>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                <?php } ?>
-                                                                                </div>
-                                                                            </div>
-                                                                            <div class="m-portlet__foot m-portlet__foot--fit">
-                                                                                <div class="m-form__actions">
+                                                            <?php if ($qvalue->answer_type == 'sku') : ?>
+                                                                <div id="skuOption_<?= $qvalue->question_id ?>" class="sku">
+                                                                    <div class="modal-header">
+                                                                        <h5 class="modal-title">SKU</h5>
+                                                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                                                    </div>
+                                                                    <div class="modal-body">
+                                                                        <div class="row">
+                                                                            <div class="col-md-12">
+                                                                                <div class="m-portlet__body">
                                                                                     <div class="row">
-                                                                                        <div class="col-12">
+                                                                                        <div class="col-md-12">
+                                                                                            <div class="form-group">
+                                                                                                <label class="form-label">SKU </label>
+                                                                                                <select placeholder="Select SKU" class="form-control m-select2" id="question_sku" name="question_sku[<?= $qvalue->question_id ?>][]" multiple="" style="width: 100%;">
+                                                                                                    <!-- <option value="">---Select SKU---</option> -->
+                                                                                                    <?php foreach ($sku_list as $mkey => $mvalue) {
+                                                                                                        if (in_array($mvalue->materialtype_id, explode(',', $qvalue->question_sku))) {
+                                                                                                            $selected = "selected";
+                                                                                                        } else {
+                                                                                                            $selected = "";
+                                                                                                        }
+                                                                                                    ?>
+                                                                                                        <option value="<?= $mvalue->materialtype_id; ?>" <?= $selected; ?>><?= $mvalue->material_type; ?></option>
+                                                                                                    <?php } ?>
+                                                                                                </select>
+
+                                                                                                <div class="m-checkbox-inline ml-0 mt-3">
+                                                                                                    <label class="m-checkbox m-checkbox--brand fm_select_all_user">
+                                                                                                        <input type="checkbox" class="checked_sku" data-id="<?php echo $qvalue->question_id; ?>" /> Select All SKU
+                                                                                                        <span></span>
+                                                                                                    </label>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                                <div class="m-portlet__foot m-portlet__foot--fit">
+                                                                                    <div class="m-form__actions">
+                                                                                        <div class="row">
+                                                                                            <div class="col-12">
+                                                                                            </div>
                                                                                         </div>
                                                                                     </div>
                                                                                 </div>
@@ -1312,50 +1498,188 @@ if (!$isQuestionCreationAvailable):
                                                                         </div>
                                                                     </div>
                                                                 </div>
-                                                            </div>
-                                                        <?php endif; ?>
-                                                        <!-- End -->
-
-                                                        <?php if ($qvalue->answer_type == 'Resource') : ?>
-                                                            <div id="resourceOption_<?= $qvalue->question_id ?>" class="Resource">
-                                                                <div class="modal-header">
-                                                                    <h5 class="modal-title">Resource</h5>
-                                                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                                                                </div>
-                                                                <div class="modal-body">
-                                                                    <div class="row">
-                                                                        <div class="col-md-12">
-                                                                            <div class="m-portlet__body">
-                                                                                <div class="row">
-                                                                                    <div class="col-md-12">
-                                                                                        <div class="form-group">
-                                                                                            <label class="form-label">Resources</label>
-                                                                                            <select placeholder="Select Resource" class="form-control m-select2" id="question_resources" name="question_resources[<?= $qvalue->question_id ?>][]" multiple="" style="width: 100%;">
-                                                                                                <?php foreach ($resource_list as $key => $resvalue) {
-                                                                                                    if (in_array($resvalue->location_id, explode(',', $qvalue->question_resources))) {
-                                                                                                        $selected = "selected";
-                                                                                                    } else {
-                                                                                                        $selected = "";
-                                                                                                    } ?>
-
-                                                                                                    <option value="<?= $resvalue->location_id; ?>" <?= $selected; ?>><?= $resvalue->location_name; ?></option>
-                                                                                                <?php } ?>
-                                                                                            </select>
-
-                                                                                            <div class="m-checkbox-inline ml-0 mt-3">
-                                                                                                <label class="m-checkbox m-checkbox--brand fm_select_all_user">
-                                                                                                    <input type="checkbox" data-id="<?php echo $qvalue->question_id; ?>" class="checked_resource" />Select All Resources
-                                                                                                    <span></span>
-                                                                                                </label>
+                                                            <?php endif; ?>
+                                                            <?php if ($qvalue->answer_type == 'QrBarCode') : ?>
+                                                                <div id="qrCodeOption_<?= $qvalue->question_id ?>" class="QrBarCode qrCodeOptionClass">
+                                                                    <div class="modal-header">
+                                                                        <h5 class="modal-title">QR Barcode</h5>
+                                                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                                                    </div>
+                                                                    <div class="modal-body">
+                                                                        <div class="row">
+                                                                            <div class="col-md-12">
+                                                                                <div class="m-portlet__body">
+                                                                                    <div class="row">
+                                                                                        <div class="col-md-12">
+                                                                                            <div class="form-group">
+                                                                                                <div class="m-checkbox-inline">
+                                                                                                    <label class="m-checkbox m-checkbox--brand">
+                                                                                                        <input type="checkbox" name="is_qrcode_answer[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->is_qrcode_answer == 1) ? "checked" : ''; ?> /> Is Qrcode Answer
+                                                                                                        <span></span>
+                                                                                                    </label>
+                                                                                                    <label class="m-checkbox m-checkbox--brand">
+                                                                                                        <input type="checkbox" name="is_qrcode_showalert[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->is_qrcode_showalert == 1) ? "checked" : ''; ?> /> Is Qrcode Alert
+                                                                                                        <span></span>
+                                                                                                    </label>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <!-- #vipin@10Apr2023 -->
+                                                                                    <div class="row">
+                                                                                        <div class="col-md-6">
+                                                                                            <div class="form-group">
+                                                                                                <label class="form-label">Checksheet</label>
+                                                                                                <select placeholder="Select Module" class="form-control m-select2 qr_linked_checksheets" id="qr_linked_checksheet_id" name="qr_linked_checksheet_id[<?= $qvalue->question_id ?>]" style="width: 100%;" onchange="return linkedChecksheetChanged(this)">
+                                                                                                    <option value="">---Select Module---</option>
+                                                                                                    <?php foreach ($qr_checklist as $ukey => $mvalue) {
+                                                                                                        if ($qvalue->qr_linked_checksheet_id == $mvalue->fvf_main_form_id) {
+                                                                                                            $selected = "selected";
+                                                                                                        } else {
+                                                                                                            $selected = "";
+                                                                                                        }
+                                                                                                    ?>
+                                                                                                        <option value="<?= $mvalue->fvf_main_form_id; ?>" <?= $selected; ?>><?= $mvalue->fvf_main_form_name; ?></option>
+                                                                                                    <?php } ?>
+                                                                                                </select>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                        <div class="col-md-6">
+                                                                                            <div class="form-group">
+                                                                                                <label class="form-label">Questions</label>
+                                                                                                <select class="form-control m-select2 qr_linked_questions" name="qr_linked_question_id[<?= $qvalue->question_id ?>]" style="width: 100%;">
+                                                                                                    <option value="">---Select Question---</option>
+                                                                                                    <?php foreach ($qr_questions as $ukey => $mvalue) { ?>
+                                                                                                        <option value="<?= $mvalue->fvf_main_field_id; ?>" selected><?= $mvalue->fvf_main_field_name; ?></option>
+                                                                                                    <?php } ?>
+                                                                                                </select>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <!-- End -->
+                                                                                </div>
+                                                                                <div class="m-portlet__foot m-portlet__foot--fit">
+                                                                                    <div class="m-form__actions">
+                                                                                        <div class="row">
+                                                                                            <div class="col-12">
                                                                                             </div>
                                                                                         </div>
                                                                                     </div>
                                                                                 </div>
                                                                             </div>
-                                                                            <div class="m-portlet__foot m-portlet__foot--fit">
-                                                                                <div class="m-form__actions">
+                                                                        </div>
+                                                                    </div>
+                                                                    <!-- End -->
+                                                                </div>
+                                                            <?php endif; ?>
+
+                                                            <?php // #vipin@24Jan2024
+                                                            if ($qvalue->answer_type == 'QrCode') :
+                                                                $is_view_info_button = $this->db->get_where('form_via_form_main_field_configurations', array('question_id' => $qvalue->question_id, 'configuration_type' => 'is_view_info_button'))->row_array()['parameter_value'];
+                                                            ?>
+                                                                <div id="qrCode_<?= $qvalue->question_id ?>" class="QrCode qrCodeClass">
+                                                                    <div class="modal-header">
+                                                                        <h5 class="modal-title">QR Type</h5>
+                                                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                                                    </div>
+                                                                    <div class="modal-body">
+                                                                        <div class="row">
+                                                                            <div class="col-md-12">
+                                                                                <div class="m-portlet__body">
                                                                                     <div class="row">
-                                                                                        <div class="col-12">
+                                                                                        <div class="col-md-12">
+                                                                                            <div class="form-group">
+                                                                                                <!-- <label class="form-label"> QR Types </label> -->
+                                                                                                <div class="m-radio-inline mt-4">
+                                                                                                    <label class="m-radio">
+                                                                                                        <input type="radio" name="qrcode_type[<?= $qvalue->question_id ?>]" value="" <?= ($qvalue->qrcode_type == '') ? "checked" : ''; ?> /> None
+                                                                                                        <span></span>
+                                                                                                    </label>
+                                                                                                    <label class="m-radio">
+                                                                                                        <input type="radio" name="qrcode_type[<?= $qvalue->question_id ?>]" value="resource" <?= ($qvalue->qrcode_type == 'resource') ? "checked" : ''; ?> /> Resource/Machine
+                                                                                                        <span></span>
+                                                                                                    </label>
+                                                                                                    <label class="m-radio">
+                                                                                                        <input type="radio" name="qrcode_type[<?= $qvalue->question_id ?>]" value="model" <?= ($qvalue->qrcode_type == 'model') ? "checked" : ''; ?> /> Model
+                                                                                                        <span></span>
+                                                                                                    </label>
+                                                                                                    <label class="m-radio">
+                                                                                                        <input type="radio" name="qrcode_type[<?= $qvalue->question_id ?>]" value="material" <?= ($qvalue->qrcode_type == 'material') ? "checked" : ''; ?> /> Material
+                                                                                                        <span></span>
+                                                                                                    </label>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <div class="row">
+                                                                                        <div class="col-md-12">
+                                                                                            <div class="form-group">
+                                                                                                <div class="m-checkbox-inline">
+                                                                                                    <label class="m-checkbox m-checkbox--brand">
+                                                                                                        <input type="checkbox" name="is_view_info_button[<?= $qvalue->question_id ?>]" value="1" <?= ($is_view_info_button == 1) ? "checked" : ''; ?> /> Enable View-info button
+                                                                                                        <span></span>
+                                                                                                    </label>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                                <div class="m-portlet__foot m-portlet__foot--fit">
+                                                                                    <div class="m-form__actions">
+                                                                                        <div class="row">
+                                                                                            <div class="col-12">
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <!-- End -->
+                                                                </div>
+                                                            <?php endif; ?>
+
+                                                            <?php if ($qvalue->answer_type == 'User') : ?>
+                                                                <div id="userOption_<?= $qvalue->question_id ?>" class="User">
+                                                                    <div class="modal-header">
+                                                                        <h5 class="modal-title">User</h5>
+                                                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                                                    </div>
+                                                                    <div class="modal-body">
+                                                                        <div class="row">
+                                                                            <div class="col-md-12">
+                                                                                <div class="m-portlet__body">
+                                                                                    <div class="row">
+                                                                                        <div class="col-md-12">
+                                                                                            <div class="form-group">
+                                                                                                <label class="form-label">User</label>
+                                                                                                <select placeholder="Select User" class="form-control m-select2" id="question_user" name="question_user[<?= $qvalue->question_id ?>][]" multiple="" style="width: 100%;">
+                                                                                                    <?php foreach ($company_user_list as $ukey => $uvalue) {
+                                                                                                        if (in_array($uvalue->user_id, explode(',', $qvalue->question_user))) {
+                                                                                                            $uselected = "selected";
+                                                                                                        } else {
+                                                                                                            $uselected = "";
+                                                                                                        }
+                                                                                                    ?>
+                                                                                                        <option value="<?= $uvalue->user_id; ?>" <?= $uselected; ?>><?= $uvalue->name; ?></option>
+                                                                                                    <?php } ?>
+                                                                                                </select>
+
+                                                                                                <div class="m-checkbox-inline">
+                                                                                                    <label class="m-checkbox m-checkbox--brand ml-0 mt-3 fm_select_all_user">
+                                                                                                        <input type="checkbox" class="checked_user" data-id="<?php echo $qvalue->question_id; ?>" /> Select All User
+                                                                                                        <span></span>
+                                                                                                    </label>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                                <div class="m-portlet__foot m-portlet__foot--fit">
+                                                                                    <div class="m-form__actions">
+                                                                                        <div class="row">
+                                                                                            <div class="col-12">
+                                                                                            </div>
                                                                                         </div>
                                                                                     </div>
                                                                                 </div>
@@ -1363,80 +1687,80 @@ if (!$isQuestionCreationAvailable):
                                                                         </div>
                                                                     </div>
                                                                 </div>
-                                                            </div>
-                                                        <?php endif; ?>
+                                                            <?php endif; ?>
 
-                                                        <?php if ($qvalue->answer_type == 'Material') : ?>
-                                                            <div id="materialOption_<?= $qvalue->question_id ?>" class="Material">
-                                                                <div class="modal-header">
-                                                                    <h5 class="modal-title">Material</h5>
-                                                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                                                                </div>
-                                                                <div class="modal-body">
-                                                                    <div class="row">
-                                                                        <div class="col-md-12">
-                                                                            <div class="m-portlet__body">
-                                                                                <div class="row">
-                                                                                    <div class="col-md-5">
-                                                                                        <div class="form-group">
-                                                                                            <label class="form-label">Material </label>
-                                                                                            <select placeholder="Select Material" class="form-control m-select2" id="question_material" name="question_material[<?= $qvalue->question_id ?>][]" multiple="" style="width: 100%;">
-                                                                                                <!-- <option value="">---Select Material---</option> -->
-                                                                                                <?php foreach ($material_list as $mkey => $mvalue) {
-                                                                                                    if (in_array($mvalue->materialsubsku_id, explode(',', $qvalue->question_material))) {
-                                                                                                        $selected = "selected";
-                                                                                                    } else {
-                                                                                                        $selected = "";
-                                                                                                    }
-                                                                                                ?>
-                                                                                                    <option value="<?= $mvalue->materialsubsku_id; ?>" <?= $selected; ?>><?= $mvalue->material_sub_sku; ?></option>
-                                                                                                <?php } ?>
-                                                                                            </select>
-
-                                                                                            <div class="m-checkbox-inline ml-0 mt-3">
-                                                                                                <label class="m-checkbox m-checkbox--brand">
-                                                                                                    <input type="checkbox" class="checked_material" data-id="<?= $qvalue->question_id ?>" /> Select All Material
-                                                                                                    <span></span>
-                                                                                                </label>
+                                                            <?php if ($qvalue->answer_type == 'Api') : ?>
+                                                                <div id="apiOption_<?= $qvalue->question_id ?>" class="Api">
+                                                                    <div class="modal-header">
+                                                                        <h5 class="modal-title">Api Option</h5>
+                                                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                                                    </div>
+                                                                    <div class="modal-body">
+                                                                        <div class="row">
+                                                                            <div class="col-md-12">
+                                                                                <div class="m-portlet__body">
+                                                                                    <div class="row">
+                                                                                        <div class="col-md-12">
+                                                                                            <div class="form-group">
+                                                                                                <label class="form-label">Api URL<span id="alert">*</span></label>
+                                                                                                <input class="form-control m-input" type="text" placeholder="Enter API URL" name="api_url[<?= $qvalue->question_id ?>]" value="<?php echo htmlspecialchars($qvalue->api_url, ENT_QUOTES, 'UTF-8'); ?>" required="">
+                                                                                                <button type="button" class="btn btn-success mt-2 mb-3" onclick="return fetchApiData(this)">Fetch Data</button>
                                                                                             </div>
                                                                                         </div>
                                                                                     </div>
-                                                                                    <div class="col-md-7">
-                                                                                        <div class="form-group mt-5">
-                                                                                            <div class="m-checkbox-inline">
-                                                                                                <label class="m-checkbox m-checkbox--brand">
-                                                                                                    <input type="checkbox" name="is_value[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->is_value == 1) ? "checked" : ''; ?> /> Is value
-                                                                                                    <span></span>
-                                                                                                </label>
-
-                                                                                                <label class="m-checkbox m-checkbox--brand">
-                                                                                                    <input type="checkbox" name="is_fetchqty_btn[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->is_fetchqty_btn == 1) ? "checked" : ''; ?> /> Is Fetch Qty Btn
-                                                                                                    <span></span>
-                                                                                                </label>
-
-                                                                                                <label class="m-checkbox m-checkbox--brand">
-                                                                                                    <input type="checkbox" name="is_value_approval[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->is_value_approval == 1) ? "checked" : ''; ?> /> Is value approval
-                                                                                                    <span></span>
-                                                                                                </label>
+                                                                                    <div class="row">
+                                                                                        <div class="col-md-12">
+                                                                                            <div class="form-group">
+                                                                                                <div class="m-radio-inline mt-2">
+                                                                                                    <label class="m-radio">
+                                                                                                        <input type="radio" name="api_view_type[<?= $qvalue->question_id ?>]" value="1" <?= $qvalue->api_view_type == 1 ? 'checked' : ''; ?> /> Dropdown
+                                                                                                        <span></span>
+                                                                                                    </label>
+                                                                                                    <label class="m-radio">
+                                                                                                        <input type="radio" name="api_view_type[<?= $qvalue->question_id ?>]" value="2" <?= $qvalue->api_view_type == 2 ? 'checked' : ''; ?> /> Qrcode
+                                                                                                        <span></span>
+                                                                                                    </label>
+                                                                                                    <label class="m-radio">
+                                                                                                        <input type="radio" name="api_view_type[<?= $qvalue->question_id ?>]" value="3" <?= $qvalue->api_view_type == 3 ? 'checked' : ''; ?> /> Barcode
+                                                                                                        <span></span>
+                                                                                                    </label>
+                                                                                                    <label class="m-radio">
+                                                                                                        <input type="radio" name="api_view_type[<?= $qvalue->question_id ?>]" value="4" <?= $qvalue->api_view_type == 4 ? 'checked' : ''; ?> /> Textbox
+                                                                                                        <span></span>
+                                                                                                    </label>
+                                                                                                </div>
                                                                                             </div>
-                                                                                            <div class="m-radio-inline mt-4">
-                                                                                                <label class="m-radio">
-                                                                                                    <input type="radio" name="is_value_operation[<?= $qvalue->question_id ?>]" value="2" <?= ($qvalue->is_value_operation == 2) ? "checked" : ''; ?> /> Plus
-                                                                                                    <span></span>
-                                                                                                </label>
-                                                                                                <label class="m-radio">
-                                                                                                    <input type="radio" name="is_value_operation[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->is_value_operation == 1) ? "checked" : ''; ?> /> Minus
-                                                                                                    <span></span>
-                                                                                                </label>
+                                                                                        </div>
+                                                                                        <div class="col-md-6">
+                                                                                            <div class="form-group">
+                                                                                                <label class="form-label">Parameter<span id="alert">*</span></label>
+                                                                                                <select class="form-control m-select2" name="api_param_name[<?= $qvalue->question_id ?>]" id="api_param_name" style="width: 100%;">
+                                                                                                    <option value="<?= $qvalue->api_param_name; ?>" selected><?= $qvalue->api_param_name; ?></option>
+                                                                                                </select>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                        <div class="col-md-6">
+                                                                                            <div class="form-group">
+                                                                                                <label class="form-label">Parameters</label>
+                                                                                                <select class="form-control m-select2" name="api_parameters[<?= $qvalue->question_id ?>][]" id="api_parameters" style="width: 100%;" multiple="">
+                                                                                                    <?php
+                                                                                                    if ($qvalue->api_parameters) :
+                                                                                                        $ex_api_parameters = explode(',', $qvalue->api_parameters);
+                                                                                                        foreach ($ex_api_parameters as $keyapi => $section_data_apiparam) :
+                                                                                                    ?>
+                                                                                                            <option value="<?= $section_data_apiparam; ?>" selected><?= $section_data_apiparam; ?></option>
+                                                                                                    <?php endforeach;
+                                                                                                    endif; ?>
+                                                                                                </select>
                                                                                             </div>
                                                                                         </div>
                                                                                     </div>
                                                                                 </div>
-                                                                            </div>
-                                                                            <div class="m-portlet__foot m-portlet__foot--fit">
-                                                                                <div class="m-form__actions">
-                                                                                    <div class="row">
-                                                                                        <div class="col-12">
+                                                                                <div class="m-portlet__foot m-portlet__foot--fit">
+                                                                                    <div class="m-form__actions">
+                                                                                        <div class="row">
+                                                                                            <div class="col-12">
+                                                                                            </div>
                                                                                         </div>
                                                                                     </div>
                                                                                 </div>
@@ -1444,50 +1768,93 @@ if (!$isQuestionCreationAvailable):
                                                                         </div>
                                                                     </div>
                                                                 </div>
-                                                            </div>
-                                                        <?php endif; ?>
+                                                            <?php endif; ?>
 
-                                                        <?php if ($qvalue->answer_type == 'sku') : ?>
-                                                            <div id="skuOption_<?= $qvalue->question_id ?>" class="sku">
-                                                                <div class="modal-header">
-                                                                    <h5 class="modal-title">SKU</h5>
-                                                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                                                                </div>
-                                                                <div class="modal-body">
-                                                                    <div class="row">
-                                                                        <div class="col-md-12">
-                                                                            <div class="m-portlet__body">
-                                                                                <div class="row">
-                                                                                    <div class="col-md-12">
-                                                                                        <div class="form-group">
-                                                                                            <label class="form-label">SKU </label>
-                                                                                            <select placeholder="Select SKU" class="form-control m-select2" id="question_sku" name="question_sku[<?= $qvalue->question_id ?>][]" multiple="" style="width: 100%;">
-                                                                                                <!-- <option value="">---Select SKU---</option> -->
-                                                                                                <?php foreach ($sku_list as $mkey => $mvalue) {
-                                                                                                    if (in_array($mvalue->materialtype_id, explode(',', $qvalue->question_sku))) {
-                                                                                                        $selected = "selected";
-                                                                                                    } else {
-                                                                                                        $selected = "";
-                                                                                                    }
-                                                                                                ?>
-                                                                                                    <option value="<?= $mvalue->materialtype_id; ?>" <?= $selected; ?>><?= $mvalue->material_type; ?></option>
-                                                                                                <?php } ?>
-                                                                                            </select>
-
-                                                                                            <div class="m-checkbox-inline ml-0 mt-3">
-                                                                                                <label class="m-checkbox m-checkbox--brand fm_select_all_user">
-                                                                                                    <input type="checkbox" class="checked_sku" data-id="<?php echo $qvalue->question_id; ?>" /> Select All SKU
-                                                                                                    <span></span>
-                                                                                                </label>
+                                                            <?php if ($qvalue->answer_type == 'Linked') : ?>
+                                                                <div id="linkedOption_<?= $qvalue->question_id ?>" class="Linked linkedOptionClass">
+                                                                    <div class="modal-header">
+                                                                        <h5 class="modal-title">Linked Option</h5>
+                                                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                                                    </div>
+                                                                    <div class="modal-body">
+                                                                        <div class="row">
+                                                                            <div class="col-md-12">
+                                                                                <div class="m-portlet__body">
+                                                                                    <div class="row">
+                                                                                        <div class="col-md-6">
+                                                                                            <div class="form-group">
+                                                                                                <label class="form-label">Modules</label>
+                                                                                                <select placeholder="Select Module" class="form-control m-select2 linked_modules linked_answer_type" name="linked_module_id[<?= $qvalue->question_id ?>]" style="width: 100%;" onchange="return linkedModulesChanged(this)">
+                                                                                                    <option value="">---Select Module---</option>
+                                                                                                    <?php foreach ($fvf_modules as $ukey => $mvalue) {
+                                                                                                        if ($qvalue->linked_module_id == $mvalue->module_id) {
+                                                                                                            $selected = "selected";
+                                                                                                        } else {
+                                                                                                            $selected = "";
+                                                                                                        }
+                                                                                                    ?>
+                                                                                                        <option value="<?= $mvalue->module_id; ?>" <?= $selected; ?>><?= $mvalue->module_name; ?></option>
+                                                                                                    <?php } ?>
+                                                                                                </select>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                        <div class="col-md-6">
+                                                                                            <div class="form-group">
+                                                                                                <label class="form-label">Checksheets</label>
+                                                                                                <select placeholder="Select Checksheet" class="form-control m-select2 linked_checksheets" name="linked_checksheet_id[<?= $qvalue->question_id ?>]" style="width: 100%;">
+                                                                                                    <option value="">---Select Checksheet---</option>
+                                                                                                    <?php foreach ($forms as $ukey => $mvalue) { ?>
+                                                                                                        <option value="<?= $mvalue->fvf_main_form_id; ?>" selected><?= $mvalue->fvf_main_form_name; ?></option>
+                                                                                                    <?php } ?>
+                                                                                                </select>
                                                                                             </div>
                                                                                         </div>
                                                                                     </div>
-                                                                                </div>
-                                                                            </div>
-                                                                            <div class="m-portlet__foot m-portlet__foot--fit">
-                                                                                <div class="m-form__actions">
                                                                                     <div class="row">
-                                                                                        <div class="col-12">
+                                                                                        <div class="col-md-6">
+                                                                                            <div class="form-group">
+                                                                                                <label class="form-label">Questions</label>
+                                                                                                <select placeholder="Select Question" class="form-control m-select2 linked_questions" name="linked_question_id[<?= $qvalue->question_id ?>][]" style="width: 100%;" multiple>
+                                                                                                    <option value="">---Select Question---</option>
+                                                                                                    <?php foreach ($questions as $ukey => $mvalue) { ?>
+                                                                                                        <option value="<?= $mvalue->fvf_main_field_id; ?>" selected><?= $mvalue->fvf_main_field_name; ?></option>
+                                                                                                    <?php } ?>
+                                                                                                </select>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                        <div class="col-md-6">
+                                                                                            <div class="form-group">
+                                                                                                <label class="form-label">Range</label>
+                                                                                                <select placeholder="Select Range" class="form-control m-select2 linked_ranges" name="linked_range_type[<?= $qvalue->question_id ?>]" style="width: 100%;">
+                                                                                                    <option value="all" <?= $qvalue->linked_range_type == 'all' ? 'selected' : ''; ?>>All</option>
+                                                                                                    <option value="today" <?= $qvalue->linked_range_type == 'today' ? 'selected' : ''; ?>>Today's</option>
+                                                                                                    <option value="week" <?= $qvalue->linked_range_type == 'week' ? 'selected' : ''; ?>>Week</option>
+                                                                                                    <option value="month" <?= $qvalue->linked_range_type == 'month' ? 'selected' : ''; ?>>Month</option>
+                                                                                                    <option value="latest" <?= $qvalue->linked_range_type == 'latest' ? 'selected' : ''; ?>>Latest</option>
+                                                                                                </select>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <!-- //@kiran@30042025 - 383562 - Min/Max values of a Bluetooth answer type to be auto fetched & displayed while auditing. -->
+                                                                                    <div class="row">
+                                                                                        <div class="col-md-6">
+                                                                                            <div class="form-group">
+                                                                                                <div class="m-checkbox-inline">
+                                                                                                    <label class="m-checkbox m-checkbox--brand">
+                                                                                                        <input type="checkbox" name="is_sku_reference_field[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->is_sku_reference_field == 1) ? "checked" : ''; ?> /> Is SKU reference Question
+                                                                                                        <span></span>
+                                                                                                    </label>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <!-- end -->
+                                                                                </div>
+                                                                                <div class="m-portlet__foot m-portlet__foot--fit">
+                                                                                    <div class="m-form__actions">
+                                                                                        <div class="row">
+                                                                                            <div class="col-12">
+                                                                                            </div>
                                                                                         </div>
                                                                                     </div>
                                                                                 </div>
@@ -1495,71 +1862,78 @@ if (!$isQuestionCreationAvailable):
                                                                         </div>
                                                                     </div>
                                                                 </div>
-                                                            </div>
-                                                        <?php endif; ?>
-                                                        <?php if ($qvalue->answer_type == 'QrBarCode') : ?>
-                                                            <div id="qrCodeOption_<?= $qvalue->question_id ?>" class="QrBarCode qrCodeOptionClass">
-                                                                <div class="modal-header">
-                                                                    <h5 class="modal-title">QR Barcode</h5>
-                                                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                                                                </div>
-                                                                <div class="modal-body">
-                                                                    <div class="row">
-                                                                        <div class="col-md-12">
-                                                                            <div class="m-portlet__body">
-                                                                                <div class="row">
-                                                                                    <div class="col-md-12">
-                                                                                        <div class="form-group">
-                                                                                            <div class="m-checkbox-inline">
-                                                                                                <label class="m-checkbox m-checkbox--brand">
-                                                                                                    <input type="checkbox" name="is_qrcode_answer[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->is_qrcode_answer == 1) ? "checked" : ''; ?> /> Is Qrcode Answer
-                                                                                                    <span></span>
-                                                                                                </label>
-                                                                                                <label class="m-checkbox m-checkbox--brand">
-                                                                                                    <input type="checkbox" name="is_qrcode_showalert[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->is_qrcode_showalert == 1) ? "checked" : ''; ?> /> Is Qrcode Alert
-                                                                                                    <span></span>
-                                                                                                </label>
+                                                            <?php endif; ?>
+
+                                                            <?php if ($qvalue->answer_type == 'SpecialBarcode') : ?>
+                                                                <div id="specialBarcodeOption_<?= $qvalue->question_id ?>" class="SpecialBarcode specialBarcodeOptionClass">
+                                                                    <div class="modal-header">
+                                                                        <h5 class="modal-title">Special Barcode Option</h5>
+                                                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                                                                    </div>
+                                                                    <div class="modal-body">
+                                                                        <div class="row">
+                                                                            <div class="col-md-12">
+                                                                                <div class="m-portlet__body">
+                                                                                    <div class="row">
+                                                                                        <div class="col-md-6">
+                                                                                            <div class="form-group">
+                                                                                                <label class="form-label">Modules</label>
+                                                                                                <select placeholder="Select Module" class="form-control m-select2 special_barcode_modules" name="special_barcode_module_id[<?= $qvalue->question_id ?>]" style="width: 100%;" onchange="return specialBarcodeModulesChanged(this)">
+                                                                                                    <option value="">---Select Module---</option>
+                                                                                                    <?php foreach ($fvf_modules as $ukey => $mvalue) {
+                                                                                                        if ($qvalue->special_barcode_module_id == $mvalue->module_id) {
+                                                                                                            $selected = "selected";
+                                                                                                        } else {
+                                                                                                            $selected = "";
+                                                                                                        }
+                                                                                                    ?>
+                                                                                                        <option value="<?= $mvalue->module_id; ?>" <?= $selected; ?>><?= $mvalue->module_name; ?></option>
+                                                                                                    <?php } ?>
+                                                                                                </select>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                        <div class="col-md-6">
+                                                                                            <div class="form-group">
+                                                                                                <label class="form-label">Checksheets</label>
+                                                                                                <select placeholder="Select Checksheet" class="form-control m-select2 special_barcode_checksheets" name="special_barcode_checksheet_id[<?= $qvalue->question_id ?>]" style="width: 100%;">
+                                                                                                    <option value="">---Select Checksheet---</option>
+                                                                                                    <?php foreach ($special_barcode_forms as $ukey => $mvalue) { ?>
+                                                                                                        <option value="<?= $mvalue->fvf_main_form_id; ?>" selected><?= $mvalue->fvf_main_form_name; ?></option>
+                                                                                                    <?php } ?>
+                                                                                                </select>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                    <div class="row">
+                                                                                        <div class="col-md-6">
+                                                                                            <div class="form-group">
+                                                                                                <label class="form-label">Questions</label>
+                                                                                                <select placeholder="Select Question" class="form-control m-select2 special_barcode_questions" name="special_barcode_question_id[<?= $qvalue->question_id ?>]" style="width: 100%;">
+                                                                                                    <option value="">---Select Question---</option>
+                                                                                                    <?php foreach ($special_barcode_questions as $ukey => $mvalue) { ?>
+                                                                                                        <option value="<?= $mvalue->fvf_main_field_id; ?>" selected><?= $mvalue->fvf_main_field_name; ?></option>
+                                                                                                    <?php } ?>
+                                                                                                </select>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                        <div class="col-md-6">
+                                                                                            <div class="form-group">
+                                                                                                <label class="form-label">Parameters</label>
+                                                                                                <select Select Parameter class="form-control m-select2 special_barcode_parameters" name="special_barcode_parameters[<?= $qvalue->question_id ?>][]" multiple style="width: 100%;">
+                                                                                                    <option value="">---Select Parameters---</option>
+                                                                                                    <?php foreach ($special_barcode_parameters as $ukey => $mvalue) { ?>
+                                                                                                        <option value="<?= $mvalue->fvf_main_field_id; ?>" selected><?= $mvalue->fvf_main_field_name; ?></option>
+                                                                                                    <?php } ?>
+                                                                                                </select>
                                                                                             </div>
                                                                                         </div>
                                                                                     </div>
                                                                                 </div>
-                                                                                <!-- #vipin@10Apr2023 -->
-                                                                                <div class="row">
-                                                                                    <div class="col-md-6">
-                                                                                        <div class="form-group">
-                                                                                            <label class="form-label">Checksheet</label>
-                                                                                            <select placeholder="Select Module" class="form-control m-select2 qr_linked_checksheets" id="qr_linked_checksheet_id" name="qr_linked_checksheet_id[<?= $qvalue->question_id ?>]" style="width: 100%;" onchange="return linkedChecksheetChanged(this)">
-                                                                                                <option value="">---Select Module---</option>
-                                                                                                <?php foreach ($qr_checklist as $ukey => $mvalue) {
-                                                                                                    if ($qvalue->qr_linked_checksheet_id == $mvalue->fvf_main_form_id) {
-                                                                                                        $selected = "selected";
-                                                                                                    } else {
-                                                                                                        $selected = "";
-                                                                                                    }
-                                                                                                ?>
-                                                                                                    <option value="<?= $mvalue->fvf_main_form_id; ?>" <?= $selected; ?>><?= $mvalue->fvf_main_form_name; ?></option>
-                                                                                                <?php } ?>
-                                                                                            </select>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                    <div class="col-md-6">
-                                                                                        <div class="form-group">
-                                                                                            <label class="form-label">Questions</label>
-                                                                                            <select class="form-control m-select2 qr_linked_questions" name="qr_linked_question_id[<?= $qvalue->question_id ?>]" style="width: 100%;">
-                                                                                                <option value="">---Select Question---</option>
-                                                                                                <?php foreach ($qr_questions as $ukey => $mvalue) { ?>
-                                                                                                    <option value="<?= $mvalue->fvf_main_field_id; ?>" selected><?= $mvalue->fvf_main_field_name; ?></option>
-                                                                                                <?php } ?>
-                                                                                            </select>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
-                                                                                <!-- End -->
-                                                                            </div>
-                                                                            <div class="m-portlet__foot m-portlet__foot--fit">
-                                                                                <div class="m-form__actions">
-                                                                                    <div class="row">
-                                                                                        <div class="col-12">
+                                                                                <div class="m-portlet__foot m-portlet__foot--fit">
+                                                                                    <div class="m-form__actions">
+                                                                                        <div class="row">
+                                                                                            <div class="col-12">
+                                                                                            </div>
                                                                                         </div>
                                                                                     </div>
                                                                                 </div>
@@ -1567,391 +1941,20 @@ if (!$isQuestionCreationAvailable):
                                                                         </div>
                                                                     </div>
                                                                 </div>
-                                                                <!-- End -->
-                                                            </div>
-                                                        <?php endif; ?>
+                                                            <?php endif; ?>
 
-                                                        <?php // #vipin@24Jan2024
-                                                        if ($qvalue->answer_type == 'QrCode') :
-                                                            $is_view_info_button = $this->db->get_where('form_via_form_main_field_configurations', array('question_id' => $qvalue->question_id, 'configuration_type' => 'is_view_info_button'))->row_array()['parameter_value'];
-                                                        ?>
-                                                            <div id="qrCode_<?= $qvalue->question_id ?>" class="QrCode qrCodeClass">
-                                                                <div class="modal-header">
-                                                                    <h5 class="modal-title">QR Type</h5>
-                                                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                                                                </div>
-                                                                <div class="modal-body">
-                                                                    <div class="row">
-                                                                        <div class="col-md-12">
-                                                                            <div class="m-portlet__body">
-                                                                                <div class="row">
-                                                                                    <div class="col-md-12">
-                                                                                        <div class="form-group">
-                                                                                            <!-- <label class="form-label"> QR Types </label> -->
-                                                                                            <div class="m-radio-inline mt-4">
-                                                                                                <label class="m-radio">
-                                                                                                    <input type="radio" name="qrcode_type[<?= $qvalue->question_id ?>]" value="" <?= ($qvalue->qrcode_type == '') ? "checked" : ''; ?> /> None
-                                                                                                    <span></span>
-                                                                                                </label>
-                                                                                                <label class="m-radio">
-                                                                                                    <input type="radio" name="qrcode_type[<?= $qvalue->question_id ?>]" value="resource" <?= ($qvalue->qrcode_type == 'resource') ? "checked" : ''; ?> /> Resource/Machine
-                                                                                                    <span></span>
-                                                                                                </label>
-                                                                                                <label class="m-radio">
-                                                                                                    <input type="radio" name="qrcode_type[<?= $qvalue->question_id ?>]" value="model" <?= ($qvalue->qrcode_type == 'model') ? "checked" : ''; ?> /> Model
-                                                                                                    <span></span>
-                                                                                                </label>
-                                                                                                <label class="m-radio">
-                                                                                                    <input type="radio" name="qrcode_type[<?= $qvalue->question_id ?>]" value="material" <?= ($qvalue->qrcode_type == 'material') ? "checked" : ''; ?> /> Material
-                                                                                                    <span></span>
-                                                                                                </label>
-                                                                                            </div>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
-                                                                                <div class="row">
-                                                                                    <div class="col-md-12">
-                                                                                        <div class="form-group">
-                                                                                            <div class="m-checkbox-inline">
-                                                                                                <label class="m-checkbox m-checkbox--brand">
-                                                                                                    <input type="checkbox" name="is_view_info_button[<?= $qvalue->question_id ?>]" value="1" <?= ($is_view_info_button == 1) ? "checked" : ''; ?> /> Enable View-info button
-                                                                                                    <span></span>
-                                                                                                </label>
-                                                                                            </div>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
-                                                                            </div>
-                                                                            <div class="m-portlet__foot m-portlet__foot--fit">
-                                                                                <div class="m-form__actions">
-                                                                                    <div class="row">
-                                                                                        <div class="col-12">
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
-                                                                            </div>
-                                                                        </div>
+                                                            <!-- @Maulik 23-04-2024 textbox answer type capital letters -->
+                                                            <?php if ($qvalue->answer_type == 'Textbox') : ?>
+                                                                <div id="TextboxOption_<?= $qvalue->question_id ?>" class="Textbox" style="width:100%;">
+                                                                    <div id="TextboxDiv" class="row col-md-12">
+                                                                        <input id="hidden_type_setting_value" type="hidden" class="hidden_settings_value" name="type_settings_value[<?= $qvalue->fvf_main_field_id ?>]" value="<?= $qvalue->type_settings ?>" />
+                                                                        <textarea id="textbox_setting_<?= $qvalue->question_id ?>" data-question="<?= $qvalue->question_id ?>" placeholder="Preview" class="type-setting" disabled></textarea>
                                                                     </div>
                                                                 </div>
-                                                                <!-- End -->
-                                                            </div>
-                                                        <?php endif; ?>
+                                                            <?php endif; ?>
+                                                            <!-- end -->
 
-                                                        <?php if ($qvalue->answer_type == 'User') : ?>
-                                                            <div id="userOption_<?= $qvalue->question_id ?>" class="User">
-                                                                <div class="modal-header">
-                                                                    <h5 class="modal-title">User</h5>
-                                                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                                                                </div>
-                                                                <div class="modal-body">
-                                                                    <div class="row">
-                                                                        <div class="col-md-12">
-                                                                            <div class="m-portlet__body">
-                                                                                <div class="row">
-                                                                                    <div class="col-md-12">
-                                                                                        <div class="form-group">
-                                                                                            <label class="form-label">User</label>
-                                                                                            <select placeholder="Select User" class="form-control m-select2" id="question_user" name="question_user[<?= $qvalue->question_id ?>][]" multiple="" style="width: 100%;">
-                                                                                                <?php foreach ($company_user_list as $ukey => $uvalue) {
-                                                                                                    if (in_array($uvalue->user_id, explode(',', $qvalue->question_user))) {
-                                                                                                        $uselected = "selected";
-                                                                                                    } else {
-                                                                                                        $uselected = "";
-                                                                                                    }
-                                                                                                ?>
-                                                                                                    <option value="<?= $uvalue->user_id; ?>" <?= $uselected; ?>><?= $uvalue->name; ?></option>
-                                                                                                <?php } ?>
-                                                                                            </select>
-
-                                                                                            <div class="m-checkbox-inline">
-                                                                                                <label class="m-checkbox m-checkbox--brand ml-0 mt-3 fm_select_all_user">
-                                                                                                    <input type="checkbox" class="checked_user" data-id="<?php echo $qvalue->question_id; ?>" /> Select All User
-                                                                                                    <span></span>
-                                                                                                </label>
-                                                                                            </div>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
-                                                                            </div>
-                                                                            <div class="m-portlet__foot m-portlet__foot--fit">
-                                                                                <div class="m-form__actions">
-                                                                                    <div class="row">
-                                                                                        <div class="col-12">
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        <?php endif; ?>
-
-                                                        <?php if ($qvalue->answer_type == 'Api') : ?>
-                                                            <div id="apiOption_<?= $qvalue->question_id ?>" class="Api">
-                                                                <div class="modal-header">
-                                                                    <h5 class="modal-title">Api Option</h5>
-                                                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                                                                </div>
-                                                                <div class="modal-body">
-                                                                    <div class="row">
-                                                                        <div class="col-md-12">
-                                                                            <div class="m-portlet__body">
-                                                                                <div class="row">
-                                                                                    <div class="col-md-12">
-                                                                                        <div class="form-group">
-                                                                                            <label class="form-label">Api URL<span id="alert">*</span></label>
-                                                                                            <input class="form-control m-input" type="text" placeholder="Enter API URL" name="api_url[<?= $qvalue->question_id ?>]" value="<?php echo htmlspecialchars($qvalue->api_url, ENT_QUOTES, 'UTF-8'); ?>" required="">
-                                                                                            <button type="button" class="btn btn-success mt-2 mb-3" onclick="return fetchApiData(this)">Fetch Data</button>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
-                                                                                <div class="row">
-                                                                                    <div class="col-md-12">
-                                                                                        <div class="form-group">
-                                                                                            <div class="m-radio-inline mt-2">
-                                                                                                <label class="m-radio">
-                                                                                                    <input type="radio" name="api_view_type[<?= $qvalue->question_id ?>]" value="1" <?= $qvalue->api_view_type == 1 ? 'checked' : ''; ?> /> Dropdown
-                                                                                                    <span></span>
-                                                                                                </label>
-                                                                                                <label class="m-radio">
-                                                                                                    <input type="radio" name="api_view_type[<?= $qvalue->question_id ?>]" value="2" <?= $qvalue->api_view_type == 2 ? 'checked' : ''; ?> /> Qrcode
-                                                                                                    <span></span>
-                                                                                                </label>
-                                                                                                <label class="m-radio">
-                                                                                                    <input type="radio" name="api_view_type[<?= $qvalue->question_id ?>]" value="3" <?= $qvalue->api_view_type == 3 ? 'checked' : ''; ?> /> Barcode
-                                                                                                    <span></span>
-                                                                                                </label>
-                                                                                                <label class="m-radio">
-                                                                                                    <input type="radio" name="api_view_type[<?= $qvalue->question_id ?>]" value="4" <?= $qvalue->api_view_type == 4 ? 'checked' : ''; ?> /> Textbox
-                                                                                                    <span></span>
-                                                                                                </label>
-                                                                                            </div>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                    <div class="col-md-6">
-                                                                                        <div class="form-group">
-                                                                                            <label class="form-label">Parameter<span id="alert">*</span></label>
-                                                                                            <select class="form-control m-select2" name="api_param_name[<?= $qvalue->question_id ?>]" id="api_param_name" style="width: 100%;">
-                                                                                                <option value="<?= $qvalue->api_param_name; ?>" selected><?= $qvalue->api_param_name; ?></option>
-                                                                                            </select>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                    <div class="col-md-6">
-                                                                                        <div class="form-group">
-                                                                                            <label class="form-label">Parameters</label>
-                                                                                            <select class="form-control m-select2" name="api_parameters[<?= $qvalue->question_id ?>][]" id="api_parameters" style="width: 100%;" multiple="">
-                                                                                                <?php
-                                                                                                if ($qvalue->api_parameters) :
-                                                                                                    $ex_api_parameters = explode(',', $qvalue->api_parameters);
-                                                                                                    foreach ($ex_api_parameters as $keyapi => $section_data_apiparam) :
-                                                                                                ?>
-                                                                                                        <option value="<?= $section_data_apiparam; ?>" selected><?= $section_data_apiparam; ?></option>
-                                                                                                <?php endforeach;
-                                                                                                endif; ?>
-                                                                                            </select>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
-                                                                            </div>
-                                                                            <div class="m-portlet__foot m-portlet__foot--fit">
-                                                                                <div class="m-form__actions">
-                                                                                    <div class="row">
-                                                                                        <div class="col-12">
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        <?php endif; ?>
-
-                                                        <?php if ($qvalue->answer_type == 'Linked') : ?>
-                                                            <div id="linkedOption_<?= $qvalue->question_id ?>" class="Linked linkedOptionClass">
-                                                                <div class="modal-header">
-                                                                    <h5 class="modal-title">Linked Option</h5>
-                                                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                                                                </div>
-                                                                <div class="modal-body">
-                                                                    <div class="row">
-                                                                        <div class="col-md-12">
-                                                                            <div class="m-portlet__body">
-                                                                                <div class="row">
-                                                                                    <div class="col-md-6">
-                                                                                        <div class="form-group">
-                                                                                            <label class="form-label">Modules</label>
-                                                                                            <select placeholder="Select Module" class="form-control m-select2 linked_modules linked_answer_type" name="linked_module_id[<?= $qvalue->question_id ?>]" style="width: 100%;" onchange="return linkedModulesChanged(this)">
-                                                                                                <option value="">---Select Module---</option>
-                                                                                                <?php foreach ($fvf_modules as $ukey => $mvalue) {
-                                                                                                    if ($qvalue->linked_module_id == $mvalue->module_id) {
-                                                                                                        $selected = "selected";
-                                                                                                    } else {
-                                                                                                        $selected = "";
-                                                                                                    }
-                                                                                                ?>
-                                                                                                    <option value="<?= $mvalue->module_id; ?>" <?= $selected; ?>><?= $mvalue->module_name; ?></option>
-                                                                                                <?php } ?>
-                                                                                            </select>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                    <div class="col-md-6">
-                                                                                        <div class="form-group">
-                                                                                            <label class="form-label">Checksheets</label>
-                                                                                            <select placeholder="Select Checksheet" class="form-control m-select2 linked_checksheets" name="linked_checksheet_id[<?= $qvalue->question_id ?>]" style="width: 100%;">
-                                                                                                <option value="">---Select Checksheet---</option>
-                                                                                                <?php foreach ($forms as $ukey => $mvalue) { ?>
-                                                                                                    <option value="<?= $mvalue->fvf_main_form_id; ?>" selected><?= $mvalue->fvf_main_form_name; ?></option>
-                                                                                                <?php } ?>
-                                                                                            </select>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
-                                                                                <div class="row">
-                                                                                    <div class="col-md-6">
-                                                                                        <div class="form-group">
-                                                                                            <label class="form-label">Questions</label>
-                                                                                            <select placeholder="Select Question" class="form-control m-select2 linked_questions" name="linked_question_id[<?= $qvalue->question_id ?>][]" style="width: 100%;" multiple>
-                                                                                                <option value="">---Select Question---</option>
-                                                                                                <?php foreach ($questions as $ukey => $mvalue) { ?>
-                                                                                                    <option value="<?= $mvalue->fvf_main_field_id; ?>" selected><?= $mvalue->fvf_main_field_name; ?></option>
-                                                                                                <?php } ?>
-                                                                                            </select>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                    <div class="col-md-6">
-                                                                                        <div class="form-group">
-                                                                                            <label class="form-label">Range</label>
-                                                                                            <select placeholder="Select Range" class="form-control m-select2 linked_ranges" name="linked_range_type[<?= $qvalue->question_id ?>]" style="width: 100%;">
-                                                                                                <option value="all" <?= $qvalue->linked_range_type == 'all' ? 'selected' : ''; ?>>All</option>
-                                                                                                <option value="today" <?= $qvalue->linked_range_type == 'today' ? 'selected' : ''; ?>>Today's</option>
-                                                                                                <option value="week" <?= $qvalue->linked_range_type == 'week' ? 'selected' : ''; ?>>Week</option>
-                                                                                                <option value="month" <?= $qvalue->linked_range_type == 'month' ? 'selected' : ''; ?>>Month</option>
-                                                                                                <option value="latest" <?= $qvalue->linked_range_type == 'latest' ? 'selected' : ''; ?>>Latest</option>
-                                                                                            </select>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
-                                                                                <!-- //@kiran@30042025 - 383562 - Min/Max values of a Bluetooth answer type to be auto fetched & displayed while auditing. -->
-                                                                                <div class="row">
-                                                                                    <div class="col-md-6">
-                                                                                        <div class="form-group">
-                                                                                            <div class="m-checkbox-inline">
-                                                                                                <label class="m-checkbox m-checkbox--brand">
-                                                                                                    <input type="checkbox" name="is_sku_reference_field[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->is_sku_reference_field == 1) ? "checked" : ''; ?> /> Is SKU reference Question
-                                                                                                    <span></span>
-                                                                                                </label>
-                                                                                            </div>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
-                                                                                <!-- end -->
-                                                                            </div>
-                                                                            <div class="m-portlet__foot m-portlet__foot--fit">
-                                                                                <div class="m-form__actions">
-                                                                                    <div class="row">
-                                                                                        <div class="col-12">
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        <?php endif; ?>
-
-                                                        <?php if ($qvalue->answer_type == 'SpecialBarcode') : ?>
-                                                            <div id="specialBarcodeOption_<?= $qvalue->question_id ?>" class="SpecialBarcode specialBarcodeOptionClass">
-                                                                <div class="modal-header">
-                                                                    <h5 class="modal-title">Special Barcode Option</h5>
-                                                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-                                                                </div>
-                                                                <div class="modal-body">
-                                                                    <div class="row">
-                                                                        <div class="col-md-12">
-                                                                            <div class="m-portlet__body">
-                                                                                <div class="row">
-                                                                                    <div class="col-md-6">
-                                                                                        <div class="form-group">
-                                                                                            <label class="form-label">Modules</label>
-                                                                                            <select placeholder="Select Module" class="form-control m-select2 special_barcode_modules" name="special_barcode_module_id[<?= $qvalue->question_id ?>]" style="width: 100%;" onchange="return specialBarcodeModulesChanged(this)">
-                                                                                                <option value="">---Select Module---</option>
-                                                                                                <?php foreach ($fvf_modules as $ukey => $mvalue) {
-                                                                                                    if ($qvalue->special_barcode_module_id == $mvalue->module_id) {
-                                                                                                        $selected = "selected";
-                                                                                                    } else {
-                                                                                                        $selected = "";
-                                                                                                    }
-                                                                                                ?>
-                                                                                                    <option value="<?= $mvalue->module_id; ?>" <?= $selected; ?>><?= $mvalue->module_name; ?></option>
-                                                                                                <?php } ?>
-                                                                                            </select>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                    <div class="col-md-6">
-                                                                                        <div class="form-group">
-                                                                                            <label class="form-label">Checksheets</label>
-                                                                                            <select placeholder="Select Checksheet" class="form-control m-select2 special_barcode_checksheets" name="special_barcode_checksheet_id[<?= $qvalue->question_id ?>]" style="width: 100%;">
-                                                                                                <option value="">---Select Checksheet---</option>
-                                                                                                <?php foreach ($special_barcode_forms as $ukey => $mvalue) { ?>
-                                                                                                    <option value="<?= $mvalue->fvf_main_form_id; ?>" selected><?= $mvalue->fvf_main_form_name; ?></option>
-                                                                                                <?php } ?>
-                                                                                            </select>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
-                                                                                <div class="row">
-                                                                                    <div class="col-md-6">
-                                                                                        <div class="form-group">
-                                                                                            <label class="form-label">Questions</label>
-                                                                                            <select placeholder="Select Question" class="form-control m-select2 special_barcode_questions" name="special_barcode_question_id[<?= $qvalue->question_id ?>]" style="width: 100%;">
-                                                                                                <option value="">---Select Question---</option>
-                                                                                                <?php foreach ($special_barcode_questions as $ukey => $mvalue) { ?>
-                                                                                                    <option value="<?= $mvalue->fvf_main_field_id; ?>" selected><?= $mvalue->fvf_main_field_name; ?></option>
-                                                                                                <?php } ?>
-                                                                                            </select>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                    <div class="col-md-6">
-                                                                                        <div class="form-group">
-                                                                                            <label class="form-label">Parameters</label>
-                                                                                            <select Select Parameter class="form-control m-select2 special_barcode_parameters" name="special_barcode_parameters[<?= $qvalue->question_id ?>][]" multiple style="width: 100%;">
-                                                                                                <option value="">---Select Parameters---</option>
-                                                                                                <?php foreach ($special_barcode_parameters as $ukey => $mvalue) { ?>
-                                                                                                    <option value="<?= $mvalue->fvf_main_field_id; ?>" selected><?= $mvalue->fvf_main_field_name; ?></option>
-                                                                                                <?php } ?>
-                                                                                            </select>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
-                                                                            </div>
-                                                                            <div class="m-portlet__foot m-portlet__foot--fit">
-                                                                                <div class="m-form__actions">
-                                                                                    <div class="row">
-                                                                                        <div class="col-12">
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        <?php endif; ?>
-
-                                                        <!-- @Maulik 23-04-2024 textbox answer type capital letters -->
-                                                        <?php if ($qvalue->answer_type == 'Textbox') : ?>
-                                                            <div id="TextboxOption_<?= $qvalue->question_id ?>" class="Textbox" style="width:100%;">
-                                                                <div id="TextboxDiv" class="row col-md-12">
-                                                                    <input id="hidden_type_setting_value" type="hidden" class="hidden_settings_value" name="type_settings_value[<?= $qvalue->fvf_main_field_id ?>]" value="<?= $qvalue->type_settings ?>" />
-                                                                    <textarea id="textbox_setting_<?= $qvalue->question_id ?>" data-question="<?= $qvalue->question_id ?>" placeholder="Preview" class="type-setting" disabled></textarea>
-                                                                </div>
-                                                            </div>
-                                                        <?php endif; ?>
-                                                        <!-- end -->
-
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
@@ -1960,543 +1963,561 @@ if (!$isQuestionCreationAvailable):
                                         <div class="row questionInformationPopup">
                                             <!-- Modal for question information -->
                                             <div class="quesInfoModal modal">
-                                                <div class="modal-content p-0">
-                                                    <div class="modal-header">
-                                                        <h5 class="modal-title" id="exampleModalLabel">
-                                                            Information
-                                                        </h5>
-                                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                                            <span aria-hidden="true">
-                                                                &times;
-                                                            </span>
-                                                        </button>
-                                                    </div>
-                                                    <div class="modal-body">
-                                                        <div class="m-portlet__body" style="padding: 0px !important;">
-                                                            <!-- <div>
-                                                                <span class="close" style="float: left; text-shadow: none; color: #fff;"><a class="btn btn-success">Save</a> </span>
-                                                                <span class="close pl-2" style="float: left;"><a class="btn btn-secondary">Back</a> </span>
-                                                            </div>
-                                                            <hr /> -->
-                                                            <div class="modalBodyContent">
-                                                                <div class="row">
-                                                                    <div class="col-md-12">
-                                                                        <div class="m-portlet__body" style="padding: 0 !important">
-                                                                            <nav style="padding: 20px 20px 0; border-bottom: 1px solid #E1E2E9;">
-                                                                                <div class="nav nav-pills btn-twin-header" id="nav-tab" role="tablist">
-                                                                                    <a class="nav-item nav-link active btn btn-twins" id="nav-settings-tab" data-toggle="tab" href="#nav-settings<?= $qvalue->question_id ?>" role="tab" aria-controls="nav-settings" tag aria-selected="false">Check Control</a>
-                                                                                    <a class="nav-item nav-link btn btn-twins" id="nav-flags-tab" data-toggle="tab" href="#nav-flags<?= $qvalue->question_id ?>" role="tab" aria-controls="nav-flags" aria-selected="false">Flags</a>
-                                                                                    <a class="nav-item nav-link btn btn-twins" id="nav-formula-tab" data-toggle="tab" href="#nav-formula<?= $qvalue->question_id ?>" role="tab" aria-controls="nav-formula" aria-selected="false">Formula</a>
-                                                                                    <a class="nav-item nav-link btn btn-twins" id="nav-tag-tab" data-toggle="tab" href="#nav-tag<?= $qvalue->question_id ?>" role="tab" aria-controls="nav-tag" tag aria-selected="false">Tags & Approvers</a>
-                                                                                    <a class="nav-item nav-link btn btn-twins" id="nav-question-info-tab" data-toggle="tab" href="#nav-question-info<?= $qvalue->question_id ?>" role="tab" aria-controls="nav-question-info" aria-selected="true">Question Info</a>
-                                                                                    <a class="nav-item nav-link btn btn-twins" id="nav-drilldown-tab" data-toggle="tab" href="#nav-drilldown<?= $qvalue->question_id ?>" role="tab" aria-controls="nav-drilldown" aria-selected="true" style="display:<?= $aPIDataTabStyle; ?>">API Data</a>
-                                                                                </div>
-                                                                            </nav>
-                                                                            <div class="tab-content" id="nav-tabContent">
-                                                                                <div class="tab-pane fade show active" id="nav-settings<?= $qvalue->question_id ?>" role="tabpanel" aria-labelledby="nav-settings-tab">
-                                                                                    <div class="row pl-4 pr-4">
-                                                                                        <label><strong>Select Nc Types : </strong></label>
+                                                <div class="modal-dialog" role="document" style="max-width: 1100px;">
+                                                    <div class="modal-content p-0">
+                                                        <div class="modal-header">
+                                                            <h5 class="modal-title" id="exampleModalLabel">
+                                                                Information
+                                                            </h5>
+                                                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                                <span aria-hidden="true">
+                                                                    &times;
+                                                                </span>
+                                                            </button>
+                                                        </div>
+                                                        <div class="modal-body">
+                                                            <div class="m-portlet__body" style="padding: 0px !important;">
+                                                                <!-- <div>
+                                                                    <span class="close" style="float: left; text-shadow: none; color: #fff;"><a class="btn btn-success">Save</a> </span>
+                                                                    <span class="close pl-2" style="float: left;"><a class="btn btn-secondary">Back</a> </span>
+                                                                </div>
+                                                                <hr /> -->
+                                                                <div class="modalBodyContent">
+                                                                    <div class="row">
+                                                                        <div class="col-md-12">
+                                                                            <div class="m-portlet__body" style="padding: 0 !important">
+                                                                                <nav style="padding: 20px 20px 0; border-bottom: 1px solid #E1E2E9;">
+                                                                                    <div class="nav nav-pills btn-twin-header" id="nav-tab" role="tablist">
+                                                                                        <a class="nav-item nav-link active btn btn-twins" id="nav-settings-tab" data-toggle="tab" href="#nav-settings<?= $qvalue->question_id ?>" role="tab" aria-controls="nav-settings" tag aria-selected="false">Check Control</a>
+                                                                                        <a class="nav-item nav-link btn btn-twins" id="nav-flags-tab" data-toggle="tab" href="#nav-flags<?= $qvalue->question_id ?>" role="tab" aria-controls="nav-flags" aria-selected="false">Flags</a>
+                                                                                        <a class="nav-item nav-link btn btn-twins" id="nav-formula-tab" data-toggle="tab" href="#nav-formula<?= $qvalue->question_id ?>" role="tab" aria-controls="nav-formula" aria-selected="false">Formula</a>
+                                                                                        <a class="nav-item nav-link btn btn-twins" id="nav-tag-tab" data-toggle="tab" href="#nav-tag<?= $qvalue->question_id ?>" role="tab" aria-controls="nav-tag" tag aria-selected="false">Tags & Approvers</a>
+                                                                                        <a class="nav-item nav-link btn btn-twins" id="nav-question-info-tab" data-toggle="tab" href="#nav-question-info<?= $qvalue->question_id ?>" role="tab" aria-controls="nav-question-info" aria-selected="true">Question Info</a>
+                                                                                        <a class="nav-item nav-link btn btn-twins" id="nav-drilldown-tab" data-toggle="tab" href="#nav-drilldown<?= $qvalue->question_id ?>" role="tab" aria-controls="nav-drilldown" aria-selected="true" style="display:<?= $aPIDataTabStyle; ?>">API Data</a>
                                                                                     </div>
-
-                                                                                    <div class="row pl-4 pr-4">
-                                                                                        <div class="col-md-3 border">
-                                                                                            <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                                <label class="round-switch">
-                                                                                                    <input type="checkbox" name="is_displayIn_lesserEqual[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->displayInlesserEqual == 1) ? "checked" : ''; ?>>
-                                                                                                    <span></span>
-                                                                                                </label>
-                                                                                            </span>
-                                                                                            &nbsp; Enable <=&nbsp;&nbsp;&nbsp;
+                                                                                </nav>
+                                                                                <div class="tab-content" id="nav-tabContent">
+                                                                                    <div class="tab-pane fade show active" id="nav-settings<?= $qvalue->question_id ?>" role="tabpanel" aria-labelledby="nav-settings-tab">
+                                                                                        <div class="row pl-4 pr-4">
+                                                                                            <label><strong>Select Nc Types : </strong></label>
                                                                                         </div>
 
-                                                                                        <div class="col-md-3 border">
-                                                                                            <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                                <label class="round-switch">
-                                                                                                    <input type="checkbox" name="is_displayIn_greaterEqual[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->displayIngreaterEqual == 1) ? "checked" : ''; ?>>
-                                                                                                    <span></span>
-                                                                                                </label>
-                                                                                            </span>
-                                                                                            &nbsp; Enable >=&nbsp;&nbsp;&nbsp;
-                                                                                        </div>
-
-                                                                                        <div class="col-md-3 border">
-                                                                                            <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                                <label class="round-switch">
-                                                                                                    <input type="checkbox" name="is_displayIn_QR[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_displayIn_QR == 1) ? "checked" : ''; ?>>
-                                                                                                    <span></span>
-                                                                                                </label>
-                                                                                            </span>
-                                                                                            &nbsp; Display In-QR&nbsp;&nbsp;&nbsp;
-                                                                                        </div>
-
-                                                                                        <div class="col-md-3 border">
-                                                                                            <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                                <label class="round-switch">
-                                                                                                    <input type="checkbox" name="is_critical_point_mapping[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_critical_point_mapping == 1) ? "checked" : ''; ?>>
-                                                                                                    <span></span>
-                                                                                                </label>
-                                                                                            </span>
-                                                                                            &nbsp; Critical Point Mapping&nbsp;&nbsp;&nbsp;
-                                                                                        </div>
-                                                                                        <div class="col-md-3 border">
-                                                                                            <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                                <label class="round-switch">
-                                                                                                    <input type="checkbox" name="is_countermeasure_required[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_countermeasure_required == 1) ? "checked" : ''; ?>>
-                                                                                                    <span></span>
-                                                                                                </label>
-                                                                                            </span>
-                                                                                            &nbsp; Countermeasure Show&nbsp;&nbsp;&nbsp;
-                                                                                        </div>
-                                                                                        <div class="col-md-3 border">
-                                                                                            <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                                <label class="round-switch">
-                                                                                                    <input type="checkbox" name="is_targetdate_required[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_targetdate_required == 1) ? "checked" : ''; ?>>
-                                                                                                    <span></span>
-                                                                                                </label>
-                                                                                            </span>
-                                                                                            &nbsp; Targetdate Show&nbsp;&nbsp;&nbsp;
-                                                                                        </div>
-                                                                                        <div class="col-md-3 border">
-                                                                                            <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                                <label class="round-switch">
-                                                                                                    <input type="checkbox" name="show_external_view_flag[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->show_external_view_flag == 1) ? "checked" : ''; ?> class="show_external_view_flag">
-                                                                                                    <span></span>
-                                                                                                </label>
-                                                                                            </span>
-                                                                                            &nbsp; Show external view &nbsp;&nbsp;&nbsp;
-                                                                                        </div>
-
-                                                                                        <div class="col-md-3 border">
-                                                                                            <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                                <label class="round-switch">
-                                                                                                    <input type="checkbox" name="is_camera_only[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_camera_only == 1) ? "checked" : ''; ?>>
-                                                                                                    <span></span>
-                                                                                                </label>
-                                                                                            </span>
-                                                                                            &nbsp; Allow Camera Only &nbsp;&nbsp;&nbsp;
-                                                                                        </div>
-                                                                                        <div class="col-md-3 border">
-                                                                                            <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                                <label class="round-switch">
-                                                                                                    <input type="checkbox" name="is_autofill_answer[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->is_autofill_answer == 1) ? "checked" : ''; ?>>
-                                                                                                    <span></span>
-                                                                                                </label>
-                                                                                            </span>
-                                                                                            &nbsp; Autofill Answer&nbsp;&nbsp;&nbsp;
-                                                                                        </div>
-                                                                                        <?php if ($mainform_data->is_hira_checksheet) : ?>
+                                                                                        <div class="row pl-4 pr-4">
                                                                                             <div class="col-md-3 border">
                                                                                                 <span class="m-switch m-switch--outline m-switch--warning">
                                                                                                     <label class="round-switch">
-                                                                                                        <input type="checkbox" name="is_concern_question[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_concern_question == 1) ? "checked" : ''; ?> id="is_concern_question">
+                                                                                                        <input type="checkbox" name="is_displayIn_lesserEqual[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->displayInlesserEqual == 1) ? "checked" : ''; ?>>
                                                                                                         <span></span>
                                                                                                     </label>
                                                                                                 </span>
-                                                                                                &nbsp; Is Concern Question &nbsp;&nbsp;&nbsp;
+                                                                                                &nbsp; Enable <=&nbsp;&nbsp;&nbsp;
                                                                                             </div>
 
                                                                                             <div class="col-md-3 border">
                                                                                                 <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                                <label class="round-switch">
-                                                                                                    <input type="checkbox" name="is_rpn_question[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_rpn_question == 1) ? "checked" : ''; ?> id="is_rpn_question">
-                                                                                                    <span></span>
-                                                                                                </label>
-                                                                                            </span>
-                                                                                                &nbsp; Is RPN Question &nbsp;&nbsp;&nbsp;
-                                                                                            </div>
-                                                                                        <?php endif; ?>
-
-                                                                                        <div class="col-md-3 border">
-                                                                                            <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                                <label class="round-switch">
-                                                                                                    <input type="checkbox" id="is_info_display_view_<?= $qvalue->question_id ?>" name="is_info_display_view[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_info_display_view == 1) ? "checked" : ''; ?>>
-                                                                                                    <span></span>
-                                                                                                </label>
-                                                                                            </span>
-                                                                                            &nbsp; Display Info In Question&nbsp;&nbsp;&nbsp;
-                                                                                        </div>
-
-                                                                                        <span class="col-md-3 border" id="is_submit_onselect_<?= $qvalue->question_id ?>" style="<?= ($qvalue->answer_type != 'Radio') ? 'display: none' : ''; ?>;">
-                                                                                            <div>
-                                                                                                <span class="m-switch m-switch--outline m-switch--warning">
                                                                                                     <label class="round-switch">
-                                                                                                        <input type="checkbox" name="is_submit_onselect[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_submit_onselect == 1) ? "checked" : ''; ?>>
+                                                                                                        <input type="checkbox" name="is_displayIn_greaterEqual[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->displayIngreaterEqual == 1) ? "checked" : ''; ?>>
                                                                                                         <span></span>
                                                                                                     </label>
                                                                                                 </span>
-                                                                                                &nbsp; Is Submit Onselect
+                                                                                                &nbsp; Enable >=&nbsp;&nbsp;&nbsp;
                                                                                             </div>
-                                                                                        </span>
 
-                                                                                        <div class="col-md-3 border">
-                                                                                            <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                                <label class="round-switch">
-                                                                                                    <input type="checkbox" name="image_attachment[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->image_attachment == 1) ? "checked" : ''; ?> id="image_attachment">
-                                                                                                    <span></span>
-                                                                                                </label>
-                                                                                            </span>
-                                                                                            &nbsp; Enable Image Attachment
-                                                                                        </div>
-
-                                                                                        <span class="mandatory_image col-md-3 border" <?= (isset($qvalue) && $qvalue->image_attachment == 1) ? 'style="display: block;"' : 'style="display: none;"' ?>>
-                                                                                            <div>
-                                                                                                <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                                    <label class="round-switch">
-                                                                                                        <input type="checkbox" name="image_attachment_mandatory[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->image_attachment_mandatory == 1) ? "checked" : ''; ?>>
-                                                                                                        <span></span>
-                                                                                                    </label>
-                                                                                                </span>
-                                                                                                &nbsp; Image Attachment Mandatory
-                                                                                            </div>
-                                                                                        </span>
-                                                                                        <div class="col-md-3 border"><!-- @shraddha#06062024- do change in class -->
-                                                                                            <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                                <label class="round-switch">
-                                                                                                    <input type="checkbox" name="is_hide_question[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_hide_question == 1) ? "checked" : ''; ?>>
-                                                                                                    <span></span>
-                                                                                                </label>
-                                                                                            </span>
-                                                                                            &nbsp; Is hide question (Dynamic calculation)
-                                                                                        </div>
-                                                                                        <!-- @shraddha#06062024- add new block -->
-                                                                                        <?php if ($mainform_data->is_informationform == 1) { ?>
                                                                                             <div class="col-md-3 border">
                                                                                                 <span class="m-switch m-switch--outline m-switch--warning">
                                                                                                     <label class="round-switch">
-                                                                                                        <input type="checkbox" name="is_information_node_qn[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_information_node_qn == 1) ? "checked" : ''; ?>>
+                                                                                                        <input type="checkbox" name="is_displayIn_QR[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_displayIn_QR == 1) ? "checked" : ''; ?>>
                                                                                                         <span></span>
                                                                                                     </label>
                                                                                                 </span>
-                                                                                                &nbsp; Append Workflow Name
+                                                                                                &nbsp; Display In-QR&nbsp;&nbsp;&nbsp;
                                                                                             </div>
-                                                                                        <?php } ?>
-                                                                                        <!-- @end-shraddha code -->
-                                                                                                
-                                                                                        <!-- @kiran@16042025- Date Auto select based on flag-->
-                                                                                        <div class="col-md-3 border" id="is_defaultdate_selected_<?= $qvalue->question_id ?>" style="<?= ($qvalue->answer_type != 'Date') ? 'display: none' : ''; ?>;">
-                                                                                            <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                                <label class="round-switch">
-                                                                                                    <input type="checkbox" name="is_defaultdate_selected[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_defaultdate_selected == 1) ? "checked" : ''; ?>>
-                                                                                                    <span></span>
-                                                                                                </label>
+
+                                                                                            <div class="col-md-3 border">
+                                                                                                <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                                    <label class="round-switch">
+                                                                                                        <input type="checkbox" name="is_critical_point_mapping[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_critical_point_mapping == 1) ? "checked" : ''; ?>>
+                                                                                                        <span></span>
+                                                                                                    </label>
+                                                                                                </span>
+                                                                                                &nbsp; Critical Point Mapping&nbsp;&nbsp;&nbsp;
+                                                                                            </div>
+                                                                                            <div class="col-md-3 border">
+                                                                                                <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                                    <label class="round-switch">
+                                                                                                        <input type="checkbox" name="is_countermeasure_required[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_countermeasure_required == 1) ? "checked" : ''; ?>>
+                                                                                                        <span></span>
+                                                                                                    </label>
+                                                                                                </span>
+                                                                                                &nbsp; Countermeasure Show&nbsp;&nbsp;&nbsp;
+                                                                                            </div>
+                                                                                            <div class="col-md-3 border">
+                                                                                                <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                                    <label class="round-switch">
+                                                                                                        <input type="checkbox" name="is_targetdate_required[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_targetdate_required == 1) ? "checked" : ''; ?>>
+                                                                                                        <span></span>
+                                                                                                    </label>
+                                                                                                </span>
+                                                                                                &nbsp; Targetdate Show&nbsp;&nbsp;&nbsp;
+                                                                                            </div>
+                                                                                            <div class="col-md-3 border">
+                                                                                                <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                                    <label class="round-switch">
+                                                                                                        <input type="checkbox" name="show_external_view_flag[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->show_external_view_flag == 1) ? "checked" : ''; ?> class="show_external_view_flag">
+                                                                                                        <span></span>
+                                                                                                    </label>
+                                                                                                </span>
+                                                                                                &nbsp; Show external view &nbsp;&nbsp;&nbsp;
+                                                                                            </div>
+
+                                                                                            <div class="col-md-3 border">
+                                                                                                <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                                    <label class="round-switch">
+                                                                                                        <input type="checkbox" name="is_camera_only[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_camera_only == 1) ? "checked" : ''; ?>>
+                                                                                                        <span></span>
+                                                                                                    </label>
+                                                                                                </span>
+                                                                                                &nbsp; Allow Camera Only &nbsp;&nbsp;&nbsp;
+                                                                                            </div>
+                                                                                            <div class="col-md-3 border">
+                                                                                                <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                                    <label class="round-switch">
+                                                                                                        <input type="checkbox" name="is_autofill_answer[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->is_autofill_answer == 1) ? "checked" : ''; ?>>
+                                                                                                        <span></span>
+                                                                                                    </label>
+                                                                                                </span>
+                                                                                                &nbsp; Autofill Answer&nbsp;&nbsp;&nbsp;
+                                                                                            </div>
+                                                                                            <?php if ($mainform_data->is_hira_checksheet) : ?>
+                                                                                                <div class="col-md-3 border">
+                                                                                                    <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                                        <label class="round-switch">
+                                                                                                            <input type="checkbox" name="is_concern_question[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_concern_question == 1) ? "checked" : ''; ?> id="is_concern_question">
+                                                                                                            <span></span>
+                                                                                                        </label>
+                                                                                                    </span>
+                                                                                                    &nbsp; Is Concern Question &nbsp;&nbsp;&nbsp;
+                                                                                                </div>
+
+                                                                                                <div class="col-md-3 border">
+                                                                                                    <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                                    <label class="round-switch">
+                                                                                                        <input type="checkbox" name="is_rpn_question[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_rpn_question == 1) ? "checked" : ''; ?> id="is_rpn_question">
+                                                                                                        <span></span>
+                                                                                                    </label>
+                                                                                                </span>
+                                                                                                    &nbsp; Is RPN Question &nbsp;&nbsp;&nbsp;
+                                                                                                </div>
+                                                                                            <?php endif; ?>
+
+                                                                                            <div class="col-md-3 border">
+                                                                                                <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                                    <label class="round-switch">
+                                                                                                        <input type="checkbox" id="is_info_display_view_<?= $qvalue->question_id ?>" name="is_info_display_view[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_info_display_view == 1) ? "checked" : ''; ?>>
+                                                                                                        <span></span>
+                                                                                                    </label>
+                                                                                                </span>
+                                                                                                &nbsp; Display Info In Question&nbsp;&nbsp;&nbsp;
+                                                                                            </div>
+
+                                                                                            <span class="col-md-3 border" id="is_submit_onselect_<?= $qvalue->question_id ?>" style="<?= ($qvalue->answer_type != 'Radio') ? 'display: none' : ''; ?>;">
+                                                                                                <div>
+                                                                                                    <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                                        <label class="round-switch">
+                                                                                                            <input type="checkbox" name="is_submit_onselect[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_submit_onselect == 1) ? "checked" : ''; ?>>
+                                                                                                            <span></span>
+                                                                                                        </label>
+                                                                                                    </span>
+                                                                                                    &nbsp; Is Submit Onselect
+                                                                                                </div>
                                                                                             </span>
-                                                                                            &nbsp; Default Date Auto-Selected
-                                                                                        </div>
-                                                                                        <!-- end@kiran -->
 
-                                                                                        <!-- </div> -->
-                                                                                        <!-- Show this while external view is enable -->
-                                                                                        <div class="row externalViewOptions pl-3 pr-3" style="<?= ($qvalue->show_external_view_flag == 1) ? '' : 'display: none;' ?> ">
-                                                                                            <!-- <div class="row form-group m-form__group row pl-0" style="border: 1px solid #ccc; border-radius: 0.30rem;"> -->
-                                                                                                <div class="col-md-3 border">
-                                                                                                    <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                                        <label class="round-switch">
-                                                                                                            <input type="checkbox" name="is_question_remark[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->is_answer_remark == 1) ? "checked" : ''; ?>>
-                                                                                                            <span></span>
-                                                                                                        </label>
-                                                                                                    </span>
-                                                                                                    &nbsp; Remark&nbsp;&nbsp;&nbsp;
-                                                                                                </div>
-                                                                                                <div class="col-md-3 border">
-                                                                                                    <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                                        <label class="round-switch">
-                                                                                                            <input type="checkbox" name="is_answer_remark_required[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->is_answer_remark_required == 1) ? "checked" : ''; ?>>
-                                                                                                            <span></span>
-                                                                                                        </label>
-                                                                                                    </span>
-                                                                                                    &nbsp; Remark Mandatory&nbsp;&nbsp;&nbsp;
-                                                                                                </div>
-                                                                                                <div class="col-md-3 border">
-                                                                                                    <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                                        <label class="round-switch">
-                                                                                                            <input type="checkbox" name="is_question_nc[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->is_nc_flag == 1) ? "checked" : ''; ?>>
-                                                                                                            <span></span>
-                                                                                                        </label>
-                                                                                                    </span>
-                                                                                                    &nbsp; NC &nbsp;&nbsp;&nbsp;
-                                                                                                </div>
-                                                                                                <div class="col-md-3 border">
-                                                                                                    <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                                        <label class="round-switch">
-                                                                                                            <input type="checkbox" name="is_na[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->is_na == 1) ? "checked" : ''; ?>>
-                                                                                                            <span></span>
-                                                                                                        </label>
-                                                                                                    </span>
-                                                                                                    &nbsp; NA &nbsp;&nbsp;&nbsp;
-                                                                                                </div>
-                                                                                                <div class="col-md-3 border">
-                                                                                                    <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                                        <label class="round-switch">
-                                                                                                            <input type="checkbox" name="is_question_improvement[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->is_improvement == 1) ? "checked" : ''; ?>>
-                                                                                                            <span></span>
-                                                                                                        </label>
-                                                                                                    </span>
-                                                                                                    &nbsp; Improvement &nbsp;&nbsp;&nbsp;
-                                                                                                </div>
+                                                                                            <div class="col-md-3 border">
+                                                                                                <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                                    <label class="round-switch">
+                                                                                                        <input type="checkbox" name="image_attachment[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->image_attachment == 1) ? "checked" : ''; ?> id="image_attachment">
+                                                                                                        <span></span>
+                                                                                                    </label>
+                                                                                                </span>
+                                                                                                &nbsp; Enable Image Attachment
+                                                                                            </div>
 
-                                                                                                <div class="col-md-3 border">
+                                                                                            <span class="mandatory_image col-md-3 border" <?= (isset($qvalue) && $qvalue->image_attachment == 1) ? 'style="display: block;"' : 'style="display: none;"' ?>>
+                                                                                                <div>
                                                                                                     <span class="m-switch m-switch--outline m-switch--warning">
                                                                                                         <label class="round-switch">
-                                                                                                            <input type="checkbox" name="is_question_rnc[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->is_rnc == 1) ? "checked" : ''; ?>>
+                                                                                                            <input type="checkbox" name="image_attachment_mandatory[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->image_attachment_mandatory == 1) ? "checked" : ''; ?>>
                                                                                                             <span></span>
                                                                                                         </label>
                                                                                                     </span>
-                                                                                                    &nbsp; RNC&nbsp;&nbsp;&nbsp;
+                                                                                                    &nbsp; Image Attachment Mandatory
                                                                                                 </div>
+                                                                                            </span>
+                                                                                            <div class="col-md-3 border"><!-- @shraddha#06062024- do change in class -->
+                                                                                                <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                                    <label class="round-switch">
+                                                                                                        <input type="checkbox" name="is_hide_question[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_hide_question == 1) ? "checked" : ''; ?>>
+                                                                                                        <span></span>
+                                                                                                    </label>
+                                                                                                </span>
+                                                                                                &nbsp; Is hide question (Dynamic calculation)
+                                                                                            </div>
+                                                                                            <!-- @shraddha#06062024- add new block -->
+                                                                                            <?php if ($mainform_data->is_informationform == 1) { ?>
                                                                                                 <div class="col-md-3 border">
                                                                                                     <span class="m-switch m-switch--outline m-switch--warning">
                                                                                                         <label class="round-switch">
-                                                                                                            <input type="checkbox" name="is_task_completion_image_required[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->is_task_completion_image_required == 1) ? "checked" : ''; ?>>
+                                                                                                            <input type="checkbox" name="is_information_node_qn[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_information_node_qn == 1) ? "checked" : ''; ?>>
                                                                                                             <span></span>
                                                                                                         </label>
                                                                                                     </span>
-                                                                                                    &nbsp; Task Completion Image Mandatory&nbsp;&nbsp;&nbsp;
+                                                                                                    &nbsp; Append Workflow Name
                                                                                                 </div>
+                                                                                            <?php } ?>
+                                                                                            <!-- @end-shraddha code -->
+                                                                                                    
+                                                                                            <!-- @kiran@16042025- Date Auto select based on flag-->
+                                                                                            <div class="col-md-3 border" id="is_defaultdate_selected_<?= $qvalue->question_id ?>" style="<?= ($qvalue->answer_type != 'Date') ? 'display: none' : ''; ?>;">
+                                                                                                <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                                    <label class="round-switch">
+                                                                                                        <input type="checkbox" name="is_defaultdate_selected[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_defaultdate_selected == 1) ? "checked" : ''; ?>>
+                                                                                                        <span></span>
+                                                                                                    </label>
+                                                                                                </span>
+                                                                                                &nbsp; Default Date Auto-Selected
+                                                                                            </div>
+                                                                                            <!-- end@kiran -->
 
-                                                                                                <div class="col-md-3 border">
-                                                                                                    <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                                        <label class="round-switch">
-                                                                                                            <input type="checkbox" name="is_dynamic_completion_date[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->is_dynamic_completion_date == 1) ? "checked" : ''; ?>>
-                                                                                                            <span></span>
-                                                                                                        </label>
-                                                                                                    </span>
-                                                                                                    &nbsp; Enable Dynamic Completion Date&nbsp;&nbsp;&nbsp;
-                                                                                                </div>
-                                                                                                <!-- number value edit mode @Maulik@11062024 -->
-                                                                                                <div class="col-md-3 border"><!--  @shraddha- commented by shraddha -->
-                                                                                                    <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                                        <label class="round-switch">
-                                                                                                            <input type="checkbox" class="isNumberVal" name="is_number_value[<?= $qvalue->question_id ?>]" id="numberValue_<?= $qvalue->question_id ?>" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->is_number_value != 0) ? "checked" : ''; ?> />
-                                                                                                            <span></span>
-                                                                                                        </label>
-                                                                                                    </span>
-                                                                                                    &nbsp; Number Value&nbsp;&nbsp;&nbsp;
-                                                                                                    <div class="alphaNumericVal mt-3" id="alphaNumeric_<?= $qvalue->question_id ?>" style="<?php if ($qvalue->is_number_value == 0) { echo 'display:none;'; } ?>">
-                                                                                                        <div class="m-radio-inline">
-                                                                                                            <label class="m-radio mt-3">
-                                                                                                                <input type="radio" id="value<?= $qvalue->question_id ?>" name="is_number_val<?= $qvalue->question_id ?>" value="1" <?= ($qvalue->is_number_value == 1) ? "checked" : 'checked'; ?> style="scale:1.3" /> Value
-                                                                                                                <span></span>
-                                                                                                            </label>
-                                                                                                            <label class="m-radio">
-                                                                                                                <input type="radio" name="is_number_val<?= $qvalue->question_id ?>" id="alpha_numeric<?= $qvalue->question_id ?>" value="2" <?= ($qvalue->is_number_value == 2) ? "checked" : ''; ?> style="scale:1.3" /> Alpha Numeric
-                                                                                                                <span></span>
-                                                                                                            </label>
-                                                                                                        </div>
-                                                                                                        <!-- <input type="radio" name="is_number_val<?= $qvalue->question_id ?>" id="value<?= $qvalue->question_id ?>" value="1" <?= ($qvalue->is_number_value == 1) ? "checked" : 'checked'; ?> style="scale:1.3" />&nbsp; Value&nbsp;&nbsp;&nbsp;default checked -->
-                                                                                                        <!-- <input type="radio" name="is_number_val<?= $qvalue->question_id ?>" id="alpha_numeric<?= $qvalue->question_id ?>" value="2" <?= ($qvalue->is_number_value == 2) ? "checked" : ''; ?> style="scale:1.3">&nbsp; Alpha Numeric&nbsp;&nbsp;&nbsp; -->
-                                                                                                    </div>
-                                                                                                </div>
-
-                                                                                                <!-- enable attachment edit mode @Maulik@11062024 -->
-                                                                                                <div class="col-md-3 border">
-                                                                                                    <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                                        <label class="round-switch">
-                                                                                                            <input type="checkbox" class="enableAttachment" name="enable_attachment[<?= $qvalue->question_id ?>]" id="enableAttachment_<?= $qvalue->question_id ?>" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->enable_attachment != 0) ? "checked" : ''; ?> />
-                                                                                                            <span></span>
-                                                                                                        </label>
-                                                                                                    </span>
-                                                                                                    &nbsp; Enable Attachment&nbsp;&nbsp;&nbsp;
-                                                                                                    <div class="emageAttachmentVal mt-3" id="enable_attachment<?= $qvalue->question_id ?>" style="<?php if ($qvalue->enable_attachment == 0) { echo 'display:none;'; } ?>">
-                                                                                                        <div class="m-radio-inline">
-                                                                                                            <label class="m-radio mt-3">
-                                                                                                                <input type="radio" id="mendatory<?= $qvalue->question_id ?>" name="enable_attachment_val<?= $qvalue->question_id ?>" value="1" <?= ($qvalue->enable_attachment == 1) ? "checked" : 'checked'; ?> style="scale:1.3" /> Mandatory
-                                                                                                                <span></span>
-                                                                                                            </label>
-                                                                                                            <label class="m-radio">
-                                                                                                                <input type="radio" name="enable_attachment_val<?= $qvalue->question_id ?>" id="non_mendatory<?= $qvalue->question_id ?>" value="2" <?= ($qvalue->enable_attachment == 2) ? "checked" : ''; ?> style="scale:1.3" /> Non Mandatory
-                                                                                                                <span></span>
-                                                                                                            </label>
-                                                                                                        </div>
-                                                                                                        <!-- <input type="radio" name="enable_attachment_val<?= $qvalue->question_id ?>" id="mendatory<?= $qvalue->question_id ?>" value="1" <?= ($qvalue->enable_attachment == 1) ? "checked" : 'checked'; ?> style="scale:1.3" />&nbsp; Mandatory&nbsp;&nbsp;&nbsp;<!-- default checked -->
-                                                                                                        <!-- <input type="radio" name="enable_attachment_val<?= $qvalue->question_id ?>" id="non_mendatory<?= $qvalue->question_id ?>" value="2" <?= ($qvalue->enable_attachment == 2) ? "checked" : ''; ?> style="scale:1.3">&nbsp; Non Mandatory&nbsp;&nbsp;&nbsp; --> -->
-                                                                                                    </div>
-                                                                                                </div>
                                                                                             <!-- </div> -->
+                                                                                            <!-- Show this while external view is enable -->
+                                                                                            <div class="row externalViewOptions pl-3 pr-3" style="<?= ($qvalue->show_external_view_flag == 1) ? '' : 'display: none;' ?> ">
+                                                                                                <!-- <div class="row form-group m-form__group row pl-0" style="border: 1px solid #ccc; border-radius: 0.30rem;"> -->
+                                                                                                    <div class="col-md-3 border">
+                                                                                                        <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                                            <label class="round-switch">
+                                                                                                                <input type="checkbox" name="is_question_remark[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->is_answer_remark == 1) ? "checked" : ''; ?>>
+                                                                                                                <span></span>
+                                                                                                            </label>
+                                                                                                        </span>
+                                                                                                        &nbsp; Remark&nbsp;&nbsp;&nbsp;
+                                                                                                    </div>
+                                                                                                    <div class="col-md-3 border">
+                                                                                                        <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                                            <label class="round-switch">
+                                                                                                                <input type="checkbox" name="is_answer_remark_required[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->is_answer_remark_required == 1) ? "checked" : ''; ?>>
+                                                                                                                <span></span>
+                                                                                                            </label>
+                                                                                                        </span>
+                                                                                                        &nbsp; Remark Mandatory&nbsp;&nbsp;&nbsp;
+                                                                                                    </div>
+                                                                                                    <div class="col-md-3 border">
+                                                                                                        <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                                            <label class="round-switch">
+                                                                                                                <input type="checkbox" name="is_question_nc[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->is_nc_flag == 1) ? "checked" : ''; ?>>
+                                                                                                                <span></span>
+                                                                                                            </label>
+                                                                                                        </span>
+                                                                                                        &nbsp; NC &nbsp;&nbsp;&nbsp;
+                                                                                                    </div>
+                                                                                                    <div class="col-md-3 border">
+                                                                                                        <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                                            <label class="round-switch">
+                                                                                                                <input type="checkbox" name="is_na[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->is_na == 1) ? "checked" : ''; ?>>
+                                                                                                                <span></span>
+                                                                                                            </label>
+                                                                                                        </span>
+                                                                                                        &nbsp; NA &nbsp;&nbsp;&nbsp;
+                                                                                                    </div>
+                                                                                                    <div class="col-md-3 border">
+                                                                                                        <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                                            <label class="round-switch">
+                                                                                                                <input type="checkbox" name="is_question_improvement[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->is_improvement == 1) ? "checked" : ''; ?>>
+                                                                                                                <span></span>
+                                                                                                            </label>
+                                                                                                        </span>
+                                                                                                        &nbsp; Improvement &nbsp;&nbsp;&nbsp;
+                                                                                                    </div>
+
+                                                                                                    <div class="col-md-3 border">
+                                                                                                        <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                                            <label class="round-switch">
+                                                                                                                <input type="checkbox" name="is_question_rnc[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->is_rnc == 1) ? "checked" : ''; ?>>
+                                                                                                                <span></span>
+                                                                                                            </label>
+                                                                                                        </span>
+                                                                                                        &nbsp; RNC&nbsp;&nbsp;&nbsp;
+                                                                                                    </div>
+                                                                                                    <div class="col-md-3 border">
+                                                                                                        <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                                            <label class="round-switch">
+                                                                                                                <input type="checkbox" name="is_task_completion_image_required[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->is_task_completion_image_required == 1) ? "checked" : ''; ?>>
+                                                                                                                <span></span>
+                                                                                                            </label>
+                                                                                                        </span>
+                                                                                                        &nbsp; Task Completion Image Mandatory&nbsp;&nbsp;&nbsp;
+                                                                                                    </div>
+
+                                                                                                    <div class="col-md-3 border">
+                                                                                                        <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                                            <label class="round-switch">
+                                                                                                                <input type="checkbox" name="is_dynamic_completion_date[<?= $qvalue->question_id ?>]" value="1" <?= ($qvalue->is_dynamic_completion_date == 1) ? "checked" : ''; ?>>
+                                                                                                                <span></span>
+                                                                                                            </label>
+                                                                                                        </span>
+                                                                                                        &nbsp; Enable Dynamic Completion Date&nbsp;&nbsp;&nbsp;
+                                                                                                    </div>
+                                                                                                    <!-- number value edit mode @Maulik@11062024 -->
+                                                                                                    <div class="col-md-3 border"><!--  @shraddha- commented by shraddha -->
+                                                                                                        <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                                            <label class="round-switch">
+                                                                                                                <input type="checkbox" class="isNumberVal" name="is_number_value[<?= $qvalue->question_id ?>]" id="numberValue_<?= $qvalue->question_id ?>" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->is_number_value != 0) ? "checked" : ''; ?> />
+                                                                                                                <span></span>
+                                                                                                            </label>
+                                                                                                        </span>
+                                                                                                        &nbsp; Number Value&nbsp;&nbsp;&nbsp;
+                                                                                                        <div class="alphaNumericVal mt-3" id="alphaNumeric_<?= $qvalue->question_id ?>" style="<?php if ($qvalue->is_number_value == 0) { echo 'display:none;'; } ?>">
+                                                                                                            <div class="m-radio-inline">
+                                                                                                                <label class="m-radio mt-3">
+                                                                                                                    <input type="radio" id="value<?= $qvalue->question_id ?>" name="is_number_val<?= $qvalue->question_id ?>" value="1" <?= ($qvalue->is_number_value == 1) ? "checked" : 'checked'; ?> style="scale:1.3" /> Value
+                                                                                                                    <span></span>
+                                                                                                                </label>
+                                                                                                                <label class="m-radio">
+                                                                                                                    <input type="radio" name="is_number_val<?= $qvalue->question_id ?>" id="alpha_numeric<?= $qvalue->question_id ?>" value="2" <?= ($qvalue->is_number_value == 2) ? "checked" : ''; ?> style="scale:1.3" /> Alpha Numeric
+                                                                                                                    <span></span>
+                                                                                                                </label>
+                                                                                                            </div>
+                                                                                                            <!-- <input type="radio" name="is_number_val<?= $qvalue->question_id ?>" id="value<?= $qvalue->question_id ?>" value="1" <?= ($qvalue->is_number_value == 1) ? "checked" : 'checked'; ?> style="scale:1.3" />&nbsp; Value&nbsp;&nbsp;&nbsp;default checked -->
+                                                                                                            <!-- <input type="radio" name="is_number_val<?= $qvalue->question_id ?>" id="alpha_numeric<?= $qvalue->question_id ?>" value="2" <?= ($qvalue->is_number_value == 2) ? "checked" : ''; ?> style="scale:1.3">&nbsp; Alpha Numeric&nbsp;&nbsp;&nbsp; -->
+                                                                                                        </div>
+                                                                                                    </div>
+
+                                                                                                    <!-- enable attachment edit mode @Maulik@11062024 -->
+                                                                                                    <div class="col-md-3 border">
+                                                                                                        <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                                            <label class="round-switch">
+                                                                                                                <input type="checkbox" class="enableAttachment" name="enable_attachment[<?= $qvalue->question_id ?>]" id="enableAttachment_<?= $qvalue->question_id ?>" value="1" <?= ($qvalue->show_external_view_flag == 1 && $qvalue->enable_attachment != 0) ? "checked" : ''; ?> />
+                                                                                                                <span></span>
+                                                                                                            </label>
+                                                                                                        </span>
+                                                                                                        &nbsp; Enable Attachment&nbsp;&nbsp;&nbsp;
+                                                                                                        <div class="emageAttachmentVal mt-3" id="enable_attachment<?= $qvalue->question_id ?>" style="<?php if ($qvalue->enable_attachment == 0) { echo 'display:none;'; } ?>">
+                                                                                                            <div class="m-radio-inline">
+                                                                                                                <label class="m-radio mt-3">
+                                                                                                                    <input type="radio" id="mendatory<?= $qvalue->question_id ?>" name="enable_attachment_val<?= $qvalue->question_id ?>" value="1" <?= ($qvalue->enable_attachment == 1) ? "checked" : 'checked'; ?> style="scale:1.3" /> Mandatory
+                                                                                                                    <span></span>
+                                                                                                                </label>
+                                                                                                                <label class="m-radio">
+                                                                                                                    <input type="radio" name="enable_attachment_val<?= $qvalue->question_id ?>" id="non_mendatory<?= $qvalue->question_id ?>" value="2" <?= ($qvalue->enable_attachment == 2) ? "checked" : ''; ?> style="scale:1.3" /> Non Mandatory
+                                                                                                                    <span></span>
+                                                                                                                </label>
+                                                                                                            </div>
+                                                                                                            <!-- <input type="radio" name="enable_attachment_val<?= $qvalue->question_id ?>" id="mendatory<?= $qvalue->question_id ?>" value="1" <?= ($qvalue->enable_attachment == 1) ? "checked" : 'checked'; ?> style="scale:1.3" />&nbsp; Mandatory&nbsp;&nbsp;&nbsp;<!-- default checked -->
+                                                                                                            <!-- <input type="radio" name="enable_attachment_val<?= $qvalue->question_id ?>" id="non_mendatory<?= $qvalue->question_id ?>" value="2" <?= ($qvalue->enable_attachment == 2) ? "checked" : ''; ?> style="scale:1.3">&nbsp; Non Mandatory&nbsp;&nbsp;&nbsp; --> -->
+                                                                                                        </div>
+                                                                                                    </div>
+                                                                                                <!-- </div> -->
+                                                                                            </div>
+                                                                                            <!-- end -->
                                                                                         </div>
-                                                                                        <!-- end -->
                                                                                     </div>
-                                                                                </div>
-                                                                                <div class="tab-pane fade" id="nav-flags<?= $qvalue->question_id ?>" role="tabpanel" aria-labelledby="nav-flags-tab">
-                                                                                    <div class="row">
-                                                                                        <div class="col-md-6">
-                                                                                            <div class="form-group">
-                                                                                                <label for="example-email-input" class="form-label">
-                                                                                                    Maximum Question Number
-                                                                                                </label>
-                                                                                                <input placeholder="Enter Maximum Question Number" class="form-control m-input" type="number" value="<?= isset($qvalue) ? $qvalue->fvf_max_question_number : ''; ?>" name="fvf_max_question_number[<?= $qvalue->question_id ?>]">
+                                                                                    <div class="tab-pane fade" id="nav-flags<?= $qvalue->question_id ?>" role="tabpanel" aria-labelledby="nav-flags-tab">
+                                                                                        <div class="row">
+                                                                                            <div class="col-md-6">
+                                                                                                <div class="form-group">
+                                                                                                    <label for="example-email-input" class="form-label">
+                                                                                                        Maximum Question Number
+                                                                                                    </label>
+                                                                                                    <input placeholder="Enter Maximum Question Number" class="form-control m-input" type="number" value="<?= isset($qvalue) ? $qvalue->fvf_max_question_number : ''; ?>" name="fvf_max_question_number[<?= $qvalue->question_id ?>]">
+                                                                                                </div>
+                                                                                            </div>
+                                                                                            <div class="col-md-6">
+                                                                                                <div class="form-group">
+                                                                                                    <label class="form-label mr-3">
+                                                                                                    Local Image Directory
+                                                                                                    </label>                                                                                                                                                                                                
+                                                                                                    <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                                        <label class="round-switch">
+                                                                                                            <input type="checkbox" name="is_local_directory[<?= $qvalue->question_id ?>]" value="1" <?= $qvalue->is_local_directory ? 'checked' : ''; ?>>
+                                                                                                            <span></span>
+                                                                                                        </label>
+                                                                                                    </span>
+                                                                                                    
+
+                                                                                                    <input placeholder="Enter image directory" class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->local_directory_path : ''; ?>" name="local_directory_path[<?= $qvalue->question_id ?>]">
+                                                                                                </div>
                                                                                             </div>
                                                                                         </div>
-                                                                                        <div class="col-md-6">
-                                                                                            <div class="form-group">
-                                                                                                <label class="form-label mr-3">
+                                                                                        <!-- <div class="form-group m-form__group row">
+                                                                                            <label for="example-email-input" class="form-label">
                                                                                                 Local Image Directory
-                                                                                                </label>                                                                                                                                                                                                
-                                                                                                <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                                    <label class="round-switch">
-                                                                                                        <input type="checkbox" name="is_local_directory[<?= $qvalue->question_id ?>]" value="1" <?= $qvalue->is_local_directory ? 'checked' : ''; ?>>
-                                                                                                        <span></span>
-                                                                                                    </label>
-                                                                                                </span>
-                                                                                                
-
-                                                                                                <input placeholder="Enter image directory" class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->local_directory_path : ''; ?>" name="local_directory_path[<?= $qvalue->question_id ?>]">
-                                                                                            </div>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                    <!-- <div class="form-group m-form__group row">
-                                                                                        <label for="example-email-input" class="form-label">
-                                                                                            Local Image Directory
-                                                                                            <label class="round-switch mb-0">
-                                                                                                <input type="checkbox" name="is_local_directory[<?= $qvalue->question_id ?>]" value="1" <?= $qvalue->is_local_directory ? 'checked' : ''; ?>>
-                                                                                                <span class="round-slider"></span>
+                                                                                                <label class="round-switch mb-0">
+                                                                                                    <input type="checkbox" name="is_local_directory[<?= $qvalue->question_id ?>]" value="1" <?= $qvalue->is_local_directory ? 'checked' : ''; ?>>
+                                                                                                    <span class="round-slider"></span>
+                                                                                                </label>
                                                                                             </label>
-                                                                                        </label>
-                                                                                        <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->local_directory_path : ''; ?>" name="local_directory_path[<?= $qvalue->question_id ?>]">
-                                                                                    </div> -->
+                                                                                            <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->local_directory_path : ''; ?>" name="local_directory_path[<?= $qvalue->question_id ?>]">
+                                                                                        </div> -->
 
-                                                                                    <div class="row">
-                                                                                        <div class="col-md-6">
-                                                                                            <div class="form-group">
-                                                                                                <label for="example-email-input" class="form-label">
-                                                                                                    Question Image
-                                                                                                </label>
-                                                                                                <?php if (empty($qvalue->fvf_main_field_image)) {
-                                                                                                    $is_display = 'display:none;';
-                                                                                                } else {
-                                                                                                    $is_display = 'display:block;';
-                                                                                                } ?>
-                                                                                                <span style="margin-left: 80%;<?= $is_display ?>" id="removeImageIcon<?= $qvalue->question_id ?>"><a href="#" onclick="removeImage('<?= $qvalue->fvf_main_field_image ?>','<?= $qvalue->question_id ?>')">Remove Image</a></span>
-                                                                                                <input class="form-control m-input" type="file" value="" accept="image/png, image/jpeg, image/jpg" name="question_image[<?= $qvalue->question_id ?>]" onchange="readImageUpload1(this,<?= $qvalue->question_id ?>);" id="questionInfoImage<?= $qvalue->question_id ?>">
-                                                                                                <img id="imagepreview<?= $qvalue->question_id ?>" src="" alt="" />
-
-                                                                                                <?php if (isset($qvalue) && $qvalue->fvf_main_field_image != "") {
-                                                                                                    $question_image = site_url() . FVF_QUESTION_IMAGE_PATH . $qvalue->fvf_main_field_image;
-                                                                                                    if ($question_image) {
-                                                                                                ?>
-                                                                                                        <input type="hidden" name="existing_question_image[<?= $qvalue->question_id ?>]" value="<?= $qvalue->fvf_main_field_image; ?>">
-                                                                                                    <?php
-                                                                                                    }
-                                                                                                    ?>
-                                                                                                    <img id="questionInfoImageSave<?= $qvalue->question_id ?>" style="border: 1px solid black;" src="<?= $question_image; ?>" width="100" height="100">
-                                                                                                <?php } ?>
-                                                                                            </div>
-                                                                                        </div>
-                                                                                        <!-- // add question video #vipin@20may2023  -->
-                                                                                        <div class="col-md-6">
-                                                                                            <div class="form-group">
-                                                                                                <label for="example-email-input" class="form-label">
-                                                                                                    Question Video
-                                                                                                </label>
-                                                                                                <?php
-                                                                                                $is_display_v = '';
-                                                                                                if (empty($qvalue->fvf_main_field_video)) {
-                                                                                                    $is_display_v = 'display:none;';
-                                                                                                } ?>
-                                                                                                <span style="margin-left: 79%;<?= $is_display_v ?>" id="removeVideoIcon<?= $qvalue->question_id ?>"><a href="#" onclick="removeVideo('<?= $qvalue->fvf_main_field_video ?>','<?= $qvalue->question_id ?>')">Remove Video</a></span>
-                                                                                                <input class="form-control m-input" accept="video/mp4,video/x-m4v,video/*" type="file" value="" name="question_video[<?= $qvalue->question_id ?>]" onchange="readVideoUpload(event,<?= $qvalue->question_id ?>);" id="questionInfoVideo<?= $qvalue->question_id ?>">
-                                                                                                <!-- <img id="videopreview" src="" alt=""  /> -->
-                                                                                                <?php $cond = 'style="display:none;"';
-                                                                                                if (isset($qvalue) && $qvalue->fvf_main_field_video != "") {
-                                                                                                    $question_video = site_url() . 'uploads/form_via_form/question_video/' . $qvalue->fvf_main_field_video;
-                                                                                                    $cond = 'src="' . $question_video . '"';
-                                                                                                ?>
-                                                                                                    <input type="hidden" name="existing_question_video[<?= $qvalue->question_id ?>]" value="<?= $qvalue->fvf_main_field_video; ?>">
-                                                                                                <?php
-                                                                                                } ?>
-                                                                                                <video <?= $cond; ?> id="videopreview<?= $qvalue->question_id ?>" controls height="300" width="400"></video>
-                                                                                            </div>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                    <!-- // add question pdf #vipin@22june2023  -->
-                                                                                    <div class="row">
-                                                                                        <div class="col-md-6">
-                                                                                            <div class="form-group">
-                                                                                                <label for="example-email-input" class="form-label">
-                                                                                                    Question PDF
-                                                                                                </label>
-                                                                                                <?php $is_display_p = '';
-                                                                                                if (empty($qvalue->fvf_main_field_pdf)) {
-                                                                                                    $is_display_p = 'display:none;';
-                                                                                                } ?>
-                                                                                                <span style="margin-left: 79%;<?= $is_display_p ?>" id="removePDFIcon<?= $qvalue->question_id ?>"><a href="#" onclick="removePDF('<?= $qvalue->fvf_main_field_pdf ?>','<?= $qvalue->question_id ?>')">Remove PDF</a></span>
-                                                                                                <input class="form-control m-input" accept="application/pdf" type="file" value="" name="question_pdf[<?= $qvalue->question_id ?>]" onchange="readPDFUpload(event,<?= $qvalue->question_id ?>);" id="questionInfoPDF<?= $qvalue->question_id ?>">
-
-                                                                                                <?php $cond_p = 'style="display:none;"';
-                                                                                                if (isset($qvalue) && $qvalue->fvf_main_field_pdf != "") {
-                                                                                                    $question_pdf = site_url() . 'uploads/form_via_form/question_pdf/' . $qvalue->fvf_main_field_pdf;
-                                                                                                    $cond_p = 'src="' . $question_pdf . '"';
-                                                                                                ?>
-                                                                                                    <input type="hidden" name="existing_question_pdf[<?= $qvalue->question_id ?>]" value="<?= $qvalue->fvf_main_field_pdf; ?>">
-                                                                                                <?php
-                                                                                                } ?>
-                                                                                                <embed <?= $cond_p; ?> type="application/pdf" height="700px" width="500" id="pdfpreview<?= $qvalue->question_id ?>">
-                                                                                            </div>
-                                                                                        </div>
-                                                                                        <div class="col-md-6">
-                                                                                            <div class="form-group">
-                                                                                                <label>ESG Report Flags</label>
-                                                                                                <select class="form-control flagDrp" name="esg_report_flag[<?= $qvalue->question_id ?>]" style="width: 100%;" placeholder="Select Flag">
-                                                                                                    <option value="">Select Flag</option>
-                                                                                                    <?php foreach ($flags as $flg => $flg_vl) : ?>
-                                                                                                        <option value="<?= $flg; ?>" <?= $qvalue->esg_report_flag == $flg ? 'selected' : ''; ?>><?= $flg_vl; ?></option>
-                                                                                                    <?php endforeach; ?>
-                                                                                                </select>
-                                                                                            </div>
-                                                                                        </div>
-                                                                                    </div>
-
-                                                                                    <div class="row">
-                                                                                        <div class="col-md-6">
-                                                                                            <div class="form-group">
-                                                                                                <label class="form-label"> NC Label </label>
-                                                                                                <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->fvf_main_field_nc_name : 'NC'; ?>" name="question_nc[<?= $qvalue->question_id ?>]" placeholder="Enter NC Label">
-                                                                                            </div>
-                                                                                        </div>
-                                                                                        <!-- @shraddha@15062024 - add new field Number Value --->
-                                                                                        <div class="col-md-6">
-                                                                                            <div class="form-group">
-                                                                                                <label class="form-label"> Number Value </label>
-                                                                                                <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->number_value_label : ''; ?>" name="number_value_label[<?= $qvalue->question_id ?>]" placeholder="Enter Number Value">
-                                                                                            </div>
-                                                                                        </div>
-                                                                                        <!-- end shraddha code --->
-                                                                                        <!-- @kiran@03072025#feature_answer_remark_label -->
-                                                                                        <div class="col-md-6">
-                                                                                            <div class="form-group">
-                                                                                                <label class="form-label"> Answer Remark Label </label>
-                                                                                                <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->answer_remark_label : ''; ?>" name="answer_remark_label[<?= $qvalue->question_id ?>]" placeholder="Enter Answer Remark">
-                                                                                            </div>
-                                                                                        </div>
-                                                                                        <!-- @kiran@03072025#feature_answer_remark_label -->
-                                                                                    </div>
-                                                                                </div>
-
-                                                                                <div class="tab-pane fade" id="nav-formula<?= $qvalue->question_id ?>" role="tabpanel" aria-labelledby="nav-formula-tab">
-                                                                                    <div class="row">
-                                                                                        <div class="col-md-6">
-                                                                                            <div class="form-group">
-                                                                                                <label class="form-label">
-                                                                                                    Answer Formula : <span>(Example : ({questionid} + {question_id}) * 100 )</span>
-                                                                                                </label>
-                                                                                                <input placeholder="Enter Answer" class="form-control m-input" type="text" value="<?= $qvalue->esg_answer_formula; ?>" name="esg_answer_formula[<?= $qvalue->question_id ?>]">
-                                                                                            </div>
-                                                                                            <div class="form-group">
-                                                                                                <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                                    <label class="round-switch mr-2">
-                                                                                                        <input type="checkbox" class="checkbox_sizecls" name="is_energy_difference_report[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_energy_difference_report == 1) ? "checked" : ''; ?>>
-                                                                                                        <span></span>
+                                                                                        <div class="row">
+                                                                                            <div class="col-md-6">
+                                                                                                <div class="form-group">
+                                                                                                    <label for="example-email-input" class="form-label">
+                                                                                                        Question Image
                                                                                                     </label>
-                                                                                                </span>
-                                                                                                Is Energy Difference
+                                                                                                    <?php if (empty($qvalue->fvf_main_field_image)) {
+                                                                                                        $is_display = 'display:none;';
+                                                                                                    } else {
+                                                                                                        $is_display = 'display:block;';
+                                                                                                    } ?>
+                                                                                                    <span style="margin-left: 80%;<?= $is_display ?>" id="removeImageIcon<?= $qvalue->question_id ?>"><a href="#" onclick="removeImage('<?= $qvalue->fvf_main_field_image ?>','<?= $qvalue->question_id ?>')">Remove Image</a></span>
+                                                                                                    <input class="form-control m-input" type="file" value="" accept="image/png, image/jpeg, image/jpg" name="question_image[<?= $qvalue->question_id ?>]" onchange="readImageUpload1(this,<?= $qvalue->question_id ?>);" id="questionInfoImage<?= $qvalue->question_id ?>">
+                                                                                                    <img id="imagepreview<?= $qvalue->question_id ?>" src="" alt="" />
+
+                                                                                                    <?php if (isset($qvalue) && $qvalue->fvf_main_field_image != "") {
+                                                                                                        $question_image = site_url() . FVF_QUESTION_IMAGE_PATH . $qvalue->fvf_main_field_image;
+                                                                                                        if ($question_image) {
+                                                                                                    ?>
+                                                                                                            <input type="hidden" name="existing_question_image[<?= $qvalue->question_id ?>]" value="<?= $qvalue->fvf_main_field_image; ?>">
+                                                                                                        <?php
+                                                                                                        }
+                                                                                                        ?>
+                                                                                                        <img id="questionInfoImageSave<?= $qvalue->question_id ?>" style="border: 1px solid black;" src="<?= $question_image; ?>" width="100" height="100">
+                                                                                                    <?php } ?>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                            <!-- // add question video #vipin@20may2023  -->
+                                                                                            <div class="col-md-6">
+                                                                                                <div class="form-group">
+                                                                                                    <label for="example-email-input" class="form-label">
+                                                                                                        Question Video
+                                                                                                    </label>
+                                                                                                    <?php
+                                                                                                    $is_display_v = '';
+                                                                                                    if (empty($qvalue->fvf_main_field_video)) {
+                                                                                                        $is_display_v = 'display:none;';
+                                                                                                    } ?>
+                                                                                                    <span style="margin-left: 79%;<?= $is_display_v ?>" id="removeVideoIcon<?= $qvalue->question_id ?>"><a href="#" onclick="removeVideo('<?= $qvalue->fvf_main_field_video ?>','<?= $qvalue->question_id ?>')">Remove Video</a></span>
+                                                                                                    <input class="form-control m-input" accept="video/mp4,video/x-m4v,video/*" type="file" value="" name="question_video[<?= $qvalue->question_id ?>]" onchange="readVideoUpload(event,<?= $qvalue->question_id ?>);" id="questionInfoVideo<?= $qvalue->question_id ?>">
+                                                                                                    <!-- <img id="videopreview" src="" alt=""  /> -->
+                                                                                                    <?php $cond = 'style="display:none;"';
+                                                                                                    if (isset($qvalue) && $qvalue->fvf_main_field_video != "") {
+                                                                                                        $question_video = site_url() . 'uploads/form_via_form/question_video/' . $qvalue->fvf_main_field_video;
+                                                                                                        $cond = 'src="' . $question_video . '"';
+                                                                                                    ?>
+                                                                                                        <input type="hidden" name="existing_question_video[<?= $qvalue->question_id ?>]" value="<?= $qvalue->fvf_main_field_video; ?>">
+                                                                                                    <?php
+                                                                                                    } ?>
+                                                                                                    <video <?= $cond; ?> id="videopreview<?= $qvalue->question_id ?>" controls height="300" width="400"></video>
+                                                                                                </div>
                                                                                             </div>
                                                                                         </div>
-                                                                                        <div class="col-md-6">
-                                                                                            <div class="form-group">
-                                                                                                <label class="form-label">
-                                                                                                    Energy Consumption Formula
-                                                                                                </label>
-                                                                                                <input placeholder="Enter Energy Consumption" class="form-control m-input" type="text" value="<?= $qvalue->is_energy_consumption_formula; ?>" name="is_energy_consumption_formula[<?= $qvalue->question_id ?>]">
+                                                                                        <!-- // add question pdf #vipin@22june2023  -->
+                                                                                        <div class="row">
+                                                                                            <div class="col-md-6">
+                                                                                                <div class="form-group">
+                                                                                                    <label for="example-email-input" class="form-label">
+                                                                                                        Question PDF
+                                                                                                    </label>
+                                                                                                    <?php $is_display_p = '';
+                                                                                                    if (empty($qvalue->fvf_main_field_pdf)) {
+                                                                                                        $is_display_p = 'display:none;';
+                                                                                                    } ?>
+                                                                                                    <span style="margin-left: 79%;<?= $is_display_p ?>" id="removePDFIcon<?= $qvalue->question_id ?>"><a href="#" onclick="removePDF('<?= $qvalue->fvf_main_field_pdf ?>','<?= $qvalue->question_id ?>')">Remove PDF</a></span>
+                                                                                                    <input class="form-control m-input" accept="application/pdf" type="file" value="" name="question_pdf[<?= $qvalue->question_id ?>]" onchange="readPDFUpload(event,<?= $qvalue->question_id ?>);" id="questionInfoPDF<?= $qvalue->question_id ?>">
+
+                                                                                                    <?php $cond_p = 'style="display:none;"';
+                                                                                                    if (isset($qvalue) && $qvalue->fvf_main_field_pdf != "") {
+                                                                                                        $question_pdf = site_url() . 'uploads/form_via_form/question_pdf/' . $qvalue->fvf_main_field_pdf;
+                                                                                                        $cond_p = 'src="' . $question_pdf . '"';
+                                                                                                    ?>
+                                                                                                        <input type="hidden" name="existing_question_pdf[<?= $qvalue->question_id ?>]" value="<?= $qvalue->fvf_main_field_pdf; ?>">
+                                                                                                    <?php
+                                                                                                    } ?>
+                                                                                                    <embed <?= $cond_p; ?> type="application/pdf" height="700px" width="500" id="pdfpreview<?= $qvalue->question_id ?>">
+                                                                                                </div>
                                                                                             </div>
+                                                                                            <div class="col-md-6">
+                                                                                                <div class="form-group">
+                                                                                                    <label>ESG Report Flags</label>
+                                                                                                    <select class="form-control flagDrp" name="esg_report_flag[<?= $qvalue->question_id ?>]" style="width: 100%;" placeholder="Select Flag">
+                                                                                                        <option value="">Select Flag</option>
+                                                                                                        <?php foreach ($flags as $flg => $flg_vl) : ?>
+                                                                                                            <option value="<?= $flg; ?>" <?= $qvalue->esg_report_flag == $flg ? 'selected' : ''; ?>><?= $flg_vl; ?></option>
+                                                                                                        <?php endforeach; ?>
+                                                                                                    </select>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+
+                                                                                        <div class="row">
+                                                                                            <div class="col-md-6">
+                                                                                                <div class="form-group">
+                                                                                                    <label class="form-label"> NC Label </label>
+                                                                                                    <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->fvf_main_field_nc_name : 'NC'; ?>" name="question_nc[<?= $qvalue->question_id ?>]" placeholder="Enter NC Label">
+                                                                                                </div>
+                                                                                            </div>
+                                                                                            <!-- @shraddha@15062024 - add new field Number Value --->
+                                                                                            <div class="col-md-6">
+                                                                                                <div class="form-group">
+                                                                                                    <label class="form-label"> Number Value </label>
+                                                                                                    <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->number_value_label : ''; ?>" name="number_value_label[<?= $qvalue->question_id ?>]" placeholder="Enter Number Value">
+                                                                                                </div>
+                                                                                            </div>
+                                                                                            <!-- end shraddha code --->
+                                                                                            <!-- @kiran@03072025#feature_answer_remark_label -->
+                                                                                            <div class="col-md-6">
+                                                                                                <div class="form-group">
+                                                                                                    <label class="form-label"> Answer Remark Label </label>
+                                                                                                    <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->answer_remark_label : ''; ?>" name="answer_remark_label[<?= $qvalue->question_id ?>]" placeholder="Enter Answer Remark">
+                                                                                                </div>
+                                                                                            </div>
+                                                                                            <!-- @kiran@03072025#feature_answer_remark_label -->
+                                                                                        </div>
+                                                                                    </div>
+
+                                                                                    <div class="tab-pane fade" id="nav-formula<?= $qvalue->question_id ?>" role="tabpanel" aria-labelledby="nav-formula-tab">
+                                                                                        <div class="row">
+                                                                                            <div class="col-md-6">
+                                                                                                <div class="form-group">
+                                                                                                    <label class="form-label">
+                                                                                                        Answer Formula : <span>(Example : ({questionid} + {question_id}) * 100 )</span>
+                                                                                                    </label>
+                                                                                                    <input placeholder="Enter Answer" class="form-control m-input" type="text" value="<?= $qvalue->esg_answer_formula; ?>" name="esg_answer_formula[<?= $qvalue->question_id ?>]">
+                                                                                                </div>
+                                                                                                <div class="form-group">
+                                                                                                    <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                                        <label class="round-switch mr-2">
+                                                                                                            <input type="checkbox" class="checkbox_sizecls" name="is_energy_difference_report[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_energy_difference_report == 1) ? "checked" : ''; ?>>
+                                                                                                            <span></span>
+                                                                                                        </label>
+                                                                                                    </span>
+                                                                                                    Is Energy Difference
+                                                                                                </div>
+                                                                                            </div>
+                                                                                            <div class="col-md-6">
+                                                                                                <div class="form-group">
+                                                                                                    <label class="form-label">
+                                                                                                        Energy Consumption Formula
+                                                                                                    </label>
+                                                                                                    <input placeholder="Enter Energy Consumption" class="form-control m-input" type="text" value="<?= $qvalue->is_energy_consumption_formula; ?>" name="is_energy_consumption_formula[<?= $qvalue->question_id ?>]">
+                                                                                                </div>
+                                                                                                <div style="width:100%;">
+                                                                                                    <span>Notes) : Possible Formula : A as Today reading B as Yesterday reading</span>
+                                                                                                    <ul>
+                                                                                                        <li>(A - B) * 20000</li>
+                                                                                                        <li>(A) * 20000</li>
+                                                                                                        <li>(B) * 20000</li>
+                                                                                                        <li>Leave blank for today reading</li>
+                                                                                                    </ul>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                        
+
+                                                                                        <!-- Energy report -->
+                                                                                        <!-- <hr>
+                                                                                        <div class="form-group m-form__group row">
+                                                                                            <label>Energy Consumption Formula</label>
                                                                                             <div style="width:100%;">
                                                                                                 <span>Notes) : Possible Formula : A as Today reading B as Yesterday reading</span>
                                                                                                 <ul>
@@ -2506,378 +2527,362 @@ if (!$isQuestionCreationAvailable):
                                                                                                     <li>Leave blank for today reading</li>
                                                                                                 </ul>
                                                                                             </div>
+                                                                                            <input class="form-control m-input" type="text" value="<?= $qvalue->is_energy_consumption_formula; ?>" name="is_energy_consumption_formula[<?= $qvalue->question_id ?>]">
                                                                                         </div>
+                                                                                        <div class="form-group m-form__group row">
+                                                                                            <label class="round-switch">
+                                                                                                <input type="checkbox" class="checkbox_sizecls" name="is_energy_difference_report[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_energy_difference_report == 1) ? "checked" : ''; ?>>
+                                                                                                <span class="round-slider"></span>
+                                                                                            </label>
+                                                                                            &nbsp; Is Energy Difference&nbsp;&nbsp;&nbsp;
+                                                                                        </div> -->
+                                                                                        <!-- end -->
                                                                                     </div>
-                                                                                    
 
-                                                                                    <!-- Energy report -->
-                                                                                    <!-- <hr>
-                                                                                    <div class="form-group m-form__group row">
-                                                                                        <label>Energy Consumption Formula</label>
-                                                                                        <div style="width:100%;">
-                                                                                            <span>Notes) : Possible Formula : A as Today reading B as Yesterday reading</span>
-                                                                                            <ul>
-                                                                                                <li>(A - B) * 20000</li>
-                                                                                                <li>(A) * 20000</li>
-                                                                                                <li>(B) * 20000</li>
-                                                                                                <li>Leave blank for today reading</li>
-                                                                                            </ul>
-                                                                                        </div>
-                                                                                        <input class="form-control m-input" type="text" value="<?= $qvalue->is_energy_consumption_formula; ?>" name="is_energy_consumption_formula[<?= $qvalue->question_id ?>]">
-                                                                                    </div>
-                                                                                    <div class="form-group m-form__group row">
-                                                                                        <label class="round-switch">
-                                                                                            <input type="checkbox" class="checkbox_sizecls" name="is_energy_difference_report[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_energy_difference_report == 1) ? "checked" : ''; ?>>
-                                                                                            <span class="round-slider"></span>
-                                                                                        </label>
-                                                                                        &nbsp; Is Energy Difference&nbsp;&nbsp;&nbsp;
-                                                                                    </div> -->
-                                                                                    <!-- end -->
-                                                                                </div>
-
-                                                                                <div class="tab-pane fade" id="nav-tag<?= $qvalue->question_id ?>" role="tabpanel" aria-labelledby="nav-tag-tab">
-                                                                                    <div class="row">
-                                                                                        <div class="col-md-6">
-                                                                                            <div class="form-group">
-                                                                                                <label class="form-label"> Tag Name </label>
-                                                                                                <select class="form-control my_global_tag_id" id="global_tag_id" name="global_tag_id[<?= $qvalue->question_id ?>]" style="width: 100%;">
-                                                                                                    <option value="">---Select Tag---</option>
-                                                                                                    <option value="0">No Tag</option> <!-- @maulik@18102024 - ## add option to unselect tag  -->
-                                                                                                    <?php
-                                                                                                    //Tag Edited
-                                                                                                    if ($qvalue->global_tag_id) {
-                                                                                                        $tag_data = $this->Sitefunction->getIdWiseData("global_tags", "global_tag_id", $qvalue->global_tag_id);
-                                                                                                        if ($tag_data) {
-                                                                                                            echo '<option value="' . $tag_data->global_tag_id . '" selected>' . $tag_data->global_tag_name . '</option>';
+                                                                                    <div class="tab-pane fade" id="nav-tag<?= $qvalue->question_id ?>" role="tabpanel" aria-labelledby="nav-tag-tab">
+                                                                                        <div class="row">
+                                                                                            <div class="col-md-6">
+                                                                                                <div class="form-group">
+                                                                                                    <label class="form-label"> Tag Name </label>
+                                                                                                    <select class="form-control my_global_tag_id" id="global_tag_id" name="global_tag_id[<?= $qvalue->question_id ?>]" style="width: 100%;">
+                                                                                                        <option value="">---Select Tag---</option>
+                                                                                                        <option value="0">No Tag</option> <!-- @maulik@18102024 - ## add option to unselect tag  -->
+                                                                                                        <?php
+                                                                                                        //Tag Edited
+                                                                                                        if ($qvalue->global_tag_id) {
+                                                                                                            $tag_data = $this->Sitefunction->getIdWiseData("global_tags", "global_tag_id", $qvalue->global_tag_id);
+                                                                                                            if ($tag_data) {
+                                                                                                                echo '<option value="' . $tag_data->global_tag_id . '" selected>' . $tag_data->global_tag_name . '</option>';
+                                                                                                            }
                                                                                                         }
-                                                                                                    }
-                                                                                                    ?>
-                                                                                                    <?php
-                                                                                                    foreach ($globaltag_list as $key => $tvalue) {
-                                                                                                    ?>
-                                                                                                        <option value="<?= $tvalue->global_tag_id; ?>" <?= isset($qvalue) && $qvalue->global_tag_id == $tvalue->global_tag_id ? 'selected' : ''; ?>><?= $tvalue->global_tag_name; ?></option>
-                                                                                                    <?php
-                                                                                                    }
-                                                                                                    ?>
-                                                                                                </select>
+                                                                                                        ?>
+                                                                                                        <?php
+                                                                                                        foreach ($globaltag_list as $key => $tvalue) {
+                                                                                                        ?>
+                                                                                                            <option value="<?= $tvalue->global_tag_id; ?>" <?= isset($qvalue) && $qvalue->global_tag_id == $tvalue->global_tag_id ? 'selected' : ''; ?>><?= $tvalue->global_tag_name; ?></option>
+                                                                                                        <?php
+                                                                                                        }
+                                                                                                        ?>
+                                                                                                    </select>
+                                                                                                </div>
                                                                                             </div>
-                                                                                        </div>
-                                                                                        <!-- @kiran@10012025#questionncapprovers -->
-                                                                                        <div class="col-md-6">
-                                                                                            <div class="form-group">
-                                                                                                <label class="form-label"> NC approvers </label>
-                                                                                                <select class="form-control question_nc_approvers_cls" id="question_nc_approvers" name="question_nc_approvers[<?= $qvalue->question_id ?>][]" style="width: 100%;" multiple>
-                                                                                                    <option value="">---Select Approvers---</option>
-                                                                                                    <?php
-                                                                                                    foreach ($ncapprovers as $key => $value) {
-                                                                                                        $ncapproversEx = $qvalue->question_nc_approvers ? explode(',', $qvalue->question_nc_approvers) : [];
-                                                                                                    ?>
-                                                                                                        <option value="<?= $value->user_id; ?>" <?= in_array($value->user_id, $ncapproversEx) ? 'selected' : ''; ?>><?= $value->name; ?></option>
-                                                                                                    <?php } ?>
-                                                                                                </select>
+                                                                                            <!-- @kiran@10012025#questionncapprovers -->
+                                                                                            <div class="col-md-6">
+                                                                                                <div class="form-group">
+                                                                                                    <label class="form-label"> NC approvers </label>
+                                                                                                    <select class="form-control question_nc_approvers_cls" id="question_nc_approvers" name="question_nc_approvers[<?= $qvalue->question_id ?>][]" style="width: 100%;" multiple>
+                                                                                                        <option value="">---Select Approvers---</option>
+                                                                                                        <?php
+                                                                                                        foreach ($ncapprovers as $key => $value) {
+                                                                                                            $ncapproversEx = $qvalue->question_nc_approvers ? explode(',', $qvalue->question_nc_approvers) : [];
+                                                                                                        ?>
+                                                                                                            <option value="<?= $value->user_id; ?>" <?= in_array($value->user_id, $ncapproversEx) ? 'selected' : ''; ?>><?= $value->name; ?></option>
+                                                                                                        <?php } ?>
+                                                                                                    </select>
+                                                                                                </div>
                                                                                             </div>
-                                                                                        </div>
-                                                                                        <!-- end@kiran -->
-                                                                                    </div>
-                                                                                </div>
-                                                                                <div class="tab-pane fade" id="nav-question-info<?= $qvalue->question_id ?>" role="tabpanel" aria-labelledby="nav-question-info-tab">
-                                                                                    <!-- @maulik@12-11-2024 ##-question-prefix -->
-                                                                                    <div class="row">
-                                                                                        <div class="col-md-12 mb-3">
-                                                                                            <div class="form-group">
-                                                                                                <label class="form-label" for="question-prefix">Question Prefix</label>
-                                                                                                <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->question_prefix : ''; ?>" name="question_prefix[<?= $qvalue->question_id ?>]" placeholder="Enter Prefix ##">
-                                                                                            </div>
+                                                                                            <!-- end@kiran -->
                                                                                         </div>
                                                                                     </div>
-                                                                                    <!-- end -->
-                                                                                    <div class="row">
-                                                                                        <div class="col-md-6 mb-3">
-                                                                                            <?php $jsonString = $qvalue->is_question_json; // is_question_json in json string
-                                                                                            $data = json_decode($jsonString, true); // Decode JSON string 
-                                                                                            //echo "<pre>";print_r($data); 
-                                                                                            //print_r($data['info1']['flag']); 
-                                                                                            ?>
-                                                                                            <div class="form-group">
-                                                                                                <label for="example-email-input" class="form-label">
-                                                                                                    Question Information 1
-                                                                                                </label>
-                                                                                                <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->fvf_main_field_info : ''; ?>" name="question_info[<?= $qvalue->question_id ?>]" placeholder="Enter Question">
-                                                                                            </div>
-                                                                                            <!--@gunjan@12072024-Add checkbox for Question Information2-->
-                                                                                            <div class="form-group">
-                                                                                                <div class="m-checkbox-inline">
-                                                                                                    <label class="m-checkbox m-checkbox--brand">
-                                                                                                        <input type="checkbox" id="informationCheckbox1_<?= $qvalue->question_id ?>" name="informationCheckbox1[<?= $qvalue->question_id ?>]" <?= isset($data['info1']['flag']) && $data['info1']['flag'] == '1' ? 'checked' : ''; ?>>Show info in I button
-                                                                                                        <span></span>
-                                                                                                    </label>
-
-                                                                                                    <!--@gunjan@12072024-Add color option for Question Information1-->
-                                                                                                    <!-- <label class="form-label">Select color</label> -->
-                                                                                                    <input class="ml-3" type="color" id="textColor" name="informationTextColor1[<?= $qvalue->question_id ?>]" value="<?= isset($data['info1']['color']) ? $data['info1']['color'] : ''; ?>">
-                                                                                                </div>
-                                                                                            </div>
-                                                                                            
-                                                                                            <!--@gunjan@12072024-Add checkbox for Question Information2-->
-                                                                                            <!-- <input type="checkbox" id="informationCheckbox1_<?= $qvalue->question_id ?>" name="informationCheckbox1[<?= $qvalue->question_id ?>]" <?= isset($data['info1']['flag']) && $data['info1']['flag'] == '1' ? 'checked' : ''; ?>> -->
-                                                                                            <!--@end-->
-                                                                                            <!--@gunjan@12072024-Add color option for Question Information1-->
-                                                                                            <!-- <label class="form-label">Select color</label> -->
-                                                                                            <!-- <input class="" type="color" id="textColor" name="informationTextColor1[<?= $qvalue->question_id ?>]" value="<?= isset($data['info1']['color']) ? $data['info1']['color'] : ''; ?>"> -->
-                                                                                            <!--@end-->
-                                                                                        </div>
-                                                                                        <div class="col-md-6 mb-3">
-                                                                                            <div class="form-group">
-                                                                                                <label class="form-label"> Question Information 2 </label>
-                                                                                                <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->fvf_main_field_info2 : ''; ?>" name="question_info_2[<?= $qvalue->question_id ?>]" placeholder="Enter Question">
-                                                                                            </div>
-                                                                                            <div class="form-group">
-                                                                                                <div class="m-checkbox-inline">
-                                                                                                    <label class="m-checkbox m-checkbox--brand">
-                                                                                                        <input type="checkbox" id="informationCheckbox2_<?= $qvalue->question_id ?>" name="informationCheckbox2[<?= $qvalue->question_id ?>]" <?= isset($data['info2']['flag']) && $data['info2']['flag'] == '1' ? 'checked' : ''; ?>>Show info in I button
-                                                                                                        <span></span>
-                                                                                                    </label>
-
-                                                                                                    <!--@gunjan@12072024-Add color option for Question Information1-->
-                                                                                                    <!-- <label class="form-label">Select color</label> -->
-                                                                                                    <input class="ml-3" type="color" id="textColor" name="informationTextColor2[<?= $qvalue->question_id ?>]" value="<?= isset($data['info2']['color']) ? $data['info2']['color'] : ''; ?>">
+                                                                                    <div class="tab-pane fade" id="nav-question-info<?= $qvalue->question_id ?>" role="tabpanel" aria-labelledby="nav-question-info-tab">
+                                                                                        <!-- @maulik@12-11-2024 ##-question-prefix -->
+                                                                                        <div class="row">
+                                                                                            <div class="col-md-12 mb-3">
+                                                                                                <div class="form-group">
+                                                                                                    <label class="form-label" for="question-prefix">Question Prefix</label>
+                                                                                                    <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->question_prefix : ''; ?>" name="question_prefix[<?= $qvalue->question_id ?>]" placeholder="Enter Prefix ##">
                                                                                                 </div>
                                                                                             </div>
                                                                                         </div>
-                                                                                        <div class="col-md-6 mb-3">
-                                                                                            <div class="form-group">
-                                                                                                <label class="form-label"> Question Information 3 </label>
-                                                                                                <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->fvf_main_field_info3 : ''; ?>" name="question_info_3[<?= $qvalue->question_id ?>]" placeholder="Enter Question">
-                                                                                            </div>
-                                                                                            <div class="form-group">
-                                                                                                <div class="m-checkbox-inline">
-                                                                                                    <label class="m-checkbox m-checkbox--brand">
-                                                                                                        <input type="checkbox" id="informationCheckbox3_<?= $qvalue->question_id ?>" name="informationCheckbox3[<?= $qvalue->question_id ?>]" <?= isset($data['info3']['flag']) && $data['info3']['flag'] == '1' ? 'checked' : ''; ?>>Show info in I button
-                                                                                                        <span></span>
+                                                                                        <!-- end -->
+                                                                                        <div class="row">
+                                                                                            <div class="col-md-6 mb-3">
+                                                                                                <?php $jsonString = $qvalue->is_question_json; // is_question_json in json string
+                                                                                                $data = json_decode($jsonString, true); // Decode JSON string 
+                                                                                                //echo "<pre>";print_r($data); 
+                                                                                                //print_r($data['info1']['flag']); 
+                                                                                                ?>
+                                                                                                <div class="form-group">
+                                                                                                    <label for="example-email-input" class="form-label">
+                                                                                                        Question Information 1
                                                                                                     </label>
+                                                                                                    <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->fvf_main_field_info : ''; ?>" name="question_info[<?= $qvalue->question_id ?>]" placeholder="Enter Question">
+                                                                                                </div>
+                                                                                                <!--@gunjan@12072024-Add checkbox for Question Information2-->
+                                                                                                <div class="form-group">
+                                                                                                    <div class="m-checkbox-inline">
+                                                                                                        <label class="m-checkbox m-checkbox--brand">
+                                                                                                            <input type="checkbox" id="informationCheckbox1_<?= $qvalue->question_id ?>" name="informationCheckbox1[<?= $qvalue->question_id ?>]" <?= isset($data['info1']['flag']) && $data['info1']['flag'] == '1' ? 'checked' : ''; ?>>Show info in I button
+                                                                                                            <span></span>
+                                                                                                        </label>
 
-                                                                                                    <!--@gunjan@12072024-Add color option for Question Information1-->
-                                                                                                    <!-- <label class="form-label">Select color</label> -->
-                                                                                                    <input class="ml-3" type="color" id="textColor" name="informationTextColor3[<?= $qvalue->question_id ?>]" value="<?= isset($data['info3']['color']) ? $data['info3']['color'] : ''; ?>">
+                                                                                                        <!--@gunjan@12072024-Add color option for Question Information1-->
+                                                                                                        <!-- <label class="form-label">Select color</label> -->
+                                                                                                        <input class="ml-3" type="color" id="textColor" name="informationTextColor1[<?= $qvalue->question_id ?>]" value="<?= isset($data['info1']['color']) ? $data['info1']['color'] : ''; ?>">
+                                                                                                    </div>
+                                                                                                </div>
+                                                                                                
+                                                                                                <!--@gunjan@12072024-Add checkbox for Question Information2-->
+                                                                                                <!-- <input type="checkbox" id="informationCheckbox1_<?= $qvalue->question_id ?>" name="informationCheckbox1[<?= $qvalue->question_id ?>]" <?= isset($data['info1']['flag']) && $data['info1']['flag'] == '1' ? 'checked' : ''; ?>> -->
+                                                                                                <!--@end-->
+                                                                                                <!--@gunjan@12072024-Add color option for Question Information1-->
+                                                                                                <!-- <label class="form-label">Select color</label> -->
+                                                                                                <!-- <input class="" type="color" id="textColor" name="informationTextColor1[<?= $qvalue->question_id ?>]" value="<?= isset($data['info1']['color']) ? $data['info1']['color'] : ''; ?>"> -->
+                                                                                                <!--@end-->
+                                                                                            </div>
+                                                                                            <div class="col-md-6 mb-3">
+                                                                                                <div class="form-group">
+                                                                                                    <label class="form-label"> Question Information 2 </label>
+                                                                                                    <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->fvf_main_field_info2 : ''; ?>" name="question_info_2[<?= $qvalue->question_id ?>]" placeholder="Enter Question">
+                                                                                                </div>
+                                                                                                <div class="form-group">
+                                                                                                    <div class="m-checkbox-inline">
+                                                                                                        <label class="m-checkbox m-checkbox--brand">
+                                                                                                            <input type="checkbox" id="informationCheckbox2_<?= $qvalue->question_id ?>" name="informationCheckbox2[<?= $qvalue->question_id ?>]" <?= isset($data['info2']['flag']) && $data['info2']['flag'] == '1' ? 'checked' : ''; ?>>Show info in I button
+                                                                                                            <span></span>
+                                                                                                        </label>
+
+                                                                                                        <!--@gunjan@12072024-Add color option for Question Information1-->
+                                                                                                        <!-- <label class="form-label">Select color</label> -->
+                                                                                                        <input class="ml-3" type="color" id="textColor" name="informationTextColor2[<?= $qvalue->question_id ?>]" value="<?= isset($data['info2']['color']) ? $data['info2']['color'] : ''; ?>">
+                                                                                                    </div>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                            <div class="col-md-6 mb-3">
+                                                                                                <div class="form-group">
+                                                                                                    <label class="form-label"> Question Information 3 </label>
+                                                                                                    <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->fvf_main_field_info3 : ''; ?>" name="question_info_3[<?= $qvalue->question_id ?>]" placeholder="Enter Question">
+                                                                                                </div>
+                                                                                                <div class="form-group">
+                                                                                                    <div class="m-checkbox-inline">
+                                                                                                        <label class="m-checkbox m-checkbox--brand">
+                                                                                                            <input type="checkbox" id="informationCheckbox3_<?= $qvalue->question_id ?>" name="informationCheckbox3[<?= $qvalue->question_id ?>]" <?= isset($data['info3']['flag']) && $data['info3']['flag'] == '1' ? 'checked' : ''; ?>>Show info in I button
+                                                                                                            <span></span>
+                                                                                                        </label>
+
+                                                                                                        <!--@gunjan@12072024-Add color option for Question Information1-->
+                                                                                                        <!-- <label class="form-label">Select color</label> -->
+                                                                                                        <input class="ml-3" type="color" id="textColor" name="informationTextColor3[<?= $qvalue->question_id ?>]" value="<?= isset($data['info3']['color']) ? $data['info3']['color'] : ''; ?>">
+                                                                                                    </div>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                            <div class="col-md-6 mb-3">
+                                                                                                <div class="form-group">
+                                                                                                    <label class="form-label"> Question Information 4 </label>
+                                                                                                    <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->fvf_main_field_info4 : ''; ?>" name="question_info_4[<?= $qvalue->question_id ?>]" placeholder="Enter Question">
+                                                                                                </div>
+                                                                                                <div class="form-group">
+                                                                                                    <div class="m-checkbox-inline">
+                                                                                                        <label class="m-checkbox m-checkbox--brand">
+                                                                                                            <input type="checkbox" id="informationCheckbox4_<?= $qvalue->question_id ?>" name="informationCheckbox4[<?= $qvalue->question_id ?>]" <?= isset($data['info4']['flag']) && $data['info4']['flag'] == '1' ? 'checked' : ''; ?>>Show info in I button
+                                                                                                            <span></span>
+                                                                                                        </label>
+
+                                                                                                        <!--@gunjan@12072024-Add color option for Question Information1-->
+                                                                                                        <!-- <label class="form-label">Select color</label> -->
+                                                                                                        <input class="ml-3" type="color" id="textColor" name="informationTextColor4[<?= $qvalue->question_id ?>]" value="<?= isset($data['info4']['color']) ? $data['info4']['color'] : ''; ?>">
+                                                                                                    </div>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                            <div class="col-md-6 mb-3">
+                                                                                                <div class="form-group">
+                                                                                                    <label class="form-label"> Question Information 5 </label>
+                                                                                                    <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->fvf_main_field_info5 : ''; ?>" name="question_info_5[<?= $qvalue->question_id ?>]" placeholder="Enter Question">
+                                                                                                </div>
+                                                                                                <div class="form-group">
+                                                                                                    <div class="m-checkbox-inline">
+                                                                                                        <label class="m-checkbox m-checkbox--brand">
+                                                                                                            <input type="checkbox" id="informationCheckbox5_<?= $qvalue->question_id ?>" name="informationCheckbox5[<?= $qvalue->question_id ?>]" <?= isset($data['info5']['flag']) && $data['info5']['flag'] == '1' ? 'checked' : ''; ?>>Show info in I button
+                                                                                                            <span></span>
+                                                                                                        </label>
+
+                                                                                                        <!--@gunjan@12072024-Add color option for Question Information1-->
+                                                                                                        <!-- <label class="form-label">Select color</label> -->
+                                                                                                        <input class="ml-3" type="color" id="textColor" name="informationTextColor5[<?= $qvalue->question_id ?>]" value="<?= isset($data['info5']['color']) ? $data['info5']['color'] : ''; ?>">
+                                                                                                    </div>
                                                                                                 </div>
                                                                                             </div>
                                                                                         </div>
-                                                                                        <div class="col-md-6 mb-3">
-                                                                                            <div class="form-group">
-                                                                                                <label class="form-label"> Question Information 4 </label>
-                                                                                                <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->fvf_main_field_info4 : ''; ?>" name="question_info_4[<?= $qvalue->question_id ?>]" placeholder="Enter Question">
-                                                                                            </div>
-                                                                                            <div class="form-group">
-                                                                                                <div class="m-checkbox-inline">
-                                                                                                    <label class="m-checkbox m-checkbox--brand">
-                                                                                                        <input type="checkbox" id="informationCheckbox4_<?= $qvalue->question_id ?>" name="informationCheckbox4[<?= $qvalue->question_id ?>]" <?= isset($data['info4']['flag']) && $data['info4']['flag'] == '1' ? 'checked' : ''; ?>>Show info in I button
-                                                                                                        <span></span>
-                                                                                                    </label>
+                                                                                        <hr/>
+                                                                                        <div class="row mt-5">
+                                                                                            <div class="col-md-6 mb-3">
+                                                                                                <div class="form-group">
+                                                                                                    <label class="form-label"> Question Specification 1 </label>
+                                                                                                    <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->fvf_main_question_specification_first : ''; ?>" name="question_specification1[<?= $qvalue->question_id ?>]" placeholder="Enter Question">
+                                                                                                </div>
+                                                                                                <div class="form-group">
+                                                                                                    <div class="m-checkbox-inline">
+                                                                                                        <label class="m-checkbox m-checkbox--brand">
+                                                                                                            <input type="checkbox" name="specificationCheckbox1[<?= $qvalue->question_id ?>]" <?= isset($data['speci1']['flag']) && $data['speci1']['flag'] == '1' ? 'checked' : ''; ?>>Show info in I button
+                                                                                                            <span></span>
+                                                                                                        </label>
 
-                                                                                                    <!--@gunjan@12072024-Add color option for Question Information1-->
-                                                                                                    <!-- <label class="form-label">Select color</label> -->
-                                                                                                    <input class="ml-3" type="color" id="textColor" name="informationTextColor4[<?= $qvalue->question_id ?>]" value="<?= isset($data['info4']['color']) ? $data['info4']['color'] : ''; ?>">
+                                                                                                        <!--@gunjan@12072024-Add color option for Question Information1-->
+                                                                                                        <!-- <label class="form-label">Select color</label> -->
+                                                                                                        <input class="ml-3" type="color" id="textColor" name="specificationTextColor1[<?= $qvalue->question_id ?>]" value="<?= isset($data['speci1']['color']) ? $data['speci1']['color'] : ''; ?>">
+                                                                                                    </div>
                                                                                                 </div>
                                                                                             </div>
-                                                                                        </div>
-                                                                                        <div class="col-md-6 mb-3">
-                                                                                            <div class="form-group">
-                                                                                                <label class="form-label"> Question Information 5 </label>
-                                                                                                <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->fvf_main_field_info5 : ''; ?>" name="question_info_5[<?= $qvalue->question_id ?>]" placeholder="Enter Question">
-                                                                                            </div>
-                                                                                            <div class="form-group">
-                                                                                                <div class="m-checkbox-inline">
-                                                                                                    <label class="m-checkbox m-checkbox--brand">
-                                                                                                        <input type="checkbox" id="informationCheckbox5_<?= $qvalue->question_id ?>" name="informationCheckbox5[<?= $qvalue->question_id ?>]" <?= isset($data['info5']['flag']) && $data['info5']['flag'] == '1' ? 'checked' : ''; ?>>Show info in I button
-                                                                                                        <span></span>
-                                                                                                    </label>
 
-                                                                                                    <!--@gunjan@12072024-Add color option for Question Information1-->
-                                                                                                    <!-- <label class="form-label">Select color</label> -->
-                                                                                                    <input class="ml-3" type="color" id="textColor" name="informationTextColor5[<?= $qvalue->question_id ?>]" value="<?= isset($data['info5']['color']) ? $data['info5']['color'] : ''; ?>">
+                                                                                            <div class="col-md-6 mb-3">
+                                                                                                <div class="form-group">
+                                                                                                    <label class="form-label"> Question Specification 2 </label>
+                                                                                                    <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->fvf_main_question_specification_second : ''; ?>" name="question_specification2[<?= $qvalue->question_id ?>]" placeholder="Enter Question">
+                                                                                                </div>
+                                                                                                <div class="form-group">
+                                                                                                    <div class="m-checkbox-inline">
+                                                                                                        <label class="m-checkbox m-checkbox--brand">
+                                                                                                            <input type="checkbox" name="specificationCheckbox2[<?= $qvalue->question_id ?>]" <?= isset($data['speci2']['flag']) && $data['speci2']['flag'] == '1' ? 'checked' : ''; ?>>Show info in I button
+                                                                                                            <span></span>
+                                                                                                        </label>
+
+                                                                                                        <!--@gunjan@12072024-Add color option for Question Information1-->
+                                                                                                        <!-- <label class="form-label">Select color</label> -->
+                                                                                                        <input class="ml-3" type="color" id="textColor" name="specificationTextColor2[<?= $qvalue->question_id ?>]" value="<?= isset($data['speci2']['color']) ? $data['speci2']['color'] : ''; ?>">
+                                                                                                    </div>
+                                                                                                </div>
+                                                                                            </div>
+
+                                                                                            <div class="col-md-6 mb-3">
+                                                                                                <div class="form-group">
+                                                                                                    <label class="form-label"> Question Specification 3 </label>
+                                                                                                    <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->fvf_main_question_specification_third : ''; ?>" name="question_specification3[<?= $qvalue->question_id ?>]" placeholder="Enter Question">
+                                                                                                </div>
+                                                                                                <div class="form-group">
+                                                                                                    <div class="m-checkbox-inline">
+                                                                                                        <label class="m-checkbox m-checkbox--brand">
+                                                                                                            <input type="checkbox" name="specificationCheckbox3[<?= $qvalue->question_id ?>]" <?= isset($data['speci3']['flag']) && $data['speci3']['flag'] == '1' ? 'checked' : ''; ?>>Show info in I button
+                                                                                                            <span></span>
+                                                                                                        </label>
+
+                                                                                                        <!--@gunjan@12072024-Add color option for Question Information1-->
+                                                                                                        <!-- <label class="form-label">Select color</label> -->
+                                                                                                        <input class="ml-3" type="color" id="textColor" name="specificationTextColor3[<?= $qvalue->question_id ?>]" value="<?= isset($data['speci3']['color']) ? $data['speci3']['color'] : ''; ?>">
+                                                                                                    </div>
+                                                                                                </div>
+                                                                                            </div>
+
+                                                                                            <div class="col-md-6 mb-3">
+                                                                                                <div class="form-group">
+                                                                                                    <label class="form-label"> Question Specification 4 </label>
+                                                                                                    <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->fvf_main_question_specification_fourth : ''; ?>" name="question_specification4[<?= $qvalue->question_id ?>]" placeholder="Enter Question">
+                                                                                                </div>
+                                                                                                <div class="form-group">
+                                                                                                    <div class="m-checkbox-inline">
+                                                                                                        <label class="m-checkbox m-checkbox--brand">
+                                                                                                            <input type="checkbox" name="specificationCheckbox4[<?= $qvalue->question_id ?>]" <?= isset($data['speci4']['flag']) && $data['speci4']['flag'] == '1' ? 'checked' : ''; ?>>Show info in I button
+                                                                                                            <span></span>
+                                                                                                        </label>
+
+                                                                                                        <!--@gunjan@12072024-Add color option for Question Information1-->
+                                                                                                        <!-- <label class="form-label">Select color</label> -->
+                                                                                                        <input class="ml-3" type="color" id="textColor" name="specificationTextColor4[<?= $qvalue->question_id ?>]" value="<?= isset($data['speci4']['color']) ? $data['speci4']['color'] : ''; ?>">
+                                                                                                    </div>
+                                                                                                </div>
+                                                                                            </div>
+
+                                                                                            <div class="col-md-6 mb-3">
+                                                                                                <div class="form-group">
+                                                                                                    <label class="form-label"> Question Specification 5 </label>
+                                                                                                    <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->fvf_main_question_specification_fifth : ''; ?>" name="question_specification5[<?= $qvalue->question_id ?>]" placeholder="Enter Question">
+                                                                                                </div>
+                                                                                                <div class="form-group">
+                                                                                                    <div class="m-checkbox-inline">
+                                                                                                        <label class="m-checkbox m-checkbox--brand">
+                                                                                                            <input type="checkbox" name="specificationCheckbox5[<?= $qvalue->question_id ?>]" <?= isset($data['speci5']['flag']) && $data['speci5']['flag'] == '1' ? 'checked' : ''; ?>>Show info in I button
+                                                                                                            <span></span>
+                                                                                                        </label>
+
+                                                                                                        <!--@gunjan@12072024-Add color option for Question Information1-->
+                                                                                                        <!-- <label class="form-label">Select color</label> -->
+                                                                                                        <input class="ml-3" type="color" id="textColor" name="specificationTextColor5[<?= $qvalue->question_id ?>]" value="<?= isset($data['speci5']['color']) ? $data['speci5']['color'] : ''; ?>">
+                                                                                                    </div>
                                                                                                 </div>
                                                                                             </div>
                                                                                         </div>
                                                                                     </div>
-                                                                                    <hr/>
-                                                                                    <div class="row mt-5">
-                                                                                        <div class="col-md-6 mb-3">
-                                                                                            <div class="form-group">
-                                                                                                <label class="form-label"> Question Specification 1 </label>
-                                                                                                <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->fvf_main_question_specification_first : ''; ?>" name="question_specification1[<?= $qvalue->question_id ?>]" placeholder="Enter Question">
-                                                                                            </div>
-                                                                                            <div class="form-group">
-                                                                                                <div class="m-checkbox-inline">
-                                                                                                    <label class="m-checkbox m-checkbox--brand">
-                                                                                                        <input type="checkbox" name="specificationCheckbox1[<?= $qvalue->question_id ?>]" <?= isset($data['speci1']['flag']) && $data['speci1']['flag'] == '1' ? 'checked' : ''; ?>>Show info in I button
-                                                                                                        <span></span>
-                                                                                                    </label>
-
-                                                                                                    <!--@gunjan@12072024-Add color option for Question Information1-->
-                                                                                                    <!-- <label class="form-label">Select color</label> -->
-                                                                                                    <input class="ml-3" type="color" id="textColor" name="specificationTextColor1[<?= $qvalue->question_id ?>]" value="<?= isset($data['speci1']['color']) ? $data['speci1']['color'] : ''; ?>">
-                                                                                                </div>
-                                                                                            </div>
-                                                                                        </div>
-
-                                                                                        <div class="col-md-6 mb-3">
-                                                                                            <div class="form-group">
-                                                                                                <label class="form-label"> Question Specification 2 </label>
-                                                                                                <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->fvf_main_question_specification_second : ''; ?>" name="question_specification2[<?= $qvalue->question_id ?>]" placeholder="Enter Question">
-                                                                                            </div>
-                                                                                            <div class="form-group">
-                                                                                                <div class="m-checkbox-inline">
-                                                                                                    <label class="m-checkbox m-checkbox--brand">
-                                                                                                        <input type="checkbox" name="specificationCheckbox2[<?= $qvalue->question_id ?>]" <?= isset($data['speci2']['flag']) && $data['speci2']['flag'] == '1' ? 'checked' : ''; ?>>Show info in I button
-                                                                                                        <span></span>
-                                                                                                    </label>
-
-                                                                                                    <!--@gunjan@12072024-Add color option for Question Information1-->
-                                                                                                    <!-- <label class="form-label">Select color</label> -->
-                                                                                                    <input class="ml-3" type="color" id="textColor" name="specificationTextColor2[<?= $qvalue->question_id ?>]" value="<?= isset($data['speci2']['color']) ? $data['speci2']['color'] : ''; ?>">
-                                                                                                </div>
-                                                                                            </div>
-                                                                                        </div>
-
-                                                                                        <div class="col-md-6 mb-3">
-                                                                                            <div class="form-group">
-                                                                                                <label class="form-label"> Question Specification 3 </label>
-                                                                                                <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->fvf_main_question_specification_third : ''; ?>" name="question_specification3[<?= $qvalue->question_id ?>]" placeholder="Enter Question">
-                                                                                            </div>
-                                                                                            <div class="form-group">
-                                                                                                <div class="m-checkbox-inline">
-                                                                                                    <label class="m-checkbox m-checkbox--brand">
-                                                                                                        <input type="checkbox" name="specificationCheckbox3[<?= $qvalue->question_id ?>]" <?= isset($data['speci3']['flag']) && $data['speci3']['flag'] == '1' ? 'checked' : ''; ?>>Show info in I button
-                                                                                                        <span></span>
-                                                                                                    </label>
-
-                                                                                                    <!--@gunjan@12072024-Add color option for Question Information1-->
-                                                                                                    <!-- <label class="form-label">Select color</label> -->
-                                                                                                    <input class="ml-3" type="color" id="textColor" name="specificationTextColor3[<?= $qvalue->question_id ?>]" value="<?= isset($data['speci3']['color']) ? $data['speci3']['color'] : ''; ?>">
-                                                                                                </div>
-                                                                                            </div>
-                                                                                        </div>
-
-                                                                                        <div class="col-md-6 mb-3">
-                                                                                            <div class="form-group">
-                                                                                                <label class="form-label"> Question Specification 4 </label>
-                                                                                                <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->fvf_main_question_specification_fourth : ''; ?>" name="question_specification4[<?= $qvalue->question_id ?>]" placeholder="Enter Question">
-                                                                                            </div>
-                                                                                            <div class="form-group">
-                                                                                                <div class="m-checkbox-inline">
-                                                                                                    <label class="m-checkbox m-checkbox--brand">
-                                                                                                        <input type="checkbox" name="specificationCheckbox4[<?= $qvalue->question_id ?>]" <?= isset($data['speci4']['flag']) && $data['speci4']['flag'] == '1' ? 'checked' : ''; ?>>Show info in I button
-                                                                                                        <span></span>
-                                                                                                    </label>
-
-                                                                                                    <!--@gunjan@12072024-Add color option for Question Information1-->
-                                                                                                    <!-- <label class="form-label">Select color</label> -->
-                                                                                                    <input class="ml-3" type="color" id="textColor" name="specificationTextColor4[<?= $qvalue->question_id ?>]" value="<?= isset($data['speci4']['color']) ? $data['speci4']['color'] : ''; ?>">
-                                                                                                </div>
-                                                                                            </div>
-                                                                                        </div>
-
-                                                                                        <div class="col-md-6 mb-3">
-                                                                                            <div class="form-group">
-                                                                                                <label class="form-label"> Question Specification 5 </label>
-                                                                                                <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->fvf_main_question_specification_fifth : ''; ?>" name="question_specification5[<?= $qvalue->question_id ?>]" placeholder="Enter Question">
-                                                                                            </div>
-                                                                                            <div class="form-group">
-                                                                                                <div class="m-checkbox-inline">
-                                                                                                    <label class="m-checkbox m-checkbox--brand">
-                                                                                                        <input type="checkbox" name="specificationCheckbox5[<?= $qvalue->question_id ?>]" <?= isset($data['speci5']['flag']) && $data['speci5']['flag'] == '1' ? 'checked' : ''; ?>>Show info in I button
-                                                                                                        <span></span>
-                                                                                                    </label>
-
-                                                                                                    <!--@gunjan@12072024-Add color option for Question Information1-->
-                                                                                                    <!-- <label class="form-label">Select color</label> -->
-                                                                                                    <input class="ml-3" type="color" id="textColor" name="specificationTextColor5[<?= $qvalue->question_id ?>]" value="<?= isset($data['speci5']['color']) ? $data['speci5']['color'] : ''; ?>">
-                                                                                                </div>
-                                                                                            </div>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                </div>
-                                                                                <div class="tab-pane fade" id="nav-drilldown<?= $qvalue->question_id ?>" role="tabpanel" aria-labelledby="nav-drilldown-tab">
-                                                                                    <div class="row">
-                                                                                        <!-- @kiran@17102024#answerreferenceaudit -->
-                                                                                        <div class="col-md-6 mb-3">
-                                                                                            <div class="form-group">
-                                                                                                <!-- <label class="round-switch" title="If the value of this field is 1, it means the data for this question's options is a checklist and uses the drill-down answer type. The user can perform an audit from the audit detail screen by clicking the answer to this question, and the answer will be the checklist ID.">
-                                                                                                    <input type="checkbox" name="is_answer_reference_audit[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_answer_reference_audit == 1) ? "checked" : ''; ?>>
-                                                                                                    <span class="round-slider"></span>
-                                                                                                </label> -->
-                                                                                                <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                                    <label class="round-switch" title="If the value of this field is 1, it means the data for this question's options is a checklist and uses the drill-down answer type. The user can perform an audit from the audit detail screen by clicking the answer to this question, and the answer will be the checklist ID.">
+                                                                                    <div class="tab-pane fade" id="nav-drilldown<?= $qvalue->question_id ?>" role="tabpanel" aria-labelledby="nav-drilldown-tab">
+                                                                                        <div class="row">
+                                                                                            <!-- @kiran@17102024#answerreferenceaudit -->
+                                                                                            <div class="col-md-6 mb-3">
+                                                                                                <div class="form-group">
+                                                                                                    <!-- <label class="round-switch" title="If the value of this field is 1, it means the data for this question's options is a checklist and uses the drill-down answer type. The user can perform an audit from the audit detail screen by clicking the answer to this question, and the answer will be the checklist ID.">
                                                                                                         <input type="checkbox" name="is_answer_reference_audit[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_answer_reference_audit == 1) ? "checked" : ''; ?>>
-                                                                                                        <span></span>
-                                                                                                    </label>
-                                                                                                </span>
-                                                                                                &nbsp; Enable Answer Reference Audit (Data as Checksheet List)&nbsp;&nbsp;&nbsp;
+                                                                                                        <span class="round-slider"></span>
+                                                                                                    </label> -->
+                                                                                                    <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                                        <label class="round-switch" title="If the value of this field is 1, it means the data for this question's options is a checklist and uses the drill-down answer type. The user can perform an audit from the audit detail screen by clicking the answer to this question, and the answer will be the checklist ID.">
+                                                                                                            <input type="checkbox" name="is_answer_reference_audit[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_answer_reference_audit == 1) ? "checked" : ''; ?>>
+                                                                                                            <span></span>
+                                                                                                        </label>
+                                                                                                    </span>
+                                                                                                    &nbsp; Enable Answer Reference Audit (Data as Checksheet List)&nbsp;&nbsp;&nbsp;
+                                                                                                </div>
                                                                                             </div>
-                                                                                        </div>
-                                                                                        <div class="col-md-6 mb-3">
-                                                                                            <div class="form-group">
-                                                                                                <!-- <label class="round-switch" title="In case of repeat section, exclude all those values which selected in another section(s)">
-                                                                                                    <input type="checkbox" name="drilldown_exclude_same_option[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->drilldown_exclude_same_option == 1) ? "checked" : ''; ?>>
-                                                                                                    <span class="round-slider"></span>
-                                                                                                </label> -->
-                                                                                                <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                                    <label class="round-switch" title="In case of repeat section, exclude all those values which selected in another section(s)">
+                                                                                            <div class="col-md-6 mb-3">
+                                                                                                <div class="form-group">
+                                                                                                    <!-- <label class="round-switch" title="In case of repeat section, exclude all those values which selected in another section(s)">
                                                                                                         <input type="checkbox" name="drilldown_exclude_same_option[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->drilldown_exclude_same_option == 1) ? "checked" : ''; ?>>
-                                                                                                        <span></span>
+                                                                                                        <span class="round-slider"></span>
+                                                                                                    </label> -->
+                                                                                                    <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                                        <label class="round-switch" title="In case of repeat section, exclude all those values which selected in another section(s)">
+                                                                                                            <input type="checkbox" name="drilldown_exclude_same_option[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->drilldown_exclude_same_option == 1) ? "checked" : ''; ?>>
+                                                                                                            <span></span>
+                                                                                                        </label>
+                                                                                                    </span>
+                                                                                                    &nbsp; Exclude Same Option Selection&nbsp;&nbsp;&nbsp;
+                                                                                                </div>
+                                                                                            </div>
+                                                                                            <!-- End@kiran -->
+                                                                                            <div class="col-md-6 mb-3">
+                                                                                                <div class="form-group">
+                                                                                                    <label class="form-label"> Add API URL </label>
+                                                                                                    <!-- @maulik@20032025 ## use htmlspecialchars function in api url -->
+                                                                                                    <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? htmlspecialchars($qvalue->drilldown_api, ENT_QUOTES, 'UTF-8') : ''; ?>" name="drilldown_api[<?= $qvalue->question_id ?>]" placeholder="Enter API URL">
+                                                                                                </div>
+                                                                                            </div>
+                                                                                            <div class="col-md-6 mb-3">
+                                                                                                <div class="form-group">
+                                                                                                    <label for="example-email-input" class="form-label">
+                                                                                                        Select Relational Question
                                                                                                     </label>
-                                                                                                </span>
-                                                                                                &nbsp; Exclude Same Option Selection&nbsp;&nbsp;&nbsp;
-                                                                                            </div>
-                                                                                        </div>
-                                                                                        <!-- End@kiran -->
-                                                                                        <div class="col-md-6 mb-3">
-                                                                                            <div class="form-group">
-                                                                                                <label class="form-label"> Add API URL </label>
-                                                                                                <!-- @maulik@20032025 ## use htmlspecialchars function in api url -->
-                                                                                                <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? htmlspecialchars($qvalue->drilldown_api, ENT_QUOTES, 'UTF-8') : ''; ?>" name="drilldown_api[<?= $qvalue->question_id ?>]" placeholder="Enter API URL">
-                                                                                            </div>
-                                                                                        </div>
-                                                                                        <div class="col-md-6 mb-3">
-                                                                                            <div class="form-group">
-                                                                                                <label for="example-email-input" class="form-label">
-                                                                                                    Select Relational Question
-                                                                                                </label>
-                                                                                                <select class="form-control " id="drilldown_relational_qn_id" name="drilldown_relational_qn_id[<?= $qvalue->question_id ?>]" style="width: 100%;" placeholder="Select Question">
-                                                                                                    <option value="">---Select Question---</option>
-                                                                                                    <?php
-                                                                                                    if (!$isQuestionListEmpty) {
-                                                                                                        foreach ($relational_data as $key => $qData) {
-                                                                                                    ?>
-                                                                                                            <option value="<?= $qData->fvf_main_field_id; ?>" <?= isset($qvalue) && $qvalue->drilldown_relational_qn_id == $qData->fvf_main_field_id ? 'selected' : ''; ?>>#<?= $qData->fvf_main_field_id; ?> - <?= $qData->fvf_main_field_name; ?></option>
-                                                                                                    <?php
+                                                                                                    <select class="form-control " id="drilldown_relational_qn_id" name="drilldown_relational_qn_id[<?= $qvalue->question_id ?>]" style="width: 100%;" placeholder="Select Question">
+                                                                                                        <option value="">---Select Question---</option>
+                                                                                                        <?php
+                                                                                                        if (!$isQuestionListEmpty) {
+                                                                                                            foreach ($relational_data as $key => $qData) {
+                                                                                                        ?>
+                                                                                                                <option value="<?= $qData->fvf_main_field_id; ?>" <?= isset($qvalue) && $qvalue->drilldown_relational_qn_id == $qData->fvf_main_field_id ? 'selected' : ''; ?>>#<?= $qData->fvf_main_field_id; ?> - <?= $qData->fvf_main_field_name; ?></option>
+                                                                                                        <?php
+                                                                                                            }
                                                                                                         }
-                                                                                                    }
-                                                                                                    ?>
-                                                                                                </select>
+                                                                                                        ?>
+                                                                                                    </select>
+                                                                                                </div>
                                                                                             </div>
                                                                                         </div>
                                                                                     </div>
                                                                                 </div>
                                                                             </div>
                                                                         </div>
-                                                                    </div>
-                                                                    <div class="row">
-                                                                        <div class="col-md-12">
-                                                                            <div class="m-portlet__body">
+                                                                        <div class="row">
+                                                                            <div class="col-md-12">
+                                                                                <div class="m-portlet__body">
 
+                                                                                </div>
                                                                             </div>
                                                                         </div>
                                                                     </div>
                                                                 </div>
                                                             </div>
-                                                        </div>
-                                                        <div class="m-portlet__foot m-portlet__foot--fit">
-                                                            <div class="m-form__actions">
-                                                                <div class="row">
-                                                                    <div class="col-12">
-                                                                        <button type="Submit" class="btn btn-success"> Save </button>
-                                                                        <button type="button" class="btn btn-secondary close" data-dismiss="modal">Cancel</button>
+                                                            <div class="m-portlet__foot m-portlet__foot--fit">
+                                                                <div class="m-form__actions">
+                                                                    <div class="row">
+                                                                        <div class="col-12">
+                                                                            <button type="Submit" class="btn btn-success"> Save </button>
+                                                                            <button type="button" class="btn btn-secondary close" data-dismiss="modal">Cancel</button>
+                                                                        </div>
                                                                     </div>
                                                                 </div>
                                                             </div>
@@ -2954,13 +2959,13 @@ if (!$isQuestionCreationAvailable):
                                                     <?php if ($qvalue->answer_type == "Dropdown") { ?>
                                                         <span>
                                                             <input type="hidden" name="dropdown_que_id[<?= $qvalue->question_id ?>]" value="<?= $qvalue->fvf_main_field_id; ?>">
-                                                            <a href="<?= site_url(); ?>admin/formviaform/option/question/add/new/<?= $qvalue->fvf_main_field_id; ?>" class="btn btn-primary add_dropdown_question float-right ml-3" style="padding: 10px;"> <img src="<?= site_url(); ?>assets/image_used/add icon blue.svg" class="mr-2"> Add Dropdown Question</a>
+                                                            <a href="<?= site_url(); ?>admin/formviaform/option/question/add/<?= $qvalue->fvf_main_field_id; ?>" class="btn btn-primary add_dropdown_question float-right ml-3" style="padding: 10px;"> <img src="<?= site_url(); ?>assets/image_used/add icon blue.svg" class="mr-2"> Add Dropdown Question</a>
                                                         </span>
                                                     <?php } ?>
                                                     <!-- // for external api #vipin@04jan2023 -->
                                                     <?php  if ($qvalue->answer_type == "ExternalApi") { ?>
                                                         <span>
-                                                            <a href="<?= site_url(); ?>admin/formviaform/question/external/add/new/<?= $fvf_main_form_id ?>/<?= $section_data->fvf_section_id; ?>/<?= $qvalue->fvf_main_field_id; ?>" class="btn btn-primary addExternalValue float-right ml-3" style="padding: 10px;"><img src="<?= site_url(); ?>assets/image_used/add icon blue.svg" class="mr-2"> Add External Api Values</a>
+                                                            <a href="<?= site_url(); ?>admin/formviaform/question/external/add/<?= $fvf_main_form_id ?>/<?= $section_data->fvf_section_id; ?>/<?= $qvalue->fvf_main_field_id; ?>" class="btn btn-primary addExternalValue float-right ml-3" style="padding: 10px;"><img src="<?= site_url(); ?>assets/image_used/add icon blue.svg" class="mr-2"> Add External Api Values</a>
                                                         </span>
                                                     <?php } ?>
                                                     <?php if (!$noQuestion) { ?>

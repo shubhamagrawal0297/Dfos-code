@@ -11,7 +11,7 @@
     </div>
 
     <div class="m-portlet m-portlet--mobile bg-white mt-4 rounded-12">
-        <div class="m-portlet__head">
+        <div class="m-portlet__head p-4">
             <div class="m-portlet__head-caption">
                 <div class="m-portlet__head-title">
                     <h3 class="m-portlet__head-text">
@@ -171,7 +171,7 @@
         // ]
     });
     
-    $('#sample_1').on('click', '.deleteFile', function(e){
+    $(document).on('click', '.deleteFile', function(e){
         var name_url = $(this).attr("rel");
         if(typeof name_url !='undefined'){
             var confirm_action = confirm("Are you sure to delete!");

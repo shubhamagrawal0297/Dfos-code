@@ -1062,7 +1062,7 @@ $this->load->view("layout/header");
                             //         <img class='add_btns' src='<?= base_url("assets/image_used/copy.svg") ?>' alt='icon'>
                             //     </a>`;
 
-                            html += `<a href="javascript:void(0)" class="mr-2" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC" onclick="openChecksheetModal(${fvf_main_form_id},'${data.fvf_main_form_name}','${workApprovalStatus}')" title="Clone Checksheet"><img src="<?= site_url(); ?>/assets/image_used/document-copy.svg"  width="16px" >
+                            html += `<a href="javascript:void(0)" class="mr-2" style="padding: 11px;border-radius: 0.25rem; background:#F8FAFC" onclick="openChecksheetModal(${fvf_main_form_id},'${data.fvf_main_form_name}','${workApprovalStatus}')" title="Clone Checksheet"><img src="<?= site_url(); ?>/assets/image_used/document-copy-gray.svg"  width="16px" >
                                 </a>`;
                         }
 

@@ -111,13 +111,18 @@ if ($mainform_data->is_secondary == '1') {
                     </div>
 
                     <!-- Empty div to balance flex space -->
-                    <div style="width: 175px;">
+                    <div class="file-name-display" id="fileNameDisplay" style="position: absolute; right: 230px; margin-top: -30px"></div>
+                    <div style="width: 185px;">
                         <div class="" style="<?= $display; ?>">
                             <input type="hidden" name="form_logo_name" value="<?= $mainform_data->form_logo; ?>" id="form_logo_name">
-                            <label for="file-upload" class="file-upload-button" data-text="Upload from logo" style="border: 1px solid #5670F1; border-radius: 5px;">
+                            <label for="file-upload" class="file-upload-button" data-text="Upload from logo" style="border: 1px solid #5670F1; border-radius: 5px; margin-left: 10px;">
                                 <img src="<?= site_url(); ?>assets/image_used/upload-blue.svg" style="position: absolute; margin-top: 10px; margin-left: 10px;" />
-                                <input type="file" accept="image/*" class="form-control m-input"  name="form_logo" id="file-upload" />
+                                <input type="file" accept="image/*" class="form-control m-input"  name="form_logo" id="form_logo" />
                             </label>
+                            
+                            <!-- <input type="hidden" name="form_logo_name" value="<?= $mainform_data->form_logo; ?>" id="form_logo_name">
+                            <strong>Form-Logo</strong>
+                            <input type="file" accept="image/*" name="form_logo" value=""> -->
                             <?php if ($mainform_data->form_logo) : ?>
                                 <a href="<?= site_url() . "uploads/form_via_form/form_logo/" . $mainform_data->form_logo; ?>" target="_blank">View Logo</a>
                                 | <a href="javascript::void" onclick="$('#form_logo_name').val('');$(this).remove();">Remove-Logo</a>
@@ -1046,10 +1051,7 @@ if ($mainform_data->is_secondary == '1') {
                                         <div class="form-group">
                                             <div class="m-checkbox-inline mt-1">
                                                 <label class="m-checkbox m-checkbox--brand">
-                                                    <input type="checkbox"
-                                                        name="selfNcApprove"
-                                                        value="1"
-                                                        <?= $mainform_data->is_self_nc_approve == '1' ? 'checked' : ''; ?>>
+                                                    <input type="checkbox" name="selfNcApprove" <?= $mainform_data->is_self_nc_approve == '1' ? 'checked' : ''; ?> />
                                                     Self NC Approve
                                                     <span></span>
                                                 </label>
@@ -1540,6 +1542,25 @@ if ($mainform_data->is_secondary == '1') {
 
             if (!regex.test(value)) {
                 $(this).val(value.replace(/[(){}\[\]]/g, '')); // Remove alphanumeric characters
+            }
+        });
+    });
+
+    //@bhavesh@04092025 - To show selected file name
+    document.addEventListener('DOMContentLoaded', function() {
+        const fileInput = document.getElementById('form_logo');
+        const fileNameDisplay = document.getElementById('fileNameDisplay');
+        
+        // Handle file selection
+        fileInput.addEventListener('change', function(e) {
+            console.log(this.files);
+            if (this.files && this.files.length > 0) {
+                const file = this.files[0];
+                fileNameDisplay.textContent = file.name;
+                //formLogoName.value = file.name;
+            } else {
+                fileNameDisplay.textContent = '';
+                //formLogoName.value = '';
             }
         });
     });

@@ -65,7 +65,7 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
         $data['material_list'] = $this->MaterialModel->getAssignedMaterialDropdown($array_arg);
 
         //@bhavesh@01092025 - New design for section questions
-        if(isset($selected_theme) && $selected_theme == 2){ 
+        if($this->selected_theme == 2){ 
             $this->load->view('form_via_form/question/option/opt_question_list_new',$data);
         } else {
             $this->load->view('form_via_form/question/option/opt_question_list',$data);

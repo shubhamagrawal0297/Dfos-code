@@ -743,3 +743,6 @@
     }
     .back-btn, .change-previewbtn, .addQuestion { background-color: #F8FAFC !important; margin-top: 0px !important; border: none; color: #45464E; height: 38px; line-height: 22px;}
     .m-portlet__head-text { word-break: break-all; width: 90%; }
+    .controls_btn .btn { padding: 16px 0px 0px; }
+    .controls_btn a { color: black !important; }
+    .controls_btn h5, .controls_btn a h5 { font-size: 13px; margin-top: 5px; margin-bottom: 0px; }

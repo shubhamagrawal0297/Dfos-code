@@ -49,7 +49,7 @@ class FormViaFormMainQuestionExternalApiController extends CI_Controller {
         $data['btype'] = $btype;
 
         //@bhavesh@01092025 - New design for section questions
-        if(isset($selected_theme) && $selected_theme == 2){ 
+        if($this->selected_theme == 2){ 
             $this->load->view('form_via_form/question/externalApi/external_api_new',$data);
         } else {
             $this->load->view('form_via_form/question/externalApi/external_api',$data);
