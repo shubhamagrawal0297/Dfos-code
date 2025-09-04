@@ -4896,7 +4896,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                             $newWorkFlowCreated = true;
 
                             //Create Section
-                            $sectionId = $this->getSectionId($values->fvf_section_name, $fvfMainFormId);
+                            $sectionId = $this->getSectionId($values->fvf_section_name, $fvfMainFormId,true, "Add More Supplier Details"); // Added parameter for repeat section name @mitesh@18082025#PQCS_Create_Checksheet
                             
                             //Get Questions for PQCS in reference of linked form
                             $mainFormQuestions = $this->db->query("SELECT * FROM form_via_form_main_fields f WHERE f.fvf_main_form_id = $linkedFormID AND f.fvf_section_id = ".$values->fvf_section_id)->result_array();
@@ -7174,7 +7174,7 @@ class FormViaFormMainQuestionController extends CI_Controller
     }
     //@end
 
-    public function getSectionId($processName, $fvf_main_form_id)
+    public function getSectionId($processName, $fvf_main_form_id, $isRepeatSection = false, $repeatSectionLabel = "")
     {
         $processName = trim($processName);
 
@@ -7194,6 +7194,11 @@ class FormViaFormMainQuestionController extends CI_Controller
                 "fvf_main_form_id" => $fvf_main_form_id,
                 "created_at" => CURRENT_DATETIME
             );
+
+            if($isRepeatSection){
+                $insertSection['is_repeat_section'] = 1;
+                $insertSection['is_repeat_label'] = $repeatSectionLabel;
+            }
 
             $sectionID = $this->Sitefunction->insertData(
                 "form_via_form_main_sections",
