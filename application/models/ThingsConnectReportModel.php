@@ -189,6 +189,8 @@ Class ThingsConnectReportModel extends CI_Model
             $data[$key] = $value;
         }
 
+        // echo "<pre>";print_r($data);exit;
+
         // $data = $result;
         return $data;
     }
