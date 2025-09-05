@@ -78,7 +78,7 @@ if ($mainform_data->is_secondary == '1') {
             </div>
         </div>
     </div>
-
+    <?php $this->load->view("layout/flash_messages"); ?>
     <div class="m-portlet m-portlet--mobile bg-white mb-4 rounded-5">
         <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/masking/assign" enctype="multipart/form-data">
             <div class="m-portlet__head pl-4 pr-4">

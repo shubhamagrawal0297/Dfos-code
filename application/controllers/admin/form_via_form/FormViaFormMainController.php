@@ -468,6 +468,8 @@ class FormViaFormMainController extends CI_Controller
                 // "answer_prefix" => $answer_prefix
             );
             $inserted_id = $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $array_up);
+
+            $this->session->set_flashdata('success', 'Checksheet Control Updated Successfully.');
         }
         redirect($_SERVER['HTTP_REFERER']);
     }
@@ -631,6 +633,8 @@ class FormViaFormMainController extends CI_Controller
 
             //update data
             $inserted_id = $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $array_up);
+
+            $this->session->set_flashdata('success', 'Checksheet Control Updated Successfully.');
         }
         redirect($_SERVER['HTTP_REFERER']);
     }
@@ -647,6 +651,7 @@ class FormViaFormMainController extends CI_Controller
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         $array_up = array("fvf_form_main_image_question" => $fvf_form_main_image_question);
         $inserted_id = $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $array_up);
+        $this->session->set_flashdata('success', 'Checksheet Control Updated Successfully.');
         redirect($_SERVER['HTTP_REFERER']);
     }
 
@@ -1241,6 +1246,7 @@ class FormViaFormMainController extends CI_Controller
             "universal_tag_id"=> $universal_tag_id !== '' ? $universal_tag_id : null
         );
         $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $array_up);
+        $this->session->set_flashdata('success', 'Checksheet Control Updated Successfully.');
         redirect($_SERVER['HTTP_REFERER']);
     }
     /* end */

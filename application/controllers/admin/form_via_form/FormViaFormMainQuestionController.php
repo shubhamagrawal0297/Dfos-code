@@ -1549,6 +1549,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             $fvf_nc_users = $fvf_nc_users ? implode(',', $fvf_nc_users) : null;
             $updateArray = array("fvf_nc_users" => $fvf_nc_users);
             $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $updateArray);
+            $this->session->set_flashdata('success', 'Checksheet Control Updated Successfully.');
         }
         redirect($_SERVER['HTTP_REFERER']);
     }
@@ -2442,6 +2443,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             $selfNcApprove = ($selfNcApprove == 'on') ? 1 : 0;
             $updateArray = array("fvf_nc_approvers" => trim($fvf_nc_approvers), "is_self_nc_approve" => $selfNcApprove);
             $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $updateArray);
+            $this->session->set_flashdata('success', 'Checksheet Control Updated Successfully.');
         }
         redirect($_SERVER['HTTP_REFERER']);
     }
@@ -2453,6 +2455,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         if ($fvf_main_form_id) {
             $updateArray = array("nc_form_id" => $nc_form_id ?? NULL);
             $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $updateArray);
+            $this->session->set_flashdata('success', 'Checksheet Control Updated Successfully.');
         }
         redirect($_SERVER['HTTP_REFERER']);
     }

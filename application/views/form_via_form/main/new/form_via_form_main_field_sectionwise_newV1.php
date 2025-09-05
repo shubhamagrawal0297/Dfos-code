@@ -396,22 +396,7 @@ if (!$isQuestionCreationAvailable):
     </div>
 </div>
 
-
 <div class="m-content" style="margin-top: 60px;">
-
-    
-
-
-    <!-- <a href="<?= site_url(); ?>admin/formviaform/main/field/sections/<?= $fvf_main_form_id; ?>" class="btn btn-secondary mb-2 ml-0" style="width: 7%; color: #0f4b7e;">BACK</a> -->
-    <!-- <a href="<?= site_url(); ?>admin/formviaform/main/field/orderchange/<?= $fvf_main_form_id; ?>" class="btn btn-secondary mb-2 ml-0 change-previewbtn" style="width: 14%; color: #0f4b7e;">Change Preview</a> -->
-    <!-- @kiran@10092024 - Bug :- change preview button in question list screen not working  -->
-    <!-- <a href="<?= site_url(); ?>admin/formviaform/main/field/questions/<?= $fvf_section_id ?>/<?= $fvf_main_form_id; ?>?redirect=<?= urlencode(current_url()); ?>" class="btn btn-secondary mb-2 ml-0 change-previewbtn" style="width: 14%; color: #0f4b7e;">Change Preview</a>
-    <h4 style="display: inline-block; width: 54%; text-align: center;color: darkblue;margin-bottom: 10px;"><?= $mainform_data->fvf_main_form_name; ?> > <?= $section_data->section_name ?></h4>
-    <a class="btn btn-secondary float-right ml-1 addQuestion col-md-2" style="width: 13%;color: #0f4b7e;" data-attr="edit"><i class="fa fa-plus-circle" style="color: #0f4b7e;"></i> Add Questions</a> -->
-    <!-- <a class="btn btn-secondary mb-2 float-right col-md-1 setting-button" style="width: 10%; color: #0f4b7e;" data-toggle="modal" data-target="#exampleModal"> <i class="fa fa-cog" style="color: #0f4b7e"></i> Setting</a> -->
-
-
-
     <!-- Question start -->
     <div class="row mt-0">
         <div class="col-md-12">
