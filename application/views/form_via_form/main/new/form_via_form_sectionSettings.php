@@ -64,11 +64,11 @@ Task : Popup view for section setting
             <div class="col-md-6">
 				<div class="form-group">
 					<label class="form-label">Select Required Section</label>
-					<select class="form-control sectionlist_required" name="required_section_id" id="sectionlist_required" data-placeholder="Select option" multiple style="width: 100%">
+					<select class="form-control m-select2 sectionlist_required" name="required_section_id" id="sectionlist_required" data-placeholder="Select option" style="width: 100%">
                         <?php if($section->required_section_id):?>
                             <option value="0">No section</option>
                         <?php else:?>
-                            <option value="">Select Section</option>
+                            <option value="0">Select Section</option>
                         <?php endif; ?>
                         <?php foreach ($section_list as $key => $value) { ?>
                             <option value="<?= $value->fvf_section_id; ?>" <?=$section && $section->required_section_id == $value->fvf_section_id ? 'selected' : '';?>><?= $value->fvf_section_name; ?></option>
@@ -189,7 +189,7 @@ Task : Popup view for section setting
     }).next().show();
     $("#sectionlist_required").on('change',function(e){
         $(".answer_referenceaudit_check").hide();
-        if($(this).val()){
+        if($(this).val() && $(this).val() != '0'){
             $(".answer_referenceaudit_check").show();
         }
         if ($(this).val() == '0') {
