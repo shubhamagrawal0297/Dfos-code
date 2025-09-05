@@ -398,7 +398,7 @@
                 $this->data['hours_start'] = $hours_arr[0] ?? "00:00:00";
                 $this->data['hours_end'] = $hours_arr[1] ?? "00:00:00";
 
-                $this->data['dataList'] = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$resource_id,"*",array("DATE(rejection_date)"=>date('Y-m-d',strtotime($active_date)),"shift_hours_start"=>$this->data['hours_start'],"shift_hours_end"=>$this->data['hours_end']));
+                $this->data['dataList'] = $this->SitefunctionIot->get_data_by_id("tbl_hourly_downtime_reason","resource_id",$resource_id,"*",array("DATE(rejection_date)"=>date('Y-m-d',strtotime($active_date)),"shift_hours_start"=>$this->data['hours_start'],"shift_hours_end"=>$this->data['hours_end'],"model_id" => $model_id));
                 $this->data['report_type'] = $report_type;
                 $this->data['balance_production'] = $balance_production;
                 $this->data['active_date'] = $active_date;
@@ -472,6 +472,9 @@
                         "production_loss_reason" => isset($production_loss_reason[$key]) && !empty($production_loss_reason[$key]) ? $production_loss_reason[$key] : "",
                         "updated_at" => CURRENT_DATETIME,
                     );
+
+                    // echo "<pre>";print_r($dataArray);exit();
+
                     if($rejection_id[$key] == 123456 || $rejection_id[$key] == 123457 || $rejection_id[$key] == 123458 || $rejection_id[$key] == 123459){
                         $rejectiontotal = $rejectiontotal + $downtime_min;
                     }
@@ -719,7 +722,7 @@
                 $this->data['rejection_list'] = $this->ThingsConnectModel->get_reason_data($resource_id);
                 $this->data['station_master_list'] = $this->ThingsConnectModel->table_master_list($resource_id,$this->company_id);
                 
-                $this->data['dataList'] = $this->SitefunctionIot->get_data_by_id("tbl_up_down_time_reason","resource_id",$resource_id,"*",array("start_time"=>$this->data['hours_start'],"reason_date"=>$fromdate,"end_time"=>$this->data['hours_end'],"reason_type"=>"rejection"));
+                $this->data['dataList'] = $this->SitefunctionIot->get_data_by_id("tbl_up_down_time_reason","resource_id",$resource_id,"*",array("start_time"=>$this->data['hours_start'],"reason_date"=>$fromdate,"end_time"=>$this->data['hours_end'],"reason_type"=>"rejection","model_id"=> $model_id));
                 // echo $this->db->last_query();exit();
                 $this->data['report_type'] = $report_type;
                 $this->data['total_downtime'] = $production;
