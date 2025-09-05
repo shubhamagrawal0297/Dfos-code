@@ -381,22 +381,25 @@ if (!$isQuestionCreationAvailable):
 <?php endif; ?>
 <!-- end@maulik@25062024 -->
 
-<div class="m-content">
+<div class="m-portlet m-portlet--mobile bg-white rounded-12 mb-0 position-fixed" style="z-index: 1; border: 1px solid #F1F3F9;">
+    <div class="m-portlet__head rounded-5 bg-white p-4">
+        <div class="m-portlet__head-caption">
+            <div class="m-portlet__head-title" style="width: 100%;">
+                <a href="<?= site_url(); ?>admin/formviaform/main/field/sections/<?= $fvf_main_form_id; ?>" class="btn btn-white back-btn float-left mr-3" style="width: 75px;"> Back </a>
+                
+                <a class="btn btn-secondary float-right ml-3 addQuestion" data-attr="edit"><img src="<?= site_url(); ?>assets/image_used/Addicongray.svg"> Add Questions</a>
+                <a href="<?= site_url(); ?>admin/formviaform/main/field/questions/<?= $fvf_section_id ?>/<?= $fvf_main_form_id; ?>?redirect=<?= urlencode(current_url()); ?>" class="btn btn-secondary ml-3 change-previewbtn float-right"> <img src="<?= site_url(); ?>assets/image_used/arrow-3.svg"> Change Preview</a>
 
-    <div class="m-portlet m-portlet--mobile bg-white rounded-12 mb-0">
-        <div class="m-portlet__head rounded-5 bg-white p-4">
-            <div class="m-portlet__head-caption">
-                <div class="m-portlet__head-title" style="width: 100%;">
-                    <a href="<?= site_url(); ?>admin/formviaform/main/field/sections/<?= $fvf_main_form_id; ?>" class="btn btn-white back-btn float-left mr-3" style="width: 75px;"> Back </a>
-                    
-                    <a class="btn btn-secondary float-right ml-3 addQuestion" data-attr="edit"><img src="<?= site_url(); ?>assets/image_used/Addicongray.svg"> Add Questions</a>
-                    <a href="<?= site_url(); ?>admin/formviaform/main/field/questions/<?= $fvf_section_id ?>/<?= $fvf_main_form_id; ?>?redirect=<?= urlencode(current_url()); ?>" class="btn btn-secondary ml-3 change-previewbtn float-right"> <img src="<?= site_url(); ?>assets/image_used/arrow-3.svg"> Change Preview</a>
-
-                    <h5 style="text-align: center;color: #45464E;margin-bottom: 0px; word-break: break-all; width: 70%;"><?= $mainform_data->fvf_main_form_name; ?> > <?= $section_data->section_name ?></h5>
-                </div>
+                <h5 style="text-align: center;color: #45464E;margin-bottom: 0px; word-break: break-all; width: 70%;"><?= $mainform_data->fvf_main_form_name; ?> > <?= $section_data->section_name ?></h5>
             </div>
         </div>
     </div>
+</div>
+
+
+<div class="m-content" style="margin-top: 60px;">
+
+    
 
 
     <!-- <a href="<?= site_url(); ?>admin/formviaform/main/field/sections/<?= $fvf_main_form_id; ?>" class="btn btn-secondary mb-2 ml-0" style="width: 7%; color: #0f4b7e;">BACK</a> -->
@@ -587,7 +590,7 @@ if (!$isQuestionCreationAvailable):
                             <input type="hidden" name="questionID" id="questionID" value="<?= $qvalue->question_id ?>">
                             <!--@end-->
 
-                            <div class="m-portlet m-portlet--mobile bg-white mt-4 rounded-12 innerElements" id="innerElements_<?= $qvalue->question_id ?>">
+                            <div class="m-portlet m-portlet--mobile bg-white mt-4 rounded-12 innerElements p-0" id="innerElements_<?= $qvalue->question_id ?>">
                                 <div class="m-portlet__head">
                                     <div class="m-portlet__head-caption">
                                         <div class="m-portlet__head-title" style="width: 100%;">
@@ -5799,7 +5802,7 @@ if (!$isQuestionCreationAvailable):
 <!-- SEction Cloning -->
 <div id="cloneSection" style="display: none;">
     <div class="creationSection" id="">
-        <div class="m-portlet m-portlet--mobile bg-white mt-4 rounded-12 innerElements" id="innerElements_1_1">
+        <div class="m-portlet m-portlet--mobile bg-white mt-4 rounded-12 innerElements p-0" id="innerElements_1_1">
             <div class="m-portlet__head">
                 <div class="m-portlet__head-caption">
                     <div class="m-portlet__head-title" style="width: 100%;">
