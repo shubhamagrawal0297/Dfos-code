@@ -248,7 +248,15 @@ padding-right: 142.8625px !important;
 								<td>
 								<?= $data->question_name ?>
 								</td>
-								
+								<!-- @uditprajapati@13062024-Add answer column in table 
+								 //@kiran@09062025 - column mismatch issue resolved -->
+                                <?php if (isset($dynamic_labels->app_answer) && $dynamic_labels->app_answer !== ''  && $data->answer !== '') { ?>
+								<td>
+									<?= $data->answer ?>
+								</td>
+								<?php } ?>
+							
+                                
 								<?php if (isset($dynamic_labels->submitted_by_list) && $dynamic_labels->submitted_by_list !== '') { ?>
 									<td><?= $data->audited_by ?></td>
 								<?php } ?>
