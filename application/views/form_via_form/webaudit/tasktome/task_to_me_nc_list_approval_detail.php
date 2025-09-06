@@ -169,7 +169,7 @@ padding-right: 142.8625px !important;
 						<tr>
 							<th></th>
 							
-							<th><?= $dynamic_labels->app_question ?></th>
+							<th><?= $dynamic_labels->app_question ? $dynamic_labels->app_question : 'Question' ?></th>
 							<?php if (isset($dynamic_labels->app_answer) && $dynamic_labels->app_answer !== ''  && $data->answer !== '') { ?>
 								<th><?= $dynamic_labels->app_answer ?></th>
 							<?php } ?>
@@ -248,14 +248,7 @@ padding-right: 142.8625px !important;
 								<td>
 								<?= $data->question_name ?>
 								</td>
-								<!-- @uditprajapati@13062024-Add answer column in table -->
-                                <?php if($data->answer) {?>
-								<td>
-								<?= $data->answer ?>
-								</td>
-								<?php } ?>
-							
-                                
+								
 								<?php if (isset($dynamic_labels->submitted_by_list) && $dynamic_labels->submitted_by_list !== '') { ?>
 									<td><?= $data->audited_by ?></td>
 								<?php } ?>
