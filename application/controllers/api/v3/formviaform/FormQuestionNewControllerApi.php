@@ -237,9 +237,28 @@ class FormQuestionNewControllerApi extends REST_Controller
                 $this->response($response, 404);
             endif;
 
-
-            $formQuestions = $this->getQuestions($argsn);
-            if (!$formData):
+            //@kiran@08092025#isrepeatquestion- Repeat Question Button
+            $answersTableQn = false;
+            if($fvf_main_audit_id && $isDraftClone){
+                //Check is there any answers available in audit answer table for this audit id
+                $this->db->select('fvf_main_ans_id')
+                    ->from('form_via_form_main_audit_answers')
+                    ->where('fvf_main_audit_id', $fvf_main_audit_id)
+                    ->where('deleted_at', '0000-00-00 00:00:00');
+                if ($fvf_section_id):
+                    $this->db->where('fvf_section_id', $fvf_section_id);
+                endif;
+                $this->db->limit(1);
+                $answersCheck = $this->db->get()->row();
+                $answersTableQn = $answersCheck && $answersCheck->fvf_main_ans_id ? true : false;
+            }
+            if($answersTableQn){
+                $formQuestions = $this->getQuestionsWithRepeated($argsn);
+            }else{
+                $formQuestions = $this->getQuestions($argsn);
+            }
+            //end@kiran
+            if (!$formQuestions):
                 $response = [
                     'status' => 'error',
                     'message' => 'Questions data not found'
@@ -358,8 +377,11 @@ class FormQuestionNewControllerApi extends REST_Controller
                     //@kiran@02082024#saveasdraftapikiran - Return answer data for draft & clone
                     if ($isDraftClone && $fvf_main_audit_id):
                         $section_repeat_id = $section->section_repeat_id ? $section->section_repeat_id : 0;
-                        $answerData = array_reduce($answersArray, function ($carry, $item) use ($fvf_main_field_id, $section_repeat_id) {
-                            if ($item->fvf_main_field_id == $fvf_main_field_id && $item->section_repeat_id == $section_repeat_id) {
+                        //@kiran@08092025#isrepeatquestion - Answer_id filter added in array_reduce function
+                        $qn_answer_id = $question->fvf_main_ans_id ? $question->fvf_main_ans_id : 0;
+                        //end@kiran
+                        $answerData = array_reduce($answersArray, function ($carry, $item) use ($fvf_main_field_id, $section_repeat_id, $qn_answer_id) {
+                            if ($item->fvf_main_field_id == $fvf_main_field_id && $item->section_repeat_id == $section_repeat_id && $item->fvf_main_ans_id == $qn_answer_id) {
                                 return $item;
                             }
                             return $carry;
@@ -794,6 +816,32 @@ class FormQuestionNewControllerApi extends REST_Controller
         if ($res->num_rows() == 0) return array();
         return $res->result();
     }
+    //@kiran@08092025#isrepeatquestion - If repeat question button then get question with repeated else normal question fetch
+    function getQuestionsWithRepeated($arg){
+        $this->db
+            ->select('ans.fvf_main_ans_id,qn.*,IFNULL(qn.fvf_main_field_image,"") as fvf_main_field_image,IFNULL(qn.fvf_main_field_video,"") as fvf_main_field_video,IFNULL(qn.fvf_main_field_pdf,"") as fvf_main_field_pdf,IFNULL(qn.fvf_main_field_workflow_targetdate,"") as fvf_main_field_workflow_targetdate')
+            ->from('form_via_form_main_audit_answers ans')
+            ->join('form_via_form_main_fields qn', 'ans.fvf_main_field_id = qn.fvf_main_field_id', 'inner')
+            ->where('qn.fvf_main_form_id', $arg->form_id)
+            ->where('qn.deleted_at', '0000-00-00 00:00:00')
+            ->where('(qn.is_hide_question = 0 OR qn.is_hide_question IS NULL)') // use FALSE for exact match
+            ->where('qn.deleted_at', '0000-00-00 00:00:00')
+            //->order_by('order_sequence', 'asc');
+            ->order_by("CASE WHEN (qn.order_sequence = 0 OR qn.order_sequence IS NULL) THEN qn.fvf_main_field_id ELSE qn.order_sequence END", "ASC"); //@kiran@13052025-Bug - Hero - While cloning check sheet, sequence of sections is getting changed
+        if ($arg->section_id) {
+            $this->db->where("qn.fvf_section_id", $arg->section_id);
+        }
+        //@kiran@02092025#isrepeatquestion - Filter question for repeat question section
+        if ($arg->fvf_main_field_id) {
+            $this->db->where("qn.fvf_main_field_id", $arg->fvf_main_field_id);
+        }
+        $this->db->where("ans.fvf_main_audit_id", $arg->audit_id);
+        //end@kiran@02092025
+        $res = $this->db->get();
+        if ($res->num_rows() == 0) return array();
+        return $res->result();
+    }
+    //end@kiran@08092025
     function getQuestionOptions($questionData)
     {
         $question_id = $questionData->fvf_main_field_id;
