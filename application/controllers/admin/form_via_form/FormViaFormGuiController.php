@@ -207,6 +207,19 @@ class FormViaFormGuiController extends CI_Controller
         $array_arg = array("company_id" => $this->company_id, "module_id" => $this->module_id);
         $user_list = $this->User->getUserlistResponsiblity($array_arg);
         $data['user_list'] = $user_list;
+
+        //start@mitesh@26082025#FlowyUserNodeFilter
+        $arrayDepartment = $array_arg;
+        $arrayDepartment['column'] = "department";
+        $user_department = $this->User->getUserDesignationAndDepartment($arrayDepartment);
+        $data['user_department'] = $user_department;
+        
+        $arrayDesignation = $array_arg;
+        $arrayDesignation['column'] = "user_designation";
+        $user_designation = $this->User->getUserDesignationAndDepartment($arrayDesignation);
+        $data['user_designation'] = $user_designation;
+        //end@mitesh@26082025#FlowyUserNodeFilter
+        
         $data['fvf_main_form_id'] = $fvf_main_form_id ?? NULL;
 
         $data['editorRules'] = [
