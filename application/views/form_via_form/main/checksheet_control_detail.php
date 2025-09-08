@@ -145,24 +145,26 @@ if ($mainform_data->is_secondary == '1') {
                         <?php endif; ?>
                     </div>
                 </div> -->
-                <div class="col-12 row">
-                    <div class="form-group m-form__group col-md-12" id="is_checksheet_question" style="margin-top: 15px; display: none;">
-                        <label>Form Main Masking Question</label>
-                        <select class="form-control" name="is_checksheet_question" required>
-                            <option value="">No Question</option>
-                            <?php
-                            foreach ($formfield_list as $key => $value) {
-                            ?>
-                                <option value="<?= $value->fvf_main_field_id; ?>" <?= $value->fvf_main_field_id == $mainform_data->is_checksheet_question ? "selected" : ""; ?>><?= $value->fvf_main_field_name; ?></option>
-                            <?php
-                            }
-                            ?>
-                        </select>
-                    </div>
+                <div class="row">
+                    <div class="col-6">
+                        <div class="form-group mb-4" id="is_checksheet_question" style="display: none;">
+                            <label>Form Main Masking Question</label>
+                            <select class="form-control" name="is_checksheet_question" required>
+                                <option value="">No Question</option>
+                                <?php
+                                foreach ($formfield_list as $key => $value) {
+                                ?>
+                                    <option value="<?= $value->fvf_main_field_id; ?>" <?= $value->fvf_main_field_id == $mainform_data->is_checksheet_question ? "selected" : ""; ?>><?= $value->fvf_main_field_name; ?></option>
+                                <?php
+                                }
+                                ?>
+                            </select>
+                        </div>
 
-                    <div class="form-group m-form__group col-md-12" id="checksheet_masking_name" style="display: none;">
-                        <label>Form Main Masking Name</label>
-                        <input class="form-control m-input" type="text" value="<?= $mainform_data->checksheet_masking_name; ?>" required name="checksheet_masking_name">
+                        <div class="form-group mb-4" id="checksheet_masking_name" style="display: none;">
+                            <label>Form Main Masking Name</label>
+                            <input class="form-control m-input" type="text" value="<?= $mainform_data->checksheet_masking_name; ?>" required name="checksheet_masking_name">
+                        </div>
                     </div>
                 </div>
                 <!-- Add deep link option in form #vipin@21Apr2023 -->
