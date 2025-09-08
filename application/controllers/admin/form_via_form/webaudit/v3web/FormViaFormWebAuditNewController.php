@@ -3676,6 +3676,63 @@ class FormViaFormWebAuditNewController extends CI_Controller
         echo json_encode($response);
     }
 
+    //@kiran@02092025#isrepeatquestion - Repeat Question Button
+    public function clone_question(){
+        $response = [
+            'status' => false
+        ];
+        $formId = $this->input->post('form_id');
+        $sectionId = $this->input->post('section_id');
+        $question_id = $this->input->post('question_id');
+        $repeat_section_count = $this->input->post('repeat_section_count');
+        $question_repeat_no = $this->input->post('question_repeat_no');
+        // @mitesh@16042025#RepeatSectionApiCall - New parameter passed from view page - ajax call - repeat section time 
+        $fvf_main_audit_id = $this->input->post('fvf_main_audit_id');
+        $is_clone_icon = $this->input->post('is_clone_icon');
+        $is_draft_audit = $this->input->post('is_draft_audit');
+        $linked_mainaudit_id = $this->input->post('linked_mainaudit_id');
+
+        $is_open_url = $this->input->post('is_open_url');
+
+        if ($formId && $sectionId && $question_id) {
+
+            //$url = site_url() . "api/v3/formviaform/questions?fvf_main_form_id=" . $formId . "&user_id=" . $this->user_id . "&fvf_section_id=" . $sectionId;#This line commented by@mitesh@16042025#RepeatSectionApiCall - To call same api during repeat section as same as page loading 
+            $url = site_url() . "api/v3/formviaform/questions?fvf_main_form_id=" . $formId . "&user_id=" . $this->user_id . "&fvf_section_id=" . $sectionId . "&fvf_main_audit_id=" . $fvf_main_audit_id . "&is_clone_icon=" . $is_clone_icon . "&is_draft_audit=$is_draft_audit&linked_mainaudit_id=$linked_mainaudit_id&is_open_url=$is_open_url&fvf_main_field_id=$question_id"; //@mitesh@saveasdraft@30072024 -- added lined_main_audit_id to check if linked main audit id draft exist or not - to show draft popup 
+
+            $apiData = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
+            if ($apiData && isset($apiData->section_data) && isset($apiData->section_data[0])) {
+                $other_data = $apiData->other_data; #@mitesh@16012025 - #Answer_Formula
+
+                $mainFormlist = $this->Sitefunction->getIdWiseData("form_via_form_main_forms", "fvf_main_form_id", $formId);
+                $columnstyle = $mainFormlist->fvf_main_form_style == 1 ? 'col-md-12' : ($mainFormlist->fvf_main_form_style == 2 ? 'col-md-6' : 'col-md-4');
+
+                $url  = site_url() . "api/v1/checksheet/audit/task/responsibility_list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&form_id=" . $formId;
+                $apidata_responsbility = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
+
+                $value_sec = $apiData->section_data[0];
+                $view = $this->load->view("form_via_form/webaudit/main/v3/formviaform_mainform_question_item", [
+                    'main_form_data' => $mainFormlist, #@mitesh@29012025 - For disable serial number 
+                    'value_sec' => $value_sec,
+                    'numberid' => $question_repeat_no,
+                    'value' => $value_sec->question_data[0], // only for clone question
+                    'uniqueSectionCount' => $repeat_section_count,
+                    'question_count' => 1,
+                    'columnstyle' => $columnstyle,
+                    'responsibility_list' => $apidata_responsbility,
+                    'other_data' => $other_data, #@mitesh@16012025 - #Answer_Formula
+                    'repeat_section_call' => 1 #@mitesh@30012025 - #TotalScroreRepeatSection
+                ], true);
+
+                $response = [
+                    'status' => true,
+                    'view' => $view
+                ];
+            }
+        }
+        echo json_encode($response);
+    }
+    //end@kiran@02092025
+
     public function getNumberHtml()
     {
         $response = [

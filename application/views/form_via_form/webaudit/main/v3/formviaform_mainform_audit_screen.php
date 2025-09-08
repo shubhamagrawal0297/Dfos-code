@@ -2808,6 +2808,42 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     replaceDynamicVariable(dynamicVariables);
 </script>
 
+<!-- @kiran@02092025#isrepeatquestion - Repeat Question Button click event code -->
+<script>
+    function repeatQuestion(thiselement, section_id, question_id, form_id, uniqueSectionCount, question_repeat_no = 0) {
+        let repeatQuestionNumber = $(`.question-id-cls${question_id}`).length;
+        var nextRepeatQuestionNumber = repeatQuestionNumber + 1;
+        isRepeatSectionCall = true; //@mitesh@07042025#PreventAutoSelectionInRepeatSection
+        $.ajax({
+            url: site_url + "admin/form_via_form/webaudit/v3web/FormViaFormWebAuditNewController/clone_question",
+            type: "POST",
+            data: {
+                'form_id': form_id,
+                'section_id': section_id,
+                'question_id': question_id,
+                'repeat_section_count': uniqueSectionCount,
+                'question_repeat_no' : nextRepeatQuestionNumber,
+                'is_open_url': isOpenUrl, //@mitesh@16042025#RepeatSectionApiCall - New parameter passed from view page - ajax call - repeat section time 
+                'fvf_main_audit_id': '<?= $fvf_main_audit_id ?>', //@mitesh@16042025#RepeatSectionApiCall - New parameter passed from view page - ajax call - repeat section time 
+                'is_clone_icon': '<?= $is_clone_icon ?>', //@mitesh@16042025#RepeatSectionApiCall - New parameter passed from view page - ajax call - repeat section time 
+                'is_draft_audit': '0', //@mitesh@16042025#RepeatSectionApiCall - New parameter passed from view page - ajax call - repeat section time  @mitesh07052025#FeatureAuditEdit -- Passed 0 manually as it featch previous section's answers
+                'linked_mainaudit_id': '<?= $linked_mainaudit_id ?>', //@mitesh@16042025#RepeatSectionApiCall - New parameter passed from view page - ajax call - repeat section time 
+            },
+            dataType: 'json',
+            success: function(res) {
+                if (res.status) {
+                    $('#questioncloneAppendDiv' + section_id + '_' + question_id + '_' + question_repeat_no).append(res.view);
+                    $('.DynamicSelect_' + nextRepeatQuestionNumber).select2({
+                        placeholder: "--- Select Value ---",
+                        width:'style'
+                    });
+                }
+            }
+        });
+    }
+</script>
+<!-- end@kiran -->
+
 <?php
 //JS code for setup infra
 $this->load->view('form_via_form/webaudit/main/v3/infra_question_js');

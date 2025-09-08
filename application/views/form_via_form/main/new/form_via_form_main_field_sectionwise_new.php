@@ -1567,6 +1567,16 @@ if (!$isQuestionCreationAvailable):
                                                                                     </div>
                                                                                     <!-- end@kiran -->
 
+                                                                                    <!-- //@kiran@01092025#isrepeatquestion -->
+                                                                                    <div class="col-md-3">
+                                                                                        <label class="round-switch">
+                                                                                            <input type="checkbox" name="is_repeat_question[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_repeat_question == 1) ? "checked" : ''; ?>>
+                                                                                            <span class="round-slider"></span>
+                                                                                        </label>
+                                                                                        &nbsp; Is Repeat Question
+                                                                                    </div> 
+                                                                                    <!-- end -->
+
                                                                             </div>
                                                                             <!-- Show this while external view is enable -->
                                                                             <div class="form-group m-form__group row externalViewOptions" style="<?= ($qvalue->show_external_view_flag == 1) ? '' : 'display: none;' ?> padding-left: 24px;">
@@ -1792,6 +1802,15 @@ if (!$isQuestionCreationAvailable):
                                                                                 <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->answer_remark_label : ''; ?>" name="answer_remark_label[<?= $qvalue->question_id ?>]">
                                                                             </div>
                                                                             <!-- @kiran@03072025#feature_answer_remark_label -->
+
+                                                                            <!-- //@kiran@01092025#isrepeatquestion -->
+                                                                            <div class="form-group m-form__group row">
+                                                                                <label class="form-label">
+                                                                                    Repeat Question Label
+                                                                                </label>
+                                                                                <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->repeat_question_label : ''; ?>" name="repeat_question_label[<?= $qvalue->question_id ?>]">
+                                                                            </div>
+                                                                            <!-- end -->
 
                                                                         </div>
 
@@ -2964,6 +2983,16 @@ if (!$isQuestionCreationAvailable):
                                                                 </div>
                                                             <?php } ?>
 
+                                                            <!-- //@kiran@01092025#isrepeatquestion -->
+                                                            <div class="col-md-3">
+                                                                <label class="round-switch">
+                                                                    <input type="checkbox" name="is_repeat_question" value="1">
+                                                                    <span class="round-slider"></span>
+                                                                </label>
+                                                                &nbsp; Is Repeat Question
+                                                            </div>
+                                                            <!-- end -->
+
                                                     </div>
                                                     <div class="form-group m-form__group row externalViewOptions" style="display: none;padding-left: 24px;">
                                                         <div class="row form-group m-form__group row pl-0" style="border: 1px solid #ccc; border-radius: 0.30rem;">
@@ -3294,6 +3323,15 @@ if (!$isQuestionCreationAvailable):
                                                         <input class="form-control m-input" type="text" value="" name="answer_remark_label">
                                                     </div>
                                                     <!-- @kiran@03072025#feature_answer_remark_label -->
+
+                                                    <!-- //@kiran@01092025#isrepeatquestion -->
+                                                    <div class="form-group m-form__group row">
+                                                        <label class="form-label">
+                                                            Repeat Question Label
+                                                        </label>
+                                                        <input class="form-control m-input" type="text" value="" name="repeat_question_label">
+                                                    </div>
+                                                    <!-- //@kiran@01092025#isrepeatquestion -->
 
                                                 </div>
 
@@ -3669,6 +3707,16 @@ if (!$isQuestionCreationAvailable):
                                                                 </div>
 
                                                             <?php endif; ?>
+
+                                                            <!-- //@kiran@01092025#isrepeatquestion -->
+                                                            <div class="col-md-3">
+                                                                <label class="round-switch">
+                                                                    <input type="checkbox" name="is_repeat_question" value="1">
+                                                                    <span class="round-slider"></span>
+                                                                </label>
+                                                                &nbsp; Is Repeat Question
+                                                            </div>
+                                                            <!-- end -->
 
                                                     </div>
                                                     <div class="form-group m-form__group row externalViewOptions" style="display: none;padding-left: 24px;">
@@ -5026,6 +5074,9 @@ if (!$isQuestionCreationAvailable):
         answerTypes.find('.questionInformationPopup').find('input[name="question_nc"]').attr('name', 'question_nc[' + newEle + ']');
         answerTypes.find('.questionInformationPopup').find('input[name="number_value_label"]').attr('name', 'number_value_label[' + newEle + ']'); //@shraddha
         answerTypes.find('.questionInformationPopup').find('input[name="answer_remark_label"]').attr('name', 'answer_remark_label[' + newEle + ']'); //@kiran@03072025#feature_answer_remark_label
+
+        answerTypes.find('.questionInformationPopup').find('input[name="repeat_question_label"]').attr('name', 'repeat_question_label[' + newEle + ']'); //@kiran@01092025#isrepeatquestio
+
         answerTypes.find('.questionInformationPopup').find('input[name="question_image"]').attr({
             name: 'question_image[' + newEle + ']',
             onchange: 'readImageUpload1(this,' + newEle + ')',
@@ -5080,6 +5131,8 @@ if (!$isQuestionCreationAvailable):
         answerTypes.find('.questionInformationPopup').find('input[name="number_value_label[' + newEle + ']"]').val(''); //@shraddha
 
         answerTypes.find('.questionInformationPopup').find('input[name="answer_remark_label[' + newEle + ']"]').val('');//@kiran@03072025#feature_answer_remark_label
+
+        answerTypes.find('.questionInformationPopup').find('input[name="repeat_question_label[' + newEle + ']"]').val('');//@kiran@01092025#isrepeatquestion
 
         answerTypes.find('.questionInformationPopup').find('select[name="esg_report_flag"]').attr('name', 'esg_report_flag[' + newEle + ']');
 
@@ -5147,6 +5200,10 @@ if (!$isQuestionCreationAvailable):
 
         //@kiran@16042025- Date Auto select based on flag
         answerTypes.find('.questionInformationPopup').find('input[name="is_defaultdate_selected"]').attr('name', 'is_defaultdate_selected[' + newEle + ']');
+        //end
+
+        //@kiran@01092025#isrepeatquestion
+        answerTypes.find('.questionInformationPopup').find('input[name="is_repeat_question"]').attr('name', 'is_repeat_question[' + newEle + ']');
         //end
 
     });

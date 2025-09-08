@@ -198,6 +198,9 @@ class FormQuestionNewControllerApi extends REST_Controller
             $is_draft_audit = trim($this->input->get("is_draft_audit"));
             $is_open_url = trim($this->input->get("is_open_url")); //@mitesh@18092024
 
+            //@kiran@02092025#isrepeatquestion - Repeat Question Button
+            $fvf_main_field_id = trim($this->input->get("fvf_main_field_id"));
+
             $param_req = ['user_id', 'fvf_main_form_id'];
             $param_error = $this->authorizationcheck->checkRequiredParameters($param_req, 'get');
             if ($param_error):
@@ -213,9 +216,9 @@ class FormQuestionNewControllerApi extends REST_Controller
                 $this->response($response, 403);
             endif;
 
-            //@kiran@02082024#saveasdraftapikiran - added draft_audit and audit_id in argument
+            //@kiran@02082024#saveasdraftapikiran - added draft_audit and audit_id in argument //@kiran@02092025#isrepeatquestion - Passed fvf_main_field_id in argument
             $isDraftClone = ($is_clone_icon || $is_draft_audit) ? 1 : 0;
-            $argsn = (object) array("form_id" => $fvf_main_form_id, "section_id" => $fvf_section_id, "isDraftClone" => $isDraftClone, "audit_id" => $fvf_main_audit_id);
+            $argsn = (object) array("form_id" => $fvf_main_form_id, "section_id" => $fvf_section_id, "isDraftClone" => $isDraftClone, "audit_id" => $fvf_main_audit_id, "fvf_main_field_id" => $fvf_main_field_id);
             $sections = $this->getSections($argsn);
             if (empty($sections)):
                 $response = [
@@ -244,11 +247,11 @@ class FormQuestionNewControllerApi extends REST_Controller
                 $this->response($response, 404);
             endif;
 
-            //Get answers incase of clone of audit
+            //Get answers incase of clone of audit //@kiran@01092025#isrepeatquestion - user_id parameter added in $answersArray
             $answersArray = false;
             $auditData = null;
             if ($isDraftClone && $fvf_main_audit_id):
-                $answersArray = $this->Sitefunction->fetchData("form_via_form_main_audit_answers", ["fvf_main_audit_id" => $fvf_main_audit_id], "fvf_main_field_id,answer,is_value,answer_remark,task_responsibility_id,nc_remark,task_target_date,answer_image,fvf_main_field_type,is_nc_marked,fvf_main_ans_id,fvf_main_field_option_id,is_improvement,is_rnc,answer_number_value,is_nc_hold,created_at,is_na,workflow_type,workflow_userids,workflow_ncform_id,location_latlong,answer_attachment,section_repeat_id");
+                $answersArray = $this->Sitefunction->fetchData("form_via_form_main_audit_answers", ["fvf_main_audit_id" => $fvf_main_audit_id], "fvf_main_field_id,answer,is_value,answer_remark,task_responsibility_id,nc_remark,task_target_date,answer_image,fvf_main_field_type,is_nc_marked,fvf_main_ans_id,fvf_main_field_option_id,is_improvement,is_rnc,answer_number_value,is_nc_hold,created_at,is_na,workflow_type,workflow_userids,workflow_ncform_id,location_latlong,answer_attachment,section_repeat_id,user_id");
             endif;
             if ($fvf_main_audit_id):
                 //@mitesh@11062025#ScheduleIdInDraft = fvf_schedule_id column added below
@@ -548,6 +551,9 @@ class FormQuestionNewControllerApi extends REST_Controller
                     }
                     // @kiran@30042025
                     
+                    //@kiran@01092025#isrepeatquestion - Set default value if not available
+                    $question->repeat_question_label = $question->repeat_question_label ?? 'Repeat Question';
+                    
                     $questionArray[] = $question;
                 }
                 $section->question_data = $questionArray;
@@ -779,6 +785,11 @@ class FormQuestionNewControllerApi extends REST_Controller
         if ($arg->section_id) {
             $this->db->where("fvf_section_id", $arg->section_id);
         }
+        //@kiran@02092025#isrepeatquestion - Filter question for repeat question section
+        if ($arg->fvf_main_field_id) {
+            $this->db->where("fvf_main_field_id", $arg->fvf_main_field_id);
+        }
+        //end@kiran@02092025
         $res = $this->db->get();
         if ($res->num_rows() == 0) return array();
         return $res->result();
