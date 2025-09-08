@@ -59,10 +59,11 @@
 		margin: 5px; /* Add some spacing */
 	}
 
-	@media (min-width: 992px) {
-		.modal-lg {
-			max-width: 1000px !important;
-		}
+	div.modal-lg{
+		max-width: 1150px !important;
+	}
+	.modal-content, .modal-content-preview{
+		margin-left: auto !important;
 	}
 
 </style>
