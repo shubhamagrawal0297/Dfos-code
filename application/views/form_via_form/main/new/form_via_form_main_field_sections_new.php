@@ -172,7 +172,7 @@ if ($mainform_data->is_informationform == 1) {
 <!-- end@maulik@30082024 -->
 
 <div class="m-content">
-    <div class="" style="text-align: right;">
+    <div class="d-flex">
         <?php 
          if (isset($_GET['backUrl']) && $_GET['backUrl']) {#it will redirect to Excel upload page //@gunjan@23052025
             $url_back = $_GET['backUrl']; 
@@ -183,11 +183,12 @@ if ($mainform_data->is_informationform == 1) {
         }
          ?>
         <a href="<?= $url_back; ?>" class="btn btn-white float-left" style="width: 75px;"> Back </a>
+        <h5 style="text-align: center;color: #45464E;margin-bottom: 0px; word-break: break-all; width: 70%; margin-left: 20px; margin-right: 20px;"> <?= $mainform_data->fvf_main_form_name; ?></h5>
         <?php if ($isEditIconAvailable) : ?>
             <?php if ($is_show == 0 || $is_information_show == 0) : ?>
             <a
                 href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=<?= $mainform_data->linked_main_form; ?>&screen=section_list"
-                class="btn  btn-white mr-3" style="width: 94px;">
+                class="btn btn-white float-right mr-3" style="width: 94px;">
                 <img class="add_btns"
                     src="<?= base_url('assets/image_used/data-2.svg') ?>"
                     alt="icon">
@@ -196,7 +197,7 @@ if ($mainform_data->is_informationform == 1) {
             <?php else : ?>
             <a
                 href="<?= site_url(); ?>admin/formviaform/gui/flow/create/new?fvf_main_form_id=<?= $fvf_main_form_id; ?>&screen=section_list"
-                class="btn  btn-white mr-3" style="width: 94px;">
+                class="btn btn-white float-right mr-3" style="width: 94px;">
                 <img class="add_btns"
                     src="<?= base_url('assets/image_used/data-2.svg') ?>"
                     alt="icon">

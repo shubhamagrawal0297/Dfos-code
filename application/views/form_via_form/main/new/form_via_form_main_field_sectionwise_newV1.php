@@ -354,7 +354,7 @@ $this->load->view("layout/header");
     #dropdownOptionTable th:nth-child(3), #dropdownOptionTable td:nth-child(3), #dropdownOptionTable th:nth-child(4), #dropdownOptionTable td:nth-child(4), #dropdownOptionTable th:nth-child(5), #dropdownOptionTable td:nth-child(5), #dropdownOptionTable th:nth-child(6), #dropdownOptionTable td:nth-child(6), #dropdownOptionTable th:nth-child(7), #dropdownOptionTable td:nth-child(7) { text-align: center; }
     #radioOptionTable th:nth-child(4), #radioOptionTable td:nth-child(4), #radioOptionTable th:nth-child(5), #radioOptionTable td:nth-child(5), #radioOptionTable th:nth-child(6), #radioOptionTable td:nth-child(6), #radioOptionTable th:nth-child(7), #radioOptionTable td:nth-child(7), #radioOptionTable th:nth-child(8), #radioOptionTable td:nth-child(8) { text-align: center; } 
     .btn-minus-new, .btn-plus-new { background-color: #F8FAFC !important; width: 40px; height: 40px; border-radius: 50%; padding: 5px; line-height: 30px; }
-    .select2-search__field { width: auto !important;}
+    .modalBodyContent .select2-search__field { width: auto !important;}
 </style>
 
 <!-- //@kiran@23062024#workflowApproveCheck - Disable question edit for Approved or Pending Approval 1,2 status -->
@@ -579,12 +579,16 @@ if (!$isQuestionCreationAvailable):
                                 <div class="m-portlet__head">
                                     <div class="m-portlet__head-caption">
                                         <div class="m-portlet__head-title" style="width: 100%;">
-                                            <h3 class="m-portlet__head-text">
+                                            <h3 class="m-portlet__head-text" style="width: 70%;">
                                                 ID: <span id='displayID<?= $qvalue->fvf_main_field_id; ?>'><?= $qvalue->fvf_main_field_id; ?></span>
                                             </h3>
                                             <a class="btn btn-secondary float-right mt-3" id='popData<?= $qvalue->question_id ?>' onclick="showDataPopUp(<?= $qvalue->question_id ?>)">
                                                 <i class="fa fa-ellipsis-v" style="color: #ccc; font-size: 22px;"></i>
                                             </a>
+                                            <span style="padding: 10px;" class="btn btn-danger removeQuestion float-right ml-3 mt-3" data-rel="<?= $qvalue->question_id ?>"><img src="<?= site_url(); ?>assets/image_used/trash.svg" class="mr-2"> Delete</span>
+                                            <?php if (!$noQuestion) { ?>
+                                                <span style="padding: 10px;" class="btn btn-primary cloneQuestion float-right ml-3 mt-3" data-rel="<?= $qvalue->question_id ?>"><img src="<?= site_url(); ?>assets/image_used/document-copy.svg" class="mr-2"> Clone</span>
+                                            <?php } ?>
                                         </div>
                                     </div>
                                 </div>
@@ -2881,68 +2885,58 @@ if (!$isQuestionCreationAvailable):
                                             <!-- End Modal for question information -->
 
 
-                                            <div class="col-md-6">
+                                            <div class="col-md-8">
                                                 <div class="form-group">
                                                     <label class="form-label">Enter Question</label>
-                                                    <textarea class="form-control m-input questionName " name="question_name_edit[<?= $qvalue->question_id ?>]" required="" rows='1' placeholder="Question Name"><?= $qvalue->question_name ?></textarea>
+                                                    <textarea class="form-control m-input questionName " name="question_name_edit[<?= $qvalue->question_id ?>]" required="" rows='4' placeholder="Question Name"><?= $qvalue->question_name ?></textarea>
                                                 </div>
                                             </div>
-                                            <div class="col-md-3">
-                                                <div class="form-group">
-                                                    <label class="form-label">Universal Tag Id</label>
-                                                    <input class="form-control m-input" type="number" name="universal_tag_id[<?= $qvalue->question_id ?>]" value="<?=$qvalue->universal_tag_id;?>" placeholder="Universal Tag Id" />
-                                                </div>
-                                            </div>
-                                            <div class="col-md-3">
-                                                <div class="form-group">
-                                                    <label class="form-label">Answer Type</label>
-                                                    <select class="form-control m-input answerTypeSelect" style="width:100%" onchange="showDataPopUp(<?= $qvalue->question_id ?>)" id="answer_type_<?= $qvalue->question_id; ?>" name="answer_type_edit[<?= $qvalue->question_id ?>]" data-prevval="<?= $qvalue->answer_type ?>">
-                                                        <option value="DateTime" data-rel='assets/image_used/video-time.svg' <?= ($qvalue->answer_type == 'DateTime') ? 'selected' : ''; ?>> DateTime</option>
-                                                        <option value="Date" data-rel='assets/image_used/calendar-2.svg' <?= ($qvalue->answer_type == 'Date') ? 'selected' : ''; ?>>Date</option>
-
-                                                        <option value="Time" data-rel='assets/image_used/clock.svg' <?= ($qvalue->answer_type == 'Time') ? 'selected' : ''; ?>> Time</option>
-                                                        <option value="no_answer_type" data-rel='assets/image_used/minus-square.svg' <?= ($qvalue->answer_type == 'no_answer_type') ? 'selected' : ''; ?>>No Answer Type</option>
-                                                        <option value="Checkbox" data-rel='assets/image_used/tick-circle.svg' <?= ($qvalue->answer_type == 'Checkbox') ? 'selected' : ''; ?>>Checkbox</option>
-                                                        <option value="Dropdown" data-rel='assets/image_used/arrow-square-down.svg' <?= ($qvalue->answer_type == 'Dropdown') ? 'selected' : ''; ?>>Dropdown</option>
-                                                        <option value="Number" data-rel='assets/image_used/24-support.svg' <?= ($qvalue->answer_type == 'Number') ? 'selected' : ''; ?>>Number</option>
-                                                        <option value="Textbox" data-rel='assets/image_used/text.svg' <?= ($qvalue->answer_type == 'Textbox') ? 'selected' : ''; ?>>Textbox</option>
-                                                        <option value="Scoring" data-rel='assets/image_used/align-horizontally.svg' <?= ($qvalue->answer_type == 'Scoring') ? 'selected' : ''; ?>>Scoring</option>
-                                                        <option value="Radio" data-rel='assets/image_used/level.svg' <?= ($qvalue->answer_type == 'Radio') ? 'selected' : ''; ?>>Radio</option>
-                                                        <option value="Resource" data-rel='assets/image_used/box.svg' <?= ($qvalue->answer_type == 'Resource') ? 'selected' : ''; ?>>Resource</option>
-                                                        <option value="Material" data-rel='assets/image_used/truck.svg' <?= ($qvalue->answer_type == 'Material') ? 'selected' : ''; ?>>Material</option>
-                                                        <option value="sku" data-rel='assets/image_used/maximize.svg' <?= ($qvalue->answer_type == 'sku') ? 'selected' : ''; ?>>SKU</option>
-                                                        <option value="User" data-rel='assets/image_used/user.svg' <?= ($qvalue->answer_type == 'User') ? 'selected' : ''; ?>>User</option>
-                                                        <option value="Api" data-rel='assets/image_used/driver.svg' <?= ($qvalue->answer_type == 'Api') ? 'selected' : ''; ?>>Api</option>
-                                                        <option value="QrBarCode" data-rel='assets/image_used/scanner.svg' <?= ($qvalue->answer_type == 'QrBarCode') ? 'selected' : ''; ?>>QrBarCode</option>
-                                                        <option value="QrCode" data-rel='assets/image_used/scan-barcode.svg' <?= ($qvalue->answer_type == 'QrCode') ? 'selected' : ''; ?>>QrCode</option>
-                                                        <option value="Attachment" data-rel='assets/image_used/paperclip-2.svg' <?= ($qvalue->answer_type == 'Attachment') ? 'selected' : ''; ?>>Attachment</option>
-                                                        <option value="Location" data-rel='assets/image_used/location.svg' <?= ($qvalue->answer_type == 'Location') ? 'selected' : ''; ?>>Location</option>
-                                                        <option value="ocr_scan" data-rel='assets/image_used/finger-scan.svg' <?= ($qvalue->answer_type == 'ocr_scan') ? 'selected' : ''; ?>>OCR Scan</option>
-                                                        <option value="Linked" data-rel='assets/image_used/link.svg' <?= ($qvalue->answer_type == 'Linked') ? 'selected' : ''; ?>>Linked</option>
-                                                        <option value="SpecialBarcode" data-rel='assets/image_used/spacebar-code.svg' <?= ($qvalue->answer_type == 'SpecialBarcode') ? 'selected' : ''; ?>>SpecialBarcode</option>
-                                                        <option value="rfid" data-rel='assets/image_used/iframe.svg' <?= ($qvalue->answer_type == 'rfid') ? 'selected' : ''; ?>>rfid</option>
-                                                        <option value="MultipleImage" data-rel='assets/image_used/multi-image.svg' <?= ($qvalue->answer_type == 'MultipleImage') ? 'selected' : ''; ?>>MultipleImage</option>
-                                                        <option value="Bluetooth" data-rel='assets/image_used/bluetooth-circle.svg' <?= ($qvalue->answer_type == 'Bluetooth') ? 'selected' : ''; ?>>Bluetooth</option>
-                                                        <option value="Email" data-rel='assets/image_used/sms-notification.svg' <?= ($qvalue->answer_type == 'Email') ? 'selected' : ''; ?>>Email</option>
-                                                        <option value="ExternalApi" data-rel='assets/image_used/keyboard.svg' <?= ($qvalue->answer_type == 'ExternalApi') ? 'selected' : ''; ?>>External API</option>
-                                                        <option value="Shift" data-rel='assets/image_used/people.svg' <?= ($qvalue->answer_type == 'Shift') ? 'selected' : ''; ?>>Shift</option>
-                                                        <option value="DrillDown" data-rel='assets/image_used/external-drive.svg' <?= ($qvalue->answer_type == 'DrillDown') ? 'selected' : ''; ?>>DrillDown</option>
-                                                    </select>
-                                                </div>
-                                            </div>
-                                            <!-- <input class="form-control m-input questionName col-md-8" type="text" value="<?= $qvalue->question_name ?>" id="example-email-input" name="question_name_edit[<?= $qvalue->question_id ?>]" required="" placeholder="Question Name"> -->
-                                            <div class="col-md-12">
-                                                <!-- <div class="col-md-12 mb-3 pl-0 pr-0" style="display:inline-flex;">
-                                                    
-                                                    <div class="col-md-4" style="display: grid; align-items: center;">
-                                                        <span><strong>ID:</strong>&nbsp;<span id='displayID<?= $qvalue->fvf_main_field_id; ?>'><?= $qvalue->fvf_main_field_id; ?></span></span>
+                                            <div class="col-md-4">
+                                                <div class="row">
+                                                    <div class="col-md-5 pl-0 pr-0">
+                                                        <div class="form-group">
+                                                            <label class="form-label">Universal Tag Id</label>
+                                                            <input class="form-control m-input" type="number" name="universal_tag_id[<?= $qvalue->question_id ?>]" value="<?=$qvalue->universal_tag_id;?>" placeholder="Universal Tag Id" />
+                                                        </div>
                                                     </div>
-                                                </div> -->
-                                                <!-- //@kiran@15042025#universal_tag_id -->
-                                                
-                                                <!-- end -->
-                                                <div class="col-md-9 mb-3 float-right pr-0">
-                                                    <span style="padding: 8px;" class="btn btn-danger removeQuestion float-right ml-3" data-rel="<?= $qvalue->question_id ?>"><img src="<?= site_url(); ?>assets/image_used/trash.svg" class="mr-2"> Delete</span>
+                                                    <div class="col-md-7">
+                                                        <div class="form-group">
+                                                            <label class="form-label">Answer Type</label>
+                                                            <select class="form-control m-input answerTypeSelect" style="width:100%" onchange="showDataPopUp(<?= $qvalue->question_id ?>)" id="answer_type_<?= $qvalue->question_id; ?>" name="answer_type_edit[<?= $qvalue->question_id ?>]" data-prevval="<?= $qvalue->answer_type ?>">
+                                                                <option value="DateTime" data-rel='assets/image_used/video-time.svg' <?= ($qvalue->answer_type == 'DateTime') ? 'selected' : ''; ?>> DateTime</option>
+                                                                <option value="Date" data-rel='assets/image_used/calendar-2.svg' <?= ($qvalue->answer_type == 'Date') ? 'selected' : ''; ?>>Date</option>
+
+                                                                <option value="Time" data-rel='assets/image_used/clock.svg' <?= ($qvalue->answer_type == 'Time') ? 'selected' : ''; ?>> Time</option>
+                                                                <option value="no_answer_type" data-rel='assets/image_used/minus-square.svg' <?= ($qvalue->answer_type == 'no_answer_type') ? 'selected' : ''; ?>>No Answer Type</option>
+                                                                <option value="Checkbox" data-rel='assets/image_used/tick-circle.svg' <?= ($qvalue->answer_type == 'Checkbox') ? 'selected' : ''; ?>>Checkbox</option>
+                                                                <option value="Dropdown" data-rel='assets/image_used/arrow-square-down.svg' <?= ($qvalue->answer_type == 'Dropdown') ? 'selected' : ''; ?>>Dropdown</option>
+                                                                <option value="Number" data-rel='assets/image_used/24-support.svg' <?= ($qvalue->answer_type == 'Number') ? 'selected' : ''; ?>>Number</option>
+                                                                <option value="Textbox" data-rel='assets/image_used/text.svg' <?= ($qvalue->answer_type == 'Textbox') ? 'selected' : ''; ?>>Textbox</option>
+                                                                <option value="Scoring" data-rel='assets/image_used/align-horizontally.svg' <?= ($qvalue->answer_type == 'Scoring') ? 'selected' : ''; ?>>Scoring</option>
+                                                                <option value="Radio" data-rel='assets/image_used/level.svg' <?= ($qvalue->answer_type == 'Radio') ? 'selected' : ''; ?>>Radio</option>
+                                                                <option value="Resource" data-rel='assets/image_used/box.svg' <?= ($qvalue->answer_type == 'Resource') ? 'selected' : ''; ?>>Resource</option>
+                                                                <option value="Material" data-rel='assets/image_used/truck.svg' <?= ($qvalue->answer_type == 'Material') ? 'selected' : ''; ?>>Material</option>
+                                                                <option value="sku" data-rel='assets/image_used/maximize.svg' <?= ($qvalue->answer_type == 'sku') ? 'selected' : ''; ?>>SKU</option>
+                                                                <option value="User" data-rel='assets/image_used/user.svg' <?= ($qvalue->answer_type == 'User') ? 'selected' : ''; ?>>User</option>
+                                                                <option value="Api" data-rel='assets/image_used/driver.svg' <?= ($qvalue->answer_type == 'Api') ? 'selected' : ''; ?>>Api</option>
+                                                                <option value="QrBarCode" data-rel='assets/image_used/scanner.svg' <?= ($qvalue->answer_type == 'QrBarCode') ? 'selected' : ''; ?>>QrBarCode</option>
+                                                                <option value="QrCode" data-rel='assets/image_used/scan-barcode.svg' <?= ($qvalue->answer_type == 'QrCode') ? 'selected' : ''; ?>>QrCode</option>
+                                                                <option value="Attachment" data-rel='assets/image_used/paperclip-2.svg' <?= ($qvalue->answer_type == 'Attachment') ? 'selected' : ''; ?>>Attachment</option>
+                                                                <option value="Location" data-rel='assets/image_used/location.svg' <?= ($qvalue->answer_type == 'Location') ? 'selected' : ''; ?>>Location</option>
+                                                                <option value="ocr_scan" data-rel='assets/image_used/finger-scan.svg' <?= ($qvalue->answer_type == 'ocr_scan') ? 'selected' : ''; ?>>OCR Scan</option>
+                                                                <option value="Linked" data-rel='assets/image_used/link.svg' <?= ($qvalue->answer_type == 'Linked') ? 'selected' : ''; ?>>Linked</option>
+                                                                <option value="SpecialBarcode" data-rel='assets/image_used/spacebar-code.svg' <?= ($qvalue->answer_type == 'SpecialBarcode') ? 'selected' : ''; ?>>SpecialBarcode</option>
+                                                                <option value="rfid" data-rel='assets/image_used/iframe.svg' <?= ($qvalue->answer_type == 'rfid') ? 'selected' : ''; ?>>rfid</option>
+                                                                <option value="MultipleImage" data-rel='assets/image_used/multi-image.svg' <?= ($qvalue->answer_type == 'MultipleImage') ? 'selected' : ''; ?>>MultipleImage</option>
+                                                                <option value="Bluetooth" data-rel='assets/image_used/bluetooth-circle.svg' <?= ($qvalue->answer_type == 'Bluetooth') ? 'selected' : ''; ?>>Bluetooth</option>
+                                                                <option value="Email" data-rel='assets/image_used/sms-notification.svg' <?= ($qvalue->answer_type == 'Email') ? 'selected' : ''; ?>>Email</option>
+                                                                <option value="ExternalApi" data-rel='assets/image_used/keyboard.svg' <?= ($qvalue->answer_type == 'ExternalApi') ? 'selected' : ''; ?>>External API</option>
+                                                                <option value="Shift" data-rel='assets/image_used/people.svg' <?= ($qvalue->answer_type == 'Shift') ? 'selected' : ''; ?>>Shift</option>
+                                                                <option value="DrillDown" data-rel='assets/image_used/external-drive.svg' <?= ($qvalue->answer_type == 'DrillDown') ? 'selected' : ''; ?>>DrillDown</option>
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                </div>
                                                     <span style="padding: 8px;" class="btn btn-primary questionInfo float-right ml-3" data-rel="<?= $qvalue->question_id ?>"> <img src="<?= site_url(); ?>assets/image_used/info-circle.svg" class="mr-2"> Information</span>
                                                     <?php if ($qvalue->answer_type == "Dropdown") { ?>
                                                         <span>
@@ -2951,18 +2945,12 @@ if (!$isQuestionCreationAvailable):
                                                         </span>
                                                     <?php } ?>
                                                     <!-- // for external api #vipin@04jan2023 -->
-                                                    <?php  if ($qvalue->answer_type == "ExternalApi") { ?>
+                                                    <?php  //if ($qvalue->answer_type == "ExternalApi") { ?>
                                                         <span>
                                                             <a href="<?= site_url(); ?>admin/formviaform/question/external/add/<?= $fvf_main_form_id ?>/<?= $section_data->fvf_section_id; ?>/<?= $qvalue->fvf_main_field_id; ?>" class="btn btn-primary addExternalValue float-right ml-3" style="padding: 10px;"><img src="<?= site_url(); ?>assets/image_used/add icon blue.svg" class="mr-2"> Add External Api Values</a>
                                                         </span>
-                                                    <?php } ?>
-                                                    <?php if (!$noQuestion) { ?>
-                                                        <span style="padding: 8px;" class="btn btn-primary cloneQuestion float-right ml-3" data-rel="<?= $qvalue->question_id ?>"><img src="<?= site_url(); ?>assets/image_used/document-copy.svg" class="mr-2"> Clone</span>
-                                                    <?php } ?>
-                                                </div>
-
+                                                    <?php //} ?>
                                             </div>
-                                            <!-- </div> -->
                                         </div>
                                     </div>
                                 </div>
@@ -5794,6 +5782,7 @@ if (!$isQuestionCreationAvailable):
                         <a class="btn btn-secondary float-right mt-3" id='popData' onclick="showDataPopUp(1)">
                             <i class="fa fa-ellipsis-v" style="color: #ccc; font-size: 22px;"></i>
                         </a>
+                        <span style="padding: 10px;" class="btn btn-danger removeQuestion float-right ml-3 mt-3" data-rel="1"><img src="<?= site_url(); ?>assets/image_used/trash.svg" class="mr-2"> Delete</span>
                     </div>
                 </div>
             </div>
@@ -6598,62 +6587,61 @@ if (!$isQuestionCreationAvailable):
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-8">
                             <div class="form-group">
                                 <label class="form-label">Enter Question</label>
-                                <textarea class="form-control m-input questionName" name="question_name_edit[1]" required="" rows='1' placeholder="Question Name"></textarea>
+                                <textarea class="form-control m-input questionName" name="question_name_edit[1]" required="" rows='4' placeholder="Question Name"></textarea>
                             </div>
                         </div>
                         <!-- //@kiran@15042025#universal_tag_id -->
-                        <div class="col-md-3">
-                            <div class="form-group">
-                                <label class="form-label">Universal Tag Id</label>
-                                <input class="form-control m-input" type="number" name="universal_tag_id[1]" value="" placeholder="Universal Tag Id" />
-                            </div>
-                        </div>
-                        <!-- end -->
-                        <div class="col-md-3">
-                            <div class="form-group">
-                                <label class="form-label">Answer Type</label>
-                                <select class="form-control m-input" style="width:100%" onchange="showDataPopUp(1)" id="answer_type" name="answer_type_edit[1]">
-                                    <option value="DateTime" data-rel='assets/image_used/video-time.svg' selected> DateTime</option>
-                                    <option value="Date" data-rel='assets/image_used/calendar-2.svg'>Date</option>
+                        <div class="col-md-4">
+                            <div class="row">
+                                <div class="col-md-5 pl-0 pr-0">
+                                    <div class="form-group">
+                                        <label class="form-label">Universal Tag Id</label>
+                                        <input class="form-control m-input" type="number" name="universal_tag_id[1]" value="" placeholder="Universal Tag Id" />
+                                    </div>
+                                </div>
+                                <!-- end -->
+                                <div class="col-md-7">
+                                    <div class="form-group">
+                                        <label class="form-label">Answer Type</label>
+                                        <select class="form-control m-input" style="width:100%" onchange="showDataPopUp(1)" id="answer_type" name="answer_type_edit[1]">
+                                            <option value="DateTime" data-rel='assets/image_used/video-time.svg' selected> DateTime</option>
+                                            <option value="Date" data-rel='assets/image_used/calendar-2.svg'>Date</option>
 
-                                    <option value="Time" data-rel='assets/image_used/clock.svg'> Time</option>
-                                    <option value="no_answer_type" data-rel='assets/image_used/minus-square.svg'>No Answer Type</option>
-                                    <option value="Checkbox" data-rel='assets/image_used/tick-circle.svg'>Checkbox</option>
-                                    <option value="Dropdown" data-rel='assets/image_used/arrow-square-down.svg'>Dropdown</option>
-                                    <option value="Number" data-rel='assets/image_used/24-support.svg'>Number</option>
-                                    <option value="Textbox" data-rel='assets/image_used/text.svg'>Textbox</option>
-                                    <option value="Scoring" data-rel='assets/image_used/align-horizontally.svg'>Scoring</option>
-                                    <option value="Radio" data-rel='assets/image_used/level.svg'>Radio</option>
-                                    <option value="Resource" data-rel='assets/image_used/box.svg'>Resource</option>
-                                    <option value="Material" data-rel='assets/image_used/truck.svg'>Material</option>
-                                    <option value="sku" data-rel='assets/image_used/maximize.svg'>SKU</option>
-                                    <option value="User" data-rel='assets/image_used/user.svg'>User</option>
-                                    <option value="Api" data-rel='assets/image_used/driver.svg'>Api</option>
-                                    <option value="QrBarCode" data-rel='assets/image_used/scanner.svg'>QrBarCode</option>
-                                    <option value="QrCode" data-rel='assets/image_used/scan-barcode.svg'>QrCode</option>
-                                    <option value="Attachment" data-rel='assets/image_used/paperclip-2.svg'>Attachment</option>
-                                    <option value="Location" data-rel='assets/image_used/location.svg'>Location</option>
-                                    <option value="ocr_scan" data-rel='assets/image_used/finger-scan.svg'>OCR Scan</option>
-                                    <option value="Linked" data-rel='assets/image_used/link.svg'>Linked</option>
-                                    <option value="SpecialBarcode" data-rel='assets/image_used/spacebar-code.svg'>SpecialBarcode</option>
-                                    <option value="rfid" data-rel='assets/image_used/iframe.svg'>rfid</option>
-                                    <option value="MultipleImage" data-rel='assets/image_used/multi-image.svg'>MultipleImage</option>
-                                    <option value="Bluetooth" data-rel='assets/image_used/bluetooth-circle.svg'>Bluetooth</option>
-                                    <option value="Email" data-rel='assets/image_used/sms-notification.svg'>Email</option>
-                                    <option value="ExternalApi" data-rel='assets/image_used/keyboard.svg'>External API</option>
-                                    <option value="Shift" data-rel='assets/image_used/people.svg'>Shift</option>
-                                    <option value="DrillDown" data-rel='assets/image_used/external-drive.svg'>DrillDown</option>
-                                </select>
+                                            <option value="Time" data-rel='assets/image_used/clock.svg'> Time</option>
+                                            <option value="no_answer_type" data-rel='assets/image_used/minus-square.svg'>No Answer Type</option>
+                                            <option value="Checkbox" data-rel='assets/image_used/tick-circle.svg'>Checkbox</option>
+                                            <option value="Dropdown" data-rel='assets/image_used/arrow-square-down.svg'>Dropdown</option>
+                                            <option value="Number" data-rel='assets/image_used/24-support.svg'>Number</option>
+                                            <option value="Textbox" data-rel='assets/image_used/text.svg'>Textbox</option>
+                                            <option value="Scoring" data-rel='assets/image_used/align-horizontally.svg'>Scoring</option>
+                                            <option value="Radio" data-rel='assets/image_used/level.svg'>Radio</option>
+                                            <option value="Resource" data-rel='assets/image_used/box.svg'>Resource</option>
+                                            <option value="Material" data-rel='assets/image_used/truck.svg'>Material</option>
+                                            <option value="sku" data-rel='assets/image_used/maximize.svg'>SKU</option>
+                                            <option value="User" data-rel='assets/image_used/user.svg'>User</option>
+                                            <option value="Api" data-rel='assets/image_used/driver.svg'>Api</option>
+                                            <option value="QrBarCode" data-rel='assets/image_used/scanner.svg'>QrBarCode</option>
+                                            <option value="QrCode" data-rel='assets/image_used/scan-barcode.svg'>QrCode</option>
+                                            <option value="Attachment" data-rel='assets/image_used/paperclip-2.svg'>Attachment</option>
+                                            <option value="Location" data-rel='assets/image_used/location.svg'>Location</option>
+                                            <option value="ocr_scan" data-rel='assets/image_used/finger-scan.svg'>OCR Scan</option>
+                                            <option value="Linked" data-rel='assets/image_used/link.svg'>Linked</option>
+                                            <option value="SpecialBarcode" data-rel='assets/image_used/spacebar-code.svg'>SpecialBarcode</option>
+                                            <option value="rfid" data-rel='assets/image_used/iframe.svg'>rfid</option>
+                                            <option value="MultipleImage" data-rel='assets/image_used/multi-image.svg'>MultipleImage</option>
+                                            <option value="Bluetooth" data-rel='assets/image_used/bluetooth-circle.svg'>Bluetooth</option>
+                                            <option value="Email" data-rel='assets/image_used/sms-notification.svg'>Email</option>
+                                            <option value="ExternalApi" data-rel='assets/image_used/keyboard.svg'>External API</option>
+                                            <option value="Shift" data-rel='assets/image_used/people.svg'>Shift</option>
+                                            <option value="DrillDown" data-rel='assets/image_used/external-drive.svg'>DrillDown</option>
+                                        </select>
+                                    </div>
+                                </div>
                             </div>
-                        </div>
-                        <div class="col-md-12">
-                            <div class="col-md-9 mb-3 float-right pr-0">
-                                <span style="padding: 8px;" class="btn btn-danger removeQuestion float-right ml-3" data-rel="1"><img src="<?= site_url(); ?>assets/image_used/trash.svg" class="mr-2"> Delete</span>
-                                <span style="padding: 8px;" class="btn btn-primary questionInfo float-right ml-3" data-rel="1"> <img src="<?= site_url(); ?>assets/image_used/info-circle.svg" class="mr-2"> Information</span>
-                            </div>
+                            <span style="padding: 8px;" class="btn btn-primary questionInfo float-right ml-3" data-rel="1"> <img src="<?= site_url(); ?>assets/image_used/info-circle.svg" class="mr-2"> Information</span>
                         </div>
                     </div>
                 </div>

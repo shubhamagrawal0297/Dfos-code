@@ -5,7 +5,7 @@ $this->load->view("layout/header");
     <div class="m-portlet m-portlet--mobile bg-white rounded-12">
         <div class="m-portlet__head p-4">
             <div class="m-portlet__head-caption">
-                <div class="m-portlet__head-title">
+                <div class="m-portlet__head-title" style="width:100%;">
                     <h3 class="m-portlet__head-text">
                         <strong>External Form - </strong><?= $formdata->fvf_main_form_name; ?> (Used : SPC and PCRO Report)
                         &nbsp;

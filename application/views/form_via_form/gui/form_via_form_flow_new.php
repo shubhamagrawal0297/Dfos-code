@@ -304,10 +304,11 @@ $this->load->view("layout/header");
     .btn-status{
         width: auto !important;
     }
-    th:nth-child(3),td:nth-child(3){ min-width: 300px !important; max-width: 300px !important; }
-    .longContentColumn { width: 275px;}
-    th:nth-child(6),td:nth-child(6){ min-width: 150px !important; max-width: 150px !important; }
-    td:nth-child(6) .longContentColumn { width: 120px;}
+    th:nth-child(3),td:nth-child(3){ min-width: 200px !important; max-width: 200px !important; }
+    .longContentColumn { width: 200px;}
+    .remarkLongContentColumn{ width: 100px;}
+    /* th:nth-child(6),td:nth-child(6){ min-width: 150px !important; max-width: 150px !important; }
+    td:nth-child(6) .longContentColumn { width: 120px;} */
 
 </style>
 
@@ -1150,10 +1151,10 @@ $this->load->view("layout/header");
                             <span class="formNameShort${fvf_main_form_id}" style="word-break: break-all; max-width: 260px;">${truncatedData}</span>
                             <span class="formNameFull${fvf_main_form_id}" style="display: none; white-space: normal;">${data}</span>
                             <a href="javascript:void(0);" onclick="toggleViewMore(${fvf_main_form_id})" 
-                            class="viewMoreLink${fvf_main_form_id}" style="margin-left: 27px; color: blue;white-space: nowrap;">View more</a>
+                            class="viewMoreLink${fvf_main_form_id}" style="margin-left: 10px; color: blue;white-space: nowrap;">View more</a>
                         `;
 
-                        let editData = `<a href="javascript:void(0)" onclick="openFormNameModal(${fvf_main_form_id}, '${datanew}')" class="" style="padding: 11px;border-radius: 0.25rem;"  title="Edit Form Name"><img src="<?= site_url(); ?>/assets/image_used/form-edit.svg"  width="16px" ></a>`;
+                        let editData = `<a href="javascript:void(0)" onclick="openFormNameModal(${fvf_main_form_id}, '${datanew}')" class="" style="padding: 11px 11px 11px 0;border-radius: 0.25rem;"  title="Edit Form Name"><img src="<?= site_url(); ?>/assets/image_used/form-edit.svg"  width="16px" ></a>`;
 
                         // Decide the display content based on the edit icon availability
                         if (isEditIconAvailable) {
@@ -1166,11 +1167,11 @@ $this->load->view("layout/header");
 
                             return `
                                 <div class="d-flex">
+                                    <div class="editIcon">${editData}</div>
                                     <div class="d-flex1 longContentColumn">
                                         ${isLongName ? viewMoreHtml : data} 
                                         <span class="form_name_input${fvf_main_form_id}"></span>
                                     </div>
-                                    <div class="editIcon">${editData}</div>
                                     <span class="addbuttons addbuttons${fvf_main_form_id}"></span>
                                 </div>
                             `;
@@ -1291,7 +1292,7 @@ $this->load->view("layout/header");
                                 let fvf_main_form_id = row.fvf_main_form_id;
                                 let datanew = encodeURIComponent(data);
                                 newdata = `<span>` + data + `</span>`;
-                                editData = `<a href="javascript:void(0)" onclick="openFormRemarkModal(${fvf_main_form_id}, '${datanew}')"  class=" ' + fvf_main_form_id + ' editIcon" data-id="' + fvf_main_form_id + '" data-remark="' + data + '" style="padding: 11px;border-radius: 0.25rem;"  title="Edit Clone Remark"><img src="<?= site_url(); ?>/assets/image_used/form-edit.svg"  width="16px" ></a>`;
+                                editData = `<a href="javascript:void(0)" onclick="openFormRemarkModal(${fvf_main_form_id}, '${datanew}')"  class=" ' + fvf_main_form_id + ' editIcon" data-id="' + fvf_main_form_id + '" data-remark="' + data + '" style="padding: 11px 11px 11px 0;border-radius: 0.25rem;"  title="Edit Clone Remark"><img src="<?= site_url(); ?>/assets/image_used/form-edit.svg"  width="16px" ></a>`;
                             } else {
                                 newdata = '--';
                             }
@@ -1300,13 +1301,13 @@ $this->load->view("layout/header");
 
                             return `
                                 <div class="d-flex">
+                                    <div class="editIcon">${editData}</div>
                                     <div class="d-flex1">
-                                        <div class="longContentColumn">
+                                        <div class="remarkLongContentColumn">
                                             <span id="remark' + fvf_main_form_id + '">` + newdata + `</span> 
                                             <span class="form_remark_input' + fvf_main_form_id + '"></span> 
                                         </div>
                                     </div>
-                                    <div class="editIcon">${editData}</div>
                                     <div class="addRemarkbuttons addRemarkbuttons' + fvf_main_form_id + '"></div> 
                                 </div>`;
                         } else {
