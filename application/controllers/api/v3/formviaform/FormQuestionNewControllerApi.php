@@ -825,7 +825,7 @@ class FormQuestionNewControllerApi extends REST_Controller
             ->where('qn.fvf_main_form_id', $arg->form_id)
             ->where('qn.deleted_at', '0000-00-00 00:00:00')
             ->where('(qn.is_hide_question = 0 OR qn.is_hide_question IS NULL)') // use FALSE for exact match
-            ->where('qn.deleted_at', '0000-00-00 00:00:00')
+            ->where('ans.deleted_at', '0000-00-00 00:00:00')
             //->order_by('order_sequence', 'asc');
             ->order_by("CASE WHEN (qn.order_sequence = 0 OR qn.order_sequence IS NULL) THEN qn.fvf_main_field_id ELSE qn.order_sequence END", "ASC"); //@kiran@13052025-Bug - Hero - While cloning check sheet, sequence of sections is getting changed
         if ($arg->section_id) {
