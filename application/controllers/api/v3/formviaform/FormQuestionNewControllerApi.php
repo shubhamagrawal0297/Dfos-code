@@ -309,7 +309,7 @@ class FormQuestionNewControllerApi extends REST_Controller
                 //@kiran@08092025#isrepeatquestion- Repeat Question Button
                 if($isDraftClone == 1 && $section->section_repeat_id !=='' && $is_repeatQn){
                     $argsn->section_repeat_id = $section->section_repeat_id;
-                    $argsn->fvf_section_id = $section->fvf_section_id;
+                    $argsn->section_id = $section->fvf_section_id;
                     $questions = $this->getQuestionsWithRepeated($argsn);
                 }
                 //end@kiran
