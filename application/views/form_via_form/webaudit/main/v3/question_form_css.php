@@ -38,6 +38,15 @@
         color: #aba6a6;
     }
 
+    .deleteIcon {
+        font-size: 25px;
+        float: right;
+        cursor: pointer;
+        font-weight: normal;
+        color: #e86d6d;
+        margin-right: 1%;
+    }
+
     .closeiconimage {
         position: relative;
         font-size: 20px;

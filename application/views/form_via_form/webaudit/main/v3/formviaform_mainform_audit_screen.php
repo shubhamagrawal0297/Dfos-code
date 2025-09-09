@@ -1208,7 +1208,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             dataType: 'json',
             success: function(res) {
                 if (res.status) {
-                    $(".number_value_" + numberValueAr.fvf_main_field_id + "_" + numberValueAr.uniqueSectionCount).append(res.view);
+                    $(".number_value_" + numberValueAr.fvf_main_field_id + "_" + numberValueAr.uniqueSectionCount+"_"+numberValueAr.uniqueQuestionCount).append(res.view);
                 }
             }
         });
@@ -2850,6 +2850,44 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                         bindSliderJs();
                     }
                 }
+            }
+        });
+    }
+
+    //@mitesh@09092025#RepeatQuestionDelete - To remove repeated question with confirmation and also get deleted question answer ids
+    function removeRepeatedQuestion(fieldId, uniqueSectionId, uniqueQuestionId, section_id) {
+        Swal.fire({
+            title: 'Are you sure you want to remove this question?',
+            text: "You won't be able to revert this!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, remove it!',
+            cancelButtonText: 'No, cancel!',
+            allowOutsideClick: false, // This prevents closing the modal on outside click
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const matchedValues = [];
+                let prefix = `fvf_main_ans_id[${section_id}][0-${uniqueSectionId}][${fieldId}][${uniqueQuestionId}]`; // Adjust the prefix as needed
+                matchedValues.push($(`input[name^='${prefix}'`).val());
+                
+                // Update the hidden input
+                let $deletedInput = $("input[name='deleted_answer_ids']");
+                let existingValues = $deletedInput.val();
+
+                // Merge or assign values
+                if (existingValues) {
+                    let existingArray = existingValues.split(',').filter(Boolean);
+                    let mergedArray = existingArray.concat(matchedValues);
+                    // Remove duplicates if needed
+                    let uniqueArray = [...new Set(mergedArray)];
+                    $deletedInput.val(uniqueArray.join(','));
+                } else {
+                    $deletedInput.val(matchedValues.join(','));
+                }
+
+                $(`.question_item_${fieldId}_${uniqueSectionId}_${uniqueQuestionId}`).remove();
+
+                calculateTotalScore();
             }
         });
     }

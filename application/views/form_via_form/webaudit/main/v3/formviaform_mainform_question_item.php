@@ -1,4 +1,4 @@
-<div class="question-id-cls<?=$value->fvf_main_field_id;?>_<?=$uniqueSectionCount?>" style="width: 100%;">
+<div class="question-id-cls<?=$value->fvf_main_field_id;?>_<?=$uniqueSectionCount?> question_item_<?=$value->fvf_main_field_id;?>_<?=$uniqueSectionCount?>_<?=$uniqueQuestionCount?> " style="width: 100%;">
 <?php
 if ($value->is_rpn_question) {
     $rpn_qtn[] = $value->fvf_main_field_id;
@@ -114,21 +114,33 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                         <?php
                         #Disable Disable S.No - Checksheet Control -
                         if (isset($main_form_data->is_disable_sno) && (int)$main_form_data->is_disable_sno === 1) { ?>
-                            <?= htmlspecialchars($value->fvf_main_field_name); ?>
+                            <!-- S.No Disabled -->
                         <?php
-                        } else {
+                        }
+                        else if(isset($uniqueQuestionCount) && $uniqueQuestionCount>0) {
+                            // In case of same question then do not show number id
+                        }
+                         else {
                         ?>
-                            <?= htmlspecialchars($numberid); ?>: <?= htmlspecialchars($value->fvf_main_field_name); ?>
+                            <?= htmlspecialchars($numberid); ?>:
                         <?php
                         }
                         ?>
+                        <?= htmlspecialchars($value->fvf_main_field_name); ?>
                     </strong>
                     <?php
                     if ($value->is_info_icon) {
                     ?>
                         <i title="Question Info" class="fa fa-info-circle infoIcon" data-rel="<?= $value->is_critical_point_mapping; ?>" rel="<?= $value->fvf_main_field_id; ?>"></i>
                     <?php
-                    } ?>
+                    }
+                    if(isset($uniqueQuestionCount) && $uniqueQuestionCount>0)
+                    {
+                        ?>
+                        <i title="Delete" class="fa fa-times deleteIcon" onclick="removeRepeatedQuestion(<?= $value->fvf_main_field_id; ?>, <?= $uniqueSectionCount; ?>, <?= $uniqueQuestionCount; ?>,'<?= $value_sec->fvf_section_id; ?>')   "></i>
+                        <?php
+                    }
+                    ?>
                 </label>
 
                 <!-- @maulik@15012025 ## removed condition of flags if is_info_display_view is enable and question info is available then it will show in audit screen no need for checkbox enable to show particular question info-->
@@ -409,16 +421,11 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                         onchange="return drpdownOptionSelected(this,'<?= $value->fvf_main_field_id; ?>','<?= $question_count + 1 ?>','<?= $value->is_answer_remark_required ?>','','',<?= $uniqueSectionCount ?>,'<?=$uniqueQuestionCount?>')"
                         question-unique-id="<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
                         maxqnum="<?= $value->fvf_max_question_number; ?>"
-
                         data-question-count="<?= $question_count + 1 ?>"
                         is_answer_remark_required="<?= $value->is_answer_remark_required ?>"
                         answerRemark="<?= $answerRemark ?>"
                         uniqueSectionCount="<?= $uniqueSectionCount ?>"
-
                         required>
-
-
-
                         <option value="">--- Select Answer ---</option>
                         <?php
                         foreach ($value->field_options as $key_op => $value_op) {
@@ -454,11 +461,15 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                             ?>
                                 <script>
                                     var drpDownSelector = "#dropdownAnswerType_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>";
-                                    // document.addEventListener('DOMContentLoaded', function() {
-                                    //     callDrpdownOptionSelected(drpDownSelector, '<?= $value->fvf_main_field_id; ?>', '<?= $question_count + 1 ?>', '<?= $value->is_answer_remark_required ?>', '<?= $answerRemark ?>', 'onload', '<?= $uniqueSectionCount ?>','<?= $uniqueQuestionCount ?>');
-                                    // });
-
                                     <?php
+                                    if ((isset($is_draft_call) && $is_draft_call ) || isset($is_clone_call) && $is_clone_call) {
+                                    ?>
+                                        //@mitesh@09092025#RepeatSection - when question list load for draft then only call this function on DOMContentLoaded
+                                        document.addEventListener('DOMContentLoaded', function() {
+                                            callDrpdownOptionSelected(drpDownSelector, '<?= $value->fvf_main_field_id; ?>', '<?= $question_count + 1 ?>', '<?= $value->is_answer_remark_required ?>', '<?= $answerRemark ?>', 'onload', '<?= $uniqueSectionCount ?>','<?= $uniqueQuestionCount ?>');
+                                        });
+                                    <?php
+                                    }
                                     #@mitesh@30012025 - #TotalScroreRepeatSection
                                     #When there is ajax call for repeat section and during load this view. The DOMContentLoaded event will not trigger
                                     #So we can direcly call the releated function. 
@@ -1392,6 +1403,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                                 'is_number_value' => $value->is_number_value,
                                 'fvf_section_id' => $value_sec->fvf_section_id,
                                 'uniqueSectionCount' => $uniqueSectionCount,
+                                'uniqueQuestionCount' => $uniqueQuestionCount,
                                 'fvf_main_field_id' => $value->fvf_main_field_id,
                                 'value' => '',
                                 'remove_btn' => 0

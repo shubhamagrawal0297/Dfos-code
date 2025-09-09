@@ -41,12 +41,60 @@
     <?php
     $isDefaultAnsAccept = $other_data->is_defaultans_accept; //@mitesh@09012025 #isDefaultAnsAccept
     $drillDownEnabledAnswerTypes = (isset($other_data->drilldown_enabled_answer_types) && $other_data->drilldown_enabled_answer_types) ? $other_data->drilldown_enabled_answer_types : []; //@mitesh@20052025#DrillDown-API-Json-Fields-Dynamic
+    
+    $isSameQuestion = false; // To check if same question is repeated in a section
+    $previousQuestionId = ''; // To store the previous question id for comparison
+    $uniqueQuestionCount = 0; // To keep track of unique questions in a section
     foreach ($value_sec->question_data as $key => $value) { //Question data loop start
         //@kiran@02092025#isrepeatquestion - Repeat Question Button
         // Pass all variables needed by question_item.php
         $numberid = $key + 1;
+        $previousQuestionId = ($key > 0) ? $value_sec->question_data[$key - 1]->fvf_main_field_id : '';
+        $nextQuestionId = ($key < count($value_sec->question_data) - 1) ? $value_sec->question_data[$key + 1]->fvf_main_field_id : '';
+        $currentQuestionId = $value->fvf_main_field_id;
+        // echo $value->fvf_main_field_type." == Previous ID: " . $previousQuestionId . " Current ID: " . $value->fvf_main_field_id . "<br>";
+        // echo " Next ID: " . $nextQuestionId . "<br><br>";
 
-        $uniqueQuestionCount = 0;
+        if ($nextQuestionId == $currentQuestionId) {
+            $isSameQuestion = true;
+            if($previousQuestionId == $nextQuestionId && $nextQuestionId == $currentQuestionId)
+            {
+                $uniqueQuestionCount++;
+                // echo "A<br>";
+            }
+            else
+            {
+                $uniqueQuestionCount = 0;
+                // echo "B<br>";
+            }
+            
+        }
+        else
+        {
+            if($previousQuestionId == '')
+            {
+                $uniqueQuestionCount = 0;
+                // echo "C<br>";
+            }
+            else if($previousQuestionId == $currentQuestionId)
+            {
+                $uniqueQuestionCount++;
+                // echo "D<br>";
+            }
+            else if($previousQuestionId != $currentQuestionId)
+            {
+                $uniqueQuestionCount = 0;
+                // echo "E<br>";
+            }
+            else
+            {
+                $uniqueQuestionCount++;
+                // echo "F<br>";
+            }
+            $isSameQuestion = false;
+        }
+
+        // echo "Question Type: " . $value->fvf_main_field_type . " | UniqueQuestionCount: " . $uniqueQuestionCount . " | Previous Question Id = " . $previousQuestionId . " | Next Question Id = " . $nextQuestionId . " | Current Question Id = " . $value->fvf_main_field_id . "<br> ";
         $question_data = [
             'value' => $value,
             'numberid' => $numberid,
@@ -57,6 +105,8 @@
             'main_form_data' => $main_form_data,
             'responsibility_list' => $responsibility_list,
             'repeat_section_call' => isset($repeat_section_call) ? $repeat_section_call : false,
+            'is_draft_call' => isset($is_draft_audit) ? $is_draft_audit : false,
+            'is_clone_call' => isset($is_clone_icon) ? $is_clone_icon : false,
             'is_audit_edit' => isset($is_audit_edit) ? $is_audit_edit : 0,
             'show_save_as_draft' => isset($show_save_as_draft) ? $show_save_as_draft : false,
             'question_count' => $question_count
@@ -64,18 +114,25 @@
         ];
         $this->load->view('form_via_form/webaudit/main/v3/formviaform_mainform_question_item', $question_data);
         //end@kiran
-    ?>
+        ?>
     
-    <!-- @kiran@02092025#isrepeatquestion - Repeat Question Button -->
-    <div id="questioncloneAppendDiv<?= $value_sec->fvf_section_id; ?>_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount?>_<?= $key ?>"style="width: 100%;"></div>
-    <?php if($value->is_repeat_question == 1) { ?>
-    <div class="row col-md-12">
-        <div class="form-group m-form__group">
-            <button type="button" class="btn default btn-repeat-question mb-3" style="box-shadow:0px 0px 5px 0px black !important" 
-            onclick="return repeatQuestion(this,<?= $value_sec->fvf_section_id; ?>,<?= $value->fvf_main_field_id; ?>,'<?= $other_data->fvf_main_form_id; ?>', <?=$uniqueSectionCount;?>,'<?= $key ?>')"><i class="fa fa-plus mr-2"></i><?= $value->repeat_question_label?$value->repeat_question_label:'Repeat Question' ?></button> 
-        </div>
-    </div>
-    <?php } ?>
+        <!-- @kiran@02092025#isrepeatquestion - Repeat Question Button -->
+        <?php
+        if(!$isSameQuestion)
+        {
+            ?>
+            <div id="questioncloneAppendDiv<?= $value_sec->fvf_section_id; ?>_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount?>_<?= $key ?>"style="width: 100%;"></div>
+            <?php if($value->is_repeat_question == 1) { ?>
+            <div class="row col-md-12">
+                <div class="form-group m-form__group">
+                    <button type="button" class="btn default btn-repeat-question mb-3" style="box-shadow:0px 0px 5px 0px black !important" 
+                    onclick="return repeatQuestion(this,<?= $value_sec->fvf_section_id; ?>,<?= $value->fvf_main_field_id; ?>,'<?= $other_data->fvf_main_form_id; ?>', <?=$uniqueSectionCount;?>,'<?= $key ?>')"><i class="fa fa-plus mr-2"></i><?= $value->repeat_question_label?$value->repeat_question_label:'Repeat Question' ?></button> 
+                </div>
+            </div>
+            <?php
+            } 
+        }
+        ?>
     <!-- end@kiran -->
 
     <?php
