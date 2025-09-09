@@ -1462,7 +1462,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         }
 
         var remarkCheck = option_data_json.is_option_remark_required;
-        hideShowRemark(remarkCheck, question_id, cloneId, callFrom);
+        hideShowRemark(remarkCheck, question_id, cloneId, questionCounter, callFrom);
 
         let max_number = parseFloat(selectedDropdown.attr("maxqnum"));
         let scoreradio_value = parseFloat(selectedDropdown.find('option:selected').attr("dropdownvalue"));
@@ -1507,7 +1507,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         if (range_object.is_number_range && (current_val < range_object.number_min_range || current_val > range_object
                 .number_max_range) && current_val != '') {
             if (is_remark_outrange == 1) {
-                hideShowRemark(true, question_id, cloneId, callFrom);
+                hideShowRemark(true, question_id, cloneId, questionCounter, callFrom);
             }
             $(thiselement).attr('style', 'border-color:red !important');
 
@@ -1858,7 +1858,6 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
     function hideShowRemark(remarkCheck, question_id, cloneId, questionCounter, callFrom = "", remarkMandatory = 1) {
         let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
-
         var remarkDiv = $('#answer_remark_div_' + questionSelector);
         var remarkField = $('#answer_remark_field_' + questionSelector);
         var answerRemarkFlag = $('.answer_remark_add_' + questionSelector);
@@ -2210,10 +2209,10 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         rangeslidervalue(rangeSlider, true);
     }
 
-    function callDrpdownOptionSelected(selector, fvf_main_field_id, question_count, is_answer_remark_required, answerRemark, calledOn, uniqueSectionCount) {
+    function callDrpdownOptionSelected(selector, fvf_main_field_id, question_count, is_answer_remark_required, answerRemark, calledOn, uniqueSectionCount, questionCounter = '0') {
         //This function is called on load #@mitesh@30012025 - #TotalScroreRepeatSection
         var dropdown = document.querySelector(selector);
-        drpdownOptionSelected(dropdown, fvf_main_field_id, question_count, is_answer_remark_required, answerRemark, calledOn, uniqueSectionCount);
+        drpdownOptionSelected(dropdown, fvf_main_field_id, question_count, is_answer_remark_required, answerRemark, calledOn, uniqueSectionCount, questionCounter);
     }
 
     function callRadioOptionSelect(selector, fvf_main_field_id, enable_color_code_flag, is_color_flag, a, is_option_remark_required, taskResponsibleId, calledOn, uniqueSectionCount, questionCounter = '0', fvf_main_field_option_id) {
@@ -2816,7 +2815,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 <!-- @kiran@02092025#isrepeatquestion - Repeat Question Button click event code -->
 <script>
     function repeatQuestion(thiselement, section_id, question_id, form_id, uniqueSectionCount, question_repeat_no = 0) {
-        let repeatQuestionNumber = $(`.question-id-cls${question_id}`).length;
+        let repeatQuestionNumber = $(`.question-id-cls${question_id}_${uniqueSectionCount}`).length;
         var nextRepeatQuestionNumber = repeatQuestionNumber + 1;
         isRepeatSectionCall = true; //@mitesh@07042025#PreventAutoSelectionInRepeatSection
         $.ajax({
@@ -2837,11 +2836,19 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             dataType: 'json',
             success: function(res) {
                 if (res.status) {
-                    $('#questioncloneAppendDiv' + section_id + '_' + question_id + '_' + question_repeat_no).append(res.view);
-                    $('.DynamicSelect_' + nextRepeatQuestionNumber).select2({
-                        placeholder: "--- Select Value ---",
-                        width:'style'
+                    $('#questioncloneAppendDiv' + section_id + '_' + question_id + '_' + uniqueSectionCount + '_' + question_repeat_no).append(res.view);
+                    $('.DynamicSelect_' + uniqueSectionCount).each(function() {
+                        if (!$(this).hasClass('select2-hidden-accessible')) {
+                            $(this).select2({
+                                placeholder: "--- Select Value ---",
+                                width: 'style'
+                            });
+                        }
                     });
+
+                    if ($(".ex5").length) { //Bind slider js only when it exist in UI
+                        bindSliderJs();
+                    }
                 }
             }
         });

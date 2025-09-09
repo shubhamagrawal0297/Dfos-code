@@ -1178,9 +1178,13 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                             $this->copyClonnedAuditAssets($value,$argcopy);
                         }
                         //End
+                        
+                        //@kiran@08092025 - 394296 - Feature - Repeat question feature to added - Admin & API (Store User_id based on answer_json user_id parameter)
+                        $answer_user_id = $value->user_id ? $value->user_id : $user_id;
+                        //end@kiran
 
                         $insert_ar = array(
-                            "user_id"=>$user_id,
+                            "user_id"=>$answer_user_id,
                             "fvf_main_form_id"=>$fvf_main_form_id,
                             "fvf_main_audit_id"=>$fvf_main_audit_id,
                             "fvf_main_field_id"=>$value->fvf_main_field_id,
@@ -1434,7 +1438,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                         
                         if($is_material_qty_add):
                             $flag_material = $value->is_value_operation ?? 1;
-                            $material_stock = array("material_id"=>$material_data->material_id,"quantity"=>$value->is_value,"user_id"=>$user_id,"flag"=>$flag_material,"answer_id"=>$audited_id,"audit_id"=>$fvf_main_audit_id,"form_id"=>$fvf_main_form_id);
+                            $material_stock = array("material_id"=>$material_data->material_id,"quantity"=>$value->is_value,"user_id"=>$answer_user_id,"flag"=>$flag_material,"answer_id"=>$audited_id,"audit_id"=>$fvf_main_audit_id,"form_id"=>$fvf_main_form_id);
                             if($value->is_value_approval):
                                 $material_stock['is_approved'] = 2; // Not approved
                             endif;
@@ -1442,7 +1446,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                         endif;
 
                         if($audited_id && isset($value->option_question_answer) && $value->option_question_answer){
-                            $insert_arg = array("option_question_answer"=>$value->option_question_answer,"audit_id"=>$audited_id,"user_id"=>$user_id,"company_id"=>$decodedToken->company_id,'isDraft'=>$isDraft);//@mitesh-saveasdraft
+                            $insert_arg = array("option_question_answer"=>$value->option_question_answer,"audit_id"=>$audited_id,"user_id"=>$answer_user_id,"company_id"=>$decodedToken->company_id,'isDraft'=>$isDraft);//@mitesh-saveasdraft
                             //$insert_arg = array("option_question_answer"=>$value->option_question_answer,"audit_id"=>$audited_id,"user_id"=>$user_id,"company_id"=>$decodedToken->company_id); //@mitesh-before_saveasdraft
                             $this->insertFvFOptionQuestionAudit($insert_arg);
                         }

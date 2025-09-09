@@ -976,7 +976,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         }
         */
         // by date picker => 06-2024,  > 2024-02
-        echo '<pre>';print_r($_REQUEST); echo '</pre>';exit;
+        // echo '<pre>';print_r($_REQUEST); echo '</pre>';exit;
 
         /*
         ** @mitesh@23092024 - get back url value from hidden input 
@@ -1147,6 +1147,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
         //@kiran@06062025#allowauditresubmit - 386658 - User clicked on resubmit button
         $is_resubmit_icon = $this->input->post('is_resubmit_icon');
 
+        //@mitesh@08092025#RepeatQuestion
+        $user_id = $this->input->post("user_id");
 
         if (empty($is_secondary_audit)) {
             $is_secondary_audit = 0;
@@ -1193,152 +1195,155 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 $data_ar = array();
 
                 foreach ($value_key as $keyQ => $value_qkey) {
+                    foreach ($value_qkey as $keyRepeatQ => $valueRepeatQ) {
 
-                    $field_array = array(
-                        "fvf_main_field_id" => $fvf_main_field_id[$key][$keyA][$keyQ],
-                        "fvf_main_field_name" => $fvf_main_field_name[$key][$keyA][$keyQ],
-                        "fvf_main_field_type" => $fvf_main_field_type[$key][$keyA][$keyQ],
-                        "answer" => isset($answer[$key][$keyA][$keyQ]) ? $answer[$key][$keyA][$keyQ] : "",
-                        "fvf_main_ans_id" => isset($fvf_main_ans_id[$key][$keyA][$keyQ]) ? $fvf_main_ans_id[$key][$keyA][$keyQ] : "" //@mitesh@saveasdraft - To identify if answered question is new or drafted one in case of repeat section specially
-                    );
+                        $field_array = array(
+                            "user_id" => $user_id[$key][$keyA][$keyQ][$keyRepeatQ],//@mitesh@08092025#RepeatQuestion
+                            "fvf_main_field_id" => $fvf_main_field_id[$key][$keyA][$keyQ][$keyRepeatQ],
+                            "fvf_main_field_name" => $fvf_main_field_name[$key][$keyA][$keyQ][$keyRepeatQ],
+                            "fvf_main_field_type" => $fvf_main_field_type[$key][$keyA][$keyQ][$keyRepeatQ],
+                            "answer" => isset($answer[$key][$keyA][$keyQ][$keyRepeatQ]) ? $answer[$key][$keyA][$keyQ][$keyRepeatQ] : "",
+                            "fvf_main_ans_id" => isset($fvf_main_ans_id[$key][$keyA][$keyQ][$keyRepeatQ]) ? $fvf_main_ans_id[$key][$keyA][$keyQ][$keyRepeatQ] : "" //@mitesh@saveasdraft - To identify if answered question is new or drafted one in case of repeat section specially
+                        );
 
-                    //Multi Answer
-                    if ($fvf_main_field_type[$key][$keyA][$keyQ] == 'MultipleImage' && $answer[$key][$keyA][$keyQ]) {
-                        $field_array['answer'] = implode(',', $answer[$key][$keyA][$keyQ]);
-                    }
-
-                    //Multi Answer Image
-                    if ($audit_temp_image[$key][$keyA][$keyQ]) {
-                        $field_array['audit_temp_image'] = implode(',', $audit_temp_image[$key][$keyA][$keyQ]);
-                    }
-
-                    /*if($is_local_directory && $answer_image_local[$key][$keyA][$keyQ]){
-                        $img_locals = array_filter($answer_image_local[$key][$keyA][$keyQ]);
-                        $audit_temp_image_local = array();
-                        foreach($img_locals as $img){
-                            $img_ex = explode('.',$img);
-                            $newPath = IMAGES_UPLOAD_DISPLAY_PATH."form_via_form/answer_images/";
-                            $curr_time = strtotime(CURRENT_DATETIME);
-                            $imagename = $curr_time.rand(10,50).".".$img_ex[1];
-                            $newName  = $newPath.$imagename;
-                            $copied = copy($img , $newName);
-                            if (($copied)) {
-                                $audit_temp_image_local[] = $imagename;
-                                unlink($img);//Remove image from directory
-                            }
+                        //Multi Answer
+                        if ($fvf_main_field_type[$key][$keyA][$keyQ][$keyRepeatQ] == 'MultipleImage' && $answer[$key][$keyA][$keyQ][$keyRepeatQ]) {
+                            $field_array['answer'] = implode(',', $answer[$key][$keyA][$keyQ][$keyRepeatQ]);
                         }
-                        $field_array['audit_temp_image'] = $audit_temp_image_local ?implode(',',$audit_temp_image_local) : "";
-                    }*/
 
-                    $field_array['is_nc_marked'] = isset($is_nc_marked[$key][$keyA][$keyQ]) ? $is_nc_marked[$key][$keyA][$keyQ] : 0;
-
-                    $field_array['answer_number_value'] = "";
-                    if ($answer_number_value[$key][$keyA][$keyQ]) {
-                        $field_array['answer_number_value'] = is_array($answer_number_value[$key][$keyA][$keyQ]) ? implode(',', array_filter($answer_number_value[$key][$keyA][$keyQ])) : [];
-                    }
-
-                    // @maulik@21062024 - asnwer_attachment value
-                    $field_array['answer_attachment'] = isset($answer_attachment[$key][$keyA][$keyQ]) ? $answer_attachment[$key][$keyA][$keyQ] : "";
-                    $field_array['answer_remark'] = isset($answer_remark[$key][$keyA][$keyQ]) ? $answer_remark[$key][$keyA][$keyQ] : "";
-
-                    $field_array['is_rnc'] = isset($is_rnc[$key][$keyA][$keyQ]) ? $is_rnc[$key][$keyA][$keyQ] : 0;
-
-                    $field_array['is_na'] = isset($is_na[$key][$keyA][$keyQ]) ? $is_na[$key][$keyA][$keyQ] : 0;
-
-                    $field_array['is_improvement'] = isset($is_improvement[$key][$keyA][$keyQ]) ? $is_improvement[$key][$keyA][$keyQ] : 0;
-
-                    $field_array['is_nc_hold'] = isset($is_nc_hold[$key][$keyA][$keyQ]) ? $is_nc_hold[$key][$keyA][$keyQ] : 0;
-
-                    if ($field_array['is_nc_marked']) {
-
-                        $field_array['task_target_date'] = isset($task_target_date[$key][$keyA][$keyQ]) ? $task_target_date[$key][$keyA][$keyQ] : "";
-                        $field_array['task_responsibility_id'] = isset($task_responsibility_id[$key][$keyA][$keyQ]) ? $task_responsibility_id[$key][$keyA][$keyQ] : "";
-                        $field_array['nc_remark'] = isset($nc_remark[$key][$keyA][$keyQ]) ? $nc_remark[$key][$keyA][$keyQ] : "";
-                        $field_array['marked_nc_type'] = isset($marked_nc_type[$key][$keyA][$keyQ]) ? $marked_nc_type[$key][$keyA][$keyQ] : 0;
-
-                        //@kiran@11082023 - Action-new workflow
-                        $field_array['workflow_type'] = isset($workflow_type[$key][$keyA][$keyQ]) ? $workflow_type[$key][$keyA][$keyQ] : 0;
-                        $field_array['workflow_userids'] = "";
-                        if ($field_array['workflow_type']) {
-                            $field_array['workflow_userids'] = isset($workflow_userids[$key][$keyA][$keyQ]) ? $workflow_userids[$key][$keyA][$keyQ] : "";
-                            if (isset($workflow_target_date[$key][$keyA][$keyQ]) && $workflow_target_date[$key][$keyA][$keyQ]) :
-                                $field_array['task_target_date'] = $workflow_target_date[$key][$keyA][$keyQ];
-                            endif;
-                            if (isset($workflow_manual_targetdate[$key][$keyA][$keyQ]) && $workflow_manual_targetdate[$key][$keyA][$keyQ]) :
-                                $field_array['task_target_date'] = $workflow_manual_targetdate[$key][$keyA][$keyQ];
-                            endif;
-                            if (isset($workflow_manual_user_id[$key][$keyA][$keyQ]) && $workflow_manual_user_id[$key][$keyA][$keyQ]) :
-                                $field_array['task_responsibility_id'] = $workflow_manual_user_id[$key][$keyA][$keyQ];
-                            endif;
-                            if (isset($workflow_ncform_id[$key][$keyA][$keyQ]) && $workflow_ncform_id[$key][$keyA][$keyQ]) :
-                                $field_array['workflow_ncform_id'] = $workflow_ncform_id[$key][$keyA][$keyQ];
-                            endif;
+                        //Multi Answer Image
+                        if ($audit_temp_image[$key][$keyA][$keyQ][$keyRepeatQ]) {
+                            $field_array['audit_temp_image'] = implode(',', $audit_temp_image[$key][$keyA][$keyQ][$keyRepeatQ]);
                         }
-                        if (!$field_array['workflow_userids'] && !$field_array['task_responsibility_id']) :
-                            $field_array['is_nc_marked'] = 0;
-                        endif;
-                        //End@kiran@11082023
-                    }
 
-                    $field_array['is_value'] = isset($is_value[$key][$keyA][$keyQ]) ? $is_value[$key][$keyA][$keyQ] : 0;
-                    //add fvf_main_field_option_id #vipin@16Jan2024
-                    $field_array['fvf_main_field_option_id'] = isset($fvf_main_field_option_id[$key][$keyA][$keyQ]) ? $fvf_main_field_option_id[$key][$keyA][$keyQ] : 0;
-
-                    /* Hide question */
-                    if (isset($option_question_answer[$key][$keyA][$keyQ]) && $option_question_answer[$key][$keyA][$keyQ] !== '') {
-
-                        $option_question_answer_pass = array();
-                        $option_question_answer_new = array_filter((is_array($option_question_answer[$key][$keyA][$keyQ]) ? $option_question_answer[$key][$keyA][$keyQ] : []), function ($optFilterValue) {
-                            return $optFilterValue !== false && $optFilterValue !== null && $optFilterValue !== '';  // Remove false, null, and empty strings
-                        });
-
-                        if ($option_question_answer_new) {
-                            foreach ($option_question_answer_new as $keyoq => $value_opq) {
-                                if ($value_opq !== '') {
-                                    $ar_add = array();
-                                    $ar_add['fvf_main_op_quest_answer'] = $value_opq;
-                                    $ar_add['fvf_main_op_quest_answer_remark'] = '';
-                                    $ar_add['answer_type'] = $answer_type[$key][$keyA][$keyQ][$keyoq];
-                                    $ar_add['opt_question_name'] = $opt_question_name[$key][$keyA][$keyQ][$keyoq];
-                                    $ar_add['opt_question_id'] = $opt_question_id[$key][$keyA][$keyQ][$keyoq];
-                                    $ar_add['is_value'] = $is_value_hideq[$key][$keyA][$keyQ][$keyoq];
-
-                                    //@mitesh@31012025 #StoreHiddenQuestionId
-                                    $ar_add['ans_opt_question_id'] = $ans_opt_question_id[$key][$keyA][$keyQ][$keyoq];
-                                    $ar_add['ans_opt_question_value'] = $ans_opt_question_value[$key][$keyA][$keyQ][$keyoq];
-                                    $ar_add['fvf_main_op_quest_audit_id'] = $fvf_main_op_quest_audit_id[$key][$keyA][$keyQ][$keyoq];//@mitesh@02072025#HiddenQuestionDrillDown
-                                    $ar_add['answer_remark'] = $hidden_answer_remark[$key][$keyA][$keyQ][$keyoq];//@mitesh@24072025#NextLevelHiddenQuestionRemark
-
-                                    $option_question_answer_pass[] = $ar_add;
+                        /*if($is_local_directory && $answer_image_local[$key][$keyA][$keyQ][$keyRepeatQ]){
+                            $img_locals = array_filter($answer_image_local[$key][$keyA][$keyQ][$keyRepeatQ]);
+                            $audit_temp_image_local = array();
+                            foreach($img_locals as $img){
+                                $img_ex = explode('.',$img);
+                                $newPath = IMAGES_UPLOAD_DISPLAY_PATH."form_via_form/answer_images/";
+                                $curr_time = strtotime(CURRENT_DATETIME);
+                                $imagename = $curr_time.rand(10,50).".".$img_ex[1];
+                                $newName  = $newPath.$imagename;
+                                $copied = copy($img , $newName);
+                                if (($copied)) {
+                                    $audit_temp_image_local[] = $imagename;
+                                    unlink($img);//Remove image from directory
                                 }
                             }
-                        } else { //When answer object is empty -- Case - Checkbox - all relational checkbox are unchecked @mitesh@19092024
-                            $option_question_ids = is_array($opt_question_id[$key][$keyA][$keyQ]) ? array_filter($opt_question_id[$key][$keyA][$keyQ]) : [];
-                            foreach ($option_question_ids as $keyoq => $value_opq) {
-                                if ($value_opq) {
-                                    $ar_add = array();
-                                    $ar_add['fvf_main_op_quest_answer'] = '';
-                                    $ar_add['fvf_main_op_quest_answer_remark'] = '';
-                                    $ar_add['answer_type'] = $answer_type[$key][$keyA][$keyQ][$keyoq];
-                                    $ar_add['opt_question_name'] = $opt_question_name[$key][$keyA][$keyQ][$keyoq];
-                                    $ar_add['opt_question_id'] = $opt_question_id[$key][$keyA][$keyQ][$keyoq];
-                                    $ar_add['is_value'] = $is_value_hideq[$key][$keyA][$keyQ][$keyoq];
+                            $field_array['audit_temp_image'] = $audit_temp_image_local ?implode(',',$audit_temp_image_local) : "";
+                        }*/
 
-                                    //@mitesh@31012025 #StoreHiddenQuestionId
-                                    $ar_add['ans_opt_question_id'] = $ans_opt_question_id[$key][$keyA][$keyQ][$keyoq];
-                                    $ar_add['ans_opt_question_value'] = $ans_opt_question_value[$key][$keyA][$keyQ][$keyoq];
-                                    $ar_add['fvf_main_op_quest_audit_id'] = $fvf_main_op_quest_audit_id[$key][$keyA][$keyQ][$keyoq]; //@mitesh@02072025#HiddenQuestionDrillDown
+                        $field_array['is_nc_marked'] = isset($is_nc_marked[$key][$keyA][$keyQ][$keyRepeatQ]) ? $is_nc_marked[$key][$keyA][$keyQ][$keyRepeatQ] : 0;
 
-                                    $option_question_answer_pass[] = $ar_add;
-                                }
-                            }
+                        $field_array['answer_number_value'] = "";
+                        if ($answer_number_value[$key][$keyA][$keyQ][$keyRepeatQ]) {
+                            $field_array['answer_number_value'] = is_array($answer_number_value[$key][$keyA][$keyQ][$keyRepeatQ]) ? implode(',', array_filter($answer_number_value[$key][$keyA][$keyQ][$keyRepeatQ])) : [];
                         }
 
-                        $field_array['option_question_answer'] = $option_question_answer_pass;
-                    }
-                    /* Hide question end */
+                        // @maulik@21062024 - asnwer_attachment value
+                        $field_array['answer_attachment'] = isset($answer_attachment[$key][$keyA][$keyQ][$keyRepeatQ]) ? $answer_attachment[$key][$keyA][$keyQ][$keyRepeatQ] : "";
+                        $field_array['answer_remark'] = isset($answer_remark[$key][$keyA][$keyQ][$keyRepeatQ]) ? $answer_remark[$key][$keyA][$keyQ][$keyRepeatQ] : "";
 
-                    $data_ar[] = $field_array;
+                        $field_array['is_rnc'] = isset($is_rnc[$key][$keyA][$keyQ][$keyRepeatQ]) ? $is_rnc[$key][$keyA][$keyQ][$keyRepeatQ] : 0;
+
+                        $field_array['is_na'] = isset($is_na[$key][$keyA][$keyQ][$keyRepeatQ]) ? $is_na[$key][$keyA][$keyQ][$keyRepeatQ] : 0;
+
+                        $field_array['is_improvement'] = isset($is_improvement[$key][$keyA][$keyQ][$keyRepeatQ]) ? $is_improvement[$key][$keyA][$keyQ][$keyRepeatQ] : 0;
+
+                        $field_array['is_nc_hold'] = isset($is_nc_hold[$key][$keyA][$keyQ][$keyRepeatQ]) ? $is_nc_hold[$key][$keyA][$keyQ][$keyRepeatQ] : 0;
+
+                        if ($field_array['is_nc_marked']) {
+
+                            $field_array['task_target_date'] = isset($task_target_date[$key][$keyA][$keyQ][$keyRepeatQ]) ? $task_target_date[$key][$keyA][$keyQ][$keyRepeatQ] : "";
+                            $field_array['task_responsibility_id'] = isset($task_responsibility_id[$key][$keyA][$keyQ][$keyRepeatQ]) ? $task_responsibility_id[$key][$keyA][$keyQ][$keyRepeatQ] : "";
+                            $field_array['nc_remark'] = isset($nc_remark[$key][$keyA][$keyQ][$keyRepeatQ]) ? $nc_remark[$key][$keyA][$keyQ][$keyRepeatQ] : "";
+                            $field_array['marked_nc_type'] = isset($marked_nc_type[$key][$keyA][$keyQ][$keyRepeatQ]) ? $marked_nc_type[$key][$keyA][$keyQ][$keyRepeatQ] : 0;
+
+                            //@kiran@11082023 - Action-new workflow
+                            $field_array['workflow_type'] = isset($workflow_type[$key][$keyA][$keyQ][$keyRepeatQ]) ? $workflow_type[$key][$keyA][$keyQ][$keyRepeatQ] : 0;
+                            $field_array['workflow_userids'] = "";
+                            if ($field_array['workflow_type']) {
+                                $field_array['workflow_userids'] = isset($workflow_userids[$key][$keyA][$keyQ][$keyRepeatQ]) ? $workflow_userids[$key][$keyA][$keyQ][$keyRepeatQ] : "";
+                                if (isset($workflow_target_date[$key][$keyA][$keyQ][$keyRepeatQ]) && $workflow_target_date[$key][$keyA][$keyQ][$keyRepeatQ]) :
+                                    $field_array['task_target_date'] = $workflow_target_date[$key][$keyA][$keyQ][$keyRepeatQ];
+                                endif;
+                                if (isset($workflow_manual_targetdate[$key][$keyA][$keyQ][$keyRepeatQ]) && $workflow_manual_targetdate[$key][$keyA][$keyQ][$keyRepeatQ]) :
+                                    $field_array['task_target_date'] = $workflow_manual_targetdate[$key][$keyA][$keyQ][$keyRepeatQ];
+                                endif;
+                                if (isset($workflow_manual_user_id[$key][$keyA][$keyQ][$keyRepeatQ]) && $workflow_manual_user_id[$key][$keyA][$keyQ][$keyRepeatQ]) :
+                                    $field_array['task_responsibility_id'] = $workflow_manual_user_id[$key][$keyA][$keyQ][$keyRepeatQ];
+                                endif;
+                                if (isset($workflow_ncform_id[$key][$keyA][$keyQ][$keyRepeatQ]) && $workflow_ncform_id[$key][$keyA][$keyQ][$keyRepeatQ]) :
+                                    $field_array['workflow_ncform_id'] = $workflow_ncform_id[$key][$keyA][$keyQ][$keyRepeatQ];
+                                endif;
+                            }
+                            if (!$field_array['workflow_userids'] && !$field_array['task_responsibility_id']) :
+                                $field_array['is_nc_marked'] = 0;
+                            endif;
+                            //End@kiran@11082023
+                        }
+
+                        $field_array['is_value'] = isset($is_value[$key][$keyA][$keyQ][$keyRepeatQ]) ? $is_value[$key][$keyA][$keyQ][$keyRepeatQ] : 0;
+                        //add fvf_main_field_option_id #vipin@16Jan2024
+                        $field_array['fvf_main_field_option_id'] = isset($fvf_main_field_option_id[$key][$keyA][$keyQ][$keyRepeatQ]) ? $fvf_main_field_option_id[$key][$keyA][$keyQ][$keyRepeatQ] : 0;
+
+                        /* Hide question */
+                        if (isset($option_question_answer[$key][$keyA][$keyQ][$keyRepeatQ]) && $option_question_answer[$key][$keyA][$keyQ][$keyRepeatQ] !== '') {
+
+                            $option_question_answer_pass = array();
+                            $option_question_answer_new = array_filter((is_array($option_question_answer[$key][$keyA][$keyQ][$keyRepeatQ]) ? $option_question_answer[$key][$keyA][$keyQ][$keyRepeatQ] : []), function ($optFilterValue) {
+                                return $optFilterValue !== false && $optFilterValue !== null && $optFilterValue !== '';  // Remove false, null, and empty strings
+                            });
+
+                            if ($option_question_answer_new) {
+                                foreach ($option_question_answer_new as $keyoq => $value_opq) {
+                                    if ($value_opq !== '') {
+                                        $ar_add = array();
+                                        $ar_add['fvf_main_op_quest_answer'] = $value_opq;
+                                        $ar_add['fvf_main_op_quest_answer_remark'] = '';
+                                        $ar_add['answer_type'] = $answer_type[$key][$keyA][$keyQ][$keyRepeatQ][$keyoq];
+                                        $ar_add['opt_question_name'] = $opt_question_name[$key][$keyA][$keyQ][$keyRepeatQ][$keyoq];
+                                        $ar_add['opt_question_id'] = $opt_question_id[$key][$keyA][$keyQ][$keyRepeatQ][$keyoq];
+                                        $ar_add['is_value'] = $is_value_hideq[$key][$keyA][$keyQ][$keyRepeatQ][$keyoq];
+
+                                        //@mitesh@31012025 #StoreHiddenQuestionId
+                                        $ar_add['ans_opt_question_id'] = $ans_opt_question_id[$key][$keyA][$keyQ][$keyRepeatQ][$keyoq];
+                                        $ar_add['ans_opt_question_value'] = $ans_opt_question_value[$key][$keyA][$keyQ][$keyRepeatQ][$keyoq];
+                                        $ar_add['fvf_main_op_quest_audit_id'] = $fvf_main_op_quest_audit_id[$key][$keyA][$keyQ][$keyRepeatQ][$keyoq];//@mitesh@02072025#HiddenQuestionDrillDown
+                                        $ar_add['answer_remark'] = $hidden_answer_remark[$key][$keyA][$keyQ][$keyRepeatQ][$keyoq];//@mitesh@24072025#NextLevelHiddenQuestionRemark
+
+                                        $option_question_answer_pass[] = $ar_add;
+                                    }
+                                }
+                            } else { //When answer object is empty -- Case - Checkbox - all relational checkbox are unchecked @mitesh@19092024
+                                $option_question_ids = is_array($opt_question_id[$key][$keyA][$keyQ][$keyRepeatQ]) ? array_filter($opt_question_id[$key][$keyA][$keyQ][$keyRepeatQ]) : [];
+                                foreach ($option_question_ids as $keyoq => $value_opq) {
+                                    if ($value_opq) {
+                                        $ar_add = array();
+                                        $ar_add['fvf_main_op_quest_answer'] = '';
+                                        $ar_add['fvf_main_op_quest_answer_remark'] = '';
+                                        $ar_add['answer_type'] = $answer_type[$key][$keyA][$keyQ][$keyRepeatQ][$keyoq];
+                                        $ar_add['opt_question_name'] = $opt_question_name[$key][$keyA][$keyQ][$keyRepeatQ][$keyoq];
+                                        $ar_add['opt_question_id'] = $opt_question_id[$key][$keyA][$keyQ][$keyRepeatQ][$keyoq];
+                                        $ar_add['is_value'] = $is_value_hideq[$key][$keyA][$keyQ][$keyRepeatQ][$keyoq];
+
+                                        //@mitesh@31012025 #StoreHiddenQuestionId
+                                        $ar_add['ans_opt_question_id'] = $ans_opt_question_id[$key][$keyA][$keyQ][$keyRepeatQ][$keyoq];
+                                        $ar_add['ans_opt_question_value'] = $ans_opt_question_value[$key][$keyA][$keyQ][$keyRepeatQ][$keyoq];
+                                        $ar_add['fvf_main_op_quest_audit_id'] = $fvf_main_op_quest_audit_id[$key][$keyA][$keyQ][$keyRepeatQ][$keyoq]; //@mitesh@02072025#HiddenQuestionDrillDown
+
+                                        $option_question_answer_pass[] = $ar_add;
+                                    }
+                                }
+                            }
+
+                            $field_array['option_question_answer'] = $option_question_answer_pass;
+                        }
+                        /* Hide question end */
+
+                        $data_ar[] = $field_array;
+                    }
                 }
 
                 $question_ar[] = $data_ar;
@@ -1348,6 +1353,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
 
             $form_answer_json[] = $array_final;
         }
+
         $fvf_section_id_audit = $fvf_section_id_audit ? $fvf_section_id_audit : "";
         // add "proxy_date"=>$proxy_date,"proxydate_question"=>$proxydate_question, #vipin@13Apr2023 
         $post_data = array("user_id" => $this->user_id, "module_id" => $this->module_id, "fvf_main_form_id" => $fvf_main_form_id, "auditor_signature_base64" => $auditor_signature, "fvf_section_id" => $fvf_section_id_audit, "fvf_main_audit_id" => $fvf_main_audit_id, "fvf_schedule_id" => $fvf_schedule_id, "sku_id" => $sku_id, "site_id" => $site_id, "plant_id" => $plant_id, "area_id" => $area_id, "line_id" => $line_id, "resource_id" => $resource_id, "resource_question" => $resource_question, "form_unique_number" => $form_unique_number, "proxy_date" => $proxy_date, "proxydate_question" => $proxydate_question, "sku_question" => $sku_question, "form_answer_json" => json_encode($form_answer_json));

@@ -1,4 +1,4 @@
-<div class="question-id-cls<?=$value->fvf_main_field_id;?>" style="width: 100%;">
+<div class="question-id-cls<?=$value->fvf_main_field_id;?>_<?=$uniqueSectionCount?>" style="width: 100%;">
 <?php
 if ($value->is_rpn_question) {
     $rpn_qtn[] = $value->fvf_main_field_id;
@@ -86,6 +86,7 @@ if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer) {
 }
 ?>
 
+<input type="hidden" name="user_id[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" class="user_id_class" value="<?= $value->user_id?$value->user_id:$user_id; ?>">
 <input type="hidden" name="fvf_main_field_id[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" class="fvf_main_field_id_class" value="<?= $value->fvf_main_field_id; ?>">
 <input type="hidden" name="fvf_main_field_name[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" value="<?= $value->fvf_main_field_name; ?>">
 <input type="hidden" name="fvf_main_field_type[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" value="<?= $value->fvf_main_field_type; ?>">
@@ -206,7 +207,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                     <textarea
                         class="form-control required_input question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?=$uniqueQuestionCount?>"
                         name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]"
-                        oninput="autoResize(this,<?= $value->fvf_main_field_id ?>,'<?= $uniqueSectionCount ?>');convertText(this, '<?= $convertFunction; ?>')"
+                        oninput="autoResize(this,<?= $value->fvf_main_field_id ?>,'<?= $uniqueSectionCount ?>','<?=$uniqueQuestionCount?>');convertText(this, '<?= $convertFunction; ?>')"
                         id="textbox_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
                         type-setting="<?= $value->type_settings ?>" required><?= $queAnswer; ?></textarea>
                 <?php
@@ -401,11 +402,11 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                         data-questionid="<?= $value->fvf_main_field_id; ?>"
                         data-question-sequence="<?= $question_count + 1 ?>"
                         data-fieldtype='dropdown'
-                        class="required_input form-control DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> dropdownAnswertype type_dropdown dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> dropdownAnswerType_<?= $value->fvf_main_field_id; ?> question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
+                        class="required_input form-control DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> dropdownAnswertype type_dropdown dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?=$uniqueQuestionCount?> dropdownAnswerType_<?= $value->fvf_main_field_id; ?> question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
                         id="dropdownAnswerType_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
                         data-section-id="<?= $value_sec->fvf_section_id; ?>"
                         name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]"
-                        onchange="return drpdownOptionSelected(this,'<?= $value->fvf_main_field_id; ?>','<?= $question_count + 1 ?>','<?= $value->is_answer_remark_required ?>','','',<?= $uniqueSectionCount ?>)"
+                        onchange="return drpdownOptionSelected(this,'<?= $value->fvf_main_field_id; ?>','<?= $question_count + 1 ?>','<?= $value->is_answer_remark_required ?>','','',<?= $uniqueSectionCount ?>,'<?=$uniqueQuestionCount?>')"
                         question-unique-id="<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
                         maxqnum="<?= $value->fvf_max_question_number; ?>"
 
@@ -454,7 +455,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                                 <script>
                                     var drpDownSelector = "#dropdownAnswerType_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>";
                                     // document.addEventListener('DOMContentLoaded', function() {
-                                    //     callDrpdownOptionSelected(drpDownSelector, '<?= $value->fvf_main_field_id; ?>', '<?= $question_count + 1 ?>', '<?= $value->is_answer_remark_required ?>', '<?= $answerRemark ?>', 'onload', '<?= $uniqueSectionCount ?>');
+                                    //     callDrpdownOptionSelected(drpDownSelector, '<?= $value->fvf_main_field_id; ?>', '<?= $question_count + 1 ?>', '<?= $value->is_answer_remark_required ?>', '<?= $answerRemark ?>', 'onload', '<?= $uniqueSectionCount ?>','<?= $uniqueQuestionCount ?>');
                                     // });
 
                                     <?php
@@ -463,7 +464,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                                     #So we can direcly call the releated function. 
                                     if (isset($repeat_section_call) && $repeat_section_call) {
                                     ?>
-                                        callDrpdownOptionSelected(drpDownSelector, '<?= $value->fvf_main_field_id; ?>', '<?= $question_count + 1 ?>', '<?= $value->is_answer_remark_required ?>', '<?= $answerRemark ?>', 'onload', '<?= $uniqueSectionCount ?>');
+                                        callDrpdownOptionSelected(drpDownSelector, '<?= $value->fvf_main_field_id; ?>', '<?= $question_count + 1 ?>', '<?= $value->is_answer_remark_required ?>', '<?= $answerRemark ?>', 'onload', '<?= $uniqueSectionCount ?>','<?= $uniqueQuestionCount ?>');
                                     <?php
                                     }
                                     ?>
@@ -505,7 +506,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                         class="required_input form-control DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
                         name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]"
                         id="materialAnswerTypeMain<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
-                        onchange="materialSelected(this,'Main','<?= $value->fvf_main_field_id; ?>','<?= $uniqueSectionCount ?>')"
+                        onchange="materialSelected(this,'Main','<?= $value->fvf_main_field_id; ?>','<?= $uniqueSectionCount ?>', '<?= $uniqueQuestionCount?>')"
                         required>
                         <option value="">--- Select Material ---</option>
                         <?php
@@ -746,7 +747,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                         data-fieldtype='api'
                         data-questionid="<?= $value->fvf_main_field_id; ?>"
                         data-question-sequence="<?= $question_count + 1 ?>"
-                        class="<?= in_array($value->fvf_main_field_type, $drillDownEnabledAnswerTypes) ? 'dropdown_answer_type_drilldown' : '' ?> required_input form-control DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> api_answer_type_<?= $value->fvf_main_field_id; ?> question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> api-select-<?= $uniqueSectionCount ?> api_answer_type_exclude_option"
+                        class="<?= in_array($value->fvf_main_field_type, $drillDownEnabledAnswerTypes) ? 'dropdown_answer_type_drilldown' : '' ?> required_input form-control DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> _<?=$uniqueQuestionCount?> api_answer_type_<?= $value->fvf_main_field_id; ?> question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?> api-select-<?= $uniqueSectionCount ?> api_answer_type_exclude_option"
                         data-question-type='<?= $value->fvf_main_field_type ?>'
                         data-section-id="<?= $value_sec->fvf_section_id; ?>"
                         data-exclude-same-option="<?= $value->drilldown_exclude_same_option; ?>"
@@ -878,14 +879,14 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                                         $onselect_submit_class = 'radio_submit'; //@mitesh@11032025#AutoSubmitOnRadio
                                     }
                                 ?>
-                                    <label class="radi_ans <?= $value->radio_viewtype == 1 ? 'radio-view-button radio_view_button_' . $value->fvf_main_field_id . '_' . $uniqueSectionCount : ''; ?>">
+                                    <label class="radi_ans <?= $value->radio_viewtype == 1 ? 'radio-view-button radio_view_button_' . $value->fvf_main_field_id . '_' . $uniqueSectionCount.'_'. $uniqueQuestionCount : ''; ?>">
                                         <?php
                                         $a = str_replace('#', '', $value_op->is_color_flag);
                                         $isChecked = $value_op->fvf_main_field_option_name == $queAnswer;
                                         ?>
                                         <input
                                             <?= $onselect_submit; ?>
-                                            class="required_input radioInput radioid_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> <?= $onselect_submit_class ?>"
+                                            class="required_input radioInput radioid_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?> <?= $onselect_submit_class ?>"
                                             data-fieldtype='radio'
                                             data-section-id="<?= $value_sec->fvf_section_id; ?>"
                                             accesskey="<?= $accessKey; ?>"
@@ -982,7 +983,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                             name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]"
                             value="<?= $queAnswer ?>"
                             class="required_input form-control <?= in_array($value->fvf_main_field_type, $drillDownEnabledAnswerTypes) ? 'other_answer_type_drilldown' : '' ?> question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
-                            oninput="return checkNumberRange(this,{is_number_range:<?= $value->is_number_range ? $value->is_number_range : 0; ?>,number_min_range:<?= $value->number_min_range; ?>,number_max_range:<?= $value->number_max_range; ?>,question_id:<?= $value->fvf_main_field_id; ?>,is_nc_flag:<?= $value->is_nc_flag; ?>,is_remark_outrange:<?= $value->is_remark_outrange; ?>,is_answer_remark:<?= $value->is_answer_remark; ?>,is_answer_remark_required:<?= $value->is_answer_remark_required; ?>},'<?= $uniqueSectionCount ?>')"
+                            oninput="return checkNumberRange(this,{is_number_range:<?= $value->is_number_range ? $value->is_number_range : 0; ?>,number_min_range:<?= $value->number_min_range; ?>,number_max_range:<?= $value->number_max_range; ?>,question_id:<?= $value->fvf_main_field_id; ?>,is_nc_flag:<?= $value->is_nc_flag; ?>,is_remark_outrange:<?= $value->is_remark_outrange; ?>,is_answer_remark:<?= $value->is_answer_remark; ?>,is_answer_remark_required:<?= $value->is_answer_remark_required; ?>},'<?= $uniqueSectionCount ?>','<?= $uniqueQuestionCount?>')"
                             is_outrange_nc_enabled="<?= $value->is_outrange_nc_enabled ?>"
                             required>
                         <?php
@@ -1002,7 +1003,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                                         is_remark_outrange: <?= $value->is_remark_outrange; ?>,
                                         is_answer_remark: <?= $value->is_answer_remark; ?>,
                                         is_answer_remark_required: <?= $value->is_answer_remark_required; ?>
-                                    }, '<?= $uniqueSectionCount ?>', 'onload')
+                                    }, '<?= $uniqueSectionCount ?>', '<?= $uniqueQuestionCount?>' , 'onload')
                                 });
                             </script>
                     <?php
@@ -1181,14 +1182,14 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                             ?>
                             <input type="hidden" class="hidden_value question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" name="answer[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][]" value="<?= $queAnswer ?>" id="audit_temp_image_id_ma_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>">
 
-                            <input type="hidden" value="<?= $queAnswer ?>" class="hidden_value question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> audit_temp_image_file_cls" id="audit_temp_image_file_id_ma_<?= $value->fvf_main_field_id; ?>">
+                            <input type="hidden" value="<?= $queAnswer ?>" class="hidden_value question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?> audit_temp_image_file_cls" id="audit_temp_image_file_id_ma_<?= $value->fvf_main_field_id; ?>">
                             <input
                                 type="file"
                                 multiple
                                 accept="image/*"
                                 name="answer_multi_image[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]"
                                 id="answer_file_ma_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
-                                class="required_input form-control answser_image_input question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> answser_image_input_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
+                                class="required_input form-control answser_image_input question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?> answser_image_input_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
                                 data-max_upload_limit="<?= $value->multi_imageupload_limit; ?>"
                                 data-multi_imageupload_limit="<?= ($answerMultipleImageValue && !empty($answerMultipleImageValue)) ? ($value->multi_imageupload_limit - count($answerMultipleImageValue)) : $value->multi_imageupload_limit; ?>"
                                 data-is_multiimage_mandatory_required="<?= isset($value->is_multiimage_mandatory_required) ? $value->is_multiimage_mandatory_required : 1 ?>"
@@ -1249,8 +1250,8 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                             <i
                                 title="Add Remark"
                                 data-remark="<?= $value->is_answer_remark_required ?>"
-                                class="fa fa-pencil icon-flag answer_remark_add_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> <?= ($value->is_answer_remark_required) ? 'active-icon' : ''; ?> icon_flag_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
-                                onclick="return answerRemarkClicked(this,'<?= $value->fvf_main_field_id; ?>','<?= $uniqueSectionCount ?>')">
+                                class="fa fa-pencil icon-flag answer_remark_add_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount?> <?= ($value->is_answer_remark_required) ? 'active-icon' : ''; ?> icon_flag_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
+                                onclick="return answerRemarkClicked(this,'<?= $value->fvf_main_field_id; ?>','<?= $uniqueSectionCount ?>','<?= $uniqueQuestionCount?>')">
                             </i>
 
                             <!-- Check if Remark is added or not -->
@@ -1260,7 +1261,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                                     document.addEventListener("DOMContentLoaded", function() {
                                         var element = document.querySelector('.answer_remark_add_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>');
                                         if (element) {
-                                            answerRemarkClicked(element, '<?= $value->fvf_main_field_id; ?>', '<?= $uniqueSectionCount ?>');
+                                            answerRemarkClicked(element, '<?= $value->fvf_main_field_id; ?>', '<?= $uniqueSectionCount ?>','<?= $uniqueQuestionCount?>');
                                         }
                                     });
                                 </script>
@@ -1273,11 +1274,11 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
 
                         <span
                             title="Mark as NC"
-                            class="icon-flag ncmarked_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> icon_flag_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
+                            class="icon-flag ncmarked_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount?> icon_flag_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
                             style="display: <?= ($value->is_nc_flag) ? 'block' : 'none' ?>;"
                             rel="<?= isset($value->workflow_type) ? $value->workflow_type : ''; ?>"
                             checktarget="<?= $value->is_targetdate_required; ?>"
-                            onclick="return markAsNCchecked(this,'<?= $value->fvf_main_field_id; ?>','<?= $uniqueSectionCount ?>')">
+                            onclick="return markAsNCchecked(this,'<?= $value->fvf_main_field_id; ?>','<?= $uniqueSectionCount ?>','<?= $uniqueQuestionCount?>')">
                             <?= $value->fvf_main_field_nc_name; ?>
                         </span>
 
@@ -1288,7 +1289,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                                 document.addEventListener("DOMContentLoaded", function() {
                                     var element = document.querySelector('.ncmarked_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>');
                                     if (element) {
-                                        markAsNCchecked(element, '<?= $value->fvf_main_field_id; ?>', '<?= $uniqueSectionCount ?>', <?= $taskResponsibleId ?>, "A", true, '<?= $workFlowData ? json_encode($workFlowData) : null ?>');
+                                        markAsNCchecked(element, '<?= $value->fvf_main_field_id; ?>', '<?= $uniqueSectionCount ?>', '<?= $uniqueQuestionCount?>', <?= $taskResponsibleId ?>, "A", true, '<?= $workFlowData ? json_encode($workFlowData) : null ?>');
                                     }
                                 });
                             </script>
@@ -1301,8 +1302,8 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                         ?>
                             <span
                                 title="Mark as Improvement"
-                                class="icon-flag improvement-flag IMarked_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> icon_flag_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
-                                onclick="return markedAsImprovement(this,'<?= $value->fvf_main_field_id; ?>','<?= $uniqueSectionCount ?>')">
+                                class="icon-flag improvement-flag IMarked_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?> icon_flag_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
+                                onclick="return markedAsImprovement(this,'<?= $value->fvf_main_field_id; ?>','<?= $uniqueSectionCount ?>','<?= $uniqueQuestionCount?>')">
                                 I
                             </span>
                             <?php
@@ -1313,7 +1314,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                                     document.addEventListener("DOMContentLoaded", function() { //#Pending
                                         var element = document.querySelector('.IMarked_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>');
                                         if (element) {
-                                            markedAsImprovement(element, '<?= $value->fvf_main_field_id; ?>', '<?= $uniqueSectionCount ?>');
+                                            markedAsImprovement(element, '<?= $value->fvf_main_field_id; ?>', '<?= $uniqueSectionCount ?>','<?= $uniqueQuestionCount?>');
                                         }
                                     });
                                 </script>
@@ -1328,8 +1329,8 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                         ?>
                             <span
                                 title="Mark as RNC"
-                                class="icon-flag RNCMarked_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> icon_flag_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
-                                onclick="return isRNCMarked(this,'<?= $value->fvf_main_field_id; ?>','<?= $uniqueSectionCount ?>')">
+                                class="icon-flag RNCMarked_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?> icon_flag_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
+                                onclick="return isRNCMarked(this,'<?= $value->fvf_main_field_id; ?>','<?= $uniqueSectionCount ?>','<?= $uniqueQuestionCount ?>')">
                                 RNC
                             </span>
                             <?php
@@ -1454,7 +1455,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
 
                                 <div id="AnswerAttachmentFieldDiv_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>">
                                     <input class="question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" type="hidden" value="<?= $answerAttachmentFile ?>" name="answer_attachment[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" id="ans_attachment_temp_file_id_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>">
-                                    <input type="file" id="answer_image_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" name="answer_enable_attachment[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" onchange="readEnableAttachmentFileUploadQues(this,'<?= $value->fvf_main_field_id; ?>','<?= $uniqueSectionCount ?>')" class="required_input form-control question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" <?= ($value->enable_attachment == 1 && !$answerAttachmentFile) ? 'required' : '' ?> data-is-attachment-required="<?= $value->enable_attachment ?>" />
+                                    <input type="file" id="answer_image_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" name="answer_enable_attachment[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" onchange="readEnableAttachmentFileUploadQues(this,'<?= $value->fvf_main_field_id; ?>','<?= $uniqueSectionCount ?>','<?= $uniqueQuestionCount ?>')" class="required_input form-control question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" <?= ($value->enable_attachment == 1 && !$answerAttachmentFile) ? 'required' : '' ?> data-is-attachment-required="<?= $value->enable_attachment ?>" />
                                     <div class="col-md-12 attachment-container p-0 attachment_container_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" style="display: none;">
                                         <a class="mb-10" id="preview_ans_attachment_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" href="" target="_blank" title="Click here to preview attachment">Preview Attachment</a>
                                         <span
@@ -1531,7 +1532,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                             </div>
                             <div id="workflow_userselection_div_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" class="mb-2">
                                 <label class="form-label">Task Responsibility</label>
-                                <select name="workflow_manual_user_id[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" class="form-control DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" style="width: 100%;">
+                                <select name="workflow_manual_user_id[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" class="form-control DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?>" style="width: 100%;">
                                     <option value=""></option>
                                 </select>
                             </div>
@@ -1589,7 +1590,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                                 <label class="form-label">Task Responsibility</label>
                                 <select
                                     name="task_responsibility_id[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]"
-                                    class="required_input form-control ncusers_cls DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
+                                    class="required_input form-control ncusers_cls DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?>"
                                     question_id="<?= $value->fvf_main_field_id; ?>"
                                     id="select_task_responsibility_id_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
                                     style="width: 100%;"
@@ -1676,8 +1677,8 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                         <div class="">
                             <label class="form-label">Image Attachment <span class="req-star cursor-pointer label_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" title="Image attachment mandatory"><?= ($value->image_attachment_mandatory && !$answerImage) ? "*" : ""; ?></span></label>
                             <div class="AnswerImageDiv<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> mb-4">
-                                <input type="hidden" name="audit_temp_image[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][]" value="<?= $answerImage; ?>" class="question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> audit_temp_image_cls" id="audit_temp_image_id_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>">
-                                <input type="hidden" value="" class="question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?> audit_temp_image_file_cls" id="audit_temp_image_file_id_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>">
+                                <input type="hidden" name="audit_temp_image[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][]" value="<?= $answerImage; ?>" class="question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?> audit_temp_image_cls" id="audit_temp_image_id_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>">
+                                <input type="hidden" value="" class="question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?> audit_temp_image_file_cls" id="audit_temp_image_file_id_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>">
                                 <input type="file" accept="image/*"
                                     multiple
                                     name="answer_image[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]"

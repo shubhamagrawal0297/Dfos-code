@@ -537,7 +537,7 @@
         });
     }
 
-    function readEnableAttachmentFileUploadQues(input, id, cloneId) {
+    function readEnableAttachmentFileUploadQues(input, id, cloneId, questionCounter = '0') {
         // File type restrictions (no image files allowed)
         const disallowedTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/svg+xml'];
 
@@ -565,7 +565,7 @@
             }
 
             // If passes all checks, proceed with uploading or processing
-            uploadEnableAttachmentAnswer(input, file, id, cloneId);
+            uploadEnableAttachmentAnswer(input, file, id, cloneId, questionCounter);
         }
     }
 
@@ -669,8 +669,8 @@
         });
     }
 
-    function uploadEnableAttachmentAnswer(thisa, file, id, cloneId) {
-        let questionSelector = id + "_" + cloneId;
+    function uploadEnableAttachmentAnswer(thisa, file, id, cloneId, questionCounter) {
+        let questionSelector = id + "_" + cloneId +"_" + questionCounter;
 
         var data = new FormData();
         data.append('answer_image', $("#answer_image_" + questionSelector).get(0).files[0]);
