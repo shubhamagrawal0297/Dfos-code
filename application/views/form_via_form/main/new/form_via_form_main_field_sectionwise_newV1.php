@@ -2945,11 +2945,11 @@ if (!$isQuestionCreationAvailable):
                                                         </span>
                                                     <?php } ?>
                                                     <!-- // for external api #vipin@04jan2023 -->
-                                                    <?php  //if ($qvalue->answer_type == "ExternalApi") { ?>
+                                                    <?php  if ($qvalue->answer_type == "ExternalApi") { ?>
                                                         <span>
                                                             <a href="<?= site_url(); ?>admin/formviaform/question/external/add/<?= $fvf_main_form_id ?>/<?= $section_data->fvf_section_id; ?>/<?= $qvalue->fvf_main_field_id; ?>" class="btn btn-primary addExternalValue float-right ml-3" style="padding: 10px;"><img src="<?= site_url(); ?>assets/image_used/add icon blue.svg" class="mr-2"> Add External Api Values</a>
                                                         </span>
-                                                    <?php //} ?>
+                                                    <?php } ?>
                                             </div>
                                         </div>
                                     </div>
