@@ -304,6 +304,11 @@ $this->load->view("layout/header");
     .btn-status{
         width: auto !important;
     }
+    th:nth-child(3),td:nth-child(3){ min-width: 300px !important; max-width: 300px !important; }
+    .longContentColumn { width: 275px;}
+    th:nth-child(6),td:nth-child(6){ min-width: 150px !important; max-width: 150px !important; }
+    td:nth-child(6) .longContentColumn { width: 120px;}
+
 </style>
 
 <div class="m-content">
@@ -1142,13 +1147,13 @@ $this->load->view("layout/header");
 
                         // HTML structure for truncated name with "View more" functionality
                         let viewMoreHtml = `
-                            <span class="formNameShort${fvf_main_form_id}" style="white-space: nowrap;">${truncatedData}</span>
+                            <span class="formNameShort${fvf_main_form_id}" style="word-break: break-all; max-width: 260px;">${truncatedData}</span>
                             <span class="formNameFull${fvf_main_form_id}" style="display: none; white-space: normal;">${data}</span>
                             <a href="javascript:void(0);" onclick="toggleViewMore(${fvf_main_form_id})" 
                             class="viewMoreLink${fvf_main_form_id}" style="margin-left: 27px; color: blue;white-space: nowrap;">View more</a>
                         `;
 
-                        let editData = `<a href="javascript:void(0)" onclick="openFormNameModal(${fvf_main_form_id}, '${datanew}')" class="mr-2" style="padding: 11px;border-radius: 0.25rem;"  title="Edit Form Name"><img src="<?= site_url(); ?>/assets/image_used/form-edit.svg"  width="16px" ></a>`;
+                        let editData = `<a href="javascript:void(0)" onclick="openFormNameModal(${fvf_main_form_id}, '${datanew}')" class="" style="padding: 11px;border-radius: 0.25rem;"  title="Edit Form Name"><img src="<?= site_url(); ?>/assets/image_used/form-edit.svg"  width="16px" ></a>`;
 
                         // Decide the display content based on the edit icon availability
                         if (isEditIconAvailable) {
@@ -1160,11 +1165,14 @@ $this->load->view("layout/header");
                             //         </a>
 
                             return `
-                                <div class="d-flex1">
-                                    ${isLongName ? viewMoreHtml : data} ${editData}
-                                    <span class="form_name_input${fvf_main_form_id}"></span>
+                                <div class="d-flex">
+                                    <div class="d-flex1 longContentColumn">
+                                        ${isLongName ? viewMoreHtml : data} 
+                                        <span class="form_name_input${fvf_main_form_id}"></span>
+                                    </div>
+                                    <div class="editIcon">${editData}</div>
+                                    <span class="addbuttons addbuttons${fvf_main_form_id}"></span>
                                 </div>
-                                <span class="addbuttons addbuttons${fvf_main_form_id}"></span>
                             `;
                         } else {
                             return `
@@ -1278,17 +1286,29 @@ $this->load->view("layout/header");
                         fvf_main_form_id = row.fvf_main_form_id;
                         approved_status = row.workflow_approve_status;
                         if (approved_status !== '1' && approved_status !== '2') {
+                            var editData = '';
                             if (data) {
                                 let fvf_main_form_id = row.fvf_main_form_id;
                                 let datanew = encodeURIComponent(data);
-                                newdata = data + `<a href="javascript:void(0)" onclick="openFormRemarkModal(${fvf_main_form_id}, '${datanew}')"  class=" ' + fvf_main_form_id + '" data-id="' + fvf_main_form_id + '" data-remark="' + data + '" style="padding: 11px;border-radius: 0.25rem;"  title="Edit Clone Remark"><img src="<?= site_url(); ?>/assets/image_used/form-edit.svg"  width="16px" ></a>`;
+                                newdata = `<span>` + data + `</span>`;
+                                editData = `<a href="javascript:void(0)" onclick="openFormRemarkModal(${fvf_main_form_id}, '${datanew}')"  class=" ' + fvf_main_form_id + ' editIcon" data-id="' + fvf_main_form_id + '" data-remark="' + data + '" style="padding: 11px;border-radius: 0.25rem;"  title="Edit Clone Remark"><img src="<?= site_url(); ?>/assets/image_used/form-edit.svg"  width="16px" ></a>`;
                             } else {
                                 newdata = '--';
                             }
 
                             // <i class="fa form_remark_edit editRemark' + fvf_main_form_id + '" data-id="' + fvf_main_form_id + '" data-remark="' + data + '">&#xf044;</i>
 
-                            return '<div class="d-flex1"><div id="remark' + fvf_main_form_id + '">' + newdata + ' </div> <span class="form_remark_input' + fvf_main_form_id + '"></span> </div><div class="addRemarkbuttons addRemarkbuttons' + fvf_main_form_id + '"></div> ';
+                            return `
+                                <div class="d-flex">
+                                    <div class="d-flex1">
+                                        <div class="longContentColumn">
+                                            <span id="remark' + fvf_main_form_id + '">` + newdata + `</span> 
+                                            <span class="form_remark_input' + fvf_main_form_id + '"></span> 
+                                        </div>
+                                    </div>
+                                    <div class="editIcon">${editData}</div>
+                                    <div class="addRemarkbuttons addRemarkbuttons' + fvf_main_form_id + '"></div> 
+                                </div>`;
                         } else {
                             return data;
                         }
