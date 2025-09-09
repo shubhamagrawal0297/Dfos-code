@@ -607,4 +607,92 @@ class FormWebTaskToMeController extends CI_Controller
         redirect($_SERVER['HTTP_REFERER']);
     }
     //End@kiran
+
+    //@kiran@09092025#ncassigntab_itc
+    public function ncAssignAuditList(){
+        $data = [];
+        $filter_status = 1;
+        $offset = 0;
+        $requestHeader = $this->getQueryStringFilter();
+        if (!$requestHeader['filter_json']):
+            $headerPrm = array("filter_status" => "1");
+            $requestHeader['filter_json'] = json_encode($headerPrm);
+        endif;
+        $url = site_url() . "api/v3/formviaform/task-to-me/ncassign/audit-list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&filter_status=" . $filter_status . "&offset=" . $offset;
+        $apidata = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, 'return', $requestHeader);
+        $activebtn = 'tab_nc_assign';
+        $dynamic_labels = $this->getDynamicLabel();
+        $data['audits'] = $apidata->Root;
+        $data['activebtn'] = $activebtn;
+        $data['dynamic_labels'] = $dynamic_labels;
+        $this->load->view('form_via_form/webaudit/tasktome/ncassign/task_to_me_ncassign_list',$data);
+    }
+    public function ncAssignAuditListFilter()
+    {
+        $newURL = $this->input->post('newUrl');
+        if ($newURL) {
+            set_ttm_previous_url_cookie($newURL); //@mitesh-17062024-To set previous url as filtered url for TTM filter
+        }
+        $offset = $this->input->post('offset');
+        $requestHeader = $this->getRequestFilter();
+        $url = site_url() . "api/v3/formviaform/task-to-me/ncassign/audit-list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&offset=" . $offset;
+        $nc_approvallist = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization, 'return', $requestHeader);
+        $dynamic_labels = $this->getDynamicLabel();
+        $view = $this->load->view('form_via_form/webaudit/tasktome/ncapproval/task_to_me_nc_approval_filter', [
+            'ncApprovals' => $nc_approvallist->Root,
+            'dynamic_labels' => $dynamic_labels
+        ], TRUE);
+        $nc_approvallist->view = $view;
+        echo json_encode($nc_approvallist);
+    }
+    public function ncAssignAuditListDetail($audit_id){
+        $data = [];
+        // Ensure database library is loaded in constructor if not already
+        $answers = $this->db->select('a.*, f.fvf_main_field_name as question_name, CONCAT(u.firstname," ",u.lastname) as task_responsibility_name, (CASE WHEN a.task_status = 1 THEN "Assigned" WHEN a.task_status = 2 THEN "Closed" WHEN a.task_status = 0 THEN "Pending" END) as nc_status_name')
+            ->from('form_via_form_main_audit_answers a')
+            ->join('form_via_form_main_fields f', 'a.fvf_main_field_id = f.fvf_main_field_id', 'inner')
+            ->join('users u', 'a.task_responsibility_id = u.user_id', 'LEFT')
+            ->where('a.deleted_at', '0000-00-00 00:00:00')
+            ->where('a.fvf_main_audit_id', $audit_id)
+            ->get()
+            ->result();
+        $data['answers'] = $answers;
+        $this->load->view('form_via_form/webaudit/tasktome/ncassign/task_to_me_ncassign_detail',$data);
+    }
+    public function getAssignNcModal($answer_id){
+        $data = [];
+        $answerjson = $this->input->get('answerJson');
+        $users = $this->db->from('users')
+            ->select('user_id, CONCAT(firstname, " ", lastname) as name')
+            ->where('user_status', 0)
+            ->where('user_role !=', 2)
+            ->where('deleted_at', '0000-00-00 00:00:00')
+            ->where("FIND_IN_SET('".$this->module_id."', user_modules) !=", 0)
+            ->get()
+            ->result();
+        $data['nc_users'] = $users;
+        $data['answerData'] = $answerjson ? json_decode($answerjson) : [];
+        $this->load->view('form_via_form/webaudit/tasktome/ncassign/assign_nc_modal',$data);
+    }
+    public function ncAssignStore(){
+        $fvf_main_ans_id = $this->input->post('fvf_main_ans_id');
+        $task_responsibility_id = $this->input->post('task_responsibility_id');
+        if(!$task_responsibility_id || !$fvf_main_ans_id){
+            $this->session->set_flashdata('error', 'Please complete all fields.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+        $fvf_main_ans_id = base64_decode($fvf_main_ans_id);
+        $assignNCar = array(
+            "is_nc_marked" => 1,
+            "task_responsibility_id" => $task_responsibility_id,
+            "task_target_date" => "0000-00-00",
+            "task_status" => 1,
+            "task_assigned_at" => CURRENT_DATETIME
+        );
+        $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$fvf_main_ans_id,$assignNCar);
+        $this->session->set_flashdata('success', 'NC assigned successfully.');
+        redirect($_SERVER['HTTP_REFERER']);
+    }
+    //end@kiran
+
 }

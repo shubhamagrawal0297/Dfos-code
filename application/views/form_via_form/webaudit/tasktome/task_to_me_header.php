@@ -121,7 +121,7 @@
         
         <!-- @kiran@09092025#ncassigntab_itc -->
         <?php if (isset($dynamic_labels->tab_nc_assign)) { ?>
-            <a href="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-audit-approval-list" class="btn btn-secondary <?= $activebtn == 'tab_nc_assign' ? 'active_btn' : '' ?>"><?= $dynamic_labels->tab_nc_assign ?></a>
+            <a href="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-assign-audit-list" class="btn btn-secondary <?= $activebtn == 'tab_nc_assign' ? 'active_btn' : '' ?>"><?= $dynamic_labels->tab_nc_assign ?></a>
         <?php } ?>
         <!-- @end@kiran -->
 

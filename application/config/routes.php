@@ -3850,4 +3850,13 @@ $route['admin/resource/tag/csv/store'] = "admin/computervision/ComputerVisionCon
 $route['admin/formviaform/main/field/store/new/sectionwise/excelupload/new'] = 'admin/form_via_form/FormStandardExcelController/standardExcelUpload';
 //end@kiran
 
+//@kiran@09092025#ncassigntab_itc
+$route['admin/web/formviaform/tasktome/nc-assign-audit-list'] = 'admin/form_via_form/webaudit/v3web/FormWebTaskToMeController/ncAssignAuditList';
+$route['admin/web/formviaform/tasktome/nc-assign-audit-list/detail/(:num)'] = 'admin/form_via_form/webaudit/v3web/FormWebTaskToMeController/ncAssignAuditListDetail/$1';
+$route['admin/web/formviaform/tasktome/ncassign/get_assign_nc_modal/(:any)'] = 'admin/form_via_form/webaudit/v3web/FormWebTaskToMeController/getAssignNcModal/$1';
+$route['admin/web/formviaform/tasktome/ncassign/assign_nc'] = 'admin/form_via_form/webaudit/v3web/FormWebTaskToMeController/ncAssignStore/$1';
+
+$route['api/v3/formviaform/task-to-me/ncassign/audit-list'] = 'api/v3/formviaform/FormTaskNCassignController/ncassignAudits';
+//end@kiran
+
 ?>

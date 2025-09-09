@@ -1306,5 +1306,73 @@ Class Form_task_model extends CI_Model {
         return $res->row()->total;
     }
     //End@kiran
+
+    //@kiran@09092025#ncassigntab_itc
+    public function auditsNCassignList($arg)
+    {
+        $this->db->select('
+            a.user_id,
+            a.fvf_main_audit_id,
+            a.linked_mainaudit_id,
+            a.fvf_main_form_id,
+            a.created_at as audit_date,
+            f.is_display_resource,
+            a.resource_id,
+            a.area_id,
+            a.sku_id,
+            f.fvf_form_main_question,
+            a.sku_question,
+            a.approval_type,
+            a.approve_status,
+            (
+                CASE 
+                WHEN a.approve_status = 0 THEN "Pending" 
+                WHEN a.approve_status = 1 THEN "Approved" 
+                ELSE "Rejected" 
+                END
+            ) as approve_status_name,
+            (CASE WHEN a.approved_at !="0000-00-00" THEN DATE(a.approved_at) ELSE "" END) as approve_date,
+            f.fvf_main_form_name,
+            a.proxy_date,
+            f.is_fvf_main_proxydate,
+            f.checksheet_masking_name,
+            f.is_checksheet_display_type,
+            f.is_checksheet_question,
+            CONCAT(ur.firstname," ",ur.lastname) as audited_by,CASE WHEN a.approver_id !=0 THEN CONCAT(ar.firstname," ",ar.lastname) ELSE "" END as approved_by,a.approver_remark', false);
+        $this->db->from('form_via_form_main_audits a');
+        $this->db->join('form_via_form_main_forms f', 'f.fvf_main_form_id = a.fvf_main_form_id');
+        $this->db->join('users ur', 'ur.user_id = a.user_id', 'LEFT');
+        $this->db->join('users ar', 'ar.user_id = a.approver_id', 'LEFT');
+        $this->db->where("a.module_id", $arg->module_id);
+        $this->db->where("a.deleted_at", '0000-00-00 00:00:00');
+        $this->db->where("a.nc_id", NULL);
+        $this->db->where("a.is_draft_save", 0);
+
+        $arg->filter_status = $arg->filter_status ? $arg->filter_status : 0; #newapichanges@mitesh
+        if (isset($arg->filter_json) && $arg->filter_json && array_filter((array)$arg->filter_json)) {
+            $arg->filter_status = $arg->filter_json->filter_status;
+            unset($arg->filter_json->filter_status);
+            unset($arg->filter_json->resource_name);
+        }
+
+        //@mitesh@02052024#audit_approval_filter
+        $this->mainFormCIQuery($arg); #newapichanges@mitesh
+        //End@mitesh@02052024#audit_approval_filter
+        
+        $this->db->order_by("a.created_at", "desc");
+
+        if ($arg->offset !== '') {
+            $this->db->limit($arg->pagelimit, $arg->offset);
+        }
+
+        $res = $this->db->get();
+
+        if (!$res->num_rows() > 0) {
+            return false;
+        }
+
+        $data = $res->result();
+        return $data;
+    }
 }
 ?>
