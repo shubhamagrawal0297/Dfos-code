@@ -1567,7 +1567,8 @@ if (!$isQuestionCreationAvailable):
                                                                                     </div>
                                                                                     <!-- end@kiran -->
 
-                                                                                    <!-- //@kiran@01092025#isrepeatquestion -->
+                                                                                    <!-- //@kiran@09092025#isrepeatquestion - Repeat Question disabled for drilldown -->
+                                                                                    <?php if ($qvalue->fvf_main_field_type != 'DrillDown') { ?>
                                                                                     <div class="col-md-3">
                                                                                         <label class="round-switch">
                                                                                             <input type="checkbox" name="is_repeat_question[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_repeat_question == 1) ? "checked" : ''; ?>>
@@ -1575,6 +1576,7 @@ if (!$isQuestionCreationAvailable):
                                                                                         </label>
                                                                                         &nbsp; Is Repeat Question
                                                                                     </div> 
+                                                                                    <?php } ?>
                                                                                     <!-- end -->
 
                                                                             </div>

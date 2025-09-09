@@ -3319,6 +3319,13 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $insert_question["is_multiimage_mandatory_required"] = $isMultiImageMandatoryRequired[$qkey] == 1 ? 1 : 0;
             }
 
+            //@kiran@09092025#isrepeatquestion - Remove repeat question functionality for drilldown answer type
+            if ($ans_type == 'DrillDown') {
+                $insert_question["is_repeat_question"] = 0;
+                $insert_question["repeat_question_label"] = null;
+            }
+            //end@kiran
+
 
             // echo "<pre>";
             // print_r($insert_question);die;
