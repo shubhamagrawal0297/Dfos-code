@@ -1375,7 +1375,7 @@ Class Form_task_model extends CI_Model {
         return $data;
     }
     public function auditDetailNCassign($arg){
-        $answers = $this->db->select('a.fvf_main_audit_id,a.fvf_main_ans_id,a.fvf_main_field_name,a.fvf_section_name, a.answer, a.user_id , a.created_at , a.task_status , a.task_responsibility_id, CONCAT(u.firstname," ",u.lastname) as task_responsibility_name, 
+        $answers = $this->db->select('a.fvf_main_audit_id,a.fvf_main_ans_id,a.fvf_main_field_name,a.fvf_section_name, a.answer, a.user_id , a.created_at , a.task_status , a.task_responsibility_id , a.task_target_date , a.task_assigned_at , a.task_completion_at , CONCAT(u.firstname," ",u.lastname) as task_responsibility_name, 
         (
             CASE 
                 WHEN 

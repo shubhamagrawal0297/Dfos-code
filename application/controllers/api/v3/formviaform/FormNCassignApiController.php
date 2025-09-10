@@ -277,6 +277,7 @@ class FormNCassignApiController extends REST_Controller {
             ->from('form_via_form_nc_approvers')
             ->where('fvf_main_ans_id', $audit->fvf_main_ans_id)
             ->where('nc_approval_stage', $stage)
+            ->where('created_at >=', $audit->task_completion_at)
             ->order_by('id','desc')
             ->get()
             ->row();
