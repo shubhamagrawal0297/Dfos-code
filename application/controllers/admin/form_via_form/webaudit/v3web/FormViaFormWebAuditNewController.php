@@ -3599,6 +3599,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $section_id = $this->input->post('section_id');
         $clone_id = $this->input->post('clone_id');
         $clone_id = $clone_id ? $clone_id : 0;
+        $question_counter = $this->input->post('question_counter');//@mitesh@10092025#RepeatQuestion
+        $question_counter = $question_counter ? $question_counter : 0;//@mitesh@10092025#RepeatQuestion
         $fvf_main_ans_id = $this->input->post('fvf_main_ans_id');
         $fvf_main_ans_id = $fvf_main_ans_id ? $fvf_main_ans_id : '';
         $rel_option_id = $this->input->post('rel_option_id');
@@ -3616,6 +3618,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                     'form_via_form/webaudit/main/v3/hidden_question_list',
                     [
                         'uniqueSectionCount' => $clone_id,
+                        'uniqueQuestionCount' => $question_counter, //@mitesh@10092025#RepeatQuestion
                         'option_questions' => $question_data->Root->records,
                         'question_id' => $question_id,
                         'section_id' => $section_id,

@@ -5,6 +5,7 @@
         questionType,
         id,
         uniqueSectionCount = '0',
+        uniqueQuestionCount = '0',
         hiddenQuestionId=null,
         hiddenQuestionVal=null
     ) {
@@ -20,8 +21,8 @@
         hiddenQuestionVal = hiddenQuestionVal ? hiddenQuestionVal : null;
 
         //@mitesh@31012025 #StoreHiddenQuestionId
-        $(".ans_opt_question_id_" + id + "_" + uniqueSectionCount).val(hiddenQuestionId ? hiddenQuestionId : "");
-        $(".ans_opt_question_value_" + id + "_" + uniqueSectionCount).val(hiddenQuestionVal ? hiddenQuestionVal : "");
+        $(".ans_opt_question_id_" + id + "_" + uniqueSectionCount+ "_" + uniqueQuestionCount).val(hiddenQuestionId ? hiddenQuestionId : "");
+        $(".ans_opt_question_value_" + id + "_" + uniqueSectionCount+ "_" + uniqueQuestionCount).val(hiddenQuestionVal ? hiddenQuestionVal : "");
     }
 
     // @mitesh@24072025#NextLevelHiddenQuestionRemark
@@ -57,8 +58,8 @@
     }
 
     //@mitesh@24072025#NextLevelHiddenQuestionRemark
-    function checkboxCheckedOptionQuestion(thisa, id, uniqueSectionCount = '0') { //@mitesh@31012025 #StoreHiddenQuestionId - Added uniqueSectionCount for proper selection
-        var selectedId = ".checkboxQuestionOpQuestion_" + id + "_" + uniqueSectionCount;
+    function checkboxCheckedOptionQuestion(thisa, id, uniqueSectionCount = '0', uniqueQuestionCount = '0') { //@mitesh@31012025 #StoreHiddenQuestionId - Added uniqueSectionCount for proper selection
+        var selectedId = ".checkboxQuestionOpQuestion_" + id + "_" + uniqueSectionCount + "_" + uniqueQuestionCount;
         var $checkboxes = $(thisa).parents('.question-ans-options').find(selectedId + ':checked');
 
         hideShowHiddenRemark('checkbox', $checkboxes, 'remark-div-' + $(thisa).attr('data-class'));//@mitesh@24072025#NextLevelHiddenQuestionRemark
@@ -72,15 +73,15 @@
             return $(this).attr('data-ans_opt_question_id');
         }).get().join(',');
 
-        $(thisa).parents('.question-ans-options').find(".checkboxQuestionValueOpqn_" + id + "_" + uniqueSectionCount).val(data ? data : "");
+        $(thisa).parents('.question-ans-options').find(".checkboxQuestionValueOpqn_" + id + "_" + uniqueSectionCount + "_" + uniqueQuestionCount).val(data ? data : "");
 
         //@mitesh@31012025 #StoreHiddenQuestionId
-        $(".ans_opt_question_id_" + id + "_" + uniqueSectionCount).val(ansOptQuestionIds ? ansOptQuestionIds : "");
+        $(".ans_opt_question_id_" + id + "_" + uniqueSectionCount + "_" + uniqueQuestionCount).val(ansOptQuestionIds ? ansOptQuestionIds : "");
     }
 
     //@mitesh@24072025#NextLevelHiddenQuestionRemark
-    function radioCheckedOptionQuestion(thisa, id, uniqueSectionCount = '0') { //@mitesh@31012025 #StoreHiddenQuestionId - Added uniqueSectionCount for proper selection
-        var selectedId = ".radioQuestionOpQuestion_" + id + "_" + uniqueSectionCount;
+    function radioCheckedOptionQuestion(thisa, id, uniqueSectionCount = '0',uniqueQuestionCount = '0') { //@mitesh@31012025 #StoreHiddenQuestionId - Added uniqueSectionCount for proper selection
+        var selectedId = ".radioQuestionOpQuestion_" + id + "_" + uniqueSectionCount + "_" + uniqueQuestionCount;
         var $radios = $(thisa).parents('.question-ans-options').find(selectedId + ':checked');
 
         hideShowHiddenRemark('radio', $radios, 'remark-div-' + $(thisa).attr('data-class'));
@@ -94,7 +95,7 @@
             return;
         }
     
-        var nextLevelHiddenQuestionSelector = $(`.answer-div-${param.question_id}-${param.selected_option_id}-${param.clone_id}`);
+        var nextLevelHiddenQuestionSelector = $(`.answer-div-${param.question_id}-${param.selected_option_id}-${param.clone_id}-${param.question_counter}`); //@mitesh@10092025#RepeatQuestion
         $.ajax({
             url: site_url + `admin/web/formviaform/get-hidden-question`,
             type: "POST",
@@ -104,6 +105,7 @@
             },
             data: {
                 clone_id: param.clone_id,
+                question_counter: param.question_counter,//@mitesh@10092025#RepeatQuestion
                 section_id: param.section_id,
                 question_id: param.question_id,
                 selected_option_id: param.selected_option_id,

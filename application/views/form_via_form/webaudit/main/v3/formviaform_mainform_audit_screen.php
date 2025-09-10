@@ -1893,6 +1893,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 },
                 data: {
                     clone_id: cloneId,
+                    question_counter: questionCounter,
                     section_id: section_id,
                     question_id: question_id,
                     selected_option_id: selected_option_id,
@@ -1917,6 +1918,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                                 {   
                                     let hiddenDrilldownParam = {
                                         clone_id: cloneId?cloneId:"0",
+                                        question_counter: questionCounter?questionCounter:"0",//@mitesh@10092025#RepeatQuestion
                                         section_id: section_id,
                                         question_id: question_id,
                                         selected_option_id: $(this).find('option:selected').attr("data-opt_question_id"),
@@ -1942,6 +1944,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                                 let hasMoreHiddenQuestion = $(this).find('option:selected').attr("data-rel_option_exists");
                                 let hiddenDrilldownParam = {
                                         clone_id: cloneId?cloneId:"0",
+                                        question_counter: questionCounter?questionCounter:"0",//@mitesh@10092025#RepeatQuestion
                                         section_id: section_id,
                                         question_id: question_id,
                                         selected_option_id: $(this).find('option:selected').attr("data-opt_question_id"),
@@ -1957,7 +1960,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                                 }
                                 else
                                 {
-                                    $(`.answer-div-${hiddenDrilldownParam.question_id}-${hiddenDrilldownParam.selected_option_id}-${hiddenDrilldownParam.clone_id}`).html(""); //Empty the answer div if no value selected or no more hidden question
+                                    $(`.answer-div-${hiddenDrilldownParam.question_id}-${hiddenDrilldownParam.selected_option_id}-${hiddenDrilldownParam.clone_id}-${hiddenDrilldownParam.question_counter}`).html(""); //Empty the answer div if no value selected or no more hidden question
                                 }
                             });
                         }
@@ -2065,10 +2068,10 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 var expiryDateQn = data.expDateId;
                 var weightId = data.weightId;
                 var temperatureId = data.temperatureId;
-                $(thiselement).parent().find(".hideanswer" + ingredientQn + '-' + batchNumberQn + '-' + cloneId).val(data.batch_no);
-                $(thiselement).parent().find(".hideanswer" + ingredientQn + '-' + expiryDateQn + '-' + cloneId).val(data.expiry_date);
-                $(thiselement).parent().find(".hideanswer" + ingredientQn + '-' + weightId + '-' + cloneId).val(data.weight);
-                $(thiselement).parent().find(".hideanswer" + ingredientQn + '-' + temperatureId + '-' + cloneId).val(data.temprature);
+                $(thiselement).parent().find(".hideanswer" + ingredientQn + '-' + batchNumberQn + '-' + cloneId + '-' + questionCounter).val(data.batch_no);
+                $(thiselement).parent().find(".hideanswer" + ingredientQn + '-' + expiryDateQn + '-' + cloneId + '-' + questionCounter).val(data.expiry_date);
+                $(thiselement).parent().find(".hideanswer" + ingredientQn + '-' + weightId + '-' + cloneId + '-' + questionCounter).val(data.weight);
+                $(thiselement).parent().find(".hideanswer" + ingredientQn + '-' + temperatureId + '-' + cloneId + '-' + questionCounter).val(data.temprature);
             }
         });
     }
