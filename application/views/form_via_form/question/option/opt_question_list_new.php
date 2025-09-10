@@ -70,17 +70,32 @@ $this->load->view("layout/header");
                     <input type="hidden" name="opt_question_id" value="<?=$opt_question_id;?>">
                 <?php } ?>
                 <input type="hidden" name="fvf_main_field_id" value="<?=$fvf_main_field_id;?>">
+                <input type="hidden" name="rel_opt_question_id" value="<?=$rel_option_id;?>">
+
                 <div class="m-portlet__body">
                     <div class="row">
                         <div class="col-md-4">
                             <div class="form-group">
                                 <label class="form-label">Option Name<span id="alert">*</span></label>
-                                <select placeholder="Select Section" class="form-control m-input m-select2" id="optionlist" name="option_id" required>
+                                <select placeholder="Select Section" class="form-control m-input m-select2" id="optionlist" name="<?=$rel_option_id?'rel_option_id':'option_id'?>" required>
                                     <option value="">---Select Section---</option>
                                     <?php
-                                    foreach ($options as $key => $value) {
+                                    foreach ($options as $key => $value) { //@mitesh@02072025#HiddenQuestionDrillDown
+                                        
+                                        if($rel_option_id) //@mitesh@02072025#HiddenQuestionDrillDown - Hidden drilldown options
+                                        {
+                                            $optoinValue = $value->ans_opt_question_id;
+                                            $optoinText = $value->ans_opt_question_name;
+                                            $selected =  isset($edit_data) && $edit_data->rel_option_id == $value->ans_opt_question_id ? 'selected' : '';
+                                        }
+                                        else //@mitesh@02072025#HiddenQuestionDrillDown  - Normal hidden question options
+                                        {
+                                            $optoinValue = $value->fvf_main_field_option_id;
+                                            $optoinText = $value->fvf_main_field_option_name;
+                                            $selected =  isset($edit_data) && $edit_data->option_id == $value->fvf_main_field_option_id ? 'selected' : '';
+                                        }
                                     ?>
-                                    <option value="<?=$value->fvf_main_field_option_id;?>"  <?=isset($edit_data) && $edit_data->option_id == $value->fvf_main_field_option_id ? 'selected' : '';?>><?=$value->fvf_main_field_option_name;?></option>
+                                    <option value="<?=$optoinValue;?>"  <?=$selected?>><?=$optoinText;?></option>
                                     <?php
                                     }
                                     ?>
@@ -101,10 +116,14 @@ $this->load->view("layout/header");
                                 <select placeholder="Select Answer Type" class="form-control m-input m-select2" id="answerTypeList" name="answer_type" required>
                                     <option value="">---Select Answer Type---</option>
                                     <?php
-                                    // error_reporting(E_ALL);
-                                    // ini_set('display_errors', '1');
                                     $answer_type = $this->FormViaFormMainModel->formViaFormFieldTypes("form_via_form_field_types");
-                                    foreach ($answer_type as $key => $value) {
+                                    foreach ($answer_type as $key => $value) 
+                                    {
+                                        if($rel_option_id && $value->fvf_field_type_name == "Material")
+                                        {
+                                            // @mitesh@02072025#HiddenQuestionDrillDown - exclude Material from list in case of second level dropdown
+                                            continue;
+                                        }
                                     ?>
                                     <option value="<?=$value->fvf_field_type_name;?>"  <?=isset($edit_data) && $edit_data->answer_type == $value->fvf_field_type_name ? 'selected' : '';?>><?=$value->fvf_field_type_label;?></option>
                                     <?php 
@@ -124,6 +143,7 @@ $this->load->view("layout/header");
                                                 <tr>
                                                     <th>Option Name</th>
                                                     <th>Option Value</th>
+                                                    <th>Is Remark Req</th>
                                                     <th>Action</th>
                                                 </tr>
                                             </thead>
@@ -135,10 +155,17 @@ $this->load->view("layout/header");
                                                 ?>
                                                     <tr>
                                                         <td>
+                                                            <!-- @mitesh@14072025#BugDeleteHiddenOptions Hidden Input added -->
+                                                            <input type="hidden" name="ans_opt_question_id[]" value="<?=$value->ans_opt_question_id;?>">
                                                             <input type="text" name="answer_option[]" value="<?=$value->ans_opt_question_name;?>" class="form-control m-input" placeholder="Enter Option Name" />
                                                         </td>
                                                         <td>
                                                             <input type="text" name="ans_option_value[]" value="<?=$value->ans_opt_question_value;?>" class="form-control m-input" placeholder="Enter Option Value" />
+                                                        </td>
+                                                        <td>
+                                                            <!-- //@mitesh@24072025#NextLevelHiddenQuestionRemark -->
+                                                            <input type="hidden" name="is_option_remark_required[<?=$key?>]" value="0">
+                                                            <input type="checkbox" value="1" name="is_option_remark_required[<?=$key?>]" class="form-control" style="width: 20px;height: 20px" <?php if($value->is_option_remark_required) echo 'checked'; ?>>
                                                         </td>
                                                         <td>
                                                             <img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" class="removeCloneRow" rel="<?=$value->ans_opt_question_id;?>" onclick="return removeCloneRow('radioOptionTable',this)" />
@@ -151,10 +178,16 @@ $this->load->view("layout/header");
                                                 ?>
                                                 <tr>
                                                     <td>
+                                                        <!-- @mitesh@14072025#BugDeleteHiddenOptions Hidden Input added -->
+                                                        <input type="hidden" name="ans_opt_question_id[]" value="">
                                                         <input type="text" name="answer_option[]" value="" class="form-control m-input" placeholder="Enter Option Name" />
                                                     </td>
                                                     <td>
                                                         <input type="text" name="ans_option_value[]" value="" class="form-control m-input" placeholder="Enter Option Value" />
+                                                    </td>
+                                                    <td>
+                                                        <!-- //@mitesh@24072025#NextLevelHiddenQuestionRemark -->
+                                                        <input type="checkbox" value="1" name="is_option_remark_required[<?=$key+1?>]" class="form-control" style="width: 20px;height: 20px">
                                                     </td>
                                                     <td>
                                                         <img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" class="removeCloneRow" onclick="return removeCloneRow('radioOptionTable',this)" />
@@ -178,6 +211,7 @@ $this->load->view("layout/header");
                                                 <tr>
                                                     <th>Dropdown Name</th>
                                                     <th>Dropdown value</th>
+                                                    <th>Is Remark Req</th>
                                                     <th>Action</th>
                                                 </tr>
                                             </thead>
@@ -189,10 +223,17 @@ $this->load->view("layout/header");
                                                 ?>
                                                     <tr>
                                                         <td>
+                                                            <!-- @mitesh@14072025#BugDeleteHiddenOptions Hidden Input added -->
+                                                            <input type="hidden" name="ans_opt_question_id[]" value="<?=$value->ans_opt_question_id;?>">
                                                             <input type="text" name="answer_option[]" value="<?=$value->ans_opt_question_name;?>" class="form-control m-input" placeholder="Enter Dropdown Name" />
                                                         </td>
                                                         <td>
                                                             <input type="text" name="ans_option_value[]" value="<?=$value->ans_opt_question_value;?>" class="form-control m-input" placeholder="Enter Dropdown Value" />
+                                                        </td>
+                                                        <td>
+                                                            <!-- //@mitesh@24072025#NextLevelHiddenQuestionRemark -->
+                                                            <input type="hidden" name="is_option_remark_required[<?=$key?>]" value="0">
+                                                            <input type="checkbox" value="1" name="is_option_remark_required[<?=$key?>]" class="form-control" style="width: 20px;height: 20px" <?php if($value->is_option_remark_required) echo 'checked'; ?>>
                                                         </td>
                                                         <td>
                                                             <img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" class="removeCloneRow" rel="<?=$value->ans_opt_question_id;?>" onclick="return removeCloneRow('dropdownOptionTable',this)" />
@@ -204,10 +245,16 @@ $this->load->view("layout/header");
                                                 ?>
                                                 <tr>
                                                     <td>
+                                                        <!-- @mitesh@14072025#BugDeleteHiddenOptions Hidden Input added -->
+                                                        <input type="hidden" name="ans_opt_question_id[]" value="">
                                                         <input type="text" name="answer_option[]" value="" class="form-control m-input" placeholder="Enter Dropdown Nme" />
                                                     </td>
                                                     <td>
                                                         <input type="text" name="ans_option_value[]" value="" class="form-control m-in[ut" placeholder="Enter Dropdown Value" />
+                                                    </td>
+                                                    <td>
+                                                        <!-- //@mitesh@24072025#NextLevelHiddenQuestionRemark -->
+                                                        <input type="checkbox" value="1" name="is_option_remark_required[<?=$key+1?>]" class="form-control" style="width: 20px;height: 20px">
                                                     </td>
                                                     <td>
                                                         <img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" class="removeCloneRow" onclick="return removeCloneRow('dropdownOptionTable',this)" />
@@ -229,6 +276,7 @@ $this->load->view("layout/header");
                                             <thead>
                                                 <tr>
                                                     <th>Checkbox value</th>
+                                                    <th>Is Remark Req</th>
                                                     <th>Action</th>
                                                 </tr>
                                             </thead>
@@ -240,7 +288,14 @@ $this->load->view("layout/header");
                                                 ?>
                                                     <tr>
                                                         <td>
+                                                            <!-- @mitesh@14072025#BugDeleteHiddenOptions Hidden Input added -->
+                                                            <input type="hidden" name="ans_opt_question_id[]" value="<?=$value->ans_opt_question_id;?>">
                                                             <input type="text" name="answer_option[]" value="<?=$value->ans_opt_question_name;?>" class="form-control m-input" placehodler="Enter Checkbox Value" />
+                                                        </td>
+                                                        <td>
+                                                            <!-- //@mitesh@24072025#NextLevelHiddenQuestionRemark -->
+                                                            <input type="hidden" name="is_option_remark_required[<?=$key?>]" value="0">
+                                                            <input type="checkbox" value="1" name="is_option_remark_required[<?=$key?>]" class="form-control" style="width: 20px;height: 20px" <?php if($value->is_option_remark_required) echo 'checked'; ?>>
                                                         </td>
                                                         <td>
                                                             <img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" class="removeCloneRow" rel="<?=$value->ans_opt_question_id;?>" onclick="return removeCloneRow('checkboxOptionTable',this)" />
@@ -252,8 +307,14 @@ $this->load->view("layout/header");
                                                 ?>
                                                 <tr>
                                                     <td>
+                                                        <!-- @mitesh@14072025#BugDeleteHiddenOptions Hidden Input added -->
+                                                        <input type="hidden" name="ans_opt_question_id[]" value="">
                                                         <input type="text" name="answer_option[]" value="" class="form-control m-input" placeholder="Enter Checkbox Value" />
                                                     </td>
+                                                    <td>
+                                                            <!-- //@mitesh@24072025#NextLevelHiddenQuestionRemark -->
+                                                            <input type="checkbox" value="1" name="is_option_remark_required[<?=$key+1?>]" class="form-control" style="width: 20px;height: 20px">
+                                                        </td>
                                                     <td>
                                                         <img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" class="removeCloneRow" onclick="return removeCloneRow('checkboxOptionTable',this)" />
                                                     </td>

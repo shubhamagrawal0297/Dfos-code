@@ -2333,8 +2333,6 @@ if (!$isQuestionCreationAvailable):
                                                                                                             <span></span>
                                                                                                         </label>
                                                                                                     </span>
-                                                                                                    
-
                                                                                                     <input placeholder="Enter image directory" class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->local_directory_path : ''; ?>" name="local_directory_path[<?= $qvalue->question_id ?>]">
                                                                                                 </div>
                                                                                             </div>
@@ -2353,6 +2351,42 @@ if (!$isQuestionCreationAvailable):
                                                                                         <div class="row">
                                                                                             <div class="col-md-6">
                                                                                                 <div class="form-group">
+                                                                                                    <label>ESG Report Flags</label>
+                                                                                                    <select class="form-control flagDrp" name="esg_report_flag[<?= $qvalue->question_id ?>]" style="width: 100%;" placeholder="Select Flag">
+                                                                                                        <option value="">Select Flag</option>
+                                                                                                        <?php foreach ($flags as $flg => $flg_vl) : ?>
+                                                                                                            <option value="<?= $flg; ?>" <?= $qvalue->esg_report_flag == $flg ? 'selected' : ''; ?>><?= $flg_vl; ?></option>
+                                                                                                        <?php endforeach; ?>
+                                                                                                    </select>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                            <div class="col-md-6">
+                                                                                                <div class="form-group">
+                                                                                                    <label class="form-label"> NC Label </label>
+                                                                                                    <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->fvf_main_field_nc_name : 'NC'; ?>" name="question_nc[<?= $qvalue->question_id ?>]" placeholder="Enter NC Label">
+                                                                                                </div>
+                                                                                            </div>
+                                                                                            <!-- @shraddha@15062024 - add new field Number Value --->
+                                                                                            <div class="col-md-6">
+                                                                                                <div class="form-group">
+                                                                                                    <label class="form-label"> Number Value </label>
+                                                                                                    <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->number_value_label : ''; ?>" name="number_value_label[<?= $qvalue->question_id ?>]" placeholder="Enter Number Value">
+                                                                                                </div>
+                                                                                            </div>
+                                                                                            <!-- end shraddha code --->
+                                                                                            <!-- @kiran@03072025#feature_answer_remark_label -->
+                                                                                            <div class="col-md-6">
+                                                                                                <div class="form-group">
+                                                                                                    <label class="form-label"> Answer Remark Label </label>
+                                                                                                    <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->answer_remark_label : ''; ?>" name="answer_remark_label[<?= $qvalue->question_id ?>]" placeholder="Enter Answer Remark">
+                                                                                                </div>
+                                                                                            </div>
+                                                                                            <!-- @kiran@03072025#feature_answer_remark_label -->
+                                                                                        </div>
+
+                                                                                        <div class="row">
+                                                                                            <div class="col-md-6">
+                                                                                                <div class="form-group">
                                                                                                     <label for="example-email-input" class="form-label">
                                                                                                         Question Image
                                                                                                     </label>
@@ -2361,7 +2395,7 @@ if (!$isQuestionCreationAvailable):
                                                                                                     } else {
                                                                                                         $is_display = 'display:block;';
                                                                                                     } ?>
-                                                                                                    <span style="margin-left: 80%;<?= $is_display ?>" id="removeImageIcon<?= $qvalue->question_id ?>"><a href="#" onclick="removeImage('<?= $qvalue->fvf_main_field_image ?>','<?= $qvalue->question_id ?>')">Remove Image</a></span>
+                                                                                                    <span style="float: right;<?= $is_display ?>" id="removeImageIcon<?= $qvalue->question_id ?>"><a href="#" onclick="removeImage('<?= $qvalue->fvf_main_field_image ?>','<?= $qvalue->question_id ?>')">Remove Image</a></span>
                                                                                                     <input class="form-control m-input" type="file" value="" accept="image/png, image/jpeg, image/jpg" name="question_image[<?= $qvalue->question_id ?>]" onchange="readImageUpload1(this,<?= $qvalue->question_id ?>);" id="questionInfoImage<?= $qvalue->question_id ?>">
                                                                                                     <img id="imagepreview<?= $qvalue->question_id ?>" src="" alt="" />
 
@@ -2388,7 +2422,7 @@ if (!$isQuestionCreationAvailable):
                                                                                                     if (empty($qvalue->fvf_main_field_video)) {
                                                                                                         $is_display_v = 'display:none;';
                                                                                                     } ?>
-                                                                                                    <span style="margin-left: 79%;<?= $is_display_v ?>" id="removeVideoIcon<?= $qvalue->question_id ?>"><a href="#" onclick="removeVideo('<?= $qvalue->fvf_main_field_video ?>','<?= $qvalue->question_id ?>')">Remove Video</a></span>
+                                                                                                    <span style="float: right;<?= $is_display_v ?>" id="removeVideoIcon<?= $qvalue->question_id ?>"><a href="#" onclick="removeVideo('<?= $qvalue->fvf_main_field_video ?>','<?= $qvalue->question_id ?>')">Remove Video</a></span>
                                                                                                     <input class="form-control m-input" accept="video/mp4,video/x-m4v,video/*" type="file" value="" name="question_video[<?= $qvalue->question_id ?>]" onchange="readVideoUpload(event,<?= $qvalue->question_id ?>);" id="questionInfoVideo<?= $qvalue->question_id ?>">
                                                                                                     <!-- <img id="videopreview" src="" alt=""  /> -->
                                                                                                     <?php $cond = 'style="display:none;"';
@@ -2399,7 +2433,7 @@ if (!$isQuestionCreationAvailable):
                                                                                                         <input type="hidden" name="existing_question_video[<?= $qvalue->question_id ?>]" value="<?= $qvalue->fvf_main_field_video; ?>">
                                                                                                     <?php
                                                                                                     } ?>
-                                                                                                    <video <?= $cond; ?> id="videopreview<?= $qvalue->question_id ?>" controls height="300" width="400"></video>
+                                                                                                    <video <?= $cond; ?> id="videopreview<?= $qvalue->question_id ?>" controls height="200" width="100%"></video>
                                                                                                 </div>
                                                                                             </div>
                                                                                         </div>
@@ -2414,7 +2448,7 @@ if (!$isQuestionCreationAvailable):
                                                                                                     if (empty($qvalue->fvf_main_field_pdf)) {
                                                                                                         $is_display_p = 'display:none;';
                                                                                                     } ?>
-                                                                                                    <span style="margin-left: 79%;<?= $is_display_p ?>" id="removePDFIcon<?= $qvalue->question_id ?>"><a href="#" onclick="removePDF('<?= $qvalue->fvf_main_field_pdf ?>','<?= $qvalue->question_id ?>')">Remove PDF</a></span>
+                                                                                                    <span style="float: right;<?= $is_display_p ?>" id="removePDFIcon<?= $qvalue->question_id ?>"><a href="#" onclick="removePDF('<?= $qvalue->fvf_main_field_pdf ?>','<?= $qvalue->question_id ?>')">Remove PDF</a></span>
                                                                                                     <input class="form-control m-input" accept="application/pdf" type="file" value="" name="question_pdf[<?= $qvalue->question_id ?>]" onchange="readPDFUpload(event,<?= $qvalue->question_id ?>);" id="questionInfoPDF<?= $qvalue->question_id ?>">
 
                                                                                                     <?php $cond_p = 'style="display:none;"';
@@ -2425,45 +2459,10 @@ if (!$isQuestionCreationAvailable):
                                                                                                         <input type="hidden" name="existing_question_pdf[<?= $qvalue->question_id ?>]" value="<?= $qvalue->fvf_main_field_pdf; ?>">
                                                                                                     <?php
                                                                                                     } ?>
-                                                                                                    <embed <?= $cond_p; ?> type="application/pdf" height="700px" width="500" id="pdfpreview<?= $qvalue->question_id ?>">
+                                                                                                    <embed <?= $cond_p; ?> type="application/pdf" height="400px" width="100%" id="pdfpreview<?= $qvalue->question_id ?>">
                                                                                                 </div>
                                                                                             </div>
-                                                                                            <div class="col-md-6">
-                                                                                                <div class="form-group">
-                                                                                                    <label>ESG Report Flags</label>
-                                                                                                    <select class="form-control flagDrp" name="esg_report_flag[<?= $qvalue->question_id ?>]" style="width: 100%;" placeholder="Select Flag">
-                                                                                                        <option value="">Select Flag</option>
-                                                                                                        <?php foreach ($flags as $flg => $flg_vl) : ?>
-                                                                                                            <option value="<?= $flg; ?>" <?= $qvalue->esg_report_flag == $flg ? 'selected' : ''; ?>><?= $flg_vl; ?></option>
-                                                                                                        <?php endforeach; ?>
-                                                                                                    </select>
-                                                                                                </div>
-                                                                                            </div>
-                                                                                        </div>
-
-                                                                                        <div class="row">
-                                                                                            <div class="col-md-6">
-                                                                                                <div class="form-group">
-                                                                                                    <label class="form-label"> NC Label </label>
-                                                                                                    <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->fvf_main_field_nc_name : 'NC'; ?>" name="question_nc[<?= $qvalue->question_id ?>]" placeholder="Enter NC Label">
-                                                                                                </div>
-                                                                                            </div>
-                                                                                            <!-- @shraddha@15062024 - add new field Number Value --->
-                                                                                            <div class="col-md-6">
-                                                                                                <div class="form-group">
-                                                                                                    <label class="form-label"> Number Value </label>
-                                                                                                    <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->number_value_label : ''; ?>" name="number_value_label[<?= $qvalue->question_id ?>]" placeholder="Enter Number Value">
-                                                                                                </div>
-                                                                                            </div>
-                                                                                            <!-- end shraddha code --->
-                                                                                            <!-- @kiran@03072025#feature_answer_remark_label -->
-                                                                                            <div class="col-md-6">
-                                                                                                <div class="form-group">
-                                                                                                    <label class="form-label"> Answer Remark Label </label>
-                                                                                                    <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->answer_remark_label : ''; ?>" name="answer_remark_label[<?= $qvalue->question_id ?>]" placeholder="Enter Answer Remark">
-                                                                                                </div>
-                                                                                            </div>
-                                                                                            <!-- @kiran@03072025#feature_answer_remark_label -->
+                                                                                            
                                                                                         </div>
                                                                                     </div>
 
@@ -2872,7 +2871,7 @@ if (!$isQuestionCreationAvailable):
                                                                 <div class="m-form__actions">
                                                                     <div class="row">
                                                                         <div class="col-12">
-                                                                            <button type="Submit" class="btn btn-success"> Save </button>
+                                                                            <button type="button" class="btn btn-success close" data-dismiss="modal" style="color: #fff; text-shadow: unset; opacity: 1;"> Save </button>
                                                                             <button type="button" class="btn btn-secondary close" data-dismiss="modal">Cancel</button>
                                                                         </div>
                                                                     </div>
@@ -6028,8 +6027,9 @@ if (!$isQuestionCreationAvailable):
 
                                                                         <!-- </div> -->
                                                                         <!-- Show this while external view is enable -->
-                                                                        <div class="form-group m-form__group row externalViewOptions" style="<?= ($qvalue->show_external_view_flag == 1) ? '' : 'display: none;' ?> padding-left: 24px;">
-                                                                            <div class="row form-group m-form__group row pl-0" style="border: 1px solid #ccc; border-radius: 0.30rem;">
+                                                                        <!-- <div class="form-group m-form__group row externalViewOptions" style="<?= ($qvalue->show_external_view_flag == 1) ? '' : 'display: none;' ?> padding-left: 24px;"> -->
+                                                                        <div class="row externalViewOptions pl-3 pr-3" style="<?= ($qvalue->show_external_view_flag == 1) ? '' : 'display: none;' ?> ">
+                                                                            <!-- <div class="row form-group m-form__group row pl-0" style="border: 1px solid #ccc; border-radius: 0.30rem;"> -->
 
                                                                                 <div class="col-md-3 border">
                                                                                     <span class="m-switch m-switch--outline m-switch--warning">
@@ -6101,7 +6101,7 @@ if (!$isQuestionCreationAvailable):
                                                                                     &nbsp; Task Completion Image Mandatory&nbsp;&nbsp;&nbsp;
                                                                                 </div>
 
-                                                                                <div class="col-md-6 border">
+                                                                                <div class="col-md-3 border">
                                                                                     <span class="m-switch m-switch--outline m-switch--warning">
                                                                                         <label class="round-switch">
                                                                                             <input type="checkbox" name="is_dynamic_completion_date" value="1">
@@ -6111,7 +6111,7 @@ if (!$isQuestionCreationAvailable):
                                                                                     &nbsp; Enable Dynamic Completion Date&nbsp;&nbsp;&nbsp;
                                                                                 </div>
                                                                                 <!-- @Maulik@11062024  new create question-->
-                                                                                <div class="col-md-6 row border" style="padding-left: 30px;"><!--  @shraddha- commented by shraddha -->
+                                                                                <div class="col-md-3 border"><!--  @shraddha- commented by shraddha -->
                                                                                     <span class="m-switch m-switch--outline m-switch--warning">
                                                                                         <label class="round-switch">
                                                                                             <input type="checkbox" class="isNumberVal" name="is_number_value" id="numberValue" value="1" />
@@ -6119,14 +6119,22 @@ if (!$isQuestionCreationAvailable):
                                                                                         </label>
                                                                                     </span>
                                                                                     &nbsp; Number Value&nbsp;&nbsp;&nbsp;
-                                                                                    <div class="alphaNumericVal" id="alphaNumeric" style="display:none;">
-                                                                                        <input type="radio" name="is_number_val" id="value" value="1" style="scale:1.3" />&nbsp; Value&nbsp;&nbsp;&nbsp;<!-- default checked -->
-                                                                                        <input type="radio" name="is_number_val" id="alpha_numeric" value="2" style="scale:1.3">&nbsp; Alpha Numeric&nbsp;&nbsp;&nbsp;
+                                                                                    <div class="alphaNumericVal mt-3" id="alphaNumeric" style="display:none;">
+                                                                                        <div class="m-radio-inline">
+                                                                                            <label class="m-radio mt-3">
+                                                                                                <input type="radio" id="value" name="is_number_val" value="1" style="scale:1.3" /> Value
+                                                                                                <span></span>
+                                                                                            </label>
+                                                                                            <label class="m-radio">
+                                                                                                <input type="radio" name="is_number_val" id="alpha_numeric" value="2" style="scale:1.3" /> Alpha Numeric
+                                                                                                <span></span>
+                                                                                            </label>
+                                                                                        </div>
                                                                                     </div>
                                                                                 </div>
 
                                                                                 <!-- @maulik@21062024 enable attachment new create -->
-                                                                                <div class="col-md-6 row border" style="padding-left: 30px;">
+                                                                                <div class="col-md-3 border">
                                                                                     <span class="m-switch m-switch--outline m-switch--warning">
                                                                                         <label class="round-switch">
                                                                                             <input type="checkbox" class="enableAttachment" name="enable_attachment" id="enableAttachment" value="1" />
@@ -6134,12 +6142,20 @@ if (!$isQuestionCreationAvailable):
                                                                                         </label>
                                                                                     </span>
                                                                                     &nbsp; Enable Attachment&nbsp;&nbsp;&nbsp;
-                                                                                    <div class="emageAttachmentVal" id="enable_attachment<?= $qvalue->question_id ?>" style="display:none;">
-                                                                                        <input type="radio" name="enable_attachment_val" id="mendatory" value="1" style="scale:1.3" />&nbsp; Mandatory&nbsp;&nbsp;&nbsp;<!-- default checked -->
-                                                                                        <input type="radio" name="enable_attachment_val" id="non_mendatory" value="2" style="scale:1.3">&nbsp; Non Mandatory&nbsp;&nbsp;&nbsp;
+                                                                                    <div class="emageAttachmentVal mt-3" id="enable_attachment<?= $qvalue->question_id ?>" style="display:none;">
+                                                                                        <div class="m-radio-inline">
+                                                                                            <label class="m-radio mt-3">
+                                                                                                <input type="radio" id="mendatory" name="enable_attachment_val" value="1" style="scale:1.3" /> Mandatory
+                                                                                                <span></span>
+                                                                                            </label>
+                                                                                            <label class="m-radio">
+                                                                                                <input type="radio" name="enable_attachment_val" id="non_mendatory" value="2" style="scale:1.3" /> Non Mandatory
+                                                                                                <span></span>
+                                                                                            </label>
+                                                                                        </div>
                                                                                     </div>
                                                                                 </div>
-                                                                            </div>
+                                                                            <!-- </div> -->
                                                                         </div>
                                                                         <!-- end -->
                                                                     </div>
@@ -6581,7 +6597,7 @@ if (!$isQuestionCreationAvailable):
                                             <div class="m-form__actions">
                                                 <div class="row">
                                                     <div class="col-12">
-                                                        <button type="Submit" class="btn btn-success"> Save </button>
+                                                        <button type="button" class="btn btn-success close" data-dismiss="modal" style="color: #fff; text-shadow: unset; opacity: 1;"> Save </button>
                                                         <button type="button" class="btn btn-secondary close" data-dismiss="modal">Cancel</button>
                                                     </div>
                                                 </div>
