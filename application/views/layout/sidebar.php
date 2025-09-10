@@ -222,7 +222,7 @@ if (!$selected_module || $selected_module == "form_via_form") {
 		.setting-menu .fvfreport_subm img{ width: 24px;;}
 		.setting-menu .fvfreport_subm:nth-child(2n + 1) {
 			border-right: none;
-			padding-left: 16px !important;
+			padding-left: 10px !important;
 		}
 		
 	</style>

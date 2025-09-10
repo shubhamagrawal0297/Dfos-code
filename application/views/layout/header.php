@@ -136,7 +136,7 @@ $login_logo = $logo_data['login_logo'];
 			top: 8px; 
 			position: relative;
 			/* height: 32px; */
-			width: 43px !important;
+			width: 43px;
 		}
 		@media (max-width: 992px) {
 			.img-h {
@@ -298,7 +298,7 @@ $login_logo = $logo_data['login_logo'];
 							<div class="m-stack__item m-topbar__nav-wrapper">
 								<ul class="m-topbar__nav m-nav m-nav--inline">
 									<?php if (isset($design_option)) : ?>
-									<li class="m-nav__item m-topbar__quick-actions m-topbar__quick-actions--img">
+									<li class="m-nav__item m-topbar__quick-actions m-topbar__quick-actions--img new-ui-switch-cls">
 										<span class="m-switch m-switch--outline m-switch--warning">
 											<label>
 												<input type="checkbox" class="design_change" name="design_change" <?= $design_option == true ? 'checked' : '';?> > New UI

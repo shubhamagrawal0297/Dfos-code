@@ -107,7 +107,7 @@ $font_color = "#45464E";
 				top: 8px; 
 				position: relative;
 				/* height: 32px; */
-				width: 43px !important;
+				width: 43px;
 			}
 			@media (max-width: 992px){
 				.img-h {
