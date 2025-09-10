@@ -16,6 +16,8 @@ class ChangePreviewController extends CI_Controller
         $this->company_id = $this->session->userdata('company_data')['company_id'];
         $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
         $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
+
+        $this->selected_theme = isset($this->session->userdata("is_user_logged_in")['selected_theme']) ? $this->session->userdata("is_user_logged_in")['selected_theme'] : 1;
     }
 
     public function formViaFormFieldMainOrderChange($fvf_main_form_id)
@@ -39,7 +41,14 @@ class ChangePreviewController extends CI_Controller
         //end@kiran
 
         // echo '<pre>';print_r($data);exit;
-        $this->load->view('form_via_form/change_preview/change_preview',$data);
+
+        //@bhavesh@01092025 - New design for section questions
+        if($this->selected_theme == 2){ 
+            $this->load->view('form_via_form/change_preview/change_preview_new', $data);
+        } else {
+            $this->load->view('form_via_form/change_preview/change_preview',$data);
+        }
+        
     }
 
     public function getQuestionsBySection($section_id, $mainForm_id) {
@@ -66,7 +75,13 @@ class ChangePreviewController extends CI_Controller
         $data['redirect'] = $redirect ? urldecode($redirect) : site_url().'admin/formviaform/main/field/orderchange/new/'.$mainForm_id;
         // Load the view that displays the questions
         // echo '<pre>';print_r($data);exit;
-        $this->load->view('form_via_form/change_preview/section_questions', $data);
+
+        //@bhavesh@01092025 - New design for section questions
+        if($this->selected_theme == 2){ 
+            $this->load->view('form_via_form/change_preview/section_questions_new', $data);
+        } else {
+            $this->load->view('form_via_form/change_preview/section_questions', $data);
+        }
     }
 }
 

@@ -39,7 +39,7 @@ class ImageUpload extends CI_Model
         $allowedExtensions = [
             'jpg', 'jpeg', 'png', 'gif', 'pdf', 'mp4', 'webm', 'ogg', 'mov', 'wmv',
             'avi', 'flv', 'f4v', 'swf', 'csv', 'xls', 'xlsx', 'json', 'ppt',
-            'octet-stream', 'docx', 'pdf', 'pptx','igs','ps2','stp','txt','PNG','svg','txt'
+            'octet-stream', 'docx', 'pdf', 'pptx','igs','ps2','stp','txt','PNG','svg','txt','webp'
         ];
 
         // Check if the uploaded file has an allowed extension
