@@ -37,6 +37,7 @@
 					?>
 					<h3 class="m-portlet__head-text">
 						<a href="<?= $backUrl; ?>" class="btn btn-secondary" style="background: #ccc">BACK</a>
+                        <span class="ml-2">NC assign detail #<?= $audit_id ?></span>
 					</h3>
 				</div>
 			</div>
@@ -54,9 +55,9 @@
                                     <th>Answer</th>
                                     <th>NC assign</th>
                                     <th>NC status</th>
-                                    <th>QPS approval</th>
-                                    <th>OPS approval</th>
-                                    <th>CPS appproval</th>
+                                    <th width="100">Quality approval</th>
+                                    <th width="100">Operation approval</th>
+                                    <th width="100">Campus approval</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -78,7 +79,7 @@
                                         <td> <?=$answerData->nc_status_name;?> </td>
                                         <td>
                                             <?php if($answerData->is_qps_apr_btn == 1):?>
-                                                <button class="btn btn-sm btn-primary approveNCbtn" type="button" rel="<?=$answerData->fvf_main_ans_id;?>" data-rel='<?=$answerJson;?>' data-type="qps_approval">Approve</button>
+                                                <button class="btn btn-sm btn-primary approveNCbtn" type="button" rel="<?=$answerData->fvf_main_ans_id;?>" data-rel='<?=$answerJson;?>' data-type="qps_approval">Approve/Reject</button>
                                             <?php else:?>
                                                 <?=$answerData->qps_apr_status_name;?>
                                                 <?php if($answerData->qps_approval_data):?>
@@ -88,7 +89,7 @@
                                         </td>
                                         <td>
                                             <?php if($answerData->is_ops_apr_btn == 1):?>
-                                                <button class="btn btn-sm btn-primary approveNCbtn" type="button" rel="<?=$answerData->fvf_main_ans_id;?>" data-rel='<?=$answerJson;?>' data-type="ops_approval">Approve</button>
+                                                <button class="btn btn-sm btn-primary approveNCbtn" type="button" rel="<?=$answerData->fvf_main_ans_id;?>" data-rel='<?=$answerJson;?>' data-type="ops_approval">Approve/Reject</button>
                                             <?php else:?>
                                                 <?=$answerData->ops_apr_status_name;?>
                                                 <?php if($answerData->ops_approval_data):?>
@@ -98,7 +99,7 @@
                                         </td>
                                         <td>
                                             <?php if($answerData->is_cps_apr_btn == 1):?>
-                                                <button class="btn btn-sm btn-primary approveNCbtn" type="button" rel="<?=$answerData->fvf_main_ans_id;?>" data-rel='<?=$answerJson;?>' data-type="cps_approval">Approve</button>
+                                                <button class="btn btn-sm btn-primary approveNCbtn" type="button" rel="<?=$answerData->fvf_main_ans_id;?>" data-rel='<?=$answerJson;?>' data-type="cps_approval">Approve/Reject</button>
                                             <?php else:?>
                                                 <?=$answerData->cps_apr_status_name;?>
                                                 <?php if($answerData->cps_approval_data):?>
@@ -148,7 +149,7 @@
 <script>
     $(document).ready(function() {
         $('#sample_1').DataTable({
-            "paging":   false,
+            "paging":   true,
             "ordering": false,
             "info":     false
         });

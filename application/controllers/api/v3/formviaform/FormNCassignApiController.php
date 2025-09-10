@@ -2,7 +2,7 @@
 if ( ! defined('BASEPATH')) exit('No direct script access allowed');
 require APPPATH . '/libraries/REST_Controller.php';
 //@kiran@09092025#ncassigntab_itc
-class FormTaskNCassignController extends REST_Controller {
+class FormNCassignApiController extends REST_Controller {
     
     public function __construct(){
         parent::__construct();
@@ -295,7 +295,7 @@ class FormTaskNCassignController extends REST_Controller {
 
             $approval->nc_approved_by        = $approverData->name ?? "";
             $approval->nc_approve_status_name = $audit->$statusNm;
-            $approval->question_name         = $audit->question_name;
+            $approval->fvf_main_field_name         = $audit->fvf_main_field_name;
             $approval->approved_at           = date('d-M-Y h:i A', strtotime($approval->created_at));
         }
 

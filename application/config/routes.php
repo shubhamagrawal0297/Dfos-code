@@ -3851,19 +3851,19 @@ $route['admin/formviaform/main/field/store/new/sectionwise/excelupload/new'] = '
 //end@kiran
 
 //@kiran@09092025#ncassigntab_itc
-$route['admin/web/formviaform/tasktome/nc-assign-audit-list'] = 'admin/form_via_form/webaudit/v3web/FormWebTaskToMeController/ncAssignAuditList';
-$route['admin/web/formviaform/tasktome/nc-assign-audit-list/detail/(:num)'] = 'admin/form_via_form/webaudit/v3web/FormWebTaskToMeController/ncAssignAuditListDetail/$1';
+$route['admin/web/formviaform/tasktome/nc-assign-audit-list'] = 'admin/form_via_form/webaudit/v3web/FormNCassignController/ncAssignAuditList';
+$route['admin/web/formviaform/tasktome/nc-assign-audit-list/detail/(:num)'] = 'admin/form_via_form/webaudit/v3web/FormNCassignController/ncAssignAuditListDetail/$1';
 
-$route['admin/web/formviaform/tasktome/ncassign/get_assign_nc_modal/(:any)'] = 'admin/form_via_form/webaudit/v3web/FormWebTaskToMeController/getAssignNcModal/$1';
-$route['admin/web/formviaform/tasktome/ncassign/assign_nc'] = 'admin/form_via_form/webaudit/v3web/FormWebTaskToMeController/ncAssignStore/$1';
+$route['admin/web/formviaform/tasktome/ncassign/get_assign_nc_modal/(:any)'] = 'admin/form_via_form/webaudit/v3web/FormNCassignController/getAssignNcModal/$1';
+$route['admin/web/formviaform/tasktome/ncassign/assign_nc'] = 'admin/form_via_form/webaudit/v3web/FormNCassignController/ncAssignStore/$1';
 
-$route['admin/web/formviaform/tasktome/ncassign/get_appprove_nc_modal/(:any)'] = 'admin/form_via_form/webaudit/v3web/FormWebTaskToMeController/getApproveNcModal/$1';
-$route['admin/web/formviaform/tasktome/ncassign/approve_nc'] = 'admin/form_via_form/webaudit/v3web/FormWebTaskToMeController/ncApproveStore/$1';
+$route['admin/web/formviaform/tasktome/ncassign/get_appprove_nc_modal/(:any)'] = 'admin/form_via_form/webaudit/v3web/FormNCassignController/getApproveNcModal/$1';
+$route['admin/web/formviaform/tasktome/ncassign/approve_nc'] = 'admin/form_via_form/webaudit/v3web/FormNCassignController/ncApproveStore/$1';
 
-$route['api/v3/formviaform/task-to-me/ncassign/audit-list'] = 'api/v3/formviaform/FormTaskNCassignController/ncassignAudits';
-$route['api/v3/formviaform/task-to-me/ncassign/audit-detail'] = 'api/v3/formviaform/FormTaskNCassignController/ncassignAuditDetail';
-$route['api/v3/formviaform/task-to-me/ncassign/assign-nc'] = 'api/v3/formviaform/FormTaskNCassignController/ncassignRaiseNC';
-$route['api/v3/formviaform/task-to-me/ncassign/approve-nc'] = 'api/v3/formviaform/FormTaskNCassignController/ncassignApproveNC';
+$route['api/v3/formviaform/task-to-me/ncassign/audit-list'] = 'api/v3/formviaform/FormNCassignApiController/ncassignAudits';
+$route['api/v3/formviaform/task-to-me/ncassign/audit-detail'] = 'api/v3/formviaform/FormNCassignApiController/ncassignAuditDetail';
+$route['api/v3/formviaform/task-to-me/ncassign/assign-nc'] = 'api/v3/formviaform/FormNCassignApiController/ncassignRaiseNC';
+$route['api/v3/formviaform/task-to-me/ncassign/approve-nc'] = 'api/v3/formviaform/FormNCassignApiController/ncassignApproveNC';
 //end@kiran
 
 ?>

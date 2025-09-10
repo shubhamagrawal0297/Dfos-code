@@ -1,16 +1,12 @@
 <?php
 //@kiran@09092025#ncassigntab_itc
 if ($approvals) {
-    foreach ($approvals as $data) { ?>
+    foreach ($approvals as $data) { 
+        ?>
         <div class="col-md-6 mt-2 ">
             <?php
-                $urlClick = site_url()."admin/web/formviaform/approval/audit-detail/{$data->fvf_main_audit_id}?adata={$data->adata}&screen=ttm";
-                //@kiran@09092025#ncassigntab_itc
-                if(isset($is_nc_assign_list) && $is_nc_assign_list === true){
-                    $backUrl = site_url()."admin/web/formviaform/tasktome/nc-assign-audit-list";
-                    $urlClick = site_url()."admin/web/formviaform/tasktome/nc-assign-audit-list/detail/{$data->fvf_main_audit_id}?adata={$data->adata}&screen=ttm&backUrl=$backUrl";
-                }
-                //end@kiran
+                $backUrl = site_url()."admin/web/formviaform/tasktome/nc-assign-audit-list";
+                $urlClick = site_url()."admin/web/formviaform/tasktome/nc-assign-audit-list/detail/{$data->fvf_main_audit_id}?adata={$data->adata}&screen=ttm&backUrl=$backUrl";
             ?>
             <a href="<?=$urlClick;?>" class="card-link">
                 <div class="card">
@@ -24,7 +20,7 @@ if ($approvals) {
                         $approveStatus = 'rejected';
                     }
                     ?>
-                    <div class="card-body <?= $approveStatus; ?>">
+                    <div class="card-body <?= $approveStatus; ?>" style="border-top: 3px solid #007BFF;";>
                         <h4 class="card-title"><?= $data->fvf_main_form_name ?></h4>
                         <p class="card-text">
                             <?php if ($data->resource_name) { ?>
@@ -124,7 +120,7 @@ if ($approvals) {
 } else { ?>
     <div class="col-md-12">
         <p>
-        <h4>No record found</h4>
+            <h4>No record found</h4>
         </p>
     </div>
 <?php } ?>

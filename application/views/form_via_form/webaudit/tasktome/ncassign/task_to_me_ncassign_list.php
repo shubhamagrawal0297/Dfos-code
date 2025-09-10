@@ -9,16 +9,19 @@
 						Task To Me
 					</h3>
 				</div>
+				<div class="float-right mt-3">
+					<button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">Filter</button>
+					<a href="<?=site_url()?>admin/web/formviaform/tasktome/nc-assign-audit-list" type="button" class="btn btn-primary" id="clear_filter" style="display: none;">Clear Filter</a>
+				</div>
 			</div>
 		</div>
 		<div class="m-portlet__body">
 			<?php $this->load->view("form_via_form/webaudit/tasktome/task_to_me_header", ['activebtn' => $activebtn]); ?>
 			<div class="row audit_approval_list" style="width:100%">
 				<?php
-				$this->load->view('form_via_form/webaudit/tasktome/ncassign/task_to_me_audit_ncassign_list_data', [
-					'approvals' => $audits,
-                    'is_nc_assign_list' => true
-				]);
+					$this->load->view('form_via_form/webaudit/tasktome/ncassign/task_to_me_audit_ncassign_list_data', [
+						'approvals' => $audits
+					]);
 				?>
 			</div>
 			<div class="dt-more-container mt-2">
@@ -90,7 +93,7 @@
 		// $('.loadMore').hide();
 		xhr = $.ajax({
 			type: 'POST',
-			url: site_url + 'admin/form_via_form/webaudit/v3web/FormWebTaskToMeController/ncAssignAuditListFilter',
+			url: site_url + 'admin/form_via_form/webaudit/v3web/FormNCassignController/ncAssignAuditListFilter',
 			data: {
 				offset: offset,
 				filter: formDataObject,
@@ -100,7 +103,6 @@
 				// start@mitesh@28042025#filter_btn_ttm
 				makeFilterBtnActive();
 				// end@mitesh@28042025#filter_btn_ttm
-
 				data = JSON.parse(data);
 				document.querySelector('.audit_approval_list').insertAdjacentHTML('beforeend',data.view);//@mitesh-24062024-Bind view that came from api so no need to redneer via javascript
 				
