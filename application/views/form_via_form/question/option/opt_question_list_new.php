@@ -48,9 +48,19 @@ $this->load->view("layout/header");
 					</h3>
 				</div>
 			</div>
-			<?php if($user_role != 5):?>
-			<a href="<?=site_url();?>admin/formviaform/main/field/sections-questions/<?=$fvf_main_form_id;?>/<?=$fvf_section_id;?>" title="Back to Question" class="btn btn-white hidden mt-3 add-site-icon" style="position: absolute; right: 40px; z-index:1; padding: 12px 18px; background-color: rgb(248, 250, 252); width: 150px;">Back to Question</a>
-			<?php endif;?>
+            <?php
+            $backUrl = "";
+            if($rel_option_id)
+            {
+                $backUrl = site_url()."admin/formviaform/option/question/add/".$fvf_main_field_id;
+            }
+            else
+            {
+                $backUrl = site_url()."admin/formviaform/main/field/sections-questions/$fvf_main_form_id/$fvf_section_id";
+            }
+            ?>
+			<a href="<?= $backUrl ;?>" title="Back to Question" class="btn btn-white hidden mt-3 add-site-icon" style="position: absolute; right: 40px; z-index:1; padding: 12px 18px; background-color: rgb(248, 250, 252); width: 150px;">Back to Question</a>
+			
 		</div>
         <?php $this->load->view("layout/flash_messages"); ?>
         <div class="m-portlet__body">
@@ -665,6 +675,17 @@ $this->load->view("layout/header");
                                     <div class="dropdown-menu dropdown-menu-right">
                                         <a title="Edit" class="dropdown-item" href="<?=site_url();?>admin/formviaform/option/question/add/<?=$fvf_main_field_id;?>?opt_question_id=<?=$value->opt_question_id;?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>
                                         <a title="Delete" class="dropdown-item" href="<?=site_url();?>admin/formviaform/option/question/delete/<?=$value->opt_question_id;?>" onclick="return confirm('Are you sure want to delete?')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
+                                        <?php
+                                        if($value->answer_type == "Dropdown" && !$rel_option_id)
+                                        {
+                                        ?>
+                                            <a title="Add More Questions" class="dropdown-item" href="<?=site_url();?>admin/formviaform/option/question/add/<?=$fvf_main_field_id;?>?rel_option_id=<?=$value->opt_question_id;?>">
+                                                <!-- <i class="fa fa-plus-circle deleteIcon" title="Add More Questions"></i> -->
+                                                <img src="<?= site_url(); ?>assets/image_used/Addicongray.svg?>" alt="Add" class="deleteIcon ml-0"> Add More Questions
+                                            </a>
+                                        <?php
+                                        }
+                                        ?>
                                     </div>
                                 </div>
                                 <!-- <a href="<?=site_url();?>admin/formviaform/option/question/add/<?=$fvf_main_field_id;?>?opt_question_id=<?=$value->opt_question_id;?>"><i class="flaticon-edit-1 editIcon"></i></a>

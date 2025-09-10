@@ -111,7 +111,7 @@ if ($mainform_data->is_secondary == '1') {
                     </div>
 
                     <!-- Empty div to balance flex space -->
-                    <div class="file-name-display" id="fileNameDisplay" style="position: absolute; right: 230px; margin-top: -30px"></div>
+                    <div class="file-name-display" id="fileNameDisplay" style="position: absolute; right: 230px; margin-top: -6px"></div>
                     <div style="width: 185px;">
                         <div class="" style="<?= $display; ?>">
                             <input type="hidden" name="form_logo_name" value="<?= $mainform_data->form_logo; ?>" id="form_logo_name">
