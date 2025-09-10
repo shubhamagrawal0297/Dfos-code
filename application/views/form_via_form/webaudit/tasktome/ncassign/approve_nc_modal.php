@@ -15,8 +15,9 @@
             </div>
             <form method="post" action="<?= site_url() ?>admin/web/formviaform/tasktome/ncassign/approve_nc">
                 <input type="hidden" name="fvf_main_ans_id" value="<?=base64_encode($answerData->fvf_main_ans_id);?>">
+                <input type="hidden" name="fvf_main_audit_id" value="<?=base64_encode($answerData->fvf_main_audit_id);?>">
                 <input type="hidden" name="apr_type" value="<?=base64_encode($apr_type);?>">
-                <div class="modal-body">
+                <div class="modal-body"> 
                     <div class="form-group row">
                         <div class="col-md-12">
                             <label><b>Question</b> : <span><?=$answerData->fvf_main_field_name ?? "";?></span></label>

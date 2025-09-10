@@ -105,20 +105,22 @@ class FormNCassignController extends CI_Controller{
         $data['apr_type'] = $apr_type;
         $this->load->view('form_via_form/webaudit/tasktome/ncassign/approve_nc_modal',$data);
     }
-    public function ncApproveStore(){
+    public function ncassignApproveStore(){
         $fvf_main_ans_id = $this->input->post('fvf_main_ans_id');
+        $fvf_main_audit_id = $this->input->post('fvf_main_audit_id');
         $nc_approve_status = $this->input->post('nc_approve_status');
         $nc_approver_remark = $this->input->post('nc_approver_remark');
         $nc_approver_remark = $this->input->post('nc_approver_remark');
         $apr_type = $this->input->post('apr_type');
         $approver_id = $this->user_id;
 
-        if(!$approver_id || !$fvf_main_ans_id || !$nc_approve_status || !$apr_type){
+        if(!$approver_id || !$fvf_main_ans_id || !$nc_approve_status || !$apr_type || !$fvf_main_audit_id){
             $this->session->set_flashdata('error', 'Please complete all fields.');
             redirect($_SERVER['HTTP_REFERER']);
         }
 
         $fvf_main_ans_id = base64_decode($fvf_main_ans_id);
+        $fvf_main_audit_id = base64_decode($fvf_main_audit_id);
         $apr_type = base64_decode($apr_type);
         
         $approve_stag = 1; //qps_approval
@@ -131,6 +133,7 @@ class FormNCassignController extends CI_Controller{
         $post_data = array(
             "user_id" => $this->user_id,
             "fvf_main_ans_id"=>$fvf_main_ans_id,
+            "fvf_main_audit_id"=>$fvf_main_audit_id,
             "nc_approve_status"=>$nc_approve_status,
             "nc_approver_remark"=>$nc_approver_remark,
             "nc_approver_id"=>$approver_id,

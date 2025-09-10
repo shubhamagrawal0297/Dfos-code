@@ -218,7 +218,7 @@ class FormNCassignApiController extends REST_Controller {
             {
                 $audit = $this->initializeApprovalFlags($audit);
 
-                if ($audit->task_status > 0) 
+                if ($audit->task_status > 1) 
                 {
                     // Process Approvals sequentially
                     $qualityApr = $this->getApprovalData($audit, 1, 'quality_mgr', $userDepartment, 'qps');
@@ -380,12 +380,13 @@ class FormNCassignApiController extends REST_Controller {
 
             $user_id = $this->input->post("user_id");
             $fvf_main_ans_id = $this->input->post('fvf_main_ans_id');
+            $fvf_main_audit_id = $this->input->post('fvf_main_audit_id');
             $nc_approve_status = $this->input->post("nc_approve_status");
             $nc_approver_remark = $this->input->post("nc_approver_remark");
             $nc_approver_id = $this->input->post("nc_approver_id");
             $nc_approval_stage = $this->input->post("nc_approval_stage");
 
-            $param_req = ['user_id','fvf_main_ans_id','nc_approver_id','nc_approval_stage'];
+            $param_req = ['user_id','fvf_main_ans_id','fvf_main_audit_id','nc_approver_id','nc_approval_stage'];
             $param_error = $this->authorizationcheck->checkRequiredParameters($param_req,'post');
             if ($param_error) :
                 $this->response($param_error, 403);
@@ -432,19 +433,107 @@ class FormNCassignApiController extends REST_Controller {
             }
 
             // IF any of the approver reject NC then open NC for re-submission
-            $open_nc_up = array(
-                "task_status" => 1,
-                "task_completion_at" => "0000-00-00 00:00:00",
-                "task_completion_date" => '0000-00-00',
-                "closureform_audit_id" => null,
-                "bot_engine" => "nc-reopen" //To indetify is NC rejected and re-opened
-            );
-            $this->Sitefunction->updateData("form_via_form_main_audit_answers", "fvf_main_ans_id", $fvf_main_ans_id, $open_nc_up);
+            if($nc_approve_status == 2){
+                $open_nc_up = array(
+                    "task_status" => 1,
+                    "task_completion_at" => "0000-00-00 00:00:00",
+                    "task_completion_date" => '0000-00-00',
+                    "closureform_audit_id" => null,
+                    "bot_engine" => "nc-reopen" //To indetify is NC rejected and re-opened
+                );
+                $this->Sitefunction->updateData("form_via_form_main_audit_answers", "fvf_main_ans_id", $fvf_main_ans_id, $open_nc_up);
+            }
             //end
+
+            // This API call will be moved to the bot in the future. Here, if the approval status is "Approved" and the approval stage is "Campus Approval", call the API to check if all NCs for the current audit are approved. If yes, then enable the Factory Manager approval form.
+            if($nc_approval_stage == 3 && $nc_approve_status == 1){
+                $post_data = array(
+                    "user_id" => $user_id,
+                    "fvf_main_audit_id"=> $fvf_main_audit_id
+                );
+                $url  = site_url() . "api/v3/formviaform/task-to-me/ncassign/enable-factoryapr-form";
+                $this->Sitefunction->callAPI("POST", $url, $post_data,"test");
+            }
 
             $response = [
                 'status' => 'success',
                 'message' => 'Nc approved successfully',
+                'Root'=> $data
+            ];
+            $this->response($response, 200);
+
+        } catch (Exception $e) {
+            $response = [
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ];
+            $this->response($response, 500);
+        }
+    }
+
+    /**
+     * ✅ This api used to check if all NCs for the current audit are approved. If yes, then enable the Factory Manager approval form.
+     */
+    public function ncassignEnableFactoryaprform_post(){
+        try {
+
+            $user_id = $this->input->post("user_id");
+            $fvf_main_audit_id = $this->input->post('fvf_main_audit_id');
+
+            $param_req = ['user_id','fvf_main_audit_id'];
+            $param_error = $this->authorizationcheck->checkRequiredParameters($param_req,'post');
+            if ($param_error) :
+                $this->response($param_error, 403);
+            endif;
+
+            // $decodedToken = $this->authorizationcheck->checkAuthorization();
+            // if (!$decodedToken) :
+            //     $response = [
+            //         'status' => 'invalid',
+            //         'message' => SESSION_EXPIRE_MSG
+            //     ];
+            //     $this->response($response, 403);
+            // endif;
+            
+            // Get total NCs for this audit
+            $totalNCs = $this->db->select('COUNT(fvf_main_ans_id) as count')
+                ->from('form_via_form_main_audit_answers')
+                ->where('is_nc_marked',1)
+                ->where('task_status',2)
+                ->where('fvf_main_audit_id',$fvf_main_audit_id)
+                ->where('deleted_at','0000-00-00 00:00:00')
+                ->get()
+                ->row()->count;
+
+            // Get approved NCs at stage 3
+            $approvedNCs = $this->db->select('COUNT(DISTINCT ans.fvf_main_ans_id) as count')
+                ->from('form_via_form_main_audit_answers ans')
+                ->join('form_via_form_nc_approvers apr','ans.fvf_main_ans_id = apr.fvf_main_ans_id','INNER')
+                ->where('ans.is_nc_marked',1)
+                ->where('ans.task_status',2)
+                ->where('ans.fvf_main_audit_id',$fvf_main_audit_id)
+                ->where('ans.deleted_at','0000-00-00 00:00:00')
+                ->where('apr.nc_approval_stage',3) //Third level Campus approver
+                ->where('apr.nc_approve_status',1)//Approved
+                ->order_by('apr.id','desc')
+                ->get()
+                ->row()->count;
+            
+            // Validate
+            if ($totalNCs > 0 && $totalNCs == $approvedNCs) {
+                //Enable factory manager approval form
+                $factorymgr_formid = 8743;
+                $updateSts = array(
+                    "is_auditable" => 1
+                );
+                $this->db->where('audit_id', $fvf_main_audit_id);
+                $this->db->where('form_id', $factorymgr_formid);
+                $this->db->update('form_via_form_ifblock_status', $updateSts);
+            }
+
+            $response = [
+                'status' => 'success',
+                'message' => 'Api called successfully',
                 'Root'=> $data
             ];
             $this->response($response, 200);
