@@ -58,6 +58,9 @@ if ($mainform_data->is_secondary == '1') {
     .info { float: right;}
     span.switch-label { width: 225px; margin-left: 15px; margin-right: 10px; }
     span.select2-selection.select2-selection--single { height: 40px;}
+    button.info { border: none; background: transparent; }
+    button.info img { width: 24px; }
+    .m-popover.popover .popover-body { color: #000000 !important; }
 </style>
 
 <div class="m-content">
@@ -178,9 +181,9 @@ if ($mainform_data->is_secondary == '1') {
                             </label>
                         </span>
                         <span class="switch-label">Is Section Shift Audit</span>
-                        <span class="info" title="This flag used for section-wise auditing, where the user will be able to submit saved draft sections by clicking on the checksheet (Scan only works for Resource QRCode)">
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="This flag used for section-wise auditing, where the user will be able to submit saved draft sections by clicking on the checksheet (Scan only works for Resource QRCode)">
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
-                        </span>
+                        </button>
                     </div>
 
                     <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
@@ -191,9 +194,9 @@ if ($mainform_data->is_secondary == '1') {
                             </label>
                         </span>
                         <span class="switch-label">Is Last Date Submit Show</span>
-                        <span class="info" title="This flag used to enable/disable the display of the last submission date in the checksheet listing">
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="This flag used to enable/disable the display of the last submission date in the checksheet listing">
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
-                        </span>
+                        </button>
                     </div>
 
                     <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
@@ -204,9 +207,9 @@ if ($mainform_data->is_secondary == '1') {
                             </label>
                         </span>
                         <span class="switch-label">Enable Sequence Wise Audit</span>
-                        <span class="info" title="This parameter is used to audit subforms in a defined sequence from the preview screen of the subforms. When this flag is enabled in the subform list, all subforms except the first one will display as Yellow(Auditable). Once the first one is audited, the second one will be enabled and all others will be disabled.">
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="This parameter is used to audit subforms in a defined sequence from the preview screen of the subforms. When this flag is enabled in the subform list, all subforms except the first one will display as Yellow(Auditable). Once the first one is audited, the second one will be enabled and all others will be disabled.">
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
-                        </span>
+                        </button>
                     </div>
 
                     <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
@@ -217,9 +220,9 @@ if ($mainform_data->is_secondary == '1') {
                             </label>
                         </span>
                         <span class="switch-label">Enable Signature</span>
-                        <span class="info" title="This option will be available at the bottom of the question audit creation screen. This option allows users to add a signature.">
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="This option will be available at the bottom of the question audit creation screen. This option allows users to add a signature.">
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
-                        </span>
+                        </button>
                     </div>
 
                     <!-- Row 2 -->
@@ -231,9 +234,9 @@ if ($mainform_data->is_secondary == '1') {
                             </label>
                         </span>
                         <span class="switch-label">Enable Section Wise Audit</span>
-                        <span class="info" title="This flag allows users to audit a checksheet by sections. When this flag is enabled, all sections of the checksheet will appear when the user clicks on it, and they can audit any section they choose. If all sections have not been audited, the audit will be saved as a draft. Once all sections have been audited, the audit will be marked as completed.">
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="This flag allows users to audit a checksheet by sections. When this flag is enabled, all sections of the checksheet will appear when the user clicks on it, and they can audit any section they choose. If all sections have not been audited, the audit will be saved as a draft. Once all sections have been audited, the audit will be marked as completed.">
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
-                        </span>
+                        </button>
                     </div>
 
 
@@ -247,9 +250,9 @@ if ($mainform_data->is_secondary == '1') {
                             </label>
                         </span>
                         <span class="switch-label">Is Section Show</span>
-                        <span class="info" title="This flag used for a dynamic check when users click on the checksheet. When this flag is set to 1, the user will be shown a list of sections. If it is set to 0, the user will be automatically redirected to the first section of the checksheet. This check only works when the 'is_section_wise_audit' flag is enabled for the checksheet.">
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="This flag used for a dynamic check when users click on the checksheet. When this flag is set to 1, the user will be shown a list of sections. If it is set to 0, the user will be automatically redirected to the first section of the checksheet. This check only works when the 'is_section_wise_audit' flag is enabled for the checksheet.">
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
-                        </span>
+                        </button>
                     </div>
 
                     <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
@@ -260,9 +263,9 @@ if ($mainform_data->is_secondary == '1') {
                             </label>
                         </span>
                         <span class="switch-label">Is Hira Checksheet</span>
-                        <span class="info" title="This flag is used to mark a checksheet as a Hira checksheet because there are some calculations specific to Hira checksheets. This is why we have added a separate flag to check if a checksheet is a Hira checksheet or not.">
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="This flag is used to mark a checksheet as a Hira checksheet because there are some calculations specific to Hira checksheets. This is why we have added a separate flag to check if a checksheet is a Hira checksheet or not.">
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
-                        </span>
+                        </button>
                     </div>
 
                     <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
@@ -273,9 +276,9 @@ if ($mainform_data->is_secondary == '1') {
                             </label>
                         </span>
                         <span class="switch-label">Enable Mandatory NC Close</span>
-                        <span class="info" title="This flag prevents users from auditing any subform until all non-conformities (NC) of the main form have been completed.">
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="This flag prevents users from auditing any subform until all non-conformities (NC) of the main form have been completed.">
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
-                        </span>
+                        </button>
                     </div>
 
                     <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
@@ -286,9 +289,9 @@ if ($mainform_data->is_secondary == '1') {
                             </label>
                         </span>
                         <span class="switch-label">Is ESG Form</span>
-                        <span class="info" title="This flag used to check whether the form is ESG-based or not? This flag is mostly developed for ESG monitoring related companies like Dabur.">
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="This flag used to check whether the form is ESG-based or not? This flag is mostly developed for ESG monitoring related companies like Dabur.">
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
-                        </span>
+                        </button>
                     </div>
 
                     <!-- Row 3 -->
@@ -300,9 +303,9 @@ if ($mainform_data->is_secondary == '1') {
                             </label>
                         </span>
                         <span class="switch-label">Is Hide Submit Btn</span>
-                        <span class="info" title="This flag used to hide the submit button? When this flag is enabled, the submit button will be hidden from the question list audit create screen.">
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="This flag used to hide the submit button? When this flag is enabled, the submit button will be hidden from the question list audit create screen.">
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
-                        </span>
+                        </button>
                     </div>
 
                     <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
@@ -313,9 +316,9 @@ if ($mainform_data->is_secondary == '1') {
                             </label>
                         </span>
                         <span class="switch-label">Is Default Ans Accept</span>
-                        <span class="info" title="This flag used to set the default answer for the question audit create screen? By enabling this flag, all the questions of the checksheet will show the default answer for all questions in the app and web as 'NA'.">
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="This flag used to set the default answer for the question audit create screen? By enabling this flag, all the questions of the checksheet will show the default answer for all questions in the app and web as 'NA'.">
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
-                        </span>
+                        </button>
                     </div>
 
                     <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
@@ -326,9 +329,9 @@ if ($mainform_data->is_secondary == '1') {
                             </label>
                         </span>
                         <span class="switch-label">Is Hide Disabled(Grey Form)</span>
-                        <span class="info" title="In the subform list API, there is a condition for disabling a form for users by checking the 'Hide Disabled (Grey) Subform' flag. This flag ensures that disabled forms are not listed in the subform list on the Activity Detail screen in the app.">
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="In the subform list API, there is a condition for disabling a form for users by checking the 'Hide Disabled (Grey) Subform' flag. This flag ensures that disabled forms are not listed in the subform list on the Activity Detail screen in the app.">
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
-                        </span>
+                        </button>
                     </div>
 
                     <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
@@ -339,9 +342,9 @@ if ($mainform_data->is_secondary == '1') {
                             </label>
                         </span>
                         <span class="switch-label">Is Allow Multiple Audit</span>
-                        <span class="info" title="Is allow multiple audit">
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="Is allow multiple audit">
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
-                        </span>
+                        </button>
                     </div>
 
                     <!-- Row 4 -->
@@ -353,9 +356,9 @@ if ($mainform_data->is_secondary == '1') {
                             </label>
                         </span>
                         <span class="switch-label">Is Watermark Show</span>
-                        <span class="info" title="This flag is used to show scanned unique number on captured answer images in app">
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="This flag is used to show scanned unique number on captured answer images in app">
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
-                        </span>
+                        </button>
                     </div>
 
                     <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
@@ -366,9 +369,9 @@ if ($mainform_data->is_secondary == '1') {
                             </label>
                         </span>
                         <span class="switch-label">Is Validation Form</span>
-                        <span class="info" title="This flag is used calculate according to formula, NC Raised if exceed from range. This is used for only number type of question">
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="This flag is used calculate according to formula, NC Raised if exceed from range. This is used for only number type of question">
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
-                        </span>
+                        </button>
                     </div>
 
                     <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
@@ -379,9 +382,9 @@ if ($mainform_data->is_secondary == '1') {
                             </label>
                         </span>
                         <span class="switch-label">Is Closure Form</span>
-                        <span class="info" title="Is closure form">
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="Is closure form">
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
-                        </span>
+                        </button>
                     </div>
 
                     <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
@@ -392,9 +395,9 @@ if ($mainform_data->is_secondary == '1') {
                             </label>
                         </span>
                         <span class="switch-label">Edit Option Disable </span>
-                        <span class="info" title="Enable the check to hide the edit icon in the activity detail">
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="Enable the check to hide the edit icon in the activity detail">
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
-                        </span>
+                        </button>
                     </div>
 
                     <!-- //@kiran@05052025 - Feature - Repeat Section to work in Audit Editing and allow multiple submission - API -->
@@ -407,9 +410,9 @@ if ($mainform_data->is_secondary == '1') {
                             </label>
                         </span>
                         <span class="switch-label">Audit Level Edit </span>
-                        <span class="info" title="Enable the check to show the edit icon in the activity list">
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="Enable the check to show the edit icon in the activity list">
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
-                        </span>
+                        </button>
                     </div>
                     <?php endif;?>
                     <!-- end -->
@@ -424,9 +427,9 @@ if ($mainform_data->is_secondary == '1') {
                             </label>
                         </span>
                         <span class="switch-label">Allow Repeat Section To Add  </span>
-                        <span class="info" title="Enable this checkbox to allow adding more repeat sections even after completion in the secondary form on the audit detail screen.">
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="Enable this checkbox to allow adding more repeat sections even after completion in the secondary form on the audit detail screen.">
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
-                        </span>
+                        </button>
                     </div>
                     <div class="pb-3 form-group m-form__group col-md-3">
                         <input type="checkbox" value="1" class="checkbox" <?= $mainform_data->enable_edit_auditing == '1' ? 'checked' : ''; ?> name="enable_edit_auditing">&nbsp;<span title="Enable this checkbox to allow adding more repeat sections even after completion in the secondary form on the audit detail screen.">Allow Repeat Section To Add <small>(Enable this checkbox to allow adding more repeat sections even after completion in the secondary form on the audit detail screen.)</small></span> &emsp;
@@ -443,9 +446,9 @@ if ($mainform_data->is_secondary == '1') {
                             </label>
                         </span>
                         <span class="switch-label">Is API Validation</span>
-                        <span class="info" title="This flag is used for material,machine,model validation by external api as a hide question">
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="This flag is used for material,machine,model validation by external api as a hide question">
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
-                        </span>
+                        </button>
                     </div>
 
                     <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
@@ -456,9 +459,9 @@ if ($mainform_data->is_secondary == '1') {
                             </label>
                         </span>
                         <span class="switch-label">Check SKU(Min/Max)</span>
-                        <span class="info" title="Compare min/max values of radio, Bluetooth, number, and scoring answers with the selected SKU's min/max in infra audit. Prohibit audit submission if SKU limits exceed answer min and max value">
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="Compare min/max values of radio, Bluetooth, number, and scoring answers with the selected SKU's min/max in infra audit. Prohibit audit submission if SKU limits exceed answer min and max value">
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
-                        </span>
+                        </button>
                     </div>
 
                     <!-- Used for secondary form approval #Maulik@15Mar2024 -->
@@ -471,9 +474,9 @@ if ($mainform_data->is_secondary == '1') {
                             </label>
                         </span>
                         <span class="switch-label">Is Approval Required</span>
-                        <span class="info" title="This flag is used for secondary form approval">
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="This flag is used for secondary form approval">
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
-                        </span>
+                        </button>
                     </div>
                     <?php endif; ?>
 
@@ -485,9 +488,9 @@ if ($mainform_data->is_secondary == '1') {
                             </label>
                         </span>
                         <span class="switch-label">Is Audit Clone</span>
-                        <span class="info" title="This flag is used to show audit clone icon in mobile based on 0 and 1.">
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="This flag is used to show audit clone icon in mobile based on 0 and 1.">
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
-                        </span>
+                        </button>
                     </div>
 
                     <!-- Row 6 -->
@@ -499,9 +502,9 @@ if ($mainform_data->is_secondary == '1') {
                             </label>
                         </span>
                         <span class="switch-label">Is Soft Interlock</span>
-                        <span class="info" title="This flag is used to check latest model match with given resource id">
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="This flag is used to check latest model match with given resource id">
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
-                        </span>
+                        </button>
                     </div>
 
                     <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
@@ -512,9 +515,9 @@ if ($mainform_data->is_secondary == '1') {
                             </label>
                         </span>
                         <span class="switch-label">Show Total Score</span>
-                        <span class="info" title="This flag is used to show total score label in audit form">
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="This flag is used to show total score label in audit form">
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
-                        </span>
+                        </button>
                     </div>
 
                     <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
@@ -525,9 +528,9 @@ if ($mainform_data->is_secondary == '1') {
                             </label>
                         </span>
                         <span class="switch-label">Show(Min,Max,Avg)</span>
-                        <span class="info" title="This flag is used to show min max and avg in audit form">
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="This flag is used to show min max and avg in audit form">
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
-                        </span>
+                        </button>
                     </div>
 
                     <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
@@ -538,9 +541,9 @@ if ($mainform_data->is_secondary == '1') {
                             </label>
                         </span>
                         <span class="switch-label">Redirect Draft Audit IF Within Shift Timing</span>
-                        <span class="info" title="This flag operates when you have enabled the Section Shift Audit feature. When you set this flag to true, it verifies whether the last submitted audit's shift has been completed. If the shift is completed, you can proceed with a new audit. Otherwise, you must complete the existing audit before creating a new one.">
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="This flag operates when you have enabled the Section Shift Audit feature. When you set this flag to true, it verifies whether the last submitted audit's shift has been completed. If the shift is completed, you can proceed with a new audit. Otherwise, you must complete the existing audit before creating a new one.">
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
-                        </span>
+                        </button>
                     </div>
 
                     <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
@@ -551,9 +554,9 @@ if ($mainform_data->is_secondary == '1') {
                             </label>
                         </span>
                         <span class="switch-label">Disable S.No</span>
-                        <span class="info" title="This flag is used to disable serial no of questions in audit screen.">
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="This flag is used to disable serial no of questions in audit screen.">
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
-                        </span>
+                        </button>
                     </div>
 
                     <!-- //@kiran@30042025 - 383562 - Min/Max values of a Bluetooth answer type to be auto fetched & displayed while auditing. -->
@@ -566,9 +569,9 @@ if ($mainform_data->is_secondary == '1') {
                             </label>
                         </span>
                         <span class="switch-label">Enable Auto Apply SKU ranges</span>
-                        <span class="info" title="When TRUE, Bluetooth questions range replaced with SKU min/max ranges">
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="When TRUE, Bluetooth questions range replaced with SKU min/max ranges">
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
-                        </span>
+                        </button>
                     </div>
                     <?php endif;?>
                     <!-- end -->
@@ -581,9 +584,9 @@ if ($mainform_data->is_secondary == '1') {
                             </label>
                         </span>
                         <span class="switch-label">Enable Deep Linking</span>
-                        <span class="info" title="Deep Linking">
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="Deep Linking">
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
-                        </span>
+                        </button>
                     </div>
                 </div>
 
