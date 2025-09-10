@@ -579,7 +579,7 @@ if (!$isQuestionCreationAvailable):
                                 <div class="m-portlet__head">
                                     <div class="m-portlet__head-caption">
                                         <div class="m-portlet__head-title" style="width: 100%;">
-                                            <h3 class="m-portlet__head-text" style="width: 70%;">
+                                            <h3 class="m-portlet__head-text" style="width: 50%;">
                                                 ID: <span id='displayID<?= $qvalue->fvf_main_field_id; ?>'><?= $qvalue->fvf_main_field_id; ?></span>
                                             </h3>
                                             <a class="btn btn-secondary float-right mt-3" id='popData<?= $qvalue->question_id ?>' onclick="showDataPopUp(<?= $qvalue->question_id ?>)">
