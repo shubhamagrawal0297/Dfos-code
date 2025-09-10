@@ -2303,8 +2303,8 @@ if (!$isQuestionCreationAvailable):
                                                                                                                     <span></span>
                                                                                                                 </label>
                                                                                                             </div>
-                                                                                                            <!-- <input type="radio" name="enable_attachment_val<?= $qvalue->question_id ?>" id="mendatory<?= $qvalue->question_id ?>" value="1" <?= ($qvalue->enable_attachment == 1) ? "checked" : 'checked'; ?> style="scale:1.3" />&nbsp; Mandatory&nbsp;&nbsp;&nbsp;<!-- default checked -->
-                                                                                                            <!-- <input type="radio" name="enable_attachment_val<?= $qvalue->question_id ?>" id="non_mendatory<?= $qvalue->question_id ?>" value="2" <?= ($qvalue->enable_attachment == 2) ? "checked" : ''; ?> style="scale:1.3">&nbsp; Non Mandatory&nbsp;&nbsp;&nbsp; --> -->
+                                                                                                            <!-- <input type="radio" name="enable_attachment_val<?= $qvalue->question_id ?>" id="mendatory<?= $qvalue->question_id ?>" value="1" <?= ($qvalue->enable_attachment == 1) ? "checked" : 'checked'; ?> style="scale:1.3" />&nbsp; Mandatory&nbsp;&nbsp;&nbsp; default checked -->
+                                                                                                            <!-- <input type="radio" name="enable_attachment_val<?= $qvalue->question_id ?>" id="non_mendatory<?= $qvalue->question_id ?>" value="2" <?= ($qvalue->enable_attachment == 2) ? "checked" : ''; ?> style="scale:1.3">&nbsp; Non Mandatory&nbsp;&nbsp;&nbsp; --> 
                                                                                                         </div>
                                                                                                     </div>
                                                                                                 <!-- </div> -->
@@ -5790,13 +5790,15 @@ if (!$isQuestionCreationAvailable):
                 <div class="m-portlet__body">
                     <div class="hiddenTypes1">
                         <div class="modal">
-                            <!-- Modal content -->
-                            <div class="modal-content pl-0 pr-0 pt-0">
-                                <!-- <span class="close">&times;</span>
-                                <hr /> -->
-                                <input type="hidden" name="element_id" class="element_id" value="">
-                                <div class="modalBodyContent">
+                            <div class="modal-dialog" role="document" style="max-width: 1000px;">
+                                <!-- Modal content -->
+                                <div class="modal-content pl-0 pr-0 pt-0">
+                                    <!-- <span class="close">&times;</span>
+                                    <hr /> -->
+                                    <input type="hidden" name="element_id" class="element_id" value="">
+                                    <div class="modalBodyContent">
 
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -5804,782 +5806,784 @@ if (!$isQuestionCreationAvailable):
 
                     <div class="row questionInformationPopup">
                         <div class="quesInfoModal modal">
-                            <div class="modal-content p-0">
-                                <div class="modal-header">
-                                    <h5 class="modal-title" id="exampleModalLabel"> Information </h5>
-                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                        <span aria-hidden="true"> &times; </span>
-                                    </button>
-                                </div>
-                                <div class="modal-body">
-                                    <div class="m-portlet__body" style="padding: 0px !important;">
-                                        <div class="modalBodyContent">
-                                            <div class="row">
-                                                <div class="col-md-12">
-                                                    <div class="m-portlet__body" style="padding: 0 !important">
-                                                        <nav style="padding: 20px 20px 0; border-bottom: 1px solid #E1E2E9;">
-                                                            <div class="nav nav-pills btn-twin-header" id="nav-tab" role="tablist">
-                                                                <a class="nav-item nav-link active btn btn-twins" id="nav-settings-tab" data-toggle="tab" href="#nav-settings" role="tab" aria-controls="nav-settings" tag aria-selected="false">Check Control</a>
-                                                                <a class="nav-item nav-link btn btn-twins" id="nav-flags-tab" data-toggle="tab" href="#nav-flags" role="tab" aria-controls="nav-flags" aria-selected="false">Flags</a>
-                                                                <a class="nav-item nav-link btn btn-twins" id="nav-formula-tab" data-toggle="tab" href="#nav-formula" role="tab" aria-controls="nav-formula" aria-selected="false">Formula</a>
-                                                                <a class="nav-item nav-link btn btn-twins" id="nav-tag-tab" data-toggle="tab" href="#nav-tag" role="tab" aria-controls="nav-tag" tag aria-selected="false">Tags & Approvers</a>
-                                                                <a class="nav-item nav-link btn btn-twins" id="nav-question-info-tab" data-toggle="tab" href="#nav-question-info" role="tab" aria-controls="nav-question-info" aria-selected="true">Question Info</a>
-                                                                <a class="nav-item nav-link btn btn-twins" id="nav-drilldown-tab" data-toggle="tab" href="#nav-drilldown" role="tab" aria-controls="nav-drilldown" aria-selected="true">API Data</a>
-                                                            </div>
-                                                        </nav>
-                                                        <div class="tab-content" id="nav-tabContent">
-                                                            <div class="tab-pane fade show active" id="nav-settings" role="tabpanel" aria-labelledby="nav-settings-tab">
-                                                                <div class="row pl-4 pr-4">
-                                                                    <label><strong>Select Nc Types : </strong></label>
+                            <div class="modal-dialog" role="document" style="max-width: 1100px;">
+                                <div class="modal-content p-0">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="exampleModalLabel"> Information </h5>
+                                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                            <span aria-hidden="true"> &times; </span>
+                                        </button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="m-portlet__body" style="padding: 0px !important;">
+                                            <div class="modalBodyContent">
+                                                <div class="row">
+                                                    <div class="col-md-12">
+                                                        <div class="m-portlet__body" style="padding: 0 !important">
+                                                            <nav style="padding: 20px 20px 0; border-bottom: 1px solid #E1E2E9;">
+                                                                <div class="nav nav-pills btn-twin-header" id="nav-tab" role="tablist">
+                                                                    <a class="nav-item nav-link active btn btn-twins" id="nav-settings-tab" data-toggle="tab" href="#nav-settings" role="tab" aria-controls="nav-settings" tag aria-selected="false">Check Control</a>
+                                                                    <a class="nav-item nav-link btn btn-twins" id="nav-flags-tab" data-toggle="tab" href="#nav-flags" role="tab" aria-controls="nav-flags" aria-selected="false">Flags</a>
+                                                                    <a class="nav-item nav-link btn btn-twins" id="nav-formula-tab" data-toggle="tab" href="#nav-formula" role="tab" aria-controls="nav-formula" aria-selected="false">Formula</a>
+                                                                    <a class="nav-item nav-link btn btn-twins" id="nav-tag-tab" data-toggle="tab" href="#nav-tag" role="tab" aria-controls="nav-tag" tag aria-selected="false">Tags & Approvers</a>
+                                                                    <a class="nav-item nav-link btn btn-twins" id="nav-question-info-tab" data-toggle="tab" href="#nav-question-info" role="tab" aria-controls="nav-question-info" aria-selected="true">Question Info</a>
+                                                                    <a class="nav-item nav-link btn btn-twins" id="nav-drilldown-tab" data-toggle="tab" href="#nav-drilldown" role="tab" aria-controls="nav-drilldown" aria-selected="true">API Data</a>
+                                                                </div>
+                                                            </nav>
+                                                            <div class="tab-content" id="nav-tabContent">
+                                                                <div class="tab-pane fade show active" id="nav-settings" role="tabpanel" aria-labelledby="nav-settings-tab">
+                                                                    <div class="row pl-4 pr-4">
+                                                                        <label><strong>Select Nc Types : </strong></label>
+                                                                    </div>
+
+                                                                    <div class="row pl-4 pr-4">
+                                                                        <div class="col-md-3 border">
+                                                                            <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                <label class="round-switch">
+                                                                                    <input type="checkbox" name="is_displayIn_lesserEqual" value="1">
+                                                                                    <span></span>
+                                                                                </label>
+                                                                            </span>
+                                                                            &nbsp; Enable <=&nbsp;&nbsp;&nbsp;
+                                                                        </div>
+
+                                                                        <div class="col-md-3 border">
+                                                                            <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                <label class="round-switch">
+                                                                                    <input type="checkbox" name="is_displayIn_greaterEqual" value="1">
+                                                                                    <span></span>
+                                                                                </label>
+                                                                            </span>
+                                                                            &nbsp; Enable >=&nbsp;&nbsp;&nbsp;
+                                                                        </div>
+
+                                                                        <div class="col-md-3 border">
+                                                                            <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                <label class="round-switch">
+                                                                                    <input type="checkbox" name="is_displayIn_QR" value="1">
+                                                                                    <span></span>
+                                                                                </label>
+                                                                            </span>
+                                                                            &nbsp; Display In-QR&nbsp;&nbsp;&nbsp;
+                                                                        </div>
+
+                                                                        <div class="col-md-3 border">
+                                                                            <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                <label class="round-switch">
+                                                                                    <input type="checkbox" name="is_critical_point_mapping" value="1">
+                                                                                    <span></span>
+                                                                                </label>
+                                                                            </span>
+                                                                            &nbsp; Critical Point Mapping&nbsp;&nbsp;&nbsp;
+                                                                        </div>
+                                                                        <div class="col-md-3 border">
+                                                                            <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                <label class="round-switch">
+                                                                                    <input type="checkbox" name="is_countermeasure_required" value="1">
+                                                                                    <span></span>
+                                                                                </label>
+                                                                            </span>
+                                                                            &nbsp; Countermeasure Show&nbsp;&nbsp;&nbsp;
+                                                                        </div>
+                                                                        <div class="col-md-3 border">
+                                                                            <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                <label class="round-switch">
+                                                                                    <input type="checkbox" name="is_targetdate_required" value="1">
+                                                                                    <span></span>
+                                                                                </label>
+                                                                            </span>
+                                                                            &nbsp; Targetdate Show&nbsp;&nbsp;&nbsp;
+                                                                        </div>
+                                                                        <div class="col-md-3 border">
+                                                                            <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                <label class="round-switch">
+                                                                                    <input type="checkbox" name="show_external_view_flag" value="1" class="show_external_view_flag">
+                                                                                    <span></span>
+                                                                                </label>
+                                                                            </span>
+                                                                            &nbsp; Show external view &nbsp;&nbsp;&nbsp;
+                                                                        </div>
+
+                                                                        <div class="col-md-3 border">
+                                                                            <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                <label class="round-switch">
+                                                                                    <input type="checkbox" name="is_camera_only" value="1">
+                                                                                    <span></span>
+                                                                                </label>
+                                                                            </span>
+                                                                            &nbsp; Allow Camera Only &nbsp;&nbsp;&nbsp;
+                                                                        </div>
+                                                                        <div class="col-md-3 border">
+                                                                            <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                <label class="round-switch">
+                                                                                    <input type="checkbox" name="is_autofill_answer" value="1">
+                                                                                    <span></span>
+                                                                                </label>
+                                                                            </span>
+                                                                            &nbsp; Autofill Answer&nbsp;&nbsp;&nbsp;
+                                                                        </div>
+                                                                        <?php if ($mainform_data->is_hira_checksheet) : ?>
+                                                                            <div class="col-md-3 border">
+                                                                                <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                    <label class="round-switch">
+                                                                                        <input type="checkbox" name="is_concern_question" value="1" id="is_concern_question">
+                                                                                        <span></span>
+                                                                                    </label>
+                                                                                </span>
+                                                                                &nbsp; Is Concern Question &nbsp;&nbsp;&nbsp;
+                                                                            </div>
+
+                                                                            <div class="col-md-3 border">
+                                                                                <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                <label class="round-switch">
+                                                                                    <input type="checkbox" name="is_rpn_question" value="1" id="is_rpn_question">
+                                                                                    <span></span>
+                                                                                </label>
+                                                                            </span>
+                                                                                &nbsp; Is RPN Question &nbsp;&nbsp;&nbsp;
+                                                                            </div>
+                                                                        <?php endif; ?>
+
+                                                                        <div class="col-md-3 border">
+                                                                            <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                <label class="round-switch">
+                                                                                    <input type="checkbox" id="is_info_display_view" name="is_info_display_view" value="1">
+                                                                                    <span></span>
+                                                                                </label>
+                                                                            </span>
+                                                                            &nbsp; Display Info In Question&nbsp;&nbsp;&nbsp;
+                                                                        </div>
+
+                                                                        <span class="col-md-3 border" id="is_submit_onselect">
+                                                                            <div>
+                                                                                <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                    <label class="round-switch">
+                                                                                        <input type="checkbox" name="is_submit_onselect" value="1">
+                                                                                        <span></span>
+                                                                                    </label>
+                                                                                </span>
+                                                                                &nbsp; Is Submit Onselect
+                                                                            </div>
+                                                                        </span>
+
+                                                                        <div class="col-md-3 border">
+                                                                            <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                <label class="round-switch">
+                                                                                    <input type="checkbox" name="image_attachment" value="1" id="image_attachment">
+                                                                                    <span></span>
+                                                                                </label>
+                                                                            </span>
+                                                                            &nbsp; Enable Image Attachment
+                                                                        </div>
+
+                                                                        <span class="mandatory_image col-md-3 border" <?= (isset($qvalue) && $qvalue->image_attachment == 1) ? 'style="display: block;"' : 'style="display: none;"' ?>>
+                                                                            <div>
+                                                                                <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                    <label class="round-switch">
+                                                                                        <input type="checkbox" name="image_attachment_mandatory" value="1">
+                                                                                        <span></span>
+                                                                                    </label>
+                                                                                </span>
+                                                                                &nbsp; Image Attachment Mandatory
+                                                                            </div>
+                                                                        </span>
+                                                                        <div class="col-md-3 border"><!-- @shraddha#06062024- do change in class -->
+                                                                            <!-- <label class="round-switch">
+                                                                                <input type="checkbox" name="is_hide_question[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_hide_question == 1) ? "checked" : ''; ?>>
+                                                                                <span class="round-slider"></span>
+                                                                            </label> -->
+                                                                            <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                <label class="round-switch">
+                                                                                    <input type="checkbox" name="is_hide_question[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_hide_question == 1) ? "checked" : ''; ?>>
+                                                                                    <span></span>
+                                                                                </label>
+                                                                            </span>
+                                                                            &nbsp; Is hide question (Dynamic calculation)
+                                                                        </div>
+                                                                        <!-- @Maulik@11062024 Add 'Append Workflow Name' check when create question -->
+                                                                        <?php if ($mainform_data->is_informationform == 1) { ?>
+                                                                            <div class="col-md-3 border">
+                                                                                <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                    <label class="round-switch">
+                                                                                        <input type="checkbox" name="is_information_node_qn" value="1">
+                                                                                        <span></span>
+                                                                                    </label>
+                                                                                </span>
+                                                                                &nbsp; Append Workflow Name
+                                                                            </div>
+                                                                        <?php } ?>
+                                                                        <!-- @end-Maulik code -->
+                                                                                
+                                                                        <!-- @kiran@16042025- Date Auto select based on flag-->
+                                                                        <div class="col-md-3 border" id="is_defaultdate_selected">
+                                                                            <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                <label class="round-switch">
+                                                                                    <input type="checkbox" name="is_defaultdate_selected" value="1">
+                                                                                    <span></span>
+                                                                                </label>
+                                                                            </span>
+                                                                            &nbsp; Default Date Auto-Selected
+                                                                        </div>
+                                                                        <!-- end@kiran -->
+
+                                                                        <!-- </div> -->
+                                                                        <!-- Show this while external view is enable -->
+                                                                        <div class="form-group m-form__group row externalViewOptions" style="<?= ($qvalue->show_external_view_flag == 1) ? '' : 'display: none;' ?> padding-left: 24px;">
+                                                                            <div class="row form-group m-form__group row pl-0" style="border: 1px solid #ccc; border-radius: 0.30rem;">
+
+                                                                                <div class="col-md-3 border">
+                                                                                    <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                        <label class="round-switch">
+                                                                                            <input type="checkbox" name="is_question_remark" value="1">
+                                                                                            <span></span>
+                                                                                        </label>
+                                                                                    </span>
+                                                                                    &nbsp; Remark&nbsp;&nbsp;&nbsp;
+                                                                                </div>
+
+                                                                                <div class="col-md-3 border">
+                                                                                    <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                        <label class="round-switch">
+                                                                                            <input type="checkbox" name="is_answer_remark_required" value="1">
+                                                                                            <span></span>
+                                                                                        </label>
+                                                                                    </span>
+                                                                                    &nbsp; Remark Mandatory&nbsp;&nbsp;&nbsp;
+                                                                                </div>
+
+                                                                                <div class="col-md-3 border">
+                                                                                    <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                        <label class="round-switch">
+                                                                                            <input type="checkbox" name="is_question_nc" value="1">
+                                                                                            <span></span>
+                                                                                        </label>
+                                                                                    </span>
+                                                                                    &nbsp; NC &nbsp;&nbsp;&nbsp;
+                                                                                </div>
+
+
+                                                                                <div class="col-md-3 border">
+                                                                                    <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                        <label class="round-switch">
+                                                                                            <input type="checkbox" name="is_na" value="1">
+                                                                                            <span></span>
+                                                                                        </label>
+                                                                                    </span>
+                                                                                    &nbsp; NA &nbsp;&nbsp;&nbsp;
+                                                                                </div>
+
+                                                                                <div class="col-md-3 border">
+                                                                                    <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                        <label class="round-switch">
+                                                                                            <input type="checkbox" name="is_question_improvement" value="1">
+                                                                                            <span></span>
+                                                                                        </label>
+                                                                                    </span>
+                                                                                    &nbsp; Improvement &nbsp;&nbsp;&nbsp;
+                                                                                </div>
+
+                                                                                <div class="col-md-3 border">
+                                                                                    <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                        <label class="round-switch">
+                                                                                            <input type="checkbox" name="is_question_rnc" value="1">
+                                                                                            <span></span>
+                                                                                        </label>
+                                                                                    </span>
+                                                                                    &nbsp; RNC&nbsp;&nbsp;&nbsp;
+                                                                                </div>
+                                                                                <div class="col-md-3 border">
+                                                                                    <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                        <label class="round-switch">
+                                                                                            <input type="checkbox" name="is_task_completion_image_required" value="1">
+                                                                                            <span></span>
+                                                                                        </label>
+                                                                                    </span>
+                                                                                    &nbsp; Task Completion Image Mandatory&nbsp;&nbsp;&nbsp;
+                                                                                </div>
+
+                                                                                <div class="col-md-6 border">
+                                                                                    <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                        <label class="round-switch">
+                                                                                            <input type="checkbox" name="is_dynamic_completion_date" value="1">
+                                                                                            <span></span>
+                                                                                        </label>
+                                                                                    </span>
+                                                                                    &nbsp; Enable Dynamic Completion Date&nbsp;&nbsp;&nbsp;
+                                                                                </div>
+                                                                                <!-- @Maulik@11062024  new create question-->
+                                                                                <div class="col-md-6 row border" style="padding-left: 30px;"><!--  @shraddha- commented by shraddha -->
+                                                                                    <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                        <label class="round-switch">
+                                                                                            <input type="checkbox" class="isNumberVal" name="is_number_value" id="numberValue" value="1" />
+                                                                                            <span></span>
+                                                                                        </label>
+                                                                                    </span>
+                                                                                    &nbsp; Number Value&nbsp;&nbsp;&nbsp;
+                                                                                    <div class="alphaNumericVal" id="alphaNumeric" style="display:none;">
+                                                                                        <input type="radio" name="is_number_val" id="value" value="1" style="scale:1.3" />&nbsp; Value&nbsp;&nbsp;&nbsp;<!-- default checked -->
+                                                                                        <input type="radio" name="is_number_val" id="alpha_numeric" value="2" style="scale:1.3">&nbsp; Alpha Numeric&nbsp;&nbsp;&nbsp;
+                                                                                    </div>
+                                                                                </div>
+
+                                                                                <!-- @maulik@21062024 enable attachment new create -->
+                                                                                <div class="col-md-6 row border" style="padding-left: 30px;">
+                                                                                    <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                        <label class="round-switch">
+                                                                                            <input type="checkbox" class="enableAttachment" name="enable_attachment" id="enableAttachment" value="1" />
+                                                                                            <span></span>
+                                                                                        </label>
+                                                                                    </span>
+                                                                                    &nbsp; Enable Attachment&nbsp;&nbsp;&nbsp;
+                                                                                    <div class="emageAttachmentVal" id="enable_attachment<?= $qvalue->question_id ?>" style="display:none;">
+                                                                                        <input type="radio" name="enable_attachment_val" id="mendatory" value="1" style="scale:1.3" />&nbsp; Mandatory&nbsp;&nbsp;&nbsp;<!-- default checked -->
+                                                                                        <input type="radio" name="enable_attachment_val" id="non_mendatory" value="2" style="scale:1.3">&nbsp; Non Mandatory&nbsp;&nbsp;&nbsp;
+                                                                                    </div>
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                        <!-- end -->
+                                                                    </div>
+                                                                </div>
+                                                                <div class="tab-pane fade" id="nav-flags" role="tabpanel" aria-labelledby="nav-flags-tab">
+                                                                    <div class="row">
+                                                                        <div class="col-md-6">
+                                                                            <div class="form-group">
+                                                                                <label for="example-email-input" class="form-label">
+                                                                                    Maximum Question Number
+                                                                                </label>
+                                                                                <input placeholder="Enter Maximum Question Number" class="form-control m-input" type="number" value="" name="fvf_max_question_number">
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="col-md-6">
+                                                                            <div class="form-group">
+                                                                                <label class="form-label mr-3">
+                                                                                Local Image Directory
+                                                                                </label>                                                                                                                                                                                                
+                                                                                <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                    <label class="round-switch">
+                                                                                        <input type="checkbox" name="is_local_directory" value="1">
+                                                                                        <span></span>
+                                                                                    </label>
+                                                                                </span>
+                                                                                <input placeholder="Enter image directory" class="form-control m-input" type="text" value="" name="local_directory_path">
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <div class="row">
+                                                                        <div class="col-md-6">
+                                                                            <div class="form-group">
+                                                                                <label for="example-email-input" class="form-label">
+                                                                                    Question Image
+                                                                                </label>
+                                                                                <span style="margin-left: 80%; display: none;" id="removeImageIcon"><a href="#" id="imageRemove">Remove Image</a></span>
+                                                                                <input class="form-control m-input" type="file" value="" accept="image/png, image/jpeg, image/jpg" name="question_image" onchange="readImageUpload1(this);">
+                                                                                <img id="imagepreview" src="" alt="" />
+                                                                            </div>
+                                                                        </div>
+                                                                        <!-- // add question video #vipin@20may2023  -->
+                                                                        <div class="col-md-6">
+                                                                            <div class="form-group">
+                                                                                <label for="example-email-input" class="form-label">
+                                                                                    Question Video
+                                                                                </label>
+                                                                                <span style="margin-left: 79%; display: none;" id="removeVideoIcon"><a href="#" id="videoRemove">Remove Video</a></span>
+                                                                                <input class="form-control m-input" accept="video/mp4,video/x-m4v,video/*" type="file" value="" name="question_video" onchange="readVideoUpload(this);">
+                                                                                <video style="display: none;" id="videopreview" controls height="300" width="400"></video>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <!-- // add question pdf #vipin@22june2023  -->
+                                                                    <div class="row">
+                                                                        <div class="col-md-6">
+                                                                            <div class="form-group">
+                                                                                <label for="example-email-input" class="form-label">
+                                                                                    Question PDF
+                                                                                </label>
+                                                                                <span style="margin-left: 79%; display: none;" id="removePDFIcon"><a href="#" id="pdfRemove">Remove PDF</a></span>
+                                                                                <input class="form-control m-input" accept="application/pdf" type="file" value="" name="question_pdf" onchange="readPDFUpload(this);">
+                                                                                <embed style="display: none;" type="application/pdf" height="700px" width="500" id="pdfpreview">
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="col-md-6">
+                                                                            <div class="form-group">
+                                                                                <label>ESG Report Flags</label>
+                                                                                <select class="form-control flagDrp" name="esg_report_flag" style="width: 100%;" placeholder="Select Flag">
+                                                                                    <option value="">Select Flag</option>
+                                                                                    <?php foreach ($flags as $flg => $flg_vl) : ?>
+                                                                                        <option value="<?= $flg; ?>"><?= $flg_vl; ?></option>
+                                                                                    <?php endforeach; ?>
+                                                                                </select>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+
+                                                                    <div class="row">
+                                                                        <div class="col-md-6">
+                                                                            <div class="form-group">
+                                                                                <label class="form-label"> NC Label </label>
+                                                                                <input class="form-control m-input" type="text" value="NC" name="question_nc" placeholder="Enter NC Label">
+                                                                            </div>
+                                                                        </div>
+                                                                        <!-- @shraddha@15062024 - add new field Number Value --->
+                                                                        <div class="col-md-6">
+                                                                            <div class="form-group">
+                                                                                <label class="form-label"> Number Value </label>
+                                                                                <input class="form-control m-input" type="text" value="" name="number_value_label" placeholder="Enter Number Value">
+                                                                            </div>
+                                                                        </div>
+                                                                        <!-- end shraddha code --->
+                                                                        <!-- @kiran@03072025#feature_answer_remark_label -->
+                                                                        <div class="col-md-6">
+                                                                            <div class="form-group">
+                                                                                <label class="form-label"> Answer Remark Label </label>
+                                                                                <input class="form-control m-input" type="text" value="" name="answer_remark_label" placeholder="Enter Answer Remark">
+                                                                            </div>
+                                                                        </div>
+                                                                        <!-- @kiran@03072025#feature_answer_remark_label -->
+                                                                    </div>
                                                                 </div>
 
-                                                                <div class="row pl-4 pr-4">
-                                                                    <div class="col-md-3 border">
-                                                                        <span class="m-switch m-switch--outline m-switch--warning">
-                                                                            <label class="round-switch">
-                                                                                <input type="checkbox" name="is_displayIn_lesserEqual" value="1">
-                                                                                <span></span>
-                                                                            </label>
-                                                                        </span>
-                                                                        &nbsp; Enable <=&nbsp;&nbsp;&nbsp;
-                                                                    </div>
-
-                                                                    <div class="col-md-3 border">
-                                                                        <span class="m-switch m-switch--outline m-switch--warning">
-                                                                            <label class="round-switch">
-                                                                                <input type="checkbox" name="is_displayIn_greaterEqual" value="1">
-                                                                                <span></span>
-                                                                            </label>
-                                                                        </span>
-                                                                        &nbsp; Enable >=&nbsp;&nbsp;&nbsp;
-                                                                    </div>
-
-                                                                    <div class="col-md-3 border">
-                                                                        <span class="m-switch m-switch--outline m-switch--warning">
-                                                                            <label class="round-switch">
-                                                                                <input type="checkbox" name="is_displayIn_QR" value="1">
-                                                                                <span></span>
-                                                                            </label>
-                                                                        </span>
-                                                                        &nbsp; Display In-QR&nbsp;&nbsp;&nbsp;
-                                                                    </div>
-
-                                                                    <div class="col-md-3 border">
-                                                                        <span class="m-switch m-switch--outline m-switch--warning">
-                                                                            <label class="round-switch">
-                                                                                <input type="checkbox" name="is_critical_point_mapping" value="1">
-                                                                                <span></span>
-                                                                            </label>
-                                                                        </span>
-                                                                        &nbsp; Critical Point Mapping&nbsp;&nbsp;&nbsp;
-                                                                    </div>
-                                                                    <div class="col-md-3 border">
-                                                                        <span class="m-switch m-switch--outline m-switch--warning">
-                                                                            <label class="round-switch">
-                                                                                <input type="checkbox" name="is_countermeasure_required" value="1">
-                                                                                <span></span>
-                                                                            </label>
-                                                                        </span>
-                                                                        &nbsp; Countermeasure Show&nbsp;&nbsp;&nbsp;
-                                                                    </div>
-                                                                    <div class="col-md-3 border">
-                                                                        <span class="m-switch m-switch--outline m-switch--warning">
-                                                                            <label class="round-switch">
-                                                                                <input type="checkbox" name="is_targetdate_required" value="1">
-                                                                                <span></span>
-                                                                            </label>
-                                                                        </span>
-                                                                        &nbsp; Targetdate Show&nbsp;&nbsp;&nbsp;
-                                                                    </div>
-                                                                    <div class="col-md-3 border">
-                                                                        <span class="m-switch m-switch--outline m-switch--warning">
-                                                                            <label class="round-switch">
-                                                                                <input type="checkbox" name="show_external_view_flag" value="1" class="show_external_view_flag">
-                                                                                <span></span>
-                                                                            </label>
-                                                                        </span>
-                                                                        &nbsp; Show external view &nbsp;&nbsp;&nbsp;
-                                                                    </div>
-
-                                                                    <div class="col-md-3 border">
-                                                                        <span class="m-switch m-switch--outline m-switch--warning">
-                                                                            <label class="round-switch">
-                                                                                <input type="checkbox" name="is_camera_only" value="1">
-                                                                                <span></span>
-                                                                            </label>
-                                                                        </span>
-                                                                        &nbsp; Allow Camera Only &nbsp;&nbsp;&nbsp;
-                                                                    </div>
-                                                                    <div class="col-md-3 border">
-                                                                        <span class="m-switch m-switch--outline m-switch--warning">
-                                                                            <label class="round-switch">
-                                                                                <input type="checkbox" name="is_autofill_answer" value="1">
-                                                                                <span></span>
-                                                                            </label>
-                                                                        </span>
-                                                                        &nbsp; Autofill Answer&nbsp;&nbsp;&nbsp;
-                                                                    </div>
-                                                                    <?php if ($mainform_data->is_hira_checksheet) : ?>
-                                                                        <div class="col-md-3 border">
-                                                                            <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                <label class="round-switch">
-                                                                                    <input type="checkbox" name="is_concern_question" value="1" id="is_concern_question">
-                                                                                    <span></span>
+                                                                <div class="tab-pane fade" id="nav-formula" role="tabpanel" aria-labelledby="nav-formula-tab">
+                                                                    <div class="row">
+                                                                        <div class="col-md-6">
+                                                                            <div class="form-group">
+                                                                                <label class="form-label">
+                                                                                    Answer Formula : <span>(Example : ({questionid} + {question_id}) * 100 )</span>
                                                                                 </label>
-                                                                            </span>
-                                                                            &nbsp; Is Concern Question &nbsp;&nbsp;&nbsp;
+                                                                                <input placeholder="Enter Answer" class="form-control m-input" type="text" value="" name="esg_answer_formula">
+                                                                            </div>
+                                                                            <div class="form-group">
+                                                                                <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                    <label class="round-switch mr-2">
+                                                                                        <input type="checkbox" class="checkbox_sizecls" name="is_energy_difference_report" value="1">
+                                                                                        <span></span>
+                                                                                    </label>
+                                                                                </span>
+                                                                                Is Energy Difference
+                                                                            </div>
                                                                         </div>
-
-                                                                        <div class="col-md-3 border">
-                                                                            <span class="m-switch m-switch--outline m-switch--warning">
-                                                                            <label class="round-switch">
-                                                                                <input type="checkbox" name="is_rpn_question" value="1" id="is_rpn_question">
-                                                                                <span></span>
-                                                                            </label>
-                                                                        </span>
-                                                                            &nbsp; Is RPN Question &nbsp;&nbsp;&nbsp;
-                                                                        </div>
-                                                                    <?php endif; ?>
-
-                                                                    <div class="col-md-3 border">
-                                                                        <span class="m-switch m-switch--outline m-switch--warning">
-                                                                            <label class="round-switch">
-                                                                                <input type="checkbox" id="is_info_display_view" name="is_info_display_view" value="1">
-                                                                                <span></span>
-                                                                            </label>
-                                                                        </span>
-                                                                        &nbsp; Display Info In Question&nbsp;&nbsp;&nbsp;
-                                                                    </div>
-
-                                                                    <span class="col-md-3 border" id="is_submit_onselect">
-                                                                        <div>
-                                                                            <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                <label class="round-switch">
-                                                                                    <input type="checkbox" name="is_submit_onselect" value="1">
-                                                                                    <span></span>
+                                                                        <div class="col-md-6">
+                                                                            <div class="form-group">
+                                                                                <label class="form-label">
+                                                                                    Energy Consumption Formula
                                                                                 </label>
-                                                                            </span>
-                                                                            &nbsp; Is Submit Onselect
+                                                                                <input placeholder="Enter Energy Consumption" class="form-control m-input" type="text" value="" name="is_energy_consumption_formula">
+                                                                            </div>
+                                                                            <div style="width:100%;">
+                                                                                <span>Notes) : Possible Formula : A as Today reading B as Yesterday reading</span>
+                                                                                <ul>
+                                                                                    <li>(A - B) * 20000</li>
+                                                                                    <li>(A) * 20000</li>
+                                                                                    <li>(B) * 20000</li>
+                                                                                    <li>Leave blank for today reading</li>
+                                                                                </ul>
+                                                                            </div>
                                                                         </div>
-                                                                    </span>
-
-                                                                    <div class="col-md-3 border">
-                                                                        <span class="m-switch m-switch--outline m-switch--warning">
-                                                                            <label class="round-switch">
-                                                                                <input type="checkbox" name="image_attachment" value="1" id="image_attachment">
-                                                                                <span></span>
-                                                                            </label>
-                                                                        </span>
-                                                                        &nbsp; Enable Image Attachment
                                                                     </div>
+                                                                </div>
 
-                                                                    <span class="mandatory_image col-md-3 border" <?= (isset($qvalue) && $qvalue->image_attachment == 1) ? 'style="display: block;"' : 'style="display: none;"' ?>>
-                                                                        <div>
-                                                                            <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                <label class="round-switch">
-                                                                                    <input type="checkbox" name="image_attachment_mandatory" value="1">
-                                                                                    <span></span>
-                                                                                </label>
-                                                                            </span>
-                                                                            &nbsp; Image Attachment Mandatory
+                                                                <div class="tab-pane fade" id="nav-tag" role="tabpanel" aria-labelledby="nav-tag-tab">
+                                                                    <div class="row">
+                                                                        <div class="col-md-6">
+                                                                            <div class="form-group">
+                                                                                <label class="form-label"> Tag Name </label>
+                                                                                <select class="form-control" id="global_tag_id" name="global_tag_id" style="width: 100%;">
+                                                                                    <option value="">---Select Tag---</option>
+                                                                                    <?php
+                                                                                    foreach ($globaltag_list as $key => $value) {
+                                                                                    ?>
+                                                                                        <option value="<?= $value->global_tag_id; ?>"><?= $value->global_tag_name; ?></option>
+                                                                                    <?php
+                                                                                    }
+                                                                                    ?>
+                                                                                </select>
+                                                                            </div>
                                                                         </div>
-                                                                    </span>
-                                                                    <div class="col-md-3 border"><!-- @shraddha#06062024- do change in class -->
-                                                                        <!-- <label class="round-switch">
-                                                                            <input type="checkbox" name="is_hide_question[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_hide_question == 1) ? "checked" : ''; ?>>
-                                                                            <span class="round-slider"></span>
-                                                                        </label> -->
-                                                                        <span class="m-switch m-switch--outline m-switch--warning">
-                                                                            <label class="round-switch">
-                                                                                <input type="checkbox" name="is_hide_question[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_hide_question == 1) ? "checked" : ''; ?>>
-                                                                                <span></span>
-                                                                            </label>
-                                                                        </span>
-                                                                        &nbsp; Is hide question (Dynamic calculation)
-                                                                    </div>
-                                                                    <!-- @Maulik@11062024 Add 'Append Workflow Name' check when create question -->
-                                                                    <?php if ($mainform_data->is_informationform == 1) { ?>
-                                                                        <div class="col-md-3 border">
-                                                                            <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                <label class="round-switch">
-                                                                                    <input type="checkbox" name="is_information_node_qn" value="1">
-                                                                                    <span></span>
-                                                                                </label>
-                                                                            </span>
-                                                                            &nbsp; Append Workflow Name
+                                                                        <!-- @kiran@10012025#questionncapprovers -->
+                                                                        <div class="col-md-6">
+                                                                            <div class="form-group">
+                                                                                <label class="form-label"> NC approvers </label>
+                                                                                <select class="form-control" id="question_nc_approvers" name="question_nc_approvers" style="width: 100%;" multiple>
+                                                                                    <option value="">---Select Approvers---</option>
+                                                                                    <?php foreach ($ncapprovers as $key => $value) { ?>
+                                                                                        <option value="<?= $value->user_id; ?>"><?= $value->name; ?></option>
+                                                                                    <?php } ?>
+                                                                                </select>
+                                                                            </div>
                                                                         </div>
-                                                                    <?php } ?>
-                                                                    <!-- @end-Maulik code -->
-                                                                            
-                                                                    <!-- @kiran@16042025- Date Auto select based on flag-->
-                                                                    <div class="col-md-3 border" id="is_defaultdate_selected">
-                                                                        <span class="m-switch m-switch--outline m-switch--warning">
-                                                                            <label class="round-switch">
-                                                                                <input type="checkbox" name="is_defaultdate_selected" value="1">
-                                                                                <span></span>
-                                                                            </label>
-                                                                        </span>
-                                                                        &nbsp; Default Date Auto-Selected
+                                                                        <!-- end@kiran -->
                                                                     </div>
-                                                                    <!-- end@kiran -->
-
-                                                                    <!-- </div> -->
-                                                                    <!-- Show this while external view is enable -->
-                                                                    <div class="form-group m-form__group row externalViewOptions" style="<?= ($qvalue->show_external_view_flag == 1) ? '' : 'display: none;' ?> padding-left: 24px;">
-                                                                        <div class="row form-group m-form__group row pl-0" style="border: 1px solid #ccc; border-radius: 0.30rem;">
-
-                                                                            <div class="col-md-3 border">
-                                                                                <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                    <label class="round-switch">
-                                                                                        <input type="checkbox" name="is_question_remark" value="1">
-                                                                                        <span></span>
-                                                                                    </label>
-                                                                                </span>
-                                                                                &nbsp; Remark&nbsp;&nbsp;&nbsp;
-                                                                            </div>
-
-                                                                            <div class="col-md-3 border">
-                                                                                <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                    <label class="round-switch">
-                                                                                        <input type="checkbox" name="is_answer_remark_required" value="1">
-                                                                                        <span></span>
-                                                                                    </label>
-                                                                                </span>
-                                                                                &nbsp; Remark Mandatory&nbsp;&nbsp;&nbsp;
-                                                                            </div>
-
-                                                                            <div class="col-md-3 border">
-                                                                                <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                    <label class="round-switch">
-                                                                                        <input type="checkbox" name="is_question_nc" value="1">
-                                                                                        <span></span>
-                                                                                    </label>
-                                                                                </span>
-                                                                                &nbsp; NC &nbsp;&nbsp;&nbsp;
-                                                                            </div>
-
-
-                                                                            <div class="col-md-3 border">
-                                                                                <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                    <label class="round-switch">
-                                                                                        <input type="checkbox" name="is_na" value="1">
-                                                                                        <span></span>
-                                                                                    </label>
-                                                                                </span>
-                                                                                &nbsp; NA &nbsp;&nbsp;&nbsp;
-                                                                            </div>
-
-                                                                            <div class="col-md-3 border">
-                                                                                <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                    <label class="round-switch">
-                                                                                        <input type="checkbox" name="is_question_improvement" value="1">
-                                                                                        <span></span>
-                                                                                    </label>
-                                                                                </span>
-                                                                                &nbsp; Improvement &nbsp;&nbsp;&nbsp;
-                                                                            </div>
-
-                                                                            <div class="col-md-3 border">
-                                                                                <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                    <label class="round-switch">
-                                                                                        <input type="checkbox" name="is_question_rnc" value="1">
-                                                                                        <span></span>
-                                                                                    </label>
-                                                                                </span>
-                                                                                &nbsp; RNC&nbsp;&nbsp;&nbsp;
-                                                                            </div>
-                                                                            <div class="col-md-3 border">
-                                                                                <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                    <label class="round-switch">
-                                                                                        <input type="checkbox" name="is_task_completion_image_required" value="1">
-                                                                                        <span></span>
-                                                                                    </label>
-                                                                                </span>
-                                                                                &nbsp; Task Completion Image Mandatory&nbsp;&nbsp;&nbsp;
-                                                                            </div>
-
-                                                                            <div class="col-md-6 border">
-                                                                                <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                    <label class="round-switch">
-                                                                                        <input type="checkbox" name="is_dynamic_completion_date" value="1">
-                                                                                        <span></span>
-                                                                                    </label>
-                                                                                </span>
-                                                                                &nbsp; Enable Dynamic Completion Date&nbsp;&nbsp;&nbsp;
-                                                                            </div>
-                                                                            <!-- @Maulik@11062024  new create question-->
-                                                                            <div class="col-md-6 row border" style="padding-left: 30px;"><!--  @shraddha- commented by shraddha -->
-                                                                                <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                    <label class="round-switch">
-                                                                                        <input type="checkbox" class="isNumberVal" name="is_number_value" id="numberValue" value="1" />
-                                                                                        <span></span>
-                                                                                    </label>
-                                                                                </span>
-                                                                                &nbsp; Number Value&nbsp;&nbsp;&nbsp;
-                                                                                <div class="alphaNumericVal" id="alphaNumeric" style="display:none;">
-                                                                                    <input type="radio" name="is_number_val" id="value" value="1" style="scale:1.3" />&nbsp; Value&nbsp;&nbsp;&nbsp;<!-- default checked -->
-                                                                                    <input type="radio" name="is_number_val" id="alpha_numeric" value="2" style="scale:1.3">&nbsp; Alpha Numeric&nbsp;&nbsp;&nbsp;
-                                                                                </div>
-                                                                            </div>
-
-                                                                            <!-- @maulik@21062024 enable attachment new create -->
-                                                                            <div class="col-md-6 row border" style="padding-left: 30px;">
-                                                                                <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                    <label class="round-switch">
-                                                                                        <input type="checkbox" class="enableAttachment" name="enable_attachment" id="enableAttachment" value="1" />
-                                                                                        <span></span>
-                                                                                    </label>
-                                                                                </span>
-                                                                                &nbsp; Enable Attachment&nbsp;&nbsp;&nbsp;
-                                                                                <div class="emageAttachmentVal" id="enable_attachment<?= $qvalue->question_id ?>" style="display:none;">
-                                                                                    <input type="radio" name="enable_attachment_val" id="mendatory" value="1" style="scale:1.3" />&nbsp; Mandatory&nbsp;&nbsp;&nbsp;<!-- default checked -->
-                                                                                    <input type="radio" name="enable_attachment_val" id="non_mendatory" value="2" style="scale:1.3">&nbsp; Non Mandatory&nbsp;&nbsp;&nbsp;
-                                                                                </div>
+                                                                </div>
+                                                                <div class="tab-pane fade" id="nav-question-info" role="tabpanel" aria-labelledby="nav-question-info-tab">
+                                                                    <!-- @maulik@12-11-2024 ##-question-prefix -->
+                                                                    <div class="row">
+                                                                        <div class="col-md-12 mb-3">
+                                                                            <div class="form-group">
+                                                                                <label class="form-label" for="question-prefix">Question Prefix</label>
+                                                                                <input class="form-control m-input" type="text" value="" name="question_prefix" placeholder="Enter Prefix ##">
                                                                             </div>
                                                                         </div>
                                                                     </div>
                                                                     <!-- end -->
-                                                                </div>
-                                                            </div>
-                                                            <div class="tab-pane fade" id="nav-flags" role="tabpanel" aria-labelledby="nav-flags-tab">
-                                                                <div class="row">
-                                                                    <div class="col-md-6">
-                                                                        <div class="form-group">
-                                                                            <label for="example-email-input" class="form-label">
-                                                                                Maximum Question Number
-                                                                            </label>
-                                                                            <input placeholder="Enter Maximum Question Number" class="form-control m-input" type="number" value="" name="fvf_max_question_number">
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="col-md-6">
-                                                                        <div class="form-group">
-                                                                            <label class="form-label mr-3">
-                                                                            Local Image Directory
-                                                                            </label>                                                                                                                                                                                                
-                                                                            <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                <label class="round-switch">
-                                                                                    <input type="checkbox" name="is_local_directory" value="1">
-                                                                                    <span></span>
+                                                                    <div class="row">
+                                                                        <div class="col-md-6 mb-3">
+                                                                            <div class="form-group">
+                                                                                <label for="example-email-input" class="form-label">
+                                                                                    Question Information 1
                                                                                 </label>
-                                                                            </span>
-                                                                            <input placeholder="Enter image directory" class="form-control m-input" type="text" value="" name="local_directory_path">
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                                <div class="row">
-                                                                    <div class="col-md-6">
-                                                                        <div class="form-group">
-                                                                            <label for="example-email-input" class="form-label">
-                                                                                Question Image
-                                                                            </label>
-                                                                            <span style="margin-left: 80%; display: none;" id="removeImageIcon"><a href="#" id="imageRemove">Remove Image</a></span>
-                                                                            <input class="form-control m-input" type="file" value="" accept="image/png, image/jpeg, image/jpg" name="question_image" onchange="readImageUpload1(this);">
-                                                                            <img id="imagepreview" src="" alt="" />
-                                                                        </div>
-                                                                    </div>
-                                                                    <!-- // add question video #vipin@20may2023  -->
-                                                                    <div class="col-md-6">
-                                                                        <div class="form-group">
-                                                                            <label for="example-email-input" class="form-label">
-                                                                                Question Video
-                                                                            </label>
-                                                                            <span style="margin-left: 79%; display: none;" id="removeVideoIcon"><a href="#" id="videoRemove">Remove Video</a></span>
-                                                                            <input class="form-control m-input" accept="video/mp4,video/x-m4v,video/*" type="file" value="" name="question_video" onchange="readVideoUpload(this);">
-                                                                            <video style="display: none;" id="videopreview" controls height="300" width="400"></video>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                                <!-- // add question pdf #vipin@22june2023  -->
-                                                                <div class="row">
-                                                                    <div class="col-md-6">
-                                                                        <div class="form-group">
-                                                                            <label for="example-email-input" class="form-label">
-                                                                                Question PDF
-                                                                            </label>
-                                                                            <span style="margin-left: 79%; display: none;" id="removePDFIcon"><a href="#" id="pdfRemove">Remove PDF</a></span>
-                                                                            <input class="form-control m-input" accept="application/pdf" type="file" value="" name="question_pdf" onchange="readPDFUpload(this);">
-                                                                            <embed style="display: none;" type="application/pdf" height="700px" width="500" id="pdfpreview">
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="col-md-6">
-                                                                        <div class="form-group">
-                                                                            <label>ESG Report Flags</label>
-                                                                            <select class="form-control flagDrp" name="esg_report_flag" style="width: 100%;" placeholder="Select Flag">
-                                                                                <option value="">Select Flag</option>
-                                                                                <?php foreach ($flags as $flg => $flg_vl) : ?>
-                                                                                    <option value="<?= $flg; ?>"><?= $flg_vl; ?></option>
-                                                                                <?php endforeach; ?>
-                                                                            </select>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
+                                                                                <input class="form-control m-input" type="text" value="" name="question_info" placeholder="Enter Question">
+                                                                            </div>
+                                                                            <!--@gunjan@12072024-Add checkbox for Question Information2-->
+                                                                            <div class="form-group">
+                                                                                <div class="m-checkbox-inline">
+                                                                                    <label class="m-checkbox m-checkbox--brand">
+                                                                                        <input type="checkbox" name="informationCheckbox1">Show info in I button
+                                                                                        <span></span>
+                                                                                    </label>
 
-                                                                <div class="row">
-                                                                    <div class="col-md-6">
-                                                                        <div class="form-group">
-                                                                            <label class="form-label"> NC Label </label>
-                                                                            <input class="form-control m-input" type="text" value="NC" name="question_nc" placeholder="Enter NC Label">
+                                                                                    <!--@gunjan@12072024-Add color option for Question Information1-->
+                                                                                    <input class="ml-3" type="color" id="textColor" name="informationTextColor1" value="">
+                                                                                </div>
+                                                                            </div>
                                                                         </div>
-                                                                    </div>
-                                                                    <!-- @shraddha@15062024 - add new field Number Value --->
-                                                                    <div class="col-md-6">
-                                                                        <div class="form-group">
-                                                                            <label class="form-label"> Number Value </label>
-                                                                            <input class="form-control m-input" type="text" value="" name="number_value_label" placeholder="Enter Number Value">
-                                                                        </div>
-                                                                    </div>
-                                                                    <!-- end shraddha code --->
-                                                                    <!-- @kiran@03072025#feature_answer_remark_label -->
-                                                                    <div class="col-md-6">
-                                                                        <div class="form-group">
-                                                                            <label class="form-label"> Answer Remark Label </label>
-                                                                            <input class="form-control m-input" type="text" value="" name="answer_remark_label" placeholder="Enter Answer Remark">
-                                                                        </div>
-                                                                    </div>
-                                                                    <!-- @kiran@03072025#feature_answer_remark_label -->
-                                                                </div>
-                                                            </div>
+                                                                        <div class="col-md-6 mb-3">
+                                                                            <div class="form-group">
+                                                                                <label class="form-label"> Question Information 2 </label>
+                                                                                <input class="form-control m-input" type="text" value="" name="question_info_2" placeholder="Enter Question">
+                                                                            </div>
+                                                                            <div class="form-group">
+                                                                                <div class="m-checkbox-inline">
+                                                                                    <label class="m-checkbox m-checkbox--brand">
+                                                                                        <input type="checkbox" id="informationCheckbox2" name="informationCheckbox2">Show info in I button
+                                                                                        <span></span>
+                                                                                    </label>
 
-                                                            <div class="tab-pane fade" id="nav-formula" role="tabpanel" aria-labelledby="nav-formula-tab">
-                                                                <div class="row">
-                                                                    <div class="col-md-6">
-                                                                        <div class="form-group">
-                                                                            <label class="form-label">
-                                                                                Answer Formula : <span>(Example : ({questionid} + {question_id}) * 100 )</span>
-                                                                            </label>
-                                                                            <input placeholder="Enter Answer" class="form-control m-input" type="text" value="" name="esg_answer_formula">
+                                                                                    <!--@gunjan@12072024-Add color option for Question Information1-->
+                                                                                    <input class="ml-3" type="color" id="textColor" name="informationTextColor2" value="">
+                                                                                </div>
+                                                                            </div>
                                                                         </div>
-                                                                        <div class="form-group">
-                                                                            <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                <label class="round-switch mr-2">
-                                                                                    <input type="checkbox" class="checkbox_sizecls" name="is_energy_difference_report" value="1">
-                                                                                    <span></span>
-                                                                                </label>
-                                                                            </span>
-                                                                            Is Energy Difference
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="col-md-6">
-                                                                        <div class="form-group">
-                                                                            <label class="form-label">
-                                                                                Energy Consumption Formula
-                                                                            </label>
-                                                                            <input placeholder="Enter Energy Consumption" class="form-control m-input" type="text" value="" name="is_energy_consumption_formula">
-                                                                        </div>
-                                                                        <div style="width:100%;">
-                                                                            <span>Notes) : Possible Formula : A as Today reading B as Yesterday reading</span>
-                                                                            <ul>
-                                                                                <li>(A - B) * 20000</li>
-                                                                                <li>(A) * 20000</li>
-                                                                                <li>(B) * 20000</li>
-                                                                                <li>Leave blank for today reading</li>
-                                                                            </ul>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
+                                                                        <div class="col-md-6 mb-3">
+                                                                            <div class="form-group">
+                                                                                <label class="form-label"> Question Information 3 </label>
+                                                                                <input class="form-control m-input" type="text" value="" name="question_info_3" placeholder="Enter Question">
+                                                                            </div>
+                                                                            <div class="form-group">
+                                                                                <div class="m-checkbox-inline">
+                                                                                    <label class="m-checkbox m-checkbox--brand">
+                                                                                        <input type="checkbox" id="informationCheckbox3" name="informationCheckbox3">Show info in I button
+                                                                                        <span></span>
+                                                                                    </label>
 
-                                                            <div class="tab-pane fade" id="nav-tag" role="tabpanel" aria-labelledby="nav-tag-tab">
-                                                                <div class="row">
-                                                                    <div class="col-md-6">
-                                                                        <div class="form-group">
-                                                                            <label class="form-label"> Tag Name </label>
-                                                                            <select class="form-control" id="global_tag_id" name="global_tag_id" style="width: 100%;">
-                                                                                <option value="">---Select Tag---</option>
-                                                                                <?php
-                                                                                foreach ($globaltag_list as $key => $value) {
-                                                                                ?>
-                                                                                    <option value="<?= $value->global_tag_id; ?>"><?= $value->global_tag_name; ?></option>
-                                                                                <?php
-                                                                                }
-                                                                                ?>
-                                                                            </select>
+                                                                                    <!--@gunjan@12072024-Add color option for Question Information1-->
+                                                                                    <input class="ml-3" type="color" id="textColor" name="informationTextColor3" value="">
+                                                                                </div>
+                                                                            </div>
                                                                         </div>
-                                                                    </div>
-                                                                    <!-- @kiran@10012025#questionncapprovers -->
-                                                                    <div class="col-md-6">
-                                                                        <div class="form-group">
-                                                                            <label class="form-label"> NC approvers </label>
-                                                                            <select class="form-control" id="question_nc_approvers" name="question_nc_approvers" style="width: 100%;" multiple>
-                                                                                <option value="">---Select Approvers---</option>
-                                                                                <?php foreach ($ncapprovers as $key => $value) { ?>
-                                                                                    <option value="<?= $value->user_id; ?>"><?= $value->name; ?></option>
-                                                                                <?php } ?>
-                                                                            </select>
-                                                                        </div>
-                                                                    </div>
-                                                                    <!-- end@kiran -->
-                                                                </div>
-                                                            </div>
-                                                            <div class="tab-pane fade" id="nav-question-info" role="tabpanel" aria-labelledby="nav-question-info-tab">
-                                                                <!-- @maulik@12-11-2024 ##-question-prefix -->
-                                                                <div class="row">
-                                                                    <div class="col-md-12 mb-3">
-                                                                        <div class="form-group">
-                                                                            <label class="form-label" for="question-prefix">Question Prefix</label>
-                                                                            <input class="form-control m-input" type="text" value="" name="question_prefix" placeholder="Enter Prefix ##">
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                                <!-- end -->
-                                                                <div class="row">
-                                                                    <div class="col-md-6 mb-3">
-                                                                        <div class="form-group">
-                                                                            <label for="example-email-input" class="form-label">
-                                                                                Question Information 1
-                                                                            </label>
-                                                                            <input class="form-control m-input" type="text" value="" name="question_info" placeholder="Enter Question">
-                                                                        </div>
-                                                                        <!--@gunjan@12072024-Add checkbox for Question Information2-->
-                                                                        <div class="form-group">
-                                                                            <div class="m-checkbox-inline">
-                                                                                <label class="m-checkbox m-checkbox--brand">
-                                                                                    <input type="checkbox" name="informationCheckbox1">Show info in I button
-                                                                                    <span></span>
-                                                                                </label>
+                                                                        <div class="col-md-6 mb-3">
+                                                                            <div class="form-group">
+                                                                                <label class="form-label"> Question Information 4 </label>
+                                                                                <input class="form-control m-input" type="text" value="" name="question_info_4" placeholder="Enter Question">
+                                                                            </div>
+                                                                            <div class="form-group">
+                                                                                <div class="m-checkbox-inline">
+                                                                                    <label class="m-checkbox m-checkbox--brand">
+                                                                                        <input type="checkbox" id="informationCheckbox4" name="informationCheckbox4">Show info in I button
+                                                                                        <span></span>
+                                                                                    </label>
 
-                                                                                <!--@gunjan@12072024-Add color option for Question Information1-->
-                                                                                <input class="ml-3" type="color" id="textColor" name="informationTextColor1" value="">
+                                                                                    <!--@gunjan@12072024-Add color option for Question Information1-->
+                                                                                    <input class="ml-3" type="color" id="textColor" name="informationTextColor4" value="">
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+                                                                        <div class="col-md-6 mb-3">
+                                                                            <div class="form-group">
+                                                                                <label class="form-label"> Question Information 5 </label>
+                                                                                <input class="form-control m-input" type="text" value="" name="question_info_5" placeholder="Enter Question">
+                                                                            </div>
+                                                                            <div class="form-group">
+                                                                                <div class="m-checkbox-inline">
+                                                                                    <label class="m-checkbox m-checkbox--brand">
+                                                                                        <input type="checkbox" id="informationCheckbox5" name="informationCheckbox5">Show info in I button
+                                                                                        <span></span>
+                                                                                    </label>
+
+                                                                                    <!--@gunjan@12072024-Add color option for Question Information1-->
+                                                                                    <input class="ml-3" type="color" id="textColor" name="informationTextColor5" value="">
+                                                                                </div>
                                                                             </div>
                                                                         </div>
                                                                     </div>
-                                                                    <div class="col-md-6 mb-3">
-                                                                        <div class="form-group">
-                                                                            <label class="form-label"> Question Information 2 </label>
-                                                                            <input class="form-control m-input" type="text" value="" name="question_info_2" placeholder="Enter Question">
-                                                                        </div>
-                                                                        <div class="form-group">
-                                                                            <div class="m-checkbox-inline">
-                                                                                <label class="m-checkbox m-checkbox--brand">
-                                                                                    <input type="checkbox" id="informationCheckbox2" name="informationCheckbox2">Show info in I button
-                                                                                    <span></span>
-                                                                                </label>
+                                                                    <hr/>
+                                                                    <div class="row mt-5">
+                                                                        <div class="col-md-6 mb-3">
+                                                                            <div class="form-group">
+                                                                                <label class="form-label"> Question Specification 1 </label>
+                                                                                <input class="form-control m-input" type="text" value="" name="question_specification1" placeholder="Enter Question">
+                                                                            </div>
+                                                                            <div class="form-group">
+                                                                                <div class="m-checkbox-inline">
+                                                                                    <label class="m-checkbox m-checkbox--brand">
+                                                                                        <input type="checkbox" name="specificationCheckbox1">Show info in I button
+                                                                                        <span></span>
+                                                                                    </label>
 
-                                                                                <!--@gunjan@12072024-Add color option for Question Information1-->
-                                                                                <input class="ml-3" type="color" id="textColor" name="informationTextColor2" value="">
+                                                                                    <!--@gunjan@12072024-Add color option for Question Information1-->
+                                                                                    <input class="ml-3" type="color" id="textColor" name="specificationTextColor1" value="">
+                                                                                </div>
                                                                             </div>
                                                                         </div>
-                                                                    </div>
-                                                                    <div class="col-md-6 mb-3">
-                                                                        <div class="form-group">
-                                                                            <label class="form-label"> Question Information 3 </label>
-                                                                            <input class="form-control m-input" type="text" value="" name="question_info_3" placeholder="Enter Question">
-                                                                        </div>
-                                                                        <div class="form-group">
-                                                                            <div class="m-checkbox-inline">
-                                                                                <label class="m-checkbox m-checkbox--brand">
-                                                                                    <input type="checkbox" id="informationCheckbox3" name="informationCheckbox3">Show info in I button
-                                                                                    <span></span>
-                                                                                </label>
 
-                                                                                <!--@gunjan@12072024-Add color option for Question Information1-->
-                                                                                <input class="ml-3" type="color" id="textColor" name="informationTextColor3" value="">
+                                                                        <div class="col-md-6 mb-3">
+                                                                            <div class="form-group">
+                                                                                <label class="form-label"> Question Specification 2 </label>
+                                                                                <input class="form-control m-input" type="text" value="" name="question_specification2" placeholder="Enter Question">
+                                                                            </div>
+                                                                            <div class="form-group">
+                                                                                <div class="m-checkbox-inline">
+                                                                                    <label class="m-checkbox m-checkbox--brand">
+                                                                                        <input type="checkbox" name="specificationCheckbox2">Show info in I button
+                                                                                        <span></span>
+                                                                                    </label>
+
+                                                                                    <!--@gunjan@12072024-Add color option for Question Information1-->
+                                                                                    <input class="ml-3" type="color" id="textColor" name="specificationTextColor2" value="">
+                                                                                </div>
                                                                             </div>
                                                                         </div>
-                                                                    </div>
-                                                                    <div class="col-md-6 mb-3">
-                                                                        <div class="form-group">
-                                                                            <label class="form-label"> Question Information 4 </label>
-                                                                            <input class="form-control m-input" type="text" value="" name="question_info_4" placeholder="Enter Question">
-                                                                        </div>
-                                                                        <div class="form-group">
-                                                                            <div class="m-checkbox-inline">
-                                                                                <label class="m-checkbox m-checkbox--brand">
-                                                                                    <input type="checkbox" id="informationCheckbox4" name="informationCheckbox4">Show info in I button
-                                                                                    <span></span>
-                                                                                </label>
 
-                                                                                <!--@gunjan@12072024-Add color option for Question Information1-->
-                                                                                <input class="ml-3" type="color" id="textColor" name="informationTextColor4" value="">
+                                                                        <div class="col-md-6 mb-3">
+                                                                            <div class="form-group">
+                                                                                <label class="form-label"> Question Specification 3 </label>
+                                                                                <input class="form-control m-input" type="text" value="" name="question_specification3" placeholder="Enter Question">
+                                                                            </div>
+                                                                            <div class="form-group">
+                                                                                <div class="m-checkbox-inline">
+                                                                                    <label class="m-checkbox m-checkbox--brand">
+                                                                                        <input type="checkbox" name="specificationCheckbox3">Show info in I button
+                                                                                        <span></span>
+                                                                                    </label>
+
+                                                                                    <!--@gunjan@12072024-Add color option for Question Information1-->
+                                                                                    <input class="ml-3" type="color" id="textColor" name="specificationTextColor3" value="">
+                                                                                </div>
                                                                             </div>
                                                                         </div>
-                                                                    </div>
-                                                                    <div class="col-md-6 mb-3">
-                                                                        <div class="form-group">
-                                                                            <label class="form-label"> Question Information 5 </label>
-                                                                            <input class="form-control m-input" type="text" value="" name="question_info_5" placeholder="Enter Question">
-                                                                        </div>
-                                                                        <div class="form-group">
-                                                                            <div class="m-checkbox-inline">
-                                                                                <label class="m-checkbox m-checkbox--brand">
-                                                                                    <input type="checkbox" id="informationCheckbox5" name="informationCheckbox5">Show info in I button
-                                                                                    <span></span>
-                                                                                </label>
 
-                                                                                <!--@gunjan@12072024-Add color option for Question Information1-->
-                                                                                <input class="ml-3" type="color" id="textColor" name="informationTextColor5" value="">
+                                                                        <div class="col-md-6 mb-3">
+                                                                            <div class="form-group">
+                                                                                <label class="form-label"> Question Specification 4 </label>
+                                                                                <input class="form-control m-input" type="text" value="" name="question_specification4" placeholder="Enter Question">
+                                                                            </div>
+                                                                            <div class="form-group">
+                                                                                <div class="m-checkbox-inline">
+                                                                                    <label class="m-checkbox m-checkbox--brand">
+                                                                                        <input type="checkbox" name="specificationCheckbox4">Show info in I button
+                                                                                        <span></span>
+                                                                                    </label>
+
+                                                                                    <!--@gunjan@12072024-Add color option for Question Information1-->
+                                                                                    <input class="ml-3" type="color" id="textColor" name="specificationTextColor4" value="">
+                                                                                </div>
+                                                                            </div>
+                                                                        </div>
+
+                                                                        <div class="col-md-6 mb-3">
+                                                                            <div class="form-group">
+                                                                                <label class="form-label"> Question Specification 5 </label>
+                                                                                <input class="form-control m-input" type="text" value="" name="question_specification5" placeholder="Enter Question">
+                                                                            </div>
+                                                                            <div class="form-group">
+                                                                                <div class="m-checkbox-inline">
+                                                                                    <label class="m-checkbox m-checkbox--brand">
+                                                                                        <input type="checkbox" name="specificationCheckbox5">Show info in I button
+                                                                                        <span></span>
+                                                                                    </label>
+
+                                                                                    <!--@gunjan@12072024-Add color option for Question Information1-->
+                                                                                    <input class="ml-3" type="color" id="textColor" name="specificationTextColor5" value="">
+                                                                                </div>
                                                                             </div>
                                                                         </div>
                                                                     </div>
                                                                 </div>
-                                                                <hr/>
-                                                                <div class="row mt-5">
-                                                                    <div class="col-md-6 mb-3">
-                                                                        <div class="form-group">
-                                                                            <label class="form-label"> Question Specification 1 </label>
-                                                                            <input class="form-control m-input" type="text" value="" name="question_specification1" placeholder="Enter Question">
-                                                                        </div>
-                                                                        <div class="form-group">
-                                                                            <div class="m-checkbox-inline">
-                                                                                <label class="m-checkbox m-checkbox--brand">
-                                                                                    <input type="checkbox" name="specificationCheckbox1">Show info in I button
-                                                                                    <span></span>
-                                                                                </label>
-
-                                                                                <!--@gunjan@12072024-Add color option for Question Information1-->
-                                                                                <input class="ml-3" type="color" id="textColor" name="specificationTextColor1" value="">
+                                                                <!-- @mitesh-13062024 -->
+                                                                <div class="tab-pane fade" id="nav-drilldown" role="tabpanel" aria-labelledby="nav-drilldown-tab">
+                                                                    <div class="row">
+                                                                        <!-- @kiran@17102024#answerreferenceaudit -->
+                                                                        <div class="col-md-6 mb-3">
+                                                                            <div class="form-group">
+                                                                                <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                    <label class="round-switch" title="If the value of this field is 1, it means the data for this question's options is a checklist and uses the drill-down answer type. The user can perform an audit from the audit detail screen by clicking the answer to this question, and the answer will be the checklist ID.">
+                                                                                        <input type="checkbox" name="is_answer_reference_audit" value="1">
+                                                                                        <span></span>
+                                                                                    </label>
+                                                                                </span>
+                                                                                &nbsp; Enable Answer Reference Audit (Data as Checksheet List)&nbsp;&nbsp;&nbsp;
                                                                             </div>
                                                                         </div>
-                                                                    </div>
-
-                                                                    <div class="col-md-6 mb-3">
-                                                                        <div class="form-group">
-                                                                            <label class="form-label"> Question Specification 2 </label>
-                                                                            <input class="form-control m-input" type="text" value="" name="question_specification2" placeholder="Enter Question">
-                                                                        </div>
-                                                                        <div class="form-group">
-                                                                            <div class="m-checkbox-inline">
-                                                                                <label class="m-checkbox m-checkbox--brand">
-                                                                                    <input type="checkbox" name="specificationCheckbox2">Show info in I button
-                                                                                    <span></span>
-                                                                                </label>
-
-                                                                                <!--@gunjan@12072024-Add color option for Question Information1-->
-                                                                                <input class="ml-3" type="color" id="textColor" name="specificationTextColor2" value="">
+                                                                        <!-- <div class="col-md-6 mb-3">
+                                                                            <div class="form-group">
+                                                                                <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                    <label class="round-switch" title="In case of repeat section, exclude all those values which selected in another section(s)">
+                                                                                        <input type="checkbox" name="drilldown_exclude_same_option" value="1">
+                                                                                        <span></span>
+                                                                                    </label>
+                                                                                </span>
+                                                                                &nbsp; Exclude Same Option Selection&nbsp;&nbsp;&nbsp;
+                                                                            </div>
+                                                                        </div> -->
+                                                                        <!-- End@kiran -->
+                                                                        <div class="col-md-6 mb-3">
+                                                                            <div class="form-group">
+                                                                                <label class="form-label"> Add API URL </label>
+                                                                                <!-- @maulik@20032025 ## use htmlspecialchars function in api url -->
+                                                                                <input class="form-control m-input" type="text" value="" name="drilldown_api" placeholder="Enter API URL">
                                                                             </div>
                                                                         </div>
-                                                                    </div>
-
-                                                                    <div class="col-md-6 mb-3">
-                                                                        <div class="form-group">
-                                                                            <label class="form-label"> Question Specification 3 </label>
-                                                                            <input class="form-control m-input" type="text" value="" name="question_specification3" placeholder="Enter Question">
-                                                                        </div>
-                                                                        <div class="form-group">
-                                                                            <div class="m-checkbox-inline">
-                                                                                <label class="m-checkbox m-checkbox--brand">
-                                                                                    <input type="checkbox" name="specificationCheckbox3">Show info in I button
-                                                                                    <span></span>
+                                                                        <div class="col-md-6 mb-3">
+                                                                            <div class="form-group">
+                                                                                <label for="example-email-input" class="form-label">
+                                                                                    Select Relational Question
                                                                                 </label>
-
-                                                                                <!--@gunjan@12072024-Add color option for Question Information1-->
-                                                                                <input class="ml-3" type="color" id="textColor" name="specificationTextColor3" value="">
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-
-                                                                    <div class="col-md-6 mb-3">
-                                                                        <div class="form-group">
-                                                                            <label class="form-label"> Question Specification 4 </label>
-                                                                            <input class="form-control m-input" type="text" value="" name="question_specification4" placeholder="Enter Question">
-                                                                        </div>
-                                                                        <div class="form-group">
-                                                                            <div class="m-checkbox-inline">
-                                                                                <label class="m-checkbox m-checkbox--brand">
-                                                                                    <input type="checkbox" name="specificationCheckbox4">Show info in I button
-                                                                                    <span></span>
-                                                                                </label>
-
-                                                                                <!--@gunjan@12072024-Add color option for Question Information1-->
-                                                                                <input class="ml-3" type="color" id="textColor" name="specificationTextColor4" value="">
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-
-                                                                    <div class="col-md-6 mb-3">
-                                                                        <div class="form-group">
-                                                                            <label class="form-label"> Question Specification 5 </label>
-                                                                            <input class="form-control m-input" type="text" value="" name="question_specification5" placeholder="Enter Question">
-                                                                        </div>
-                                                                        <div class="form-group">
-                                                                            <div class="m-checkbox-inline">
-                                                                                <label class="m-checkbox m-checkbox--brand">
-                                                                                    <input type="checkbox" name="specificationCheckbox5">Show info in I button
-                                                                                    <span></span>
-                                                                                </label>
-
-                                                                                <!--@gunjan@12072024-Add color option for Question Information1-->
-                                                                                <input class="ml-3" type="color" id="textColor" name="specificationTextColor5" value="">
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                            <!-- @mitesh-13062024 -->
-                                                            <div class="tab-pane fade" id="nav-drilldown" role="tabpanel" aria-labelledby="nav-drilldown-tab">
-                                                                <div class="row">
-                                                                    <!-- @kiran@17102024#answerreferenceaudit -->
-                                                                    <div class="col-md-6 mb-3">
-                                                                        <div class="form-group">
-                                                                            <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                <label class="round-switch" title="If the value of this field is 1, it means the data for this question's options is a checklist and uses the drill-down answer type. The user can perform an audit from the audit detail screen by clicking the answer to this question, and the answer will be the checklist ID.">
-                                                                                    <input type="checkbox" name="is_answer_reference_audit" value="1">
-                                                                                    <span></span>
-                                                                                </label>
-                                                                            </span>
-                                                                            &nbsp; Enable Answer Reference Audit (Data as Checksheet List)&nbsp;&nbsp;&nbsp;
-                                                                        </div>
-                                                                    </div>
-                                                                    <!-- <div class="col-md-6 mb-3">
-                                                                        <div class="form-group">
-                                                                            <span class="m-switch m-switch--outline m-switch--warning">
-                                                                                <label class="round-switch" title="In case of repeat section, exclude all those values which selected in another section(s)">
-                                                                                    <input type="checkbox" name="drilldown_exclude_same_option" value="1">
-                                                                                    <span></span>
-                                                                                </label>
-                                                                            </span>
-                                                                            &nbsp; Exclude Same Option Selection&nbsp;&nbsp;&nbsp;
-                                                                        </div>
-                                                                    </div> -->
-                                                                    <!-- End@kiran -->
-                                                                    <div class="col-md-6 mb-3">
-                                                                        <div class="form-group">
-                                                                            <label class="form-label"> Add API URL </label>
-                                                                            <!-- @maulik@20032025 ## use htmlspecialchars function in api url -->
-                                                                            <input class="form-control m-input" type="text" value="" name="drilldown_api" placeholder="Enter API URL">
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="col-md-6 mb-3">
-                                                                        <div class="form-group">
-                                                                            <label for="example-email-input" class="form-label">
-                                                                                Select Relational Question
-                                                                            </label>
-                                                                            <select class="form-control " id="drilldown_relational_qn_id" name="drilldown_relational_qn_id" style="width: 100%;" placeholder="Select Question">
-                                                                                <option value="">---Select Question---</option>
-                                                                                <?php
-                                                                                if (!$isQuestionListEmpty) {
-                                                                                    foreach ($relational_data as $key => $qData) {
-                                                                                ?>
-                                                                                        <option value="<?= $qData->fvf_main_field_id; ?>" <?= isset($qvalue) && $qvalue->drilldown_relational_qn_id == $qData->fvf_main_field_id ? 'selected' : ''; ?>>#<?= $qData->fvf_main_field_id; ?> - <?= $qData->fvf_main_field_name; ?></option>
-                                                                                <?php
+                                                                                <select class="form-control " id="drilldown_relational_qn_id" name="drilldown_relational_qn_id" style="width: 100%;" placeholder="Select Question">
+                                                                                    <option value="">---Select Question---</option>
+                                                                                    <?php
+                                                                                    if (!$isQuestionListEmpty) {
+                                                                                        foreach ($relational_data as $key => $qData) {
+                                                                                    ?>
+                                                                                            <option value="<?= $qData->fvf_main_field_id; ?>" <?= isset($qvalue) && $qvalue->drilldown_relational_qn_id == $qData->fvf_main_field_id ? 'selected' : ''; ?>>#<?= $qData->fvf_main_field_id; ?> - <?= $qData->fvf_main_field_name; ?></option>
+                                                                                    <?php
+                                                                                        }
                                                                                     }
-                                                                                }
-                                                                                ?>
-                                                                            </select>
+                                                                                    ?>
+                                                                                </select>
+                                                                            </div>
                                                                         </div>
                                                                     </div>
                                                                 </div>
+                                                                <!-- @mitesh-13062024 -->
                                                             </div>
-                                                            <!-- @mitesh-13062024 -->
                                                         </div>
                                                     </div>
-                                                </div>
-                                                <div class="row">
-                                                    <div class="col-md-12">
-                                                        <div class="m-portlet__body">
+                                                    <div class="row">
+                                                        <div class="col-md-12">
+                                                            <div class="m-portlet__body">
 
+                                                            </div>
                                                         </div>
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
-                                    </div>
-                                    <div class="m-portlet__foot m-portlet__foot--fit">
-                                        <div class="m-form__actions">
-                                            <div class="row">
-                                                <div class="col-12">
-                                                    <button type="Submit" class="btn btn-success"> Save </button>
-                                                    <button type="button" class="btn btn-secondary close" data-dismiss="modal">Cancel</button>
+                                        <div class="m-portlet__foot m-portlet__foot--fit">
+                                            <div class="m-form__actions">
+                                                <div class="row">
+                                                    <div class="col-12">
+                                                        <button type="Submit" class="btn btn-success"> Save </button>
+                                                        <button type="button" class="btn btn-secondary close" data-dismiss="modal">Cancel</button>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
@@ -7354,20 +7358,20 @@ if (!$isQuestionCreationAvailable):
     // @shraddha#
     $(document).on('click', '.isNumberVal', function() {
         if ($(this).prop('checked')) {
-            $(this).parent().parent().find('.alphaNumericVal').show(); //@Maulik@11062024 - show value and alphanumeric radkio buttons
-            $(this).parent().parent().find('.alphaNumericVal input[type=radio]:first').prop("checked", true); //@Maulik@11062024 - mark checked default
+            $(this).closest('.externalViewOptions').find('.alphaNumericVal').show(); //@Maulik@11062024 - show value and alphanumeric radkio buttons
+            $(this).closest('.externalViewOptions').find('.alphaNumericVal input[type=radio]:first').prop("checked", true); //@Maulik@11062024 - mark checked default
         } else {
-            $(this).parent().parent().find('.alphaNumericVal').hide();
+            $(this).closest('.externalViewOptions').find('.alphaNumericVal').hide();
         }
     }); //End
 
     // @maulik@21062024 - enable attachment
     $(document).on('click', '.enableAttachment', function() {
         if ($(this).prop('checked')) {
-            $(this).parent().parent().find('.emageAttachmentVal').show(); //@Maulik@11062024 - show value and alphanumeric radkio buttons
-            $(this).parent().parent().find('.emageAttachmentVal input[type=radio]:first').prop("checked", true); //@Maulik@11062024 - mark checked default
+            $(this).closest('.externalViewOptions').find('.emageAttachmentVal').show(); //@Maulik@11062024 - show value and alphanumeric radkio buttons
+            $(this).closest('.externalViewOptions').find('.emageAttachmentVal input[type=radio]:first').prop("checked", true); //@Maulik@11062024 - mark checked default
         } else {
-            $(this).parent().parent().find('.emageAttachmentVal').hide();
+            $(this).closest('.externalViewOptions').find('.emageAttachmentVal').hide();
         }
     }); //End
 
@@ -9035,8 +9039,8 @@ if (!$isQuestionCreationAvailable):
                     apiurl: apiurl
                 },
                 success: function(response) {
-                    var selectbox_param = $(thiselement).parent().parent().find("#api_parameters");
-                    var selectbox_params = $(thiselement).parent().parent().find("#api_param_name");
+                    var selectbox_param = $(thiselement).closest('#apiOption').find("#api_parameters");
+                    var selectbox_params = $(thiselement).closest('#apiOption').find("#api_param_name");
 
                     if(response && response.trim() !== "")
                     {
