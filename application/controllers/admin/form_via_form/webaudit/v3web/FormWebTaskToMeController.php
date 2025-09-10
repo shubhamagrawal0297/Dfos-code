@@ -648,15 +648,9 @@ class FormWebTaskToMeController extends CI_Controller
     public function ncAssignAuditListDetail($audit_id){
         $data = [];
         // Ensure database library is loaded in constructor if not already
-        $answers = $this->db->select('a.*, f.fvf_main_field_name as question_name, CONCAT(u.firstname," ",u.lastname) as task_responsibility_name, (CASE WHEN a.task_status = 1 THEN "Assigned" WHEN a.task_status = 2 THEN "Closed" WHEN a.task_status = 0 THEN "Pending" END) as nc_status_name')
-            ->from('form_via_form_main_audit_answers a')
-            ->join('form_via_form_main_fields f', 'a.fvf_main_field_id = f.fvf_main_field_id', 'inner')
-            ->join('users u', 'a.task_responsibility_id = u.user_id', 'LEFT')
-            ->where('a.deleted_at', '0000-00-00 00:00:00')
-            ->where('a.fvf_main_audit_id', $audit_id)
-            ->get()
-            ->result();
-        $data['answers'] = $answers;
+        $url = site_url() . "api/v3/formviaform/task-to-me/ncassign/audit-detail?user_id=" . $this->user_id . "&fvf_main_audit_id=" . $audit_id. "&module_id=".$this->module_id;
+        $ncdetailanswers = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
+        $data['answers'] = $ncdetailanswers;
         $this->load->view('form_via_form/webaudit/tasktome/ncassign/task_to_me_ncassign_detail',$data);
     }
     public function getAssignNcModal($answer_id){
@@ -682,15 +676,61 @@ class FormWebTaskToMeController extends CI_Controller
             redirect($_SERVER['HTTP_REFERER']);
         }
         $fvf_main_ans_id = base64_decode($fvf_main_ans_id);
-        $assignNCar = array(
-            "is_nc_marked" => 1,
+
+        $post_data = array(
+            "user_id" => $this->user_id,
+            "fvf_main_ans_id" => $fvf_main_ans_id,
             "task_responsibility_id" => $task_responsibility_id,
-            "task_target_date" => "0000-00-00",
-            "task_status" => 1,
-            "task_assigned_at" => CURRENT_DATETIME
         );
-        $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$fvf_main_ans_id,$assignNCar);
-        $this->session->set_flashdata('success', 'NC assigned successfully.');
+        $url  = site_url() . "api/v3/formviaform/task-to-me/ncassign/assign-nc";
+        $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization,'return');
+
+        $this->session->set_flashdata($api_response->status, $api_response->message ? $api_response->message : 'Something went wrong');
+        redirect($_SERVER['HTTP_REFERER']);
+    }
+    public function getApproveNcModal($answer_id){
+        $data = [];
+        $answerjson = $this->input->get('answerJson');
+        $apr_type = $this->input->get('apr_type');
+        $data['answerData'] = $answerjson ? json_decode($answerjson) : [];
+        $data['apr_type'] = $apr_type;
+        $this->load->view('form_via_form/webaudit/tasktome/ncassign/approve_nc_modal',$data);
+    }
+    public function ncApproveStore(){
+        $fvf_main_ans_id = $this->input->post('fvf_main_ans_id');
+        $nc_approve_status = $this->input->post('nc_approve_status');
+        $nc_approver_remark = $this->input->post('nc_approver_remark');
+        $nc_approver_remark = $this->input->post('nc_approver_remark');
+        $apr_type = $this->input->post('apr_type');
+        $approver_id = $this->user_id;
+
+        if(!$approver_id || !$fvf_main_ans_id || !$nc_approve_status || !$apr_type){
+            $this->session->set_flashdata('error', 'Please complete all fields.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+
+        $fvf_main_ans_id = base64_decode($fvf_main_ans_id);
+        $apr_type = base64_decode($apr_type);
+        
+        $approve_stag = 1; //qps_approval
+        if($apr_type == 'ops_approval'){
+            $approve_stag = 2;
+        }else if($apr_type == 'cps_approval'){
+            $approve_stag = 3;
+        }
+        
+        $post_data = array(
+            "user_id" => $this->user_id,
+            "fvf_main_ans_id"=>$fvf_main_ans_id,
+            "nc_approve_status"=>$nc_approve_status,
+            "nc_approver_remark"=>$nc_approver_remark,
+            "nc_approver_id"=>$approver_id,
+            "nc_approval_stage"=> $approve_stag,
+        );
+        $url  = site_url() . "api/v3/formviaform/task-to-me/ncassign/approve-nc";
+        $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization,'return');
+
+        $this->session->set_flashdata($api_response->status, $api_response->message ? $api_response->message : 'Something went wrong');
         redirect($_SERVER['HTTP_REFERER']);
     }
     //end@kiran

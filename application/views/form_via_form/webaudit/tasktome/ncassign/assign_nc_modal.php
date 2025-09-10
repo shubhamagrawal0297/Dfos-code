@@ -18,7 +18,7 @@
                 <div class="modal-body">
                     <div class="form-group row">
                         <div class="col-md-12">
-                            <label><b>Question</b> : <span><?=$answerData->question_name ?? "";?></span></label>
+                            <label><b>Question</b> : <span><?=$answerData->fvf_main_field_name ?? "";?></span></label>
                         </div>
                         <div class="col-md-12">
                             <label><b>Answer</b> : <span><?=$answerData->answer ?? "";?></span></label>

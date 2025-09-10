@@ -8,6 +8,12 @@
 	.dynamic-buttons>a {
 		margin-right: 10px;
 	}
+    .apr-detail-btn > i{
+        cursor: pointer;
+        margin-left: 10px;
+        color:blue;
+        font-size: 15px;
+    }
 </style>
 <div class="m-content">
 	<div class="m-portlet m-portlet--mobile">
@@ -38,16 +44,18 @@
 		<div class="m-portlet__body">
 			<div class="">
 				<div class="row">
-					<div class="col-md-12 mb-2">
+                    <div class="col-md-12 mb-2">
+                        <?php $this->load->view("layout/flash_messages"); ?>
                         <table class="table table-bordered" id="sample_1">
                             <thead>
                                 <tr>
+                                    <th>Section</th>
                                     <th>Question</th>
                                     <th>Answer</th>
                                     <th>NC assign</th>
                                     <th>NC status</th>
-                                    <th>OPS approval</th>
                                     <th>QPS approval</th>
+                                    <th>OPS approval</th>
                                     <th>CPS appproval</th>
                                 </tr>
                             </thead>
@@ -57,7 +65,8 @@
                                         $answerJson = json_encode($answerData);
                                 ?>
                                     <tr>
-                                        <td><?= $answerData->question_name ?></td>
+                                        <td><?= $answerData->fvf_section_name ?></td>
+                                        <td><?= $answerData->fvf_main_field_name ?></td>
                                         <td><?= $answerData->answer; ?></td>
                                         <td>
                                             <?php if($answerData->task_status > 0):?>
@@ -67,8 +76,36 @@
                                             <?php endif;?>
                                         </td>
                                         <td> <?=$answerData->nc_status_name;?> </td>
-                                        <td> </td>
-                                        <td> </td>
+                                        <td>
+                                            <?php if($answerData->is_qps_apr_btn == 1):?>
+                                                <button class="btn btn-sm btn-primary approveNCbtn" type="button" rel="<?=$answerData->fvf_main_ans_id;?>" data-rel='<?=$answerJson;?>' data-type="qps_approval">Approve</button>
+                                            <?php else:?>
+                                                <?=$answerData->qps_apr_status_name;?>
+                                                <?php if($answerData->qps_approval_data):?>
+                                                    <a class="apr-detail-btn" data-rel='<?=json_encode($answerData->qps_approval_data);?>' data-toggle="modal" data-target="#ncapprovaldetailmodel"><i class="fa fa-eye"></i></a>
+                                                <?php endif;?>
+                                            <?php endif;?>
+                                        </td>
+                                        <td>
+                                            <?php if($answerData->is_ops_apr_btn == 1):?>
+                                                <button class="btn btn-sm btn-primary approveNCbtn" type="button" rel="<?=$answerData->fvf_main_ans_id;?>" data-rel='<?=$answerJson;?>' data-type="ops_approval">Approve</button>
+                                            <?php else:?>
+                                                <?=$answerData->ops_apr_status_name;?>
+                                                <?php if($answerData->ops_approval_data):?>
+                                                    <a class="apr-detail-btn" data-rel='<?=json_encode($answerData->ops_approval_data);?>' data-toggle="modal" data-target="#ncapprovaldetailmodel"><i class="fa fa-eye"></i></a>
+                                                <?php endif;?>
+                                            <?php endif;?>
+                                        </td>
+                                        <td>
+                                            <?php if($answerData->is_cps_apr_btn == 1):?>
+                                                <button class="btn btn-sm btn-primary approveNCbtn" type="button" rel="<?=$answerData->fvf_main_ans_id;?>" data-rel='<?=$answerJson;?>' data-type="cps_approval">Approve</button>
+                                            <?php else:?>
+                                                <?=$answerData->cps_apr_status_name;?>
+                                                <?php if($answerData->cps_approval_data):?>
+                                                    <a class="apr-detail-btn" data-rel='<?=json_encode($answerData->cps_approval_data);?>' data-toggle="modal" data-target="#ncapprovaldetailmodel"><i class="fa fa-eye"></i></a>
+                                                <?php endif;?>
+                                            <?php endif;?>
+                                        </td>
                                     </tr>
                                 <?php endforeach; ?>
                             </tbody>
@@ -87,6 +124,25 @@
 <div id="modalContainer">
     <!-- Modal content will be loaded here via AJAX -->
 </div>
+<!-- NC approval detail -->
+<div class="modal fade" id="ncapprovaldetailmodel" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document" style="max-width: 700px;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="ncapprovaldetailmodel">Approval Detail</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="approval-detail-data">
+                    <!-- JS based -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- end -->
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 <script>
@@ -130,4 +186,55 @@
             }
         });
     });
+
+    // Approve NC button click handler
+    $(".approveNCbtn").on('click', function(e) {
+        e.preventDefault();
+        let modalContainer = $('#modalContainer');
+        // Clear any existing modal content
+        modalContainer.html('');
+        let answer_id = $(this).attr('rel');
+        let apr_type = $(this).attr('data-type');
+        let answerJsonData = $(this).attr('data-rel');
+        if(!answer_id) {
+            alert('Invalid answer ID.');
+            return;
+        }
+        // Assign NC button click handler
+        let urlcall = '<?= site_url() ?>admin/web/formviaform/tasktome/ncassign/get_appprove_nc_modal/' + answer_id + '?answerJson='+ answerJsonData + '&apr_type=' + apr_type;
+        $.ajax({
+            url: urlcall,
+            type: 'GET',
+            success: function(response) {
+                $("body").append(response);
+                // Show the modal
+                $('#approvencmodal_' + answer_id).modal('show');
+                // Remove the modal from the DOM when it's closed
+                $('#approvencmodal_' + answer_id).on('hidden.bs.modal', function () {
+                    $(this).remove();
+                });
+            },
+            error: function() {
+                alert('Failed to load the modal. Please try again.');
+            }
+        });
+    });
+
+    //View-approval-detail
+    $(".apr-detail-btn").on('click',function(e){
+        e.preventDefault();
+        let aprdata = $(this).attr('data-rel');
+        if (aprdata) {
+            let data = JSON.parse(aprdata);
+            let html = '';
+            html += `<div><b>Question :</b> ${data.fvf_main_field_name} </div>`;
+            html += `<div><b>Approval status :</b> ${data.nc_approve_status_name} </div>`;
+            html += `<div><b>Approved By :</b> ${data.nc_approved_by} </div>`;
+            html += `<div><b>Remark :</b> ${data.nc_approver_remark} </div>`;
+            html += `<div><b>Approved at :</b> ${data.approved_at} </div>`;
+            $('.approval-detail-data').html(html);
+        } else {
+            $('.approval-detail-data').html('<div>No approval data available.</div>');
+        }
+    })
 </script>

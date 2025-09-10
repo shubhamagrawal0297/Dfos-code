@@ -1,0 +1,45 @@
+<!-- //@kiran@09092025#ncassigntab_itc -->
+<style>
+    .select2-dropdown {
+        z-index: 100000;
+    }
+</style>
+<div class="modal fade" id="approvencmodal_<?= $answerData->fvf_main_ans_id ?>" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document" style="max-width: 700px;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Approve NC</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form method="post" action="<?= site_url() ?>admin/web/formviaform/tasktome/ncassign/approve_nc">
+                <input type="hidden" name="fvf_main_ans_id" value="<?=base64_encode($answerData->fvf_main_ans_id);?>">
+                <input type="hidden" name="apr_type" value="<?=base64_encode($apr_type);?>">
+                <div class="modal-body">
+                    <div class="form-group row">
+                        <div class="col-md-12">
+                            <label><b>Question</b> : <span><?=$answerData->fvf_main_field_name ?? "";?></span></label>
+                        </div>
+                        <div class="col-md-12">
+                            <label><b>Answer</b> : <span><?=$answerData->answer ?? "";?></span></label>
+                        </div>
+                    </div>
+                    <div class="form-group m-form__group">
+                        <label>Remark</label>
+                        <textarea name="nc_approver_remark" class="form-control"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" value="1" name="nc_approve_status" class="btn btn-success">Approve</button>
+                    <button type="submit" value="2" name="nc_approve_status" class="btn btn-danger">Reject</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+    $("#nc_id").select2({
+        dropdownParent: $('#approvencmodal_<?= $answerData->fvf_main_ans_id ?>')
+    });
+</script>

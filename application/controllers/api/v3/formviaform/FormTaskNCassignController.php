@@ -11,6 +11,9 @@ class FormTaskNCassignController extends REST_Controller {
         $this->load->model('v3/Form_task_model');
     }
 
+    /**
+     * ✅ Fetch all the audits with match area is assigned to login user (NC assign tab)
+     */
     public function ncassignAudits_get()
     {
         try {
@@ -34,6 +37,16 @@ class FormTaskNCassignController extends REST_Controller {
                 ];
                 $this->response($response, 403);
             endif;
+            
+            //Check is login user department exists in below deparments
+            $deparmentAr = ['quality_mgr','ops_mgr','campus_mgr'];
+            if(!in_array($decodedToken->department,$deparmentAr)){
+                $response = [
+                    'status' => 'error',
+                    'message' => 'No record found'
+                ];
+                $this->response($response, 404);
+            }
 
             $headers = $this->input->request_headers();
             $filter_json = json_decode($headers['filter_json']);
@@ -124,21 +137,6 @@ class FormTaskNCassignController extends REST_Controller {
                 endif;
                 //End checksheet-name
                 //@end
-
-                //@kiran@06032024#sequenceapproval-Sequence approval check
-                if($audit->approval_type == 3){
-                    $sequenceAprData = $this->Sitefunction->fetchData("form_via_form_main_audit_approvers", array("audit_id" => $audit->fvf_main_audit_id, "approver_id" => $user_id))[0] ?? false;
-                    if ($sequenceAprData) {
-                        $audit->approve_status_name = ($sequenceAprData->approve_status == 1) ? 'Approved' : (($sequenceAprData->approve_status == 2) ? 'Rejected' : '');
-                        $audit->approve_status = $sequenceAprData->approve_status;
-                        $audit->approved_by = $decodedToken->firstname." ".$decodedToken->lastname;
-                        $audit->approve_date = date('Y-m-d', strtotime($sequenceAprData->created_at));
-                        $audit->approver_remark = $sequenceAprData->approver_remark;
-                    }
-                }
-                // End
-
-                $audit->adata =  base64_encode(json_encode($audit,true));
                 $data[] = $audit;
             endforeach;
 
@@ -159,7 +157,304 @@ class FormTaskNCassignController extends REST_Controller {
                 'status' => 'error',
                 'message' => $e->getMessage()
             ];
-            $this->response($response, 400);
+            $this->response($response, 500);
+        }
+    }
+
+    /**
+     * ✅ Fetch all Question & answer based on audit ID (Tab : NC assign detail screen)
+     */
+    public function ncassignAuditDetail_get()
+    {
+        try {
+            $user_id = $this->input->get("user_id");
+            $fvf_main_audit_id = $this->input->get("fvf_main_audit_id");
+            $module_id = $this->input->get("module_id");
+
+            // ✅ Validate required parameters
+            $param_req = ['user_id','fvf_main_audit_id','module_id'];
+            if ($param_error = $this->authorizationcheck->checkRequiredParameters($param_req)) {
+                return $this->response($param_error, 403);
+            }
+
+            // ✅ Validate Authorization
+            $decodedToken = $this->authorizationcheck->checkAuthorization();
+            if (!$decodedToken) {
+                return $this->response([
+                    'status' => 'invalid',
+                    'message' => SESSION_EXPIRE_MSG
+                ], 403);
+            }
+
+            // ✅ Department check
+            $allowedDepartments = ['quality_mgr','ops_mgr','campus_mgr'];
+            $userDepartment     = $decodedToken->department;
+            if (!in_array($userDepartment, $allowedDepartments)) {
+                return $this->response([
+                    'status' => 'error',
+                    'message' => 'No record found'
+                ], 404);
+            }
+
+            // ✅ Prepare request object
+            $arg = (object) [
+                "user_id"        => $user_id,
+                "fvf_main_audit_id" => $fvf_main_audit_id,
+                "module_id" => $module_id,
+                "decodedToken"   => $decodedToken,
+            ];
+
+            // ✅ Fetch audits
+            $audits = $this->Form_task_model->auditDetailNCassign($arg);
+            if (!$audits) {
+                return $this->response([
+                    'status' => 'error',
+                    'message' => 'No record found'
+                ], 404);
+            }
+
+            $data = [];
+            foreach ($audits as $audit) 
+            {
+                $audit = $this->initializeApprovalFlags($audit);
+
+                if ($audit->task_status > 0) 
+                {
+                    // Process Approvals sequentially
+                    $qualityApr = $this->getApprovalData($audit, 1, 'quality_mgr', $userDepartment, 'qps');
+                    if ($qualityApr) {
+                        $audit->qps_approval_data = $qualityApr;
+
+                        $opsApr = $this->getApprovalData($audit, 2, 'ops_mgr', $userDepartment, 'ops');
+                        if ($opsApr) {
+                            $audit->ops_approval_data = $opsApr;
+
+                            $campusApr = $this->getApprovalData($audit, 3, 'campus_mgr', $userDepartment, 'cps');
+                            if ($campusApr) {
+                                $audit->cps_approval_data = $campusApr;
+                            }
+                        }
+                    }
+                }
+                $data[] = $audit;
+            }
+
+            return $this->response([
+                'status'  => 'success',
+                'message' => 'NC assign audit detail listed successfully',
+                'Root'    => $data
+            ], 200);
+
+        } catch (Exception $e) {
+            return $this->response([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+    /**
+     * ✅ Initialize default flags for approvals
+     */
+    private function initializeApprovalFlags($audit)
+    {
+        $audit->is_qps_apr_btn       = 0;
+        $audit->qps_apr_status_name  = "Pending";
+
+        $audit->is_ops_apr_btn       = 0;
+        $audit->ops_apr_status_name  = "Pending";
+
+        $audit->is_cps_apr_btn       = 0;
+        $audit->cps_apr_status_name  = "Pending";
+
+        return $audit;
+    }
+    /**
+     * ✅ Fetch approval data dynamically based on stage & department
+     */
+    private function getApprovalData($audit, $stage, $role, $userDepartment, $prefix)
+    {
+        $approval = $this->db->select('id,nc_approve_status,nc_approver_id,nc_approver_remark,created_at')
+            ->from('form_via_form_nc_approvers')
+            ->where('fvf_main_ans_id', $audit->fvf_main_ans_id)
+            ->where('nc_approval_stage', $stage)
+            ->order_by('id','desc')
+            ->get()
+            ->row();
+
+        $btnFlag  = "is_{$prefix}_apr_btn";
+        $statusNm = "{$prefix}_apr_status_name";
+
+        // Show button only if role matches & task is assignable
+        $audit->$btnFlag = ($userDepartment === $role && $audit->task_status == 2) ? 1 : 0;
+
+        if ($approval) {
+            $audit->$statusNm = $approval->nc_approve_status == 1 ? 'Approved' : 'Rejected';
+            $audit->$btnFlag  = 0; // Hide button once action is taken
+
+            $approverData = $this->User->getUserdataFromId($approval->nc_approver_id);
+
+            $approval->nc_approved_by        = $approverData->name ?? "";
+            $approval->nc_approve_status_name = $audit->$statusNm;
+            $approval->question_name         = $audit->question_name;
+            $approval->approved_at           = date('d-M-Y h:i A', strtotime($approval->created_at));
+        }
+
+        return $approval;
+    }
+
+    /**
+     * ✅ Raise NC from NC assign tab detail screen
+     */
+    public function ncassignRaiseNC_post()
+    {
+        try {
+
+            $user_id = $this->input->post("user_id");
+            $task_responsibility_id = $this->input->post("task_responsibility_id");
+            $fvf_main_ans_id = $this->input->post('fvf_main_ans_id');
+
+            $param_req = ['user_id','task_responsibility_id','fvf_main_ans_id'];
+            $param_error = $this->authorizationcheck->checkRequiredParameters($param_req,'post');
+            if ($param_error) :
+                $this->response($param_error, 403);
+            endif;
+
+            $decodedToken = $this->authorizationcheck->checkAuthorization();
+            if (!$decodedToken) :
+                $response = [
+                    'status' => 'invalid',
+                    'message' => SESSION_EXPIRE_MSG
+                ];
+                $this->response($response, 403);
+            endif;
+            
+            //Check is login user department exists in below deparments
+            $deparmentAr = ['quality_mgr','ops_mgr','campus_mgr'];
+            if(!in_array($decodedToken->department,$deparmentAr)){
+                $response = [
+                    'status' => 'error',
+                    'message' => 'No record found'
+                ];
+                $this->response($response, 404);
+            }
+
+            $assignNCar = array(
+                "is_nc_marked" => 1,
+                "task_responsibility_id" => $task_responsibility_id,
+                "task_target_date" => "0000-00-00",
+                "task_status" => 1,
+                "task_assigned_at" => CURRENT_DATETIME
+            );
+            $isupdated = $this->Sitefunction->updateData("form_via_form_main_audit_answers","fvf_main_ans_id",$fvf_main_ans_id,$assignNCar);
+
+            if(!$isupdated){
+                $response = [
+                    'status' => 'error',
+                    'message' => 'Something went wrong'
+                ];
+                $this->response($response, 500);
+            }
+
+            $response = [
+                'status' => 'success',
+                'message' => 'Nc assigned successfully',
+                'Root'=> $data
+            ];
+            $this->response($response, 200);
+
+        } catch (Exception $e) {
+            $response = [
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ];
+            $this->response($response, 500);
+        }
+    }
+
+    /**
+     * ✅ Approve/Reject NC from NC assign tab detail screen
+     */
+    public function ncassignApproveNC_post()
+    {
+        try {
+
+            $user_id = $this->input->post("user_id");
+            $fvf_main_ans_id = $this->input->post('fvf_main_ans_id');
+            $nc_approve_status = $this->input->post("nc_approve_status");
+            $nc_approver_remark = $this->input->post("nc_approver_remark");
+            $nc_approver_id = $this->input->post("nc_approver_id");
+            $nc_approval_stage = $this->input->post("nc_approval_stage");
+
+            $param_req = ['user_id','fvf_main_ans_id','nc_approver_id','nc_approval_stage'];
+            $param_error = $this->authorizationcheck->checkRequiredParameters($param_req,'post');
+            if ($param_error) :
+                $this->response($param_error, 403);
+            endif;
+
+            $decodedToken = $this->authorizationcheck->checkAuthorization();
+            if (!$decodedToken) :
+                $response = [
+                    'status' => 'invalid',
+                    'message' => SESSION_EXPIRE_MSG
+                ];
+                $this->response($response, 403);
+            endif;
+            
+            //Check is login user department exists in below deparments
+            $deparmentAr = ['quality_mgr','ops_mgr','campus_mgr'];
+            if(!in_array($decodedToken->department,$deparmentAr)){
+                $response = [
+                    'status' => 'error',
+                    'message' => 'No record found'
+                ];
+                $this->response($response, 404);
+            }
+            
+            //nc_approve_status : 1 : Approved 2 : Rejected
+
+            $nc_approve_insert = array(
+                "fvf_main_ans_id"=>$fvf_main_ans_id,
+                "nc_approve_status"=>$nc_approve_status,
+                "nc_approver_remark"=>$nc_approver_remark,
+                "nc_approver_id"=>$nc_approver_id,
+                "nc_audit_type"=>"main",
+                "nc_approval_stage"=> $nc_approval_stage,
+                "created_at"=>CURRENT_DATETIME
+            );
+            $isinserted = $this->Sitefunction->insertData("form_via_form_nc_approvers",$nc_approve_insert);
+
+            if(!$isinserted){
+                $response = [
+                    'status' => 'error',
+                    'message' => 'Something went wrong'
+                ];
+                $this->response($response, 500);
+            }
+
+            // IF any of the approver reject NC then open NC for re-submission
+            $open_nc_up = array(
+                "task_status" => 1,
+                "task_completion_at" => "0000-00-00 00:00:00",
+                "task_completion_date" => '0000-00-00',
+                "closureform_audit_id" => null,
+                "bot_engine" => "nc-reopen" //To indetify is NC rejected and re-opened
+            );
+            $this->Sitefunction->updateData("form_via_form_main_audit_answers", "fvf_main_ans_id", $fvf_main_ans_id, $open_nc_up);
+            //end
+
+            $response = [
+                'status' => 'success',
+                'message' => 'Nc approved successfully',
+                'Root'=> $data
+            ];
+            $this->response($response, 200);
+
+        } catch (Exception $e) {
+            $response = [
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ];
+            $this->response($response, 500);
         }
     }
 }

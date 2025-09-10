@@ -1324,30 +1324,30 @@ Class Form_task_model extends CI_Model {
             a.sku_question,
             a.approval_type,
             a.approve_status,
-            (
-                CASE 
-                WHEN a.approve_status = 0 THEN "Pending" 
-                WHEN a.approve_status = 1 THEN "Approved" 
-                ELSE "Rejected" 
-                END
-            ) as approve_status_name,
-            (CASE WHEN a.approved_at !="0000-00-00" THEN DATE(a.approved_at) ELSE "" END) as approve_date,
             f.fvf_main_form_name,
             a.proxy_date,
             f.is_fvf_main_proxydate,
             f.checksheet_masking_name,
             f.is_checksheet_display_type,
             f.is_checksheet_question,
-            CONCAT(ur.firstname," ",ur.lastname) as audited_by,CASE WHEN a.approver_id !=0 THEN CONCAT(ar.firstname," ",ar.lastname) ELSE "" END as approved_by,a.approver_remark', false);
+            CONCAT(ur.firstname," ",ur.lastname) as audited_by', false);
         $this->db->from('form_via_form_main_audits a');
         $this->db->join('form_via_form_main_forms f', 'f.fvf_main_form_id = a.fvf_main_form_id');
         $this->db->join('users ur', 'ur.user_id = a.user_id', 'LEFT');
-        $this->db->join('users ar', 'ar.user_id = a.approver_id', 'LEFT');
         $this->db->where("a.module_id", $arg->module_id);
         $this->db->where("a.deleted_at", '0000-00-00 00:00:00');
         $this->db->where("a.nc_id", NULL);
         $this->db->where("a.is_draft_save", 0);
 
+        //Check if approval flow then audit should be approved 1 : Approved
+        $this->db->where("(a.approve_status = 1 OR a.approval_type = 0)");
+        //Check is area is assigned to login user
+        $this->db->group_start();
+        $this->db->where('a.area_id >', 0);
+        $this->db->where("EXISTS (SELECT 1 FROM user_areas ua WHERE ua.area_id = a.area_id AND ua.user_id = {$arg->user_id})", null, false);
+        $this->db->group_end();
+        //end
+        
         $arg->filter_status = $arg->filter_status ? $arg->filter_status : 0; #newapichanges@mitesh
         if (isset($arg->filter_json) && $arg->filter_json && array_filter((array)$arg->filter_json)) {
             $arg->filter_status = $arg->filter_json->filter_status;
@@ -1374,5 +1374,31 @@ Class Form_task_model extends CI_Model {
         $data = $res->result();
         return $data;
     }
+    public function auditDetailNCassign($arg){
+        $answers = $this->db->select('a.fvf_main_ans_id,a.fvf_main_field_name,a.fvf_section_name, a.answer, a.user_id , a.created_at , a.task_status , a.task_responsibility_id, CONCAT(u.firstname," ",u.lastname) as task_responsibility_name, 
+        (
+            CASE 
+                WHEN 
+                    a.task_status = 1 AND a.bot_engine = "nc-reopen"  THEN "Re-assigned" 
+                WHEN 
+                    a.task_status = 1 THEN "Assigned" WHEN a.task_status = 2 THEN "Closed" 
+                WHEN 
+                    a.task_status = 0 THEN "Pending" END) 
+            as nc_status_name
+        ')
+            ->from('form_via_form_main_audit_answers a')
+            ->join('form_via_form_main_audits adt','a.fvf_main_audit_id = adt.fvf_main_audit_id','inner')
+            ->join('users u', 'a.task_responsibility_id = u.user_id', 'LEFT')
+            ->where('a.deleted_at', '0000-00-00 00:00:00')
+            ->where('a.fvf_main_audit_id', $arg->fvf_main_audit_id)
+            ->where('adt.module_id', $arg->module_id)
+            ->get()
+            ->result();
+        if(empty($answers)){
+            return [];
+        }
+        return $answers;
+    }
+    //end@kiran@09092025
 }
 ?>
