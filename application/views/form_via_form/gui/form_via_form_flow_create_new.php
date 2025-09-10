@@ -689,19 +689,6 @@
                         </div>
                         <!-- //start@mitesh@26082025#FlowyUserNodeFilter -->
                         <div class="form-group m-form__group col-md-3">
-                            <label>Department</label>
-                            <select name="user_department[]" id="user_department" class="form-control" multiple style="width: 100%;">
-                                <?php
-                                foreach ($user_department as $key => $value) 
-                                {
-                                ?>
-                                <option value="<?=$value->department;?>"><?=$value->department;?></option>
-                                <?php 
-                                } 
-                                ?>
-                            </select>
-                        </div>
-                        <div class="form-group m-form__group col-md-3">
                             <label>Designation</label>
                             <select name="user_designation[]" id="user_designation" class="form-control" multiple style="width: 100%;">
                                 <?php
@@ -714,9 +701,26 @@
                                 ?>
                             </select>
                         </div>
+                        <div class="form-group m-form__group col-md-3">
+                            <label>Department</label>
+                            <select name="user_department[]" id="user_department" class="form-control" multiple style="width: 100%;">
+                                <?php
+                                foreach ($user_department as $key => $value) 
+                                {
+                                ?>
+                                <option value="<?=$value->department;?>"><?=$value->department;?></option>
+                                <?php 
+                                } 
+                                ?>
+                            </select>
+                        </div>
                         
                         <div class="form-group m-form__group col-md-3">
                             <button type="button" class="btn btn-primary filter_user" style="margin-top:16%">Apply Filter</button>
+                        </div>
+                        
+                        <div class="form-group m-form__group col-md-12">
+                            <span><b>Note:</b> The designation and department are only used to filter the user list. They won’t stay selected after you commit.</span>
                         </div>
                         <!-- //end@mitesh@26082025#FlowyUserNodeFilter -->
                         
@@ -726,8 +730,7 @@
                     </span>
                     <!-- @pravesh@13062024 - Select all functionality  -->
                     <div class="form-group m-form__group">
-                        <label class="form-label">Users</label>
-                        <div class="fm_select_all_user" style="margin-top:-3%;"><input type="checkbox" class="checked_user">&nbsp; <span style="position: absolute;margin-top:-4px;margin-left: 16px;">Select All User</span></div>
+                        <div class="" style="margin-top:1%;"><input type="checkbox" class="checked_user">&nbsp; <span style="position: absolute;margin-top:-4px;margin-left: 16px;">Select All User</span></div>
 
                         <select class="form-control all_checked_user" id="selected_user_id" name="selected_user_id[]" multiple multiselect-select-all="true" data-value="" style="width: 100%;" >
                             

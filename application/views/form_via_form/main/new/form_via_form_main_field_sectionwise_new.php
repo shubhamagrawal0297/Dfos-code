@@ -1133,22 +1133,8 @@ if (!$isQuestionCreationAvailable):
                                                     <?php endif; ?>
 
                                                     <?php if ($qvalue->answer_type == 'User') : ?>
-                                                        <div class="modal-header pt-0 mt-0">User</div>
                                                         <div id="userOption_<?= $qvalue->question_id ?>" class="User">
                                                             <div class="form-group m-form__group row ml-1 mb-4 row">
-                                                                <div class="form-group  col-md-4">
-                                                                    <label>Department</label>
-                                                                    <select name="user_department[]" class="form-control user_department" multiple style="width: 100%;">
-                                                                        <?php
-                                                                        foreach ($user_department as $key => $value) 
-                                                                        {
-                                                                        ?>
-                                                                        <option value="<?=$value->department;?>"><?=$value->department;?></option>
-                                                                        <?php 
-                                                                        } 
-                                                                        ?>
-                                                                    </select>
-                                                                </div>
                                                                 <div class="form-group col-md-4">
                                                                     <label>Designation</label>
                                                                     <select name="user_designation[]" class="form-control user_designation" multiple style="width: 100%;">
@@ -1162,11 +1148,27 @@ if (!$isQuestionCreationAvailable):
                                                                         ?>
                                                                     </select>
                                                                 </div>
+                                                                <div class="form-group  col-md-4">
+                                                                    <label>Department</label>
+                                                                    <select name="user_department[]" class="form-control user_department" multiple style="width: 100%;">
+                                                                        <?php
+                                                                        foreach ($user_department as $key => $value) 
+                                                                        {
+                                                                        ?>
+                                                                        <option value="<?=$value->department;?>"><?=$value->department;?></option>
+                                                                        <?php 
+                                                                        } 
+                                                                        ?>
+                                                                    </select>
+                                                                </div>
                                                                 <div class="form-group col-md-2 d-flex align-items-end">
                                                                     <button type="button" class="btn btn-primary filter_user w-100">Apply Filter</button>
                                                                 </div>
+                                                                <div class="form-group col-md-12">
+                                                                    <span><b>Note:</b> The designation and department are only used to filter the user list. They won’t stay selected after you commit.</span>
+                                                                </div>
                                                             </div>
-                                                            <div class="form-group m-form__group row ml-3">
+                                                            <div class="form-group m-form__group row ml-4">
                                                                 <!-- @gunjan@06082024 - Add Select all option for Resources -->
                                                                 <div class="select_all_user"><input type="checkbox" class="checked_user" data-id="<?php echo $qvalue->question_id; ?>">&nbsp;
                                                                     <span style="position: absolute;">Select All Users</span>
@@ -2494,19 +2496,6 @@ if (!$isQuestionCreationAvailable):
                                     </div>
                                     <div id="userOption">
                                         <div class="form-group m-form__group row ml-1 mb-4 row">
-                                                <div class="form-group  col-md-4">
-                                                    <label>Department</label>
-                                                    <select name="user_department[]" class="form-control user_department" multiple style="width: 100%;">
-                                                        <?php
-                                                        foreach ($user_department as $key => $value) 
-                                                        {
-                                                        ?>
-                                                        <option value="<?=$value->department;?>"><?=$value->department;?></option>
-                                                        <?php 
-                                                        } 
-                                                        ?>
-                                                    </select>
-                                                </div>
                                                 <div class="form-group col-md-4">
                                                     <label>Designation</label>
                                                     <select name="user_designation[]" class="form-control user_designation" multiple style="width: 100%;">
@@ -2520,11 +2509,27 @@ if (!$isQuestionCreationAvailable):
                                                         ?>
                                                     </select>
                                                 </div>
+                                                <div class="form-group  col-md-4">
+                                                    <label>Department</label>
+                                                    <select name="user_department[]" class="form-control user_department" multiple style="width: 100%;">
+                                                        <?php
+                                                        foreach ($user_department as $key => $value) 
+                                                        {
+                                                        ?>
+                                                        <option value="<?=$value->department;?>"><?=$value->department;?></option>
+                                                        <?php 
+                                                        } 
+                                                        ?>
+                                                    </select>
+                                                </div>
                                                 <div class="form-group col-md-2 d-flex align-items-end">
                                                     <button type="button" class="btn btn-primary filter_user w-100">Apply Filter</button>
                                                 </div>
+                                                <div class="form-group col-md-12">
+                                                    <span><b>Note:</b> The designation and department are only used to filter the user list. They won’t stay selected after you commit.</span>
+                                                </div>
                                             </div>
-                                        <div class="form-group m-form__group row ml-3">
+                                        <div class="form-group m-form__group row ml-4">
                                             <!-- @gunjan@07082024 - Add Select all option for Users -->
                                             <div class="select_all_user"><input type="checkbox" class="checked_user" data-id="1">&nbsp;
                                                 <span style="position: absolute;">Select All Users</span>
