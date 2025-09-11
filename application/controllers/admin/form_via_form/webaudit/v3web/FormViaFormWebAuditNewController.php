@@ -461,6 +461,11 @@ class FormViaFormWebAuditNewController extends CI_Controller
         // add linked_mainaudit_id for secondary form #vipin@15may2023
         $linked_mainaudit_id = $this->input->get("linked_mainaudit_id");
 
+        //@kiran@03092025#reschedulebutton - 394460 - Feature - Dynamic Button for Schedule (Re-Schedule) - Pass data of reschedule button
+        $botref_schedule_id = $this->input->get("botref_schedule_id");
+        $data['botref_schedule_id'] = $botref_schedule_id;
+        //end@kiran@03092025#reschedulebutton
+
         //NC form
         $data['nc_id'] = $nc_id;
 
