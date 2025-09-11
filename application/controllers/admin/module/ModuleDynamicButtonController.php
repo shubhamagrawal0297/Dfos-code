@@ -53,7 +53,8 @@ class ModuleDynamicButtonController extends CI_Controller
             "2"=>"Secondary Form",
             "3"=>"Approval (All)",
             "4"=>"Work Flow",
-            "5"=>"Form Audit"
+            "5"=>"Form Audit",
+            "12" => "Schedule-card Calendar", //@kiran@03092025#reschedulebutton - 394460 - Feature - Dynamic Button for Schedule (Re-Schedule)
         );
         $botLocationArray = array(
             "6"=>"Audit Approval (BOT)",

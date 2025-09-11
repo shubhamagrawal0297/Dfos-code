@@ -293,6 +293,29 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                     }
                     //end@kiran@19082025
 
+                    //@kiran@03092025#reschedulebutton - 394460 - Feature - Dynamic Button for Schedule (Re-Schedule) - Pass data of reschedule button
+                    let rescheduleBtnhtml = '';
+                    if(value.reschedule_data){
+                        let current_url = new URL(window.location.href);
+                        // Check if current_url has search parameters
+                        let urlObj = new URL(value.reschedule_data.reschedule_button_url, window.location.origin);
+                        let backBtnParam = urlObj.search ? `&backBtn=${base64Encode(current_url)}` : `?backBtn=${base64Encode(current_url)}`;
+                        let target="";
+                        if(value.reschedule_data.disp_new_tab == 1){
+                            target = 'target="_blank"';
+                        }
+                        let reschedule_form_url = `${value.reschedule_data.reschedule_button_url}${backBtnParam}&botref_schedule_id=${value.fvf_schedule_id}`;
+                        let reschedulestatus_bg = '#2C88D9'; //Default Blue(Pending)
+                        if(value.reschedule_data.reschedule_btn_status == 2){
+                            reschedulestatus_bg = '#59B054'; //Green(Completed)
+                            reschedule_form_url = `${site_url}admin/web/formviaform/main/auditedform/list/detail/${value.reschedule_data.reschedule_audit_id}?backbtn=${base64Encode(current_url)}`;
+                        }
+                        if(value.reschedule_data.reschedule_btn_status > 0){
+                            rescheduleBtnhtml = `<a href="${reschedule_form_url}" ${target} class="btn btn-primary col-md-5" style="width:100%;margin-top:5px;background:${reschedulestatus_bg}">${value.reschedule_data.reschedule_button_name}</a>`;
+                        }
+                    }
+                    //end@kiran@03092025
+
                     let schedule_row = `
                     <div class="row schedule-row scheduleData ${status_class}">
                         <div class="col-md-6 mb-2">
@@ -313,6 +336,7 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                             ${colspace}
                             ${audit_remark_btn}
                             ${is_viewdetail_btn}
+                            ${rescheduleBtnhtml}
                         </div>
                     </div>`;
                     schedule_html += schedule_row;
