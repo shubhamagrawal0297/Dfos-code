@@ -1353,8 +1353,8 @@ $this->load->view("layout/header");
                             let ft_color = "#EB8200";
                             let icon = "document-icon.svg";
                             if(row.information_audit_status == 1){
-                                bg_color = "#DAEEFF";
-                                ft_color = "#3BA8FE";
+                                bg_color = "#32936F29";
+                                ft_color = "#519C66";
                                 icon = "document-cloud.svg";
                             }
                             let fvf_main_form_id = row.fvf_main_form_id;
