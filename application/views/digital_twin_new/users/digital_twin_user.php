@@ -162,6 +162,7 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
                         <th>Modules</th>
                         <th>User Role</th>
                         <th>User type</th>
+                        <th>Department</th>
                         <th>Designation</th> <!-- @maulik@13122024 ## add designation field -->
                         <th>Role Type</th> <!-- @maulik@13122024 ## add role type field -->
                         <th>DOJ</th> <!-- @maulik@13122024 ## add doj field -->
@@ -456,6 +457,9 @@ $showLogHistoryIcon = $this->user_role == 2 ? true : false; #2 = Company Admin
             },
             {
                 data: 'user_type'
+            },
+            {
+                data: 'department'
             },
             {
                 data: 'user_designation'
