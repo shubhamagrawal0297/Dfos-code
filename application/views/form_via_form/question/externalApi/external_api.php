@@ -295,6 +295,18 @@ $this->load->view("layout/header");
                             	
                             </div>
                             <!-- </div> -->
+
+							<!-- @kiran@20052025#externalapijson - 385470 - Feature - Implement Dcode in dfos for external api validation - API-->
+							<div class="form-group mt-3">
+								<label class="form-label" style="width: 100%;"><b>External API JSON </b><small>(Validation JSON)</small></label>
+								<textarea class="form-control" style="margin-left:0px;" name="external_json_data" rows="5"><?= 
+									isset($extapiData['external_json_data'][0]['parameter_value']) ? 
+									htmlspecialchars(json_encode(json_decode($extapiData['external_json_data'][0]['parameter_value']), JSON_PRETTY_PRINT)) : 
+									'' 
+								?></textarea>
+							</div>
+							<!-- end@kiran -->
+							 
 						</div>
 					</div>
 					<div class="m-portlet__foot m-portlet__foot--fit">

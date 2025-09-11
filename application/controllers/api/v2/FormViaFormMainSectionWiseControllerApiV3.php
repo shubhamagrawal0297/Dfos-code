@@ -698,6 +698,9 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             //@kiran@06062025#allowauditresubmit - 386658 - Re-submit this audit
             $is_resubmit_icon = $this->input->post('is_resubmit_icon');
 
+            //@kiran@03092025#reschedulebutton - 394460
+            $botref_schedule_id = trim($this->input->post("botref_schedule_id"));
+
             if(!$user_id || !$fvf_main_form_id || !$form_answer_json)
             {
                 $status = 'incomplete';
@@ -1059,6 +1062,12 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                         $insert_audit['fvf_schedule_id'] = $cloneAuditData->fvf_schedule_id;
                         $insert_audit['fvf_schedule_interval_id'] = $cloneAuditData->fvf_schedule_interval_id;
                     }
+                }
+                //end@kiran
+
+                //@kiran@03092025#reschedulebutton - 394460 - This field will store the fvf_schedule_id value IF reschedule form is filled from calendar screen
+                if($botref_schedule_id){
+                    $insert_audit['bot_engine'] = $botref_schedule_id;
                 }
                 //end@kiran
 

@@ -14,13 +14,22 @@
 <style type="text/css">
     #sample_2 tbody td{
         max-width: 750px !important; 
-        min-width: 100px !important;
+        min-width: 150px !important;
         white-space: normal;
     }
     #sample_2 thead th{
         max-width: 750px !important; 
-        min-width: 100px !important;
+        min-width: 150px !important;
         white-space: normal;
+    }
+    @media (min-width: 992px){
+        .modal-lg {
+            max-width: 1150px !important;
+        }
+    }
+    #sample_2 th:nth-child(4),
+    #sample_2 td:nth-child(4) {
+        width: 200px;
     }
 </style>
 <form id="downtimeForm" action="<?=site_url('admin/things_connect/ThingsConnectReportController/downtimeStore');?>" method="post">
@@ -48,7 +57,7 @@
     </label>
     <div class="row">
         <div class="col-md-12 table-responsive">
-            <table class="table table-bordered display nowrap" style="width:100%" id="sample_2">
+            <table class="table table-bordered display nowrap " style="width:100%" id="sample_2">
                 <thead>
                     <tr>
                     <?php if($cl_model->is_display): ?>
@@ -109,7 +118,7 @@
                         <?php endif;?>
                         <?php if($cl_downtime_reason->is_display): ?>
                             <td>
-                                <select class="form-control resonSelect m-input" name="rejection_id[]" onchange="updateSubReason(this,'<?=($key + 1);?>')" required >
+                                <select class="form-control resonSelect m-input" name="rejection_id[]" onchange="updateSubReason(this,'<?=($key + 1);?>')" required style="width:100%" >
                                     <option value="">Select Reason</option>
                                     <?php if(!empty($rejection_list)) : ?>
                                         <?php foreach ($rejection_list as $rkey => $rvalue) : ?>
@@ -185,7 +194,7 @@
                         <?php endif;?>
                         <?php if($cl_downtime_reason->is_display): ?>
                             <td>
-                                <select class="form-control resonSelect m-input"  name="rejection_id[]" onchange="updateSubReason(this,1)" required >
+                                <select class="form-control resonSelect m-input"  name="rejection_id[]" onchange="updateSubReason(this,1)" required style="width:100%" >
                                     <option value="">Select Reason</option>
                                     <?php if(!empty($rejection_list)) : ?>
                                         <?php foreach ($rejection_list as $rkey => $rvalue) : ?>
@@ -280,7 +289,7 @@
         <?php endif;?>
 
         <?php if($cl_downtime_reason->is_display): ?>
-            row_html += '<td><select class="form-control m-input" id="resonSelect'+q_countar+'" name="rejection_id[]" onchange="updateSubReason(this,'+ q_countar +')" required ><option value="">Select Reason</option><?php if(!empty($rejection_list)) : ?><?php foreach ($rejection_list as $rkey => $rvalue) : ?><option value="<?=$rvalue->id;?>"><?=$rvalue->reason;?></option><?php endforeach; ?><?php endif; ?><option value="123456">Planned Downtime</option><option value="123457">Preventive Maintenance</option><option value="123458">Tool Preventive Maintenance</option><option value="123459">Other Downtime No Plan</option></select></td>';
+            row_html += '<td><select class="form-control m-input" id="resonSelect'+q_countar+'" name="rejection_id[]" onchange="updateSubReason(this,'+ q_countar +')" required style="width:100%" ><option value="">Select Reason</option><?php if(!empty($rejection_list)) : ?><?php foreach ($rejection_list as $rkey => $rvalue) : ?><option value="<?=$rvalue->id;?>"><?=$rvalue->reason;?></option><?php endforeach; ?><?php endif; ?><option value="123456">Planned Downtime</option><option value="123457">Preventive Maintenance</option><option value="123458">Tool Preventive Maintenance</option><option value="123459">Other Downtime No Plan</option></select></td>';
         <?php endif;?>
 
         <?php if($cl_sub_reason->is_display && $is_sub_reason_show && !$report_type): ?>
