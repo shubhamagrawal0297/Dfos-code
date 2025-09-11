@@ -65,16 +65,24 @@ class FormNCassignController extends CI_Controller{
     public function getAssignNcModal($answer_id){
         $data = [];
         $answerjson = $this->input->get('answerJson');
-        $users = $this->db->from('users')
+        $answerjsonData = $answerjson ? json_decode($answerjson) : [];
+        
+        $area_id = $answerjsonData->area_id ? $answerjsonData->area_id : 0;
+        $this->db->from('users')
             ->select('user_id, CONCAT(firstname, " ", lastname) as name')
             ->where('user_status', 0)
             ->where('user_role !=', 2)
+            ->where('department','NC') //ITC based condition
             ->where('deleted_at', '0000-00-00 00:00:00')
-            ->where("FIND_IN_SET('".$this->module_id."', user_modules) !=", 0)
-            ->get()
-            ->result();
+            ->where("FIND_IN_SET('".$this->module_id."', user_modules) !=", 0);
+        if($area_id){
+            $this->db->where("user_id IN (SELECT user_id FROM user_areas WHERE area_id = {$area_id})");
+        }
+        $usersQ = $this->db->get();
+        $users = $usersQ->result();
+
         $data['nc_users'] = $users;
-        $data['answerData'] = $answerjson ? json_decode($answerjson) : [];
+        $data['answerData'] = $answerjsonData;
         $this->load->view('form_via_form/webaudit/tasktome/ncassign/assign_nc_modal',$data);
     }
     public function ncAssignStore(){

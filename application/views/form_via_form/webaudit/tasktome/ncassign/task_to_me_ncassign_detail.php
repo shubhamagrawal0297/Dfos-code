@@ -151,7 +151,7 @@
         $('#sample_1').DataTable({
             "paging":   true,
             "ordering": false,
-            "info":     false
+            //"info":     false
         });
     });
 </script>

@@ -170,6 +170,7 @@ class FormNCassignApiController extends REST_Controller {
             $user_id = $this->input->get("user_id");
             $fvf_main_audit_id = $this->input->get("fvf_main_audit_id");
             $module_id = $this->input->get("module_id");
+            $offset = $this->input->get('offset');
 
             // ✅ Validate required parameters
             $param_req = ['user_id','fvf_main_audit_id','module_id'];
@@ -197,11 +198,14 @@ class FormNCassignApiController extends REST_Controller {
             }
 
             // ✅ Prepare request object
+            $pagelimit = 1000;
             $arg = (object) [
                 "user_id"        => $user_id,
                 "fvf_main_audit_id" => $fvf_main_audit_id,
                 "module_id" => $module_id,
                 "decodedToken"   => $decodedToken,
+                "offset" => $offset,
+                "pagelimit" => $pagelimit
             ];
 
             // ✅ Fetch audits
@@ -497,14 +501,15 @@ class FormNCassignApiController extends REST_Controller {
             // endif;
             
             // Get total NCs for this audit
-            $totalNCs = $this->db->select('COUNT(fvf_main_ans_id) as count')
+            $totalNCData = $this->db->select('COUNT(fvf_main_ans_id) as count,fvf_main_form_id')
                 ->from('form_via_form_main_audit_answers')
                 ->where('is_nc_marked',1)
                 ->where('task_status',2)
                 ->where('fvf_main_audit_id',$fvf_main_audit_id)
                 ->where('deleted_at','0000-00-00 00:00:00')
                 ->get()
-                ->row()->count;
+                ->row();
+            $totalNCs = $totalNCData->count;
 
             // Get approved NCs at stage 3
             $approvedNCs = $this->db->select('COUNT(DISTINCT ans.fvf_main_ans_id) as count')
@@ -522,8 +527,17 @@ class FormNCassignApiController extends REST_Controller {
             
             // Validate
             if ($totalNCs > 0 && $totalNCs == $approvedNCs) {
+                //Find factory manager form-id
+                $factoryapr_formname = 'Factory Mgr - Approval Form';
+                $factFormData = $this->db->select('fvf_main_form_id')
+                    ->from('form_via_form_main_forms')
+                    ->where('linked_main_form',$totalNCData->fvf_main_form_id)
+                    ->where('deleted_at','0000-00-00 00:00:00')
+                    ->where('fvf_main_form_name',$factoryapr_formname)
+                    ->get()
+                    ->row();
                 //Enable factory manager approval form
-                $factorymgr_formid = 8743;
+                $factorymgr_formid = $factFormData->fvf_main_form_id;
                 $updateSts = array(
                     "is_auditable" => 1
                 );

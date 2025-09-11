@@ -1375,7 +1375,7 @@ Class Form_task_model extends CI_Model {
         return $data;
     }
     public function auditDetailNCassign($arg){
-        $answers = $this->db->select('a.fvf_main_audit_id,a.fvf_main_ans_id,a.fvf_main_field_name,a.fvf_section_name, a.answer, a.user_id , a.created_at , a.task_status , a.task_responsibility_id , a.task_target_date , a.task_assigned_at , a.task_completion_at , CONCAT(u.firstname," ",u.lastname) as task_responsibility_name, 
+        $this->db->select('a.fvf_main_audit_id , adt.area_id ,a.fvf_main_ans_id,a.fvf_main_field_name,a.fvf_section_name, a.answer, a.user_id , a.created_at , a.task_status , a.task_responsibility_id , a.task_target_date , a.task_assigned_at , a.task_completion_at , CONCAT(u.firstname," ",u.lastname) as task_responsibility_name, 
         (
             CASE 
                 WHEN 
@@ -1386,14 +1386,17 @@ Class Form_task_model extends CI_Model {
                     a.task_status = 0 THEN "Pending" END) 
             as nc_status_name
         ')
-            ->from('form_via_form_main_audit_answers a')
-            ->join('form_via_form_main_audits adt','a.fvf_main_audit_id = adt.fvf_main_audit_id','inner')
-            ->join('users u', 'a.task_responsibility_id = u.user_id', 'LEFT')
-            ->where('a.deleted_at', '0000-00-00 00:00:00')
-            ->where('a.fvf_main_audit_id', $arg->fvf_main_audit_id)
-            ->where('adt.module_id', $arg->module_id)
-            ->get()
-            ->result();
+        ->from('form_via_form_main_audit_answers a')
+        ->join('form_via_form_main_audits adt','a.fvf_main_audit_id = adt.fvf_main_audit_id','inner')
+        ->join('users u', 'a.task_responsibility_id = u.user_id', 'LEFT')
+        ->where('a.deleted_at', '0000-00-00 00:00:00')
+        ->where('a.fvf_main_audit_id', $arg->fvf_main_audit_id)
+        ->where('adt.module_id', $arg->module_id);
+        if ($arg->offset !== '') {
+            $this->db->limit($arg->pagelimit, $arg->offset);
+        }
+        $query = $this->db->get();
+        $answers = $query->result();
         if(empty($answers)){
             return [];
         }
