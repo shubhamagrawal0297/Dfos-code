@@ -121,6 +121,21 @@ class ModuleDynamicButtonController extends CI_Controller
             redirect($_SERVER['HTTP_REFERER']);
         }
 
+        //@kiran@03092025#reschedulebutton - 394460 - Feature - Dynamic Button for Schedule (Re-Schedule) - Prevent user to create unique button checksheet wise for schedule calendar card
+        if(is_array($ttmLocation) && in_array(12,$ttmLocation) && !$modules_url_id){
+            $checkalready = $this->db->select('modules_url_id')
+                ->from('modules_url')
+                ->where('checksheet_id',$checksheetId)
+                ->where("FIND_IN_SET(12, is_button_location) > 0")
+                ->get()
+                ->row();
+            if($checkalready){
+                $this->session->set_flashdata('error', 'Record already exists for selected location & checksheet.');
+                redirect($_SERVER['HTTP_REFERER']);
+            }
+        }
+        //end
+
         // tasktome_location array to a string
         $ttmLocationStr = !empty($ttmLocation) ? implode(',', $ttmLocation) : '';
         // echo '<pre>';print_r($ttmLocationStr); echo '</pre>';exit;
