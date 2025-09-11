@@ -1337,7 +1337,7 @@ $this->load->view("layout/header");
                                 icon = "document-cloud.svg";
                             }
                             let fvf_main_form_id = row.fvf_main_form_id;
-                            return `<a href="${row.info_audit_url}" style="color:${ft_color};background-color:${bg_color};    border-color: ${bg_color};" class="btn ${row.information_audit_status == 1 ? 'btn-success' : 'btn-warning'} font-weight-bold"><img src="<?= site_url(); ?>/assets/image_used/${icon}"  class="mr-2" width="16px" >${data}</a>`;
+                            return `<a href="${row.info_audit_url}" style="color:${ft_color};background-color:${bg_color};    border-color: ${bg_color};" class="btn ${row.information_audit_status == 1 ? '' : 'btn-warning'} font-weight-bold"><img src="<?= site_url(); ?>/assets/image_used/${icon}"  class="mr-2" width="16px" >${data}</a>`;
                         }
                         return "";
                     }
