@@ -500,4 +500,10 @@
         box-sizing: border-box;
         width: 100%;
     }
+
+    .deleteIcon.disabled {
+        pointer-events: none;   /* Prevent click */
+        opacity: 0.5;           /* Visual indication of being disabled */
+        cursor: not-allowed;
+    }
 </style>

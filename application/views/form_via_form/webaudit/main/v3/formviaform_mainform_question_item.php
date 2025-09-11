@@ -104,7 +104,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
 
 <!-- Audit Question Div -->
 <!-- //@mitesh@26052025 id=is_process_termination_1" changed with class and repeat-section-count attribute so it can works find for repeat section part-->
-<div class="<?= $columnstyle; ?> audit-question-div mt-1 is_process_termination_<?= $question_count; ?>" repeat-section-count="<?= $uniqueSectionCount ?>">
+<div class="<?= $columnstyle; ?> audit-question-div mt-1 is_process_termination_<?= $question_count; ?>" repeat-section-count="<?= $uniqueSectionCount ?>" data-is-repeat-question="<?=isset($is_repeat_question)?$is_repeat_question:0?>">
     <div class="form-group m-form__group row">
         <!-- Question Div -->
         <div class="question-div question_div_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>">
@@ -137,7 +137,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                     if(isset($uniqueQuestionCount) && $uniqueQuestionCount>0)
                     {
                         ?>
-                        <i title="Delete" class="fa fa-times deleteIcon" onclick="removeRepeatedQuestion(<?= $value->fvf_main_field_id; ?>, <?= $uniqueSectionCount; ?>, <?= $uniqueQuestionCount; ?>,'<?= $value_sec->fvf_section_id; ?>')   "></i>
+                        <i title="Delete" class="fa fa-times deleteIcon delete-repeat-question-<?= $question_count; ?>" onclick="removeRepeatedQuestion(<?= $value->fvf_main_field_id; ?>, <?= $uniqueSectionCount; ?>, <?= $uniqueQuestionCount; ?>,'<?= $value_sec->fvf_section_id; ?>')   "></i>
                         <?php
                     }
                     ?>

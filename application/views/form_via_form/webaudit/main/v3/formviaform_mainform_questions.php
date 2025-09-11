@@ -121,12 +121,12 @@
         if(!$isSameQuestion)
         {
             ?>
-            <div id="questioncloneAppendDiv<?= $value_sec->fvf_section_id; ?>_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount?>_<?= $key ?>"style="width: 100%;"></div>
+            <div id="questioncloneAppendDiv<?= $value_sec->fvf_section_id; ?>_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount?>_<?= $key ?>" style="width: 100%;"></div>
             <?php if($value->is_repeat_question == 1) { ?>
-            <div class="row col-md-12">
+            <div class="row col-md-12 terminate_repeat_btn_<?= $question_count+1; ?>">
                 <div class="form-group m-form__group">
                     <button type="button" class="btn default btn-repeat-question mb-3" style="box-shadow:0px 0px 5px 0px black !important" 
-                    onclick="return repeatQuestion(this,<?= $value_sec->fvf_section_id; ?>,<?= $value->fvf_main_field_id; ?>,'<?= $other_data->fvf_main_form_id; ?>', <?=$uniqueSectionCount;?>,'<?= $key ?>')"><i class="fa fa-plus mr-2"></i><?= $value->repeat_question_label?$value->repeat_question_label:'Repeat Question' ?></button> 
+                    onclick="return repeatQuestion(this,<?= $value_sec->fvf_section_id; ?>,<?= $value->fvf_main_field_id; ?>,'<?= $other_data->fvf_main_form_id; ?>', <?=$uniqueSectionCount;?>,'<?= $key ?>','<?= $question_count?>')"><i class="fa fa-plus mr-2"></i><?= $value->repeat_question_label?$value->repeat_question_label:'Repeat Question' ?></button> 
                 </div>
             </div>
             <?php

@@ -461,6 +461,11 @@ class FormViaFormWebAuditNewController extends CI_Controller
         // add linked_mainaudit_id for secondary form #vipin@15may2023
         $linked_mainaudit_id = $this->input->get("linked_mainaudit_id");
 
+        //@kiran@03092025#reschedulebutton - 394460 - Feature - Dynamic Button for Schedule (Re-Schedule) - Pass data of reschedule button
+        $botref_schedule_id = $this->input->get("botref_schedule_id");
+        $data['botref_schedule_id'] = $botref_schedule_id;
+        //end@kiran@03092025#reschedulebutton
+
         //NC form
         $data['nc_id'] = $nc_id;
 
@@ -487,7 +492,12 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $is_resubmit_icon = $is_resubmit_icon ? 1 : 0;
         $data['is_resubmit_icon'] = $is_resubmit_icon;
 
-        $url = site_url() . "api/v3/formviaform/questions?fvf_main_form_id=" . $fvf_main_form_id . "&user_id=" . $this->user_id . "&fvf_section_id=" . $fvf_section_id . "&fvf_main_audit_id=" . $fvf_main_audit_id . "&is_clone_icon=" . $is_clone_icon . "&is_draft_audit=$is_draft_audit&linked_mainaudit_id=$linked_mainaudit_id&is_open_url=$is_open_url&is_resubmit_icon=$is_resubmit_icon"; //@mitesh@saveasdraft@30072024 -- added lined_main_audit_id to check if linked main audit id draft exist or not - to show draft popup 
+        /*
+        ** @mitesh@saveasdraft@30072024 -- added lined_main_audit_id to check if linked main audit id draft exist or not - to show draft popup 
+        ** @mitesh@10092025#PassAlarmIdInQuestionListAPI - Added alarm_id in question list api
+        */
+
+        $url = site_url() . "api/v3/formviaform/questions?fvf_main_form_id=" . $fvf_main_form_id . "&user_id=" . $this->user_id . "&fvf_section_id=" . $fvf_section_id . "&fvf_main_audit_id=" . $fvf_main_audit_id . "&is_clone_icon=" . $is_clone_icon . "&is_draft_audit=$is_draft_audit&linked_mainaudit_id=$linked_mainaudit_id&is_open_url=$is_open_url&is_resubmit_icon=$is_resubmit_icon&alarm_id=$alarm_id"; //@mitesh@saveasdraft@30072024 -- added lined_main_audit_id to check if linked main audit id draft exist or not - to show draft popup 
         $apidata = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
 
         //echo "<pre>";print_r($apidata);die;
@@ -3700,6 +3710,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $is_clone_icon = $this->input->post('is_clone_icon');
         $is_draft_audit = $this->input->post('is_draft_audit');
         $linked_mainaudit_id = $this->input->post('linked_mainaudit_id');
+        $question_count = $this->input->post('question_count');
 
         $is_open_url = $this->input->post('is_open_url');
 
@@ -3730,7 +3741,9 @@ class FormViaFormWebAuditNewController extends CI_Controller
                     'columnstyle' => $columnstyle,
                     'responsibility_list' => $apidata_responsbility,
                     'other_data' => $other_data, #@mitesh@16012025 - #Answer_Formula
-                    'repeat_section_call' => 1 #@mitesh@30012025 - #TotalScroreRepeatSection
+                    'repeat_section_call' => 1, #@mitesh@30012025 - #TotalScroreRepeatSection
+                    'question_count' => ($question_count."_1"),
+                    "is_repeat_question" => 1
                 ], true);
 
                 $response = [
