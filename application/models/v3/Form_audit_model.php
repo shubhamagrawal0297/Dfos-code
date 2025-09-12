@@ -739,7 +739,7 @@ class Form_audit_model extends CI_Model
         $objectpass = array(
             "Ticket No" => $auditData->fvf_main_audit_id,
             "Audited By" => $auditData->audited_by_name,
-            "Audit Date" => date('d/m/Y h:i A', strtotime($auditData->updated_at)),
+            "Audit Date" => date('d/m/Y h:i A', strtotime($auditData->created_at)), //@kiran@12092025 - Changed auditdate display parameter from updated to created to resolve minda issue
             "Site" => $infra_data->site_name,
             "Plant" => $infra_data->plant_name,
             "Area" => $infra_data->area_name,
@@ -1213,7 +1213,7 @@ class Form_audit_model extends CI_Model
         $infra_object = array(
             "Ticket No" => $auditData->fvf_sub_audit_id,
             "Audited By" => $auditData->audited_by_name,
-            "Audit Date" => date('d/m/Y h:i A', strtotime($auditData->updated_at)),
+            "Audit Date" => date('d/m/Y h:i A', strtotime($auditData->created_at)), //@kiran@12092025 - Changed auditdate display parameter from updated to created to resolve minda issue
         );
 
         $other_data = array("infra_object" => $infra_object, "auditor_signature" => '', "auditQRcode" => $auditQRcode, "approval_data" => $approval_data, "fvf_sub_form_id" => $auditData->fvf_sub_form_id, "fvf_sub_form_name" => $auditData->fvf_sub_form_name, "module_id" => $auditData->module_id);
