@@ -229,8 +229,7 @@ class FormNCassignApiController extends REST_Controller {
             {
                 $audit = $this->initializeApprovalFlags($audit);
 
-                if ($audit->task_status > 1) 
-                {
+                if ($audit->task_status > 1)  { //NC assigned
                     // Process Approvals sequentially
                     $qualityApr = $this->getApprovalData($audit, 1, 'quality_mgr', $userDepartment, 'qps');
                     if ($qualityApr) {
@@ -247,6 +246,11 @@ class FormNCassignApiController extends REST_Controller {
                         }
                     }
                 }
+                
+                if($audit->task_status == 0){ //NC not assigned
+                    $audit->is_ncassign_btn = 1; //Allow user to assign NC
+                }
+
                 $data[] = $audit;
             }
 
@@ -276,6 +280,8 @@ class FormNCassignApiController extends REST_Controller {
 
         $audit->is_cps_apr_btn       = 0;
         $audit->cps_apr_status_name  = "Pending";
+
+        $audit->is_ncassign_btn = 0; //NC assign button flag
 
         return $audit;
     }

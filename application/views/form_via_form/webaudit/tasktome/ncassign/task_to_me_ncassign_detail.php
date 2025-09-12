@@ -70,10 +70,10 @@
                                         <td><?= $answerData->fvf_main_field_name ?></td>
                                         <td><?= $answerData->answer; ?></td>
                                         <td>
-                                            <?php if($answerData->task_status > 0):?>
-                                                <b>NC user :</b> <?=$answerData->task_responsibility_name;?>
-                                            <?php else: ?>
+                                            <?php if($answerData->is_ncassign_btn == 1):?>
                                                 <button class="btn btn-sm btn-primary assignNCBtn" type="button" rel="<?=$answerData->fvf_main_ans_id;?>" data-rel='<?=$answerJson;?>'>Assign NC</button>
+                                            <?php else:?>
+                                                <b>NC user :</b> <?=$answerData->task_responsibility_name;?>
                                             <?php endif;?>
                                         </td>
                                         <td> <?=$answerData->nc_status_name;?> </td>
