@@ -32,6 +32,8 @@ class FormViaFormMainQuestionController extends CI_Controller
         $this->company_id = $this->session->userdata('company_data')['company_id'];
         $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
         $this->plant_id = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
+
+        $this->selected_theme = isset($this->session->userdata("is_user_logged_in")['selected_theme']) ? $this->session->userdata("is_user_logged_in")['selected_theme'] : 1;
     }
 
     /** New Design **/
@@ -1547,6 +1549,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             $fvf_nc_users = $fvf_nc_users ? implode(',', $fvf_nc_users) : null;
             $updateArray = array("fvf_nc_users" => $fvf_nc_users);
             $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $updateArray);
+            $this->session->set_flashdata('success', 'Checksheet Control Updated Successfully.');
         }
         redirect($_SERVER['HTTP_REFERER']);
     }
@@ -1750,7 +1753,14 @@ class FormViaFormMainQuestionController extends CI_Controller
         //print_r($data);
 
         $data['global_tags'] = $this->FormViaFormMainModel->globalTagsForChecksheet(array("fvf_main_form_id" => $fvf_main_form_id, "module_id" => $this->module_id));
-        $this->load->view('form_via_form/main/new/form_via_form_main_field_sections', $data);
+
+        //@bhavesh@01092025 - New design for section questions
+        if($this->selected_theme == 2){
+            $this->load->view('form_via_form/main/new/form_via_form_main_field_sections_new', $data);
+        } else {
+            $this->load->view('form_via_form/main/new/form_via_form_main_field_sections', $data);
+        }
+        
     }
     // @maulik@11072024 - view section setting
     public function viewSectionSettings()
@@ -1832,7 +1842,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         redirect($_SERVER['HTTP_REFERER']);
     }
 
-    public function mainSectionQuestions($fvf_main_form_id, $fvf_section_id)
+    public function mainSectionQuestionsOld($fvf_main_form_id, $fvf_section_id)
     {
 
         $mainform = $this->Sitefunction->fetchData("form_via_form_main_forms", array("fvf_main_form_id" => $fvf_main_form_id), "fvf_main_form_name,fvf_main_form_id,fvf_form_main_question,is_display_resource,is_esg_form,fvf_nc_users,is_hira_checksheet,fvf_main_nc_label_first,fvf_main_nc_label_second,fvf_main_nc_label_third,fvf_main_nc_label_fourth,assigned_users,fvf_main_question_specification_first,fvf_main_question_specification_second,fvf_main_question_specification_third,fvf_main_question_specification_fourth,fvf_main_question_specification_fifth")[0] ?? "";
@@ -2367,6 +2377,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         redirect($_SERVER['HTTP_REFERER']);
     }
 
+    
     /* Planned value*/
     public function plannedValueView($question_id)
     {
@@ -2432,6 +2443,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             $selfNcApprove = ($selfNcApprove == 'on') ? 1 : 0;
             $updateArray = array("fvf_nc_approvers" => trim($fvf_nc_approvers), "is_self_nc_approve" => $selfNcApprove);
             $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $updateArray);
+            $this->session->set_flashdata('success', 'Checksheet Control Updated Successfully.');
         }
         redirect($_SERVER['HTTP_REFERER']);
     }
@@ -2443,6 +2455,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         if ($fvf_main_form_id) {
             $updateArray = array("nc_form_id" => $nc_form_id ?? NULL);
             $this->Sitefunction->updateData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id, $updateArray);
+            $this->session->set_flashdata('success', 'Checksheet Control Updated Successfully.');
         }
         redirect($_SERVER['HTTP_REFERER']);
     }
@@ -2561,7 +2574,20 @@ class FormViaFormMainQuestionController extends CI_Controller
         endif;
         /*end*/
 
-        $this->load->view('form_via_form/main/checksheet_control_detail', $data);
+        $user_data = $this->session->userdata("is_user_logged_in");
+        $selected_theme = isset($user_data['selected_theme']) ? $user_data['selected_theme'] : 1;
+
+        if(isset($selected_theme) && $selected_theme == 2){
+ 
+          $this->load->view('form_via_form/main/checksheet_control_detail', $data);
+       
+        }else{
+ 
+            $this->load->view('form_via_form/main/checksheet_control_detail_old_ui', $data);
+        }
+
+        
+          
     }
     // Nilesh 18/04/2023
     public function checksheetSubmissionAdd()
@@ -2840,7 +2866,13 @@ class FormViaFormMainQuestionController extends CI_Controller
         // $data['section_data'] = $this->Sitefunction->fetchData("form_via_form_main_sections",array("fvf_section_id"=>$fvf_section_id),'fvf_section_id,fvf_section_name')[0] ?? "";
         // echo "<pre>"; print_r($data['question_data']); die;
 
-        $this->load->view('form_via_form/main/new/form_via_form_main_field_sectionwise_new', $data);
+        //@bhavesh@01092025 - New design for section questions
+        if($this->selected_theme == 2){
+            $this->load->view('form_via_form/main/new/form_via_form_main_field_sectionwise_newV1', $data);
+        } else {
+            $this->load->view('form_via_form/main/new/form_via_form_main_field_sectionwise_new', $data);
+        }
+        
     }
 
     public function getQuestionPopUp()
@@ -8387,7 +8419,14 @@ class FormViaFormMainQuestionController extends CI_Controller
             'modDept' => $modDept,
             'workflowApproveStatus' => $workflowApproveStatus[0]->workflow_approve_status
         ];
-        $this->load->view('form_via_form/main/new/upload_excel', $data);
+
+        //@bhavesh@01092025 - New design for section questions
+        if($this->selected_theme == 2){
+            $this->load->view('form_via_form/main/new/upload_excel_new', $data);
+        } else {
+            $this->load->view('form_via_form/main/new/upload_excel', $data);
+        }
+        
         // }
         // else
         // {
@@ -12233,6 +12272,9 @@ class FormViaFormMainQuestionController extends CI_Controller
                         'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
                         'is_color_flag' => '#ff7d7d' #mitesh16072024 - Color hex code
                     ],
+                    /*
+                    * * OK - OPFI option commented as per requirement @mitesh@02092025
+                    *
                     "OK - OPFI" => [
                         'question' => [
                             'question_name' => 'Category of NCs',
@@ -12245,6 +12287,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                         'enable_color_code_flag' => 1, #mitesh@16072024 - Enable color code
                         'is_color_flag' => '#fce49c' #mitesh16072024 - Color hex code
                     ]
+                    */
                 ];
 
                 $chunkSize = 100;  // Set the chunk size (number of rows to process at a time)

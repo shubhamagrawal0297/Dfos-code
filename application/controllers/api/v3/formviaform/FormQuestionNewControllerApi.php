@@ -197,6 +197,7 @@ class FormQuestionNewControllerApi extends REST_Controller
             //@kiran@02082024#saveasdraftapikiran
             $is_draft_audit = trim($this->input->get("is_draft_audit"));
             $is_open_url = trim($this->input->get("is_open_url")); //@mitesh@18092024
+            $alarm_id = trim($this->input->get("alarm_id")); //@mitesh@10092025#PassAlarmIdInQuestionListAPI
 
             $param_req = ['user_id', 'fvf_main_form_id'];
             $param_error = $this->authorizationcheck->checkRequiredParameters($param_req, 'get');
@@ -491,6 +492,7 @@ class FormQuestionNewControllerApi extends REST_Controller
                             $api_url .= '&token=' . $token; 
                             $api_url .= '&url=' . site_url();
                             $api_url .= '&linked_mainaudit_id=' . (isset($auditData) && isset($auditData->linked_mainaudit_id) && $auditData->linked_mainaudit_id ? $auditData->linked_mainaudit_id : $linked_mainaudit_id); // @maulik@15042025 - ##linked_mainaudit_id
+                            $api_url .= '&alarm_id=' . ($alarm_id); // @mitesh@10092025#PassAlarmIdInQuestionListAP
                             $api_url .= '&fvf_main_audit_id=' . $fvf_main_audit_id; // @maulik@15042025 - ##linked_mainaudit_id
                             $apiArg = array("api_url" => $api_url, "api_param_name" => $question->api_param_name, "api_parameters" => $question->api_parameters, "company_id" => $decodedToken->company_id);
                         // end
