@@ -142,16 +142,50 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
             {
                 $url.="?rel_option_id=$rel_opt_question_id"; // @mitesh@02072025#HiddenQuestionDrillDown
             }
+
+            #ActivityLog-start
+            $logData = [
+                "action"=>"Dropdown Question Update",
+                "table_name"=>"form_via_form_main_fields_opt_questions",
+                "table_id"=>$data_insert_id,
+                "log_type"=>'dropdown_question_update',
+                "existing_entry"=>null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+
         }else{
             $insert_question['created_at'] = CURRENT_DATETIME;
-            $insert_question['updated_at'] = CURRENT_DATETIME; 
+            //$insert_question['updated_at'] = CURRENT_DATETIME; 
             $data_insert_id = $this->Sitefunction->insertData("form_via_form_main_fields_opt_questions",$insert_question);
             $this->session->set_flashdata('success', 'Inserted Successfully.');
+
+            #ActivityLog-start
+            $logData = [
+                "action"=>"Dropdown Question Insert",
+                "table_name"=>"form_via_form_main_fields_opt_questions",
+                "table_id"=>$data_insert_id,
+                "log_type"=>'dropdown_question_insert',
+                "existing_entry"=>null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
         }
 
         if($answer_option){
             $ans_opt_question_ids = $this->input->post('ans_opt_question_id'); 
-            $this->Sitefunction->softDeleteData("form_via_form_main_fields_opt_question_options","opt_question_id",$data_insert_id); #@mitesh@14072025#BugDeleteHiddenOptions - Soft deleted the exising options
+            $affectedRows = $this->Sitefunction->softDeleteData("form_via_form_main_fields_opt_question_options","opt_question_id",$data_insert_id); #@mitesh@14072025#BugDeleteHiddenOptions - Soft deleted the exising options
+            
+            #ActivityLog-start
+            $logData = [
+                "action"=>"Dropdown Soft Delete 1",
+                "table_name"=>"form_via_form_main_fields_opt_question_options",
+                "table_id"=>$data_insert_id,
+                "log_type"=>'dropdown_question_option_delete',
+                "additional_data"=>'Affected Rows: '.$affectedRows,
+                "existing_entry"=>null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            #ActivityLog-end
+
             foreach ($answer_option as $key => $value) {
                 $ans_option_value_name = isset($ans_option_value[$key]) ? $ans_option_value[$key] : "";
                 $insert_option = array(
@@ -172,6 +206,7 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
                 }
                 else
                 {
+                    $insert_option['created_at'] = CURRENT_DATETIME;
                     $this->Sitefunction->insertData("form_via_form_main_fields_opt_question_options",$insert_option);
                 }                
             }
@@ -208,15 +243,45 @@ class FormViaFormMainQuestionOptionController extends CI_Controller {
             $nextLevelQuestions = $nextLevelQuestionQuery->result();
             foreach($nextLevelQuestions as $nextLevelQuestion) {
                 // Step 2 - Soft delete next level question options
-                $this->Sitefunction->softDeleteData("form_via_form_main_fields_opt_question_options", "opt_question_id", $nextLevelQuestion->opt_question_id);
-
+                $affectedRows = $this->Sitefunction->softDeleteData("form_via_form_main_fields_opt_question_options", "opt_question_id", $nextLevelQuestion->opt_question_id);
+                #ActivityLog-start
+                $logData = [
+                    "action"=>"Dropdown Soft Delete 2",
+                    "table_name"=>"form_via_form_main_fields_opt_question_options",
+                    "table_id"=>$nextLevelQuestion->opt_question_id,
+                    "log_type"=>'dropdown_question_option_delete',
+                    "additional_data"=>'Affected Rows: '.$affectedRows,
+                    "existing_entry"=>null
+                ];
+                $this->ActivityLogModel->log_activity($logData);
+                
                 // Step 3 - Soft delete next level questions
-                $this->Sitefunction->softDeleteData("form_via_form_main_fields_opt_questions", "rel_option_id", $nextLevelQuestion->rel_option_id);
+                $affectedRows = $this->Sitefunction->softDeleteData("form_via_form_main_fields_opt_questions", "rel_option_id", $nextLevelQuestion->rel_option_id);
+
+                #ActivityLog-start
+                $logData = [
+                    "action"=>"Soft Delete 3",
+                    "table_name"=>"form_via_form_main_fields_opt_questions",
+                    "table_id"=>$nextLevelQuestion->rel_option_id,
+                    "log_type"=>'dropdown_question_delete',
+                    "additional_data"=>'Affected Rows: '.$affectedRows,
+                    "existing_entry"=>null
+                ];
+                $this->ActivityLogModel->log_activity($logData);
             }
 
             // Step 4 - Soft delete the main question option
-            $this->Sitefunction->softDeleteData("form_via_form_main_fields_opt_question_options","ans_opt_question_id",$id);
-
+            $affectedRows = $this->Sitefunction->softDeleteData("form_via_form_main_fields_opt_question_options","ans_opt_question_id",$id);
+            #ActivityLog-start
+            $logData = [
+                "action"=>"Dropdown Soft Delete 4",
+                "table_name"=>"form_via_form_main_fields_opt_question_options",
+                "table_id"=>$id,
+                "log_type"=>'dropdown_question_option_delete',
+                "additional_data"=>'Affected Rows: '.$affectedRows,
+                "existing_entry"=>null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
         }
     }
 

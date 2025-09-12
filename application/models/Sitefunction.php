@@ -616,7 +616,9 @@ class SiteFunction extends CI_Model
             'deleted_at'=>date("Y-m-d H:i:s")
         ];
 
-        return $this->db->update($this->$tablename,$updateData);
+        $this->db->update($this->$tablename,$updateData);
+
+        return $this->db->affected_rows();
     }
 
     public function getIdWiseData($table, $fieldname, $id)
