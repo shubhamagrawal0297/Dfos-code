@@ -734,7 +734,7 @@ $this->load->view("layout/header");
                                         <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">
                                     </a>
                                     <div class="dropdown-menu dropdown-menu-right">
-                                        <a title="Edit" class="dropdown-item" href="<?=site_url();?>admin/formviaform/option/question/add/<?=$fvf_main_field_id;?>?opt_question_id=<?=$value->opt_question_id;?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>
+                                        <a title="Edit" class="dropdown-item" href="<?=site_url();?>admin/formviaform/option/question/add/<?=$fvf_main_field_id;?>?opt_question_id=<?=$value->opt_question_id;?>&rel_option_id=<?=$rel_option_id?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>
                                         <a title="Delete" class="dropdown-item" href="<?=site_url();?>admin/formviaform/option/question/delete/<?=$value->opt_question_id;?>" onclick="return confirm('Are you sure want to delete?')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
                                         <?php
                                         if($value->answer_type == "Dropdown" && !$rel_option_id)
