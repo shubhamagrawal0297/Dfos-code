@@ -556,9 +556,9 @@ class SiteFunction extends CI_Model
 
     public function insertData($table, $data1)
     {
-        //remove html js tags
+        //remove html js tags //@kiran@12092025 - Bot conf added here to resolve json add issue
         $data = array();
-        $exclude_fields = array("flowdata", "trigger_condition", "form_unique_number");
+        $exclude_fields = array("flowdata", "trigger_condition", "form_unique_number","bot_conf");
         foreach ($data1 as $key => $value):
             if ($key == "csrf_token") {
                 continue;
@@ -579,9 +579,9 @@ class SiteFunction extends CI_Model
 
     public function updateData($table, $id_field_name, $id, $data1)
     {
-        //remove html js tags
+        //remove html js tags //@kiran@12092025 - Bot conf added here to resolve json add issue
         $data = array();
-        $exclude_fields = array("flowdata", "trigger_condition", "form_unique_number");
+        $exclude_fields = array("flowdata", "trigger_condition", "form_unique_number","bot_conf");
         foreach ($data1 as $key => $value):
             if ($key == "csrf_token") {
                 continue;
