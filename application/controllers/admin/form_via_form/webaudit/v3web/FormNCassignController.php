@@ -5,13 +5,20 @@ class FormNCassignController extends CI_Controller{
     
     public function __construct(){
         parent::__construct();
-        if (!isset($this->session->userdata("is_user_logged_in")['USER_ID']) && !$is_open_url) {
+        if (!isset($this->session->userdata("is_user_logged_in")['USER_ID'])) {
             redirect("login", 'refresh');
             die();
         }
         $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
         $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
         $this->Authorization = $this->AuditDashModel->getUserAuthToken($this->user_id);
+    }
+    
+    public function __destruct() {
+        // Close database connection if it exists
+        if (isset($this->db) && is_object($this->db)) {
+            $this->db->close();
+        }
     }
 
     //@kiran@09092025#ncassigntab_itc
@@ -31,6 +38,7 @@ class FormNCassignController extends CI_Controller{
         $data['audits'] = $apidata->Root;
         $data['activebtn'] = $activebtn;
         $data['dynamic_labels'] = $dynamic_labels;
+        $data['is_more_data']  =  $apidata->is_more_data;
         $this->load->view('form_via_form/webaudit/tasktome/ncassign/task_to_me_ncassign_list',$data);
     }
     public function ncAssignAuditListFilter()
