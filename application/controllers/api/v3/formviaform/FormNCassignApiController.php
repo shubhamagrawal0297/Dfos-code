@@ -224,6 +224,20 @@ class FormNCassignApiController extends REST_Controller {
                 ], 404);
             }
 
+            //Check is Factory manager form submitted IF yes then hide NC assign button
+            $factFormData = $this->findFactoryManagerForm(["main_form_id"=>$audits[0]->fvf_main_form_id]);
+            $isFactFormAudited = false;
+            if($factFormData){
+                $isFactFormAudited = $this->db->select('fvf_main_audit_id')
+                    ->from('form_via_form_main_audits')
+                    ->where('deleted_at','0000-00-00 00:00:00')
+                    ->where('linked_mainaudit_id',$audits[0]->fvf_main_audit_id)
+                    ->where('fvf_main_form_id',$factFormData->fvf_main_form_id)
+                    ->get()
+                    ->row();
+            }
+            //end
+            
             $data = [];
             foreach ($audits as $audit) 
             {
@@ -248,7 +262,11 @@ class FormNCassignApiController extends REST_Controller {
                 }
                 
                 if($audit->task_status == 0){ //NC not assigned
-                    $audit->is_ncassign_btn = 1; //Allow user to assign NC
+                    $audit->is_ncassign_btn = 1; //Allow user to assign NC (NC assign) button
+                    //Check is factory manager form submitted
+                    if($factFormData && $isFactFormAudited){
+                        $audit->is_ncassign_btn = 0; //Hide NC assign button if Factory mgr form is submitted
+                    }
                 }
 
                 $data[] = $audit;
@@ -281,6 +299,12 @@ class FormNCassignApiController extends REST_Controller {
         $audit->is_cps_apr_btn       = 0;
         $audit->cps_apr_status_name  = "Pending";
 
+        if($audit->task_status == 0){ //NC not assigned
+            $audit->qps_apr_status_name  = "NA";
+            $audit->ops_apr_status_name  = "NA";
+            $audit->cps_apr_status_name  = "NA";
+        }
+        
         $audit->is_ncassign_btn = 0; //NC assign button flag
 
         return $audit;
@@ -290,14 +314,15 @@ class FormNCassignApiController extends REST_Controller {
      */
     private function getApprovalData($audit, $stage, $role, $userDepartment, $prefix)
     {
-        $approval = $this->db->select('id,nc_approve_status,nc_approver_id,nc_approver_remark,created_at')
-            ->from('form_via_form_nc_approvers')
-            ->where('fvf_main_ans_id', $audit->fvf_main_ans_id)
-            ->where('nc_approval_stage', $stage)
-            ->where('created_at >=', $audit->task_completion_at)
-            ->order_by('id','desc')
-            ->get()
-            ->row();
+        $this->db->select('id,nc_approve_status,nc_approver_id,nc_approver_remark,created_at')
+        ->from('form_via_form_nc_approvers')
+        ->where('fvf_main_ans_id', $audit->fvf_main_ans_id)
+        ->where('nc_approval_stage', $stage)
+        ->order_by('id','desc');
+        if($audit->task_completion_at):
+            $this->db->where('created_at >=', $audit->task_completion_at);
+        endif;
+        $approval = $this->db->get()->row();
 
         $btnFlag  = "is_{$prefix}_apr_btn";
         $statusNm = "{$prefix}_apr_status_name";
@@ -541,26 +566,20 @@ class FormNCassignApiController extends REST_Controller {
                 ->order_by('apr.id','desc')
                 ->get()
                 ->row()->count;
-            
             // Validate
             if ($totalNCs > 0 && $totalNCs == $approvedNCs) {
                 //Find factory manager form-id
-                $factoryapr_formname = 'Factory Mgr - Approval Form';
-                $factFormData = $this->db->select('fvf_main_form_id')
-                    ->from('form_via_form_main_forms')
-                    ->where('linked_main_form',$totalNCData->fvf_main_form_id)
-                    ->where('deleted_at','0000-00-00 00:00:00')
-                    ->where('fvf_main_form_name',$factoryapr_formname)
-                    ->get()
-                    ->row();
-                //Enable factory manager approval form
-                $factorymgr_formid = $factFormData->fvf_main_form_id;
-                $updateSts = array(
-                    "is_auditable" => 1
-                );
-                $this->db->where('audit_id', $fvf_main_audit_id);
-                $this->db->where('form_id', $factorymgr_formid);
-                $this->db->update('form_via_form_ifblock_status', $updateSts);
+                $factFormData = $this->findFactoryManagerForm(["main_form_id"=>$totalNCData->fvf_main_form_id]);
+                if($factFormData){
+                    //Enable factory manager approval form
+                    $factorymgr_formid = $factFormData->fvf_main_form_id;
+                    $updateSts = array(
+                        "is_auditable" => 1
+                    );
+                    $this->db->where('audit_id', $fvf_main_audit_id);
+                    $this->db->where('form_id', $factorymgr_formid);
+                    $this->db->update('form_via_form_ifblock_status', $updateSts);
+                }
             }
 
             $response = [
@@ -577,6 +596,19 @@ class FormNCassignApiController extends REST_Controller {
             ];
             $this->response($response, 500);
         }
+    }
+
+    function findFactoryManagerForm($arg){
+        $factory_mgr_tagname = 'itc_factorymanager_form'; //This tag need to assigned to factory manager form
+        $factFormData = $this->db->select('f.fvf_main_form_id')
+            ->from('form_via_form_main_forms f')
+            ->join('global_tags gt','f.global_tag_id = gt.global_tag_id')
+            ->where('f.linked_main_form',$arg['main_form_id'])
+            ->where('f.deleted_at','0000-00-00 00:00:00')
+            ->where('gt.global_tag_name',$factory_mgr_tagname)
+            ->get()
+            ->row();
+        return $factFormData;
     }
 }
 ?>

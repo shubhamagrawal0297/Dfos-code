@@ -12,15 +12,15 @@ if ($approvals) {
                 <div class="card">
                     <?php
                     $approveStatus = '';
-                    if ($data->approve_status == 0) {
+                    if ($data->nc_approval_status == 0) {
                         $approveStatus = 'pending';
-                    } else if ($data->approve_status == 1) {
+                    } else if ($data->nc_approval_status == 1) {
                         $approveStatus = 'completed';
-                    } else if ($data->approve_status == 2) {
+                    } else if ($data->nc_approval_status == 2) {
                         $approveStatus = 'rejected';
                     }
                     ?>
-                    <div class="card-body <?= $approveStatus; ?>" style="border-top: 3px solid #007BFF;";>
+                    <div class="card-body <?= $approveStatus; ?>">
                         <h4 class="card-title"><?= $data->fvf_main_form_name ?></h4>
                         <p class="card-text">
                             <?php if ($data->resource_name) { ?>

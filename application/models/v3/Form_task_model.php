@@ -1377,7 +1377,7 @@ Class Form_task_model extends CI_Model {
         return $data;
     }
     public function auditDetailNCassign($arg){
-        $this->db->select('a.fvf_main_audit_id , adt.area_id ,a.fvf_main_ans_id,a.fvf_main_field_name,a.fvf_section_name, a.answer, a.user_id , a.created_at , a.task_status , a.task_responsibility_id , a.task_target_date , a.task_assigned_at , a.task_completion_at , CONCAT(u.firstname," ",u.lastname) as task_responsibility_name, 
+        $this->db->select('a.fvf_main_audit_id , adt.area_id ,a.fvf_main_ans_id,a.fvf_main_field_name, adt.fvf_main_form_id ,a.fvf_section_name, a.answer, a.user_id , a.created_at , a.task_status , a.task_responsibility_id , a.task_target_date , a.task_assigned_at , a.task_completion_at , CONCAT(u.firstname," ",u.lastname) as task_responsibility_name, 
         (
             CASE 
                 WHEN 
@@ -1385,7 +1385,7 @@ Class Form_task_model extends CI_Model {
                 WHEN 
                     a.task_status = 1 THEN "Assigned" WHEN a.task_status = 2 THEN "Closed" 
                 WHEN 
-                    a.task_status = 0 THEN "Pending" END) 
+                    a.task_status = 0 THEN "NA" END) 
             as nc_status_name
         ')
         ->from('form_via_form_main_audit_answers a')
