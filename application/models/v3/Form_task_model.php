@@ -191,7 +191,9 @@ Class Form_task_model extends CI_Model {
         //$sql .= " AND (a.approve_status = 1 OR approval_type = 0)"; // approval_type 0 means no approval flow
         //End
         
-        $sql .=") ORDER BY answer_id DESC
+        //@kiran@12092025#ncassigntab_itc - The code has been added to resolve the issue related to multiple NC approval status entries against a single answer showing multiple records in the NC list. A GROUP BY clause has been added using ans.fvf_main_ans_id.
+        
+        $sql .=" GROUP BY ans.fvf_main_ans_id ) ORDER BY answer_id DESC
         LIMIT {$arg->offset}, {$arg->pagelimit}";
         
         //@kiran@21082024 - BUG - NC Listing View Showing Duplicate : changed order by audit_date to order by answer_id
