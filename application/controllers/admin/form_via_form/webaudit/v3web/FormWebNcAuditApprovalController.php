@@ -163,16 +163,19 @@ class FormWebNcAuditApprovalController extends CI_Controller{
                     ->where('button_url_type','1')
                     ->where("url != '' AND url IS NOT NULL")
                     ->get()
-                    ->row();
+                    ->result();
 
             if($dynamicButtonData)
             {
                 $dynamicButton = true;
-                $dynamicButtonData->button_url = str_replace(
-                    ['{audit_id}', '{module_id}', '{nc_id}', '{form_id}', '{section_id}'],
-                    [$audit_id, $this->module_id, $nc_id, $form_id, $section_id],
-                    $dynamicButtonData->button_url
-                );
+                foreach($dynamicButtonData as $dynamicButtons)
+                {
+                    $dynamicButtons->button_url = str_replace(
+                        ['{audit_id}', '{module_id}', '{nc_id}', '{form_id}', '{section_id}'],
+                        [$audit_id, $this->module_id, $nc_id, $form_id, $section_id],
+                        $dynamicButtons->button_url
+                    );
+                }
             }
         }
         //end@mitesh@12092025#TTMDynamicButtonForNCAuditApproval
@@ -188,7 +191,7 @@ class FormWebNcAuditApprovalController extends CI_Controller{
             'screen' => $screen,
             'audit_id'=>$audit_id,
             'dynamic_button'=>$dynamicButton,//@mitesh@12092025#TTMDynamicButtonForNCAuditApproval
-            'dynamic_button_data'=>$dynamicButtonData//@mitesh@12092025#TTMDynamicButtonForNCAuditApproval
+            'dynamicButtonData'=>$dynamicButtonData//@mitesh@12092025#TTMDynamicButtonForNCAuditApproval
         ]);
     }
 

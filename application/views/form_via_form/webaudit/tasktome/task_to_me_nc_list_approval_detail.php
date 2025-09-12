@@ -144,9 +144,12 @@ padding-right: 142.8625px !important;
 					//@mitesh@12092025#TTMDynamicButtonForNCAuditApproval
 					if($dynamic_button)
 					{
+						foreach($dynamicButtonData as $dynamic_button_data)
+						{
 						?>
 						<a type="button" target="<?=$dynamic_button_data->disp_new_tab==0?'_self':'_blank'?>" class="btn btn-primary text-white" href="<?=$dynamic_button_data->button_url ?>"><?=$dynamic_button_data->button_name?></a>
 						<?php
+						}
 					}
 					?>
 					<!-- <a type="button" class="btn btn-primary text-white" id="table_view" href="<?= site_url(); ?>admin/web/formviaform/tasktome/nc-audit-list-detail/<?= $audit_id ?>?screen=tabular_view">Switch to Table View</a> -->
