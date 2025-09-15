@@ -74,6 +74,10 @@ class FormNCassignController extends CI_Controller{
         $data = [];
         $answerjson = $this->input->get('answerJson');
         $answerjsonData = $answerjson ? json_decode($answerjson) : [];
+
+        if(!$answerjsonData){
+            echo "JSON parse error";die();
+        }
         
         $area_id = $answerjsonData->area_id ? $answerjsonData->area_id : 0;
         $this->db->from('users')
@@ -91,6 +95,7 @@ class FormNCassignController extends CI_Controller{
 
         $data['nc_users'] = $users;
         $data['answerData'] = $answerjsonData;
+        $data['answer_id'] = $answer_id;
         $this->load->view('form_via_form/webaudit/tasktome/ncassign/assign_nc_modal',$data);
     }
     public function ncAssignStore(){
