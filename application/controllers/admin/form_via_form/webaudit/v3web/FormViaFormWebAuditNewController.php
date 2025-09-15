@@ -3711,6 +3711,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $is_draft_audit = $this->input->post('is_draft_audit');
         $linked_mainaudit_id = $this->input->post('linked_mainaudit_id');
         $question_count = $this->input->post('question_count');
+        $apiQuestionSelectedAnswers = $this->input->post('api_question_selected_answers');//To Exclude Selected API Answer Type's answers @mitesh@15092025#API_ExcludeSameOptionInRepeatQuestion
 
         $is_open_url = $this->input->post('is_open_url');
 
@@ -3743,7 +3744,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
                     'other_data' => $other_data, #@mitesh@16012025 - #Answer_Formula
                     'repeat_section_call' => 1, #@mitesh@30012025 - #TotalScroreRepeatSection
                     'question_count' => ($question_count."_1"),
-                    "is_repeat_question" => 1
+                    'is_repeat_question' => 1,
+                    'api_question_selected_answers'=>$apiQuestionSelectedAnswers //@mitesh@15092025#API_ExcludeSameOptionInRepeatQuestion
                 ], true);
 
                 $response = [

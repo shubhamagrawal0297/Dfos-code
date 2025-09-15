@@ -2876,10 +2876,21 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
 <!-- @kiran@02092025#isrepeatquestion - Repeat Question Button click event code -->
 <script>
-    function repeatQuestion(thiselement, section_id, question_id, form_id, uniqueSectionCount, question_repeat_no = 0, question_count) {
+    function repeatQuestion(thiselement, section_id, question_id, form_id, uniqueSectionCount, question_repeat_no = 0, question_count, questionType='') {
         let repeatQuestionNumber = $(`.question-id-cls${question_id}_${uniqueSectionCount}`).length;
         var nextRepeatQuestionNumber = repeatQuestionNumber + 1;
         isRepeatSectionCall = true; //@mitesh@07042025#PreventAutoSelectionInRepeatSection
+        
+        //@mitesh@15092025#API_ExcludeSameOptionInRepeatQuestion
+        var apiQuestionSelectedAnswers = [];
+        if ($(".api_answer_type_" + question_id).length && questionType == 'Api') {
+            $(".api_answer_type_" + question_id).each(function() {
+                if ($(this).attr('data-exclude-same-option') == 1) {
+                    apiQuestionSelectedAnswers.push($(this).val());
+                }
+            });
+        }
+
         $.ajax({
             url: site_url + "admin/web/formviaform/main/form/repeat-question",
             type: "POST",
@@ -2894,7 +2905,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 'is_clone_icon': '<?= $is_clone_icon ?>', //@mitesh@16042025#RepeatSectionApiCall - New parameter passed from view page - ajax call - repeat section time 
                 'is_draft_audit': '0', //@mitesh@16042025#RepeatSectionApiCall - New parameter passed from view page - ajax call - repeat section time  @mitesh07052025#FeatureAuditEdit -- Passed 0 manually as it featch previous section's answers
                 'linked_mainaudit_id': '<?= $linked_mainaudit_id ?>', //@mitesh@16042025#RepeatSectionApiCall - New parameter passed from view page - ajax call - repeat section time 
-                'question_count': question_count
+                'question_count': question_count,
+                'api_question_selected_answers': apiQuestionSelectedAnswers, //To Exclude Selected API Answer Type's answers @mitesh@15092025#API_ExcludeSameOptionInRepeatQuestion
             },
             dataType: 'json',
             success: function(res) {

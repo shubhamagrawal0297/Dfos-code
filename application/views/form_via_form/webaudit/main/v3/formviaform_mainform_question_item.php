@@ -753,6 +753,13 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                             return $v !== $queAnswer;
                         }));
                     }
+
+                    //@mitesh@15092025#API_ExcludeSameOptionInRepeatQuestion
+                    $apiQuestionSelectedAnswers = (isset($api_question_selected_answers) && $api_question_selected_answers) ? $api_question_selected_answers : [];
+                    if($apiQuestionSelectedAnswers)
+                    {
+                        $excludeOption+=$apiQuestionSelectedAnswers;
+                    }
                 ?>
                     <select
                         data-fieldtype='api'
