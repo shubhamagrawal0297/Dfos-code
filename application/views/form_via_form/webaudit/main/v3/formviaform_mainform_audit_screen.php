@@ -1920,7 +1920,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             remarkDiv.css('display', 'none');
             answerRemarkFlag.attr('data-remark', 0);
             if (callFrom == "") { //When called from on click event of any input then callFrom == ''
-                clearRemark(question_id, cloneId); //Clear the remark if any
+                clearRemark(question_id, cloneId, questionCounter); //Clear the remark if any
             }
             remarkField.removeAttr('required');
         }
