@@ -362,7 +362,7 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                                         $repeat_label = !empty($value_sec->is_repeat_label) ? $value_sec->is_repeat_label : 'Repeat Section';
                                     ?>
                                         <div class="row col-md-12 ml-0">
-                                            <button type="button" class="btn default btn-repeat-section"
+                                            <button type="button" class="btn default btn-repeat-section process_termination_class"
                                                 onclick="return repeatSection(this,<?= $value_sec->fvf_section_id; ?>,'<?= $other_data->fvf_main_form_id; ?>','<?= $keyS ?>')"><i
                                                     class="fa fa-plus mr-2"></i><?= $repeat_label ?></button> <span
                                                 class="mt-2">
@@ -648,6 +648,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     repeatSectionCount[section_id] = repeatSectionCount[section_id] + 1; //increase repeat section count for related section id
                     repeatSectionNumberBinding(section_id);
                     calculateTotalScore();
+                    reAssignProcessTerminationCount();//@mitesh@15092025#ProcessTerminationBugFix
                     if ($(".ex5").length) { //Bind slider js only when it exist in UI
                         bindSliderJs();
                     }
@@ -724,7 +725,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             $el.removeClass(classesToRemove.join(" "));
             $el.addClass("is_process_termination_" + (index + 1));
 
-            $el.find("select").attr("data-question-sequence", ((index + 2))); //@mitesh@27022025#ProcessTermination - Bind dropdown dyanmic index number
+            //$el.find("select").attr("data-question-sequence", ((index + 2))); //@mitesh@27022025#ProcessTermination - Bind dropdown dyanmic index number
 
             numberid = (index + 1);
         });
@@ -779,6 +780,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
                 repeatSectionNumberBinding(section_id);
                 calculateTotalScore();
+                reAssignProcessTerminationCount();//@mitesh@15092025#ProcessTerminationBugFix
             }
         });
     }
@@ -1343,14 +1345,13 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         var is_process_termination = option_data_json.is_process_termination;
 
         questionSeqId = $(thiselement).attr("data-question-sequence"); //@mitesh@27022025#ProcessTermination - get dynamic assigned value of attr data-question-sequence
-
-        console.log("Selected Sequecnce Id = "+questionSeqId);
+        questionSeqId = parseInt(questionSeqId);
+        
+        let totalQuestionInDom = $(".process_termination_class").length;
         if (is_process_termination == 1) {
-            terminateProcess(thiselement,questionSeqId,numberid,0);//For normal question
-            terminateProcess(thiselement,(questionSeqId-1),numberid,1);//For repeat question
+            terminateProcess(thiselement,questionSeqId,totalQuestionInDom);
         } else {
-            revertTerminateProcess(thiselement,questionSeqId,numberid,0);//For normal question
-            revertTerminateProcess(thiselement,(questionSeqId-1),numberid,1);//For repeat question
+            revertTerminateProcess(thiselement,questionSeqId,totalQuestionInDom);
         }
 
         var remarkCheck = option_data_json.is_option_remark_required;
@@ -1366,31 +1367,25 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         }
     }
 
-    function terminateProcess(thiselement,questionSeqId,numberid,for_repeat_question=0)
+    function terminateProcess(thiselement,questionSeqId,totalQuestionInDom)
     {
-        for (var i = questionSeqId; i <= (numberid+1); i++) {
-            let $section;
-            if(for_repeat_question==0)
-            {
-                $section = $(".is_process_termination_" + i);
-                 //Disable Repeat Question Btn
-                $(".terminate_repeat_btn_"+i+" button").css("pointer-events", "none").attr("disabled", true);
-            }
-            else
-            {
-                if(i != questionSeqId)
-                {
-                    continue; //Skip the first question as it is already handled in normal question termination
-                }
-                //alert(questionSeqId);
-                $section = $(thiselement).closest(".audit-question-div");
+        for (var i = (questionSeqId); i < (totalQuestionInDom); i++) {
+            let currentIndex = i;
+            let $currentSection = $(".process_termination_class[data-process-ternination-count="+currentIndex+"]");
 
-                let $allSections = $(".is_process_termination_" + i + "_1[data-is-repeat-question='1']");
-                let currentIndex = $allSections.index($(thiselement).closest(".audit-question-div"));   
-                $($allSections[currentIndex]).find(".deleteIcon").addClass("disabled");
-                //console.log("Current Index = "+currentIndex);             
-                $section = $allSections.slice(currentIndex + 1);
-                //console.log("Section Count = "+$section.length);
+            let nextIndex = i+1;
+            let $section = $(".process_termination_class[data-process-ternination-count="+nextIndex+"]");
+            
+            $currentSection.find(".deleteIcon").css("pointer-events", "none");
+
+            if($section.hasClass("btn-repeat-question"))
+            {
+                $section.css("pointer-events", "all").attr("disabled", true);
+            }  
+
+            if($section.hasClass("btn-repeat-section"))
+            {
+                $section.css("pointer-events", "all").attr("disabled", true);
             }
 
             // Disable NA buttons and revert if active
@@ -1470,34 +1465,29 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
         // Set the termination value
         $("#is_process_termination_val").val(1);
-        $(".btn-repeat-section").css("pointer-events", "none").attr("disabled", true); //@mitesh@27022025#ProcessTermination - disabled delete repeat section button
+        //$(".btn-repeat-section").css("pointer-events", "none").attr("disabled", true); //@mitesh@27022025#ProcessTermination - disabled delete repeat section button
     }
 
-    function revertTerminateProcess(thiselement,questionSeqId,numberid,for_repeat_question=0)
+    function revertTerminateProcess(thiselement,questionSeqId,totalQuestionInDom)
     {
-        for (let i = questionSeqId; i <= (numberid+1); i++) {
+        for (let i = questionSeqId; i < (totalQuestionInDom); i++) {
 
-            let $section;
-            if(for_repeat_question==0)
+            let currentIndex = i;
+            let $currentSection = $(".process_termination_class[data-process-ternination-count="+currentIndex+"]");
+
+            $currentSection.find(".deleteIcon").css("pointer-events", "all");
+
+            let nextIndex = i+1;
+            let $section = $(".process_termination_class[data-process-ternination-count="+nextIndex+"]");
+
+            if($section.hasClass("btn-repeat-question"))
             {
-                $section = $(".is_process_termination_" + i);
-                 //Disable Repeat Question Btn
-                $(".terminate_repeat_btn_"+i+" button").css("pointer-events", "all").attr("disabled", false);
+                $section.css("pointer-events", "all").attr("disabled", false);
             }
-            else
-            {
-                if(i != questionSeqId)
-                {
-                    continue; //Skip the first question as it is already handled in normal question termination
-                }
-                $section = $(thiselement).closest(".audit-question-div");
 
-                let $allSections = $(".is_process_termination_" + i + "_1[data-is-repeat-question='1']");
-                let currentIndex = $allSections.index($(thiselement).closest(".audit-question-div"));   
-                $($allSections[currentIndex]).find(".deleteIcon").removeClass("disabled");
-                //console.log("Current Index = "+currentIndex);             
-                $section = $allSections.slice(currentIndex + 1);
-                //console.log("Section Count = "+$section.length);
+            if($section.hasClass("btn-repeat-section"))
+            {
+                $section.css("pointer-events", "all").attr("disabled", false);
             }
 
             const hasNAActiveIcon = $section.find("span.icon-flag.na-icon.active-icon").length > 0;
@@ -1530,7 +1520,6 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
         // Set the hidden field once, outside the loop
         $("#is_process_termination_val").val(0);
-        $(".btn-repeat-section").css("pointer-events", "all").attr("disabled", false); //@mitesh@27022025#ProcessTermination - enable repeat section button
     }
 
     function checkNumberRange(thiselement, range_object, cloneId = '', questionCounter = '0', callFrom = "", showRemark = false) {
@@ -2416,6 +2405,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
     $(function() {
 
+        reAssignProcessTerminationCount();//@mitesh@15092025#ProcessTerminationBugFix
+
         //@mitesh@01082025#RepeatSectionCounterBug-Start - Rebind repeat section number on load
         let prevValue = null;
 
@@ -2924,9 +2915,24 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     if ($(".ex5").length) { //Bind slider js only when it exist in UI
                         bindSliderJs();
                     }
+
+                    reAssignProcessTerminationCount();
                 }
             }
         });
+    }
+
+    //@mitesh@15092025#ProcessTerminationBugFix
+    function reAssignProcessTerminationCount()
+    {
+        $(".process_termination_class").each(function(i){
+            let index = (i+1);
+            $(this).attr("data-process-ternination-count",index);
+            $(this).find('select').each(function() {
+                $(this).attr("data-question-sequence", index);
+            });
+        });
+
     }
 
     //@mitesh@09092025#RepeatQuestionDelete - To remove repeated question with confirmation and also get deleted question answer ids

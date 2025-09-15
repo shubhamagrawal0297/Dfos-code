@@ -104,7 +104,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
 
 <!-- Audit Question Div -->
 <!-- //@mitesh@26052025 id=is_process_termination_1" changed with class and repeat-section-count attribute so it can works find for repeat section part-->
-<div class="<?= $columnstyle; ?> audit-question-div mt-1 is_process_termination_<?= $question_count; ?>" repeat-section-count="<?= $uniqueSectionCount ?>" data-is-repeat-question="<?=isset($is_repeat_question)?$is_repeat_question:0?>">
+<div class="<?= $columnstyle; ?> audit-question-div mt-1 process_termination_class" repeat-section-count="<?= $uniqueSectionCount ?>" data-is-repeat-question="<?=isset($is_repeat_question)?$is_repeat_question:0?>" data-process-ternination-count="">
     <div class="form-group m-form__group row">
         <!-- Question Div -->
         <div class="question-div question_div_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>">
@@ -412,7 +412,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                 ?>
                     <select
                         data-questionid="<?= $value->fvf_main_field_id; ?>"
-                        data-question-sequence="<?= $question_count + 1 ?>"
+                        data-question-sequence=""
                         data-fieldtype='dropdown'
                         class="required_input form-control DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> dropdownAnswertype type_dropdown dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?=$uniqueQuestionCount?> dropdownAnswerType_<?= $value->fvf_main_field_id; ?> question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
                         id="dropdownAnswerType_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
@@ -764,7 +764,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                     <select
                         data-fieldtype='api'
                         data-questionid="<?= $value->fvf_main_field_id; ?>"
-                        data-question-sequence="<?= $question_count + 1 ?>"
+                        data-question-sequence=""
                         class="<?= in_array($value->fvf_main_field_type, $drillDownEnabledAnswerTypes) ? 'dropdown_answer_type_drilldown' : '' ?> required_input form-control DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?> dropdown_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?=$uniqueQuestionCount?> api_answer_type_<?= $value->fvf_main_field_id; ?> question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?> api-select-<?= $uniqueSectionCount ?> api_answer_type_exclude_option"
                         data-question-type='<?= $value->fvf_main_field_type ?>'
                         data-section-id="<?= $value_sec->fvf_section_id; ?>"
