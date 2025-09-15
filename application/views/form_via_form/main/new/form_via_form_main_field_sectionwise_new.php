@@ -1795,7 +1795,6 @@ if (!$isQuestionCreationAvailable):
                                                                                 <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->number_value_label : ''; ?>" name="number_value_label[<?= $qvalue->question_id ?>]">
                                                                             </div>
                                                                             <!-- end shraddha code --->
-<<<<<<< HEAD
 
                                                                             <!-- @kiran@03072025#feature_answer_remark_label -->
                                                                             <div class="form-group m-form__group row">
@@ -1814,9 +1813,6 @@ if (!$isQuestionCreationAvailable):
                                                                                 <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->repeat_question_label : ''; ?>" name="repeat_question_label[<?= $qvalue->question_id ?>]">
                                                                             </div>
                                                                             <!-- end -->
-
-=======
->>>>>>> b0604f66eaf472295069ce6030d0232c87737fc0
                                                                         </div>
 
                                                                         <div class="tab-pane fade" id="nav-formula<?= $qvalue->question_id ?>" role="tabpanel" aria-labelledby="nav-formula-tab">
@@ -3319,6 +3315,15 @@ if (!$isQuestionCreationAvailable):
                                                         <input class="form-control m-input" type="text" value="" name="number_value_label">
                                                     </div>
                                                     <!-- end shraddha code --->
+                                                    
+                                                    <!-- @kiran@03072025#feature_answer_remark_label -->
+                                                    <div class="form-group m-form__group row">
+                                                        <label for="example-email-input" class="form-label">
+                                                            Answer Remark Label
+                                                        </label>
+                                                        <input class="form-control m-input" type="text" value="" name="answer_remark_label">
+                                                    </div>
+                                                    <!-- end -->
 
                                                     <!-- @kiran@03072025#feature_answer_remark_label -->
                                                     <div class="form-group m-form__group row">
@@ -3915,6 +3920,15 @@ if (!$isQuestionCreationAvailable):
                                                         <input class="form-control m-input" type="text" value="" name="number_value_label">
                                                     </div>
                                                     <!-- end shraddha code --->
+                                                    
+                                                    <!-- @kiran@03072025#feature_answer_remark_label -->
+                                                    <div class="form-group m-form__group row">
+                                                        <label for="example-email-input" class="form-label">
+                                                            Answer Remark Label
+                                                        </label>
+                                                        <input class="form-control m-input" type="text" value="" name="answer_remark_label">
+                                                    </div>
+                                                    <!-- end -->
 
                                                 </div>
 
@@ -5078,13 +5092,11 @@ if (!$isQuestionCreationAvailable):
 
         answerTypes.find('.questionInformationPopup').find('input[name="question_nc"]').attr('name', 'question_nc[' + newEle + ']');
         answerTypes.find('.questionInformationPopup').find('input[name="number_value_label"]').attr('name', 'number_value_label[' + newEle + ']'); //@shraddha
-<<<<<<< HEAD
+
         answerTypes.find('.questionInformationPopup').find('input[name="answer_remark_label"]').attr('name', 'answer_remark_label[' + newEle + ']'); //@kiran@03072025#feature_answer_remark_label
 
         answerTypes.find('.questionInformationPopup').find('input[name="repeat_question_label"]').attr('name', 'repeat_question_label[' + newEle + ']'); //@kiran@01092025#isrepeatquestio
 
-=======
->>>>>>> b0604f66eaf472295069ce6030d0232c87737fc0
         answerTypes.find('.questionInformationPopup').find('input[name="question_image"]').attr({
             name: 'question_image[' + newEle + ']',
             onchange: 'readImageUpload1(this,' + newEle + ')',
@@ -5138,13 +5150,10 @@ if (!$isQuestionCreationAvailable):
         answerTypes.find('.questionInformationPopup').find('input[name="question_nc[' + newEle + ']"]').val('NC');
         answerTypes.find('.questionInformationPopup').find('input[name="number_value_label[' + newEle + ']"]').val(''); //@shraddha
 
-<<<<<<< HEAD
         answerTypes.find('.questionInformationPopup').find('input[name="answer_remark_label[' + newEle + ']"]').val('');//@kiran@03072025#feature_answer_remark_label
 
         answerTypes.find('.questionInformationPopup').find('input[name="repeat_question_label[' + newEle + ']"]').val('');//@kiran@01092025#isrepeatquestion
 
-=======
->>>>>>> b0604f66eaf472295069ce6030d0232c87737fc0
         answerTypes.find('.questionInformationPopup').find('select[name="esg_report_flag"]').attr('name', 'esg_report_flag[' + newEle + ']');
 
         answerTypes.find('.questionInformationPopup').find('input[name="esg_answer_formula"]').attr('name', 'esg_answer_formula[' + newEle + ']');
