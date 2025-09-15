@@ -29,9 +29,16 @@
     {
         if(type == 'dropdown') {
             $selectedElement = $(selectedElement);
+            let isMandatory = $selectedElement.find('option:selected').attr('data-is-option-remark-mandatory');//@mitesh@13092025#HiddenQuestion-IsOptionRemarkMandatory
             if ($selectedElement.find('option:selected').attr('data-is-option-remark-required') == '1') {
                 $("."+remarkClass).show();
                 $("."+remarkClass).find('textarea').removeAttr('disabled');
+                //@mitesh@13092025#HiddenQuestion-IsOptionRemarkMandatory
+                if(isMandatory == '1') {
+                    $("."+remarkClass).find('textarea').attr('required', 'required');
+                } else {
+                    $("."+remarkClass).find('textarea').removeAttr('required');
+                }
             } else {
                 $("."+remarkClass).hide();
                 $("."+remarkClass).find('textarea').attr('disabled', 'disabled');
