@@ -311,7 +311,8 @@ class FormQuestionNewControllerApi extends REST_Controller
                 if($isDraftClone == 1 && $section->section_repeat_id !=='' && $is_repeatQn){
                     $argsn->section_repeat_id = $section->section_repeat_id;
                     $argsn->section_id = $section->fvf_section_id;
-                    $questions = $this->getQuestionsWithRepeated($argsn);
+                    $questionRepeated = $this->getQuestionsWithRepeated($argsn);
+                    $questions = !empty($questionRepeated) ? $questionRepeated : $questions;
                 }
                 //end@kiran
 
