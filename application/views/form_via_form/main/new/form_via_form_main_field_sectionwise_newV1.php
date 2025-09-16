@@ -1746,6 +1746,16 @@ if (!$isQuestionCreationAvailable):
                                                                                                 </select>
                                                                                             </div>
                                                                                         </div>
+                                                                                        <!-- //@mitesh@23072025#DrillDownExcludeRepeatSelection -->
+                                                                                        <div class="col-md-6 d-flex">
+                                                                                            <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                                <label title="In case of repeat section, exclude all those values which selected in another section(s)">
+                                                                                                    <input type="checkbox" name="drilldown_exclude_same_option_api[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->drilldown_exclude_same_option == 1) ? "checked" : ''; ?>>
+                                                                                                    <span></span>
+                                                                                                </label>
+                                                                                            </span>
+                                                                                            <span class="switch-label ml-3 mt-1">Exclude Same Option Selection (In Repeat Section)</span>
+                                                                                        </div>
                                                                                     </div>
                                                                                 </div>
                                                                                 <div class="m-portlet__foot m-portlet__foot--fit">
@@ -2180,6 +2190,18 @@ if (!$isQuestionCreationAvailable):
                                                                                             </div>
                                                                                             <!-- end@kiran -->
 
+                                                                                            <!-- //@kiran@01092025#isrepeatquestion -->
+                                                                                            <div class="col-md-3 border" id="is_repeat_question<?= $qvalue->question_id ?>">
+                                                                                                <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                                    <label class="round-switch">
+                                                                                                        <input type="checkbox" name="is_repeat_question[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->is_repeat_question == 1) ? "checked" : ''; ?>>
+                                                                                                        <span></span>
+                                                                                                    </label>
+                                                                                                </span>
+                                                                                                &nbsp; Is Repeat Question
+                                                                                            </div>
+                                                                                            <!-- end -->
+
                                                                                             <!-- </div> -->
                                                                                             <!-- Show this while external view is enable -->
                                                                                             <div class="row externalViewOptions pl-3 pr-3" style="<?= ($qvalue->show_external_view_flag == 1) ? '' : 'display: none;' ?> ">
@@ -2382,6 +2404,16 @@ if (!$isQuestionCreationAvailable):
                                                                                                 </div>
                                                                                             </div>
                                                                                             <!-- @kiran@03072025#feature_answer_remark_label -->
+                                                                                                        
+                                                                                            <!-- //@kiran@01092025#isrepeatquestion -->                
+                                                                                            <div class="col-md-6">
+                                                                                                <div class="form-group">
+                                                                                                    <label class="form-label"> Repeat Question Label </label>
+                                                                                                    <input class="form-control m-input" type="text" value="<?= isset($qvalue) ? $qvalue->repeat_question_label : ''; ?>" name="repeat_question_label[<?= $qvalue->question_id ?>]">
+                                                                                                </div>
+                                                                                            </div>
+                                                                                            <!-- end -->
+
                                                                                         </div>
 
                                                                                         <div class="row">
@@ -5469,6 +5501,16 @@ if (!$isQuestionCreationAvailable):
                                                                 <select class="form-control m-select2" name="api_parameters[]" id="api_parameters" style="width: 100%;" multiple=""> </select>
                                                             </div>
                                                         </div>
+                                                        <!-- //@mitesh@23072025#DrillDownExcludeRepeatSelection -->
+                                                        <div class="col-md-6 d-flex">
+                                                            <span class="m-switch m-switch--outline m-switch--warning">
+                                                                <label title="In case of repeat section, exclude all those values which selected in another section(s)">
+                                                                    <input type="checkbox" name="drilldown_exclude_same_option_api[]" value="1">
+                                                                    <span></span>
+                                                                </label>
+                                                            </span>
+                                                            <span class="switch-label ml-3 mt-1">Exclude Same Option Selection (In Repeat Section)</span>
+                                                        </div>
                                                     </div>
                                                 </div>
                                                 <div class="m-portlet__foot m-portlet__foot--fit">
@@ -6012,6 +6054,18 @@ if (!$isQuestionCreationAvailable):
                                                                             </div>
                                                                         <?php } ?>
                                                                         <!-- @end-Maulik code -->
+                                                                        
+                                                                        <!-- //@kiran@01092025#isrepeatquestion -->
+                                                                        <div class="col-md-3 border">
+                                                                            <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                <label class="round-switch">
+                                                                                    <input type="checkbox" name="is_repeat_question" value="1" id="is_repeat_question">
+                                                                                    <span></span>
+                                                                                </label>
+                                                                            </span>
+                                                                            &nbsp; Is Repeat Question
+                                                                        </div>
+                                                                        <!-- end -->
                                                                                 
                                                                         <!-- @kiran@16042025- Date Auto select based on flag-->
                                                                         <div class="col-md-3 border" id="is_defaultdate_selected">
@@ -6256,6 +6310,15 @@ if (!$isQuestionCreationAvailable):
                                                                             </div>
                                                                         </div>
                                                                         <!-- @kiran@03072025#feature_answer_remark_label -->
+
+                                                                        <!-- //@kiran@01092025#isrepeatquestion -->
+                                                                        <div class="col-md-6">
+                                                                            <div class="form-group">
+                                                                                <label class="form-label"> Repeat Question Label </label>
+                                                                                <input class="form-control m-input" type="text" value="" name="repeat_question_label" placeholder="Enter Repeat Question label">
+                                                                            </div>
+                                                                        </div>
+                                                                        <!-- //@kiran@01092025#isrepeatquestion -->
                                                                     </div>
                                                                 </div>
 
@@ -6869,6 +6932,16 @@ if (!$isQuestionCreationAvailable):
                                                                     </label>
                                                                     &nbsp; Is RPN Question
                                                                 </div>
+
+                                                                <!-- //@kiran@01092025#isrepeatquestion -->
+                                                                <div class="col-md-3">
+                                                                    <label class="round-switch">
+                                                                        <input type="checkbox" name="is_repeat_question" value="1">
+                                                                        <span class="round-slider"></span>
+                                                                    </label>
+                                                                    &nbsp; Is Repeat Question
+                                                                </div>
+                                                                <!-- end -->
 
                                                             <?php endif; ?>
 
@@ -8208,6 +8281,7 @@ if (!$isQuestionCreationAvailable):
         answerTypes.find('.questionInformationPopup').find('input[name="question_nc"]').attr('name', 'question_nc[' + newEle + ']');
         answerTypes.find('.questionInformationPopup').find('input[name="number_value_label"]').attr('name', 'number_value_label[' + newEle + ']'); //@shraddha
         answerTypes.find('.questionInformationPopup').find('input[name="answer_remark_label"]').attr('name', 'answer_remark_label[' + newEle + ']'); //@kiran@03072025#feature_answer_remark_label
+        answerTypes.find('.questionInformationPopup').find('input[name="repeat_question_label"]').attr('name', 'repeat_question_label[' + newEle + ']'); //@kiran@01092025#isrepeatquestio
         answerTypes.find('.questionInformationPopup').find('input[name="question_image"]').attr({
             name: 'question_image[' + newEle + ']',
             onchange: 'readImageUpload1(this,' + newEle + ')',
@@ -8262,6 +8336,8 @@ if (!$isQuestionCreationAvailable):
         answerTypes.find('.questionInformationPopup').find('input[name="number_value_label[' + newEle + ']"]').val(''); //@shraddha
 
         answerTypes.find('.questionInformationPopup').find('input[name="answer_remark_label[' + newEle + ']"]').val('');//@kiran@03072025#feature_answer_remark_label
+
+        answerTypes.find('.questionInformationPopup').find('input[name="repeat_question_label[' + newEle + ']"]').val('');//@kiran@01092025#isrepeatquestion
 
         answerTypes.find('.questionInformationPopup').find('select[name="esg_report_flag"]').attr('name', 'esg_report_flag[' + newEle + ']');
 
@@ -8329,6 +8405,10 @@ if (!$isQuestionCreationAvailable):
 
         //@kiran@16042025- Date Auto select based on flag
         answerTypes.find('.questionInformationPopup').find('input[name="is_defaultdate_selected"]').attr('name', 'is_defaultdate_selected[' + newEle + ']');
+        //end
+
+        //@kiran@01092025#isrepeatquestion
+        answerTypes.find('.questionInformationPopup').find('input[name="is_repeat_question"]').attr('name', 'is_repeat_question[' + newEle + ']');
         //end
 
     });
