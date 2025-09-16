@@ -269,14 +269,14 @@ $this->load->view("layout/header");
                                         <input type="hidden" name="module_id" value="<?= $this->Sitefunction->encrypt($module_id) ?>">
                                         <button type="submit" class="btn" title="Delete" style="background: none; border: none; cursor: pointer;">
                                             <img src="<?= $base_url ?>assets/image_used/module_control/trash.png" style="height: 40px; width: 40px;" alt="Delete Icon" />
-                                            <h5 class="pt-2">Delete</h5>
+                                            <h5 class="pt-3">Delete</h5>
                                         </button>
                                     </form>
                                 </div>
                                 <!-- External Dashboard -->
                                 <div class="col-2 controls_btn">
                                     <a class="btn" href="<?= $base_url ?>admin/module/url?module_id=<?= $module_id ?>" title="Link External Dashboards"><img src="<?= $base_url ?>assets/image_used/link_external_dashboard.svg" alt="no img" />
-                                        <h5>External Dashboard</h5>
+                                        <h5 class="pt-3">External Dashboard</h5>
                                     </a>
                                 </div>
                                 <!-- Module Users -->

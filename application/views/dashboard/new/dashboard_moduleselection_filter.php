@@ -253,7 +253,7 @@
                                                                 </label>
                                                                 <input type="hidden" name="module_image" class="module_image" value="">
                                                                 <div>
-                                                                    <button type="button" class="btn btn-primary select-image-btn">Select Image</button>
+                                                                    <button type="button" class="btn btn-success select-image-btn">Select Image</button>
                                                                 </div>
                                                                 <div class="image-preview-container" style="margin-top: 10px;">
                                                                     <img src="" class="selected-image-preview" style="max-width: 85px; display:none;" />

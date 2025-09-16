@@ -521,6 +521,7 @@ class FormCloneNewController extends CI_Controller {
             if ($new_opt_question_id) {
                 $opt_question_options = $this->db->get_where('form_via_form_main_fields_opt_question_options', [
                     'opt_question_id' => $opt_question->opt_question_id,
+                    'deleted_at' => '0000-00-00 00:00:00' //@kiran@08092025
                 ])->result();
                 $this->cloneOptionQuestionOptions($opt_question_options, $new_opt_question_id, $new_question_id);
             }

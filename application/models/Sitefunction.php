@@ -556,9 +556,9 @@ class SiteFunction extends CI_Model
 
     public function insertData($table, $data1)
     {
-        //remove html js tags
+        //remove html js tags //@kiran@12092025 - Bot conf added here to resolve json add issue
         $data = array();
-        $exclude_fields = array("flowdata", "trigger_condition", "form_unique_number");
+        $exclude_fields = array("flowdata", "trigger_condition", "form_unique_number","bot_conf");
         foreach ($data1 as $key => $value):
             if ($key == "csrf_token") {
                 continue;
@@ -579,9 +579,9 @@ class SiteFunction extends CI_Model
 
     public function updateData($table, $id_field_name, $id, $data1)
     {
-        //remove html js tags
+        //remove html js tags //@kiran@12092025 - Bot conf added here to resolve json add issue
         $data = array();
-        $exclude_fields = array("flowdata", "trigger_condition", "form_unique_number");
+        $exclude_fields = array("flowdata", "trigger_condition", "form_unique_number","bot_conf");
         foreach ($data1 as $key => $value):
             if ($key == "csrf_token") {
                 continue;
@@ -616,7 +616,9 @@ class SiteFunction extends CI_Model
             'deleted_at'=>date("Y-m-d H:i:s")
         ];
 
-        return $this->db->update($this->$tablename,$updateData);
+        $this->db->update($this->$tablename,$updateData);
+
+        return $this->db->affected_rows();
     }
 
     public function getIdWiseData($table, $fieldname, $id)
@@ -1970,11 +1972,11 @@ class SiteFunction extends CI_Model
     public function uploadFileExtensionValidity($fileName, $fileType)
     {
         //excel,csv,ppt,word,txt,
-        $arr_val['image'] = array("png", "jpg", "jpeg","svg");
+        $arr_val['image'] = array("png", "jpg", "jpeg","svg","webp");
         // $arr_val['pdf'] = array("pdf");
         $arr_val['pdf'] = array("pdf", "PDF");
         $arr_val['video'] = array("mp4", "webm", "ogg", "mov", "wmv", "avi", "flv", "f4v", "swf");
-        $arr_val['all'] = array("pdf", "png", "jpg", "jpeg", "mp4", "webm", "ogg", "mov", "wmv", "avi", "flv", "f4v", "swf","PNG","svg");
+        $arr_val['all'] = array("pdf", "png", "jpg", "jpeg", "mp4", "webm", "ogg", "mov", "wmv", "avi", "flv", "f4v", "swf","PNG","svg","webp");
         $file_extension = pathinfo($fileName, PATHINFO_EXTENSION);
         if (in_array(strtolower($file_extension), $arr_val[$fileType])) {
             return true;
