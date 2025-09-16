@@ -1434,60 +1434,6 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                             <button type="button" class="btn btn-primary mt-2" onclick="cloneNumberValue(this,'<?= htmlspecialchars(json_encode($numberValueAr), ENT_QUOTES, 'UTF-8') ?>')">Add New</button>
                         </div>
                         <!-- /.AnswerNumberDiv -->
-
-                        <!-- AnswerAttachmentDiv -->
-                        <?php
-                        if ($value->enable_attachment) {
-                        ?>
-                            <div id="AnswerAttachmentDiv_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" class="mt-3">
-                                <label class="form-label">Attachment
-                                    <?php
-                                    $helpText = "";
-                                    if(isset($value->is_attachment_mandatory_required) && $value->is_attachment_mandatory_required==1)
-                                    {
-                                        $helpText = "{$value->attachment_upload_limit} Attachment required";
-                                    }
-                                    else
-                                    {
-                                        $helpText = "Maximum {$value->attachment_upload_limit} image";
-                                    }
-                                    ?>
-                                    <!-- <span class="sub-label">(<?=$helpText ?>)</span> -->
-
-                                    <span class="req-star cursor-pointer label_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" title="Attachment mandatory"><?= ($value->enable_attachment == 1 && !$answerAttachmentFile) ? "*" : ""; ?></span>
-                                    <?php
-                                    if ($answerAttachmentFileUrl) {
-                                    ?>
-                                        <a class="mb-10 ml-2 view_attachment_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" href="<?= $answerAttachmentFileUrl ?>" target="_blank" title="click here to view in full screen">View Attachment</a>
-                                        <button
-                                            type="button"
-                                            class="btn btn-sm delete-saved-attachment-icon delete_saved_attachment_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
-                                            data-img-url="<?= $answerAttachmentFileUrl ?>"
-                                            data-img-name=<?= basename($answerAttachmentFileUrl) ?>
-                                            title="Delete"
-                                            onclick="deleteMedia(this,'#ans_attachment_temp_file_id_','<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>','#answer_image_','saved_ans_attachment','<?= $queAnswerId ?>','1')">&#10006;</button>
-                                    <?php
-                                    }
-                                    ?>
-
-                                </label>
-
-                                <div id="AnswerAttachmentFieldDiv_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>">
-                                    <input class="question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" type="hidden" value="<?= $answerAttachmentFile ?>" name="answer_attachment[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" id="ans_attachment_temp_file_id_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>">
-                                    <input type="file" id="answer_image_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" name="answer_enable_attachment[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" onchange="readEnableAttachmentFileUploadQues(this,'<?= $value->fvf_main_field_id; ?>','<?= $uniqueSectionCount ?>','<?= $uniqueQuestionCount ?>')" class="required_input form-control question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" <?= ($value->enable_attachment == 1 && !$answerAttachmentFile) ? 'required' : '' ?> data-is-attachment-required="<?= $value->enable_attachment ?>" />
-                                    <div class="col-md-12 attachment-container p-0 attachment_container_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" style="display: none;">
-                                        <a class="mb-10" id="preview_ans_attachment_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" href="" target="_blank" title="Click here to preview attachment">Preview Attachment</a>
-                                        <span
-                                            class="delete-attachment-icon delete_attachment_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
-                                            title="Delete"
-                                            onclick="deleteMedia(this,'#ans_attachment_temp_file_id_','<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>','#answer_image_','realtime_ans_attachment')">&#10006;</span>
-                                    </div>
-                                </div>
-                            </div>
-                            <!-- /.AnswerAttachmentDiv -->
-                        <?php
-                        }
-                        ?>
                     </div>
                     <!-- /.RelationalQuesAnswer Div -->
 
@@ -1654,6 +1600,16 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                 </div>
                 <!-- /.Answer Extra Option Div -->
 
+                <?php
+                #@mitesh@02072024-Hide Question Functionlity
+                if ($value->fvf_main_field_type == "Dropdown") { #HiddenQuestion is only available in case of Dropdown
+                ?>
+                    <div class="hidden-question-list hidden-question-list-<?= $value->fvf_main_field_id ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>">
+                    </div>
+                <?php
+                } #HiddenQuestion - End
+                ?>
+
                 <?php if ($value->image_attachment) { #Image Attachment
                 ?>
                     <!-- Image Attachment -->
@@ -1732,14 +1688,60 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                     <!-- /.Image Attachment -->
                 <?php
                 } #Image Attachment - End
-
-                #@mitesh@02072024-Hide Question Functionlity
-                if ($value->fvf_main_field_type == "Dropdown") { #HiddenQuestion is only available in case of Dropdown
                 ?>
-                    <div class="hidden-question-list hidden-question-list-<?= $value->fvf_main_field_id ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>">
-                    </div>
+
+                <!-- AnswerAttachmentDiv -->
                 <?php
-                } #HiddenQuestion - End
+                if ($value->enable_attachment) {
+                ?>
+                    <div id="AnswerAttachmentDiv_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" class="mt-3">
+                        <label class="form-label">Attachment
+                            <?php
+                            $helpText = "";
+                            if(isset($value->is_attachment_mandatory_required) && $value->is_attachment_mandatory_required==1)
+                            {
+                                $helpText = "{$value->attachment_upload_limit} Attachment required";
+                            }
+                            else
+                            {
+                                $helpText = "Maximum {$value->attachment_upload_limit} image";
+                            }
+                            ?>
+                            <!-- <span class="sub-label">(<?=$helpText ?>)</span> -->
+
+                            <span class="req-star cursor-pointer label_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" title="Attachment mandatory"><?= ($value->enable_attachment == 1 && !$answerAttachmentFile) ? "*" : ""; ?></span>
+                            <?php
+                            if ($answerAttachmentFileUrl) {
+                            ?>
+                                <a class="mb-10 ml-2 view_attachment_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" href="<?= $answerAttachmentFileUrl ?>" target="_blank" title="click here to view in full screen">View Attachment</a>
+                                <button
+                                    type="button"
+                                    class="btn btn-sm delete-saved-attachment-icon delete_saved_attachment_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
+                                    data-img-url="<?= $answerAttachmentFileUrl ?>"
+                                    data-img-name=<?= basename($answerAttachmentFileUrl) ?>
+                                    title="Delete"
+                                    onclick="deleteMedia(this,'#ans_attachment_temp_file_id_','<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>','#answer_image_','saved_ans_attachment','<?= $queAnswerId ?>','1')">&#10006;</button>
+                            <?php
+                            }
+                            ?>
+
+                        </label>
+
+                        <div id="AnswerAttachmentFieldDiv_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>">
+                            <input class="question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" type="hidden" value="<?= $answerAttachmentFile ?>" name="answer_attachment[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" id="ans_attachment_temp_file_id_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>">
+                            <input type="file" id="answer_image_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" name="answer_enable_attachment[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" onchange="readEnableAttachmentFileUploadQues(this,'<?= $value->fvf_main_field_id; ?>','<?= $uniqueSectionCount ?>','<?= $uniqueQuestionCount ?>')" class="required_input form-control question_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" <?= ($value->enable_attachment == 1 && !$answerAttachmentFile) ? 'required' : '' ?> data-is-attachment-required="<?= $value->enable_attachment ?>" />
+                            <div class="col-md-12 attachment-container p-0 attachment_container_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" style="display: none;">
+                                <a class="mb-10" id="preview_ans_attachment_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" href="" target="_blank" title="Click here to preview attachment">Preview Attachment</a>
+                                <span
+                                    class="delete-attachment-icon delete_attachment_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
+                                    title="Delete"
+                                    onclick="deleteMedia(this,'#ans_attachment_temp_file_id_','<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>','#answer_image_','realtime_ans_attachment')">&#10006;</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- /.AnswerAttachmentDiv -->
+                <?php
+                }
                 ?>
             </div>
             <!-- /.Question Ans Option Div -->
