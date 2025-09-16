@@ -455,6 +455,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
 
         $fvf_section_id = $this->input->get("fvf_section_id");
         $fvf_main_audit_id = $this->input->get("fvf_main_audit_id");
+        $fvf_main_field_id = $this->input->get("fvf_main_field_id");//@mitesh@16092025#FeatureAuditEdit
+        $data['section_repeat_id'] = $this->input->get("section_repeat_id");//@mitesh@16092025#FeatureAuditEdit
         $location_id = $this->input->get("location_id");
         $form_unique_number = $this->input->get("form_unique_number");
         $nc_id = $this->input->get("nc_id");
@@ -497,7 +499,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         ** @mitesh@10092025#PassAlarmIdInQuestionListAPI - Added alarm_id in question list api
         */
 
-        $url = site_url() . "api/v3/formviaform/questions?fvf_main_form_id=" . $fvf_main_form_id . "&user_id=" . $this->user_id . "&fvf_section_id=" . $fvf_section_id . "&fvf_main_audit_id=" . $fvf_main_audit_id . "&is_clone_icon=" . $is_clone_icon . "&is_draft_audit=$is_draft_audit&linked_mainaudit_id=$linked_mainaudit_id&is_open_url=$is_open_url&is_resubmit_icon=$is_resubmit_icon&alarm_id=$alarm_id"; //@mitesh@saveasdraft@30072024 -- added lined_main_audit_id to check if linked main audit id draft exist or not - to show draft popup 
+        $url = site_url() . "api/v3/formviaform/questions?fvf_main_form_id=" . $fvf_main_form_id . "&user_id=" . $this->user_id . "&fvf_section_id=" . $fvf_section_id . "&fvf_main_audit_id=" . $fvf_main_audit_id . "&is_clone_icon=" . $is_clone_icon . "&is_draft_audit=$is_draft_audit&linked_mainaudit_id=$linked_mainaudit_id&is_open_url=$is_open_url&is_resubmit_icon=$is_resubmit_icon&alarm_id=$alarm_id&fvf_main_field_id=$fvf_main_field_id"; //@mitesh@saveasdraft@30072024 -- added lined_main_audit_id to check if linked main audit id draft exist or not - to show draft popup 
         $apidata = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
 
         //echo "<pre>";print_r($apidata);die;
@@ -1014,6 +1016,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
 
         $isRepeatSection = $this->input->post("is_repeat_section"); //@mitesh-saveasdraft@09072024 - To identify if section is repeat section or not
         $last_section_repeat_id = $this->input->post('last_section_repeat_id'); //@mitesh@27052025#AllowEditSecondaryForm
+        $section_repeat_id = $this->input->post('section_repeat_id'); //@mitesh@16092025#FeatureAuditEdit
 
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         $mainFormlist = $this->Sitefunction->getIdWiseData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id);
@@ -1394,6 +1397,12 @@ class FormViaFormWebAuditNewController extends CI_Controller
         if($last_section_repeat_id)
         {
             $post_data['last_section_repeat_id'] = $last_section_repeat_id; 
+        }
+
+        //@mitesh@16092025#FeatureAuditEdit
+        if($section_repeat_id)
+        {
+            $post_data['section_repeat_id'] = $section_repeat_id; 
         }
 
         if ($audit_duration) {

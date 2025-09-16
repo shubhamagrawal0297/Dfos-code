@@ -341,6 +341,15 @@ $audit_detail = $activity_details->audit_detail;
                                     <?php endforeach; ?>
                                 </div>
                             <?php endif; ?>
+
+                            <?php
+                            if($value->is_repeat_question_btn == 1)
+                            {
+                                ?>
+                                <a href="<?=$redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $formID . "?fvf_main_audit_id=".$auditId."&fvf_section_id=".$audit_data->fvf_section_id."&fvf_main_field_id=".$value->fvf_main_field_id."&section_repeat_id={$audit_data->section_repeat_id}&backbtn=" . ($current_url);?>"><button class="btn btn-sm btn-primary mt-2" ><i class="fa fa-plus mr-2"></i><?=$value->repeat_question_label?></button></a>
+                                <?php
+                            }
+                            ?>
                             <?php
                             //@mitesh@27052025#AllowEditSecondaryForm
                             if(isset($audit_data->allow_add_repeat_section) && $audit_data->allow_add_repeat_section == 1 && ($currentIndex === $lastIndex))

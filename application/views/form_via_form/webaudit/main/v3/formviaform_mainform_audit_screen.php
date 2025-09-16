@@ -162,6 +162,9 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                     <input type="hidden" name="botref_schedule_id" value="<?= $botref_schedule_id; ?>">
                     <!-- end@kiran -->
 
+                    <!-- //@mitesh@16092025#FeatureAuditEdit -->
+                    <input type="hidden" name="section_repeat_id" value="<?= $section_repeat_id; ?>">
+
                     <?php
                     // start@mitesh07052025#FeatureAuditEdit
                     if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit) && $is_audit_edit ==  1)) {
