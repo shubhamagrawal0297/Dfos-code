@@ -701,6 +701,10 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             //@kiran@03092025#reschedulebutton - 394460
             $botref_schedule_id = trim($this->input->post("botref_schedule_id"));
 
+            //@kiran@16092025#isrepeatquestion- Repeat Question Button - Store repeat section index in case of section repeated from audit detail screen
+            $section_repeat_id_repeatqn = trim($this->input->post("section_repeat_id"));
+            //end@kiran
+
             if(!$user_id || !$fvf_main_form_id || !$form_answer_json)
             {
                 $status = 'incomplete';
@@ -1147,6 +1151,12 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                     //$section_repeat_id = $key_q; //Line commented @kiran@27052025
                     //@kiran@27052025 - 385905 - Audit Level Edit in Secondary form (repeat section) as well same as main form - API
                     $section_repeat_id = $last_section_repeat_id ? ( (int)$last_section_repeat_id + (int)$key_q) : $key_q;
+
+                    //@kiran@16092025#isrepeatquestion- Repeat Question Button - To hide repeat section button
+                    if($section_repeat_id_repeatqn){
+                        $section_repeat_id = $section_repeat_id_repeatqn;
+                    }
+                    //end
 
                     foreach ($value_question as $key_qvalue => $value) {
 

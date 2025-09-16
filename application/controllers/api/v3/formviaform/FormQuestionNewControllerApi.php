@@ -201,6 +201,7 @@ class FormQuestionNewControllerApi extends REST_Controller
 
             //@kiran@02092025#isrepeatquestion - Repeat Question Button
             $fvf_main_field_id = trim($this->input->get("fvf_main_field_id"));
+            $fvf_main_field_id_repeatqn = $fvf_main_field_id;
 
             $param_req = ['user_id', 'fvf_main_form_id'];
             $param_error = $this->authorizationcheck->checkRequiredParameters($param_req, 'get');
@@ -219,7 +220,7 @@ class FormQuestionNewControllerApi extends REST_Controller
 
             //@kiran@02082024#saveasdraftapikiran - added draft_audit and audit_id in argument //@kiran@02092025#isrepeatquestion - Passed fvf_main_field_id in argument
             $isDraftClone = ($is_clone_icon || $is_draft_audit) ? 1 : 0;
-            $argsn = (object) array("form_id" => $fvf_main_form_id, "section_id" => $fvf_section_id, "isDraftClone" => $isDraftClone, "audit_id" => $fvf_main_audit_id, "fvf_main_field_id" => $fvf_main_field_id);
+            $argsn = (object) array("form_id" => $fvf_main_form_id, "section_id" => $fvf_section_id, "isDraftClone" => $isDraftClone, "audit_id" => $fvf_main_audit_id, "fvf_main_field_id" => $fvf_main_field_id_repeatqn);
             $sections = $this->getSections($argsn);
             if (empty($sections)):
                 $response = [
@@ -587,6 +588,12 @@ class FormQuestionNewControllerApi extends REST_Controller
                     $section->saved_api_answer_data = $apiAnswersData;
                 }
                 $section->is_repeat_label = $section->is_repeat_label ?? 'Repeat Questions(s)';
+
+                //@kiran@16092025#isrepeatquestion- Repeat Question Button - To hide repeat section button
+                if($fvf_main_field_id_repeatqn){
+                    $section->is_repeat_section = "0";
+                }
+                //end
 
                 //@kiran@02082024#saveasdraftapikiran
                 if ($isDraftClone):
