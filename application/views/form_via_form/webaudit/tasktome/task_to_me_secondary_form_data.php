@@ -106,9 +106,11 @@ if ($secondary_form_list) {
     <?php
     }
 } else { ?>
+    <!-- @kiran@16092025 - No record found image in task to me  -->
     <div class="col-md-12">
-        <p>
-        <h4>No record found</h4>
-        </p>
+        <div class="no-record-div">
+            <img src="<?=site_url();?>assets/image_used/No_record_found.jpg" />
+        </div> 
     </div>
+    <!-- end -->
 <?php } ?>
