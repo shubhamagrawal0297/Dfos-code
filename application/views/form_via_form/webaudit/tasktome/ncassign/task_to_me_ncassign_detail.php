@@ -11,8 +11,20 @@
     .apr-detail-btn > i{
         cursor: pointer;
         margin-left: 10px;
-        color:blue;
+        color:black;
         font-size: 15px;
+    }
+    .Approved{
+        background: #28A745;
+        color:white;
+    }
+    .Rejected{
+        background: #9B2929;
+        color:white;
+    }
+    .Pending{
+        background: #FFC107;
+        color:black;
     }
 </style>
 <div class="m-content">
@@ -77,7 +89,7 @@
                                             <?php endif;?>
                                         </td>
                                         <td> <?=$answerData->nc_status_name;?> </td>
-                                        <td>
+                                        <td class="<?=$answerData->qps_apr_status_name;?>">
                                             <?php if($answerData->is_qps_apr_btn == 1):?>
                                                 <button class="btn btn-sm btn-primary approveNCbtn" type="button" rel="<?=$answerData->fvf_main_ans_id;?>" data-rel='<?=$answerJson;?>' data-type="qps_approval">Approve/Reject</button>
                                             <?php else:?>
@@ -87,7 +99,7 @@
                                                 <?php endif;?>
                                             <?php endif;?>
                                         </td>
-                                        <td>
+                                        <td class="<?=$answerData->ops_apr_status_name;?>">
                                             <?php if($answerData->is_ops_apr_btn == 1):?>
                                                 <button class="btn btn-sm btn-primary approveNCbtn" type="button" rel="<?=$answerData->fvf_main_ans_id;?>" data-rel='<?=$answerJson;?>' data-type="ops_approval">Approve/Reject</button>
                                             <?php else:?>
@@ -97,7 +109,7 @@
                                                 <?php endif;?>
                                             <?php endif;?>
                                         </td>
-                                        <td>
+                                        <td class="<?=$answerData->cps_apr_status_name;?>">
                                             <?php if($answerData->is_cps_apr_btn == 1):?>
                                                 <button class="btn btn-sm btn-primary approveNCbtn" type="button" rel="<?=$answerData->fvf_main_ans_id;?>" data-rel='<?=$answerJson;?>' data-type="cps_approval">Approve/Reject</button>
                                             <?php else:?>
