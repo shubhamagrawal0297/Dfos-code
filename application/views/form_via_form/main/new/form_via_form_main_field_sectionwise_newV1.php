@@ -1746,6 +1746,16 @@ if (!$isQuestionCreationAvailable):
                                                                                                 </select>
                                                                                             </div>
                                                                                         </div>
+                                                                                        <!-- //@mitesh@23072025#DrillDownExcludeRepeatSelection -->
+                                                                                        <div class="col-md-6 d-flex">
+                                                                                            <span class="m-switch m-switch--outline m-switch--warning">
+                                                                                                <label title="In case of repeat section, exclude all those values which selected in another section(s)">
+                                                                                                    <input type="checkbox" name="drilldown_exclude_same_option_api[<?= $qvalue->question_id ?>]" value="1" <?= (isset($qvalue) && $qvalue->drilldown_exclude_same_option == 1) ? "checked" : ''; ?>>
+                                                                                                    <span></span>
+                                                                                                </label>
+                                                                                            </span>
+                                                                                            <span class="switch-label ml-3 mt-1">Exclude Same Option Selection (In Repeat Section)</span>
+                                                                                        </div>
                                                                                     </div>
                                                                                 </div>
                                                                                 <div class="m-portlet__foot m-portlet__foot--fit">
@@ -5468,6 +5478,16 @@ if (!$isQuestionCreationAvailable):
                                                                 <label class="form-label">Parameters</label>
                                                                 <select class="form-control m-select2" name="api_parameters[]" id="api_parameters" style="width: 100%;" multiple=""> </select>
                                                             </div>
+                                                        </div>
+                                                        <!-- //@mitesh@23072025#DrillDownExcludeRepeatSelection -->
+                                                        <div class="col-md-6 d-flex">
+                                                            <span class="m-switch m-switch--outline m-switch--warning">
+                                                                <label title="In case of repeat section, exclude all those values which selected in another section(s)">
+                                                                    <input type="checkbox" name="drilldown_exclude_same_option_api[]" value="1">
+                                                                    <span></span>
+                                                                </label>
+                                                            </span>
+                                                            <span class="switch-label ml-3 mt-1">Exclude Same Option Selection (In Repeat Section)</span>
                                                         </div>
                                                     </div>
                                                 </div>
