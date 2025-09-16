@@ -834,6 +834,7 @@ Class FormViaFormScheduleModel extends CI_Model
                         ->where('user_id' , $user_id)
                         ->where('DATE(created_at)',$date) //Calendar selected date
                         ->where('deleted_at', '0000-00-00 00:00:00')
+                        ->where('bot_engine',$scheduledata->fvf_schedule_id) //@kiran@16092025#reschedulebutton - In the bot_engine, we store the value passed as the botref_schedule_id parameter in the submit API as the re-scheduled schedule ID.
                         ->order_by('fvf_main_audit_id', 'DESC')
                         ->limit(1)
                         ->get()

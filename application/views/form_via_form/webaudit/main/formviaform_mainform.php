@@ -177,11 +177,15 @@ foreach ($form_list as $key => $value_f) {
 
 			<?php
 				//@kiran@11052025 - Show message on form list page
-				if(empty($req_data)){
-					echo "<div class='row col-md-12'>
-							<h4>No record found</h4>
-						</div>";
-				}
+				if(empty($req_data)){ ?>
+					<!-- @kiran@16092025 - No record found image in task to me  -->
+					<div class="col-md-12">
+						<div class="no-record-div">
+							<img src="<?=site_url();?>assets/image_used/No_record_found.jpg" />
+						</div> 
+					</div>
+					<!-- end -->
+				<?php }
 				//end
 				$color_array = array("#75CB80","#F7A667","#53A5D3","#C369B1","#75CB80","#F7A667","#53A5D3","#C369B1","#75CB80","#F7A667","#53A5D3","#C369B1","#75CB80","#F7A667","#53A5D3","#C369B1"); ?>
 	            <?php foreach ($req_data as $key => $value) { ?>
