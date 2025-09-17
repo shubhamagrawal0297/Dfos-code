@@ -10,6 +10,22 @@
 					</h3>
 				</div>
 				<div class="float-right mt-3">
+
+					<!-- start@mitesh@28042025#filter_btn_ttm -->
+					<?php
+					$filterBtnClass = "filter-btn-selected";
+					$isPending = true;
+					$isCompleted = false;
+					if(isset($_GET["filter_status"]) && $_GET["filter_status"] == "2")
+					{
+						$isPending = false;
+						$isCompleted = true;
+					}
+					?>
+					<button type="button" data-value="1" class="filter-btn btn btn-warning <?=$isPending?$filterBtnClass:''?>">Pending</button>
+					<button type="button" data-value="2" class="filter-btn btn btn-success <?=$isCompleted?$filterBtnClass:''?>">Completed</button>
+					<!-- end@mitesh@28042025#filter_btn_ttm -->
+					 
 					<button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">Filter</button>
 					<a href="<?=site_url()?>admin/web/formviaform/tasktome/nc-assign-audit-list" type="button" class="btn btn-primary" id="clear_filter" style="display: none;">Clear Filter</a>
 				</div>
@@ -35,7 +51,7 @@
 
 <!-- Filter Modal -->
 <!-- @mitesh@28042025#filter_btn_ttm - Add modal view below footer  -->
-<?php $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', ['showAnserFilter' => false, 'showResourceFilter' => true, 'showAuditStatus' => true]); ?>
+<?php $this->load->view('form_via_form/webaudit/tasktome/task_to_me_filter_modal', ['showAnserFilter' => false, 'showResourceFilter' => true]); ?>
 <!-- /.Filter Modal -->
 
 <script>

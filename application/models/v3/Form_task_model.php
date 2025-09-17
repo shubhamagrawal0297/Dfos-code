@@ -1312,6 +1312,36 @@ Class Form_task_model extends CI_Model {
     //@kiran@09092025#ncassigntab_itc
     public function auditsNCassignList($arg)
     {
+        $ncApprovalStatusQ = "
+        CASE 
+            WHEN EXISTS (
+                SELECT 1 
+                FROM form_via_form_main_audit_answers ans2 
+                WHERE ans2.fvf_main_audit_id = a.fvf_main_audit_id 
+                AND ans2.is_nc_marked = 1
+            ) THEN 
+                CASE 
+                    WHEN NOT EXISTS (
+                        SELECT 1 
+                        FROM form_via_form_main_audit_answers ans3 
+                        WHERE ans3.fvf_main_audit_id = a.fvf_main_audit_id 
+                        AND ans3.is_nc_marked = 1 
+                        AND (
+                            ans3.task_status != 2 
+                            OR NOT EXISTS (
+                                SELECT 1 
+                                FROM form_via_form_nc_approvers nca 
+                                WHERE nca.fvf_main_ans_id = ans3.fvf_main_ans_id 
+                                AND nca.nc_approve_status = 1 
+                                AND nca.nc_approval_stage = 3
+                            )
+                        )
+                    ) THEN 1
+                    ELSE 0
+                END
+            ELSE 0
+        END as nc_approval_status";
+
         $this->db->select('
             a.user_id,
             a.fvf_main_audit_id,
@@ -1332,9 +1362,11 @@ Class Form_task_model extends CI_Model {
             f.checksheet_masking_name,
             f.is_checksheet_display_type,
             f.is_checksheet_question,
+            '.$ncApprovalStatusQ.',
             CONCAT(ur.firstname," ",ur.lastname) as audited_by', false);
         $this->db->from('form_via_form_main_audits a');
         $this->db->join('form_via_form_main_forms f', 'f.fvf_main_form_id = a.fvf_main_form_id');
+        $this->db->join('form_via_form_main_audit_answers ans', 'ans.fvf_main_audit_id = a.fvf_main_audit_id');
         $this->db->join('users ur', 'ur.user_id = a.user_id', 'LEFT');
         $this->db->where("a.module_id", $arg->module_id);
         $this->db->where("a.deleted_at", '0000-00-00 00:00:00');
@@ -1360,7 +1392,15 @@ Class Form_task_model extends CI_Model {
         //@mitesh@02052024#audit_approval_filter
         $this->mainFormCIQuery($arg); #newapichanges@mitesh
         //End@mitesh@02052024#audit_approval_filter
+
+        if($arg->filter_status == 1)://Pending//3 as Returned
+            $this->db->having('nc_approval_status',0);
+        endif;
+        if($arg->filter_status == 2)://1:Completed : All NC closed and approved
+            $this->db->having('nc_approval_status', 1);
+        endif;
         
+        $this->db->group_by("a.fvf_main_audit_id");
         $this->db->order_by("a.created_at", "desc");
 
         if ($arg->offset !== '') {
@@ -1368,6 +1408,8 @@ Class Form_task_model extends CI_Model {
         }
 
         $res = $this->db->get();
+
+        log_message("debug",$this->db->last_query());
 
         if (!$res->num_rows() > 0) {
             return false;
