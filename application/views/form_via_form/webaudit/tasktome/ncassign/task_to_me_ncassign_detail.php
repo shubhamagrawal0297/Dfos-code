@@ -59,7 +59,7 @@
 				<div class="row">
                     <div class="col-md-12 mb-2">
                         <?php $this->load->view("layout/flash_messages"); ?>
-                        <table class="table table-bordered" id="sample_1">
+                        <table class="table table-responsive table-bordered" id="sample_1">
                             <thead>
                                 <tr>
                                     <th>Section</th>
@@ -68,6 +68,11 @@
                                     <th>Observation</th>
                                     <th>NC assign</th>
                                     <th>NC status</th>
+                                    <!-- Closure form questions -->
+                                    <?php foreach($closureform_questions as $cquestion):?>
+                                        <th><?=$cquestion->fvf_main_field_name;?>
+                                    <?php endforeach;?>
+                                    <!-- end -->
                                     <th width="100">Quality approval</th>
                                     <th width="100">Operation approval</th>
                                     <th width="100">Campus approval</th>
@@ -91,12 +96,23 @@
                                             <?php endif;?>
                                         </td>
                                         <td> <?=$answerData->nc_status_name;?> </td>
+                                        <!-- Closure form answers -->
+                                        <?php foreach($closureform_questions as $cquestion):?>
+                                        <td>
+                                            <?php 
+                                            if(isset($answerData->closure_audit_ans) && !empty($answerData->closure_audit_ans)):
+                                                echo isset($answerData->closure_audit_ans->{$cquestion->fvf_main_field_id}->answer) ? $answerData->closure_audit_ans->{$cquestion->fvf_main_field_id}->answer : '';
+                                            endif;
+                                            ?>
+                                        </td>
+                                        <?php endforeach;?>
+                                        <!-- end -->
                                         <td class="<?=$answerData->qps_apr_status_name;?>">
                                             <?php if($answerData->is_qps_apr_btn == 1):?>
                                                 <button class="btn btn-sm btn-primary approveNCbtn" type="button" rel="<?=$answerData->fvf_main_ans_id;?>" data-rel='<?=$answerJson;?>' data-type="qps_approval">Approve/Reject</button>
                                             <?php else:?>
                                                 <?=$answerData->qps_apr_status_name;?>
-                                                <?php if($answerData->qps_approval_data):?>
+                                                <?php if(isset($answerData->qps_approval_data) && $answerData->qps_approval_data):?>
                                                     <a class="apr-detail-btn" data-rel='<?=json_encode($answerData->qps_approval_data);?>' data-toggle="modal" data-target="#ncapprovaldetailmodel"><i class="fa fa-eye"></i></a>
                                                 <?php endif;?>
                                             <?php endif;?>
@@ -106,7 +122,7 @@
                                                 <button class="btn btn-sm btn-primary approveNCbtn" type="button" rel="<?=$answerData->fvf_main_ans_id;?>" data-rel='<?=$answerJson;?>' data-type="ops_approval">Approve/Reject</button>
                                             <?php else:?>
                                                 <?=$answerData->ops_apr_status_name;?>
-                                                <?php if($answerData->ops_approval_data):?>
+                                                <?php if(isset($answerData->ops_approval_data) && $answerData->ops_approval_data):?>
                                                     <a class="apr-detail-btn" data-rel='<?=json_encode($answerData->ops_approval_data);?>' data-toggle="modal" data-target="#ncapprovaldetailmodel"><i class="fa fa-eye"></i></a>
                                                 <?php endif;?>
                                             <?php endif;?>
@@ -116,7 +132,7 @@
                                                 <button class="btn btn-sm btn-primary approveNCbtn" type="button" rel="<?=$answerData->fvf_main_ans_id;?>" data-rel='<?=$answerJson;?>' data-type="cps_approval">Approve/Reject</button>
                                             <?php else:?>
                                                 <?=$answerData->cps_apr_status_name;?>
-                                                <?php if($answerData->cps_approval_data):?>
+                                                <?php if(isset($answerData->cps_approval_data) && $answerData->cps_approval_data):?>
                                                     <a class="apr-detail-btn" data-rel='<?=json_encode($answerData->cps_approval_data);?>' data-toggle="modal" data-target="#ncapprovaldetailmodel"><i class="fa fa-eye"></i></a>
                                                 <?php endif;?>
                                             <?php endif;?>

@@ -65,8 +65,9 @@ class FormNCassignController extends CI_Controller{
         $data = [];
         // Ensure database library is loaded in constructor if not already
         $url = site_url() . "api/v3/formviaform/task-to-me/ncassign/audit-detail?user_id=" . $this->user_id . "&fvf_main_audit_id=" . $audit_id. "&module_id=".$this->module_id;
-        $ncdetailanswers = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
-        $data['answers'] = $ncdetailanswers;
+        $apiData = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
+        $data['answers'] = $apiData->audit_questions;
+        $data['closureform_questions'] = $apiData->closureform_questions;
         $data['audit_id'] = $audit_id;
         $this->load->view('form_via_form/webaudit/tasktome/ncassign/task_to_me_ncassign_detail',$data);
     }

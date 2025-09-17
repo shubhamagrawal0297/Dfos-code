@@ -28,6 +28,13 @@
                         <div class="col-md-12">
                             <label><b>Observation</b> : <span><?=$answerData->answer_remark ?? "";?></span></label>
                         </div>
+                       <!-- Closure form answers -->
+                        <?php foreach($answerData->closure_audit_ans as $fieldId => $closureansdata):?>
+                            <div class="col-md-12">
+                                <label><b><?=$closureansdata->fvf_main_field_name;?></b> : <span><?=$closureansdata->answer;?></span></label>
+                            </div>
+                        <?php endforeach;?>
+                        <!-- end -->
                     </div>
                     <div class="form-group m-form__group">
                         <label>Remark</label>

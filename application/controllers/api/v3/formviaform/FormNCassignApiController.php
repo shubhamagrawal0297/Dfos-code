@@ -237,6 +237,27 @@ class FormNCassignApiController extends REST_Controller {
                     ->row();
             }
             //end
+
+            //Closure form questions
+            $form_id = $audits[0]->fvf_main_form_id;
+            $closureform_questions = [];
+            if($form_id){
+                $mainFormData = $this->db->select('nc_form_id')
+                    ->from('form_via_form_main_forms')
+                    ->where('fvf_main_form_id',$form_id)
+                    ->limit(1)
+                    ->get()
+                    ->row();
+                if($mainFormData && $mainFormData->nc_form_id){
+                    $closureform_questions = $this->db->select('fvf_main_field_id,fvf_main_field_name')
+                        ->from('form_via_form_main_fields')
+                        ->where('fvf_main_form_id',$mainFormData->nc_form_id)
+                        ->where('deleted_at','0000-00-00 00:00:00')
+                        ->get()
+                        ->result();
+                }
+            }
+            //end
             
             $data = [];
             foreach ($audits as $audit) 
@@ -269,13 +290,36 @@ class FormNCassignApiController extends REST_Controller {
                     }
                 }
 
+                //Find answers closureform audit answers
+                $audit->closure_audit_ans = null;
+                if($audit->task_status == 2):
+                    $closureAuditAns = $this->db->select('fvf_main_audit_id,fvf_main_field_id,fvf_main_field_name,answer')
+                        ->from('form_via_form_main_audit_answers')
+                        ->where('fvf_main_audit_id',$audit->closureform_audit_id)
+                        ->where('deleted_at','0000-00-00 00:00:00')
+                        ->order_by('created_at','desc')
+                        ->get()
+                        ->result();
+                    if(!empty($closureAuditAns)){
+                        $audit->closure_audit_ans = array_reduce($closureAuditAns, function($carry, $item) {
+                            $carry[$item->fvf_main_field_id] = $item;
+                            return $carry;
+                        }, []);   
+                    }
+                endif;
+                //end
+
                 $data[] = $audit;
             }
 
             return $this->response([
                 'status'  => 'success',
                 'message' => 'NC assign audit detail listed successfully',
-                'Root'    => $data
+                'Root'    => 
+                    [
+                        'audit_questions' => $data,
+                        "closureform_questions" => $closureform_questions
+                    ]
             ], 200);
 
         } catch (Exception $e) {
