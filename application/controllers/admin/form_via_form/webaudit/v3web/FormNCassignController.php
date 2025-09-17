@@ -101,6 +101,8 @@ class FormNCassignController extends CI_Controller{
     public function ncAssignStore(){
         $fvf_main_ans_id = $this->input->post('fvf_main_ans_id');
         $task_responsibility_id = $this->input->post('task_responsibility_id');
+        $task_remark = $this->input->post('task_remark');
+        $task_target_date = $this->input->post('task_target_date');
         if(!$task_responsibility_id || !$fvf_main_ans_id){
             $this->session->set_flashdata('error', 'Please complete all fields.');
             redirect($_SERVER['HTTP_REFERER']);
@@ -111,6 +113,8 @@ class FormNCassignController extends CI_Controller{
             "user_id" => $this->user_id,
             "fvf_main_ans_id" => $fvf_main_ans_id,
             "task_responsibility_id" => $task_responsibility_id,
+            "task_remark" => $task_remark,
+            "task_target_date" => $task_target_date
         );
         $url  = site_url() . "api/v3/formviaform/task-to-me/ncassign/assign-nc";
         $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization,'return');

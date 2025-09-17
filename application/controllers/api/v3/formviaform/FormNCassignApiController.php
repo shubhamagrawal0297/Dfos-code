@@ -356,6 +356,9 @@ class FormNCassignApiController extends REST_Controller {
             $task_responsibility_id = $this->input->post("task_responsibility_id");
             $fvf_main_ans_id = $this->input->post('fvf_main_ans_id');
 
+            $task_target_date = $this->input->post('task_target_date');
+            $task_remark = $this->input->post('task_remark');
+
             $param_req = ['user_id','task_responsibility_id','fvf_main_ans_id'];
             $param_error = $this->authorizationcheck->checkRequiredParameters($param_req,'post');
             if ($param_error) :
@@ -384,7 +387,8 @@ class FormNCassignApiController extends REST_Controller {
             $assignNCar = array(
                 "is_nc_marked" => 1,
                 "task_responsibility_id" => $task_responsibility_id,
-                "task_target_date" => "0000-00-00",
+                "task_target_date" => $task_target_date,
+                "task_remark" => $task_remark,
                 "task_status" => 1,
                 "task_assigned_at" => CURRENT_DATETIME
             );

@@ -23,7 +23,10 @@
                             <label><b>Question</b> : <span><?=$answerData->fvf_main_field_name ?? "";?></span></label>
                         </div>
                         <div class="col-md-12">
-                            <label><b>Answer</b> : <span><?=$answerData->answer ?? "";?></span></label>
+                            <label><b>Score Obtained</b> : <span><?=$answerData->answer ?? "";?></span></label>
+                        </div>
+                        <div class="col-md-12">
+                            <label><b>Observation</b> : <span><?=$answerData->answer_remark ?? "";?></span></label>
                         </div>
                     </div>
                     <div class="form-group m-form__group">

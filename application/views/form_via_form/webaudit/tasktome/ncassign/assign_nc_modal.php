@@ -21,7 +21,10 @@
                             <label><b>Question</b> : <span><?=$answerData->fvf_main_field_name ?? "";?></span></label>
                         </div>
                         <div class="col-md-12">
-                            <label><b>Answer</b> : <span><?=$answerData->answer ?? "";?></span></label>
+                            <label><b>Score Obtained</b> : <span><?=$answerData->answer ?? "";?></span></label>
+                        </div>
+                        <div class="col-md-12">
+                            <label><b>Observation</b> : <span><?=$answerData->answer_remark ?? "";?></span></label>
                         </div>
                         <?php if($answerData->task_responsibility_id > 0):?>
                             <div class="col-md-12">
@@ -42,6 +45,14 @@
                                 }
                             ?>
                         </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="nc_id">Target Date</label>
+                        <input type="date" name="task_target_date" class="form-control" value="" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="nc_id">Action Plan</label>
+                        <textarea name="task_remark" class="form-control" required></textarea>
                     </div>
                 </div>
                 <div class="modal-footer">

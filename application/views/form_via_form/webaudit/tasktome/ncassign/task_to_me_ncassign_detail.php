@@ -64,7 +64,8 @@
                                 <tr>
                                     <th>Section</th>
                                     <th>Question</th>
-                                    <th>Answer</th>
+                                    <th>Score Obtained</th>
+                                    <th>Observation</th>
                                     <th>NC assign</th>
                                     <th>NC status</th>
                                     <th width="100">Quality approval</th>
@@ -81,6 +82,7 @@
                                         <td><?= $answerData->fvf_section_name ?></td>
                                         <td><?= $answerData->fvf_main_field_name ?></td>
                                         <td><?= $answerData->answer; ?></td>
+                                        <td><?= $answerData->answer_remark ?></td>
                                         <td>
                                             <?php if($answerData->is_ncassign_btn == 1):?>
                                                 <button class="btn btn-sm btn-primary assignNCBtn" type="button" rel="<?=$answerData->fvf_main_ans_id;?>" data-rel='<?=$answerJson;?>'>Assign NC</button>
