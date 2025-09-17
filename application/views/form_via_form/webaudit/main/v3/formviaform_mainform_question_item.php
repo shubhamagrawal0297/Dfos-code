@@ -1055,7 +1055,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                                     data-slider-min="<?= $value->scoring_min_range; ?>"
                                     data-slider-max="<?= $value->scoring_max_range; ?>"
                                     data-slider-step="<?= $value->scoring_step_range; ?>"
-                                    data-slider-value="<?= $queAnswer ? $queAnswer : 0 ?>"
+                                    data-slider-value="<?= $queAnswer ? $queAnswer : $value->scoring_min_range ?>"
                                     is-default-ans="<?= $isDefaultValueOfSlider //@mitesh@27062025#AutofillForScoring ?>"
                                     maxqnum="<?= $value->fvf_max_question_number; ?>"
                                     question-id="<?= $value->fvf_main_field_id; ?>"
