@@ -529,7 +529,6 @@ class Form_audit_model extends CI_Model
                         ->where('fvf_main_field_id', $value->fvf_main_field_id)
                         ->where('deleted_at', '0000-00-00 00:00:00')
                         ->get()
-                        ->limit(1)
                         ->row();
                     if ($latestQnRepeatData && $latestQnRepeatData->question_repeat_id !== '') {
                         $value->last_question_repeat_id = (string)($latestQnRepeatData->question_repeat_id + 1);
