@@ -559,7 +559,10 @@ class FormAuditControllerApi extends REST_Controller
             $task_user_ids = $ncData->task_responsibility_id ? $ncData->task_responsibility_id : $ncData->workflow_userids;
             $ncData->task_responsibility_name = $this->User->getUsernamesFromIds($task_user_ids);
 
-            $auditorData = $this->User->getUserdataFromId($ncData->user_id);
+            //@kiran@18092025#ncassigntab_itc - Task assigned by column added in db
+            $task_assignedby_id = $ncData->task_assignedby_id ? $ncData->task_assignedby_id : $ncData->user_id;
+            //end@kiran
+            $auditorData = $this->User->getUserdataFromId($task_assignedby_id);
             $ncData->task_assigned_by = $auditorData->name ?? "";
             $ncData->mobile_number = $auditorData->mobile_number ?? "";
             $ncData->task_completion_date = $ncData->task_completion_date != '0000-00-00' ? $ncData->task_completion_date : '';

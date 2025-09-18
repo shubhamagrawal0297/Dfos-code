@@ -431,6 +431,7 @@ class FormNCassignApiController extends REST_Controller {
             $assignNCar = array(
                 "is_nc_marked" => 1,
                 "task_responsibility_id" => $task_responsibility_id,
+                "task_assignedby_id" => $user_id,
                 "task_target_date" => $task_target_date,
                 "task_remark" => $task_remark,
                 "task_status" => 1,
