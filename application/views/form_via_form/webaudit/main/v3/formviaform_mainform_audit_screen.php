@@ -821,14 +821,16 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             var isAllValueFilled = true;
             for (let key in fields_array[i]) {
                 // alert(key);
-                var formula = $("#numberidv_" + key + "_" + cloneId).attr("esg_answer_formula");
+
+                let selector = key + "_" + cloneId +"_"+ questionCounter;
+                var formula = $("#numberidv_" + selector).attr("esg_answer_formula");
                 if (fields_array[i].hasOwnProperty(key)) {
                     const values = fields_array[i][key];
                     values.forEach(function(element) {
-                        var fieldInputValue = parseFloat($("#numberidv_" + element + "_" + cloneId).val());
+                        var fieldInputValue = parseFloat($("#numberidv_" + element + "_" + cloneId+ "_" +questionCounter).val());
                         if (isNaN(fieldInputValue)) {
                             isAllValueFilled = false;
-                            $("#numberidv_" + key + "_" + cloneId).val('');
+                            $("#numberidv_" + selector).val('');
                         } else {
                             formula = formula.split(element).join(fieldInputValue);
                         }
@@ -839,25 +841,25 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     formula = formula.split('{').join('(');
                     formula = formula.split('}').join(')');
                     const result = math.evaluate(formula);
-                    $("#numberidv_" + key + "_" + cloneId).val(result);
+                    $("#numberidv_" + selector).val(result);
 
                     // var current_val = $(thisa).val();
-                    $("#numberidv_" + key + "_" + cloneId).attr('style', 'border-color:lightgray !important');
+                    $("#numberidv_" + selector).attr('style', 'border-color:lightgray !important');
 
                     //NC trigger if out of range
-                    var thisnc = $("#numberidv_" + key + "_" + cloneId).parent().find('.ncmarked_' + key + "_" + cloneId);
+                    var thisnc = $("#numberidv_" + selector).parent().find('.ncmarked_' + selector);
                     var select_element = $(thisnc).parent().parent();
-                    var nc_value = select_element.find('#is_nc_marked_id_' + key + "_" + cloneId).val();
+                    var nc_value = select_element.find('#is_nc_marked_id_' + selector).val();
                     if (nc_value == 1) {
                         markAsNCchecked(thisnc, key, cloneId, questionCounter);
                     }
-                    var number_min_range = $("#numberidv_" + key + "_" + cloneId).attr("number_min_range");
-                    var number_max_range = $("#numberidv_" + key + "_" + cloneId).attr("number_max_range");
+                    var number_min_range = $("#numberidv_" + selector).attr("number_min_range");
+                    var number_max_range = $("#numberidv_" + selector).attr("number_max_range");
                     if (number_max_range >
                         0.0000
                     ) { //@kiran@6052024 - Bug :- In the formula validation, if we don't define range in the number answer type then it's considered as out of range (NC) Question.
                         if (result < number_min_range || result > number_max_range) {
-                            $("#numberidv_" + key + "_" + cloneId).attr('style', 'border-color:red !important');
+                            $("#numberidv_" + selector).attr('style', 'border-color:red !important');
                             markAsNCchecked(thisnc, key, cloneId, questionCounter); //NC trigger if out range
                         }
                     }
@@ -2204,8 +2206,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         let scoreradio_value = parseFloat($(thiselement).attr("radiovalue"));
         scoreradio_value = !isNaN(scoreradio_value) ? scoreradio_value : 0;
         if (!isNaN(max_number) && !isNaN(scoreradio_value) && max_number > 0) {
-            totalScoreGivenAr[question_id + "_" + cloneId] = scoreradio_value; //@mitesh@29012025 #TotalScroreRepeatSection
-            totalScoreAr[question_id + "_" + cloneId] = max_number; //@mitesh@29012025 #TotalScroreRepeatSection
+            totalScoreGivenAr[question_id + "_" + cloneId + "_" + questionCounter] = scoreradio_value; //@mitesh@29012025 #TotalScroreRepeatSection
+            totalScoreAr[question_id + "_" + cloneId + "_" + questionCounter] = max_number; //@mitesh@29012025 #TotalScroreRepeatSection
             calculateTotalScoreValue();
         }
         /*end*/
