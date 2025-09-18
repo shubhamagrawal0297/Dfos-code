@@ -518,12 +518,24 @@ class Form_audit_model extends CI_Model
 
                 //@kiran@16092025#isrepeatquestion - Feature - Repeat question feature to added - Admin & API //IF audit is in Draft audit and login user assigned to form then show repeat qn button
                 $value->is_repeat_question_btn = 0;
+                $value->last_question_repeat_id = "0";
                 $formAssignedUsersEx = $auditData->assigned_users ? explode(',', $auditData->assigned_users) : [];
                 if($value->is_repeat_question == 1 && in_array($arg->user_id,$formAssignedUsersEx) && $auditData->is_draft_save == 1){
                     $value->is_repeat_question_btn = 1;
                     $value->repeat_question_label = $value->repeat_question_label ? $value->repeat_question_label : 'Repeat Question'; 
+                    $latestQnRepeatData = $this->db->select_max('question_repeat_id')
+                        ->from('form_via_form_main_audit_answers')
+                        ->where('fvf_main_audit_id', $arg->fvf_main_audit_id)
+                        ->where('fvf_main_field_id', $value->fvf_main_field_id)
+                        ->where('deleted_at', '0000-00-00 00:00:00')
+                        ->get()
+                        ->limit(1)
+                        ->row();
+                    if ($latestQnRepeatData && $latestQnRepeatData->question_repeat_id !== '') {
+                        $value->last_question_repeat_id = (string)($latestQnRepeatData->question_repeat_id + 1);
+                    }
                 }
-                //end@kiran 
+                //end@kiran
 
                 $return_array->question_answers[] = $value;
             }
