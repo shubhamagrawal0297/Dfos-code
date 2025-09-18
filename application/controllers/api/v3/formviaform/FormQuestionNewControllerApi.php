@@ -391,9 +391,9 @@ class FormQuestionNewControllerApi extends REST_Controller
                             $answerData->fvf_main_field_workflow_targetdate = $question->fvf_main_field_workflow_targetdate; //TargetDate issue workflow
 
                             //@kiran@18092025#isrepeatquestion - Disable answer given ne other user for draft audit
-                            $answerData->is_disable_draftanswer_edit = 1; //Enabled
+                            $answerData->is_enable_draftanswer_edit = 1; //Allow to edit Enabled
                             if($auditData->is_draft_save == 1 && $answerData->user_id != $decodedToken->user_id){
-                                $answerData->is_disable_draftanswer_edit = 0;//Disabled
+                                $answerData->is_enable_draftanswer_edit = 0;//Do not allow to edit Disabled
                             }
                             //end
                             
