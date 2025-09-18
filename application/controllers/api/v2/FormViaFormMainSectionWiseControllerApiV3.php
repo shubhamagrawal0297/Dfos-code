@@ -1762,7 +1762,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 "answer_type"=>$value->answer_type,
                 //"fvf_main_op_quest_answer"=>isset($value->fvf_main_op_quest_answer) && ($value->fvf_main_op_quest_answer == 0 || $value->fvf_main_op_quest_answer) ? $value->fvf_main_op_quest_answer : "",
                 "fvf_main_op_quest_answer" => ($value->fvf_main_op_quest_answer !=='' && $value->fvf_main_op_quest_answer != null) ? $value->fvf_main_op_quest_answer : "",//@kiran@21102024 //@kiran@19112024 - null check added
-                "fvf_main_op_quest_answer_remark"=>$value->fvf_main_op_quest_answer_remark ?? "",
+                //"fvf_main_op_quest_answer_remark"=>$value->fvf_main_op_quest_answer_remark ?? "",
                 "is_value"=>$value->is_value ? $value->is_value : NULL,
                 "created_at"=>CURRENT_DATETIME
             );

@@ -1355,7 +1355,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                                         $ar_add['ans_opt_question_id'] = $ans_opt_question_id[$key][$keyA][$keyQ][$keyRepeatQ][$keyoq];
                                         $ar_add['ans_opt_question_value'] = $ans_opt_question_value[$key][$keyA][$keyQ][$keyRepeatQ][$keyoq];
                                         $ar_add['fvf_main_op_quest_audit_id'] = $fvf_main_op_quest_audit_id[$key][$keyA][$keyQ][$keyRepeatQ][$keyoq]; //@mitesh@02072025#HiddenQuestionDrillDown
-
+                                        $ar_add['answer_remark'] = $hidden_answer_remark[$key][$keyA][$keyQ][$keyRepeatQ][$keyoq];//@mitesh@24072025#NextLevelHiddenQuestionRemark
                                         $option_question_answer_pass[] = $ar_add;
                                     }
                                 }
