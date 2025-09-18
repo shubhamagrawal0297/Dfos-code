@@ -1132,6 +1132,20 @@ class FormViaFormMainControllerApi extends REST_Controller {
         if($auditData && $auditData->fvf_schedule_interval_id){
             $updateAudit = array("audit_id"=>NULL);
             $this->Sitefunction->updateData("form_via_form_schedule_intervals","id",$auditData->fvf_schedule_interval_id,$updateAudit);
+
+            //@kiran@16092025 - delete log added for draft audit delete #ActivityLog-start
+            $logData = [
+                "action" => "delete",
+                "table_name" => "form_via_form_schedule_intervals",
+                "table_id" => $fvf_main_audit_id,
+                "user_id" => $decodedToken->user_id,
+                "log_type" => 'audit_delete',
+                "additional_data" => "set audit_id = 0 in form_via_form_schedule_intervals table and updated following table with key linked_mainaudit_id = fvf_main_audit_id: form_via_form_main_audits,form_via_form_main_audit_answers",
+                "existing_entry" => null
+            ];
+            $this->ActivityLogModel->log_activity($logData);
+            //end@kiran #ActivityLog-end
+
         }
         //end
 
@@ -1140,6 +1154,19 @@ class FormViaFormMainControllerApi extends REST_Controller {
         $is_deleted = $this->db->query("UPDATE form_via_form_main_audits SET deleted_at = '{$current_datetime}' WHERE fvf_main_audit_id = '{$fvf_main_audit_id}' AND is_draft_save = 1");
         $is_deleted = $this->db->query("UPDATE form_via_form_main_audit_answers SET deleted_at = '{$current_datetime}' WHERE fvf_main_audit_id = '{$fvf_main_audit_id}'");
         //end@kiran
+
+        //@kiran@16092025 - #ActivityLog-start
+        $logData = [
+            "action" => "delete",
+            "table_name" => "form_via_form_main_audits",
+            "table_id" => $fvf_main_audit_id,
+            "user_id" => $decodedToken->user_id,
+            "log_type" => 'audit_delete',
+            "additional_data" => "Also updated following table : form_via_form_sub_audits,form_via_form_main_audit_answers,form_via_form_sub_audit_answers,material_store",
+            "existing_entry" => null
+        ];
+        $this->ActivityLogModel->log_activity($logData);
+        //end@kiran #ActivityLog-end
         
         $status = "success";
         $message = "Draft deleted successfully";
