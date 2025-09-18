@@ -1384,6 +1384,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                             !$is_resubmit_icon &&
                             !empty($fvf_main_audit_id) &&
                             $formdata->is_section_show == 1 &&
+                            !$value->repeat_question_index &&
                             !empty($fvf_section_id)
                         ) {
                             $draftAnswerWhere = [
