@@ -69,6 +69,7 @@ class FormNCassignController extends CI_Controller{
         $data['answers'] = $apiData->audit_questions;
         $data['closureform_questions'] = $apiData->closureform_questions;
         $data['audit_id'] = $audit_id;
+        $data['factoryAuditData'] = $apiData->factoryAuditData;
         $this->load->view('form_via_form/webaudit/tasktome/ncassign/task_to_me_ncassign_detail',$data);
     }
     public function getAssignNcModal($answer_id){
@@ -125,10 +126,21 @@ class FormNCassignController extends CI_Controller{
     }
     public function getApproveNcModal($answer_id){
         $data = [];
+        
         $answerjson = $this->input->get('answerJson');
+        $answerjsonData = $answerjson ? json_decode($answerjson) : [];
+        if(!$answerjsonData){
+            echo "JSON parse error";die();
+        }
+
+        $factoryauditdata = $this->input->get('factoryauditdata');
+        $factoryauditdata = $factoryauditdata ? json_decode($factoryauditdata) : false;
+        
         $apr_type = $this->input->get('apr_type');
-        $data['answerData'] = $answerjson ? json_decode($answerjson) : [];
+        $data['answerData'] = $answerjsonData;
         $data['apr_type'] = $apr_type;
+        $data['factoryauditdata'] = $factoryauditdata;
+
         $this->load->view('form_via_form/webaudit/tasktome/ncassign/approve_nc_modal',$data);
     }
     public function ncassignApproveStore(){

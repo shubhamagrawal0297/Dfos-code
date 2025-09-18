@@ -227,6 +227,8 @@ class FormNCassignApiController extends REST_Controller {
             //Check is Factory manager form submitted IF yes then hide NC assign button
             $factFormData = $this->findFactoryManagerForm(["main_form_id"=>$audits[0]->fvf_main_form_id]);
             $isFactFormAudited = false;
+            $factory_mgr_status = false;
+            $factoryAuditData = false;
             if($factFormData){
                 $isFactFormAudited = $this->db->select('fvf_main_audit_id')
                     ->from('form_via_form_main_audits')
@@ -235,6 +237,17 @@ class FormNCassignApiController extends REST_Controller {
                     ->where('fvf_main_form_id',$factFormData->fvf_main_form_id)
                     ->get()
                     ->row();
+                if($isFactFormAudited){
+                    $factoryAuditData = $this->db->select('fvf_main_audit_id,answer_option_value,answer,fvf_main_field_name,answer_remark')
+                        ->from('form_via_form_main_audit_answers')
+                        ->where('deleted_at','0000-00-00 00:00:00')
+                        ->where('fvf_main_audit_id',$isFactFormAudited->fvf_main_audit_id)
+                        ->where('fvf_main_form_id',$factFormData->fvf_main_form_id)
+                        ->where('fvf_main_field_type','Radio')
+                        ->get()
+                        ->row();
+                    $factory_mgr_status = $factoryAuditData && $factoryAuditData->answer_option_value == 2 ? 'Rejected' : 'Approved';
+                }
             }
             //end
 
@@ -277,6 +290,11 @@ class FormNCassignApiController extends REST_Controller {
                             $campusApr = $this->getApprovalData($audit, 3, 'campus_mgr', $userDepartment, 'cps');
                             if ($campusApr) {
                                 $audit->cps_approval_data = $campusApr;
+                                //IF factory manager form is submitted and factory manager rejected audit then allow campus manager to change status of existing action
+                                if($factory_mgr_status == 'Rejected' && $decodedToken->department == 'campus_mgr'){
+                                    $audit->is_cps_apr_btn = 1;
+                                }
+                                //end
                             }
                         }
                     }
@@ -318,7 +336,8 @@ class FormNCassignApiController extends REST_Controller {
                 'Root'    => 
                     [
                         'audit_questions' => $data,
-                        "closureform_questions" => $closureform_questions
+                        "closureform_questions" => $closureform_questions,
+                        "factoryAuditData" => $factoryAuditData
                     ]
             ], 200);
 
@@ -514,7 +533,20 @@ class FormNCassignApiController extends REST_Controller {
                 "nc_approval_stage"=> $nc_approval_stage,
                 "created_at"=>CURRENT_DATETIME
             );
-            $isinserted = $this->Sitefunction->insertData("form_via_form_nc_approvers",$nc_approve_insert);
+
+            //Check already exists
+            $alreadyExits = $this->Sitefunction->fetchDataSingleRow("form_via_form_nc_approvers",[
+                "fvf_main_ans_id" => $fvf_main_ans_id,
+                "nc_approval_stage" => $nc_approval_stage,
+                "nc_audit_type"=>"main",
+            ],"id");
+            //end
+            
+            if($alreadyExits){
+                $isinserted = $this->Sitefunction->updateData("form_via_form_nc_approvers","id",$alreadyExits->id,$nc_approve_insert);
+            }else{
+                $isinserted = $this->Sitefunction->insertData("form_via_form_nc_approvers",$nc_approve_insert);
+            }
 
             if(!$isinserted){
                 $response = [

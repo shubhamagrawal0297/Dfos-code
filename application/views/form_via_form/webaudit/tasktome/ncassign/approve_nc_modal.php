@@ -28,12 +28,23 @@
                         <div class="col-md-12">
                             <label><b>Observation</b> : <span><?=$answerData->answer_remark ?? "";?></span></label>
                         </div>
-                       <!-- Closure form answers -->
-                        <?php foreach($answerData->closure_audit_ans as $fieldId => $closureansdata):?>
+                        <!-- Closure form answers -->
+                        <?php if(!empty($answerData->closure_audit_ans)): ?>
+                            <hr style="width:100%;">
+                            <?php foreach($answerData->closure_audit_ans as $fieldId => $closureansdata):?>
+                                <div class="col-md-12">
+                                    <label><b><?=$closureansdata->fvf_main_field_name;?></b> : <span><?=$closureansdata->answer;?></span></label>
+                                </div>
+                            <?php endforeach;?>
+                        <?php endif;?>
+                        <!-- end -->
+                        <!-- Factory mananger data -->
+                        <?php if(!empty($factoryauditdata)): ?>
+                            <hr style="width:100%;">
                             <div class="col-md-12">
-                                <label><b><?=$closureansdata->fvf_main_field_name;?></b> : <span><?=$closureansdata->answer;?></span></label>
+                                <label><b><?=$factoryauditdata->fvf_main_field_name;?></b> : <span><?=$factoryauditdata->answer;?> <?=$factoryauditdata->answer_remark ? '('.$factoryauditdata->answer_remark.')' : '';?></span></label>
                             </div>
-                        <?php endforeach;?>
+                        <?php endif;?>
                         <!-- end -->
                     </div>
                     <div class="form-group m-form__group">

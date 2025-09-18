@@ -128,14 +128,13 @@
                                             <?php endif;?>
                                         </td>
                                         <td class="<?=$answerData->cps_apr_status_name;?>">
-                                            <?php if($answerData->is_cps_apr_btn == 1):?>
-                                                <button class="btn btn-sm btn-primary approveNCbtn" type="button" rel="<?=$answerData->fvf_main_ans_id;?>" data-rel='<?=$answerJson;?>' data-type="cps_approval">Approve/Reject</button>
-                                            <?php else:?>
-                                                <?=$answerData->cps_apr_status_name;?>
-                                                <?php if(isset($answerData->cps_approval_data) && $answerData->cps_approval_data):?>
-                                                    <a class="apr-detail-btn" data-rel='<?=json_encode($answerData->cps_approval_data);?>' data-toggle="modal" data-target="#ncapprovaldetailmodel"><i class="fa fa-eye"></i></a>
-                                                <?php endif;?>
+                                            <?=$answerData->cps_apr_status_name;?>
+                                            <?php if(isset($answerData->cps_approval_data) && $answerData->cps_approval_data):?>
+                                                <a class="apr-detail-btn" data-rel='<?=json_encode($answerData->cps_approval_data);?>' data-toggle="modal" data-target="#ncapprovaldetailmodel"><i class="fa fa-eye"></i></a>
                                             <?php endif;?>
+                                            <?php if($answerData->is_cps_apr_btn == 1):?>
+                                                <button class="btn btn-sm btn-primary approveNCbtn mt-2" type="button" rel="<?=$answerData->fvf_main_ans_id;?>" data-rel='<?=$answerJson;?>' data-factory='<?=json_encode($factoryAuditData);?>' data-type="cps_approval">Approve/Reject</button>
+                                            <?php endif; ?>
                                         </td>
                                     </tr>
                                 <?php endforeach; ?>
@@ -227,12 +226,13 @@
         let answer_id = $(this).attr('rel');
         let apr_type = $(this).attr('data-type');
         let answerJsonData = $(this).attr('data-rel');
+        let factoryauditdata = $(this).attr('data-factory');
         if(!answer_id) {
             alert('Invalid answer ID.');
             return;
         }
         // Assign NC button click handler
-        let urlcall = '<?= site_url() ?>admin/web/formviaform/tasktome/ncassign/get_appprove_nc_modal/' + answer_id + '?answerJson='+ answerJsonData + '&apr_type=' + apr_type;
+        let urlcall = '<?= site_url() ?>admin/web/formviaform/tasktome/ncassign/get_appprove_nc_modal/' + answer_id + '?answerJson='+ answerJsonData + '&apr_type=' + apr_type + '&factoryauditdata=' + factoryauditdata;
         $.ajax({
             url: urlcall,
             type: 'GET',
