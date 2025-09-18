@@ -1221,6 +1221,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                             "fvf_section_name"=>$fvf_section_name ? $fvf_section_name : "",
                             "is_value"=>isset($value->is_value) ? $value->is_value : NULL,
                             "section_repeat_id"=>$section_repeat_id,
+                            "question_repeat_id" => $value->question_repeat_id ? $value->question_repeat_id : 0, //@kiran@18092025#isrepeatquestion
                             "is_rnc"=>$value->is_rnc ?? 0,
                             "is_improvement"=>$value->is_improvement ?? 0,
                             "answer_number_value"=>$value->answer_number_value ?? null,
@@ -1383,6 +1384,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                             !$isCloneAudit &&
                             !$is_resubmit_icon &&
                             !empty($fvf_main_audit_id) &&
+                            !$value->question_repeat_id && //@kiran@18092025#isrepeatquestion
                             $formdata->is_section_show == 1 &&
                             !$value->repeat_question_index &&
                             !empty($fvf_section_id)
