@@ -1366,8 +1366,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         let scoreradio_value = parseFloat(selectedDropdown.find('option:selected').attr("dropdownvalue"));
         scoreradio_value = !isNaN(scoreradio_value) ? scoreradio_value : 0;
         if (!isNaN(max_number) && !isNaN(scoreradio_value) && max_number > 0) {
-            totalScoreGivenAr[question_id + "_" + cloneId] = scoreradio_value; //@mitesh@29012025 #TotalScroreRepeatSection
-            totalScoreAr[question_id + "_" + cloneId] = max_number; //@mitesh@29012025 #TotalScroreRepeatSection
+            totalScoreGivenAr[question_id + "_" + cloneId + "_" + questionCounter] = scoreradio_value; //@mitesh@29012025 #TotalScroreRepeatSection
+            totalScoreAr[question_id + "_" + cloneId + "_" + questionCounter] = max_number; //@mitesh@29012025 #TotalScroreRepeatSection
             calculateTotalScoreValue();
         }
     }
@@ -2922,6 +2922,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     }
 
                     reAssignProcessTerminationCount();
+                    calculateTotalScore();
                 }
             }
         });
@@ -2937,7 +2938,6 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 $(this).attr("data-question-sequence", index);
             });
         });
-
     }
 
     //@mitesh@09092025#RepeatQuestionDelete - To remove repeated question with confirmation and also get deleted question answer ids
