@@ -256,7 +256,7 @@ class FormQuestionNewControllerApi extends REST_Controller
             endif;
             if ($fvf_main_audit_id):
                 //@mitesh@11062025#ScheduleIdInDraft = fvf_schedule_id column added below
-                $auditData = $this->Sitefunction->fetchData("form_via_form_main_audits", array("fvf_main_audit_id" => $fvf_main_audit_id), "site_id,plant_id,area_id,line_id,sku_id,resource_id,resource_question,fvf_main_audit_id,subresource_id,subresource_question,proxy_date,proxydate_question,form_unique_number,linked_mainaudit_id,fvf_schedule_id")[0] ?? null;
+                $auditData = $this->Sitefunction->fetchData("form_via_form_main_audits", array("fvf_main_audit_id" => $fvf_main_audit_id), "site_id,plant_id,area_id,line_id,sku_id,resource_id,resource_question,fvf_main_audit_id,subresource_id,subresource_question,proxy_date,proxydate_question,form_unique_number,linked_mainaudit_id,fvf_schedule_id,is_draft_save")[0] ?? null;
                 $form_unique_number = $auditData->form_unique_number; //@kiran@11072023 - Section wise audit Watermark pass form-unique-number
             endif;
 
@@ -389,6 +389,14 @@ class FormQuestionNewControllerApi extends REST_Controller
                         }, null);
                         if ($answerData):
                             $answerData->fvf_main_field_workflow_targetdate = $question->fvf_main_field_workflow_targetdate; //TargetDate issue workflow
+
+                            //@kiran@18092025#isrepeatquestion - Disable answer given ne other user for draft audit
+                            $answerData->is_enable_draftanswer_edit = 1; //Allow to edit Enabled
+                            if($auditData->is_draft_save == 1 && $answerData->user_id != $decodedToken->user_id){
+                                $answerData->is_enable_draftanswer_edit = 0;//Do not allow to edit Disabled
+                            }
+                            //end
+                            
                             $question->answer_object = $this->getAuditCloneData($answerData);
 
                             //@mitesh@23072024#FeatureApiAnsTypeExcludeSameOption - Save as draft api answers data
