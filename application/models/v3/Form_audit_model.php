@@ -532,8 +532,13 @@ class Form_audit_model extends CI_Model
                         ->row();
                     if ($latestQnRepeatData && $latestQnRepeatData->question_repeat_id !== '') {
                         $value->last_question_repeat_id = (string)($latestQnRepeatData->question_repeat_id + 1);
-                        $value->is_repeat_question_btn = $value->question_repeat_id == $latestQnRepeatData->question_repeat_id ? 1 : 0; //Show repeat question button in detail only for last repeated question
+                        $value->is_repeat_question_btn = $value->question_repeat_id == $latestQnRepeatData->question_repeat_id ? 1 : 0; //@kiran@19092025 - Show repeat question button in detail only for last repeated question
                     }
+                }
+                $value->answer_submitted_by_name = "";
+                if($value->is_repeat_question == 1){
+                    $answerAuditor = $this->User->getUserdataFromId($value->user_id);
+                    $value->answer_submitted_by_name = $answerAuditor->name ? $answerAuditor->name : "";
                 }
                 //end@kiran
 
