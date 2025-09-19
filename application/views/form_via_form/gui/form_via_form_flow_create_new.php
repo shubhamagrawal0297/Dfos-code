@@ -3336,17 +3336,17 @@
 
                     var bot_url_new = "<?=$botExitsData->bot_url?>";
 
-                    let dagName = "";
-                    let match = bot_url_new.match(/\/dags\/([^/]+)\/dagRuns/);
+                    var dagName = "";
+                    var match = bot_url_new.match(/\/dags\/([^/]+)\/dagRuns/);
 
                     if (match) {
                         dagName = match[1];
                     }
 
                     if (dagName) {
-                        let domain = new URL(bot_url_new).host;
+                        var domain = new URL(bot_url_new).host;
                         // Build View log button
-                        let viewLogBtn = `<a class="btn btn-blueButton" 
+                        var viewLogBtn = `<a class="btn btn-blueButton" 
                                             href="https://${domain}/dags/${dagName}/grid" 
                                             target="_blank" 
                                             style="margin-top: 15px; margin-left:10px;">
