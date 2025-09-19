@@ -3334,7 +3334,7 @@
 
                     // @Nilesh@19092025## bot view log button dyanmic added.
 
-                    let bot_url_new = "<?=$botExitsData->bot_url?>";
+                    var bot_url_new = "<?=$botExitsData->bot_url?>";
 
                     let dagName = "";
                     let match = bot_url_new.match(/\/dags\/([^/]+)\/dagRuns/);
