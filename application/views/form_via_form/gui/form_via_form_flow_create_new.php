@@ -1063,7 +1063,7 @@
                     <div class="col-md-12 row">
                         <span class="col-md-12 botvalidate" style="color:red"></span>
                         <div class="col-md-6 form-group m-form__group">
-                            <label>Enter BOT Name <span style="color:red">*</span></label>
+                            <label>Enter BOT Name<span style="color:red">*</span></label>
                             <input type="text" name="bot[]" id="bot" value="" class="form-control" />
                             <span class="error"></span>
                         </div>
@@ -1675,6 +1675,8 @@
         var modelNode = $(this).parents('.drawflow-node').attr('id');
         var modelCnt = modelNode.split('-');
         $('#node-'+modelCnt[1]).find(".modal").show();
+
+        // console.log('#node-'+modelCnt[1]);
     });
 
     $(document).on('click','.notifyShow',function(){
@@ -3321,6 +3323,7 @@
                     $('form#createFlow').append('<input type="hidden" name="bot_note[<?=$nvalue->node2?>]" id="botnote_<?=$nvalue->node2?>" value="<?=$botExitsData->bot_note?>">');
                     $('form#createFlow').append('<input type="hidden" name="bot_user[<?=$nvalue->node2?>]" id="botuser_<?=$nvalue->node2?>" value="<?=$botExitsData->bot_user?>">');
                     $('form#createFlow').append('<input type="hidden" name="bot_pass[<?=$nvalue->node2?>]" id="botpass_<?=$nvalue->node2?>" value="<?=$botExitsData->bot_pass?>">');
+
                     $('#node-<?=$nvalue->node2?>').find('[name="bot[]"]').attr('value',"<?=$botExitsData->bot_name?>");
                     $('#node-<?=$nvalue->node2?>').find('[name="bot_url[]"]').attr('value',"<?=$botExitsData->bot_url?>");
                     $('#node-<?=$nvalue->node2?>').find('[name="bot_conf[]"]').attr('value','<?=$botExitsData->bot_conf?>');
@@ -3328,6 +3331,35 @@
                     $('#node-<?=$nvalue->node2?>').find('[name="bot_user[]"]').attr('value',"<?=$botExitsData->bot_user?>");
                     $('#node-<?=$nvalue->node2?>').find('[name="bot_pass[]"]').attr('value',"<?=$botExitsData->bot_pass?>");
                     $('#node-<?=$nvalue->node2?>').find('[name="bot_pass[]"]').attr('type',"password"); // @maulik@12092024 replace type to password
+
+                    // @Nilesh@19092025## bot view log button dyanmic added.
+
+                    let bot_url = "<?=$botExitsData->bot_url?>";
+
+                    let dagName = "";
+                    let match = bot_url.match(/\/dags\/([^/]+)\/dagRuns/);
+
+                    if (match) {
+                        dagName = match[1];
+                    }
+
+                    if (dagName) {
+                        let domain = new URL(bot_url).host;
+                        // Build View log button
+                        let viewLogBtn = `<a class="btn btn-blueButton" 
+                                            href="https://${domain}/dags/${dagName}/grid" 
+                                            target="_blank" 
+                                            style="margin-top: 15px; margin-left:10px;">
+                                            View log
+                                        </a>`;
+
+                        // Append after Add Bot button
+                        $('#node-<?=$nvalue->node2?>').find(".addBot").after(viewLogBtn);
+                    }
+
+                    // Nilesh@19092025#end.
+
+
                     //End@kiran@01072024#botApiImplementation
 
                     //Node Label and click event arrangment
