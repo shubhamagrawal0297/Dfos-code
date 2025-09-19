@@ -458,6 +458,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $fvf_main_audit_id = $this->input->get("fvf_main_audit_id");
         $fvf_main_field_id_repeatqn = $this->input->get("fvf_main_field_id");//@mitesh@16092025#FeatureAuditEdit
         $data['section_repeat_id'] = $this->input->get("section_repeat_id");//@mitesh@16092025#FeatureAuditEdit
+        $data['section_repeat_id_repeatqn'] = $this->input->get("section_repeat_id_repeatqn");//@mitesh@19092025
         $location_id = $this->input->get("location_id");
         $form_unique_number = $this->input->get("form_unique_number");
         $nc_id = $this->input->get("nc_id");
@@ -1426,6 +1427,12 @@ class FormViaFormWebAuditNewController extends CI_Controller
             $post_data['section_repeat_id'] = $section_repeat_id; 
         }
 
+        $section_repeat_id_repeatqn = $this->input->post('section_repeat_id_repeatqn'); //@mitesh@18092025#PassRepeatQuestionId
+        if($section_repeat_id_repeatqn)
+        {
+            $post_data['section_repeat_id_repeatqn'] = $section_repeat_id_repeatqn;
+        }
+        
         if ($audit_duration) {
             $post_data['audit_duration'] = time() - $audit_duration;
         }

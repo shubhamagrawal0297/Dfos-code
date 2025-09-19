@@ -165,6 +165,7 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
 
                     <!-- //@mitesh@16092025#FeatureAuditEdit -->
                     <input type="hidden" name="section_repeat_id" value="<?= $section_repeat_id; ?>">
+                    <input type="hidden" name="section_repeat_id_repeatqn" value="<?= $section_repeat_id_repeatqn; ?>">
 
                     <?php
                     // start@mitesh07052025#FeatureAuditEdit
