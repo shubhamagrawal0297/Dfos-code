@@ -175,7 +175,12 @@ $audit_detail = $activity_details->audit_detail;
                 <?php
                 $lastIndex = count($audit_data->question_answers) - 1;
                 $currentIndex = 0;
-                foreach ($audit_data->question_answers as $value) { ?>
+                foreach ($audit_data->question_answers as $value) { 
+                    // echo "<pre>";
+                    // print_r($value);
+                    // echo "</pre>";
+                    
+                    ?>
                     <div class="col-md-12">
                         <!-- <div class="<?= ($value->is_nc_marked == '1') ? 'ncBorder nc' . $other_data->fvf_main_audit_id : '' ?>" rel="<?= $value->fvf_main_ans_id; ?>"> -->
                         <div class="<?= ($value->is_nc_marked == '1') ? (($value->task_status == '2') ? 'ncBorderGreen' : 'ncBorder') : '' ?> <?= $value->is_nc_marked == 1 ? 'nc' . $other_data->fvf_main_audit_id : '' ?>"
@@ -229,6 +234,19 @@ $audit_detail = $activity_details->audit_detail;
                                 <p><strong><?= $labelData->app_answer ?></strong> <span
                                         style="color:<?= $value->is_answer_color; ?>" class="answer-value-cls"><?= $value->answer; ?></span></p><!--@kiran@28052025-answer-value-cls -->
                             <?php endif; ?>
+
+                            <?php
+                            //@mitesh@19092025#ShowAnswerSubmittedBy
+                            if($value->answer_submitted_by_name)
+                            {
+                            ?>
+                            <p><strong><?= $labelData->answer_submitted_by ?></strong>
+                                <?= $value->answer_submitted_by_name; ?>
+                            </p>
+                            <?php
+                            }
+                            ?>
+
                             <?php if ($value->answer_remark !== '') : ?>
                                 <!-- <p><strong>Remark : </strong><?= $value->answer_remark; ?></p> -->
                                 <!-- @kiran@03072025#feature_answer_remark_label_web -->
@@ -238,6 +256,8 @@ $audit_detail = $activity_details->audit_detail;
                             <?php if ($value->answer_number_value) : ?>
                                 <p><strong><?=$value->number_value_label?$value->number_value_label:'Number Value'?> : </strong><?= $value->answer_number_value; ?></p>
                             <?php endif; ?>
+
+
                             <!-- @Maulik@24-06-2024 - show attachment -->
                             <?php if ($value->answer_attachment && $value->answer_attachment_fileurl) : ?>
                                 <p><strong>Attachment : </strong>
@@ -346,7 +366,7 @@ $audit_detail = $activity_details->audit_detail;
                             if($value->is_repeat_question_btn == 1)
                             {
                                 ?>
-                                <a href="<?=$redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $formID . "?fvf_main_audit_id=".$auditId."&fvf_section_id=".$audit_data->fvf_section_id."&fvf_main_field_id=".$value->fvf_main_field_id."&section_repeat_id={$audit_data->section_repeat_id}&last_question_repeat_id={$value->last_question_repeat_id}&backbtn=" . ($current_url);?>"><button class="btn btn-sm btn-success mt-2" ><i class="fa fa-plus mr-2"></i><?=$value->repeat_question_label?></button></a>
+                                <a href="<?=$redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $formID . "?fvf_main_audit_id=".$auditId."&fvf_section_id=".$audit_data->fvf_section_id."&fvf_main_field_id=".$value->fvf_main_field_id."&section_repeat_id={$audit_data->section_repeat_id}&last_question_repeat_id={$value->last_question_repeat_id}&backbtn=" . ($current_url);?>"><button type="button" class="btn btn-sm btn-success mt-2" ><i class="fa fa-plus mr-2"></i><?=$value->repeat_question_label?></button></a>
                                 <?php
                             }
                             ?>
