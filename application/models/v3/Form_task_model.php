@@ -1437,7 +1437,8 @@ Class Form_task_model extends CI_Model {
         ->join('users u', 'a.task_responsibility_id = u.user_id', 'LEFT')
         ->where('a.deleted_at', '0000-00-00 00:00:00')
         ->where('a.fvf_main_audit_id', $arg->fvf_main_audit_id)
-        ->where('adt.module_id', $arg->module_id);
+        ->where('adt.module_id', $arg->module_id)
+        ->order_by('adt.created_at','desc');
         if ($arg->offset !== '') {
             $this->db->limit($arg->pagelimit, $arg->offset);
         }

@@ -232,18 +232,18 @@ class FormNCassignApiController extends REST_Controller {
             if($factFormData){
                 $isFactFormAudited = $this->db->select('fvf_main_audit_id')
                     ->from('form_via_form_main_audits')
-                    ->where('deleted_at','0000-00-00 00:00:00')
                     ->where('linked_mainaudit_id',$audits[0]->fvf_main_audit_id)
                     ->where('fvf_main_form_id',$factFormData->fvf_main_form_id)
+                    ->order_by('created_at','desc')
                     ->get()
                     ->row();
                 if($isFactFormAudited){
                     $factoryAuditData = $this->db->select('fvf_main_audit_id,answer_option_value,answer,fvf_main_field_name,answer_remark')
                         ->from('form_via_form_main_audit_answers')
-                        ->where('deleted_at','0000-00-00 00:00:00')
                         ->where('fvf_main_audit_id',$isFactFormAudited->fvf_main_audit_id)
                         ->where('fvf_main_form_id',$factFormData->fvf_main_form_id)
                         ->where('fvf_main_field_type','Radio')
+                        ->order_by('created_at','desc')
                         ->get()
                         ->row();
                     $factory_mgr_status = $factoryAuditData && $factoryAuditData->answer_option_value == 2 ? 'Rejected' : 'Approved';
@@ -511,6 +511,20 @@ class FormNCassignApiController extends REST_Controller {
                 ];
                 $this->response($response, 403);
             endif;
+
+            $answerData = $this->db->select('fvf_main_ans_id,fvf_main_form_id')
+                ->from('form_via_form_main_audit_answers')
+                ->where('fvf_main_ans_id',$fvf_main_ans_id)
+                ->where('deleted_at','0000-00-00 00:00:00')
+                ->get()
+                ->row();
+            if(!$answerData){
+                $response = [
+                    'status' => 'error',
+                    'message' => 'Answer data not found.'
+                ];
+                $this->response($response, 404);
+            }
             
             //Check is login user department exists in below deparments
             $deparmentAr = ['quality_mgr','ops_mgr','campus_mgr'];
@@ -583,10 +597,31 @@ class FormNCassignApiController extends REST_Controller {
                 }
             }
 
+            // Here, if the approval status is "Reject" and the approval stage is "Campus Approval", then delete audit of Factory Manager approval form & Admin manager approval form.
+            if($nc_approval_stage == 3 && $nc_approve_status == 2){
+                try {
+                    $factorymgr_formid = $this->findFactoryManagerForm(["main_form_id"=>$answerData->fvf_main_form_id]);
+                    $adminmgr_formid = $this->findAdminManagerForm(["main_form_id"=>$answerData->fvf_main_form_id]);
+                    $deleteForm_audit = [];
+                    if($factorymgr_formid){
+                        $deleteForm_audit[] = $factorymgr_formid->fvf_main_form_id;
+                    }
+                    if($adminmgr_formid){
+                        $deleteForm_audit[] = $adminmgr_formid->fvf_main_form_id;
+                    }
+                    if(!empty($deleteForm_audit)){
+                        $this->deleteFormAudit($deleteForm_audit, $fvf_main_audit_id, false);
+                    }
+                } catch (\Throwable $e) {
+                    log_message('error', 'API call ncassign enable factory form error: ' . $e->getMessage());
+                }
+            }
+            //end
+
             $response = [
                 'status' => 'success',
                 'message' => 'Nc approved successfully',
-                'Root'=> $data
+                'Root'=> []
             ];
             $this->response($response, 200);
 
@@ -679,6 +714,166 @@ class FormNCassignApiController extends REST_Controller {
         }
     }
 
+    /**
+     * API to delete admin manager and factory manager forms
+     * based on respective approval/rejection actions
+     */
+    public function adminFactoryActionDelete_post()
+    {
+        try {
+            // Get input parameters
+            $user_id = $this->input->post("user_id");
+            $fvf_main_audit_id = $this->input->post('fvf_main_audit_id');
+
+            // Validate required parameters
+            $param_req = ['user_id', 'fvf_main_audit_id'];
+            $param_error = $this->authorizationcheck->checkRequiredParameters($param_req, 'post');
+            
+            if ($param_error) {
+                $this->response($param_error, 403);
+                return;
+            }
+
+            // Authorization check (commented out but kept for reference)
+            /*
+            $decodedToken = $this->authorizationcheck->checkAuthorization();
+            if (!$decodedToken) {
+                $response = [
+                    'status' => 'invalid',
+                    'message' => SESSION_EXPIRE_MSG
+                ];
+                $this->response($response, 403);
+                return;
+            }
+            */
+
+            // Get audit data
+            $auditData = $this->Sitefunction->fetchDataSingleRow(
+                "form_via_form_main_audits",
+                [
+                    "fvf_main_audit_id" => $fvf_main_audit_id,
+                    "deleted_at" => "0000-00-00 00:00:00"
+                ],
+                "fvf_main_audit_id, fvf_main_form_id, linked_mainaudit_id"
+            );
+            
+            if (!$auditData) {
+                $response = [
+                    'status' => 'error',
+                    'message' => 'No audit record found'
+                ];
+                $this->response($response, 404);
+                return;
+            }
+
+            // Get form data
+            $formData = $this->Sitefunction->fetchDataSingleRow(
+                "form_via_form_main_forms",
+                [
+                    "fvf_main_form_id" => $auditData->fvf_main_form_id,
+                    "deleted_at" => "0000-00-00 00:00:00"
+                ],
+                "fvf_main_form_id, linked_main_form"
+            );
+            
+            if (!$formData || !$formData->linked_main_form) {
+                $response = [
+                    'status' => 'error',
+                    'message' => 'No form record found'
+                ];
+                $this->response($response, 404);
+                return;
+            }
+
+            // Find related forms
+            $factoryMgrForm = $this->findFactoryManagerForm(["main_form_id" => $formData->linked_main_form]);
+            $adminMgrForm = $this->findAdminManagerForm(["main_form_id" => $formData->linked_main_form]);
+
+            // Process based on form type and status
+            if ($auditData->fvf_main_form_id == $factoryMgrForm->fvf_main_form_id && $adminMgrForm) {
+                $this->processFactoryManagerForm($auditData, $factoryMgrForm, $adminMgrForm);
+            } 
+            elseif ($auditData->fvf_main_form_id == $adminMgrForm->fvf_main_form_id && $factoryMgrForm) {
+                $this->processAdminManagerForm($auditData, $adminMgrForm, $factoryMgrForm);
+            }
+
+            $response = [
+                'status' => 'success',
+                'message' => 'Bot based API called successfully',
+                'Root' => []
+            ];
+            $this->response($response, 200);
+
+        } catch (Exception $e) {
+            $response = [
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ];
+            $this->response($response, 500);
+        }
+    }
+
+    /**
+     * Process factory manager form actions
+     */
+    private function processFactoryManagerForm($auditData, $factoryMgrForm, $adminMgrForm)
+    {
+        $factoryAuditData = $this->db->select('fvf_main_audit_id, answer_option_value, answer, fvf_main_field_name, answer_remark')
+            ->from('form_via_form_main_audit_answers')
+            ->where('linked_mainaudit_id', $auditData->linked_mainaudit_id)
+            ->where('fvf_main_form_id', $factoryMgrForm->fvf_main_form_id)
+            ->where('fvf_main_field_type', 'Radio')
+            ->order_by('created_at', 'desc')
+            ->get()
+            ->row();
+        $factoryMgrStatus = ($factoryAuditData && $factoryAuditData->answer_option_value == 2) ? 'Rejected' : 'Approved';
+        if ($factoryMgrStatus == 'Approved') {
+            $this->deleteFormAudit([$adminMgrForm->fvf_main_form_id], $auditData->linked_mainaudit_id, false);
+        }
+    }
+
+    /**
+     * Process admin manager form actions
+     */
+    private function processAdminManagerForm($auditData, $adminMgrForm, $factoryMgrForm)
+    {
+        $adminAuditData = $this->db->select('fvf_main_audit_id, answer_option_value, answer, fvf_main_field_name, answer_remark')
+            ->from('form_via_form_main_audit_answers')
+            ->where('linked_mainaudit_id', $auditData->linked_mainaudit_id)
+            ->where('fvf_main_form_id', $adminMgrForm->fvf_main_form_id)
+            ->where('fvf_main_field_type', 'Radio')
+            ->order_by('created_at', 'desc')
+            ->get()
+            ->row();
+        $adminMgrStatus = ($adminAuditData && $adminAuditData->answer_option_value == 2) ? 'Rejected' : 'Approved';
+        if ($adminMgrStatus == 'Rejected') {
+            $this->deleteFormAudit([$factoryMgrForm->fvf_main_form_id], $auditData->linked_mainaudit_id, true);
+        }
+    }
+
+    /**
+     * Delete form audit and related data
+     */
+    private function deleteFormAudit($formIdArry, $linkedAuditId, $isAuditable)
+    {
+        $deleteData = ["deleted_at" => CURRENT_DATETIME];
+
+        // Delete audit
+        $this->db->where_in('fvf_main_form_id', $formIdArry);
+        $this->db->where('linked_mainaudit_id', $linkedAuditId);
+        $this->db->update('form_via_form_main_audits', $deleteData);
+
+        // Delete answers
+        $this->db->where_in('fvf_main_form_id', $formIdArry);
+        $this->db->where('linked_mainaudit_id', $linkedAuditId);
+        $this->db->update('form_via_form_main_audit_answers', $deleteData);
+
+        // Update ifblock status
+        $this->db->where_in('form_id', $formIdArry);
+        $this->db->where('audit_id', $linkedAuditId);
+        $this->db->update('form_via_form_ifblock_status', ['is_auditable' => $isAuditable ? 1 : 0]);
+    }
+
     function findFactoryManagerForm($arg){
         $factory_mgr_tagname = 'itc_factorymanager_form'; //This tag need to assigned to factory manager form
         $factFormData = $this->db->select('f.fvf_main_form_id')
@@ -690,6 +885,19 @@ class FormNCassignApiController extends REST_Controller {
             ->get()
             ->row();
         return $factFormData;
+    }
+
+    function findAdminManagerForm($arg){
+        $admin_mgr_tagname = 'itc_admin_manager_form'; //This tag need to assigned to admin approval form
+        $adminFormData = $this->db->select('f.fvf_main_form_id')
+            ->from('form_via_form_main_forms f')
+            ->join('global_tags gt','f.global_tag_id = gt.global_tag_id')
+            ->where('f.linked_main_form',$arg['main_form_id'])
+            ->where('f.deleted_at','0000-00-00 00:00:00')
+            ->where('gt.global_tag_name',$admin_mgr_tagname)
+            ->get()
+            ->row();
+        return $adminFormData;
     }
 }
 ?>

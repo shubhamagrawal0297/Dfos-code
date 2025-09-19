@@ -3865,6 +3865,7 @@ $route['api/v3/formviaform/task-to-me/ncassign/audit-detail'] = 'api/v3/formviaf
 $route['api/v3/formviaform/task-to-me/ncassign/assign-nc'] = 'api/v3/formviaform/FormNCassignApiController/ncassignRaiseNC';
 $route['api/v3/formviaform/task-to-me/ncassign/approve-nc'] = 'api/v3/formviaform/FormNCassignApiController/ncassignApproveNC';
 $route['api/v3/formviaform/task-to-me/ncassign/enable-factoryapr-form'] = 'api/v3/formviaform/FormNCassignApiController/ncassignEnableFactoryaprform';
+$route['api/v3/formviaform/bot-api/factory-admin-action'] = 'api/v3/formviaform/FormNCassignApiController/adminFactoryActionDelete';
 //end@kiran
 
 ?>
