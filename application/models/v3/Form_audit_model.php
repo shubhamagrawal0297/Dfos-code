@@ -516,11 +516,11 @@ class Form_audit_model extends CI_Model
                     $value->answer = ($floatVal == $intVal) ? (string)$intVal : number_format($floatVal, 2, '.', '');
                 }
 
-                //@kiran@16092025#isrepeatquestion - Feature - Repeat question feature to added - Admin & API //IF audit is in Draft audit and login user assigned to form then show repeat qn button
+                //@kiran@16092025#isrepeatquestion - Feature - Repeat question feature to added - Admin & API //IF audit is in Draft audit and login user assigned to form then show repeat qn button //@kiran@19092025 - IF login user deparment is admin then allow add repeat qn button in detail screen
                 $value->is_repeat_question_btn = 0;
                 $value->last_question_repeat_id = "0";
                 $formAssignedUsersEx = $auditData->assigned_users ? explode(',', $auditData->assigned_users) : [];
-                if($value->is_repeat_question == 1 && in_array($arg->user_id,$formAssignedUsersEx) && $auditData->is_draft_save == 1){
+                if($value->is_repeat_question == 1 && in_array($arg->user_id,$formAssignedUsersEx) && ($auditData->is_draft_save == 1 || $arg->department == 'Admin')){
                     $value->is_repeat_question_btn = 1;
                     $value->repeat_question_label = $value->repeat_question_label ? $value->repeat_question_label : 'Repeat Question'; 
                     $latestQnRepeatData = $this->db->select_max('question_repeat_id')

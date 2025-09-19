@@ -919,7 +919,6 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
 
             if($fvf_main_audit_id):
                 $audit_data = $this->Sitefunction->fetchData("form_via_form_main_audits",array("fvf_main_audit_id"=>$fvf_main_audit_id),"audit_duration,is_draft_save")[0] ?? "";
-                
                 //@kiran@18072025 - Code added to resolve the audit remain in draft even after submittted all sections
                 if(
                     !$isAuditEditMode && 
@@ -927,7 +926,8 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                     !$is_resubmit_icon && 
                     $audit_data && 
                     $audit_data->is_draft_save == 0 &&
-                    !$linked_mainaudit_id
+                    !$linked_mainaudit_id &&
+                    $section_repeat_id_repeatqn !=='' //@kiran@19092025 - IF user repeat question from detail screen then this no need to check below condition
                 ){
                     $status = "error";
                     $message = "This audit has already been submitted. You can check it in the activity screen.";
