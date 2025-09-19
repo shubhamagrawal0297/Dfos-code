@@ -1,5 +1,6 @@
-<div class="question-id-cls<?=$value->fvf_main_field_id;?>_<?=$uniqueSectionCount?> question_item_<?=$value->fvf_main_field_id;?>_<?=$uniqueSectionCount?>_<?=$uniqueQuestionCount?> " style="width: 100%;">
 <?php
+$cssClass = ""; 
+$questionDisableClass = ""; 
 if ($value->is_rpn_question) {
     $rpn_qtn[] = $value->fvf_main_field_id;
 }
@@ -26,6 +27,12 @@ $taskTargetDate = "";
 $ncRemark = "";
 $workFlowData = false;
 $isAutoFillAnswer = $value->is_autofill_answer; //@mitesh@15052025#AutofillAns
+$questionRepeatId = $uniqueQuestionCount; //@mitesh@18092025#PassRepeatQuestionId
+$savedUserId = "";
+
+if (isset($value->answer_object) && isset($value->answer_object->user_id) && $value->answer_object->user_id) {
+    $savedUserId = $value->answer_object->user_id;
+}
 
 if(isset($repeat_section_call) && $repeat_section_call){ //@mitesh@05082025
     $isDefaultAnsAccept = false; //if repeat section call then default answer accept will be true
@@ -34,6 +41,11 @@ if(isset($repeat_section_call) && $repeat_section_call){ //@mitesh@05082025
 //In case of save as draft or clone the answer_object key exist in API so bind related answer in below condition
 if (isset($value->answer_object) && isset($value->answer_object->answer)) {
 
+    if($value->answer_object->is_enable_draftanswer_edit == 0)
+    {
+        $cssClass = "disableAllInputs";
+        $questionDisableClass = "question-div-disable";
+    }
     // echo "<pre>";
     // print_r($value->answer_object);
     // echo "</pre>";
@@ -63,6 +75,8 @@ if (isset($value->answer_object) && isset($value->answer_object->answer)) {
     if ($workFlowData) {
         $workFlowData->task_target_date = $taskTargetDate;
     }
+
+    $questionRepeatId = $uniqueQuestionCount; //@mitesh@18092025#PassRepeatQuestionId
 }
 
 //@mitesh@09012025 #isDefaultAnsAccept  //@mitesh@15052025#AutofillAns
@@ -85,14 +99,16 @@ if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer) {
     }
 }
 ?>
-
-<input type="hidden" name="user_id[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" class="user_id_class" value="<?= $value->user_id?$value->user_id:$user_id; ?>">
+<div class="question-id-cls<?=$value->fvf_main_field_id;?>_<?=$uniqueSectionCount?> question_item_<?=$value->fvf_main_field_id;?>_<?=$uniqueSectionCount?>_<?=$uniqueQuestionCount?> <?=$cssClass;?>" style="width: 100%;">
+<input type="hidden" name="user_id[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" class="user_id_class" value="<?= $savedUserId ? $savedUserId : $user_id; ?>">
 <input type="hidden" name="fvf_main_field_id[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" class="fvf_main_field_id_class" value="<?= $value->fvf_main_field_id; ?>">
 <input type="hidden" name="fvf_main_field_name[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" value="<?= $value->fvf_main_field_name; ?>">
 <input type="hidden" name="fvf_main_field_type[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" value="<?= $value->fvf_main_field_type; ?>">
 <input type="hidden" name="fvf_main_field_option_id[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" id='fvf_main_field_option_id_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>' value=''>
 <input type="hidden" name="fvf_main_field_option_jsonobject[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" id='fvf_main_field_option_jsonobject_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>' value=''>
 <input type="hidden" name="fvf_main_field_option_value[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" id='fvf_main_field_option_value_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>' value=''>
+<input type="hidden" name="question_repeat_id[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" value="<?= $questionRepeatId ?>" class="question_repeat_class_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>">
+
 <?php
 // @mitesh@05042025#FeatureAuditEdit -- added is_audit_edit condition in OR part
 if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit) && $is_audit_edit ==  1)) { //@mitesh@26072027 - if question list open for draft then bind hidden answer id else not (While audit clone time)...
@@ -107,7 +123,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
 <div class="<?= $columnstyle; ?> audit-question-div mt-1 process_termination_class" repeat-section-count="<?= $uniqueSectionCount ?>" data-is-repeat-question="<?=isset($is_repeat_question)?$is_repeat_question:0?>" data-process-ternination-count="">
     <div class="form-group m-form__group row">
         <!-- Question Div -->
-        <div class="question-div question_div_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>">
+        <div class="<?=$questionDisableClass;?> question-div question_div_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>">
             <div class="question-name">
                 <label class="form-label question_title">
                     <strong>

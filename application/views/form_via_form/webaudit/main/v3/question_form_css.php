@@ -506,4 +506,26 @@
         opacity: 0.5;           /* Visual indication of being disabled */
         cursor: not-allowed;
     }
+
+    .disableAllInputs, .disableAllInputs span,.disableAllInputs i{
+        pointer-events: none !important;   /* Prevent click */
+        opacity: 0.9;
+        cursor: not-allowed;
+    }
+
+    .question-div-disable,.question-div-disable button,.question-div-disable input,.question-div-disable textarea{
+        background: #d7d4d4ff !important;
+        cursor: not-allowed !important;
+    }
+    /* .question-div-disable input[type="radio"],
+    .question-div-disable input[type="checkbox"] {
+        accent-color: gray;
+    } */
+
+    .disableAllInputs input,
+    .disableAllInputs textarea,
+    .disableAllInputs button {
+        pointer-events: none !important;
+        cursor: not-allowed;
+    }
 </style>

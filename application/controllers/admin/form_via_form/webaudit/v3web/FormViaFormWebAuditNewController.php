@@ -420,6 +420,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $is_clone_icon = $is_clone_icon ? 1 : 0; //@mitesh@saveasdraft@08072024
 
         $last_section_repeat_id = $this->input->get('last_section_repeat_id'); //@mitesh@27052025#AllowEditSecondaryForm
+        $last_question_repeat_id = $this->input->get('last_question_repeat_id'); //@mitesh@18092025#PassLastQuestionRepeatId
 
         if ($is_clone_icon == 1 && $mainFormlist->fvf_main_form_style == 4) {
             /*
@@ -611,6 +612,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $data['is_open_url'] = $is_open_url;
         $data['encode_url'] = $encode_url;
         $data['last_section_repeat_id'] = $last_section_repeat_id; //@mitesh@27052025#AllowEditSecondaryForm
+        $data['last_question_repeat_id'] = $last_question_repeat_id; //@mitesh@18092025#PassLastQuestionRepeatId
         //end
         //$data['image_question_data'] = ($apidata->section_data[0]->question_data[0]->fvf_main_field_type == 'MultipleImage' OR $apidata->section_data[0]->question_data[0]->fvf_main_field_type == 'no_answer_type' OR $apidata->section_data[0]->question_data[0]->image_attachment) ? $apidata->section_data[0]->question_data[0] : "";
         //@kiran@30-5-23 camera open default onpage load
@@ -1022,6 +1024,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
 
         $isRepeatSection = $this->input->post("is_repeat_section"); //@mitesh-saveasdraft@09072024 - To identify if section is repeat section or not
         $last_section_repeat_id = $this->input->post('last_section_repeat_id'); //@mitesh@27052025#AllowEditSecondaryForm
+        $last_question_repeat_id = $this->input->post('last_question_repeat_id'); //@mitesh@18092025#PassLastQuestionRepeatId
         $section_repeat_id = $this->input->post('section_repeat_id'); //@mitesh@16092025#FeatureAuditEdit
 
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
@@ -1063,6 +1066,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $fvf_main_field_id = $this->input->post("fvf_main_field_id");
         $fvf_main_field_name = $this->input->post("fvf_main_field_name");
         $fvf_main_field_type = $this->input->post("fvf_main_field_type");
+        $question_repeat_id = $this->input->post("question_repeat_id");//@mitesh@18092025#PassRepeatQuestionId
         $answer = $this->input->post("answer");
 
         $audit_temp_image = $this->input->post("audit_temp_image");
@@ -1225,6 +1229,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                             "fvf_main_field_id" => $fvf_main_field_id[$key][$keyA][$keyQ][$keyRepeatQ],
                             "fvf_main_field_name" => $fvf_main_field_name[$key][$keyA][$keyQ][$keyRepeatQ],
                             "fvf_main_field_type" => $fvf_main_field_type[$key][$keyA][$keyQ][$keyRepeatQ],
+                            "question_repeat_id" => $last_question_repeat_id?($last_question_repeat_id++):$question_repeat_id[$key][$keyA][$keyQ][$keyRepeatQ],
                             "answer" => isset($answer[$key][$keyA][$keyQ][$keyRepeatQ]) ? $answer[$key][$keyA][$keyQ][$keyRepeatQ] : "",
                             "fvf_main_ans_id" => isset($fvf_main_ans_id[$key][$keyA][$keyQ][$keyRepeatQ]) ? $fvf_main_ans_id[$key][$keyA][$keyQ][$keyRepeatQ] : "" //@mitesh@saveasdraft - To identify if answered question is new or drafted one in case of repeat section specially
                         );
@@ -1409,6 +1414,12 @@ class FormViaFormWebAuditNewController extends CI_Controller
             $post_data['last_section_repeat_id'] = $last_section_repeat_id; 
         }
 
+        //@mitesh@27052025#AllowEditSecondaryForm
+        if($last_question_repeat_id)
+        {
+            $post_data['question_repeat_id'] = $last_question_repeat_id; 
+        }
+
         //@mitesh@16092025#FeatureAuditEdit
         if($section_repeat_id)
         {
@@ -1475,7 +1486,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
             $post_data['externalJsonData'] = json_encode($data2);
         }
         //end@mitesh@27052025#ExternalAPI_Decode_Json
-        
+
+        // echo "<pre>";print_r($post_data); die;
         $url = site_url() . "api/v3/formviaform/mainform/audit/insert/repeatsection";
         $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization, "return_status");
 

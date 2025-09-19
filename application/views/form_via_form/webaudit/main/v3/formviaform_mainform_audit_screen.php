@@ -130,6 +130,7 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                     <input type="hidden" name="fvf_section_id_audit" value="<?= $fvf_section_id_audit; ?>">
                     <input type="hidden" name="fvf_main_audit_id" value="<?= $fvf_main_audit_id; ?>">
                     <input type="hidden" name="last_section_repeat_id" value="<?= $last_section_repeat_id; ?>">
+                    <input type="hidden" name="last_question_repeat_id" value="<?= $last_question_repeat_id; ?>">
                     <input type="hidden" name="clone_reference_audit_id" value="<?= $clone_reference_audit_id; ?>">
                     <input type="hidden" name="fvf_schedule_id" value="<?= $fvf_schedule_id; ?>">
                     <input type="hidden" name="is_open_url" value="<?= $is_open_url; ?>">
@@ -2410,6 +2411,12 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
     $(function() {
 
+        $(".disableAllInputs").css("background", "whitesmoke").css("pointer-events", "none");
+        $(".disableAllInputs button").prop("disabled", true);
+        // $(".disableAllInputs")
+        // .find("input, select, textarea, button")
+        // .prop("disable", true).css("pointer-events", "none"); 
+
         reAssignProcessTerminationCount();//@mitesh@15092025#ProcessTerminationBugFix
 
         //@mitesh@01082025#RepeatSectionCounterBug-Start - Rebind repeat section number on load
@@ -2972,6 +2979,11 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 }
 
                 $(`.question_item_${fieldId}_${uniqueSectionId}_${uniqueQuestionId}`).remove();
+
+                //ReIndexing of Repeat Question Numbers
+                $(".question_repeat_class_"+fieldId+"_"+uniqueSectionId).each(function(i){
+                    $(this).val(i);
+                });
 
                 calculateTotalScore();
             }
