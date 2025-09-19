@@ -1419,6 +1419,16 @@ Class Form_task_model extends CI_Model {
         return $data;
     }
     public function auditDetailNCassign($arg){
+
+        //@kiran@19092025 - Show last repeat question in each question
+        $subquery = $this->db->select('MAX(fvf_main_ans_id) as max_ans_id, fvf_main_field_id')
+        ->from('form_via_form_main_audit_answers')
+        ->where('deleted_at', '0000-00-00 00:00:00')
+        ->where('fvf_main_audit_id', $arg->fvf_main_audit_id)
+        ->group_by('fvf_main_field_id')
+        ->get_compiled_select();
+        //end@kiran
+
         $this->db->select('a.fvf_main_audit_id , adt.area_id ,a.fvf_main_ans_id,a.fvf_main_field_name, adt.fvf_main_form_id ,a.fvf_section_name, a.answer, a.user_id , a.created_at , a.task_status , a.task_responsibility_id , a.task_target_date , a.task_assigned_at , a.task_completion_at , CONCAT(u.firstname," ",u.lastname) as task_responsibility_name, 
         a.answer_remark,
         a.closureform_audit_id,
@@ -1435,6 +1445,7 @@ Class Form_task_model extends CI_Model {
         ->from('form_via_form_main_audit_answers a')
         ->join('form_via_form_main_audits adt','a.fvf_main_audit_id = adt.fvf_main_audit_id','inner')
         ->join('users u', 'a.task_responsibility_id = u.user_id', 'LEFT')
+        ->join("($subquery) as latest", 'a.fvf_main_ans_id = latest.max_ans_id', 'inner') //@kiran@19092025 - Show last repeat question in each question
         ->where('a.deleted_at', '0000-00-00 00:00:00')
         ->where('a.fvf_main_audit_id', $arg->fvf_main_audit_id)
         ->where('adt.module_id', $arg->module_id)
