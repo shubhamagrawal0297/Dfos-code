@@ -3334,17 +3334,17 @@
 
                     // @Nilesh@19092025## bot view log button dyanmic added.
 
-                    let bot_url = "<?=$botExitsData->bot_url?>";
+                    let bot_url_new = "<?=$botExitsData->bot_url?>";
 
                     let dagName = "";
-                    let match = bot_url.match(/\/dags\/([^/]+)\/dagRuns/);
+                    let match = bot_url_new.match(/\/dags\/([^/]+)\/dagRuns/);
 
                     if (match) {
                         dagName = match[1];
                     }
 
                     if (dagName) {
-                        let domain = new URL(bot_url).host;
+                        let domain = new URL(bot_url_new).host;
                         // Build View log button
                         let viewLogBtn = `<a class="btn btn-blueButton" 
                                             href="https://${domain}/dags/${dagName}/grid" 
