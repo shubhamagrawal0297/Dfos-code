@@ -723,10 +723,10 @@ class FormNCassignApiController extends REST_Controller {
         try {
             // Get input parameters
             $user_id = $this->input->post("user_id");
-            $fvf_main_audit_id = $this->input->post('fvf_main_audit_id');
+            $audit_id = $this->input->post('audit_id');
 
             // Validate required parameters
-            $param_req = ['user_id', 'fvf_main_audit_id'];
+            $param_req = ['user_id', 'audit_id'];
             $param_error = $this->authorizationcheck->checkRequiredParameters($param_req, 'post');
             
             if ($param_error) {
@@ -735,7 +735,6 @@ class FormNCassignApiController extends REST_Controller {
             }
 
             // Authorization check (commented out but kept for reference)
-            /*
             $decodedToken = $this->authorizationcheck->checkAuthorization();
             if (!$decodedToken) {
                 $response = [
@@ -745,13 +744,12 @@ class FormNCassignApiController extends REST_Controller {
                 $this->response($response, 403);
                 return;
             }
-            */
-
+            
             // Get audit data
             $auditData = $this->Sitefunction->fetchDataSingleRow(
                 "form_via_form_main_audits",
                 [
-                    "fvf_main_audit_id" => $fvf_main_audit_id,
+                    "fvf_main_audit_id" => $audit_id,
                     "deleted_at" => "0000-00-00 00:00:00"
                 ],
                 "fvf_main_audit_id, fvf_main_form_id, linked_mainaudit_id"
@@ -828,10 +826,10 @@ class FormNCassignApiController extends REST_Controller {
             ->row();
         $factoryMgrStatus = ($factoryAuditData && $factoryAuditData->answer_option_value == 2) ? 'Rejected' : 'Approved';
         if ($factoryMgrStatus == 'Approved') {
-            $this->deleteFormAudit([$adminMgrForm->fvf_main_form_id], $auditData->linked_mainaudit_id, false);
+            $this->deleteFormAudit([$adminMgrForm->fvf_main_form_id], $auditData->linked_mainaudit_id, true);
         }
     }
-
+    
     /**
      * Process admin manager form actions
      */
