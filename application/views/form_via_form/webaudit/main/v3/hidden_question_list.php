@@ -120,6 +120,7 @@
                                     type="radio"
                                     class="required_input radioQuestionOpQuestion_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?> hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>"
                                     data-is-option-remark-required="<?= $value_oqqnop->is_option_remark_required; ?>"
+                                    data-is-option-remark-mandatory="<?= $value_oqqnop->is_option_remark_mandatory; ?>"
                                     data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>"
                                     name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]"
                                     value="<?= $value_oqqnop->ans_opt_question_name; ?>"
@@ -162,6 +163,7 @@
                                 class="required_input checkboxQuestionOpQuestion_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?> hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>"
                                 data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>"
                                 data-is-option-remark-required="<?= $value_oqqnop->is_option_remark_required; ?>"
+                                data-is-option-remark-mandatory="<?= $value_oqqnop->is_option_remark_mandatory; ?>"
                                 onclick="checkboxCheckedOptionQuestion(this,<?= $value_opqn_qn->opt_question_id; ?>,'<?= $uniqueSectionCount ?>')">&nbsp;&nbsp;&nbsp;<strong>
                                 <font>
                                     <?= $value_oqqnop->ans_opt_question_name; ?>
