@@ -517,7 +517,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     var isRepeatSectionCall = false; //@mitesh@07042025#PreventAutoSelectionInRepeatSection
 
     //@mitesh@17092025 = On click of enter in bluetooth input focus should move to next bluetooth input
-    $('input.bluetooth').on('keydown', function(event) {
+    $('input.bluetooth','input[type=number]').on('keydown', function(event) {
         if (event.key === 'Enter') {
             // Prevent the default action (e.g., form submission)
             event.preventDefault();
