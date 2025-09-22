@@ -1,0 +1,486 @@
+<?php
+if (!defined('BASEPATH')) exit('No direct script access allowed');
+
+class DataApiController extends CI_Controller
+{
+    public function __construct()
+    {
+        parent::__construct();
+        $this->load->model('Sitefunction');
+        $this->load->model('ImageUpload');
+        $this->load->helper('directory');
+        if (!isset($this->session->userdata("is_user_logged_in")['USER_ID'])) {
+            redirect("login", 'refresh');
+            die();
+        }
+
+        $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
+        $this->company_id = $this->session->userdata('company_data')['company_id'];
+        $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
+        $this->plant_id = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
+        $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
+    }
+
+    // @bhavesh@18092025 - Data API
+    public function dataAPI()
+    {
+        $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
+        $editFile = $this->input->get("file");
+        
+        // Fetch existing API files
+        $directory = "uploads/apis";
+        $api_files = array();
+        foreach (glob($directory . '/*.*') as $file):
+            // Get file name from path
+            $name_ex = explode("/", $file);
+            $file_name = end($name_ex);
+            // Skip non-PHP file index.html
+            if ($file_name == "index.html"):
+                continue;
+            endif;
+
+            $fileParts = explode('.', $file_name);
+            $className = ucfirst($fileParts[0]);
+            $api_files[] = (object) array("file_url" => site_url() . 'api/v6/custom/data/' . $className, "file_name" => $file_name, "file_path" => $file);
+
+        endforeach;
+        
+        // If no edit file, load view with just the list
+        if(!$editFile){
+            $this->load->view("module/module_new/data_api", ["api_files" => $api_files]);
+            return;
+        }
+
+        // Load the file content for editing
+        $save_path = FCPATH . "uploads/apis/"; // Ensure this directory exists and is writable
+        $file_path = $save_path . $editFile;
+        if (!file_exists($file_path)) {
+            die("File not found: " . $file_path . " Error: " . print_r(error_get_last(), true));
+        }
+        $code = file_get_contents($file_path);
+        //echo '<pre>';print_r($code);exit;
+        $editData = (object) array("api_name" => $editFile, "code" => $code);
+
+        $this->load->view("module/module_new/data_api", ["api_files" => $api_files, "edit_data" => $editData ]);
+    }
+
+    public function DataAPIStore()
+    {
+        $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
+        // Retrieve form data
+        
+        $api_name        = $this->input->post("api_url");
+        $api_description = $this->input->post("api_description");
+        $code            = $this->input->post("code");
+        $edit_file       = $this->input->post("edit_file");
+        
+        // Ensure PHP tag exists
+        if (strpos(trim($code), '<?php') !== 0) {
+            $code = "<?php\n" . $code;
+        }
+        
+        $api_name = ucfirst(str_replace(' ', '_', $api_name)); // Replace spaces with underscores
+        // Check if input contains a dot (potential extension)
+        if (strpos($api_name, '.') !== false) {
+            // Split into name and extension
+            $parts = explode('.', $api_name);
+            $extension = array_pop($parts); // Get the last part as extension
+            $name = implode('_', $parts);   // Rejoin the rest as filename
+            
+            $api_name = $name . '_' . date('Ymd_His') . '.php'; // Append timestamp to ensure uniqueness
+        } else {
+            // No extension found, append default extension
+            $api_name = $api_name . '_' . date('Ymd_His') . '.php'; // Append timestamp to ensure uniqueness
+        }
+
+        if($edit_file && $edit_file != ''){
+            $api_name = $edit_file; // Use existing file name for edits
+        }
+
+        // Extract name and extension for class name validation
+        $fileParts = explode('.', $api_name);
+        $className = ucfirst($fileParts[0]); // Class name should match file name without extension.
+
+        // Insert into database
+        $insert_data = array(
+            "api_name"        => $api_name,
+            "api_description" => $api_description,
+            "code"            => $code,
+            "company_id"      => $this->company_id ?? 0, // replace with your session value
+            "created_by"      => $this->user_id ?? 0,    // replace with your session value
+            "created_at"      => date("Y-m-d H:i:s")
+        );
+        //echo '<pre>';print_r($insert_data);exit;
+
+        //$userCode = trim(str_replace('<?php', '', $code)); // Remove any existing PHP tags from user code
+        // Template for API
+//         $template = <<<'PHP'
+// <?php
+// defined('BASEPATH') OR exit('No direct script access allowed');
+
+// class {$className} extends CI_Controller {
+
+//     protected $db;
+
+//     public function __construct()
+//     {
+//         $CI =& get_instance();
+//         // Load readonly DB connection
+//         $this->db = $CI->load->database('readonly', TRUE);
+//     }
+
+//     public function index()
+//     {
+//         {$userCode}
+//     }
+// }
+// PHP;
+        // <-- PHP; closing template must be at start of line, no spaces otherwise it won't work
+        // Replace placeholder with actual user code
+        //$userCode = trim(str_replace('<?php', '', $code)); // Remove any existing PHP tags from user code
+        //$code = str_replace('{$userCode}', $userCode, $template);
+
+        // if($edit_file && $edit_file != ''){
+        //     $template = $code; // Use existing file name for edits
+        // }
+
+        //$template = $code;
+
+        // Raw content from editor
+        $userContent = $code;
+
+        // Remove PHP tags and duplicates
+        $userContent = preg_replace('/^\s*<\?(php)?/i', '', $userContent);
+        $userContent = preg_replace('/\?>\s*$/', '', $userContent);
+        // Remove BASEPATH line
+        $userContent = preg_replace('/defined\s*\(\s*[\'"]BASEPATH[\'"]\s*\)\s*OR\s*exit.*;\s*/i', '', $userContent);
+        // Remove any existing class declarations and closing braces
+        $userContent = preg_replace('/class\s+[a-zA-Z0-9_]+\s*(extends\s+[a-zA-Z0-9_]+)?\s*\{/', '', $userContent);
+        $userContent = preg_replace('/}\s*$/', '', trim($userContent));
+        // Remove any user-defined constructor and $db property
+        $userContent = preg_replace('/protected\s+\$db;/', '', $userContent);
+        $userContent = preg_replace('/public\s+function\s+__construct\s*\([^)]*\)\s*\{[^}]*\}/s', '', $userContent);
+        // Block direct DB connections
+        $patternsToBlock = [
+            '/mysqli_connect\s*\(/i',
+            '/new\s+PDO\s*\(/i',
+            '/mysql_connect\s*\(/i',
+            '/->\s*load\s*->\s*database\s*\(/i'
+        ];
+        $userContent = preg_replace($patternsToBlock, '// [BLOCKED UNSAFE DB CALL]', $userContent);
+        // Trim whitespace
+        $userContent = trim($userContent);
+
+        // Find all public functions
+        preg_match_all('/public\s+function\s+([a-zA-Z0-9_]+)\s*\(/', $userContent, $matches);
+        $functions = $matches[1] ?? [];
+
+        // Wrap code in index() if not present
+        if (!in_array('index', $functions)) {
+            if (!empty($functions)) {
+                $mainMethod = $functions[0];
+                $indexWrapper = <<<PHP
+
+public function index()
+{
+    // Default GET method check
+    if (\$_SERVER['REQUEST_METHOD'] !== 'GET') {
+        http_response_code(405);
+        echo json_encode(['status' => 'error', 'message' => "Method not allowed."]);
+        die;
+    }
+
+    try {
+        \$this->{$mainMethod}();
+    } catch (Exception \$e) {
+        http_response_code(500);
+        echo json_encode(['status' => 'error', 'message' => \$e->getMessage()]);
+    }
+}
+PHP;
+        $userContent .= $indexWrapper;
+    } else {
+        // Wrap all code in index() if no functions exist
+        $indentedUserCode = preg_replace('/^/m', '        ', $userContent);
+        $userContent = <<<PHP
+
+public function index()
+{
+    // Default GET method check
+    if (\$_SERVER['REQUEST_METHOD'] !== 'GET') {
+        http_response_code(405);
+        echo json_encode(['status' => 'error', 'message' => "Method not allowed."]);
+        die;
+    }
+
+    try {
+{$indentedUserCode}
+    } catch (Exception \$e) {
+        http_response_code(500);
+        echo json_encode(['status' => 'error', 'message' => \$e->getMessage()]);
+    }
+}
+PHP;
+    }
+}
+
+// Indent user code for class scope
+$indentedCode = preg_replace('/^/m', '    ', $userContent);
+
+// Build final template
+$finalContent = <<<PHP
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+
+class {$className} extends CI_Controller
+{
+    protected \$db;
+
+    public function __construct()
+    {
+        \$CI =& get_instance();
+        // Load readonly DB connection
+        \$this->db = \$CI->load->database('readonly', TRUE);
+    }
+    
+{$indentedCode}
+}
+PHP;
+        // <-- PHP; closing template must be at start of line, no spaces otherwise it won't work
+        
+        // Save as a file
+        $save_path = FCPATH . "uploads/apis/"; // Ensure this directory exists and is writable
+
+        if (!is_dir($save_path)) {
+            //mkdir($save_path, 0777, true);
+            if (!mkdir($save_path, 0777, true)) {
+                die("Failed to create folder: " . $save_path . " Error: " . print_r(error_get_last(), true));
+            }
+        }
+        
+        if(!file_put_contents($save_path . $api_name, $finalContent)) {
+            die("Failed to write file: " . $save_path . $api_name . " Error: " . print_r(error_get_last(), true));
+        }
+
+        
+        // Redirect to appropriate page
+        $url_redirect = 'admin/data_api';
+        redirect($url_redirect);
+    }
+
+    public function dataEditAPI()
+    {
+        $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
+
+        $editFile = $this->input->get("file");
+        $save_path = FCPATH . "uploads/apis/"; // Ensure this directory exists and is writable
+        $file_path = $save_path . $editFile;
+        if (!file_exists($file_path)) {
+            die("File not found: " . $file_path . " Error: " . print_r(error_get_last(), true));
+        }
+        $code = file_get_contents($file_path);
+        $editData = (object) array("api_name" => $editFile, "code" => $code);
+
+        $directory = "uploads/apis";
+        $api_files = array();
+        foreach (glob($directory . '/*.*') as $file):
+
+            $name_ex = explode("/", $file);
+            $file_name = end($name_ex);
+
+            if ($file_name == "index.html"):
+                continue;
+            endif;
+
+            $api_files[] = (object) array("file_url" => site_url() . $file, "file_name" => $file_name, "file_path" => $file);
+
+        endforeach;
+        
+        $this->load->view("module/module_new/data_api", ["api_files" => $api_files, "edit_data" => $editData ]);
+    }
+
+    public function botExternalAPI()
+    {
+        $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
+        $editFile = $this->input->get("file");
+
+        $directory = "uploads/botApis";
+        $api_files = array();
+        foreach (glob($directory . '/*.*') as $file):
+
+            $name_ex = explode("/", $file);
+            $file_name = end($name_ex);
+
+            if ($file_name == "index.html"):
+                continue;
+            endif;
+
+            $api_files[] = (object) array("file_url" => site_url() . $file, "file_name" => $file_name, "file_path" => $file);
+
+        endforeach;
+
+        // If no edit file, load view with just the list
+        if(!$editFile){
+            $this->load->view("module/module_new/bot_external_api", ["api_files" => $api_files]);
+            return;
+        }
+
+        // Load the file content for editing
+        $save_path = FCPATH . "uploads/botApis/"; // Ensure this directory exists and is writable
+        $file_path = $save_path . $editFile;
+        if (!file_exists($file_path)) {
+            die("File not found: " . $file_path . " Error: " . print_r(error_get_last(), true));
+        }
+        $code = file_get_contents($file_path);
+        //echo '<pre>';print_r($code);exit;
+        $editData = (object) array("api_name" => $editFile, "code" => $code);
+        
+        $this->load->view("module/module_new/bot_external_api", ["api_files" => $api_files, "edit_data" => $editData]);
+    }
+
+    public function botExternalAPIStore()
+    {
+        $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
+        // Retrieve form data
+        
+        $api_name        = $this->input->post("api_url");
+        $api_description = $this->input->post("api_description");
+        $code            = $this->input->post("code");
+        $edit_file       = $this->input->post("edit_file");
+
+        // Ensure PHP tag exists
+        // if (strpos(trim($code), '<?php') !== 0) {
+        //     $code = "<?php\n" . $code;
+        // }
+        
+        $api_name = str_replace(' ', '_', $api_name); // Replace spaces with underscores
+        // Check if input contains a dot (potential extension)
+        if (strpos($api_name, '.') !== false) {
+            // Split into name and extension
+            $parts = explode('.', $api_name);
+            $extension = array_pop($parts); // Get the last part as extension
+            $name = implode('.', $parts);   // Rejoin the rest as filename
+            
+            $api_name = $name . '_' . date('Ymd_His') . '.txt'; // Append timestamp to ensure uniqueness
+        } else {
+            // No extension found, append default extension
+            $api_name = $api_name . '_' . date('Ymd_His') . '.txt'; // Append timestamp to ensure uniqueness
+        }
+
+        if($edit_file && $edit_file != ''){
+            $api_name = $edit_file; // Use existing file name for edits
+        }
+
+        // Insert into database
+        $insert_data = array(
+            "api_name"        => $api_name,
+            "api_description" => $api_description,
+            "code"            => $code,
+            "company_id"      => $this->company_id ?? 0, // replace with your session value
+            "created_by"      => $this->user_id ?? 0,    // replace with your session value
+            "created_at"      => date("Y-m-d H:i:s")
+        );
+        //echo '<pre>';print_r($insert_data);exit;
+        // Save as a file
+        $save_path = FCPATH . "uploads/botApis/"; // Ensure this directory exists and is writable
+
+        if (!is_dir($save_path)) {
+            //mkdir($save_path, 0777, true);
+            if (!mkdir($save_path, 0777, true)) {
+                die("Failed to create folder: " . $save_path . " Error: " . print_r(error_get_last(), true));
+            }
+        }
+        
+        if(!file_put_contents($save_path . $api_name, $code)) {
+            die("Failed to write file: " . $save_path . $api_name . " Error: " . print_r(error_get_last(), true));
+        }
+
+
+        //DAG file create
+        // Suppose you already handled upload
+        $filePath = base_url('uploads/botApis/' . $api_name);
+        $miliseconds = substr(str_replace('.', '', microtime(true)), -3); 
+        $randomNo = rand(100, 999);
+        // Prepare payload (replace null with empty string)
+        $payload = [
+            //"dag_id" => $api_name.'_'.$miliseconds.'_'.$randomNo ?? "",
+            "conf" => [
+                "dfos_file_path" => $filePath ?? "",
+                "url"            => site_url(),
+                //"dag_id"       => $api_name ?? "",
+                "php_dag_id"     => str_replace('.txt', '', $api_name) ?? "", // Remove .txt for dag_id
+                "date"           => date("Y_m_d"), // or pass from form
+                "description"    => $api_description ?? "",
+                "user_id"        => $this->user_id ?? ""
+            ]
+        ];
+        //echo '<pre>';print_r($payload);//exit;
+        // Encode as JSON
+        $jsonData = json_encode($payload);
+
+        // API endpoint
+        $url = "https://qabot.dfos.co:8080/api/v1/dags/dag_creator_trial_v3/dagRuns";
+
+        // cURL init
+        $ch = curl_init($url);
+
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, [
+            "Content-Type: application/json",
+            "Authorization: Basic " . base64_encode("bot_engine:)zY^D9z=5;j`vHyh")
+        ]);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);
+
+        $response = curl_exec($ch);
+
+        if (curl_errno($ch)) {
+            $error_msg = curl_error($ch);
+            log_message('error', "BOT External DAG API error: $error_msg");
+        }
+
+        curl_close($ch);
+
+        // Decode response
+        $result = json_decode($response, true);
+
+        // Handle success / failure
+        if (isset($result['dag_run_id'])) {
+            echo "DAG triggered successfully! Run ID: " . $result['dag_run_id'];
+        } else {
+            echo "Failed to trigger DAG. Response: " . $response;
+        }
+        
+        // Redirect to appropriate page
+        $url_redirect = 'admin/bot_external_api';
+        redirect($url_redirect);
+    }
+
+     public function run($fileName = '', $methodName = 'index')
+    {
+        $filePath = FCPATH . 'uploads/apis/' . $fileName . '.php';
+
+        if (!file_exists($filePath)) {
+            show_404();
+            return;
+        }
+
+        require_once($filePath);
+
+        $className = ucfirst($fileName);
+        if (!class_exists($className)) {
+            show_error("Class $className not found");
+            return;
+        }
+
+        $api = new $className();
+
+        if (!method_exists($api, $methodName)) {
+            show_error("Method $methodName() not found in $className");
+            return;
+        }
+
+        echo $api->$methodName();
+    }
+    // @bhavesh@18092025 - End Data API
+}
