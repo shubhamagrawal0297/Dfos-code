@@ -68,6 +68,10 @@ $audit_detail = $activity_details->audit_detail;
         margin-top: 10px;
         background-color: #f9f9f9;
     }
+    .btn-inline {
+        display: inline-block;
+        margin-right: 6px;
+    }
 </style>
 
 <?php if ($other_data->infra_object) : ?>
@@ -289,9 +293,29 @@ $audit_detail = $activity_details->audit_detail;
                                 </p>
                             <?php endif; ?>
 
+                            <div class="mt-3">
+                                <?php if ($value->option_audit) : ?>
+                                    <button type="button" class="btn btn-primary btn-sm btn-inline"
+                                        onclick="return viewoptionaudit(event,'<?= $value->fvf_main_ans_id; ?>')">View
+                                    </button>
+                                <?php endif; ?>
+
+                                <?php
+                                if($value->is_repeat_question_btn == 1)
+                                {
+                                    $section_repeat_id_repeatqn = $audit_data->section_repeat_id;
+                                    ?>
+                                    <a href="<?=$redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $formID . "?fvf_main_audit_id=".$auditId."&fvf_section_id=".$audit_data->fvf_section_id."&fvf_main_field_id=".$value->fvf_main_field_id."&section_repeat_id={$audit_data->section_repeat_id}&section_repeat_id_repeatqn={$section_repeat_id_repeatqn}&last_question_repeat_id={$value->last_question_repeat_id}&backbtn=" . ($current_url);?>">
+                                        <button type="button" class="btn btn-sm btn-success btn-inline" >
+                                            <i class="fa fa-plus mr-2"></i><?=$value->repeat_question_label?>
+                                        </button>
+                                    </a>
+                                    <?php
+                                }
+                                ?>
+                            </div>
+
                             <?php if ($value->option_audit) : ?>
-                                <button type="button" class="btn btn-primary btn-sm"
-                                    onclick="return viewoptionaudit(event,'<?= $value->fvf_main_ans_id; ?>')">View</button>
                                 <div id="optionaudit<?= $value->fvf_main_ans_id; ?>" style="display: none;">
                                     <?php
                                     foreach ($value->option_audit as $key_opa => $value_opa) :
@@ -362,15 +386,6 @@ $audit_detail = $activity_details->audit_detail;
                                 </div>
                             <?php endif; ?>
 
-                            <?php
-                            if($value->is_repeat_question_btn == 1)
-                            {
-                                $section_repeat_id_repeatqn = $audit_data->section_repeat_id;
-                                ?>
-                                <a href="<?=$redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $formID . "?fvf_main_audit_id=".$auditId."&fvf_section_id=".$audit_data->fvf_section_id."&fvf_main_field_id=".$value->fvf_main_field_id."&section_repeat_id={$audit_data->section_repeat_id}&section_repeat_id_repeatqn={$section_repeat_id_repeatqn}&last_question_repeat_id={$value->last_question_repeat_id}&backbtn=" . ($current_url);?>"><button type="button" class="btn btn-sm btn-success mt-2" ><i class="fa fa-plus mr-2"></i><?=$value->repeat_question_label?></button></a>
-                                <?php
-                            }
-                            ?>
                             <?php
                             //@mitesh@27052025#AllowEditSecondaryForm
                             if(isset($audit_data->allow_add_repeat_section) && $audit_data->allow_add_repeat_section == 1 && ($currentIndex === $lastIndex))
