@@ -366,6 +366,12 @@ button.dt-button:active:not(.disabled):hover:not(.disabled), button.dt-button.ac
     .m-brand.m-brand--skin-dark .m-brand__tools .m-brand__toggler span , .m-brand.m-brand--skin-dark .m-brand__tools .m-brand__toggler span::before,.m-brand.m-brand--skin-dark .m-brand__tools .m-brand__toggler span::after{
       background: #000 !important;
     }
+    /* @kiran@16092025 */
+    .no-record-div > img{
+      width: 100% !important; 
+      height: auto !important;
+    }
+    /* end */
 }
 /* Tablet device  */
 @media only screen 
@@ -434,3 +440,15 @@ button.dt-button:active:not(.disabled):hover:not(.disabled), button.dt-button.ac
 {
     border:1.5px solid black;
 }
+
+/* @kiran@16092025 - No record found image tasktome */
+.no-record-div{
+  width: 100%;
+  height: auto;
+  text-align: center;
+}
+.no-record-div > img{
+  width: 23vw;
+  height: 50vh;
+}
+/* end */

@@ -1157,6 +1157,10 @@ class FormViaFormWebAuditNewController extends CI_Controller
         //@kiran@06062025#allowauditresubmit - 386658 - User clicked on resubmit button
         $is_resubmit_icon = $this->input->post('is_resubmit_icon');
 
+        //@kiran@16092025#reschedulebutton - 394460 - Feature - Dynamic Button for Schedule (Re-Schedule) - Pass data of reschedule button
+        $botref_schedule_id = $this->input->post("botref_schedule_id");
+        //end@kiran@16092025#reschedulebutton
+
 
         if (empty($is_secondary_audit)) {
             $is_secondary_audit = 0;
@@ -1406,6 +1410,11 @@ class FormViaFormWebAuditNewController extends CI_Controller
 
         //@kiran@06062025#allowauditresubmit - 386658 - User clicked on resubmit button
         $post_data['is_resubmit_icon'] = $is_resubmit_icon;
+
+
+        //@kiran@16092025#reschedulebutton - 394460 - Feature - Dynamic Button for Schedule (Re-Schedule) - Pass data of reschedule button
+        $post_data['botref_schedule_id'] = $botref_schedule_id;
+        //end@kiran@16092025#reschedulebutton
 
         //@mitesh@27052025#ExternalAPI_Decode_Json
         if($externalJsonData)
