@@ -16,9 +16,10 @@ class DataApiController extends CI_Controller
 
         $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
         $this->company_id = $this->session->userdata('company_data')['company_id'];
-        $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
-        $this->plant_id = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
+        //$this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
+        //$this->plant_id = $this->session->userdata("is_user_logged_in")['PLANT_ID'];
         $this->user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE'];
+        $this->token = $this->session->userdata("is_user_logged_in")['token'];
     }
 
     // @bhavesh@18092025 - Data API
@@ -60,7 +61,7 @@ class DataApiController extends CI_Controller
         $code = file_get_contents($file_path);
         //echo '<pre>';print_r($code);exit;
         $editData = (object) array("api_name" => $editFile, "code" => $code);
-
+        
         $this->load->view("module/module_new/data_api", ["api_files" => $api_files, "edit_data" => $editData ]);
     }
 
@@ -148,18 +149,53 @@ class DataApiController extends CI_Controller
 
         // Raw content from editor
         $userContent = $code;
-
+        
         // Remove PHP tags and duplicates
         $userContent = preg_replace('/^\s*<\?(php)?/i', '', $userContent);
         $userContent = preg_replace('/\?>\s*$/', '', $userContent);
         // Remove BASEPATH line
-        $userContent = preg_replace('/defined\s*\(\s*[\'"]BASEPATH[\'"]\s*\)\s*OR\s*exit.*;\s*/i', '', $userContent);
+        $userContent = preg_replace('/if\s*\(\s*!\s*defined\s*\(\s*[\'"]BASEPATH[\'"]\s*\)\s*\)\s*exit\s*\([^\)]*\)\s*;\s*/i', '', $userContent);
+        // Remove any require/import for REST_Controller added by user
+        $userContent = preg_replace(
+            '/require\s+.*REST_Controller\.php.*;\s*/i',
+            '',
+            $userContent
+        );
         // Remove any existing class declarations and closing braces
         $userContent = preg_replace('/class\s+[a-zA-Z0-9_]+\s*(extends\s+[a-zA-Z0-9_]+)?\s*\{/', '', $userContent);
         $userContent = preg_replace('/}\s*$/', '', trim($userContent));
+        
+        // Remove any user-defined $ci property and constructor
+        $userContent = preg_replace('/public\s+\$ci;/', '', $userContent);
+
         // Remove any user-defined constructor and $db property
         $userContent = preg_replace('/protected\s+\$db;/', '', $userContent);
-        $userContent = preg_replace('/public\s+function\s+__construct\s*\([^)]*\)\s*\{[^}]*\}/s', '', $userContent);
+        
+        //$userContent = preg_replace('/public\s+function\s+__construct\s*\([^)]*\)\s*\{[^}]*\}/s', '', $userContent);
+        $userContent = preg_replace('/public\s+function\s+__construct\s*\([^)]*\)\s*(\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\})/s', '', $userContent);
+        
+        // Remove validate token code from editor
+        /*$userContent = preg_replace(
+            '/\/\/\s*Validate token.*?\$decodedToken.*?die;\s*}/is',
+            '',
+            $userContent
+        );*/
+        
+        // Remove any preg_match / query security code from editor
+        /*$userContent = preg_replace(
+            '/if\s*\(\s*!preg_match\s*\(.*?\)\s*\)\s*\{.*?die;\s*\}/is',
+            '',
+            $userContent
+        );
+        
+        // Remove any $this->db->query() calls that have custom checks
+        $userContent = preg_replace(
+            '/\/\/\s*Query security check.*?\$this->db->query.*?;/is',
+            '',
+            $userContent
+        );*/
+        //echo '<pre>';print_r($userContent);die;
+        
         // Block direct DB connections
         $patternsToBlock = [
             '/mysqli_connect\s*\(/i',
@@ -168,19 +204,83 @@ class DataApiController extends CI_Controller
             '/->\s*load\s*->\s*database\s*\(/i'
         ];
         $userContent = preg_replace($patternsToBlock, '// [BLOCKED UNSAFE DB CALL]', $userContent);
+
+        // Enforce our SELECT-only check on all db->query()
+        /*$userContent = preg_replace_callback(
+            '/(\$this->db->query\s*\(\s*)([\'"])(.*?)([\'"]\s*\))/is',
+            function ($matches) {
+                $query = $matches[3];
+                return <<<PHP
+// Query security check (injected by generator)
+if (!preg_match('/^SELECT\\s/i', trim("{$query}"))) {
+http_response_code(400);
+echo json_encode(['status' => 'error', 'message' => 'Only SELECT queries are allowed.']);
+die;
+}
+{$matches[1]}{$matches[2]}{$query}{$matches[4]}
+PHP;
+            },
+            $userContent
+        );*/
+
+        // Block Query Builder methods too
+        $qbPatterns = [
+            '/\$this->db->insert\s*\(/i',
+            '/\$this->db->update\s*\(/i',
+            '/\$this->db->delete\s*\(/i',
+            '/\$this->db->replace\s*\(/i',
+            '/\$this->db->truncate\s*\(/i',
+            '/\$this->db->empty_table\s*\(/i',
+            '/\$this->db->query\s*\(\s*("|\')\s*(INSERT|UPDATE|DELETE|REPLACE|TRUNCATE)\s+/i'
+        ];
+
+        foreach ($qbPatterns as $pattern) {
+            $userContent = preg_replace(
+                $pattern,
+                'throw new Exception("Only SELECT queries are allowed (blocked by generator)."); // [BLOCKED]',
+                $userContent
+            );
+        }
+
         // Trim whitespace
         $userContent = trim($userContent);
-
+        
         // Find all public functions
         preg_match_all('/public\s+function\s+([a-zA-Z0-9_]+)\s*\(/', $userContent, $matches);
         $functions = $matches[1] ?? [];
 
+        // Ensure token validation exists
+        //$tokenValidationCode = '';
+        $tokenValidationCode = <<<PHP
+        // Validate token
+        \$decodedToken = \$this->Sitefunction->validateHeaderToken(\$this->token, \$this->user_id);
+        if (!\$decodedToken) {
+            http_response_code(401);
+            echo json_encode(['status' => 'error', 'message' => "Invalid or expired token."]);
+            die;
+        }
+
+PHP;
+
+        //echo '<pre>';print_r($userContent);die;
         // Wrap code in index() if not present
-        if (!in_array('index', $functions)) {
+        if (in_array('index', $functions)) {
+            // User already has index() → inject token check if not present
+            if (!preg_match('/\$this->Sitefunction->validateHeaderToken/', $userContent)) {
+                // Inject after first opening brace of index()
+                $userContent = preg_replace(
+                    '/public\s+function\s+index\s*\([^)]*\)\s*\{/',
+                    "$0\n$tokenValidationCode",
+                    $userContent,
+                    1
+                );
+            }
+            $userContent = $userContent; // Use modified user code
+        } else {
+            // If index() doesn't exist, create it and call the first function if available
             if (!empty($functions)) {
                 $mainMethod = $functions[0];
                 $indexWrapper = <<<PHP
-
 public function index()
 {
     // Default GET method check
@@ -189,8 +289,11 @@ public function index()
         echo json_encode(['status' => 'error', 'message' => "Method not allowed."]);
         die;
     }
-
+    
     try {
+        // Validate token
+        {$tokenValidationCode}
+
         \$this->{$mainMethod}();
     } catch (Exception \$e) {
         http_response_code(500);
@@ -214,7 +317,10 @@ public function index()
     }
 
     try {
-{$indentedUserCode}
+        // Validate token
+        {$tokenValidationCode}
+
+        {$indentedUserCode}
     } catch (Exception \$e) {
         http_response_code(500);
         echo json_encode(['status' => 'error', 'message' => \$e->getMessage()]);
@@ -226,22 +332,33 @@ PHP;
 
 // Indent user code for class scope
 $indentedCode = preg_replace('/^/m', '    ', $userContent);
+//$indentedCode = $userContent;
 
 // Build final template
 $finalContent = <<<PHP
 <?php
-defined('BASEPATH') OR exit('No direct script access allowed');
+if (!defined('BASEPATH')) exit('No direct script access allowed');
 
-class {$className} extends CI_Controller
+class {$className}
 {
+    public \$ci;
     protected \$db;
 
     public function __construct()
     {
-        \$CI =& get_instance();
-        // Load readonly DB connection
-        \$this->db = \$CI->load->database('readonly', TRUE);
+        // Get CI instance from wrapper
+        if (function_exists('get_instance')) {
+            \$this->ci =& get_instance();
+            \$this->db = \$this->ci->load->database('readonly', TRUE);
+            \$this->Sitefunction = \$this->ci->Sitefunction;
+            
+            // Get token and user_id from headers
+            \$this->token = \$this->ci->input->get_request_header('Authorization', TRUE);
+            \$this->user_id = \$this->ci->input->get_request_header('user_id', TRUE);
+        }
     }
+
+    
     
 {$indentedCode}
 }

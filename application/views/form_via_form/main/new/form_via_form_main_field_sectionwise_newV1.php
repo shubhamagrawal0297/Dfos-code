@@ -9078,6 +9078,9 @@ if (!$isQuestionCreationAvailable):
                     var selectbox_param = $(thiselement).closest('#apiOption').find("#api_parameters");
                     var selectbox_params = $(thiselement).closest('#apiOption').find("#api_param_name");
 
+                    selectbox_param.html('<option></option>');
+                    selectbox_params.html('<option></option>');
+
                     if(response && response.trim() !== "")
                     {
                         var data = JSON.parse(response);
@@ -9086,11 +9089,11 @@ if (!$isQuestionCreationAvailable):
                             selectbox_params.append('<option value="' + data[i] + '">' + data[i] + '</option>');
                         }
                     }
-                    else
-                    {
-                        selectbox_param.html('<option></option>');
-                        selectbox_params.html('<option></option>');
-                    }
+                    // else
+                    // {
+                    //     selectbox_param.html('<option></option>');
+                    //     selectbox_params.html('<option></option>');
+                    // }
                     
                     selectbox_param.select2({
                         placeholder: 'Select Parameters'
