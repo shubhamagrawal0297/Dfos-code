@@ -24,11 +24,11 @@ class FormNCassignController extends CI_Controller{
     //@kiran@09092025#ncassigntab_itc
     public function ncAssignAuditList(){
         $data = [];
-        $filter_status = 1;
+        $filter_status = 4;
         $offset = 0;
         $requestHeader = $this->getQueryStringFilter();
         if (!$requestHeader['filter_json']):
-            $headerPrm = array("filter_status" => "1");
+            $headerPrm = array("filter_status" => $filter_status);
             $requestHeader['filter_json'] = json_encode($headerPrm);
         endif;
         $url = site_url() . "api/v3/formviaform/task-to-me/ncassign/audit-list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&filter_status=" . $filter_status . "&offset=" . $offset;

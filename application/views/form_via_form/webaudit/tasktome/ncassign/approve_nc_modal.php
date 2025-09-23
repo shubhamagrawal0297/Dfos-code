@@ -29,10 +29,10 @@
                             <label><b>Observation</b> : <span><?=$answerData->answer_remark ?? "";?></span></label>
                         </div>
                         <div class="col-md-12">
-                            <label><b>Action Remark</b> : <span><?=$answerData->task_target_date !='0000-00-00' ? $answerData->task_target_date : '';?></span></label>
+                            <label><b>Action Remark</b> : <span><?=$answerData->task_remark;?></span></label>
                         </div>
                         <div class="col-md-12">
-                            <label><b>Target Date</b> : <span><?=$answerData->answer_remark ?? "";?></span></label>
+                            <label><b>Target Date</b> : <span><?=$answerData->task_target_date !='0000-00-00' ? $answerData->task_target_date : '';?></span></label>
                         </div>
                         <!-- Closure form answers -->
                         <?php if(!empty($answerData->closure_audit_ans)): ?>
@@ -48,7 +48,10 @@
                         <?php if(!empty($factoryauditdata)): ?>
                             <hr style="width:100%;">
                             <div class="col-md-12">
-                                <label><b><?=$factoryauditdata->fvf_main_field_name;?></b> : <span><?=$factoryauditdata->answer;?> <?=$factoryauditdata->answer_remark ? '('.$factoryauditdata->answer_remark.')' : '';?></span></label>
+                                <label><b><?=$factoryauditdata->fvf_main_field_name;?></b> : <span><?=$factoryauditdata->answer;?> <?=$factoryauditdata->answer_remark ? '(<b>Remark</b> : '.$factoryauditdata->answer_remark.')' : '';?></span></label>
+                            </div>
+                            <div class="col-md-12">
+                                <label><b>Approve/Reject Date</b> : <span><?=$factoryauditdata->created_at;?></span></label>
                             </div>
                         <?php endif;?>
                         <!-- end -->

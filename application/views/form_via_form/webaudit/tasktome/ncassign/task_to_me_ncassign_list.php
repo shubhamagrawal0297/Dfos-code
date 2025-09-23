@@ -14,14 +14,23 @@
 					<!-- start@mitesh@28042025#filter_btn_ttm -->
 					<?php
 					$filterBtnClass = "filter-btn-selected";
-					$isPending = true;
+					$isPending = false;
+					$isAll = true;
 					$isCompleted = false;
 					if(isset($_GET["filter_status"]) && $_GET["filter_status"] == "2")
 					{
 						$isPending = false;
+						$isAll = false;
 						$isCompleted = true;
 					}
+					if(isset($_GET["filter_status"]) && $_GET["filter_status"] == "1")
+					{
+						$isPending = true;
+						$isAll = false;
+						$isCompleted = false;
+					}
 					?>
+					<button type="button" data-value="4" class="filter-btn btn btn-info <?=$isAll?$filterBtnClass:''?>">All</button>
 					<button type="button" data-value="1" class="filter-btn btn btn-warning <?=$isPending?$filterBtnClass:''?>">Pending</button>
 					<button type="button" data-value="2" class="filter-btn btn btn-success <?=$isCompleted?$filterBtnClass:''?>">Completed</button>
 					<!-- end@mitesh@28042025#filter_btn_ttm -->

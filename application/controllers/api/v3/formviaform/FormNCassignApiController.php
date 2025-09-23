@@ -8,6 +8,7 @@ class FormNCassignApiController extends REST_Controller {
         parent::__construct();
         $this->load->library('authorizationcheck');
         $this->load->model('v3/Form_audit_model');
+        $this->load->model('v3/Form_ncassign_model');
         $this->load->model('v3/Form_task_model');
     }
 
@@ -69,7 +70,7 @@ class FormNCassignApiController extends REST_Controller {
                 "filter_json"=>$filter_json
             );
             
-            $audits = $this->Form_task_model->auditsNCassignList($arg);
+            $audits = $this->Form_ncassign_model->auditsNCassignList($arg);
             if(!$audits):
                 $response = [
                     'status' => 'error',
@@ -216,7 +217,7 @@ class FormNCassignApiController extends REST_Controller {
             ];
 
             // ✅ Fetch audits
-            $audits = $this->Form_task_model->auditDetailNCassign($arg);
+            $audits = $this->Form_ncassign_model->auditDetailNCassign($arg);
             if (!$audits) {
                 return $this->response([
                     'status' => 'error',
@@ -225,7 +226,7 @@ class FormNCassignApiController extends REST_Controller {
             }
 
             //Check is Factory manager form submitted IF yes then hide NC assign button
-            $factFormData = $this->findFactoryManagerForm(["main_form_id"=>$audits[0]->fvf_main_form_id]);
+            $factFormData = $this->Form_ncassign_model->findFactoryManagerForm(["main_form_id"=>$audits[0]->fvf_main_form_id]);
             $isFactFormAudited = false;
             $factory_mgr_status = false;
             $factoryAuditData = false;
@@ -238,7 +239,7 @@ class FormNCassignApiController extends REST_Controller {
                     ->get()
                     ->row();
                 if($isFactFormAudited){
-                    $factoryAuditData = $this->db->select('fvf_main_audit_id,answer_option_value,answer,fvf_main_field_name,answer_remark,created_at')
+                    $factoryAuditData = $this->db->select('fvf_main_audit_id,answer_option_value,answer,fvf_main_field_name,answer_remark,created_at,deleted_at')
                         ->from('form_via_form_main_audit_answers')
                         ->where('fvf_main_audit_id',$isFactFormAudited->fvf_main_audit_id)
                         ->where('fvf_main_form_id',$factFormData->fvf_main_form_id)
@@ -604,8 +605,8 @@ class FormNCassignApiController extends REST_Controller {
             // Here, if the approval status is "Reject" and the approval stage is "Campus Approval", then delete audit of Factory Manager approval form & Admin manager approval form.
             if($nc_approval_stage == 3 && $nc_approve_status == 2){
                 try {
-                    $factorymgr_formid = $this->findFactoryManagerForm(["main_form_id"=>$answerData->fvf_main_form_id]);
-                    $adminmgr_formid = $this->findAdminManagerForm(["main_form_id"=>$answerData->fvf_main_form_id]);
+                    $factorymgr_formid = $this->Form_ncassign_model->findFactoryManagerForm(["main_form_id"=>$answerData->fvf_main_form_id]);
+                    $adminmgr_formid = $this->Form_ncassign_model->findAdminManagerForm(["main_form_id"=>$answerData->fvf_main_form_id]);
                     $deleteForm_audit = [];
                     if($factorymgr_formid){
                         $deleteForm_audit[] = $factorymgr_formid->fvf_main_form_id;
@@ -689,7 +690,7 @@ class FormNCassignApiController extends REST_Controller {
             // Validate
             if ($totalNCs > 0 && $totalNCs == $approvedNCs) {
                 //Find factory manager form-id
-                $factFormData = $this->findFactoryManagerForm(["main_form_id"=>$totalNCData->fvf_main_form_id]);
+                $factFormData = $this->Form_ncassign_model->findFactoryManagerForm(["main_form_id"=>$totalNCData->fvf_main_form_id]);
                 if($factFormData){
                     //Enable factory manager approval form
                     $factorymgr_formid = $factFormData->fvf_main_form_id;
@@ -788,8 +789,8 @@ class FormNCassignApiController extends REST_Controller {
             }
 
             // Find related forms
-            $factoryMgrForm = $this->findFactoryManagerForm(["main_form_id" => $formData->linked_main_form]);
-            $adminMgrForm = $this->findAdminManagerForm(["main_form_id" => $formData->linked_main_form]);
+            $factoryMgrForm = $this->Form_ncassign_model->findFactoryManagerForm(["main_form_id" => $formData->linked_main_form]);
+            $adminMgrForm = $this->Form_ncassign_model->findAdminManagerForm(["main_form_id" => $formData->linked_main_form]);
 
             // Process based on form type and status
             if ($auditData->fvf_main_form_id == $factoryMgrForm->fvf_main_form_id && $adminMgrForm) {
@@ -874,32 +875,6 @@ class FormNCassignApiController extends REST_Controller {
         $this->db->where_in('form_id', $formIdArry);
         $this->db->where('audit_id', $linkedAuditId);
         $this->db->update('form_via_form_ifblock_status', ['is_auditable' => $isAuditable ? 1 : 0]);
-    }
-
-    function findFactoryManagerForm($arg){
-        $factory_mgr_tagname = 'itc_factory_manager_form'; //This tag need to assigned to factory manager form
-        $factFormData = $this->db->select('f.fvf_main_form_id')
-            ->from('form_via_form_main_forms f')
-            ->join('global_tags gt','f.global_tag_id = gt.global_tag_id')
-            ->where('f.linked_main_form',$arg['main_form_id'])
-            ->where('f.deleted_at','0000-00-00 00:00:00')
-            ->where('gt.global_tag_name',$factory_mgr_tagname)
-            ->get()
-            ->row();
-        return $factFormData;
-    }
-
-    function findAdminManagerForm($arg){
-        $admin_mgr_tagname = 'itc_admin_manager_form'; //This tag need to assigned to admin approval form
-        $adminFormData = $this->db->select('f.fvf_main_form_id')
-            ->from('form_via_form_main_forms f')
-            ->join('global_tags gt','f.global_tag_id = gt.global_tag_id')
-            ->where('f.linked_main_form',$arg['main_form_id'])
-            ->where('f.deleted_at','0000-00-00 00:00:00')
-            ->where('gt.global_tag_name',$admin_mgr_tagname)
-            ->get()
-            ->row();
-        return $adminFormData;
     }
 }
 ?>
