@@ -1633,7 +1633,7 @@ class FormViaFormGuiController extends CI_Controller
             }
             //remove secodary form from main form table
             //soft delete relationship entries from table on secondary form deletion
-            if ($connectorData->nodeName == 'secondary_form') {
+            if ($connectorData->nodeName == 'secondary_form' && $connectorData->typeID) {
                 $secForm = $connectorData->typeID;
                 $deleteUp = array("deleted_at" => CURRENT_DATETIME);
                 $delete_time = CURRENT_DATETIME;
