@@ -244,6 +244,9 @@ PHP;
 
         // Trim whitespace
         $userContent = trim($userContent);
+
+        // Check if index() method exists
+        $indexSignature = 'public function index($token = "", $user_id="")';
         
         // Find all public functions
         preg_match_all('/public\s+function\s+([a-zA-Z0-9_]+)\s*\(/', $userContent, $matches);
@@ -253,7 +256,7 @@ PHP;
         //$tokenValidationCode = '';
         $tokenValidationCode = <<<PHP
         // Validate token
-        \$decodedToken = \$this->Sitefunction->validateHeaderToken(\$this->token, \$this->user_id);
+        \$decodedToken = \$this->Sitefunction->validateHeaderToken(\$this->token ?? \$token, \$this->user_id ?? \$user_id);
         if (!\$decodedToken) {
             http_response_code(401);
             echo json_encode(['status' => 'error', 'message' => "Invalid or expired token."]);
@@ -270,18 +273,26 @@ PHP;
                 // Inject after first opening brace of index()
                 $userContent = preg_replace(
                     '/public\s+function\s+index\s*\([^)]*\)\s*\{/',
-                    "$0\n$tokenValidationCode",
+                    "{\$indexSignature} {\n$tokenValidationCode",
+                    $userContent,
+                    1
+                );
+            } else {
+                // Ensure index() has correct signature
+                $userContent = preg_replace(
+                    '/public\s+function\s+index\s*\([^)]*\)/',
+                    $indexSignature,
                     $userContent,
                     1
                 );
             }
-            $userContent = $userContent; // Use modified user code
+            //$userContent = $userContent; // Use modified user code
         } else {
             // If index() doesn't exist, create it and call the first function if available
             if (!empty($functions)) {
                 $mainMethod = $functions[0];
                 $indexWrapper = <<<PHP
-public function index()
+{$indexSignature}
 {
     // Default GET method check
     if (\$_SERVER['REQUEST_METHOD'] !== 'GET') {
@@ -294,7 +305,7 @@ public function index()
         // Validate token
         {$tokenValidationCode}
 
-        \$this->{$mainMethod}();
+        \$this->{$mainMethod}(\$token, \$user_id);
     } catch (Exception \$e) {
         http_response_code(500);
         echo json_encode(['status' => 'error', 'message' => \$e->getMessage()]);
@@ -307,7 +318,7 @@ PHP;
         $indentedUserCode = preg_replace('/^/m', '        ', $userContent);
         $userContent = <<<PHP
 
-public function index()
+{$indexSignature}
 {
     // Default GET method check
     if (\$_SERVER['REQUEST_METHOD'] !== 'GET') {

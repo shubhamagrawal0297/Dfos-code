@@ -12,22 +12,13 @@ class DynamicDataApiController extends REST_Controller
         $this->load->model('Sitefunction');
     }
 
-    // Test method to check if controller is accessible
-    public function test_get()
-    {
-        error_log("=== test_get Method Called ===");
-        $this->response([
-            'status' => 'success',
-            'message' => 'Controller is working!',
-            'timestamp' => time()
-        ], 200);
-    }
-    
     public function execute_get($filename)
     {
+        $user_token = $this->input->get("token");
+        $user_id    = $this->input->get("user_id");
         // Log the received filename for debugging
         log_message('info', 'Get Proceeding with filename: ' . $filename);
-        $this->_execute_api($filename, 'GET');
+        $this->_execute_api($filename, 'GET', $user_token, $user_id);
     }
     
     public function execute_post($filename)
@@ -45,7 +36,7 @@ class DynamicDataApiController extends REST_Controller
         $this->_execute_api($filename, 'DELETE');
     }
     
-    private function _execute_api($filename, $method)
+    private function _execute_api($filename, $method, $user_token='', $user_id='')
     {
         try {
             // Validate request method matches what the API expects
@@ -94,7 +85,7 @@ class DynamicDataApiController extends REST_Controller
             // }
             
             // Call the index method
-            $apiInstance->index();
+            $apiInstance->index($user_token, $user_id);
             
         } catch (Exception $e) {
             $this->response([
