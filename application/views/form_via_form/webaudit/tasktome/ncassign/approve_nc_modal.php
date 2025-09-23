@@ -28,6 +28,12 @@
                         <div class="col-md-12">
                             <label><b>Observation</b> : <span><?=$answerData->answer_remark ?? "";?></span></label>
                         </div>
+                        <div class="col-md-12">
+                            <label><b>Action Remark</b> : <span><?=$answerData->task_target_date !='0000-00-00' ? $answerData->task_target_date : '';?></span></label>
+                        </div>
+                        <div class="col-md-12">
+                            <label><b>Target Date</b> : <span><?=$answerData->answer_remark ?? "";?></span></label>
+                        </div>
                         <!-- Closure form answers -->
                         <?php if(!empty($answerData->closure_audit_ans)): ?>
                             <hr style="width:100%;">

@@ -26,6 +26,15 @@
         background: #FFC107;
         color:black;
     }
+    /* Increase question column width */
+    #sample_1 thead th:nth-child(2),
+    #sample_1 tbody td:nth-child(2) {
+        width: 400px !important; /* Adjust width as needed */
+        min-width: 400px !important;
+        max-width: 400px !important;
+        word-wrap: break-word;
+        white-space: normal !important;
+    }
 </style>
 <div class="m-content">
 	<div class="m-portlet m-portlet--mobile">
@@ -67,12 +76,14 @@
                                     <th>Score Obtained</th>
                                     <th>Observation</th>
                                     <th>NC assign</th>
-                                    <th>NC status</th>
+                                    <th>Action Remark</th>
+                                    <th>Target Date</th>
                                     <!-- Closure form questions -->
                                     <?php foreach($closureform_questions as $cquestion):?>
                                         <th><?=$cquestion->fvf_main_field_name;?>
                                     <?php endforeach;?>
                                     <!-- end -->
+                                    <th>NC status</th>
                                     <th width="100">Quality approval</th>
                                     <th width="100">Operation approval</th>
                                     <th width="100">Campus approval</th>
@@ -95,7 +106,8 @@
                                                 <?=$answerData->task_responsibility_name;?>
                                             <?php endif;?>
                                         </td>
-                                        <td> <?=$answerData->nc_status_name;?> </td>
+                                        <td><?=$answerData->task_remark;?></td>
+                                        <td><?=$answerData->task_target_date !='0000-00-00' ? $answerData->task_target_date : '';?></td>
                                         <!-- Closure form answers -->
                                         <?php foreach($closureform_questions as $cquestion):?>
                                         <td>
@@ -107,6 +119,7 @@
                                         </td>
                                         <?php endforeach;?>
                                         <!-- end -->
+                                        <td> <?=$answerData->nc_status_name;?> </td>
                                         <td class="<?=$answerData->qps_apr_status_name;?>">
                                             <?php if($answerData->is_qps_apr_btn == 1):?>
                                                 <button class="btn btn-sm btn-primary approveNCbtn" type="button" rel="<?=$answerData->fvf_main_ans_id;?>" data-rel='<?=$answerJson;?>' data-type="qps_approval">Approve/Reject</button>
