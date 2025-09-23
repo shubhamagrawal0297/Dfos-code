@@ -1666,24 +1666,24 @@ class FormViaFormGuiController extends CI_Controller
                 //     WHERE fvf_main_form_id =".$id);
 
 
-                $this->db->query("UPDATE form_via_form_sub_fields_opt_questions fsoq
-                    JOIN form_via_form_sub_fields fsf 
-                    ON fsoq.question_id = fsf.fvf_sub_field_id
-                    JOIN form_via_form_sub_forms AS sf 
-                    ON fsf.fvf_sub_form_id = sf.fvf_sub_form_id 
-                    SET fsoq.deleted_at='" . $delete_time . "'
-                    WHERE fvf_main_form_id =" . $secForm);
+                // $this->db->query("UPDATE form_via_form_sub_fields_opt_questions fsoq
+                //     JOIN form_via_form_sub_fields fsf 
+                //     ON fsoq.question_id = fsf.fvf_sub_field_id
+                //     JOIN form_via_form_sub_forms AS sf 
+                //     ON fsf.fvf_sub_form_id = sf.fvf_sub_form_id 
+                //     SET fsoq.deleted_at='" . $delete_time . "'
+                //     WHERE fvf_main_form_id =" . $secForm);
 
 
-                $this->db->query("UPDATE form_via_form_sub_fields_opt_question_options sfoqo
-                    JOIN form_via_form_sub_fields_opt_questions fsoq
-                    ON sfoqo.opt_question_id = fsoq.opt_question_id
-                    JOIN form_via_form_sub_fields fsf 
-                    ON fsoq.question_id = fsf.fvf_sub_field_id
-                    JOIN form_via_form_sub_forms AS sf 
-                    ON fsf.fvf_sub_form_id = sf.fvf_sub_form_id 
-                    SET sfoqo.deleted_at='" . $delete_time . "'
-                    WHERE fvf_main_form_id =" . $secForm);
+                // $this->db->query("UPDATE form_via_form_sub_fields_opt_question_options sfoqo
+                //     JOIN form_via_form_sub_fields_opt_questions fsoq
+                //     ON sfoqo.opt_question_id = fsoq.opt_question_id
+                //     JOIN form_via_form_sub_fields fsf 
+                //     ON fsoq.question_id = fsf.fvf_sub_field_id
+                //     JOIN form_via_form_sub_forms AS sf 
+                //     ON fsf.fvf_sub_form_id = sf.fvf_sub_form_id 
+                //     SET sfoqo.deleted_at='" . $delete_time . "'
+                //     WHERE fvf_main_form_id =" . $secForm);
 
 
                 $this->db->query("UPDATE form_via_form_main_field_options mfo
@@ -1694,19 +1694,19 @@ class FormViaFormGuiController extends CI_Controller
 
 
 
-                $this->db->query("UPDATE form_via_form_main_fields_opt_questions fmoq
-                    JOIN form_via_form_main_fields fmf 
-                    ON fmoq.question_id = fmf.fvf_main_field_id
-                    SET fmoq.deleted_at='" . $delete_time . "'
-                    WHERE fvf_main_form_id =" . $secForm);
+                // $this->db->query("UPDATE form_via_form_main_fields_opt_questions fmoq
+                //     JOIN form_via_form_main_fields fmf 
+                //     ON fmoq.question_id = fmf.fvf_main_field_id
+                //     SET fmoq.deleted_at='" . $delete_time . "'
+                //     WHERE fvf_main_form_id =" . $secForm);
 
 
-                $this->db->query("UPDATE form_via_form_main_fields_opt_question_options mfoqo
-                    JOIN form_via_form_main_fields_opt_questions fmoq
-                    ON mfoqo.opt_question_id = fmoq.opt_question_id
-                    JOIN form_via_form_main_fields fmf 
-                    SET mfoqo.deleted_at='" . $delete_time . "'
-                    WHERE fvf_main_form_id =" . $secForm);
+                // $this->db->query("UPDATE form_via_form_main_fields_opt_question_options mfoqo
+                //     JOIN form_via_form_main_fields_opt_questions fmoq
+                //     ON mfoqo.opt_question_id = fmoq.opt_question_id
+                //     JOIN form_via_form_main_fields fmf 
+                //     SET mfoqo.deleted_at='" . $delete_time . "'
+                //     WHERE fvf_main_form_id =" . $secForm);
 
 
                 $this->db->query("UPDATE form_via_form_sub_audits fsa
@@ -1722,20 +1722,20 @@ class FormViaFormGuiController extends CI_Controller
                     WHERE fvf_main_form_id =" . $secForm);
 
 
-                $this->db->query("UPDATE form_via_form_main_opt_quest_audits moqa
-                    JOIN  form_via_form_main_audit_answers maa
-                    ON moqa.fvf_main_ans_id = maa.fvf_main_ans_id
-                    SET moqa.deleted_at='" . $delete_time . "'
-                    WHERE fvf_main_form_id =" . $secForm);
+                // $this->db->query("UPDATE form_via_form_main_opt_quest_audits moqa
+                //     JOIN  form_via_form_main_audit_answers maa
+                //     ON moqa.fvf_main_ans_id = maa.fvf_main_ans_id
+                //     SET moqa.deleted_at='" . $delete_time . "'
+                //     WHERE fvf_main_form_id =" . $secForm);
 
 
-                $this->db->query("UPDATE form_via_form_sub_opt_quest_audits soqa
-                    JOIN  form_via_form_sub_audit_answers saa
-                    ON soqa.fvf_sub_ans_id = saa.fvf_sub_ans_id
-                    JOIN form_via_form_sub_forms sf
-                    ON saa.fvf_sub_form_id = sf.fvf_sub_form_id
-                    SET soqa.deleted_at='" . $delete_time . "'
-                    WHERE fvf_main_form_id =" . $secForm);
+                // $this->db->query("UPDATE form_via_form_sub_opt_quest_audits soqa
+                //     JOIN  form_via_form_sub_audit_answers saa
+                //     ON soqa.fvf_sub_ans_id = saa.fvf_sub_ans_id
+                //     JOIN form_via_form_sub_forms sf
+                //     ON saa.fvf_sub_form_id = sf.fvf_sub_form_id
+                //     SET soqa.deleted_at='" . $delete_time . "'
+                //     WHERE fvf_main_form_id =" . $secForm);
             }
 
             //@kiran@15092023 - Action-node-remove
@@ -1757,7 +1757,8 @@ class FormViaFormGuiController extends CI_Controller
             //End@kiran@15092023
 
             //@kiran@31052024#informationForm - Delete Information node
-            if ($connectorData->nodeName == 'information_form') {
+            print_r($connectorData);die();
+            if ($connectorData->nodeName == 'information_form' && $connectorData->typeID) {
                 $infoForm = $connectorData->typeID;
                 $deleteUp = array("deleted_at" => CURRENT_DATETIME);
                 $deleteUpForm = array("deleted_at" => CURRENT_DATETIME,"is_informationform"=> 0);
@@ -1774,22 +1775,22 @@ class FormViaFormGuiController extends CI_Controller
                         ON mfo.fvf_main_field_id = mf.fvf_main_field_id
                         SET mfo.deleted_at='" . $delete_time . "'
                         WHERE fvf_main_form_id =" . $infoForm);
-                    $this->db->query("UPDATE form_via_form_main_fields_opt_questions fmoq
-                        JOIN form_via_form_main_fields fmf 
-                        ON fmoq.question_id = fmf.fvf_main_field_id
-                        SET fmoq.deleted_at='" . $delete_time . "'
-                        WHERE fvf_main_form_id =" . $infoForm);
-                    $this->db->query("UPDATE form_via_form_main_fields_opt_question_options mfoqo
-                        JOIN form_via_form_main_fields_opt_questions fmoq
-                        ON mfoqo.opt_question_id = fmoq.opt_question_id
-                        JOIN form_via_form_main_fields fmf 
-                        SET mfoqo.deleted_at='" . $delete_time . "'
-                        WHERE fvf_main_form_id =" . $infoForm);
-                    $this->db->query("UPDATE form_via_form_main_opt_quest_audits moqa
-                        JOIN  form_via_form_main_audit_answers maa
-                        ON moqa.fvf_main_ans_id = maa.fvf_main_ans_id
-                        SET moqa.deleted_at='" . $delete_time . "'
-                        WHERE fvf_main_form_id =" . $infoForm);
+                    // $this->db->query("UPDATE form_via_form_main_fields_opt_questions fmoq
+                    //     JOIN form_via_form_main_fields fmf 
+                    //     ON fmoq.question_id = fmf.fvf_main_field_id
+                    //     SET fmoq.deleted_at='" . $delete_time . "'
+                    //     WHERE fvf_main_form_id =" . $infoForm);
+                    // $this->db->query("UPDATE form_via_form_main_fields_opt_question_options mfoqo
+                    //     JOIN form_via_form_main_fields_opt_questions fmoq
+                    //     ON mfoqo.opt_question_id = fmoq.opt_question_id
+                    //     JOIN form_via_form_main_fields fmf 
+                    //     SET mfoqo.deleted_at='" . $delete_time . "'
+                    //     WHERE fvf_main_form_id =" . $infoForm);
+                    // $this->db->query("UPDATE form_via_form_main_opt_quest_audits moqa
+                    //     JOIN  form_via_form_main_audit_answers maa
+                    //     ON moqa.fvf_main_ans_id = maa.fvf_main_ans_id
+                    //     SET moqa.deleted_at='" . $delete_time . "'
+                    //     WHERE fvf_main_form_id =" . $infoForm);
                 }
             }
             //end@kiran@31052024#informationForm
