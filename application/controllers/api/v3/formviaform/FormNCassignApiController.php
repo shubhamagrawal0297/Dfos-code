@@ -873,7 +873,7 @@ class FormNCassignApiController extends REST_Controller {
     }
 
     function findFactoryManagerForm($arg){
-        $factory_mgr_tagname = 'itc_factorymanager_form'; //This tag need to assigned to factory manager form
+        $factory_mgr_tagname = 'itc_factory_manager_form'; //This tag need to assigned to factory manager form
         $factFormData = $this->db->select('f.fvf_main_form_id')
             ->from('form_via_form_main_forms f')
             ->join('global_tags gt','f.global_tag_id = gt.global_tag_id')
