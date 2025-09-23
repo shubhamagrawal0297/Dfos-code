@@ -516,6 +516,25 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     var isDefaultAnsAccept = "<?= $other_data->is_defaultans_accept == 1 ? true : false ?>";
     var isRepeatSectionCall = false; //@mitesh@07042025#PreventAutoSelectionInRepeatSection
 
+    //@mitesh@17092025 = On click of enter in bluetooth input focus should move to next bluetooth input
+    $('input.bluetooth','input[type=number]').on('keydown', function(event) {
+        if (event.key === 'Enter') {
+            // Prevent the default action (e.g., form submission)
+            event.preventDefault();
+            // Get the current index of the input in the collection
+            var currentIndex = $('input.bluetooth').index(this);
+            // Find the next input in the collection
+            var nextInput = $('input.bluetooth').eq(currentIndex + 1);
+            // If the next input exists, focus it
+            if (nextInput.length) {
+                nextInput.focus();
+            } else {
+                // If there is no next input, you can loop back to the first one or do nothing
+                $('input.bluetooth').first().focus();
+            }
+        }
+    });
+
     calculateTotalScore();
 
     function calculateTotalScore() { //@kiran@23102023
