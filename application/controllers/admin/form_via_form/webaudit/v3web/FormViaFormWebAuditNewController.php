@@ -1869,7 +1869,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                             $ajaxResponse['status'] = true;
                             $ajaxResponse['message'] = $successMessage;
                             $ajaxResponse['redirect_from'] = 22;
-                            $ajaxResponse['redirection_url'] = site_url($responseRedirection);
+                            $ajaxResponse['redirection_url'] = $backbtn?$backUrl:site_url($responseRedirection);
                             $this->sendSaveAuditAjaxResponse($ajaxResponse);
                         } else {
                             $this->session->set_flashdata('success', $successMessage);

@@ -257,6 +257,85 @@ $audit_detail = $activity_details->audit_detail;
                                 <p><strong><?=$value->answer_remark_label ? $value->answer_remark_label : 'Remark :';?> </strong><?= $value->answer_remark; ?></p>
                                 <!-- end -->
                             <?php endif; ?>
+
+                            <?php if ($value->is_nc_marked): ?>
+                                <?php
+                                    $task_assigned_by        = isset($value->task_assigned_by) && $value->task_assigned_by ? $value->task_assigned_by->name : '';
+                                    $task_responsibility_name = isset($value->task_responsibility_name) && $value->task_responsibility_name ? $value->task_responsibility_name->name : '';
+                                ?>
+
+                                <table class="table table-bordered table-sm table-responsive mt-2 mb-2">
+                                    <thead class="table-dark text-white">
+                                        <tr>
+                                            <?php if ($task_assigned_by): ?>
+                                                <th>Task Assigned By</th>
+                                            <?php endif; ?>
+
+                                            <?php if ($task_responsibility_name): ?>
+                                                <th>Task Responsibility</th>
+                                            <?php endif; ?>
+
+                                            <?php if ($value->task_target_date): ?>
+                                                <th>Task Target Date</th>
+                                            <?php endif; ?>
+
+                                            <?php if ($value->task_remark): ?>
+                                                <th>Task Remarks</th>
+                                            <?php endif; ?>
+
+                                            <?php if ($value->task_status_name): ?>
+                                                <th>Task Status</th>
+                                            <?php endif; ?>
+
+                                            <?php if ($value->task_completion_date): ?>
+                                                <th>Task Completion Date</th>
+                                            <?php endif; ?>
+
+                                            <?php if (!empty($value->task_completion_image)): ?>
+                                                <th class="text-center">Task Completion Image</th>
+                                            <?php endif; ?>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <?php if ($task_assigned_by): ?>
+                                                <td><?= $task_assigned_by; ?></td>
+                                            <?php endif; ?>
+
+                                            <?php if ($task_responsibility_name): ?>
+                                                <td><?= $task_responsibility_name; ?></td>
+                                            <?php endif; ?>
+
+                                            <?php if ($value->task_target_date): ?>
+                                                <td><?= $value->task_target_date; ?></td>
+                                            <?php endif; ?>
+
+                                            <?php if ($value->task_remark): ?>
+                                                <td><?= $value->task_remark; ?></td>
+                                            <?php endif; ?>
+
+                                            <?php if ($value->task_status_name): ?>
+                                                <td><?= $value->task_status_name; ?></td>
+                                            <?php endif; ?>
+
+                                            <?php if ($value->task_completion_date): ?>
+                                                <td><?= $value->task_completion_date; ?></td>
+                                            <?php endif; ?>
+
+                                            <?php if (!empty($value->task_completion_image)): ?>
+                                                <td class="text-center">
+                                                    <img title="Click here to preview"
+                                                        onclick="showDetails('<?= $value->task_completion_image; ?>')"
+                                                        style="border: 1px solid black; cursor: pointer;"
+                                                        src="<?= $value->task_completion_image; ?>" width="100" height="100">
+                                                </td>
+                                            <?php endif; ?>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            <?php endif; ?>
+
+
                             <?php if ($value->answer_number_value) : ?>
                                 <p><strong><?=$value->number_value_label?$value->number_value_label:'Number Value'?> : </strong><?= $value->answer_number_value; ?></p>
                             <?php endif; ?>
