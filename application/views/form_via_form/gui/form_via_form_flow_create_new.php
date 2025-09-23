@@ -1,5 +1,7 @@
 <?php $this->load->view("layout/header_flow"); ?>
 
+<?php $user_role = $this->session->userdata("is_user_logged_in")['USER_ROLE']; ?>
+
 <!-- <link href='<?=site_url();?>assets/flowy-master/demo/styles.css' rel='stylesheet' type='text/css'>
 <link href='<?=site_url();?>assets/flowy-master/demo/flowy.min.css' rel='stylesheet' type='text/css'> -->
 <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
@@ -3334,6 +3336,8 @@
 
                     // @Nilesh@19092025## bot view log button dyanmic added.
 
+                    <?php if($user_role == 2 || $user_role == 7) : ?>
+
                     var bot_url_new = "<?=$botExitsData->bot_url?>";
 
                     var dagName = "";
@@ -3356,6 +3360,8 @@
                         // Append after Add Bot button
                         $('#node-<?=$nvalue->node2?>').find(".addBot").after(viewLogBtn);
                     }
+
+                    <?php endif; ?>
 
                     // Nilesh@19092025#end.
 
