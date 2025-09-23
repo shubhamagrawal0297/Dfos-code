@@ -384,7 +384,7 @@ $audit_detail = $activity_details->audit_detail;
                                 {
                                     $section_repeat_id_repeatqn = $audit_data->section_repeat_id;
                                     ?>
-                                    <a href="<?=$redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $formID . "?fvf_main_audit_id=".$auditId."&fvf_section_id=".$audit_data->fvf_section_id."&fvf_main_field_id=".$value->fvf_main_field_id."&section_repeat_id={$audit_data->section_repeat_id}&section_repeat_id_repeatqn={$section_repeat_id_repeatqn}&last_question_repeat_id={$value->last_question_repeat_id}&backbtn=" . ($current_url);?>">
+                                    <a href="<?=$redirectionUrl = site_url() . "admin/web/formviaform/main/formfields/" . $formID . "?fvf_main_audit_id=".$auditId."&fvf_section_id=".$audit_data->fvf_section_id."&fvf_main_field_id=".$value->fvf_main_field_id."&section_repeat_id={$audit_data->section_repeat_id}&section_repeat_id_repeatqn={$section_repeat_id_repeatqn}&last_question_repeat_id={$value->last_question_repeat_id}&backbtn=" . ($current_url);?>&reference_screen_name=audit_detail_screen">
                                         <button type="button" class="btn btn-sm btn-success btn-inline" >
                                             <i class="fa fa-plus mr-2"></i><?=$value->repeat_question_label?>
                                         </button>

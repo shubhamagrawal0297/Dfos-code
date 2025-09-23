@@ -1494,6 +1494,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
         }
         //end@mitesh@27052025#ExternalAPI_Decode_Json
 
+        $reference_screen_name = $this->input->post('reference_screen_name'); #@mitesh@23092025
+
         // echo "<pre>";print_r($post_data); die;
         $url = site_url() . "api/v3/formviaform/mainform/audit/insert/repeatsection";
         $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization, "return_status");
@@ -1865,11 +1867,12 @@ class FormViaFormWebAuditNewController extends CI_Controller
                         }
                     } else {
                         $responseRedirection = "admin/web/formviaform/main/auditedforms";
+                        
                         if ($isAjaxCall) {
                             $ajaxResponse['status'] = true;
                             $ajaxResponse['message'] = $successMessage;
                             $ajaxResponse['redirect_from'] = 22;
-                            $ajaxResponse['redirection_url'] = $backbtn?$backUrl:site_url($responseRedirection);
+                            $ajaxResponse['redirection_url'] = ($backbtn && $reference_screen_name == "audit_detail_screen")?$backUrl:site_url($responseRedirection);
                             $this->sendSaveAuditAjaxResponse($ajaxResponse);
                         } else {
                             $this->session->set_flashdata('success', $successMessage);
