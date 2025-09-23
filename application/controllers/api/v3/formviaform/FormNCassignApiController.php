@@ -238,7 +238,7 @@ class FormNCassignApiController extends REST_Controller {
                     ->get()
                     ->row();
                 if($isFactFormAudited){
-                    $factoryAuditData = $this->db->select('fvf_main_audit_id,answer_option_value,answer,fvf_main_field_name,answer_remark')
+                    $factoryAuditData = $this->db->select('fvf_main_audit_id,answer_option_value,answer,fvf_main_field_name,answer_remark,created_at')
                         ->from('form_via_form_main_audit_answers')
                         ->where('fvf_main_audit_id',$isFactFormAudited->fvf_main_audit_id)
                         ->where('fvf_main_form_id',$factFormData->fvf_main_form_id)
@@ -290,8 +290,12 @@ class FormNCassignApiController extends REST_Controller {
                             $campusApr = $this->getApprovalData($audit, 3, 'campus_mgr', $userDepartment, 'cps');
                             if ($campusApr) {
                                 $audit->cps_approval_data = $campusApr;
-                                //IF factory manager form is submitted and factory manager rejected audit then allow campus manager to change status of existing action
-                                if($factory_mgr_status == 'Rejected' && $decodedToken->department == 'campus_mgr'){
+                                //IF factory manager form is submitted and factory manager rejected audit then allow campus manager to change status of existing action. Factory manager rejected + Current user is campus manager + Campus approval was done before factory audit
+                                if($factory_mgr_status == 'Rejected' 
+                                && $decodedToken->department == 'campus_mgr' 
+                                && isset($campusApr->created_at) 
+                                && isset($factoryAuditData->created_at)
+                                && strtotime($campusApr->created_at) < strtotime($factoryAuditData->created_at)) { // Additional check
                                     $audit->is_cps_apr_btn = 1;
                                 }
                                 //end
