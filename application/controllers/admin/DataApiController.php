@@ -27,45 +27,231 @@ class DataApiController extends CI_Controller
     {
         $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
         $editFile = $this->input->get("file");
-        
-        // Fetch existing API files
-        $directory = "uploads/apis";
-        $api_files = array();
-        foreach (glob($directory . '/*.*') as $file):
-            // Get file name from path
-            $name_ex = explode("/", $file);
-            $file_name = end($name_ex);
-            // Skip non-PHP file index.html
-            if ($file_name == "index.html"):
-                continue;
-            endif;
 
-            $fileParts = explode('.', $file_name);
+        $data['list'] = $this->Sitefunction->fetchData(
+            "dataApi",
+            [
+                "deleted_at" => NULL
+            ],'', 'created_at', 'DESC'
+        );
+
+         // If editing, load existing data
+ 
+        if($editFile && $editFile != ''){ 
+            // Load the file content for editing
+            $save_path = FCPATH . "uploads/apis/"; // Ensure this directory exists and is writable
+            $file_path = $save_path . $editFile;
+            if (!file_exists($file_path)) {
+                die("File not found: " . $file_path . " Error: " . print_r(error_get_last(), true));
+            }
+            $fileContent = file_get_contents($file_path);
+            $userQuery = $this->extractQuery($fileContent);
+            // If no query found, set a default message
+            $fileParts = explode('.', $editFile);
             $className = ucfirst($fileParts[0]);
-            $api_files[] = (object) array("file_url" => site_url() . 'api/v6/custom/data/' . $className, "file_name" => $file_name, "file_path" => $file);
-
-        endforeach;
-        
-        // If no edit file, load view with just the list
-        if(!$editFile){
-            $this->load->view("module/module_new/data_api", ["api_files" => $api_files]);
-            return;
+            $fetchData = $this->Sitefunction->fetchDataSingleRow(
+                            "dataApi",
+                            ["name" => $className]
+                        );
+            $editData = (object) array("api_name" => $editFile, "description" => $fetchData->description ?? '', "code" => $userQuery ? '<!-- Write your query here!--> \n<!-- eg: Select * from users --> \n' . $userQuery : '<!-- Write your query here!--> \n<!-- eg: Select * from users -->');
         }
-
-        // Load the file content for editing
-        $save_path = FCPATH . "uploads/apis/"; // Ensure this directory exists and is writable
-        $file_path = $save_path . $editFile;
-        if (!file_exists($file_path)) {
-            die("File not found: " . $file_path . " Error: " . print_r(error_get_last(), true));
-        }
-        $code = file_get_contents($file_path);
-        //echo '<pre>';print_r($code);exit;
-        $editData = (object) array("api_name" => $editFile, "code" => $code);
         
-        $this->load->view("module/module_new/data_api", ["api_files" => $api_files, "edit_data" => $editData ]);
+        $this->load->view("module/module_new/data_api", ["edit_data" => $editData ?? '', 'list' => $data['list'] ]);
     }
 
+    // Remove comment lines and block comments from code.
+    public function removeCommentLines($content)
+    {
+        // Remove /* ... */ block comments (multiline safe)
+        $content = preg_replace('/\/\*.*?\*\//s', '', $content);
+
+        // Remove <!-- ... --> block comments (multiline safe)
+        $content = preg_replace('/<!--.*?-->/s', '', $content);
+
+        // Remove whole lines with // comments
+        $content = preg_replace('/^\s*\/\/.*$/m', '', $content);
+
+        // Remove whole lines with # comments
+        $content = preg_replace('/^\s*#.*$/m', '', $content);
+
+        // Clean up blank lines
+        $content = preg_replace("/\n{2,}/", "\n", $content);
+
+        return trim($content);
+    }
+
+    // Extract the SQL query from the provided code content.
+    function extractQuery($content)
+    {
+        if (preg_match('/\$query\s*=\s*"(.*?)";/s', $content, $matches)) {
+            return trim($matches[1]);
+        }
+        return '';
+    }
+
+    //This method will save the API code to a file wrapped in a boilerplate template
     public function DataAPIStore()
+    {
+        $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
+        // Retrieve form data
+        
+        $api_name        = $this->input->post("api_url");
+        $api_description = $this->input->post("api_description");
+        $code            = $this->input->post("code");
+        $edit_file       = $this->input->post("edit_file");
+        
+        // Ensure PHP tag exists
+        if (strpos(trim($code), '<?php') !== 0) {
+            $code = "<?php\n" . $code;
+        }
+        
+        $api_name = ucfirst(str_replace(' ', '_', $api_name)); // Replace spaces with underscores
+        // Check if input contains a dot (potential extension)
+        if (strpos($api_name, '.') !== false) {
+            // Split into name and extension
+            $parts = explode('.', $api_name);
+            $extension = array_pop($parts); // Get the last part as extension
+            $name = implode('_', $parts);   // Rejoin the rest as filename
+            
+            $api_name = $name . '_' . date('Ymd_His') . '.php'; // Append timestamp to ensure uniqueness
+        } else {
+            // No extension found, append default extension
+            $api_name = $api_name . '_' . date('Ymd_His') . '.php'; // Append timestamp to ensure uniqueness
+        }
+
+        if($edit_file && $edit_file != ''){
+            $api_name = $edit_file; // Use existing file name for edits
+        }
+
+        // Extract name and extension for class name validation
+        $fileParts = explode('.', $api_name);
+        $className = ucfirst($fileParts[0]); // Class name should match file name without extension.
+
+        // Replace placeholder with actual user code
+        $code = trim(str_replace('<?php', '', $code)); // Remove any existing PHP tags from user code
+        $code = $this->removeCommentLines($code);
+
+        // Insert into database
+        $insert_data = array(
+            "name"          => $className,
+            "description"   => $api_description,
+            "query"         => $code,
+            //"company_id"  => $this->company_id ?? 0, // replace with your session value
+            "user_id"       => $this->user_id ?? 0,    // replace with your session value
+        );
+
+        if($edit_file && $edit_file != ''){
+            // Update existing record
+            $insert_data["updated_at"] = date("Y-m-d H:i:s");
+
+            $this->db->where('name', $api_name);
+            $this->db->update('dataAPi', $insert_data);
+        } else {
+            // Insert new record
+            $insert_data["created_at"] = date("Y-m-d H:i:s");
+            $this->db->insert('dataAPi', $insert_data);
+        }
+
+        // Boilerplate template for API
+        $template = <<<'PHP'
+<?php
+if (!defined('BASEPATH')) exit('No direct script access allowed');
+class {$className}
+{
+    public $ci;
+    protected $db;
+    public function __construct()
+    {
+        // Get CI instance from wrapper
+        if (function_exists('get_instance')) {
+            $this->ci =& get_instance();
+            $this->db = $this->ci->load->database('readonly', TRUE);
+            $this->Sitefunction = $this->ci->Sitefunction;
+            
+            // Get token and user_id from headers
+            $this->token = $this->ci->input->get_request_header('Authorization', TRUE);
+            $this->user_id = $this->ci->input->get_request_header('user_id', TRUE);
+        } 
+    }
+    public function index($token = "", $user_id="")
+    {
+        // Default GET method check
+        if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+            http_response_code(405);
+            echo json_encode(['status' => 'error', 'message' => "Method not allowed."]);
+            die;
+        }
+
+        try {
+            // Validate token
+            $decodedToken = $this->Sitefunction->validateHeaderToken($this->token ?? $token, $this->user_id ?? $user_id);
+            if (!$decodedToken) {
+                http_response_code(401);
+                echo json_encode(['status' => 'error', 'message' => "Invalid or expired token."]);
+                die;
+            }
+
+            // Example query logic (replace with your own)
+            $query = "{$userCode}";
+            $trimmedQuery = ltrim($query);
+                
+            // if (!preg_match('/^SELECT/i', $trimmedQuery)) {
+            //     http_response_code(400);
+            //     echo json_encode(['status' => 'error', 'message' => "Only SELECT queries are allowed."]);
+            //     die;
+            // }
+                
+            $queryResult = $this->db->query($query);
+            $data = $queryResult->result_array();
+            
+            if(empty($data)){
+                http_response_code(400);
+                echo json_encode([
+                    'status' => 'error',
+                    'message' => 'No Data Found..'
+                ]);
+                die;
+            }
+    
+            http_response_code(200);
+            echo json_encode($data);
+            die;   
+
+        } catch (Exception $e) {
+            http_response_code(500);
+            echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
+        }
+    }
+}
+PHP;
+        // <-- PHP; closing template must be at start of line, no spaces otherwise it won't work
+        
+        // Replace placeholder with actual user code
+        $template = str_replace('{$className}', $className, $template);
+        $template = str_replace('{$userCode}', $code, $template);
+        
+        // If editing, keep the same file name
+        // if($edit_file && $edit_file != ''){
+        //     $template = $code; // Use existing file name for edits
+        // }   
+
+        // Save as a file
+        $save_path = FCPATH . "uploads/apis/"; // Ensure this directory exists and is writable
+        if (!is_dir($save_path)) {
+            if (!mkdir($save_path, 0777, true)) {
+                die("Failed to create folder: " . $save_path . " Error: " . print_r(error_get_last(), true));
+            }
+        }
+        if(!file_put_contents($save_path . $api_name, $template)) {
+            die("Failed to write file: " . $save_path . $api_name . " Error: " . print_r(error_get_last(), true));
+        }
+        // Redirect to appropriate page
+        $url_redirect = 'admin/data_api';
+        redirect($url_redirect);
+    }
+
+    //This method will save the API code to a file after processing and validation
+    public function DataAPIStore_old()
     {
         $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
         // Retrieve form data

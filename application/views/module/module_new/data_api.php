@@ -2,7 +2,7 @@
 <?php
 $template = <<<'PHP'
 <?php
-defined('BASEPATH') OR exit('No direct script access allowed');
+if (!defined('BASEPATH')) exit('No direct script access allowed');
 
 class className extends CI_Controller {
 
@@ -120,7 +120,7 @@ PHP;
     table.dataTable.no-footer { border-bottom: none !important;}
     #editor {
         width: 100%;
-        height: 500px;
+        height: 250px;
         border: 1px solid #ddd;
         font-size: 14px;
     }
@@ -162,7 +162,7 @@ PHP;
                         <div class="col-md-8">
                             <div class=" form-group ">
                                 <label>Api Description</label>
-                                <textarea class="form-control m-input" name="api_description" id="api_description" placeholder="Enter Api Description" rows="3"></textarea>
+                                <textarea class="form-control m-input" name="api_description" id="api_description" placeholder="Enter Api Description" rows="3"><?= isset($edit_data) ? $edit_data->description : ''; ?></textarea>
                             </div>
                         </div>
                     </div>
@@ -170,7 +170,7 @@ PHP;
                         <div class="col-md-8">
                             <div class="form-group">
                                 <label>Code</label>
-                                <div id="editor"><?= isset($edit_data) ? $edit_data->code : htmlentities($template); ?></div>
+                                <div id="editor"><?= isset($edit_data) ? $edit_data->code : htmlentities("<!-- Write your query here!--> \n<!-- eg: Select * from users -->"); ?></div>
                                 <textarea class="form-control m-input" name="code" id="code" placeholder="Enter Code" rows="6" style="display:none;"></textarea>
                             </div>
                         </div>
@@ -206,18 +206,18 @@ PHP;
                 </thead>
                 <tbody>
                     <?php
-                        foreach ($api_files as $key => $value):
+                        foreach ($list as $key => $value):
                     ?>
                     <tr>
-                        <td><?=$value->file_name;?></td>
-                        <td><a href="<?=$value->file_url;?>" target="_blank" ><?=$value->file_url;?> </a></td>
+                        <td><?=$value->name;?></td>
+                        <td><a href="<?= site_url()?>api/v6/custom/data/<?=$value->name;?>" target="_blank" ><?= site_url()?>api/v6/custom/data/<?=$value->name;?> </a></td>
                         <td>
                             <div class="dropdown mt-2">
                                 <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
                                     <img src="<?= site_url(); ?>assets/image_used/white_dots.svg">
                                 </a>
                                 <div class="dropdown-menu dropdown-menu-right">
-                                    <a title="Edit" class="dropdown-item editFile" href="<?=site_url();?>admin/data_api?file=<?=$value->file_name;?>" ><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit" class="ml-0"> Edit </a>
+                                    <a title="Edit" class="dropdown-item editFile" href="<?=site_url();?>admin/data_api?file=<?=$value->name . '.php';?>" ><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit" class="ml-0"> Edit </a>
                                     <!-- <a title="Delete" class="dropdown-item deleteFile" rel="<?=$value->file_path;?>"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a> -->
                                 </div>
                             </div>

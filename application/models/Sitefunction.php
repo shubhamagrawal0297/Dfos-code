@@ -440,6 +440,8 @@ class SiteFunction extends CI_Model
     protected $table_failed_login_attempts = "failed_login_attempts";
     protected $table_operational_logs = "operational_logs";//@mitesh@01042025#UserLog
 
+    protected $table_dataApi = "dataAPi";//@bhavsh@24092025#DataAPI
+
     public function __construct()
     {
         parent::__construct();
