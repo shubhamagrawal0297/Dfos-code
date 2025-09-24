@@ -1422,7 +1422,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         }
 
         //@mitesh@16092025#FeatureAuditEdit
-        if($section_repeat_id)
+        if($section_repeat_id != "")
         {
             $post_data['section_repeat_id'] = $section_repeat_id; 
         }
