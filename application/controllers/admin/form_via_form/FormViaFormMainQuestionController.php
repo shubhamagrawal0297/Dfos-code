@@ -2217,6 +2217,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             "displayInlesserEqual",
             "is_camera_only",
             "is_autofill_answer",
+            "is_repeat_question",//@mitesh@24092025
             "fvf_max_question_number",
             "is_energy_difference_report",
             "is_local_directory",
@@ -2229,7 +2230,6 @@ class FormViaFormMainQuestionController extends CI_Controller
 
 
         $methods = get_class_methods($sheet);
-
 
         $column = 0;
         foreach ($table_columns as $field) {
@@ -2322,13 +2322,14 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $sheet->setCellValue(Coordinate::stringFromColumnIndex(70) . $excel_row, $value->displayInlesserEqual);
                 $sheet->setCellValue(Coordinate::stringFromColumnIndex(71) . $excel_row, $value->is_camera_only);
                 $sheet->setCellValue(Coordinate::stringFromColumnIndex(72) . $excel_row, $value->is_autofill_answer);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(73) . $excel_row, $value->fvf_max_question_number);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(74) . $excel_row, $value->is_energy_difference_report);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(75) . $excel_row, $value->is_local_directory);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(76) . $excel_row, $value->local_directory_path);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(77) . $excel_row, $value->number_value_label);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(78) . $excel_row, $value->esg_answer_formula);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(79) . $excel_row, $question_options->options_value);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(73) . $excel_row, $value->is_repeat_question);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(74) . $excel_row, $value->fvf_max_question_number);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(75) . $excel_row, $value->is_energy_difference_report);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(76) . $excel_row, $value->is_local_directory);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(77) . $excel_row, $value->local_directory_path);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(78) . $excel_row, $value->number_value_label);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(79) . $excel_row, $value->esg_answer_formula);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(80) . $excel_row, $question_options->options_value);
                 // end@maulik
                 // Add other fields as per the original logic
                 // Mapping values to corresponding cells based on table_columns...
