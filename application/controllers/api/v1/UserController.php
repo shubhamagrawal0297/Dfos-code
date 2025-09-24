@@ -1460,6 +1460,8 @@ class UserController extends REST_Controller
 
         // Delete code here
 
+        /*
+        //@kiran@24092025 - Remove hard delete functionality on delete account
         $this->Sitefunction->deleteData("form_via_form_sub_opt_quest_audits", "user_id", $user_id);
         $this->Sitefunction->deleteData("form_via_form_main_opt_quest_audits", "user_id", $user_id);
         $this->Sitefunction->deleteData("form_via_form_sub_audit_answers", "user_id", $user_id);
@@ -1470,15 +1472,24 @@ class UserController extends REST_Controller
         $this->Sitefunction->deleteData("user_areas", "user_id", $user_id);
         $this->Sitefunction->deleteData("users_latitude_longitude", "user_id", $user_id);
         $this->Sitefunction->deleteData("user_attendance", "user_id", $user_id);
-        $this->Sitefunction->deleteData("users", "user_id", $user_id);
+        $this->Sitefunction->deleteData("users", "user_id", $user_id);*/
+
 
         //$this->db->query("UPDATE form_via_form_main_forms SET assigned_users = TRIM(BOTH ',' FROM REGEXP_REPLACE(assigned_users, '(,(\s)?)?$user_id', ''))");
         //$this->db->query("UPDATE form_via_form_sub_forms SET assigned_users = TRIM(BOTH ',' FROM REGEXP_REPLACE(assigned_users, '(,(\s)?)?$user_id', ''))");
         //$this->db->query("UPDATE form_via_form_schedules SET fvf_schedule_users = TRIM(BOTH ',' FROM REGEXP_REPLACE(fvf_schedule_users, '(,(\s)?)?$user_id', ''))");
 
+        /*
+        //@kiran@24092025 - Remove hard delete functionality on delete account
         $this->db->query("UPDATE form_via_form_main_forms SET `assigned_users` = TRIM(BOTH ',' FROM REPLACE( REPLACE(CONCAT(',',REPLACE(`assigned_users`, ',', ',,'), ','),',$user_id,', ''), ',,', ',')) WHERE FIND_IN_SET('" . $user_id . "', `assigned_users`)");
         $this->db->query("UPDATE form_via_form_sub_forms SET `assigned_users` = TRIM(BOTH ',' FROM REPLACE( REPLACE(CONCAT(',',REPLACE(`assigned_users`, ',', ',,'), ','),',$user_id,', ''), ',,', ',')) WHERE FIND_IN_SET('" . $user_id . "', `assigned_users`)");
-        $this->db->query("UPDATE form_via_form_schedules SET `fvf_schedule_users` = TRIM(BOTH ',' FROM REPLACE( REPLACE(CONCAT(',',REPLACE(`fvf_schedule_users`, ',', ',,'), ','),',$user_id,', ''), ',,', ',')) WHERE FIND_IN_SET('" . $user_id . "', `fvf_schedule_users`)");
+        $this->db->query("UPDATE form_via_form_schedules SET `fvf_schedule_users` = TRIM(BOTH ',' FROM REPLACE( REPLACE(CONCAT(',',REPLACE(`fvf_schedule_users`, ',', ',,'), ','),',$user_id,', ''), ',,', ',')) WHERE FIND_IN_SET('" . $user_id . "', `fvf_schedule_users`)");*/
+
+        //@kiran@24092025 - Remove hard delete functionality on delete account
+        $updateDelete = array("deleted_at"=>CURRENT_DATETIME);
+        $this->Sitefunction->updateData("users", "user_id", $user_id,$updateDelete);
+        //end@kiran
+
 
         $status = "success";
         $message = "Account deleted permanently.";
