@@ -187,7 +187,35 @@ class FormCloneNewController extends CI_Controller {
             $formInsert['updated_at'] =  CURRENT_DATETIME;
             $formInsert['openurl_qr_code'] =  "";
             $formInsert['nc_form_open_url'] =  "";
-            $formInsert['nc_form_id'] = NULL;//@kiran@01042025 - Remove NC form Id on clone
+            
+            /**
+             * @kiran@24092025 - Requirement for Hero
+             * NC Form ID Validation Logic
+             * When cloning a form that has an NC (Non-Conformance) form ID reference,
+             * we need to ensure the referenced closure form exists in the target module.
+             * This prevents orphaned NC form relationships after cloning.
+             */
+            if($formInsert['nc_form_id']){
+                // Query to verify existence of a valid closure form in target module
+                $checkNCForm = $this->db->select('fvf_main_form_id')
+                    ->from('form_via_form_main_forms')
+                    ->where('module_id',$formInsert['module_id'])
+                    ->where('deleted_at','0000-00-00 00:00:00')
+                    ->where('is_closure_form', 1)
+                    ->limit(1)
+                    ->get()
+                    ->row();
+                /**
+                 * Decision Logic:
+                 * - If closure form exists: preserve nc_form_id to maintain relationship
+                 * - If no closure form: clear nc_form_id to prevent invalid reference
+                 */
+                if(empty($checkNCForm)){
+                    $formInsert['nc_form_id'] = NULL;
+                }
+            }
+            //end@kiran
+
             //$formInsert['global_tag_id'] =  ""; //@gunjan@13022025 - code commented by gunjan to resolve global tag clonning issue.
             $formInsert['clone_remark'] =  $formData->clone_remark ? $formData->clone_remark : '';
             $formInsert['workflow_version'] =  0;
@@ -214,6 +242,7 @@ class FormCloneNewController extends CI_Controller {
                 $formInsert['fvf_main_resource_question'] =  null;
                 $formInsert['fvf_main_subresource_question'] =  null;
                 $formInsert['fvf_main_sku_question'] =  null;
+                $formInsert['nc_form_id'] = null;
             }
 
             //@kiran@24012025
