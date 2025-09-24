@@ -586,6 +586,10 @@ class FormQuestionNewControllerApi extends REST_Controller
                     
                     //@kiran@01092025#isrepeatquestion - Set default value if not available
                     $question->repeat_question_label = $question->repeat_question_label ?? 'Repeat Question';
+                    //@kiran@24092025#isrepeatquestion - Remove the "Add Observation" button on the question screen if the user arrives by clicking the "Add Observation" button from the detail screen
+                    if($fvf_main_field_id_repeatqn){
+                        $question->is_repeat_question = "0";
+                    }
                     
                     $questionArray[] = $question;
                 }

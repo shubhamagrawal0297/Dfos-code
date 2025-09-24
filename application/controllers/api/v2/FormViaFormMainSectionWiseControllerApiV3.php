@@ -927,7 +927,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                     $audit_data && 
                     $audit_data->is_draft_save == 0 &&
                     !$linked_mainaudit_id &&
-                    $section_repeat_id_repeatqn !=='' //@kiran@19092025 - IF user repeat question from detail screen then this no need to check below condition
+                    $section_repeat_id_repeatqn =='' //@kiran@19092025 - IF user repeat question from detail screen then this no need to check below condition
                 ){
                     $status = "error";
                     $message = "This audit has already been submitted. You can check it in the activity screen.";
