@@ -887,6 +887,7 @@
             break;
             case 'bot':
                 var botMV = document.getElementById("bot_model").innerHTML;
+                // console.log(botMV);
                 var bot = '\
                     <div>\
                         <div class="title-box"> <img class="botShow" src="<?=site_url()?>assets/flowy-master/demo/assets/Bot_Powered_by_Robocorp.png" width="35px">\
