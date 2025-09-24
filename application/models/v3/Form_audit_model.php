@@ -654,6 +654,8 @@ class Form_audit_model extends CI_Model
         $this->db->group_by('a.section_repeat_id');
 
         $this->db->order_by('fs.order_sequence', 'asc');
+        $this->db->order_by('a.fvf_main_field_id', 'asc'); //@kiran@24092025 - 385905 - added to resolve sequence issue for repeated question
+
         $res = $this->db->get();
         return $res->num_rows() > 0 ? $res->result() : false;
     }
