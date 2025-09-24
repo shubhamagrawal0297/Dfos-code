@@ -803,6 +803,63 @@ if ($mainform_data->is_secondary == '1') {
             </div>
         </div>
 
+        <!-- @mitesh@24092025#HiddenQuestionAnswerInAuditDetailCard -->
+        <div class="m-portlet m-portlet--mobile bg-white mb-4 rounded-12" style=" <?= $display; ?>">
+            <div class="m-portlet__head p-4">
+                <div class="m-portlet__head-caption">
+                    <div class="m-portlet__head-title">
+                        <h3 class="m-portlet__head-text">
+                            Form Hidden Question
+                        </h3>
+                    </div>
+                </div>
+            </div>
+            <div class="m-portlet__body">
+                <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/hidden-question/assign">
+                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
+                    <div class="m-portlet__body">
+                        <div class="row">
+                            <div class="col-md-9">
+                                <div class="form-group">
+                                    <!-- #Maulik#18-03-2024 multiselect form main question -->
+                                    <label class="label-for">Select Question</label>
+                                    <select placeholder="Select Question" class="form-control m-input" name="select_main_question[]" id="select_main_question" multiple="">
+                                        <option value="">No Question</option>
+                                        <?php
+                                        foreach ($formfield_list as $key => $value) {
+                                            $selected = in_array($value->fvf_main_field_id, explode(',', $mainform_data->fvf_form_main_question)) ? 'selected' : '';
+                                        ?>
+                                            <option value="<?= $value->fvf_main_field_id; ?>" <?= $selected; ?>><?= $value->fvf_main_field_name; ?> (<?= $value->form_name; ?>)</option>
+                                        <?php
+                                        }
+                                        ?>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <label style="visibility: hidden;">Get Hidden Question</label>
+                                <button type="button" class="btn btn-primary w-100">Get Hidden Question</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="m-portlet__foot m-portlet__foot--fit">
+                        <div class="m-form__actions">
+                            <div class="row">
+                                <div class="col-12">
+                                    <button type="Submit" id="hidden_question_submit_btn" disabled class="btn btn-success mt-1">
+                                        Submit
+                                    </button>
+                                    <button type="button" class="btn btn-secondary mt-1" onclick="window.location.reload();">Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <!-- @mitesh@24092025#HiddenQuestionAnswerInAuditDetailCard -->
+
         <!-- Nilesh 18/04/2023 -->
         <div class="m-portlet m-portlet--mobile bg-white mb-4 rounded-12" style="<?= $display; ?>">
             <div class="m-portlet__head pl-4 pr-4">
@@ -1297,6 +1354,9 @@ if ($mainform_data->is_secondary == '1') {
     });
     //#Maulik#18-03-2024
     $('#fvf_form_main_question').select2({
+        placeholder: "Select Questions"
+    });
+    $('#select_main_question').select2({
         placeholder: "Select Questions"
     });
     $('#fvf_form_main_image_question').select2({
