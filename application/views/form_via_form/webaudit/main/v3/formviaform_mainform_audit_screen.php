@@ -167,6 +167,8 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                     <input type="hidden" name="section_repeat_id" value="<?= $section_repeat_id; ?>">
                     <input type="hidden" name="section_repeat_id_repeatqn" value="<?= $section_repeat_id_repeatqn; ?>">
 
+                    <input type="hidden" name="reference_screen_name" value="<?= $reference_screen_name; ?>">
+
                     <?php
                     // start@mitesh07052025#FeatureAuditEdit
                     if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit) && $is_audit_edit ==  1)) {
@@ -2691,6 +2693,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                                 dataType: 'json', // Expected response type
                                 success: function(response) {
                                     // response = JSON.parse(response);
+                                    //console.log(response);
                                     if (response.csrf_token) {
                                         $("#fvfAuditForminput[name=csrf_token]").val(response.csrf_token);
                                     }

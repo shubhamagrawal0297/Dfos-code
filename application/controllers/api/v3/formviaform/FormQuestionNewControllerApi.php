@@ -531,7 +531,7 @@ class FormQuestionNewControllerApi extends REST_Controller
                             $api_url .= '&token=' . $token; 
                             $api_url .= '&url=' . site_url();
                             $api_url .= '&linked_mainaudit_id=' . (isset($auditData) && isset($auditData->linked_mainaudit_id) && $auditData->linked_mainaudit_id ? $auditData->linked_mainaudit_id : $linked_mainaudit_id); // @maulik@15042025 - ##linked_mainaudit_id
-                            $api_url .= '&form_id=' . ($fvf_main_form_id); // @mitesh@18092025#PassAlarmIdInQuestionListAP
+                            $api_url .= '&fvf_form_id=' . ($fvf_main_form_id); // @mitesh@18092025#PassAlarmIdInQuestionListAP
                             $api_url .= '&alarm_id=' . ($alarm_id); // @mitesh@10092025#PassAlarmIdInQuestionListAP
                             $api_url .= '&fvf_main_audit_id=' . $fvf_main_audit_id; // @maulik@15042025 - ##linked_mainaudit_id
                             $apiArg = array("api_url" => $api_url, "api_param_name" => $question->api_param_name, "api_parameters" => $question->api_parameters, "company_id" => $decodedToken->company_id);

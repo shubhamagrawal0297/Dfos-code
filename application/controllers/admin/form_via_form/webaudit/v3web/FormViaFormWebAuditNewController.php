@@ -1422,7 +1422,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         }
 
         //@mitesh@16092025#FeatureAuditEdit
-        if($section_repeat_id)
+        if($section_repeat_id != "")
         {
             $post_data['section_repeat_id'] = $section_repeat_id; 
         }
@@ -1561,7 +1561,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 $ajaxResponse['status'] = true;
                 $ajaxResponse['message'] = $api_response->message;
                 $ajaxResponse['redirect_from'] = 4;
-                $ajaxResponse['redirection_url'] = site_url($openURLRedirection);
+                $ajaxResponse['redirection_url'] = ($backbtn && $reference_screen_name == "audit_detail_screen")?$backUrl:site_url($openURLRedirection);
                 $this->sendSaveAuditAjaxResponse($ajaxResponse);
             } else {
                 redirect($openURLRedirection);
@@ -1579,7 +1579,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                         $ajaxResponse['status'] = true;
                         $ajaxResponse['message'] = $api_response->message;
                         $ajaxResponse['redirect_from'] = 5;
-                        $ajaxResponse['redirection_url'] = site_url($responseRedirection);
+                        $ajaxResponse['redirection_url'] = ($backbtn && $reference_screen_name == "audit_detail_screen")?$backUrl:site_url($responseRedirection);
                         $this->sendSaveAuditAjaxResponse($ajaxResponse);
                     } else {
                         redirect($responseRedirection);
@@ -1590,7 +1590,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                         $ajaxResponse['status'] = true;
                         $ajaxResponse['message'] = $api_response->message;
                         $ajaxResponse['redirect_from'] = 6;
-                        $ajaxResponse['redirection_url'] = site_url($responseRedirection);
+                        $ajaxResponse['redirection_url'] = ($backbtn && $reference_screen_name == "audit_detail_screen") ? $backUrl : site_url($responseRedirection);
                         $this->sendSaveAuditAjaxResponse($ajaxResponse);
                     } else {
                         redirect($responseRedirection);
@@ -1609,7 +1609,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                     $ajaxResponse['status'] = true;
                     $ajaxResponse['message'] = $api_response->message;
                     $ajaxResponse['redirect_from'] = 7;
-                    $ajaxResponse['redirection_url'] = site_url($redirectionUrl);
+                    $ajaxResponse['redirection_url'] = ($backbtn && $reference_screen_name == "audit_detail_screen") ? $backUrl : site_url($redirectionUrl);
                     $this->sendSaveAuditAjaxResponse($ajaxResponse);
                 } else {
                     redirect($redirectionUrl);
@@ -1625,7 +1625,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                         $ajaxResponse['status'] = true;
                         $ajaxResponse['message'] = $api_response->message;
                         $ajaxResponse['redirect_from'] = 8;
-                        $ajaxResponse['redirection_url'] = site_url($responseRedirection);
+                        $ajaxResponse['redirection_url'] = ($backbtn && $reference_screen_name == "audit_detail_screen") ? $backUrl : site_url($responseRedirection);
                         $this->sendSaveAuditAjaxResponse($ajaxResponse);
                     } else {
                         redirect($responseRedirection);
@@ -1638,7 +1638,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                         $ajaxResponse['status'] = true;
                         $ajaxResponse['message'] = $errorMessage;
                         $ajaxResponse['redirect_from'] = 9;
-                        $ajaxResponse['redirection_url'] = site_url($responseRedirection);
+                        $ajaxResponse['redirection_url'] = ($backbtn && $reference_screen_name == "audit_detail_screen") ? $backUrl : site_url($responseRedirection);
                         $this->sendSaveAuditAjaxResponse($ajaxResponse);
                     } else {
                         redirect($responseRedirection); //@mitesh@22072024 - saveasdraft
@@ -1652,7 +1652,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                     $ajaxResponse['status'] = true;
                     $ajaxResponse['message'] = $errorMessage;
                     $ajaxResponse['redirect_from'] = 10;
-                    $ajaxResponse['redirection_url'] = site_url($redirect_url);
+                    $ajaxResponse['redirection_url'] = ($backbtn && $reference_screen_name == "audit_detail_screen") ? $backUrl : site_url($redirect_url);
                     $this->sendSaveAuditAjaxResponse($ajaxResponse);
                 } else {
                     redirect($redirect_url);
@@ -1664,7 +1664,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                     $ajaxResponse['status'] = true;
                     $ajaxResponse['message'] = $errorMessage;
                     $ajaxResponse['redirect_from'] = 11;
-                    $ajaxResponse['redirection_url'] = site_url($responseRedirection);
+                    $ajaxResponse['redirection_url'] = ($backbtn && $reference_screen_name == "audit_detail_screen") ? $backUrl : site_url($responseRedirection);
                     $this->sendSaveAuditAjaxResponse($ajaxResponse);
                 } else {
                     redirect($responseRedirection);
@@ -1867,12 +1867,11 @@ class FormViaFormWebAuditNewController extends CI_Controller
                         }
                     } else {
                         $responseRedirection = "admin/web/formviaform/main/auditedforms";
-                        
                         if ($isAjaxCall) {
                             $ajaxResponse['status'] = true;
                             $ajaxResponse['message'] = $successMessage;
                             $ajaxResponse['redirect_from'] = 22;
-                            $ajaxResponse['redirection_url'] = ($backbtn && $reference_screen_name == "audit_detail_screen")?$backUrl:site_url($responseRedirection);
+                            $ajaxResponse['redirection_url'] = ($backbtn && $reference_screen_name == "audit_detail_screen") ? $backUrl : site_url($responseRedirection);
                             $this->sendSaveAuditAjaxResponse($ajaxResponse);
                         } else {
                             $this->session->set_flashdata('success', $successMessage);
