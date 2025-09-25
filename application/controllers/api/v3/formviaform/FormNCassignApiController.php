@@ -602,8 +602,8 @@ class FormNCassignApiController extends REST_Controller {
                 }
             }
 
-            // Here, if the approval status is "Reject" and the approval stage is "Campus Approval", then delete audit of Factory Manager approval form & Admin manager approval form.
-            if($nc_approval_stage == 3 && $nc_approve_status == 2){
+            // Here, if the approval status is "Reject OR Approve" and the approval stage is "Campus Approval", then delete audit of Factory Manager approval form & Admin manager approval form.
+            if($nc_approval_stage == 3 && ($nc_approve_status == 2 || $nc_approve_status == 1)){
                 try {
                     $factorymgr_formid = $this->Form_ncassign_model->findFactoryManagerForm(["main_form_id"=>$answerData->fvf_main_form_id]);
                     $adminmgr_formid = $this->Form_ncassign_model->findAdminManagerForm(["main_form_id"=>$answerData->fvf_main_form_id]);
