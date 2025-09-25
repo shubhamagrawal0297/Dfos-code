@@ -396,6 +396,12 @@ class FormQuestionNewControllerApi extends REST_Controller
                                 $answerData->is_enable_draftanswer_edit = 0;//Do not allow to edit Disabled
                             }
                             //end
+
+                            //@kiran@25092025 - On clonning pass answers user_id as login user_id
+                            if($is_clone_icon == 1) {
+                                $answerData->user_id = $user_id;
+                            }
+                            //end
                             
                             $question->answer_object = $this->getAuditCloneData($answerData);
 
