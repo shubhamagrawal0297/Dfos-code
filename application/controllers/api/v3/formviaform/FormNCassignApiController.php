@@ -582,6 +582,7 @@ class FormNCassignApiController extends REST_Controller {
                     "task_completion_at" => "0000-00-00 00:00:00",
                     "task_completion_date" => '0000-00-00',
                     "closureform_audit_id" => null,
+                    "nc_secondary_users" => NULL,
                     "bot_engine" => "nc-reopen" //To indetify is NC rejected and re-opened
                 );
                 $this->Sitefunction->updateData("form_via_form_main_audit_answers", "fvf_main_ans_id", $fvf_main_ans_id, $open_nc_up);

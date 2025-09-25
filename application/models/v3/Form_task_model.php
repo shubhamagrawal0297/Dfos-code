@@ -965,6 +965,16 @@ Class Form_task_model extends CI_Model {
             )
         ";
         //end@kiran@05062025
+
+        //@kiran@25092025 - The NC audit is showing green, even though there are pending NCs in the details.
+        $checkAnsPendingNCquery = $this->db->select('1')
+            ->from('form_via_form_main_audit_answers ans2')
+            ->where('ans2.fvf_main_audit_id = a.fvf_main_audit_id')
+            ->where('ans2.deleted_at', '0000-00-00 00:00:00')
+            ->where('ans2.task_status', 1)
+            ->where("(ans2.task_responsibility_id = {$arg->user_id} OR FIND_IN_SET('{$arg->user_id}', ans2.workflow_userids))")
+            ->get_compiled_select();
+        //end@kiran
         
         $this->db->select("
             ans.user_id,
@@ -975,6 +985,7 @@ Class Form_task_model extends CI_Model {
             ans.is_secondary_audit,
             ans.created_at AS audit_date,
             CASE 
+                WHEN EXISTS ({$checkAnsPendingNCquery}) THEN 1
                 WHEN ( {$checkClosureSecondaryStatus} )  THEN  1
                 WHEN 
                     (ans.task_status = 1 OR alink.task_status = 1) THEN 1 
