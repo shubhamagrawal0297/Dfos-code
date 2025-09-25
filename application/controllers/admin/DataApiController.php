@@ -666,7 +666,7 @@ PHP;
             // Split into name and extension
             $parts = explode('.', $api_name);
             $extension = array_pop($parts); // Get the last part as extension
-            $name = implode('.', $parts);   // Rejoin the rest as filename
+            $name = implode('_', $parts);   // Rejoin the rest as filename
             
             $api_name = $name . '_' . date('Ymd_His') . '.txt'; // Append timestamp to ensure uniqueness
         } else {

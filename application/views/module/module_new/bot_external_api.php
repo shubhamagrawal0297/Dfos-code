@@ -155,7 +155,7 @@ $nameLabel = "BOT";
                         foreach ($list as $key => $value):
 
                             $fileParts = explode('.', $value->name);
-                            $fileName = ucfirst($fileParts[0]);
+                            $fileName = $fileParts[0];
                     ?>
                     <tr>
                         <td><?=$fileName;?></td>
