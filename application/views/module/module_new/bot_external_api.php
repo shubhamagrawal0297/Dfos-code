@@ -169,7 +169,7 @@ $nameLabel = "BOT";
                                 </a>
                                 <div class="dropdown-menu dropdown-menu-right">
                                     <a title="Edit" class="dropdown-item editFile" href="<?=site_url();?>admin/bot_external_api?file=<?=$value->name;?>" rel="<?=$value->name;?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit" class="ml-0"> Edit </a>
-                                    <a title="Log" class="dropdown-item" href="https://qa.bot.dfos.co:8080/dags/<?= $fileName;?>/grid" ><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Edit" class="ml-0"> Logs </a>
+                                    <a title="Log" class="dropdown-item" target="_blank" href="https://qabot.dfos.co:8080/dags/<?= $fileName;?>/grid" ><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Edit" class="ml-0"> Logs </a>
                                     <!-- <a title="Delete" class="dropdown-item deleteFile" rel="<?=$value->file_path;?>"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a> -->
                                 </div>
                             </div>
