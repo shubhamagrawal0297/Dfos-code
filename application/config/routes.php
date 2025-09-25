@@ -3850,4 +3850,9 @@ $route['admin/resource/tag/csv/store'] = "admin/computervision/ComputerVisionCon
 $route['admin/formviaform/main/field/store/new/sectionwise/excelupload/new'] = 'admin/form_via_form/FormStandardExcelController/standardExcelUpload';
 //end@kiran
 
+//@mitesh@24092025#HiddenQuestionAnswerInAuditDetailCard
+$route['admin/formviaform/main/checksheet-control/get-hidden-questions'] = 'admin/form_via_form/FormViaFormMainQuestionController/getHiddenQuestions';
+$route['admin/formviaform/main/hidden-question/assign'] = 'admin/form_via_form/FormViaFormMainQuestionController/saveHiddenQuestions';
+//end@mitesh@24092025#HiddenQuestionAnswerInAuditDetailCard
+
 ?>

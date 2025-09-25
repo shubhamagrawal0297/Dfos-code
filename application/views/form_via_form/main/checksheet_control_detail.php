@@ -828,7 +828,7 @@ if ($mainform_data->is_secondary == '1') {
                                         <option value="">No Question</option>
                                         <?php
                                         foreach ($formfield_list as $key => $value) {
-                                            $selected = in_array($value->fvf_main_field_id, explode(',', $mainform_data->fvf_form_main_question)) ? 'selected' : '';
+                                            $selected = in_array($value->fvf_main_field_id, $form_hidden_questions_parent_questions) ? 'selected' : '';
                                         ?>
                                             <option value="<?= $value->fvf_main_field_id; ?>" <?= $selected; ?>><?= $value->fvf_main_field_name; ?> (<?= $value->form_name; ?>)</option>
                                         <?php
@@ -839,7 +839,16 @@ if ($mainform_data->is_secondary == '1') {
                             </div>
                             <div class="col-md-3">
                                 <label style="visibility: hidden;">Get Hidden Question</label>
-                                <button type="button" class="btn btn-primary w-100">Get Hidden Question</button>
+                                <button type="button" class="btn btn-primary w-100 get_hidden_question">Get Hidden Question</button>
+                            </div>
+                        </div>
+                        <div class="row hidden_question_row" style="display: none;">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label class="label-for">Select Hidden Question</label>
+                                    <select placeholder="Select Question" class="form-control m-input" name="form_hidden_questions[]" id="hidden_question" multiple="" style="width:100%">
+                                    </select>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -1629,4 +1638,70 @@ if ($mainform_data->is_secondary == '1') {
             }
         });
     });
+</script>
+
+<script>
+    //@mitesh@25092025#HiddenQuestionAnswerInAuditDetailCard
+    $('#hidden_question').select2({
+        placeholder: "Select Hidden Question"
+    });
+    $(function(){
+        $("#hidden_question").change(function(){
+            if(($(this).val()).length > 0)
+            {
+                $("#hidden_question_submit_btn").removeAttr("disabled");
+            }
+            else
+            {
+                $("#hidden_question_submit_btn").attr("disabled", "disabled");
+            }
+        });
+
+        let selectedValues = $("#select_main_question").val();
+        if(selectedValues && selectedValues.length > 0)
+        {
+            let selectedHiddenValues = "<?=$mainform_data->form_hidden_questions?>";
+            getHiddenQuestionAjax(selectedValues, selectedHiddenValues);
+        }
+
+        $(".get_hidden_question").click(function() {
+            var main_questions = $("#select_main_question").val();
+            if(main_questions)
+            {
+                getHiddenQuestionAjax(main_questions);
+            }
+        });
+    });
+
+    function getHiddenQuestionAjax(main_questions, selectedHiddenValues = '')
+    {
+        $.ajax({
+            type: 'POST',
+            url: site_url + 'admin/formviaform/main/checksheet-control/get-hidden-questions',
+            data: {
+                main_questions: main_questions,
+                selected_hidden_values: selectedHiddenValues
+            },
+            success: function(data) {
+                var detail = JSON.parse(data);
+                if (detail.status) {
+                    if(!detail.view)
+                    {
+                        toastr.warning("No hidden question found for selected main question");
+                        return;
+                    }
+                    $("#hidden_question").html(detail.view);
+                    $('#hidden_question').select2("destroy").select2({
+                        placeholder: "Select Hidden Question"
+                    });
+                    $(".hidden_question_row").show();
+                    $("#hidden_question_submit_btn").removeAttr("disabled");
+
+                } else {
+                    $("#hidden_question").html("");
+                    $(".hidden_question_row").hide();
+                }
+            }
+        });
+    }
 </script>
