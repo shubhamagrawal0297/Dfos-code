@@ -615,41 +615,33 @@ PHP;
 
     public function botExternalAPI()
     {
-        $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
+        $this->UrlAccessModel->canAcessSettings([2,7]); //@bhavesh@25092025#brokenaccesscontrol
         $editFile = $this->input->get("file");
 
-        $directory = "uploads/botApis";
-        $api_files = array();
-        foreach (glob($directory . '/*.*') as $file):
+        $data['list'] = $this->Sitefunction->fetchData(
+            "externalBotApi",
+            [
+                "deleted_at" => NULL
+            ],'', 'created_at', 'DESC'
+        );
 
-            $name_ex = explode("/", $file);
-            $file_name = end($name_ex);
-
-            if ($file_name == "index.html"):
-                continue;
-            endif;
-
-            $api_files[] = (object) array("file_url" => site_url() . $file, "file_name" => $file_name, "file_path" => $file);
-
-        endforeach;
-
-        // If no edit file, load view with just the list
-        if(!$editFile){
-            $this->load->view("module/module_new/bot_external_api", ["api_files" => $api_files]);
-            return;
+        if($editFile && $editFile != ''){ 
+            // Load the file content for editing
+            $save_path = FCPATH . "uploads/botApis/"; // Ensure this directory exists and is writable
+            $file_path = $save_path . $editFile;
+            if (!file_exists($file_path)) {
+                die("File not found: " . $file_path . " Error: " . print_r(error_get_last(), true));
+            }
+            $fileContent = file_get_contents($file_path);
+            $fetchData = $this->Sitefunction->fetchDataSingleRow(
+                            "externalBotApi",
+                            ["name" => $editFile]
+                        );
+            
+            $editData = (object) array("api_name" => $editFile, "dag_run_id" => $fetchData->dag_run_id ?? '', "description" => $fetchData->description ?? '', "code" => $fileContent ? $fileContent : '');
         }
 
-        // Load the file content for editing
-        $save_path = FCPATH . "uploads/botApis/"; // Ensure this directory exists and is writable
-        $file_path = $save_path . $editFile;
-        if (!file_exists($file_path)) {
-            die("File not found: " . $file_path . " Error: " . print_r(error_get_last(), true));
-        }
-        $code = file_get_contents($file_path);
-        //echo '<pre>';print_r($code);exit;
-        $editData = (object) array("api_name" => $editFile, "code" => $code);
-        
-        $this->load->view("module/module_new/bot_external_api", ["api_files" => $api_files, "edit_data" => $editData]);
+        $this->load->view("module/module_new/bot_external_api", ["edit_data" => $editData ?? '', 'list' => $data['list'] ]);
     }
 
     public function botExternalAPIStore()
@@ -661,6 +653,7 @@ PHP;
         $api_description = $this->input->post("api_description");
         $code            = $this->input->post("code");
         $edit_file       = $this->input->post("edit_file");
+        $edit_dag        = $this->input->post("dag_run_id");
 
         // Ensure PHP tag exists
         // if (strpos(trim($code), '<?php') !== 0) {
@@ -687,12 +680,10 @@ PHP;
 
         // Insert into database
         $insert_data = array(
-            "api_name"        => $api_name,
-            "api_description" => $api_description,
-            "code"            => $code,
-            "company_id"      => $this->company_id ?? 0, // replace with your session value
-            "created_by"      => $this->user_id ?? 0,    // replace with your session value
-            "created_at"      => date("Y-m-d H:i:s")
+            "name"        => $api_name,
+            "description" => $api_description,
+            "query"       => $code,
+            "user_id"     => $this->user_id ?? 0,    // replace with your session value
         );
         //echo '<pre>';print_r($insert_data);exit;
         // Save as a file
@@ -715,9 +706,10 @@ PHP;
         $filePath = base_url('uploads/botApis/' . $api_name);
         $miliseconds = substr(str_replace('.', '', microtime(true)), -3); 
         $randomNo = rand(100, 999);
+        $dag_run_id = $miliseconds.$randomNo;
         // Prepare payload (replace null with empty string)
         $payload = [
-            //"dag_id" => $api_name.'_'.$miliseconds.'_'.$randomNo ?? "",
+            "dag_run_id" => $dag_run_id,
             "conf" => [
                 "dfos_file_path" => $filePath ?? "",
                 "url"            => site_url(),
@@ -725,7 +717,7 @@ PHP;
                 "php_dag_id"     => str_replace('.txt', '', $api_name) ?? "", // Remove .txt for dag_id
                 "date"           => date("Y_m_d"), // or pass from form
                 "description"    => $api_description ?? "",
-                "user_id"        => $this->user_id ?? ""
+                "user_id"        => $this->user_id ?? 0,    // replace with your session value
             ]
         ];
         //echo '<pre>';print_r($payload);//exit;
@@ -733,7 +725,7 @@ PHP;
         $jsonData = json_encode($payload);
 
         // API endpoint
-        $url = "https://qabot.dfos.co:8080/api/v1/dags/dag_creator_trial_v3/dagRuns";
+        $url = "https://qabot.dfos.co:8080/api/v1/dags/dag_creator_trial_v3_2/dagRuns";
 
         // cURL init
         $ch = curl_init($url);
@@ -760,6 +752,20 @@ PHP;
 
         // Handle success / failure
         if (isset($result['dag_run_id'])) {
+            if($edit_file && $edit_file != ''){
+                // Update existing record
+                $insert_data["updated_at"] = date("Y-m-d H:i:s");
+
+                $this->db->where('dag_run_id', $edit_dag);
+                $this->db->update('externalBotApi', $insert_data);
+            } else {
+                // Insert new record
+                $insert_data["dag_run_id"] = $dag_run_id;
+                $insert_data["created_at"] = date("Y-m-d H:i:s");
+
+                $this->db->insert('externalBotApi', $insert_data);
+            }
+
             echo "DAG triggered successfully! Run ID: " . $result['dag_run_id'];
         } else {
             echo "Failed to trigger DAG. Response: " . $response;
@@ -770,7 +776,7 @@ PHP;
         redirect($url_redirect);
     }
 
-     public function run($fileName = '', $methodName = 'index')
+    public function run($fileName = '', $methodName = 'index')
     {
         $filePath = FCPATH . 'uploads/apis/' . $fileName . '.php';
 

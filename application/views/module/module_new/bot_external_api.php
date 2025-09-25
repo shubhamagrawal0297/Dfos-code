@@ -91,6 +91,7 @@ $nameLabel = "BOT";
             <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/bot_external_api/store" id="bot_external_api_forms" enctype="multipart/form-data" autocomplete="off">
                 <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
                 <input type="hidden" name="edit_file" value="<?= isset($edit_data) ? $edit_data->api_name : ''; ?>" />
+                <input type="hidden" name="dag_run_id" value="<?= isset($edit_data) ? $edit_data->dag_run_id : ''; ?>" />
 
                 <div class="m-portlet__body">
                     <div class="row ">
@@ -105,7 +106,7 @@ $nameLabel = "BOT";
                         <div class="col-md-8">
                             <div class=" form-group ">
                                 <label>Api Description</label>
-                                <textarea class="form-control m-input" name="api_description" id="api_description" placeholder="Enter Api Description" rows="3"></textarea>
+                                <textarea class="form-control m-input" name="api_description" id="api_description" placeholder="Enter Api Description" rows="3"><?= isset($edit_data) ? $edit_data->description : ''; ?></textarea>
                             </div>
                         </div>
                     </div>
@@ -143,25 +144,33 @@ $nameLabel = "BOT";
                 <thead>
                     <tr>
                         <th>Name</th>
+                        <th>Descrption</th>
+                        <th>Dag run id</th>
                         <th>URL</th>
                         <th>Action</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php
-                        foreach ($api_files as $key => $value):
+                        foreach ($list as $key => $value):
+
+                            $fileParts = explode('.', $value->name);
+                            $fileName = ucfirst($fileParts[0]);
                     ?>
                     <tr>
-                        <td><?=$value->file_name;?></td>
-                        <td><?= 'https://qabot.dfos.co:8080/api/v1/dags/'.$value->file_name.'/dagRuns' ?></td>
+                        <td><?=$fileName;?></td>
+                        <td><?=$value->description;?></td>
+                        <td><?= $value->dag_run_id; ?></td>
+                        <td><?= 'https://qabot.dfos.co:8080/api/v1/dags/'.$fileName.'/dagRuns' ?></td>
                         <td>
                             <div class="dropdown mt-2">
                                 <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
                                     <img src="<?= site_url(); ?>assets/image_used/white_dots.svg">
                                 </a>
                                 <div class="dropdown-menu dropdown-menu-right">
-                                    <a title="Edit" class="dropdown-item editFile" href="<?=site_url();?>admin/bot_external_api?file=<?=$value->file_name;?>" rel="<?=$value->file_path;?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit" class="ml-0"> Edit </a>
-                                    <a title="Delete" class="dropdown-item deleteFile" rel="<?=$value->file_path;?>"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
+                                    <a title="Edit" class="dropdown-item editFile" href="<?=site_url();?>admin/bot_external_api?file=<?=$value->name;?>" rel="<?=$value->name;?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit" class="ml-0"> Edit </a>
+                                    <a title="Log" class="dropdown-item" href="https://qa.bot.dfos.co:8080/dags/<?= $fileName;?>/grid" ><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Edit" class="ml-0"> Logs </a>
+                                    <!-- <a title="Delete" class="dropdown-item deleteFile" rel="<?=$value->file_path;?>"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a> -->
                                 </div>
                             </div>
                         </td>

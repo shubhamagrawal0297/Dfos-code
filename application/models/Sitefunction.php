@@ -441,6 +441,7 @@ class SiteFunction extends CI_Model
     protected $table_operational_logs = "operational_logs";//@mitesh@01042025#UserLog
 
     protected $table_dataApi = "dataAPi";//@bhavsh@24092025#DataAPI
+    protected $table_externalBotApi = "externalBotApi";//@bhavsh@25092025#ExternalBotAPI
 
     public function __construct()
     {
@@ -728,7 +729,7 @@ class SiteFunction extends CI_Model
     {
         //@kiran@08052025 - Pass login type in all every 1 : social login , 0 : normal login #socialloginenable
         $headers = $this->input->request_headers();
-        $login_method = $headers['login_method'] ? $headers['login_method'] : 0;
+        $login_method = isset($headers['login_method']) && $headers['login_method'] ? $headers['login_method'] : 0;
         //end@kiran
 
         //@kiran@01102024 - Logout user from app in case of delete or disable user from admin
