@@ -589,20 +589,6 @@ class FormNCassignApiController extends REST_Controller {
             }
             //end
 
-            // This API call will be moved to the bot in the future. Here, if the approval status is "Approved" and the approval stage is "Campus Approval", call the API to check if all NCs for the current audit are approved. If yes, then enable the Factory Manager approval form.
-            if($nc_approval_stage == 3 && $nc_approve_status == 1){
-                try {
-                    $post_data = array(
-                        "user_id" => $user_id,
-                        "fvf_main_audit_id"=> $fvf_main_audit_id
-                    );
-                    $url  = site_url() . "api/v3/formviaform/task-to-me/ncassign/enable-factoryapr-form";
-                    $this->Sitefunction->callAPI("POST", $url, $post_data,$decodedToken->Authorization);
-                } catch (\Throwable $e) {
-                    log_message('error', 'API call ncassign enable factory form error: ' . $e->getMessage());
-                }
-            }
-
             // Here, if the approval status is "Reject OR Approve" and the approval stage is "Campus Approval", then delete audit of Factory Manager approval form & Admin manager approval form.
             if($nc_approval_stage == 3 && ($nc_approve_status == 2 || $nc_approve_status == 1)){
                 try {
@@ -623,6 +609,20 @@ class FormNCassignApiController extends REST_Controller {
                 }
             }
             //end
+
+            // This API call will be moved to the bot in the future. Here, if the approval status is "Approved" and the approval stage is "Campus Approval", call the API to check if all NCs for the current audit are approved. If yes, then enable the Factory Manager approval form.
+            if($nc_approval_stage == 3 && $nc_approve_status == 1){
+                try {
+                    $post_data = array(
+                        "user_id" => $user_id,
+                        "fvf_main_audit_id"=> $fvf_main_audit_id
+                    );
+                    $url  = site_url() . "api/v3/formviaform/task-to-me/ncassign/enable-factoryapr-form";
+                    $this->Sitefunction->callAPI("POST", $url, $post_data,$decodedToken->Authorization);
+                } catch (\Throwable $e) {
+                    log_message('error', 'API call ncassign enable factory form error: ' . $e->getMessage());
+                }
+            }
 
             $response = [
                 'status' => 'success',
