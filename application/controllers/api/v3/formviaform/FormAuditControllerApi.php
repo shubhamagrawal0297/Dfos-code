@@ -285,6 +285,7 @@ class FormAuditControllerApi extends REST_Controller
                 $argans = (object) array(
                     "fvf_main_audit_id" => $audit->fvf_main_audit_id, 
                     "fvf_form_main_question" => $audit->fvf_form_main_question, 
+                    "form_hidden_questions" => $audit->form_hidden_questions, //@mitesh@25092025#HiddenQuestionAnswerInAuditDetailCard
                     "sku_id" => $audit->sku_id, 
                     "resource_id" => $audit->resource_id, 
                     "is_display_resource" => $audit->is_display_resource, 

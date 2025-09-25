@@ -16883,6 +16883,7 @@ class FormViaFormMainQuestionController extends CI_Controller
         echo json_encode(['success' => $status, 'message' => $message]);
     }
 
+    //@mitesh@24092025#HiddenQuestionAnswerInAuditDetailCard
     function getHiddenQuestions()
     {
         $response = [
@@ -16900,6 +16901,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                 ->from('form_via_form_main_fields_opt_questions q')
                 ->join('form_via_form_main_fields f','f.fvf_main_field_id = q.question_id')
                 ->where_in('q.question_id', $main_questions)
+                ->where('q.option_id IS NOT NULL', null, false)
                 ->where('q.deleted_at', '0000-00-00 00:00:00')
                 ->where('f.deleted_at', '0000-00-00 00:00:00')
                 ->get();

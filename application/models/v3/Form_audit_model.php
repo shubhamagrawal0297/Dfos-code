@@ -44,6 +44,7 @@ class Form_audit_model extends CI_Model
             a.linked_mainaudit_id,
             f.fvf_main_form_name,
             f.fvf_form_main_question,
+            f.form_hidden_questions,
             f.is_display_resource,
             f.is_checksheet_display_type,
             f.is_checksheet_question,
@@ -1395,6 +1396,19 @@ class Form_audit_model extends CI_Model
                 }
             }
         }
+        
+        //@mitesh@25092025#HiddenQuestionAnswerInAuditDetailCard
+        if($audit->form_hidden_questions)
+        {
+            $auditHiddenAnswer = $this->getHiddenQuestionAnswer($audit);
+            if (is_array($answer_json_data)) {
+                foreach($auditHiddenAnswer as $key => $value) {
+                    $answer_json_data[]= $value;
+                }
+            } else {
+                $answer_json_data = ($auditHiddenAnswer);
+            }
+        }
         //End@kiran
 
         return (object)array(
@@ -1452,7 +1466,57 @@ class Form_audit_model extends CI_Model
                 unset($row); // Unset reference to avoid issues
             endif;
             //end@kiran@09062025#imageinactivity
+        endif;
+        
+        return $mainansData;
+    }
 
+    //@mitesh@25092025#HiddenQuestionAnswerInAuditDetailCard
+    public function getHiddenQuestionAnswer($audit)
+    {
+        $mainansData = null;
+        if ($audit->form_hidden_questions) :
+            //@kiran@19032025 - Feature - Display Serial no. in NC Card
+            $this->db->select("q.question_prefix,oq.fvf_main_op_quest_answer as answer,oq.answer_type as fvf_main_field_type", false)
+                ->from('form_via_form_main_audit_answers aa')
+                ->join('form_via_form_main_fields q', 'q.fvf_main_field_id = aa.fvf_main_field_id', 'inner')
+                ->join('form_via_form_main_opt_quest_audits oq', 'oq.fvf_main_ans_id = aa.fvf_main_ans_id', 'inner')
+                ->where_in('oq.opt_question_id', explode(',', $audit->form_hidden_questions)) // Ensure it’s an array
+                ->where('oq.deleted_at', '0000-00-00 00:00:00')
+                ->where('aa.deleted_at', '0000-00-00 00:00:00'); // Ensure it’s an array
+                if($audit->screen_name && $audit->screen_name == 'nclist'):
+                $this->db->group_start()
+                    ->where('aa.fvf_main_audit_id', $audit->fvf_main_audit_id)
+                    ->or_where('aa.linked_mainaudit_id', $audit->fvf_main_audit_id)
+                ->group_end();
+                else:
+                    $this->db->where('aa.fvf_main_audit_id', $audit->fvf_main_audit_id);
+                endif;
+                //@kiran@27032025 - Feature - Display Serial no. in NC Card
+                if($audit->answer_id){
+                    $this->db->where('aa.fvf_main_ans_id', $audit->answer_id);
+                }
+                //end
+            $mainansData = $this->db->get()->result_array();
+            //@kiran@09062025#imageinactivity - Feature - Multimage answer to be shown in Activity & TTM Screens - API
+            if(!empty($mainansData)) :
+                foreach ($mainansData as &$row) :
+                    if ($row['fvf_main_field_type'] == 'MultipleImage' && !empty($row['answer'])) :
+                        $images = explode(',', $row['answer']);
+                        if(!empty($images)):
+                            $images = array_map(function($img) use ($audit) {
+                                $image_url_multi = $this->ImageUpload->getAnswerImageUrl($img, $audit->created_at);
+                                if($image_url_multi) {
+                                    return $image_url_multi;
+                                }
+                            }, $images);
+                            $row['answer'] = implode(',', $images);
+                        endif;
+                    endif;
+                endforeach;
+                unset($row); // Unset reference to avoid issues
+            endif;
+            //end@kiran@09062025#imageinactivity
         endif;
 
         return $mainansData;

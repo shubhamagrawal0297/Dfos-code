@@ -1685,7 +1685,7 @@ if ($mainform_data->is_secondary == '1') {
             success: function(data) {
                 var detail = JSON.parse(data);
                 if (detail.status) {
-                    if(!detail.view)
+                    if(!detail.view && selectedHiddenValues == '')
                     {
                         toastr.warning("No hidden question found for selected main question");
                         return;
