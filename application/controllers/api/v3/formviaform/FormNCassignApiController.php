@@ -611,7 +611,7 @@ class FormNCassignApiController extends REST_Controller {
             //end
 
             // This API call will be moved to the bot in the future. Here, if the approval status is "Approved" and the approval stage is "Campus Approval", call the API to check if all NCs for the current audit are approved. If yes, then enable the Factory Manager approval form.
-            if($nc_approval_stage == 3 && $nc_approve_status == 1){
+            if($nc_approval_stage == 3){
                 try {
                     $post_data = array(
                         "user_id" => $user_id,
@@ -668,7 +668,7 @@ class FormNCassignApiController extends REST_Controller {
             $totalNCData = $this->db->select('COUNT(fvf_main_ans_id) as count,fvf_main_form_id')
                 ->from('form_via_form_main_audit_answers')
                 ->where('is_nc_marked',1)
-                ->where('task_status',2)
+                ->where('task_status > ',0)
                 ->where('fvf_main_audit_id',$fvf_main_audit_id)
                 ->where('deleted_at','0000-00-00 00:00:00')
                 ->get()
@@ -697,6 +697,19 @@ class FormNCassignApiController extends REST_Controller {
                     $factorymgr_formid = $factFormData->fvf_main_form_id;
                     $updateSts = array(
                         "is_auditable" => 1
+                    );
+                    $this->db->where('audit_id', $fvf_main_audit_id);
+                    $this->db->where('form_id', $factorymgr_formid);
+                    $this->db->update('form_via_form_ifblock_status', $updateSts);
+                }
+            } else {
+                //Find factory manager form-id
+                $factFormData = $this->Form_ncassign_model->findFactoryManagerForm(["main_form_id"=>$totalNCData->fvf_main_form_id]);
+                if($factFormData){
+                    //Enable factory manager approval form
+                    $factorymgr_formid = $factFormData->fvf_main_form_id;
+                    $updateSts = array(
+                        "is_auditable" => 0
                     );
                     $this->db->where('audit_id', $fvf_main_audit_id);
                     $this->db->where('form_id', $factorymgr_formid);
