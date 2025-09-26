@@ -156,7 +156,7 @@ class FormQuestionNewControllerApi extends REST_Controller
             */
             $this->db->select("qoq.ans_opt_question_id,qoq.opt_question_id,qoq.ans_opt_question_name,qoq.ans_opt_question_value,qoq.answer_type,qoq.is_option_remark_required,
                 CASE 
-                    WHEN qo.rel_option_id IS NOT NULL THEN 1 
+                    WHEN (qo.answer_type = 'Dropdown' AND qo.rel_option_id IS NOT NULL) THEN 1 
                     ELSE 0 
                 END AS rel_option_exists", false); //is_option_remark_required key added - @mitesh@24072025#NextLevelHiddenQuestionRemark
             $this->db->from("form_via_form_main_fields_opt_question_options qoq");
@@ -492,7 +492,7 @@ class FormQuestionNewControllerApi extends REST_Controller
                             $api_url .= '&token=' . $token; 
                             $api_url .= '&url=' . site_url();
                             $api_url .= '&linked_mainaudit_id=' . (isset($auditData) && isset($auditData->linked_mainaudit_id) && $auditData->linked_mainaudit_id ? $auditData->linked_mainaudit_id : $linked_mainaudit_id); // @maulik@15042025 - ##linked_mainaudit_id
-                            $api_url .= '&form_id=' . ($fvf_main_form_id); // @mitesh@18092025#PassAlarmIdInQuestionListAP
+                            $api_url .= '&fvf_form_id=' . ($fvf_main_form_id); // @mitesh@18092025#PassAlarmIdInQuestionListAP
                             $api_url .= '&alarm_id=' . ($alarm_id); // @mitesh@10092025#PassAlarmIdInQuestionListAP
                             $api_url .= '&fvf_main_audit_id=' . $fvf_main_audit_id; // @maulik@15042025 - ##linked_mainaudit_id
                             $apiArg = array("api_url" => $api_url, "api_param_name" => $question->api_param_name, "api_parameters" => $question->api_parameters, "company_id" => $decodedToken->company_id);

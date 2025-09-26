@@ -808,7 +808,9 @@ class ReasonMasterController extends CI_Controller
             while(($data = fgetcsv($handle, 1000, ',')) !== FALSE) {
                 $row++;
                 if($row>1){
-                    $mould_name = addslashes($data[0]); // Model/Product/SKU name
+                    $mould_name = trim(addslashes($data[0])); // Model/Product/SKU name
+                    // $mould_name = trim($data[0]);
+                    $mould_name = mb_convert_encoding($mould_name, 'UTF-8', 'UTF-8, ISO-8859-1, Latin1');
                     $resource_id = addslashes($data[1]); // Resource multiple 
                     $sap_code = addslashes($data[2]); //FG/SAP Code
                     $no_of_cavities = addslashes($data[3]); //Multiplier

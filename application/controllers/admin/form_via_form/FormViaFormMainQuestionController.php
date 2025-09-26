@@ -896,11 +896,14 @@ class FormViaFormMainQuestionController extends CI_Controller
             if (!$data) {
                 return array();
             }
-            $data_columns = array_flip($data[0]);
+            //@kiran@24092025 - Use array_keys instead of array_flip to preserve all columns including null/empty
+            $data_columns = array_keys($data[0]);
             $data_return = array();
+
             foreach ($data_columns as $key => $value) {
                 $data_return[] = $value;
             }
+
             print_r(json_encode($data_return));
         }
     }
