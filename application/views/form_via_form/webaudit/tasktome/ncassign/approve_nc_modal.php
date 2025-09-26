@@ -58,7 +58,7 @@
                     </div>
                     <div class="form-group m-form__group">
                         <label>Remark</label>
-                        <textarea name="nc_approver_remark" class="form-control"></textarea>
+                        <textarea name="nc_approver_remark" class="form-control" id="nc_approver_remark"></textarea>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -73,4 +73,10 @@
     $("#nc_id").select2({
         dropdownParent: $('#approvencmodal_<?= $answerData->fvf_main_ans_id ?>')
     });
+</script>
+<script>
+document.getElementById("nc_approver_remark").addEventListener("input", function () {
+    // Allow only letters, numbers, spaces, and basic punctuation if needed
+    this.value = this.value.replace(/[^a-zA-Z0-9\s]/g, '');
+});
 </script>

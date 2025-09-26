@@ -73,12 +73,21 @@ class FormNCassignController extends CI_Controller{
         $this->load->view('form_via_form/webaudit/tasktome/ncassign/task_to_me_ncassign_detail',$data);
     }
     public function getAssignNcModal($answer_id){
+        
         $data = [];
         $answerjson = $this->input->get('answerJson');
-        $answerjsonData = $answerjson ? json_decode($answerjson) : [];
 
-        if(!$answerjsonData){
-            echo "JSON parse error";die();
+        // Remove problematic control characters (anything not valid in JSON)
+        $cleanJson = preg_replace('/[^\x20-\x7E]/', '', $answerjson);
+
+        // Optionally remove other unwanted special chars (example: only allow letters, numbers, space, . , -)
+        $cleanJson = preg_replace('/[^a-zA-Z0-9\s\.\,\-\:\{\}\[\]\"\'\_]/', '', $cleanJson);
+
+        $answerjsonData = $cleanJson ? json_decode($cleanJson, true) : [];
+
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            echo "JSON parse error: " . json_last_error_msg();
+            die();
         }
         
         $area_id = $answerjsonData->area_id ? $answerjsonData->area_id : 0;

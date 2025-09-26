@@ -91,7 +91,29 @@
                             </thead>
                             <tbody>
                                 <?php
+                                    function stripSpecialChars($string) {
+                                        // allow only letters, numbers, space, . , -
+                                        return preg_replace('/[^a-zA-Z0-9\s\.\,\-]/', '', $string);
+                                    }
                                     foreach($answers as $answerData) :
+
+                                        //@kiran@26092025 - NC approval JSON parse issue resolved
+                                        if($answerData->ops_approval_data){
+                                            $answerData->ops_approval_data->nc_approver_remark = stripSpecialChars($answerData->ops_approval_data->nc_approver_remark);
+                                        }
+                                        if($answerData->answer_remark){
+                                            $answerData->answer_remark = stripSpecialChars($answerData->answer_remark);
+                                        }
+                                        if($answerData->fvf_main_field_name){
+                                            $answerData->fvf_main_field_name = stripSpecialChars($answerData->fvf_main_field_name);
+                                        }
+                                        if($answerData->answer){
+                                            $answerData->answer = stripSpecialChars($answerData->answer);
+                                        }
+                                        if($answerData->task_remark){
+                                            $answerData->task_remark = stripSpecialChars($answerData->task_remark);
+                                        }
+                                        //end@kiran
                                         $answerJson = json_encode($answerData);
                                 ?>
                                     <tr>
