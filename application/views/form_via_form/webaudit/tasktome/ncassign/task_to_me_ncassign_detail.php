@@ -222,26 +222,33 @@
 <script>
     // Assign NC button click handler
     $(".assignNCBtn").on('click', function(e) {
+        
         e.preventDefault();
         let modalContainer = $('#modalContainer');
-        // Clear any existing modal content
         modalContainer.html('');
+
         let answer_id = $(this).attr('rel');
         let answerJsonData = $(this).attr('data-rel');
-        if(!answer_id) {
+
+        if (!answer_id) {
             alert('Invalid answer ID.');
             return;
         }
-        // Assign NC button click handler
-        let urlcall = '<?= site_url() ?>admin/web/formviaform/tasktome/ncassign/get_assign_nc_modal/' + answer_id + '?answerJson='+ answerJsonData;
+
+        // API endpoint (keep ID in URL)
+        let urlcall = '<?= site_url() ?>admin/web/formviaform/tasktome/ncassign/get_assign_nc_modal/' + answer_id;
+
         $.ajax({
             url: urlcall,
-            type: 'GET',
+            type: 'POST',
+            data: { answerJson: answerJsonData },  // send JSON as POST payload
             success: function(response) {
                 $("body").append(response);
+
                 // Show the modal
                 $('#assignncmodal_' + answer_id).modal('show');
-                // Remove the modal from the DOM when it's closed
+
+                // Remove modal when closed
                 $('#assignncmodal_' + answer_id).on('hidden.bs.modal', function () {
                     $(this).remove();
                 });
@@ -251,6 +258,7 @@
             }
         });
     });
+
 
     // Approve NC button click handler
     $(".approveNCbtn").on('click', function(e) {

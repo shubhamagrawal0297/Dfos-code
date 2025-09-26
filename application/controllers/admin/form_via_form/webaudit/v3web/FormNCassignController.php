@@ -75,8 +75,8 @@ class FormNCassignController extends CI_Controller{
     public function getAssignNcModal($answer_id){
         
         $data = [];
-        $answerjson = $this->input->get('answerJson');
-
+        $answerjson = $this->input->post('answerJson');
+        
         // Remove problematic control characters (anything not valid in JSON)
         $cleanJson = preg_replace('/[^\x20-\x7E]/', '', $answerjson);
 
