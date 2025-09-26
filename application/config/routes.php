@@ -3859,7 +3859,8 @@ $route['admin/bot_external_api/store'] = "admin/DataApiController/botExternalAPI
 
 // Fixed route for custom APIs - this will catch all URLs starting with /data/api/v1/custom/
 //$route['api/v6/custom/data/(:any)'] = 'admin/DataApiController/run/$1';
-$route['api/v6/custom/data/(:any)'] = 'api/DynamicDataApiController/execute/$1'; // Handle URLs with custom name
+$route['api/v6/custom/data/(:any)'] = 'api/DynamicDataApiController/dataApi/$1'; // Handle URLs with custom names after /data/api/v1/custom/
+$route['api/v6/custom/drilldown/(:any)'] = 'api/DynamicDataApiController/drillDown/$1'; // Handle URLs with custom names after /data/api/v1/custom/
 //@bhavesh@18092025 - End Data & Bot External API
 
 ?>

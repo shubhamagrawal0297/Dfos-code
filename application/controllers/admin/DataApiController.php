@@ -53,7 +53,13 @@ class DataApiController extends CI_Controller
                             "dataApi",
                             ["name" => $className]
                         );
-            $editData = (object) array("api_name" => $editFile, "description" => $fetchData->description ?? '', "code" => $userQuery ? '<!-- Write your query here!--> \n<!-- eg: Select * from users --> \n' . $userQuery : '<!-- Write your query here!--> \n<!-- eg: Select * from users -->');
+            $editData = (object) array(
+                "api_name"     => $editFile,
+                "request_type" => $fetchData->method ?? '',
+                "parameters"   => $fetchData->parameters ?? '[]',
+                "description"  => $fetchData->description ?? '',
+                "code"         => $userQuery ? '<!-- Write your query here!--> \n<!-- eg: Select * from users --> \n' . $userQuery : '<!-- Write your query here!--> \n<!-- eg: Select * from users -->'
+            );
         }
         
         $this->load->view("module/module_new/data_api", ["edit_data" => $editData ?? '', 'list' => $data['list'] ]);
@@ -95,10 +101,39 @@ class DataApiController extends CI_Controller
         $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
         // Retrieve form data
         
-        $api_name        = $this->input->post("api_url");
-        $api_description = $this->input->post("api_description");
-        $code            = $this->input->post("code");
-        $edit_file       = $this->input->post("edit_file");
+        $api_name         = $this->input->post("api_url");
+        $api_description  = $this->input->post("api_description");
+        $code             = $this->input->post("code");
+        $edit_file        = $this->input->post("edit_file");
+        $requested_method = $this->input->post("request_type") ?? 'GET';
+        
+         // Validate request method        
+        if(!in_array($requested_method, ['GET', 'POST', 'PUT', 'DELETE'])) {
+            die("Invalid request type specified.");
+        }
+
+        // Process arguments
+        // for arguments and their values - currently not in use
+        /*
+        $key   = $this->input->post("argument_key");
+        $value = $this->input->post("argument_value");
+        echo '<pre>';print_r($key);die;
+        Process arguments
+        $arguments = [];
+        if (is_array($key) && is_array($value)) {
+            foreach ($key as $index => $k) {
+                $v = $value[$index] ?? '';
+                if (!empty(trim($k))) {
+                    $arguments[trim($k)] = trim($v);
+                }
+            }
+        }
+        $argument_key = json_encode(array_keys($arguments));
+        $argument_value = json_encode(array_values($arguments));
+        Replace argument placeholders in code
+        foreach ($arguments as $key => $value) {
+            $code = str_replace('{$'.$key.'}', $this->db->escape($value), $code);
+        }*/
         
         // Ensure PHP tag exists
         if (strpos(trim($code), '<?php') !== 0) {
@@ -138,13 +173,15 @@ class DataApiController extends CI_Controller
             "query"         => $code,
             //"company_id"  => $this->company_id ?? 0, // replace with your session value
             "user_id"       => $this->user_id ?? 0,    // replace with your session value
+            "method"        => $requested_method,
+            "parameters"    => json_encode($this->input->post("argument_key") ?? []),
         );
 
         if($edit_file && $edit_file != ''){
             // Update existing record
             $insert_data["updated_at"] = date("Y-m-d H:i:s");
 
-            $this->db->where('name', $api_name);
+            $this->db->where('name', $className);
             $this->db->update('dataAPi', $insert_data);
         } else {
             // Insert new record
@@ -175,25 +212,32 @@ class {$className}
     }
     public function index($token = "", $user_id="")
     {
+        $method = '{$requested_method}';
+
         // Default GET method check
-        if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
+        if ($_SERVER['REQUEST_METHOD'] !== '{$requested_method}') {
             http_response_code(405);
-            echo json_encode(['status' => 'error', 'message' => "Method not allowed."]);
+            echo json_encode(['status' => 'error', 'message' => "Method not allowed.", 'data' => ['records' => []] ]);
             die;
         }
 
         try {
             // Validate token
-            $decodedToken = $this->Sitefunction->validateHeaderToken($this->token ?? $token, $this->user_id ?? $user_id);
-            if (!$decodedToken) {
-                http_response_code(401);
-                echo json_encode(['status' => 'error', 'message' => "Invalid or expired token."]);
-                die;
-            }
+            // $decodedToken = $this->Sitefunction->validateHeaderToken($this->token ?? $token, $this->user_id ?? $user_id);
+            // if (!$decodedToken) {
+            //     http_response_code(401);
+            //     echo json_encode(['status' => 'error', 'message' => "Invalid or expired token.", 'data' => ['records' => []] ]);
+            //     die;
+            // }
+
+            {$arguments_code}
+            
+            {$arguments_check_code}
 
             // Example query logic (replace with your own)
             $query = "{$userCode}";
             $trimmedQuery = ltrim($query);
+            
                 
             // if (!preg_match('/^SELECT/i', $trimmedQuery)) {
             //     http_response_code(400);
@@ -205,21 +249,26 @@ class {$className}
             $data = $queryResult->result_array();
             
             if(empty($data)){
-                http_response_code(400);
+                http_response_code(404);
                 echo json_encode([
                     'status' => 'error',
-                    'message' => 'No Data Found..'
+                    'message' => 'No Data Found..',
+                    'data' => ['records' => []]
                 ]);
                 die;
             }
-    
+
+            $result = $data;
+            if($method == 'POST') {
+                $result = ['status' => 'success', 'message' => 'Data fetched successfully!', 'data' => ['records' => $data]];
+            }
             http_response_code(200);
-            echo json_encode($data);
+            echo json_encode($result);
             die;   
 
         } catch (Exception $e) {
             http_response_code(500);
-            echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
+            echo json_encode(['status' => 'error', 'message' => $e->getMessage(), 'data' => ['records' => []] ]);
         }
     }
 }
@@ -228,7 +277,34 @@ PHP;
         
         // Replace placeholder with actual user code
         $template = str_replace('{$className}', $className, $template);
+        $template = str_replace('{$requested_method}', $requested_method, $template);
         $template = str_replace('{$userCode}', $code, $template);
+        
+        // Prepare argument handling code if needed
+        $arguments   = $this->input->post("argument_key");
+        $arguments_code = '';
+        if (!empty($arguments) && is_array($arguments)) {
+            foreach ($arguments as $arg) {
+                if (!empty($arg)) {
+                    $arguments_code .= '$' . $arg . ' = $this->ci->input->post("' . $arg . '") ?? $this->ci->input->get("' . $arg . '");' . "\n";
+                }
+            }
+            $arguments_code .= "\n";
+        }
+        $template = str_replace('{$arguments_code}', $arguments_code, $template);
+
+        // Prepare argument handling code if needed --- IGNORE ---
+        if (!empty($arguments_code)) {
+            $arguments_check_code = '';
+            foreach ($arguments as $arg) {
+                if (!empty($arg)) {
+                    $arguments_check_code .= 'if (empty($' . $arg . ')) { http_response_code(400); echo json_encode([\'status\' => \'error\', \'message\' => "Argument \'' . $arg . '\' cannot be empty.", \'data\' => [\'records\' => []] ]); die; }' . "\n";
+                }
+            }
+            $template = str_replace('{$arguments_check_code}', $arguments_check_code, $template);
+        } else {
+            $template = str_replace('{$arguments_check_code}', '', $template);
+        }
         
         // If editing, keep the same file name
         // if($edit_file && $edit_file != ''){

@@ -12,16 +12,17 @@ class DynamicDataApiController extends REST_Controller
         $this->load->model('Sitefunction');
     }
 
-    public function execute_get($filename)
+    public function dataApi_get($filename)
     {
         $user_token = $this->input->get("token");
         $user_id    = $this->input->get("user_id");
         // Log the received filename for debugging
-        log_message('info', 'Get Proceeding with filename: ' . $filename);
+        //log_message('info', 'Get Proceeding with filename: ' . $filename);
+
         $this->_execute_api($filename, 'GET', $user_token, $user_id);
     }
     
-    public function execute_post($filename)
+    public function drillDown_post($filename)
     {
         $this->_execute_api($filename, 'POST');
     }

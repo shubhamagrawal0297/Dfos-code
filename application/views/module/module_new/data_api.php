@@ -150,6 +150,55 @@ PHP;
                 <input type="hidden" name="edit_file" value="<?= isset($edit_data) ? $edit_data->api_name : ''; ?>" />
 
                 <div class="m-portlet__body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="form-group ">
+                                <label class="form-label">
+                                    Request Type
+                                </label>
+                                <select class="form-control m-input" name="request_type" id="request_type" required>
+                                    <option value="">Select Request Type</option>
+                                    <option value="GET" <?= isset($edit_data) && $edit_data->request_type == 'GET' ? 'selected' : ''; ?>>GET</option>
+                                    <option value="POST" <?= isset($edit_data) && $edit_data->request_type == 'POST' ? 'selected' : ''; ?>>DrillDown</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row" id="argument_section" style="display: <?= isset($edit_data) && $edit_data->request_type == 'POST' ? 'block' : 'none'; ?>;">
+                        <div class="col-md-8">
+                            <div class="form-group">
+                                <label class="form-label">Argument</label>
+                                <div class="argument_wrapper">
+                                    <?php
+                                    /*$argument_keys = isset($edit_data) && $edit_data->argument_key ? json_decode($edit_data->argument_key) : [''];
+                                    $argument_values = isset($edit_data) && $edit_data->argument_value ? json_decode($edit_data->argument_value) : [''];
+                                    $maxRows = max(count($argument_keys), count($argument_values));
+                                    for ($i = 0; $i < $maxRows; $i++):*/ 
+                                    if(isset($edit_data) && $edit_data->parameters){
+                                        $argument_keys = json_decode($edit_data->parameters);
+                                    } else {
+                                        $argument_keys = [''];
+                                    }
+                                    $maxRows = count($argument_keys);
+                                    for ($i = 0; $i < $maxRows; $i++):
+                                    ?>
+                                    <div class="input-group mb-3 argument_row">
+                                        <input type="text" class="form-control m-input" name="argument_key[]" placeholder="Key" value="<?= isset($argument_keys[$i]) ? $argument_keys[$i] : ''; ?>" />
+                                        <!-- <input type="text" class="form-control m-input" name="argument_value[]" placeholder="Value" value="<?= isset($argument_values[$i]) ? $argument_values[$i] : ''; ?>" /> -->
+                                        <div class="input-group-append">
+                                            <span class="input-group-text remove_argument_btn" style="cursor: pointer; background-color: #f4516c; color: white; border-radius: 5px; padding: 5px 10px; margin-left: 10px">- Remove</span>
+                                        </div>
+                                    </div>
+                                    <?php endfor; ?>
+                                </div>
+                                <div class="input-group-append">
+                                    <span class="input-group-text add_argument_btn" style="cursor: pointer; background-color: #5d78ff; color: white; border-radius: 5px; padding: 4px 10px">+ Add</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
                     <div class="row ">
                         <div class="col-md-8">
                             <div class="form-group ">
@@ -167,7 +216,7 @@ PHP;
                         </div>
                     </div>
                     <div class="row ">
-                        <div class="col-md-8">
+                        <div class="col-md-12">
                             <div class="form-group">
                                 <label>Code</label>
                                 <div id="editor"><?= isset($edit_data) ? $edit_data->code : htmlentities("<!-- Write your query here!--> \n<!-- eg: Select * from users -->"); ?></div>
@@ -210,7 +259,7 @@ PHP;
                     ?>
                     <tr>
                         <td><?=$value->name;?></td>
-                        <td><a href="<?= site_url()?>api/v6/custom/data/<?=$value->name;?>" target="_blank" ><?= site_url()?>api/v6/custom/data/<?=$value->name;?> </a></td>
+                        <td><a href="<?= site_url()?>api/v6/custom/<?= $value->method == 'POST' ? 'drilldown' : 'data' ?>/<?=$value->name;?>" target="_blank" ><?= site_url()?>api/v6/custom/<?= $value->method == 'POST' ? 'drilldown' : 'data' ?>/<?=$value->name;?> </a></td>
                         <td>
                             <div class="dropdown mt-2">
                                 <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
@@ -300,4 +349,35 @@ PHP;
             return false; // Cancel the deletion
         }
     }
+
+    $('#request_type').on('change', function() {
+        var selectedType = $(this).val();
+        if (selectedType === 'POST') {
+            $('#argument_section').show();
+        } else {
+            $('#argument_section').hide();
+        }
+    });
+
+    // Add argument row     <input type="text" class="form-control m-input" name="argument_value[]" placeholder="Value">
+    $('.add_argument_btn').on('click', function() {
+        var newRow = `<div class="input-group mb-3 argument_row">
+                        <input type="text" class="form-control m-input" name="argument_key[]" placeholder="Key">
+                        <div class="input-group-append">
+                            <span class="input-group-text remove_argument_btn" style="cursor: pointer; background-color: #f4516c; color: white; border-radius: 5px; padding: 5px 10px; margin-left: 10px">- Remove</span>
+                        </div>
+                    </div>`;
+        $('.argument_wrapper').append(newRow);
+    });
+
+    // Remove argument row
+    $(document).on('click', '.remove_argument_btn', function() {
+        if ($('.argument_row').length > 1) { // Ensure at least one row remains
+            $(this).closest('.argument_row').remove();
+        } else {
+            alert('At least one argument row is required.');
+        }
+    });
+
+
 </script>
