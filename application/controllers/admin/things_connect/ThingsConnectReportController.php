@@ -616,7 +616,10 @@
             if(empty($this->data['shift_list'])){
                 $this->data['shift_list'] = $this->Sitefunction->getIdWiseDataAllData("tbl_shift","company_id",$this->company_id); //shift list 
             }
-            // echo "<pre>";print_r($this->data);exit;
+
+            $this->data['report_columns'] = $this->ReportColumnDynamicModel->reportColumnsDisplay(array("module_id"=>$this->module_id,"report_type"=>"rejection_report"));  
+            // echo $this->db->last_query();exit;
+            // echo "<pre>";print_r($this->data['report_columns']);exit;
             
 
             $this->data['rejection_list'] = $this->ThingsConnectModel->get_reason_data($resource_id,"downtime");
