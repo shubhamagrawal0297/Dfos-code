@@ -16900,11 +16900,13 @@ class FormViaFormMainQuestionController extends CI_Controller
             $selected_hidden_values = $this->input->post('selected_hidden_values');
             $selected_hidden_values = $selected_hidden_values ? explode(",",$selected_hidden_values) : [];  
 
-            $query = $this->db->select('q.opt_question_id, q.option_id, q.opt_question_name, f.fvf_main_field_name')
+            $query = $this->db
+                ->distinct() // ✅ Add DISTINCT here
+                ->select('q.opt_question_id, q.option_id, q.opt_question_name, f.fvf_main_field_name, parent.opt_question_name AS parent_question_name')
                 ->from('form_via_form_main_fields_opt_questions q')
-                ->join('form_via_form_main_fields f','f.fvf_main_field_id = q.question_id')
+                ->join('form_via_form_main_fields f', 'f.fvf_main_field_id = q.question_id')
+                ->join('form_via_form_main_fields_opt_questions parent', 'parent.opt_question_id = q.rel_opt_question_id','LEFT')
                 ->where_in('q.question_id', $main_questions)
-                ->where('q.option_id IS NOT NULL', null, false)
                 ->where('q.deleted_at', '0000-00-00 00:00:00')
                 ->where('f.deleted_at', '0000-00-00 00:00:00')
                 ->get();
@@ -16914,12 +16916,14 @@ class FormViaFormMainQuestionController extends CI_Controller
 
             foreach ($query as $row) {
                 $selected = in_array($row->opt_question_id, $selected_hidden_values) ? "selected" : "";
-                $view .= "<option value='" . $row->opt_question_id . "' data-option-id='" . $row->option_id . "' " . $selected . ">" . $row->opt_question_name ." (".$row->fvf_main_field_name.")". "</option>";
+                $parentText = !empty($row->parent_question_name) ? " > " . $row->parent_question_name : "";
+                $view .= "<option value='" . $row->opt_question_id . "' data-option-id='" . $row->option_id . "' " . $selected . ">" . "(".$row->fvf_main_field_name."".$parentText.") " . $row->opt_question_name ." ". "</option>";
             }
 
             $response = [
                 'status'=> true,
                 'message'=> 'Data fetched successfully',
+                'data'=> $query,
                 'view'=> $view
             ];
         }

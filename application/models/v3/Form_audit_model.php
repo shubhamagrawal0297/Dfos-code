@@ -1408,6 +1408,16 @@ class Form_audit_model extends CI_Model
             } else {
                 $answer_json_data = ($auditHiddenAnswer);
             }
+
+            //@mitesh@24092025#HiddenQuestionAnswerInAuditDetailCard
+            $auditNextLevelHiddenAnswer = $this->getNextLevelHiddenQuestionAnswer($audit);
+            if (is_array($answer_json_data)) {
+                foreach($auditNextLevelHiddenAnswer as $key => $value) {
+                    $answer_json_data[]= $value;
+                }
+            } else {
+                $answer_json_data = ($auditNextLevelHiddenAnswer);
+            }
         }
         //End@kiran
 
@@ -1482,7 +1492,60 @@ class Form_audit_model extends CI_Model
                 ->join('form_via_form_main_fields q', 'q.fvf_main_field_id = aa.fvf_main_field_id', 'inner')
                 ->join('form_via_form_main_opt_quest_audits oq', 'oq.fvf_main_ans_id = aa.fvf_main_ans_id', 'inner')
                 ->where_in('oq.opt_question_id', explode(',', $audit->form_hidden_questions)) // Ensure it’s an array
+                ->where('oq.ref_fvf_main_op_quest_audit_id IS NULL')
                 ->where('oq.deleted_at', '0000-00-00 00:00:00')
+                ->where('aa.deleted_at', '0000-00-00 00:00:00'); // Ensure it’s an array
+                if($audit->screen_name && $audit->screen_name == 'nclist'):
+                $this->db->group_start()
+                    ->where('aa.fvf_main_audit_id', $audit->fvf_main_audit_id)
+                    ->or_where('aa.linked_mainaudit_id', $audit->fvf_main_audit_id)
+                ->group_end();
+                else:
+                    $this->db->where('aa.fvf_main_audit_id', $audit->fvf_main_audit_id);
+                endif;
+                //@kiran@27032025 - Feature - Display Serial no. in NC Card
+                if($audit->answer_id){
+                    $this->db->where('aa.fvf_main_ans_id', $audit->answer_id);
+                }
+                //end
+            $mainansData = $this->db->get()->result_array();
+            //@kiran@09062025#imageinactivity - Feature - Multimage answer to be shown in Activity & TTM Screens - API
+            if(!empty($mainansData)) :
+                foreach ($mainansData as &$row) :
+                    if ($row['fvf_main_field_type'] == 'MultipleImage' && !empty($row['answer'])) :
+                        $images = explode(',', $row['answer']);
+                        if(!empty($images)):
+                            $images = array_map(function($img) use ($audit) {
+                                $image_url_multi = $this->ImageUpload->getAnswerImageUrl($img, $audit->created_at);
+                                if($image_url_multi) {
+                                    return $image_url_multi;
+                                }
+                            }, $images);
+                            $row['answer'] = implode(',', $images);
+                        endif;
+                    endif;
+                endforeach;
+                unset($row); // Unset reference to avoid issues
+            endif;
+            //end@kiran@09062025#imageinactivity
+        endif;
+
+        return $mainansData;
+    }
+
+    //@mitesh@24092025#HiddenQuestionAnswerInAuditDetailCard
+    public function getNextLevelHiddenQuestionAnswer($audit)
+    {
+        $mainansData = null;
+        if ($audit->form_hidden_questions) :
+            $this->db->select("q.question_prefix,oq2.fvf_main_op_quest_answer as answer,oq.answer_type as fvf_main_field_type", false)
+                ->from('form_via_form_main_audit_answers aa')
+                ->join('form_via_form_main_fields q', 'q.fvf_main_field_id = aa.fvf_main_field_id', 'inner')
+                ->join('form_via_form_main_opt_quest_audits oq', 'oq.fvf_main_ans_id = aa.fvf_main_ans_id', 'inner')
+                ->join('form_via_form_main_opt_quest_audits oq2', 'oq2.ref_fvf_main_op_quest_audit_id = oq.fvf_main_op_quest_audit_id', 'inner')
+                ->where_in('oq2.opt_question_id', explode(',', $audit->form_hidden_questions)) // Ensure it’s an array
+                ->where('oq2.ref_fvf_main_op_quest_audit_id IS NOT NULL')
+                ->where('oq2.deleted_at', '0000-00-00 00:00:00')
                 ->where('aa.deleted_at', '0000-00-00 00:00:00'); // Ensure it’s an array
                 if($audit->screen_name && $audit->screen_name == 'nclist'):
                 $this->db->group_start()
