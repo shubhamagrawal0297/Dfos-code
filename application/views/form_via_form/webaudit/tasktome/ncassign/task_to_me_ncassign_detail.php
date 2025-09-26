@@ -243,6 +243,7 @@
             type: 'POST',
             data: { answerJson: answerJsonData },  // send JSON as POST payload
             success: function(response) {
+                
                 $("body").append(response);
 
                 // Show the modal
@@ -275,10 +276,11 @@
             return;
         }
         // Assign NC button click handler
-        let urlcall = '<?= site_url() ?>admin/web/formviaform/tasktome/ncassign/get_appprove_nc_modal/' + answer_id + '?answerJson='+ answerJsonData + '&apr_type=' + apr_type + '&factoryauditdata=' + factoryauditdata;
+        let urlcall = '<?= site_url() ?>admin/web/formviaform/tasktome/ncassign/get_appprove_nc_modal/' + answer_id;
         $.ajax({
             url: urlcall,
-            type: 'GET',
+            type: 'POST',
+            data: { answerJson: answerJsonData, factoryauditdata : factoryauditdata,  apr_type : apr_type},
             success: function(response) {
                 $("body").append(response);
                 // Show the modal

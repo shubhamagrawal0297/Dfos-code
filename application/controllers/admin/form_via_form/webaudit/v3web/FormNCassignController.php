@@ -76,20 +76,13 @@ class FormNCassignController extends CI_Controller{
         
         $data = [];
         $answerjson = $this->input->post('answerJson');
-        
-        // Remove problematic control characters (anything not valid in JSON)
-        $cleanJson = preg_replace('/[^\x20-\x7E]/', '', $answerjson);
-
-        // Optionally remove other unwanted special chars (example: only allow letters, numbers, space, . , -)
-        $cleanJson = preg_replace('/[^a-zA-Z0-9\s\.\,\-\:\{\}\[\]\"\'\_]/', '', $cleanJson);
-
-        $answerjsonData = $cleanJson ? json_decode($cleanJson, true) : [];
+        $answerjsonData = $answerjson ? json_decode($answerjson) : [];
 
         if (json_last_error() !== JSON_ERROR_NONE) {
             echo "JSON parse error: " . json_last_error_msg();
             die();
         }
-        
+
         $area_id = $answerjsonData->area_id ? $answerjsonData->area_id : 0;
         $this->db->from('users')
             ->select('user_id, CONCAT(firstname, " ", lastname) as name')
@@ -134,18 +127,20 @@ class FormNCassignController extends CI_Controller{
         redirect($_SERVER['HTTP_REFERER']);
     }
     public function getApproveNcModal($answer_id){
-        $data = [];
         
-        $answerjson = $this->input->get('answerJson');
+        $data = [];
+        $answerjson = $this->input->post('answerJson');
         $answerjsonData = $answerjson ? json_decode($answerjson) : [];
-        if(!$answerjsonData){
-            echo "JSON parse error";die();
+        
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            echo "JSON parse error: " . json_last_error_msg();
+            die();
         }
 
-        $factoryauditdata = $this->input->get('factoryauditdata');
+        $factoryauditdata = $this->input->post('factoryauditdata');
         $factoryauditdata = $factoryauditdata ? json_decode($factoryauditdata) : false;
         
-        $apr_type = $this->input->get('apr_type');
+        $apr_type = $this->input->post('apr_type');
         $data['answerData'] = $answerjsonData;
         $data['apr_type'] = $apr_type;
         $data['factoryauditdata'] = $factoryauditdata;
