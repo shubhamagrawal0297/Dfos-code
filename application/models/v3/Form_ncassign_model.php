@@ -185,6 +185,19 @@ Class Form_ncassign_model extends CI_Model {
         return $adminFormData;
     }
 
+    function findAdminEditApprovalForm($arg){
+        $admin_mgr_tagname = 'itc_admin_editapr_form'; //This tag need to assigned to admin approval form
+        $adminFormData = $this->db->select('f.fvf_main_form_id, f.linked_main_form')
+            ->from('form_via_form_main_forms f')
+            ->join('global_tags gt','f.global_tag_id = gt.global_tag_id')
+            ->where('f.linked_main_form',$arg['main_form_id'])
+            ->where('f.deleted_at','0000-00-00 00:00:00')
+            ->where('gt.global_tag_name',$admin_mgr_tagname)
+            ->get()
+            ->row();
+        return $adminFormData;
+    }
+
     //end@kiran@09092025
 }
 ?>

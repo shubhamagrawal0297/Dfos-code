@@ -890,5 +890,150 @@ class FormNCassignApiController extends REST_Controller {
         $this->db->where('audit_id', $linkedAuditId);
         $this->db->update('form_via_form_ifblock_status', ['is_auditable' => $isAuditable ? 1 : 0]);
     }
+
+    /**
+     * API to mark audit as Draft admin edit approval rejection
+     * based on respective approval/rejection actions
+     * @kiran@28092025
+     */
+    public function adminEditRejectMarkDraft_post()
+    {
+        try {
+            // Get input parameters
+            $user_id = $this->input->post("user_id");
+            $audit_id = $this->input->post('audit_id');
+
+            // Validate required parameters
+            $param_req = ['user_id', 'audit_id'];
+            $param_error = $this->authorizationcheck->checkRequiredParameters($param_req, 'post');
+            
+            if ($param_error) {
+                $this->response($param_error, 403);
+                return;
+            }
+
+            // Authorization check (commented out but kept for reference)
+            $decodedToken = $this->authorizationcheck->checkAuthorization();
+            if (!$decodedToken) {
+                $response = [
+                    'status' => 'invalid',
+                    'message' => SESSION_EXPIRE_MSG
+                ];
+                $this->response($response, 403);
+                return;
+            }
+            
+            // Get audit data
+            $auditData = $this->Sitefunction->fetchDataSingleRow(
+                "form_via_form_main_audits",
+                [
+                    "fvf_main_audit_id" => $audit_id,
+                    "deleted_at" => "0000-00-00 00:00:00"
+                ],
+                "fvf_main_audit_id, fvf_main_form_id, linked_mainaudit_id"
+            );
+            
+            if (!$auditData) {
+                $response = [
+                    'status' => 'error',
+                    'message' => 'No audit record found'
+                ];
+                $this->response($response, 404);
+                return;
+            }
+
+            // Get form data
+            $formData = $this->Sitefunction->fetchDataSingleRow(
+                "form_via_form_main_forms",
+                [
+                    "fvf_main_form_id" => $auditData->fvf_main_form_id,
+                    "deleted_at" => "0000-00-00 00:00:00"
+                ],
+                "fvf_main_form_id, linked_main_form"
+            );
+            if (!$formData || !$formData->linked_main_form) {
+                $response = [
+                    'status' => 'error',
+                    'message' => 'No form record found'
+                ];
+                $this->response($response, 404);
+                return;
+            }
+
+            //Find Admin Edit approval form
+            $adminEditForm = $this->Form_ncassign_model->findAdminEditApprovalForm(["main_form_id" => $formData->linked_main_form]);
+            if (!$adminEditForm) {
+                $response = [
+                    'status' => 'error',
+                    'message' => 'No Admin Edit approval form found'
+                ];
+                $this->response($response, 404);
+                return;
+            }
+
+            if($auditData->fvf_main_form_id != $adminEditForm->fvf_main_form_id){
+                $response = [
+                    'status' => 'error',
+                    'message' => 'This audit is not related to Admin Edit approval form'
+                ];
+                $this->response($response, 400);
+                return;
+            }
+
+            //Check admin edit approval audit approval rejected
+            $adminAuditData = $this->db->select('fvf_main_audit_id, answer_option_value, answer, fvf_main_field_name, answer_remark')
+                ->from('form_via_form_main_audit_answers')
+                ->where('fvf_main_audit_id', $auditData->fvf_main_audit_id)
+                ->where('fvf_main_form_id', $adminEditForm->fvf_main_form_id)
+                ->where('fvf_main_field_type', 'Radio')
+                ->order_by('created_at', 'desc')
+                ->get()
+                ->row();
+            $adminMgrStatus = ($adminAuditData && $adminAuditData->answer_option_value == 2) ? 'Rejected' : 'Approved';
+            if ($adminMgrStatus != 'Rejected') {
+                $response = [
+                    'status' => 'error',
+                    'message' => 'Admin Edit approval is not rejected'
+                ];
+                $this->response($response, 400);
+                return;
+            }
+
+            // Mark audit as draft as Admin Edit approval rejection
+            $this->db->where('fvf_main_audit_id', $auditData->linked_mainaudit_id);
+            $this->db->where('deleted_at', '0000-00-00 00:00:00');
+            $this->db->update('form_via_form_main_audits', ['is_draft_save' => 1]);
+
+            // Mark last section answers as draft
+            $lastSection = $this->db->select('fvf_section_id')
+                ->from('form_via_form_main_sections')
+                ->where('fvf_main_form_id', $adminEditForm->linked_main_form)
+                ->where('deleted_at', '0000-00-00 00:00:00')
+                ->order_by('order_sequence', 'desc')
+                ->limit(1)
+                ->get()
+                ->row();
+            if ($lastSection) {
+                $this->db->where('fvf_main_audit_id', $auditData->linked_mainaudit_id);
+                $this->db->where('fvf_section_id', $lastSection->fvf_section_id);
+                $this->db->where('deleted_at', '0000-00-00 00:00:00');
+                $this->db->update('form_via_form_main_audit_answers', ['is_draft_answer' => 1]);
+            }
+
+            $response = [
+                'status' => 'success',
+                'message' => 'Bot based API called successfully (Admin Rejected)',
+                'Root' => []
+            ];
+            $this->response($response, 200);
+
+        } catch (Exception $e) {
+            $response = [
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ];
+            $this->response($response, 500);
+        }
+    }
 }
 ?>
