@@ -232,7 +232,7 @@ class Form_audit_model extends CI_Model
 
     public function getAuditDetailApi($arg)
     {
-        $this->db->select('a.*, f.fvf_main_form_name,f.edit_option_disable, f.nc_form_id, u.user_id, CONCAT(u.firstname," ",u.lastname) as audited_by_name, u.company_id,a.user_id as auditor_id,f.approver_users,f.is_fvf_main_site,f.is_fvf_main_plant,f.is_fvf_main_area,f.is_fvf_main_line,f.is_fvf_main_resource,f.is_fvf_main_subresource,f.is_fvf_main_proxydate,f.is_allow_share_report,f.enable_edit_auditing,f.is_secondary'); // @maulik@27012025 ## is_allow_share_report // @maulik@11072024 - add f.is_fvf_main_proxydate parameter
+        $this->db->select('a.*, f.fvf_main_form_name,f.edit_option_disable, f.nc_form_id, u.user_id, CONCAT(u.firstname," ",u.lastname) as audited_by_name, u.company_id,a.user_id as auditor_id,f.approver_users,f.is_fvf_main_site,f.is_fvf_main_plant,f.is_fvf_main_area,f.is_fvf_main_line,f.is_fvf_main_resource,f.is_fvf_main_subresource,f.is_fvf_main_proxydate,f.is_allow_share_report,f.enable_edit_auditing,f.is_secondary, a.is_draft_save , f.assigned_users'); // @maulik@27012025 ## is_allow_share_report // @maulik@11072024 - add f.is_fvf_main_proxydate parameter
         $this->db->from('form_via_form_main_audits a');
         $this->db->join('form_via_form_main_forms f', 'a.fvf_main_form_id = f.fvf_main_form_id', 'left');
         $this->db->join('users u', 'a.user_id = u.user_id', 'left');
@@ -300,6 +300,35 @@ class Form_audit_model extends CI_Model
             //End
 
             foreach ($question_answers as $value) {
+
+                //@mitesh@23092025#ShowTaskDetailsInAuditDetail
+                if($value->is_nc_marked){
+                    $value->task_assigned_by = $this->User->getUserdataFromId($value->user_id);
+                    $value->task_responsibility_name = $this->User->getUserdataFromId($value->task_responsibility_id);
+                }
+
+                //@kiran@25092025#ShowTaskDetailsInAuditDetail - Show approval and NC closure data
+                if($value->closureform_audit_id && $value->closureform_audit_id > 0){
+                    //Closure form data
+                    $closureAuditAns = $this->db->select('fvf_main_field_name,answer')
+                        ->from('form_via_form_main_audit_answers')
+                        ->where('fvf_main_audit_id',$value->closureform_audit_id)
+                        ->where('deleted_at','0000-00-00 00:00:00')
+                        ->order_by('created_at','desc')
+                        ->get()
+                        ->result();
+                    $value->nc_closuredata = !empty($closureAuditAns) ? $closureAuditAns : [];
+                    //Approval Data
+                    $ncApprovalData = $this->db->select('napr.id,napr.nc_approve_status,napr.nc_approver_id,napr.nc_approver_remark,napr.nc_approval_stage,napr.created_at as approval_date,CONCAT(ur.firstname," ",ur.lastname) as nc_approvedby_name')
+                        ->from('form_via_form_nc_approvers napr')
+                        ->join('users ur','ur.user_id = nc_approver_id','LEFT')
+                        ->where('fvf_main_ans_id', $value->fvf_main_ans_id)
+                        ->order_by('id','desc')
+                        ->get()
+                        ->row();
+                    $value->nc_approvaldata = $ncApprovalData ? $ncApprovalData : "";
+                }
+                //end@kiran
 
                 if ($value->answer_image) :
                     $answer_image_ex = explode(',', $value->answer_image);
@@ -517,6 +546,32 @@ class Form_audit_model extends CI_Model
                     $value->answer = ($floatVal == $intVal) ? (string)$intVal : number_format($floatVal, 2, '.', '');
                 }
 
+                //@kiran@16092025#isrepeatquestion - Feature - Repeat question feature to added - Admin & API //IF audit is in Draft audit and login user assigned to form then show repeat qn button //@kiran@19092025 - IF login user deparment is admin then allow add repeat qn button in detail screen
+                $value->is_repeat_question_btn = 0;
+                $value->last_question_repeat_id = "0";
+                $formAssignedUsersEx = $auditData->assigned_users ? explode(',', $auditData->assigned_users) : [];
+                if($value->is_repeat_question == 1 && in_array($arg->user_id,$formAssignedUsersEx) && ($auditData->is_draft_save == 1 || $arg->department == 'Admin')){
+                    $value->is_repeat_question_btn = 1;
+                    $value->repeat_question_label = $value->repeat_question_label ? $value->repeat_question_label : 'Repeat Question'; 
+                    $latestQnRepeatData = $this->db->select_max('question_repeat_id')
+                        ->from('form_via_form_main_audit_answers')
+                        ->where('fvf_main_audit_id', $arg->fvf_main_audit_id)
+                        ->where('fvf_main_field_id', $value->fvf_main_field_id)
+                        ->where('deleted_at', '0000-00-00 00:00:00')
+                        ->get()
+                        ->row();
+                    if ($latestQnRepeatData && $latestQnRepeatData->question_repeat_id !== '') {
+                        $value->last_question_repeat_id = (string)($latestQnRepeatData->question_repeat_id + 1);
+                        $value->is_repeat_question_btn = $value->question_repeat_id == $latestQnRepeatData->question_repeat_id ? 1 : 0; //@kiran@19092025 - Show repeat question button in detail only for last repeated question
+                    }
+                }
+                $value->answer_submitted_by_name = "";
+                if($value->is_repeat_question == 1){
+                    $answerAuditor = $this->User->getUserdataFromId($value->user_id);
+                    $value->answer_submitted_by_name = $answerAuditor->name ? $answerAuditor->name : "";
+                }
+                //end@kiran
+
                 $return_array->question_answers[] = $value;
             }
 
@@ -630,7 +685,8 @@ class Form_audit_model extends CI_Model
     function getAuditedQuestions($audit_id, $section_id, $section_repeat_id = null, $arg = null)
     {
         //@kiran@17102024#answerreferenceaudit - Two column added in select is_answer_reference_audit,reference_audit_id
-        $this->db->select('a.fvf_main_ans_id,a.fvf_main_field_id,a.fvf_main_field_name,a.fvf_main_field_type,a.answer,a.answer_image,a.answer_remark,a.answer_number_value,a.is_value,a.is_nc_marked,a.is_na,qn.scoring_max_range,qn.number_min_range,qn.number_max_range,a.fvf_main_field_option_id,qn.qrcode_type,a.is_nc_hold,a.user_id,a.task_status,a.answer_attachment,qn.is_displayIn_QR,qn.is_answer_reference_audit,a.reference_audit_id,qn.number_value_label,qn.answer_remark_label'); //@Mitesh02052025#feature_question_remark - qn.number_value_label Two param added to get dynamic label value //@kiran@03072025#feature_answer_remark_label
+        $this->db->select("a.fvf_main_ans_id,a.fvf_main_field_id,a.fvf_main_field_name,a.fvf_main_field_type,a.answer,a.answer_image,a.answer_remark,a.answer_number_value,a.is_value,a.is_nc_marked,a.is_na,qn.scoring_max_range,qn.number_min_range,qn.number_max_range,a.fvf_main_field_option_id,qn.qrcode_type,a.is_nc_hold,a.user_id,a.task_status,a.answer_attachment,qn.is_displayIn_QR,qn.is_answer_reference_audit,a.reference_audit_id,qn.number_value_label,qn.answer_remark_label,qn.repeat_question_label,qn.is_repeat_question,a.question_repeat_id,a.task_remark,CASE WHEN a.is_remark_checked = 3 THEN 'Rejected' WHEN a.task_status = 2 THEN 'Completed' ELSE 'Pending' END task_status_name,a.task_responsibility_id,a.task_target_date,a.task_completion_date,a.task_completion_image,a.closureform_audit_id"); //@Mitesh02052025#feature_question_remark - qn.number_value_label Two param added to get dynamic label value //@kiran@03072025#feature_answer_remark_label
+        //@mitesh@23092025#ShowTaskDetailsInAuditDetail - added task related fields to the above string //@kiran@25092025#ShowTaskDetailsInAuditDetail
         $this->db->from('form_via_form_main_audit_answers a');
         $this->db->join('form_via_form_main_fields qn', 'qn.fvf_main_field_id = a.fvf_main_field_id');
         $this->db->where([
@@ -649,6 +705,8 @@ class Form_audit_model extends CI_Model
         $this->db->where('a.section_repeat_id', $section_repeat_id);
 
         $this->db->order_by('qn.order_sequence', 'asc');
+        $this->db->order_by('a.fvf_main_field_id', 'asc'); //@kiran@24092025 - 385905 - added to resolve sequence issue for repeated question
+        
         $res = $this->db->get();
         return $res->num_rows() > 0 ? $res->result() : false;
     }

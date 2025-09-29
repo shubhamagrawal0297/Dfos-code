@@ -484,7 +484,7 @@ class FormAuditControllerApi extends REST_Controller
                 $this->response($response, 403);
             endif;
 
-            $arg = (object) array("user_id" => $user_id, "fvf_main_audit_id" => $fvf_main_audit_id, "fvf_section_id" => $fvf_section_id, "is_supplier_report" => $is_supplier_report, "is_QRscan" => $is_QRscan, "screen_name" => $screen_name);
+            $arg = (object) array("user_id" => $user_id, "fvf_main_audit_id" => $fvf_main_audit_id, "fvf_section_id" => $fvf_section_id, "is_supplier_report" => $is_supplier_report, "is_QRscan" => $is_QRscan, "screen_name" => $screen_name, "department" => $decodedToken->department); //@kiran@19092025 - Deparment added
             $detailData = $this->Form_audit_model->getAuditDetailApi($arg);
             if (!$detailData):
                 $response = [

@@ -420,6 +420,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $is_clone_icon = $is_clone_icon ? 1 : 0; //@mitesh@saveasdraft@08072024
 
         $last_section_repeat_id = $this->input->get('last_section_repeat_id'); //@mitesh@27052025#AllowEditSecondaryForm
+        $last_question_repeat_id = $this->input->get('last_question_repeat_id'); //@mitesh@18092025#PassLastQuestionRepeatId
 
         if ($is_clone_icon == 1 && $mainFormlist->fvf_main_form_style == 4) {
             /*
@@ -455,6 +456,9 @@ class FormViaFormWebAuditNewController extends CI_Controller
 
         $fvf_section_id = $this->input->get("fvf_section_id");
         $fvf_main_audit_id = $this->input->get("fvf_main_audit_id");
+        $fvf_main_field_id_repeatqn = $this->input->get("fvf_main_field_id");//@mitesh@16092025#FeatureAuditEdit
+        $data['section_repeat_id'] = $this->input->get("section_repeat_id");//@mitesh@16092025#FeatureAuditEdit
+        $data['section_repeat_id_repeatqn'] = $this->input->get("section_repeat_id_repeatqn");//@mitesh@19092025
         $location_id = $this->input->get("location_id");
         $form_unique_number = $this->input->get("form_unique_number");
         $nc_id = $this->input->get("nc_id");
@@ -497,7 +501,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         ** @mitesh@10092025#PassAlarmIdInQuestionListAPI - Added alarm_id in question list api
         */
 
-        $url = site_url() . "api/v3/formviaform/questions?fvf_main_form_id=" . $fvf_main_form_id . "&user_id=" . $this->user_id . "&fvf_section_id=" . $fvf_section_id . "&fvf_main_audit_id=" . $fvf_main_audit_id . "&is_clone_icon=" . $is_clone_icon . "&is_draft_audit=$is_draft_audit&linked_mainaudit_id=$linked_mainaudit_id&is_open_url=$is_open_url&is_resubmit_icon=$is_resubmit_icon&alarm_id=$alarm_id"; //@mitesh@saveasdraft@30072024 -- added lined_main_audit_id to check if linked main audit id draft exist or not - to show draft popup 
+        $url = site_url() . "api/v3/formviaform/questions?fvf_main_form_id=" . $fvf_main_form_id . "&user_id=" . $this->user_id . "&fvf_section_id=" . $fvf_section_id . "&fvf_main_audit_id=" . $fvf_main_audit_id . "&is_clone_icon=" . $is_clone_icon . "&is_draft_audit=$is_draft_audit&linked_mainaudit_id=$linked_mainaudit_id&is_open_url=$is_open_url&is_resubmit_icon=$is_resubmit_icon&alarm_id=$alarm_id&fvf_main_field_id=$fvf_main_field_id_repeatqn"; //@mitesh@saveasdraft@30072024 -- added lined_main_audit_id to check if linked main audit id draft exist or not - to show draft popup 
         $apidata = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
 
         //echo "<pre>";print_r($apidata);die;
@@ -568,6 +572,12 @@ class FormViaFormWebAuditNewController extends CI_Controller
             $data['show_save_as_draft'] = false; //@mitesh@30072024 - hide save as draft button in case of secondary form and closure form
         }
 
+        //@mitesh@16092025#FeatureAuditEdit - if fvf_main_field_id_repeatqn is present in url then hide save as draft button - as fvf_main_field_id_repeatqn is present only in case of section wise audit and one section is submitted
+        if($fvf_main_field_id_repeatqn)
+        {
+            $data['show_save_as_draft'] = false;
+        }
+
         // start@Mitesh05052025#FeatureAuditEdit
         $data['show_clear_btn'] = true;
         if($is_audit_edit == 1)
@@ -603,6 +613,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $data['is_open_url'] = $is_open_url;
         $data['encode_url'] = $encode_url;
         $data['last_section_repeat_id'] = $last_section_repeat_id; //@mitesh@27052025#AllowEditSecondaryForm
+        $data['last_question_repeat_id'] = $last_question_repeat_id; //@mitesh@18092025#PassLastQuestionRepeatId
         //end
         //$data['image_question_data'] = ($apidata->section_data[0]->question_data[0]->fvf_main_field_type == 'MultipleImage' OR $apidata->section_data[0]->question_data[0]->fvf_main_field_type == 'no_answer_type' OR $apidata->section_data[0]->question_data[0]->image_attachment) ? $apidata->section_data[0]->question_data[0] : "";
         //@kiran@30-5-23 camera open default onpage load
@@ -717,7 +728,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $token = generate_csrf_token("custom_csrf_token_fvf_web_audit_controller");
         $data['csrf'] = $token;
         $data['alarm_id'] = $alarm_id;
-
+        
         $this->load->view('form_via_form/webaudit/main/v3/formviaform_mainform_audit_screen', $data);
     }
 
@@ -986,7 +997,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         }
         */
         // by date picker => 06-2024,  > 2024-02
-        //echo '<pre>';print_r($_REQUEST); echo '</pre>';exit;
+        // echo '<pre>';print_r($_REQUEST); echo '</pre>';exit;
 
         /*
         ** @mitesh@23092024 - get back url value from hidden input 
@@ -1014,6 +1025,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
 
         $isRepeatSection = $this->input->post("is_repeat_section"); //@mitesh-saveasdraft@09072024 - To identify if section is repeat section or not
         $last_section_repeat_id = $this->input->post('last_section_repeat_id'); //@mitesh@27052025#AllowEditSecondaryForm
+        $last_question_repeat_id = $this->input->post('last_question_repeat_id'); //@mitesh@18092025#PassLastQuestionRepeatId
+        $section_repeat_id = $this->input->post('section_repeat_id'); //@mitesh@16092025#FeatureAuditEdit
 
         $fvf_main_form_id = $this->input->post("fvf_main_form_id");
         $mainFormlist = $this->Sitefunction->getIdWiseData("form_via_form_main_forms", "fvf_main_form_id", $fvf_main_form_id);
@@ -1054,6 +1067,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $fvf_main_field_id = $this->input->post("fvf_main_field_id");
         $fvf_main_field_name = $this->input->post("fvf_main_field_name");
         $fvf_main_field_type = $this->input->post("fvf_main_field_type");
+        $question_repeat_id = $this->input->post("question_repeat_id");//@mitesh@18092025#PassRepeatQuestionId
         $answer = $this->input->post("answer");
 
         $audit_temp_image = $this->input->post("audit_temp_image");
@@ -1157,6 +1171,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
         //@kiran@06062025#allowauditresubmit - 386658 - User clicked on resubmit button
         $is_resubmit_icon = $this->input->post('is_resubmit_icon');
 
+        //@mitesh@08092025#RepeatQuestion
+        $user_id = $this->input->post("user_id");
         //@kiran@16092025#reschedulebutton - 394460 - Feature - Dynamic Button for Schedule (Re-Schedule) - Pass data of reschedule button
         $botref_schedule_id = $this->input->post("botref_schedule_id");
         //end@kiran@16092025#reschedulebutton
@@ -1207,152 +1223,156 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 $data_ar = array();
 
                 foreach ($value_key as $keyQ => $value_qkey) {
+                    foreach ($value_qkey as $keyRepeatQ => $valueRepeatQ) {
 
-                    $field_array = array(
-                        "fvf_main_field_id" => $fvf_main_field_id[$key][$keyA][$keyQ],
-                        "fvf_main_field_name" => $fvf_main_field_name[$key][$keyA][$keyQ],
-                        "fvf_main_field_type" => $fvf_main_field_type[$key][$keyA][$keyQ],
-                        "answer" => isset($answer[$key][$keyA][$keyQ]) ? $answer[$key][$keyA][$keyQ] : "",
-                        "fvf_main_ans_id" => isset($fvf_main_ans_id[$key][$keyA][$keyQ]) ? $fvf_main_ans_id[$key][$keyA][$keyQ] : "" //@mitesh@saveasdraft - To identify if answered question is new or drafted one in case of repeat section specially
-                    );
+                        $field_array = array(
+                            "user_id" => $user_id[$key][$keyA][$keyQ][$keyRepeatQ],//@mitesh@08092025#RepeatQuestion
+                            "fvf_main_field_id" => $fvf_main_field_id[$key][$keyA][$keyQ][$keyRepeatQ],
+                            "fvf_main_field_name" => $fvf_main_field_name[$key][$keyA][$keyQ][$keyRepeatQ],
+                            "fvf_main_field_type" => $fvf_main_field_type[$key][$keyA][$keyQ][$keyRepeatQ],
+                            "question_repeat_id" => $last_question_repeat_id?($last_question_repeat_id++):$question_repeat_id[$key][$keyA][$keyQ][$keyRepeatQ],
+                            "answer" => isset($answer[$key][$keyA][$keyQ][$keyRepeatQ]) ? $answer[$key][$keyA][$keyQ][$keyRepeatQ] : "",
+                            "fvf_main_ans_id" => isset($fvf_main_ans_id[$key][$keyA][$keyQ][$keyRepeatQ]) ? $fvf_main_ans_id[$key][$keyA][$keyQ][$keyRepeatQ] : "" //@mitesh@saveasdraft - To identify if answered question is new or drafted one in case of repeat section specially
+                        );
 
-                    //Multi Answer
-                    if ($fvf_main_field_type[$key][$keyA][$keyQ] == 'MultipleImage' && $answer[$key][$keyA][$keyQ]) {
-                        $field_array['answer'] = implode(',', $answer[$key][$keyA][$keyQ]);
-                    }
-
-                    //Multi Answer Image
-                    if ($audit_temp_image[$key][$keyA][$keyQ]) {
-                        $field_array['audit_temp_image'] = implode(',', $audit_temp_image[$key][$keyA][$keyQ]);
-                    }
-
-                    /*if($is_local_directory && $answer_image_local[$key][$keyA][$keyQ]){
-                        $img_locals = array_filter($answer_image_local[$key][$keyA][$keyQ]);
-                        $audit_temp_image_local = array();
-                        foreach($img_locals as $img){
-                            $img_ex = explode('.',$img);
-                            $newPath = IMAGES_UPLOAD_DISPLAY_PATH."form_via_form/answer_images/";
-                            $curr_time = strtotime(CURRENT_DATETIME);
-                            $imagename = $curr_time.rand(10,50).".".$img_ex[1];
-                            $newName  = $newPath.$imagename;
-                            $copied = copy($img , $newName);
-                            if (($copied)) {
-                                $audit_temp_image_local[] = $imagename;
-                                unlink($img);//Remove image from directory
-                            }
+                        //Multi Answer
+                        if ($fvf_main_field_type[$key][$keyA][$keyQ][$keyRepeatQ] == 'MultipleImage' && $answer[$key][$keyA][$keyQ][$keyRepeatQ]) {
+                            $field_array['answer'] = implode(',', $answer[$key][$keyA][$keyQ][$keyRepeatQ]);
                         }
-                        $field_array['audit_temp_image'] = $audit_temp_image_local ?implode(',',$audit_temp_image_local) : "";
-                    }*/
 
-                    $field_array['is_nc_marked'] = isset($is_nc_marked[$key][$keyA][$keyQ]) ? $is_nc_marked[$key][$keyA][$keyQ] : 0;
-
-                    $field_array['answer_number_value'] = "";
-                    if ($answer_number_value[$key][$keyA][$keyQ]) {
-                        $field_array['answer_number_value'] = is_array($answer_number_value[$key][$keyA][$keyQ]) ? implode(',', array_filter($answer_number_value[$key][$keyA][$keyQ])) : [];
-                    }
-
-                    // @maulik@21062024 - asnwer_attachment value
-                    $field_array['answer_attachment'] = isset($answer_attachment[$key][$keyA][$keyQ]) ? $answer_attachment[$key][$keyA][$keyQ] : "";
-                    $field_array['answer_remark'] = isset($answer_remark[$key][$keyA][$keyQ]) ? $answer_remark[$key][$keyA][$keyQ] : "";
-
-                    $field_array['is_rnc'] = isset($is_rnc[$key][$keyA][$keyQ]) ? $is_rnc[$key][$keyA][$keyQ] : 0;
-
-                    $field_array['is_na'] = isset($is_na[$key][$keyA][$keyQ]) ? $is_na[$key][$keyA][$keyQ] : 0;
-
-                    $field_array['is_improvement'] = isset($is_improvement[$key][$keyA][$keyQ]) ? $is_improvement[$key][$keyA][$keyQ] : 0;
-
-                    $field_array['is_nc_hold'] = isset($is_nc_hold[$key][$keyA][$keyQ]) ? $is_nc_hold[$key][$keyA][$keyQ] : 0;
-
-                    if ($field_array['is_nc_marked']) {
-
-                        $field_array['task_target_date'] = isset($task_target_date[$key][$keyA][$keyQ]) ? $task_target_date[$key][$keyA][$keyQ] : "";
-                        $field_array['task_responsibility_id'] = isset($task_responsibility_id[$key][$keyA][$keyQ]) ? $task_responsibility_id[$key][$keyA][$keyQ] : "";
-                        $field_array['nc_remark'] = isset($nc_remark[$key][$keyA][$keyQ]) ? $nc_remark[$key][$keyA][$keyQ] : "";
-                        $field_array['marked_nc_type'] = isset($marked_nc_type[$key][$keyA][$keyQ]) ? $marked_nc_type[$key][$keyA][$keyQ] : 0;
-
-                        //@kiran@11082023 - Action-new workflow
-                        $field_array['workflow_type'] = isset($workflow_type[$key][$keyA][$keyQ]) ? $workflow_type[$key][$keyA][$keyQ] : 0;
-                        $field_array['workflow_userids'] = "";
-                        if ($field_array['workflow_type']) {
-                            $field_array['workflow_userids'] = isset($workflow_userids[$key][$keyA][$keyQ]) ? $workflow_userids[$key][$keyA][$keyQ] : "";
-                            if (isset($workflow_target_date[$key][$keyA][$keyQ]) && $workflow_target_date[$key][$keyA][$keyQ]) :
-                                $field_array['task_target_date'] = $workflow_target_date[$key][$keyA][$keyQ];
-                            endif;
-                            if (isset($workflow_manual_targetdate[$key][$keyA][$keyQ]) && $workflow_manual_targetdate[$key][$keyA][$keyQ]) :
-                                $field_array['task_target_date'] = $workflow_manual_targetdate[$key][$keyA][$keyQ];
-                            endif;
-                            if (isset($workflow_manual_user_id[$key][$keyA][$keyQ]) && $workflow_manual_user_id[$key][$keyA][$keyQ]) :
-                                $field_array['task_responsibility_id'] = $workflow_manual_user_id[$key][$keyA][$keyQ];
-                            endif;
-                            if (isset($workflow_ncform_id[$key][$keyA][$keyQ]) && $workflow_ncform_id[$key][$keyA][$keyQ]) :
-                                $field_array['workflow_ncform_id'] = $workflow_ncform_id[$key][$keyA][$keyQ];
-                            endif;
+                        //Multi Answer Image
+                        if ($audit_temp_image[$key][$keyA][$keyQ][$keyRepeatQ]) {
+                            $field_array['audit_temp_image'] = implode(',', $audit_temp_image[$key][$keyA][$keyQ][$keyRepeatQ]);
                         }
-                        if (!$field_array['workflow_userids'] && !$field_array['task_responsibility_id']) :
-                            $field_array['is_nc_marked'] = 0;
-                        endif;
-                        //End@kiran@11082023
-                    }
 
-                    $field_array['is_value'] = isset($is_value[$key][$keyA][$keyQ]) ? $is_value[$key][$keyA][$keyQ] : 0;
-                    //add fvf_main_field_option_id #vipin@16Jan2024
-                    $field_array['fvf_main_field_option_id'] = isset($fvf_main_field_option_id[$key][$keyA][$keyQ]) ? $fvf_main_field_option_id[$key][$keyA][$keyQ] : 0;
-
-                    /* Hide question */
-                    if (isset($option_question_answer[$key][$keyA][$keyQ]) && $option_question_answer[$key][$keyA][$keyQ] !== '') {
-
-                        $option_question_answer_pass = array();
-                        $option_question_answer_new = array_filter((is_array($option_question_answer[$key][$keyA][$keyQ]) ? $option_question_answer[$key][$keyA][$keyQ] : []), function ($optFilterValue) {
-                            return $optFilterValue !== false && $optFilterValue !== null && $optFilterValue !== '';  // Remove false, null, and empty strings
-                        });
-
-                        if ($option_question_answer_new) {
-                            foreach ($option_question_answer_new as $keyoq => $value_opq) {
-                                if ($value_opq !== '') {
-                                    $ar_add = array();
-                                    $ar_add['fvf_main_op_quest_answer'] = $value_opq;
-                                    $ar_add['fvf_main_op_quest_answer_remark'] = '';
-                                    $ar_add['answer_type'] = $answer_type[$key][$keyA][$keyQ][$keyoq];
-                                    $ar_add['opt_question_name'] = $opt_question_name[$key][$keyA][$keyQ][$keyoq];
-                                    $ar_add['opt_question_id'] = $opt_question_id[$key][$keyA][$keyQ][$keyoq];
-                                    $ar_add['is_value'] = $is_value_hideq[$key][$keyA][$keyQ][$keyoq];
-
-                                    //@mitesh@31012025 #StoreHiddenQuestionId
-                                    $ar_add['ans_opt_question_id'] = $ans_opt_question_id[$key][$keyA][$keyQ][$keyoq];
-                                    $ar_add['ans_opt_question_value'] = $ans_opt_question_value[$key][$keyA][$keyQ][$keyoq];
-                                    $ar_add['fvf_main_op_quest_audit_id'] = $fvf_main_op_quest_audit_id[$key][$keyA][$keyQ][$keyoq];//@mitesh@02072025#HiddenQuestionDrillDown
-                                    $ar_add['answer_remark'] = $hidden_answer_remark[$key][$keyA][$keyQ][$keyoq];//@mitesh@24072025#NextLevelHiddenQuestionRemark
-
-                                    $option_question_answer_pass[] = $ar_add;
+                        /*if($is_local_directory && $answer_image_local[$key][$keyA][$keyQ][$keyRepeatQ]){
+                            $img_locals = array_filter($answer_image_local[$key][$keyA][$keyQ][$keyRepeatQ]);
+                            $audit_temp_image_local = array();
+                            foreach($img_locals as $img){
+                                $img_ex = explode('.',$img);
+                                $newPath = IMAGES_UPLOAD_DISPLAY_PATH."form_via_form/answer_images/";
+                                $curr_time = strtotime(CURRENT_DATETIME);
+                                $imagename = $curr_time.rand(10,50).".".$img_ex[1];
+                                $newName  = $newPath.$imagename;
+                                $copied = copy($img , $newName);
+                                if (($copied)) {
+                                    $audit_temp_image_local[] = $imagename;
+                                    unlink($img);//Remove image from directory
                                 }
                             }
-                        } else { //When answer object is empty -- Case - Checkbox - all relational checkbox are unchecked @mitesh@19092024
-                            $option_question_ids = is_array($opt_question_id[$key][$keyA][$keyQ]) ? array_filter($opt_question_id[$key][$keyA][$keyQ]) : [];
-                            foreach ($option_question_ids as $keyoq => $value_opq) {
-                                if ($value_opq) {
-                                    $ar_add = array();
-                                    $ar_add['fvf_main_op_quest_answer'] = '';
-                                    $ar_add['fvf_main_op_quest_answer_remark'] = '';
-                                    $ar_add['answer_type'] = $answer_type[$key][$keyA][$keyQ][$keyoq];
-                                    $ar_add['opt_question_name'] = $opt_question_name[$key][$keyA][$keyQ][$keyoq];
-                                    $ar_add['opt_question_id'] = $opt_question_id[$key][$keyA][$keyQ][$keyoq];
-                                    $ar_add['is_value'] = $is_value_hideq[$key][$keyA][$keyQ][$keyoq];
+                            $field_array['audit_temp_image'] = $audit_temp_image_local ?implode(',',$audit_temp_image_local) : "";
+                        }*/
 
-                                    //@mitesh@31012025 #StoreHiddenQuestionId
-                                    $ar_add['ans_opt_question_id'] = $ans_opt_question_id[$key][$keyA][$keyQ][$keyoq];
-                                    $ar_add['ans_opt_question_value'] = $ans_opt_question_value[$key][$keyA][$keyQ][$keyoq];
-                                    $ar_add['fvf_main_op_quest_audit_id'] = $fvf_main_op_quest_audit_id[$key][$keyA][$keyQ][$keyoq]; //@mitesh@02072025#HiddenQuestionDrillDown
+                        $field_array['is_nc_marked'] = isset($is_nc_marked[$key][$keyA][$keyQ][$keyRepeatQ]) ? $is_nc_marked[$key][$keyA][$keyQ][$keyRepeatQ] : 0;
 
-                                    $option_question_answer_pass[] = $ar_add;
-                                }
-                            }
+                        $field_array['answer_number_value'] = "";
+                        if ($answer_number_value[$key][$keyA][$keyQ][$keyRepeatQ]) {
+                            $field_array['answer_number_value'] = is_array($answer_number_value[$key][$keyA][$keyQ][$keyRepeatQ]) ? implode(',', array_filter($answer_number_value[$key][$keyA][$keyQ][$keyRepeatQ])) : [];
                         }
 
-                        $field_array['option_question_answer'] = $option_question_answer_pass;
-                    }
-                    /* Hide question end */
+                        // @maulik@21062024 - asnwer_attachment value
+                        $field_array['answer_attachment'] = isset($answer_attachment[$key][$keyA][$keyQ][$keyRepeatQ]) ? $answer_attachment[$key][$keyA][$keyQ][$keyRepeatQ] : "";
+                        $field_array['answer_remark'] = isset($answer_remark[$key][$keyA][$keyQ][$keyRepeatQ]) ? $answer_remark[$key][$keyA][$keyQ][$keyRepeatQ] : "";
 
-                    $data_ar[] = $field_array;
+                        $field_array['is_rnc'] = isset($is_rnc[$key][$keyA][$keyQ][$keyRepeatQ]) ? $is_rnc[$key][$keyA][$keyQ][$keyRepeatQ] : 0;
+
+                        $field_array['is_na'] = isset($is_na[$key][$keyA][$keyQ][$keyRepeatQ]) ? $is_na[$key][$keyA][$keyQ][$keyRepeatQ] : 0;
+
+                        $field_array['is_improvement'] = isset($is_improvement[$key][$keyA][$keyQ][$keyRepeatQ]) ? $is_improvement[$key][$keyA][$keyQ][$keyRepeatQ] : 0;
+
+                        $field_array['is_nc_hold'] = isset($is_nc_hold[$key][$keyA][$keyQ][$keyRepeatQ]) ? $is_nc_hold[$key][$keyA][$keyQ][$keyRepeatQ] : 0;
+
+                        if ($field_array['is_nc_marked']) {
+
+                            $field_array['task_target_date'] = isset($task_target_date[$key][$keyA][$keyQ][$keyRepeatQ]) ? $task_target_date[$key][$keyA][$keyQ][$keyRepeatQ] : "";
+                            $field_array['task_responsibility_id'] = isset($task_responsibility_id[$key][$keyA][$keyQ][$keyRepeatQ]) ? $task_responsibility_id[$key][$keyA][$keyQ][$keyRepeatQ] : "";
+                            $field_array['nc_remark'] = isset($nc_remark[$key][$keyA][$keyQ][$keyRepeatQ]) ? $nc_remark[$key][$keyA][$keyQ][$keyRepeatQ] : "";
+                            $field_array['marked_nc_type'] = isset($marked_nc_type[$key][$keyA][$keyQ][$keyRepeatQ]) ? $marked_nc_type[$key][$keyA][$keyQ][$keyRepeatQ] : 0;
+
+                            //@kiran@11082023 - Action-new workflow
+                            $field_array['workflow_type'] = isset($workflow_type[$key][$keyA][$keyQ][$keyRepeatQ]) ? $workflow_type[$key][$keyA][$keyQ][$keyRepeatQ] : 0;
+                            $field_array['workflow_userids'] = "";
+                            if ($field_array['workflow_type']) {
+                                $field_array['workflow_userids'] = isset($workflow_userids[$key][$keyA][$keyQ][$keyRepeatQ]) ? $workflow_userids[$key][$keyA][$keyQ][$keyRepeatQ] : "";
+                                if (isset($workflow_target_date[$key][$keyA][$keyQ][$keyRepeatQ]) && $workflow_target_date[$key][$keyA][$keyQ][$keyRepeatQ]) :
+                                    $field_array['task_target_date'] = $workflow_target_date[$key][$keyA][$keyQ][$keyRepeatQ];
+                                endif;
+                                if (isset($workflow_manual_targetdate[$key][$keyA][$keyQ][$keyRepeatQ]) && $workflow_manual_targetdate[$key][$keyA][$keyQ][$keyRepeatQ]) :
+                                    $field_array['task_target_date'] = $workflow_manual_targetdate[$key][$keyA][$keyQ][$keyRepeatQ];
+                                endif;
+                                if (isset($workflow_manual_user_id[$key][$keyA][$keyQ][$keyRepeatQ]) && $workflow_manual_user_id[$key][$keyA][$keyQ][$keyRepeatQ]) :
+                                    $field_array['task_responsibility_id'] = $workflow_manual_user_id[$key][$keyA][$keyQ][$keyRepeatQ];
+                                endif;
+                                if (isset($workflow_ncform_id[$key][$keyA][$keyQ][$keyRepeatQ]) && $workflow_ncform_id[$key][$keyA][$keyQ][$keyRepeatQ]) :
+                                    $field_array['workflow_ncform_id'] = $workflow_ncform_id[$key][$keyA][$keyQ][$keyRepeatQ];
+                                endif;
+                            }
+                            if (!$field_array['workflow_userids'] && !$field_array['task_responsibility_id']) :
+                                $field_array['is_nc_marked'] = 0;
+                            endif;
+                            //End@kiran@11082023
+                        }
+
+                        $field_array['is_value'] = isset($is_value[$key][$keyA][$keyQ][$keyRepeatQ]) ? $is_value[$key][$keyA][$keyQ][$keyRepeatQ] : 0;
+                        //add fvf_main_field_option_id #vipin@16Jan2024
+                        $field_array['fvf_main_field_option_id'] = isset($fvf_main_field_option_id[$key][$keyA][$keyQ][$keyRepeatQ]) ? $fvf_main_field_option_id[$key][$keyA][$keyQ][$keyRepeatQ] : 0;
+
+                        /* Hide question */
+                        if (isset($option_question_answer[$key][$keyA][$keyQ][$keyRepeatQ]) && $option_question_answer[$key][$keyA][$keyQ][$keyRepeatQ] !== '') {
+
+                            $option_question_answer_pass = array();
+                            $option_question_answer_new = array_filter((is_array($option_question_answer[$key][$keyA][$keyQ][$keyRepeatQ]) ? $option_question_answer[$key][$keyA][$keyQ][$keyRepeatQ] : []), function ($optFilterValue) {
+                                return $optFilterValue !== false && $optFilterValue !== null && $optFilterValue !== '';  // Remove false, null, and empty strings
+                            });
+
+                            if ($option_question_answer_new) {
+                                foreach ($option_question_answer_new as $keyoq => $value_opq) {
+                                    if ($value_opq !== '') {
+                                        $ar_add = array();
+                                        $ar_add['fvf_main_op_quest_answer'] = $value_opq;
+                                        $ar_add['fvf_main_op_quest_answer_remark'] = '';
+                                        $ar_add['answer_type'] = $answer_type[$key][$keyA][$keyQ][$keyRepeatQ][$keyoq];
+                                        $ar_add['opt_question_name'] = $opt_question_name[$key][$keyA][$keyQ][$keyRepeatQ][$keyoq];
+                                        $ar_add['opt_question_id'] = $opt_question_id[$key][$keyA][$keyQ][$keyRepeatQ][$keyoq];
+                                        $ar_add['is_value'] = $is_value_hideq[$key][$keyA][$keyQ][$keyRepeatQ][$keyoq];
+
+                                        //@mitesh@31012025 #StoreHiddenQuestionId
+                                        $ar_add['ans_opt_question_id'] = $ans_opt_question_id[$key][$keyA][$keyQ][$keyRepeatQ][$keyoq];
+                                        $ar_add['ans_opt_question_value'] = $ans_opt_question_value[$key][$keyA][$keyQ][$keyRepeatQ][$keyoq];
+                                        $ar_add['fvf_main_op_quest_audit_id'] = $fvf_main_op_quest_audit_id[$key][$keyA][$keyQ][$keyRepeatQ][$keyoq];//@mitesh@02072025#HiddenQuestionDrillDown
+                                        $ar_add['answer_remark'] = $hidden_answer_remark[$key][$keyA][$keyQ][$keyRepeatQ][$keyoq];//@mitesh@24072025#NextLevelHiddenQuestionRemark
+
+                                        $option_question_answer_pass[] = $ar_add;
+                                    }
+                                }
+                            } else { //When answer object is empty -- Case - Checkbox - all relational checkbox are unchecked @mitesh@19092024
+                                $option_question_ids = is_array($opt_question_id[$key][$keyA][$keyQ][$keyRepeatQ]) ? array_filter($opt_question_id[$key][$keyA][$keyQ][$keyRepeatQ]) : [];
+                                foreach ($option_question_ids as $keyoq => $value_opq) {
+                                    if ($value_opq) {
+                                        $ar_add = array();
+                                        $ar_add['fvf_main_op_quest_answer'] = '';
+                                        $ar_add['fvf_main_op_quest_answer_remark'] = '';
+                                        $ar_add['answer_type'] = $answer_type[$key][$keyA][$keyQ][$keyRepeatQ][$keyoq];
+                                        $ar_add['opt_question_name'] = $opt_question_name[$key][$keyA][$keyQ][$keyRepeatQ][$keyoq];
+                                        $ar_add['opt_question_id'] = $opt_question_id[$key][$keyA][$keyQ][$keyRepeatQ][$keyoq];
+                                        $ar_add['is_value'] = $is_value_hideq[$key][$keyA][$keyQ][$keyRepeatQ][$keyoq];
+
+                                        //@mitesh@31012025 #StoreHiddenQuestionId
+                                        $ar_add['ans_opt_question_id'] = $ans_opt_question_id[$key][$keyA][$keyQ][$keyRepeatQ][$keyoq];
+                                        $ar_add['ans_opt_question_value'] = $ans_opt_question_value[$key][$keyA][$keyQ][$keyRepeatQ][$keyoq];
+                                        $ar_add['fvf_main_op_quest_audit_id'] = $fvf_main_op_quest_audit_id[$key][$keyA][$keyQ][$keyRepeatQ][$keyoq]; //@mitesh@02072025#HiddenQuestionDrillDown
+                                        $ar_add['answer_remark'] = $hidden_answer_remark[$key][$keyA][$keyQ][$keyRepeatQ][$keyoq];//@mitesh@24072025#NextLevelHiddenQuestionRemark
+                                        $option_question_answer_pass[] = $ar_add;
+                                    }
+                                }
+                            }
+
+                            $field_array['option_question_answer'] = $option_question_answer_pass;
+                        }
+                        /* Hide question end */
+
+                        $data_ar[] = $field_array;
+                    }
                 }
 
                 $question_ar[] = $data_ar;
@@ -1362,6 +1382,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
 
             $form_answer_json[] = $array_final;
         }
+
         $fvf_section_id_audit = $fvf_section_id_audit ? $fvf_section_id_audit : "";
         // add "proxy_date"=>$proxy_date,"proxydate_question"=>$proxydate_question, #vipin@13Apr2023 
         $post_data = array("user_id" => $this->user_id, "module_id" => $this->module_id, "fvf_main_form_id" => $fvf_main_form_id, "auditor_signature_base64" => $auditor_signature, "fvf_section_id" => $fvf_section_id_audit, "fvf_main_audit_id" => $fvf_main_audit_id, "fvf_schedule_id" => $fvf_schedule_id, "sku_id" => $sku_id, "site_id" => $site_id, "plant_id" => $plant_id, "area_id" => $area_id, "line_id" => $line_id, "resource_id" => $resource_id, "resource_question" => $resource_question, "form_unique_number" => $form_unique_number, "proxy_date" => $proxy_date, "proxydate_question" => $proxydate_question, "sku_question" => $sku_question, "form_answer_json" => json_encode($form_answer_json));
@@ -1394,6 +1415,24 @@ class FormViaFormWebAuditNewController extends CI_Controller
             $post_data['last_section_repeat_id'] = $last_section_repeat_id; 
         }
 
+        //@mitesh@27052025#AllowEditSecondaryForm
+        if($last_question_repeat_id)
+        {
+            $post_data['question_repeat_id'] = $last_question_repeat_id; 
+        }
+
+        //@mitesh@16092025#FeatureAuditEdit
+        if($section_repeat_id != "")
+        {
+            $post_data['section_repeat_id'] = $section_repeat_id; 
+        }
+
+        $section_repeat_id_repeatqn = $this->input->post('section_repeat_id_repeatqn'); //@mitesh@18092025#PassRepeatQuestionId
+        if($section_repeat_id_repeatqn)
+        {
+            $post_data['section_repeat_id_repeatqn'] = $section_repeat_id_repeatqn;
+        }
+        
         if ($audit_duration) {
             $post_data['audit_duration'] = time() - $audit_duration;
         }
@@ -1454,7 +1493,10 @@ class FormViaFormWebAuditNewController extends CI_Controller
             $post_data['externalJsonData'] = json_encode($data2);
         }
         //end@mitesh@27052025#ExternalAPI_Decode_Json
-        
+
+        $reference_screen_name = $this->input->post('reference_screen_name'); #@mitesh@23092025
+
+        // echo "<pre>";print_r($post_data); die;
         $url = site_url() . "api/v3/formviaform/mainform/audit/insert/repeatsection";
         $api_response = $this->Sitefunction->callAPI("POST", $url, $post_data, $this->Authorization, "return_status");
 
@@ -1519,7 +1561,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                 $ajaxResponse['status'] = true;
                 $ajaxResponse['message'] = $api_response->message;
                 $ajaxResponse['redirect_from'] = 4;
-                $ajaxResponse['redirection_url'] = site_url($openURLRedirection);
+                $ajaxResponse['redirection_url'] = ($backbtn && $reference_screen_name == "audit_detail_screen")?$backUrl:site_url($openURLRedirection);
                 $this->sendSaveAuditAjaxResponse($ajaxResponse);
             } else {
                 redirect($openURLRedirection);
@@ -1537,7 +1579,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                         $ajaxResponse['status'] = true;
                         $ajaxResponse['message'] = $api_response->message;
                         $ajaxResponse['redirect_from'] = 5;
-                        $ajaxResponse['redirection_url'] = site_url($responseRedirection);
+                        $ajaxResponse['redirection_url'] = ($backbtn && $reference_screen_name == "audit_detail_screen")?$backUrl:site_url($responseRedirection);
                         $this->sendSaveAuditAjaxResponse($ajaxResponse);
                     } else {
                         redirect($responseRedirection);
@@ -1548,7 +1590,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                         $ajaxResponse['status'] = true;
                         $ajaxResponse['message'] = $api_response->message;
                         $ajaxResponse['redirect_from'] = 6;
-                        $ajaxResponse['redirection_url'] = site_url($responseRedirection);
+                        $ajaxResponse['redirection_url'] = ($backbtn && $reference_screen_name == "audit_detail_screen") ? $backUrl : site_url($responseRedirection);
                         $this->sendSaveAuditAjaxResponse($ajaxResponse);
                     } else {
                         redirect($responseRedirection);
@@ -1567,7 +1609,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                     $ajaxResponse['status'] = true;
                     $ajaxResponse['message'] = $api_response->message;
                     $ajaxResponse['redirect_from'] = 7;
-                    $ajaxResponse['redirection_url'] = site_url($redirectionUrl);
+                    $ajaxResponse['redirection_url'] = ($backbtn && $reference_screen_name == "audit_detail_screen") ? $backUrl : site_url($redirectionUrl);
                     $this->sendSaveAuditAjaxResponse($ajaxResponse);
                 } else {
                     redirect($redirectionUrl);
@@ -1583,7 +1625,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                         $ajaxResponse['status'] = true;
                         $ajaxResponse['message'] = $api_response->message;
                         $ajaxResponse['redirect_from'] = 8;
-                        $ajaxResponse['redirection_url'] = site_url($responseRedirection);
+                        $ajaxResponse['redirection_url'] = ($backbtn && $reference_screen_name == "audit_detail_screen") ? $backUrl : site_url($responseRedirection);
                         $this->sendSaveAuditAjaxResponse($ajaxResponse);
                     } else {
                         redirect($responseRedirection);
@@ -1596,7 +1638,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                         $ajaxResponse['status'] = true;
                         $ajaxResponse['message'] = $errorMessage;
                         $ajaxResponse['redirect_from'] = 9;
-                        $ajaxResponse['redirection_url'] = site_url($responseRedirection);
+                        $ajaxResponse['redirection_url'] = ($backbtn && $reference_screen_name == "audit_detail_screen") ? $backUrl : site_url($responseRedirection);
                         $this->sendSaveAuditAjaxResponse($ajaxResponse);
                     } else {
                         redirect($responseRedirection); //@mitesh@22072024 - saveasdraft
@@ -1610,7 +1652,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                     $ajaxResponse['status'] = true;
                     $ajaxResponse['message'] = $errorMessage;
                     $ajaxResponse['redirect_from'] = 10;
-                    $ajaxResponse['redirection_url'] = site_url($redirect_url);
+                    $ajaxResponse['redirection_url'] = ($backbtn && $reference_screen_name == "audit_detail_screen") ? $backUrl : site_url($redirect_url);
                     $this->sendSaveAuditAjaxResponse($ajaxResponse);
                 } else {
                     redirect($redirect_url);
@@ -1622,7 +1664,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                     $ajaxResponse['status'] = true;
                     $ajaxResponse['message'] = $errorMessage;
                     $ajaxResponse['redirect_from'] = 11;
-                    $ajaxResponse['redirection_url'] = site_url($responseRedirection);
+                    $ajaxResponse['redirection_url'] = ($backbtn && $reference_screen_name == "audit_detail_screen") ? $backUrl : site_url($responseRedirection);
                     $this->sendSaveAuditAjaxResponse($ajaxResponse);
                 } else {
                     redirect($responseRedirection);
@@ -1829,7 +1871,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                             $ajaxResponse['status'] = true;
                             $ajaxResponse['message'] = $successMessage;
                             $ajaxResponse['redirect_from'] = 22;
-                            $ajaxResponse['redirection_url'] = site_url($responseRedirection);
+                            $ajaxResponse['redirection_url'] = ($backbtn && $reference_screen_name == "audit_detail_screen") ? $backUrl : site_url($responseRedirection);
                             $this->sendSaveAuditAjaxResponse($ajaxResponse);
                         } else {
                             $this->session->set_flashdata('success', $successMessage);
@@ -3612,6 +3654,8 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $section_id = $this->input->post('section_id');
         $clone_id = $this->input->post('clone_id');
         $clone_id = $clone_id ? $clone_id : 0;
+        $question_counter = $this->input->post('question_counter');//@mitesh@10092025#RepeatQuestion
+        $question_counter = $question_counter ? $question_counter : 0;//@mitesh@10092025#RepeatQuestion
         $fvf_main_ans_id = $this->input->post('fvf_main_ans_id');
         $fvf_main_ans_id = $fvf_main_ans_id ? $fvf_main_ans_id : '';
         $rel_option_id = $this->input->post('rel_option_id');
@@ -3629,6 +3673,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                     'form_via_form/webaudit/main/v3/hidden_question_list',
                     [
                         'uniqueSectionCount' => $clone_id,
+                        'uniqueQuestionCount' => $question_counter, //@mitesh@10092025#RepeatQuestion
                         'option_questions' => $question_data->Root->records,
                         'question_id' => $question_id,
                         'section_id' => $section_id,
@@ -3694,6 +3739,69 @@ class FormViaFormWebAuditNewController extends CI_Controller
         }
         echo json_encode($response);
     }
+
+    //@kiran@02092025#isrepeatquestion - Repeat Question Button
+    public function cloneQuestion(){
+        $response = [
+            'status' => false
+        ];
+        $formId = $this->input->post('form_id');
+        $sectionId = $this->input->post('section_id');
+        $question_id = $this->input->post('question_id');
+        $repeat_section_count = $this->input->post('repeat_section_count');
+        $question_repeat_no = $this->input->post('question_repeat_no');
+        // @mitesh@16042025#RepeatSectionApiCall - New parameter passed from view page - ajax call - repeat section time 
+        $fvf_main_audit_id = $this->input->post('fvf_main_audit_id');
+        $is_clone_icon = $this->input->post('is_clone_icon');
+        $is_draft_audit = $this->input->post('is_draft_audit');
+        $linked_mainaudit_id = $this->input->post('linked_mainaudit_id');
+        $question_count = $this->input->post('question_count');
+        $apiQuestionSelectedAnswers = $this->input->post('api_question_selected_answers');//To Exclude Selected API Answer Type's answers @mitesh@15092025#API_ExcludeSameOptionInRepeatQuestion
+
+        $is_open_url = $this->input->post('is_open_url');
+
+        if ($formId && $sectionId && $question_id) {
+
+            //$url = site_url() . "api/v3/formviaform/questions?fvf_main_form_id=" . $formId . "&user_id=" . $this->user_id . "&fvf_section_id=" . $sectionId;#This line commented by@mitesh@16042025#RepeatSectionApiCall - To call same api during repeat section as same as page loading 
+            $url = site_url() . "api/v3/formviaform/questions?fvf_main_form_id=" . $formId . "&user_id=" . $this->user_id . "&fvf_section_id=" . $sectionId . "&fvf_main_audit_id=" . $fvf_main_audit_id . "&is_clone_icon=" . $is_clone_icon . "&is_draft_audit=$is_draft_audit&linked_mainaudit_id=$linked_mainaudit_id&is_open_url=$is_open_url&fvf_main_field_id=$question_id"; //@mitesh@saveasdraft@30072024 -- added lined_main_audit_id to check if linked main audit id draft exist or not - to show draft popup 
+
+            $apiData = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
+            if ($apiData && isset($apiData->section_data) && isset($apiData->section_data[0])) {
+                $other_data = $apiData->other_data; #@mitesh@16012025 - #Answer_Formula
+
+                $mainFormlist = $this->Sitefunction->getIdWiseData("form_via_form_main_forms", "fvf_main_form_id", $formId);
+                $columnstyle = $mainFormlist->fvf_main_form_style == 1 ? 'col-md-12' : ($mainFormlist->fvf_main_form_style == 2 ? 'col-md-6' : 'col-md-4');
+
+                $url  = site_url() . "api/v1/checksheet/audit/task/responsibility_list?user_id=" . $this->user_id . "&module_id=" . $this->module_id . "&form_id=" . $formId;
+                $apidata_responsbility = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
+
+                $value_sec = $apiData->section_data[0];
+                $view = $this->load->view("form_via_form/webaudit/main/v3/formviaform_mainform_question_item", [
+                    'main_form_data' => $mainFormlist, #@mitesh@29012025 - For disable serial number 
+                    'value_sec' => $value_sec,
+                    'numberid' => $question_repeat_no,
+                    'uniqueQuestionCount' => ($question_repeat_no-1),
+                    'value' => $value_sec->question_data[0], // only for clone question
+                    'uniqueSectionCount' => $repeat_section_count,
+                    'question_count' => 1,
+                    'columnstyle' => $columnstyle,
+                    'responsibility_list' => $apidata_responsbility,
+                    'other_data' => $other_data, #@mitesh@16012025 - #Answer_Formula
+                    'repeat_section_call' => 1, #@mitesh@30012025 - #TotalScroreRepeatSection
+                    'question_count' => ($question_count."_1"),
+                    'is_repeat_question' => 1,
+                    'api_question_selected_answers'=>$apiQuestionSelectedAnswers //@mitesh@15092025#API_ExcludeSameOptionInRepeatQuestion
+                ], true);
+
+                $response = [
+                    'status' => true,
+                    'view' => $view
+                ];
+            }
+        }
+        echo json_encode($response);
+    }
+    //end@kiran@02092025
 
     public function getNumberHtml()
     {

@@ -32,14 +32,14 @@ $this->load->view("layout/header");
                                 <h3 class="m-portlet__head-text">
                                     Process <?= ($process_type == 1 ? 'Categorization - Question Level' : ($process_type == 3 ? 'Edit Disable Conditions' : ($process_type == 4 ? 'Termination Question-level' : 'Termination Form-level'))); ?> (<?= $left_form_data->fvf_main_form_name; ?>)
                                 </h3>
-                                <a href="<?= $url_back; ?>" class="btn btn-white" style="background-color:#F2F3F8; position: absolute; right: 20px; z-index: 1; padding: 12px 18px 0px; margin-top:15px;margin-right:15px; visibility: visible;">Back</a>
+                                <a href="<?= $url_back; ?>" class="btn btn-white" style="background-color:#F2F3F8; position: absolute; right: 20px; z-index: 1; padding: 10px; margin-top:15px;margin-right:15px; visibility: visible;width:60px">Back</a>
 
                             </div>
                             <?php if ($process_type == 2): ?>
-                                <a class="btn btn-primary float-right" href="<?= site_url(); ?>admin/formviaform/process-categorization/question-level/<?= $form_id ?>?left_form_id=<?= $left_form_id ?>&process_type=4" style="margin-top: -4rem;">Process Termination Question Level</a>
+                                <a class="btn btn-primary float-right" href="<?= site_url(); ?>admin/formviaform/process-categorization/question-level/<?= $form_id ?>?left_form_id=<?= $left_form_id ?>&process_type=4" style="margin-top: -47px;margin-right:65px">Process Termination Question Level</a>
                             <?php endif; ?>
                             <?php if ($process_type == 4): ?>
-                                <a class="btn btn-primary float-right" href="<?= site_url(); ?>admin/formviaform/process-categorization/question-level/<?= $form_id ?>?left_form_id=<?= $left_form_id ?>&process_type=2" style="margin-top: -4rem;">Process Termination Form Level</a>
+                                <a class="btn btn-primary float-right" href="<?= site_url(); ?>admin/formviaform/process-categorization/question-level/<?= $form_id ?>?left_form_id=<?= $left_form_id ?>&process_type=2" style="margin-top: -47px;margin-right:65px">Process Termination Form Level</a>
                             <?php endif; ?>
                         </div>
                     </div>

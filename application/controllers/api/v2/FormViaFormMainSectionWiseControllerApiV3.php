@@ -701,6 +701,10 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             //@kiran@03092025#reschedulebutton - 394460
             $botref_schedule_id = trim($this->input->post("botref_schedule_id"));
 
+            //@kiran@16092025#isrepeatquestion- Repeat Question Button - Store repeat section index in case of section repeated from audit detail screen
+            $section_repeat_id_repeatqn = trim($this->input->post("section_repeat_id"));
+            //end@kiran
+
             if(!$user_id || !$fvf_main_form_id || !$form_answer_json)
             {
                 $status = 'incomplete';
@@ -915,7 +919,6 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
 
             if($fvf_main_audit_id):
                 $audit_data = $this->Sitefunction->fetchData("form_via_form_main_audits",array("fvf_main_audit_id"=>$fvf_main_audit_id),"audit_duration,is_draft_save")[0] ?? "";
-                
                 //@kiran@18072025 - Code added to resolve the audit remain in draft even after submittted all sections
                 if(
                     !$isAuditEditMode && 
@@ -923,7 +926,8 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                     !$is_resubmit_icon && 
                     $audit_data && 
                     $audit_data->is_draft_save == 0 &&
-                    !$linked_mainaudit_id
+                    !$linked_mainaudit_id &&
+                    $section_repeat_id_repeatqn =='' //@kiran@19092025 - IF user repeat question from detail screen then this no need to check below condition
                 ){
                     $status = "error";
                     $message = "This audit has already been submitted. You can check it in the activity screen.";
@@ -1148,6 +1152,12 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                     //@kiran@27052025 - 385905 - Audit Level Edit in Secondary form (repeat section) as well same as main form - API
                     $section_repeat_id = $last_section_repeat_id ? ( (int)$last_section_repeat_id + (int)$key_q) : $key_q;
 
+                    //@kiran@16092025#isrepeatquestion- Repeat Question Button - To hide repeat section button
+                    if($section_repeat_id_repeatqn){
+                        $section_repeat_id = $section_repeat_id_repeatqn;
+                    }
+                    //end
+
                     foreach ($value_question as $key_qvalue => $value) {
 
                         if(!$value->answer && $value->answer != 0):
@@ -1187,9 +1197,13 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                             $this->copyClonnedAuditAssets($value,$argcopy);
                         }
                         //End
+                        
+                        //@kiran@08092025 - 394296 - Feature - Repeat question feature to added - Admin & API (Store User_id based on answer_json user_id parameter)
+                        $answer_user_id = $value->user_id ? $value->user_id : $user_id;
+                        //end@kiran
 
                         $insert_ar = array(
-                            "user_id"=>$user_id,
+                            "user_id"=>$answer_user_id,
                             "fvf_main_form_id"=>$fvf_main_form_id,
                             "fvf_main_audit_id"=>$fvf_main_audit_id,
                             "fvf_main_field_id"=>$value->fvf_main_field_id,
@@ -1207,6 +1221,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                             "fvf_section_name"=>$fvf_section_name ? $fvf_section_name : "",
                             "is_value"=>isset($value->is_value) ? $value->is_value : NULL,
                             "section_repeat_id"=>$section_repeat_id,
+                            "question_repeat_id" => $value->question_repeat_id ? $value->question_repeat_id : 0, //@kiran@18092025#isrepeatquestion
                             "is_rnc"=>$value->is_rnc ?? 0,
                             "is_improvement"=>$value->is_improvement ?? 0,
                             "answer_number_value"=>$value->answer_number_value ?? null,
@@ -1369,7 +1384,9 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                             !$isCloneAudit &&
                             !$is_resubmit_icon &&
                             !empty($fvf_main_audit_id) &&
+                            !$value->question_repeat_id && //@kiran@18092025#isrepeatquestion
                             $formdata->is_section_show == 1 &&
+                            !$value->repeat_question_index &&
                             !empty($fvf_section_id)
                         ) {
                             $draftAnswerWhere = [
@@ -1443,7 +1460,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                         
                         if($is_material_qty_add):
                             $flag_material = $value->is_value_operation ?? 1;
-                            $material_stock = array("material_id"=>$material_data->material_id,"quantity"=>$value->is_value,"user_id"=>$user_id,"flag"=>$flag_material,"answer_id"=>$audited_id,"audit_id"=>$fvf_main_audit_id,"form_id"=>$fvf_main_form_id);
+                            $material_stock = array("material_id"=>$material_data->material_id,"quantity"=>$value->is_value,"user_id"=>$answer_user_id,"flag"=>$flag_material,"answer_id"=>$audited_id,"audit_id"=>$fvf_main_audit_id,"form_id"=>$fvf_main_form_id);
                             if($value->is_value_approval):
                                 $material_stock['is_approved'] = 2; // Not approved
                             endif;
@@ -1451,7 +1468,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                         endif;
 
                         if($audited_id && isset($value->option_question_answer) && $value->option_question_answer){
-                            $insert_arg = array("option_question_answer"=>$value->option_question_answer,"audit_id"=>$audited_id,"user_id"=>$user_id,"company_id"=>$decodedToken->company_id,'isDraft'=>$isDraft);//@mitesh-saveasdraft
+                            $insert_arg = array("option_question_answer"=>$value->option_question_answer,"audit_id"=>$audited_id,"user_id"=>$answer_user_id,"company_id"=>$decodedToken->company_id,'isDraft'=>$isDraft);//@mitesh-saveasdraft
                             //$insert_arg = array("option_question_answer"=>$value->option_question_answer,"audit_id"=>$audited_id,"user_id"=>$user_id,"company_id"=>$decodedToken->company_id); //@mitesh-before_saveasdraft
                             $this->insertFvFOptionQuestionAudit($insert_arg);
                         }
@@ -1747,7 +1764,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 "answer_type"=>$value->answer_type,
                 //"fvf_main_op_quest_answer"=>isset($value->fvf_main_op_quest_answer) && ($value->fvf_main_op_quest_answer == 0 || $value->fvf_main_op_quest_answer) ? $value->fvf_main_op_quest_answer : "",
                 "fvf_main_op_quest_answer" => ($value->fvf_main_op_quest_answer !=='' && $value->fvf_main_op_quest_answer != null) ? $value->fvf_main_op_quest_answer : "",//@kiran@21102024 //@kiran@19112024 - null check added
-                "fvf_main_op_quest_answer_remark"=>$value->fvf_main_op_quest_answer_remark ?? "",
+                //"fvf_main_op_quest_answer_remark"=>$value->fvf_main_op_quest_answer_remark ?? "",
                 "is_value"=>$value->is_value ? $value->is_value : NULL,
                 "created_at"=>CURRENT_DATETIME
             );

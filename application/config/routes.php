@@ -3854,5 +3854,8 @@ $route['admin/formviaform/main/field/store/new/sectionwise/excelupload/new'] = '
 $route['admin/formviaform/main/checksheet-control/get-hidden-questions'] = 'admin/form_via_form/FormViaFormMainQuestionController/getHiddenQuestions';
 $route['admin/formviaform/main/hidden-question/assign'] = 'admin/form_via_form/FormViaFormMainQuestionController/saveHiddenQuestions';
 //end@mitesh@24092025#HiddenQuestionAnswerInAuditDetailCard
+// @mitesh@03092025
+$route['admin/web/formviaform/main/form/repeat-question'] = 'admin/form_via_form/webaudit/v3web/FormViaFormWebAuditNewController/cloneQuestion';
+// end@mitesh@03092025
 
 ?>
