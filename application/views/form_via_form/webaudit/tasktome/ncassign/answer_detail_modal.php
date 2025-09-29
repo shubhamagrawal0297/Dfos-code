@@ -34,15 +34,28 @@
                         <strong>Remark:</strong> <?= htmlspecialchars($qnAnswerData->answer_remark ?? '') ?>
                     </div>
                     <?php if (!empty($qnAnswerData->answer_image)): ?>
+                        <div class="mb-2">
+                        <strong>Answer Image:</strong><br>
                         <?php 
                             $multi_ans = explode(',', $qnAnswerData->answer_image);
                             foreach($multi_ans as $img): 
                         ?>
-                            <div class="mb-2">
-                                <strong>Answer Image:</strong><br>
-                                <img src="<?= htmlspecialchars($img) ?>" alt="Answer Image" style="max-width:20%;height:auto;">
-                            </div>
+                            <img src="<?= htmlspecialchars($img) ?>" alt="Answer Image" style="max-width:20%;width:20%;height:auto;">
                         <?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
+
+                    <?php if ($qnAnswerData->answer_attachment && $qnAnswerData->answer_attachment_fileurl) : ?>
+                        <div class="mb-2">
+                            <strong>Attachment : </strong>
+                            <?php
+                            if (!empty($qnAnswerData->answer_attachment_fileurl)) {
+                            ?>
+                                <a href="<?= $qnAnswerData->answer_attachment_fileurl; ?>" target="_blank">View Attachment</a>
+                            <?php
+                            }
+                            ?>
+                        </div>
                     <?php endif; ?>
 
                     <?php if (!empty($qnAnswerData->option_audit)): ?>

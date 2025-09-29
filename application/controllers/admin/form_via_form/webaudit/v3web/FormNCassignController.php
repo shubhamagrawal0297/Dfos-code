@@ -251,7 +251,6 @@ class FormNCassignController extends CI_Controller{
         $data = [];
         $url = site_url() . "api/v3/formviaform/audit-detail/".$fvf_main_audit_id."?user_id=" . $this->user_id . "&fvf_main_ans_id=" . $answer_id;
         $apiData = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
-        print_r($apiData);
         $data['answerData'] = !empty($apiData->audit_detail) ? $apiData->audit_detail[0] : false;
         $data['fvf_main_ans_id'] = $answer_id;
         $this->load->view('form_via_form/webaudit/tasktome/ncassign/answer_detail_modal',$data);
