@@ -31,7 +31,7 @@
                         <strong>Observation by:</strong> <?= htmlspecialchars($qnAnswerData->answer_submitted_by_name ?? '') ?>
                     </div>
                     <div class="mb-2">
-                        <strong>Remark:</strong> <?= htmlspecialchars($qnAnswerData->answer_remark ?? '') ?>
+                        <strong>Obsevation:</strong> <?= htmlspecialchars($qnAnswerData->answer_remark ?? '') ?>
                     </div>
                     <?php if (!empty($qnAnswerData->answer_image)): ?>
                         <div class="mb-2">
