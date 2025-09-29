@@ -242,7 +242,7 @@ class Form_audit_model extends CI_Model
         }
         $auditData = $query->row();
 
-        $sections = $this->getAuditedSections($auditData->fvf_main_audit_id, $auditData->fvf_main_form_id, $arg->fvf_section_id);
+        $sections = $this->getAuditedSections($auditData->fvf_main_audit_id, $auditData->fvf_main_form_id, $arg->fvf_section_id , $arg->fvf_main_ans_id);
         if (!$sections) :
             return false;
         endif;
@@ -603,7 +603,7 @@ class Form_audit_model extends CI_Model
         }
         return $res->result();
     }
-    function getAuditedSections($audit_id, $form_id, $fvf_section_id = null)
+    function getAuditedSections($audit_id, $form_id, $fvf_section_id = null , $fvf_main_ans_id = null)
     {
         $this->db->select('fs.fvf_section_id, fs.fvf_section_name,a.fvf_main_audit_id,a.section_repeat_id,fs.is_repeat_section,a.user_id as section_auditor_id,fs.is_repeat_label,a.section_repeat_id');
         $this->db->from('form_via_form_main_audit_answers a');
@@ -617,6 +617,11 @@ class Form_audit_model extends CI_Model
         if ($fvf_section_id) :
             $this->db->where("fs.fvf_section_id", $fvf_section_id);
         endif;
+        //@kiran@29092025#specificanswerdetail
+        if($fvf_main_ans_id){
+            $this->db->where("a.fvf_main_ans_id", $fvf_main_ans_id);
+        }
+        //end
         $this->db->group_by('fs.fvf_section_id');
 
         //@kiran@04062024#repeatsectiondetail - Bug - Repeat section showing data in single section
@@ -629,7 +634,7 @@ class Form_audit_model extends CI_Model
     function getAuditedQuestions($audit_id, $section_id, $section_repeat_id = null, $arg = null)
     {
         //@kiran@17102024#answerreferenceaudit - Two column added in select is_answer_reference_audit,reference_audit_id
-        $this->db->select('a.fvf_main_ans_id,a.fvf_main_field_id,a.fvf_main_field_name,a.fvf_main_field_type,a.answer,a.answer_image,a.answer_remark,a.answer_number_value,a.is_value,a.is_nc_marked,a.is_na,qn.scoring_max_range,qn.number_min_range,qn.number_max_range,a.fvf_main_field_option_id,qn.qrcode_type,a.is_nc_hold,a.user_id,a.task_status,a.answer_attachment,qn.is_displayIn_QR,qn.is_answer_reference_audit,a.reference_audit_id,qn.number_value_label,qn.answer_remark_label'); //@Mitesh02052025#feature_question_remark - qn.number_value_label Two param added to get dynamic label value //@kiran@03072025#feature_answer_remark_label
+        $this->db->select('a.fvf_main_ans_id,a.fvf_main_field_id,a.fvf_main_field_name,a.fvf_main_field_type,a.answer,a.answer_image,a.answer_remark,a.answer_number_value,a.is_value,a.is_nc_marked,a.is_na,qn.scoring_max_range,qn.number_min_range,qn.number_max_range,a.fvf_main_field_option_id,qn.qrcode_type,a.is_nc_hold,a.user_id,a.task_status,a.answer_attachment,qn.is_displayIn_QR,qn.is_answer_reference_audit,a.reference_audit_id,qn.number_value_label,qn.answer_remark_label,qn.fvf_max_question_number'); //@Mitesh02052025#feature_question_remark - qn.number_value_label Two param added to get dynamic label value //@kiran@03072025#feature_answer_remark_label
         $this->db->from('form_via_form_main_audit_answers a');
         $this->db->join('form_via_form_main_fields qn', 'qn.fvf_main_field_id = a.fvf_main_field_id');
         $this->db->where([
@@ -638,6 +643,12 @@ class Form_audit_model extends CI_Model
             'a.deleted_at' => '0000-00-00 00:00:00'
             //'qn.is_hide_question' => 0,
         ]);
+
+        //@kiran@29092025#specificanswerdetail
+        if($arg->fvf_main_ans_id){
+            $this->db->where("a.fvf_main_ans_id", $arg->fvf_main_ans_id);
+        }
+        //end
 
         //@kiran@23032024 - Activity detail answer object blank //@kiran@27062025-389282 - Improvement - Audit QR Details with Display Conditional Question Visibility.
         $this->db->where("(qn.is_hide_question = 0 OR qn.is_hide_question IS NULL)");

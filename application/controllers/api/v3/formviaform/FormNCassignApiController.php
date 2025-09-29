@@ -274,6 +274,9 @@ class FormNCassignApiController extends REST_Controller {
             //end
             
             $data = [];
+            $obtained_score = []; //Find obtained score percentage
+            $max_score = []; //Find obtained score percentage
+
             foreach ($audits as $audit) 
             {
                 $audit = $this->initializeApprovalFlags($audit);
@@ -332,8 +335,16 @@ class FormNCassignApiController extends REST_Controller {
                 endif;
                 //end
 
+                //Find obtained score percentage
+                $obtained_score[] = $audit->answer;
+                $max_score[] = $audit->fvf_max_question_number;
+
                 $data[] = $audit;
             }
+
+            //@kiran@29092025 - Find obtained score percentage
+            $obtained_score_percentage = $this->Form_ncassign_model->calculateObtainedScorePercentage(array_sum($obtained_score), array_sum($max_score));
+            //end@kiran
 
             return $this->response([
                 'status'  => 'success',
@@ -342,7 +353,8 @@ class FormNCassignApiController extends REST_Controller {
                     [
                         'audit_questions' => $data,
                         "closureform_questions" => $closureform_questions,
-                        "factoryAuditData" => $factoryAuditData
+                        "factoryAuditData" => $factoryAuditData,
+                        "obtained_score_percentage" => $obtained_score_percentage ?? null
                     ]
             ], 200);
 

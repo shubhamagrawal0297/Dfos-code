@@ -130,6 +130,7 @@ Class Form_ncassign_model extends CI_Model {
         a.answer_remark,
         a.closureform_audit_id,
         a.task_remark,
+        fs.fvf_max_question_number,
         (
             CASE 
                 WHEN 
@@ -142,6 +143,7 @@ Class Form_ncassign_model extends CI_Model {
         ')
         ->from('form_via_form_main_audit_answers a')
         ->join('form_via_form_main_audits adt','a.fvf_main_audit_id = adt.fvf_main_audit_id','inner')
+        ->join('form_via_form_main_fields fs','a.fvf_main_field_id = fs.fvf_main_field_id','inner')
         ->join('users u', 'a.task_responsibility_id = u.user_id', 'LEFT')
         ->join("($subquery) as latest", 'a.fvf_main_ans_id = latest.max_ans_id', 'inner') //@kiran@19092025 - Show last repeat question in each question
         ->where('a.deleted_at', '0000-00-00 00:00:00')
@@ -199,5 +201,14 @@ Class Form_ncassign_model extends CI_Model {
     }
 
     //end@kiran@09092025
+
+    //@kiran@29092025#ncassigntab_itc
+    function calculateObtainedScorePercentage($obtained_score, $max_score){
+        if($max_score > 0){
+            return round(($obtained_score / $max_score) * 100, 2);
+        }
+        return null;
+    }
+    //end@kiran@29092025#ncassigntab_itc
 }
 ?>

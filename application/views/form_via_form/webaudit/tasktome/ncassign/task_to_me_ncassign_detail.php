@@ -68,11 +68,15 @@
 				<div class="row">
                     <div class="col-md-12 mb-2">
                         <?php $this->load->view("layout/flash_messages"); ?>
+                        <div class="col-md-12 mb-3 row">
+                            <strong>Obtained score percentage : <?=$obtained_score_percentage ?? 0;?> </strong>
+                        </div>
                         <table class="table table-responsive table-bordered" id="sample_1">
                             <thead>
                                 <tr>
                                     <th>Section</th>
                                     <th>Question</th>
+                                    <th>Max score</th>
                                     <th>Score Obtained</th>
                                     <th>Observation</th>
                                     <th>NC assign</th>
@@ -118,7 +122,11 @@
                                 ?>
                                     <tr>
                                         <td><?= $answerData->fvf_section_name ?></td>
-                                        <td><?= $answerData->fvf_main_field_name ?></td>
+                                        <td>
+                                            <?= $answerData->fvf_main_field_name ?>
+                                            <button class="btn btn-sm btn-info view-detail-btn" type="button" rel="<?=$answerData->fvf_main_ans_id;?>" data-auditid="<?=$answerData->fvf_main_audit_id;?>">View Detail</button>
+                                        </td>
+                                        <td><?= $answerData->fvf_max_question_number ?></td>
                                         <td><?= $answerData->answer; ?></td>
                                         <td><?= $answerData->answer_remark ?></td>
                                         <td>
@@ -313,4 +321,38 @@
             $('.approval-detail-data').html('<div>No approval data available.</div>');
         }
     })
+
+    //@kiran@29092025 - View detail button click handler
+    $(".view-detail-btn").on('click', function(e) {
+        e.preventDefault();
+        let modalContainer = $('#modalContainer');
+        // Clear any existing modal content
+        modalContainer.html('');
+        let answer_id = $(this).attr('rel');
+        let fvf_main_audit_id = $(this).attr('data-auditid');
+        if(!answer_id) {
+            alert('Invalid answer ID.');
+            return;
+        }
+        // Assign NC button click handler
+        let urlcall = '<?= site_url() ?>admin/web/formviaform/tasktome/get_answerdetail_model/' + answer_id;
+        $.ajax({
+            url: urlcall,
+            type: 'POST',
+            data: {fvf_main_audit_id : fvf_main_audit_id},
+            success: function(response) {
+                $("body").append(response);
+                // Show the modal
+                $('#answerdetailmodal_' + answer_id).modal('show');
+                // Remove the modal from the DOM when it's closed
+                $('#answerdetailmodal_' + answer_id).on('hidden.bs.modal', function () {
+                    $(this).remove();
+                });
+            },
+            error: function() {
+                alert('Failed to load the modal. Please try again.');
+            }
+        });
+    });
+
 </script>

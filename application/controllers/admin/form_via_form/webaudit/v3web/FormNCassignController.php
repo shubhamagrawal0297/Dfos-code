@@ -70,6 +70,7 @@ class FormNCassignController extends CI_Controller{
         $data['closureform_questions'] = $apiData->closureform_questions;
         $data['audit_id'] = $audit_id;
         $data['factoryAuditData'] = $apiData->factoryAuditData;
+        $data['obtained_score_percentage'] = $apiData->obtained_score_percentage; //@kiran@29092025 - Find obtained score percentage  
         $this->load->view('form_via_form/webaudit/tasktome/ncassign/task_to_me_ncassign_detail',$data);
     }
     public function getAssignNcModal($answer_id){
@@ -237,6 +238,23 @@ class FormNCassignController extends CI_Controller{
         }
 
         return $requestHeader ? $requestHeader : null;
+    }
+    //end@kiran
+
+    //@kiran@29092025 - answer detail modal
+    public function getAnswerdetailModel($answer_id){
+        $fvf_main_audit_id = $this->input->post('fvf_main_audit_id');
+        if(!$fvf_main_audit_id || !$answer_id){ 
+            echo "Invalid data found.";
+            die();
+        }
+        $data = [];
+        $url = site_url() . "api/v3/formviaform/audit-detail/".$fvf_main_audit_id."?user_id=" . $this->user_id . "&fvf_main_ans_id=" . $answer_id;
+        $apiData = $this->Sitefunction->callAPI("GET", $url, "", $this->Authorization);
+        print_r($apiData);
+        $data['answerData'] = !empty($apiData->audit_detail) ? $apiData->audit_detail[0] : false;
+        $data['fvf_main_ans_id'] = $answer_id;
+        $this->load->view('form_via_form/webaudit/tasktome/ncassign/answer_detail_modal',$data);
     }
     //end@kiran
 }
