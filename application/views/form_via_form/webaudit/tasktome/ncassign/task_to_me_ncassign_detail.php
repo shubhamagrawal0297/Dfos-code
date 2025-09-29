@@ -76,6 +76,7 @@
                                 <tr>
                                     <th>Section</th>
                                     <th>Question</th>
+                                    <th>Detail</th>
                                     <th>Max score</th>
                                     <th>Score Obtained</th>
                                     <th>Observation</th>
@@ -124,6 +125,8 @@
                                         <td><?= $answerData->fvf_section_name ?></td>
                                         <td>
                                             <?= $answerData->fvf_main_field_name ?>
+                                        </td>
+                                        <td>
                                             <button class="btn btn-sm btn-info view-detail-btn" type="button" rel="<?=$answerData->fvf_main_ans_id;?>" data-auditid="<?=$answerData->fvf_main_audit_id;?>">View Detail</button>
                                         </td>
                                         <td><?= $answerData->fvf_max_question_number ?></td>

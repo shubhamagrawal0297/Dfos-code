@@ -1003,6 +1003,14 @@ class FormNCassignApiController extends REST_Controller {
                 ->row();
             $adminMgrStatus = ($adminAuditData && $adminAuditData->answer_option_value == 2) ? 'Rejected' : 'Approved';
             if ($adminMgrStatus != 'Rejected') {
+
+                if($adminMgrStatus == 'Approved'){
+                    // Mark audit as approved if already approved
+                    $this->db->where('fvf_main_audit_id', $auditData->linked_mainaudit_id);
+                    $this->db->where('deleted_at', '0000-00-00 00:00:00');
+                    $this->db->update('form_via_form_main_audits', ["approve_status" => 1, 'approver_id' => $user_id, 'approved_at' => CURRENT_DATETIME]);
+                }
+
                 $response = [
                     'status' => 'error',
                     'message' => 'Admin Edit approval is not rejected'
