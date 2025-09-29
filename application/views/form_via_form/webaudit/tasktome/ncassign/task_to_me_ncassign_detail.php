@@ -69,7 +69,7 @@
                     <div class="col-md-12 mb-2">
                         <?php $this->load->view("layout/flash_messages"); ?>
                         <div class="col-md-12 mb-3 row">
-                            <strong>Obtained score percentage : <?=$obtained_score_percentage ?? 0;?> </strong>
+                            <strong>Obtained Percentage : <?=$obtained_score_percentage ?? 0;?> % </strong>
                         </div>
                         <table class="table table-responsive table-bordered" id="sample_1">
                             <thead>
