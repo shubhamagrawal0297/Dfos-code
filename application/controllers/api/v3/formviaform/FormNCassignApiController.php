@@ -1016,6 +1016,16 @@ class FormNCassignApiController extends REST_Controller {
             $this->db->where('deleted_at', '0000-00-00 00:00:00');
             $this->db->update('form_via_form_main_audits', ['is_draft_save' => 1, "approve_status" => 0]);
 
+            //Delete This audit because admin edit approval rejection
+            $this->db->where('fvf_main_audit_id', $auditData->fvf_main_audit_id);
+            $this->db->where('deleted_at', '0000-00-00 00:00:00');
+            $this->db->update('form_via_form_main_audits', ['deleted_at' => CURRENT_DATETIME]);
+            
+            $this->db->where('fvf_main_audit_id', $auditData->fvf_main_audit_id);
+            $this->db->where('deleted_at', '0000-00-00 00:00:00');
+            $this->db->update('form_via_form_main_audit_answers', ['deleted_at' => CURRENT_DATETIME]);
+            
+
             // Mark last section answers as draft
             $lastSection = $this->db->select('fvf_section_id')
                 ->from('form_via_form_main_sections')
