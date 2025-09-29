@@ -896,11 +896,14 @@ class FormViaFormMainQuestionController extends CI_Controller
             if (!$data) {
                 return array();
             }
-            $data_columns = array_flip($data[0]);
+            //@kiran@24092025 - Use array_keys instead of array_flip to preserve all columns including null/empty
+            $data_columns = array_keys($data[0]);
             $data_return = array();
+
             foreach ($data_columns as $key => $value) {
                 $data_return[] = $value;
             }
+
             print_r(json_encode($data_return));
         }
     }
@@ -2217,6 +2220,7 @@ class FormViaFormMainQuestionController extends CI_Controller
             "displayInlesserEqual",
             "is_camera_only",
             "is_autofill_answer",
+            "is_repeat_question",//@mitesh@24092025
             "fvf_max_question_number",
             "is_energy_difference_report",
             "is_local_directory",
@@ -2229,7 +2233,6 @@ class FormViaFormMainQuestionController extends CI_Controller
 
 
         $methods = get_class_methods($sheet);
-
 
         $column = 0;
         foreach ($table_columns as $field) {
@@ -2322,13 +2325,14 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $sheet->setCellValue(Coordinate::stringFromColumnIndex(70) . $excel_row, $value->displayInlesserEqual);
                 $sheet->setCellValue(Coordinate::stringFromColumnIndex(71) . $excel_row, $value->is_camera_only);
                 $sheet->setCellValue(Coordinate::stringFromColumnIndex(72) . $excel_row, $value->is_autofill_answer);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(73) . $excel_row, $value->fvf_max_question_number);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(74) . $excel_row, $value->is_energy_difference_report);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(75) . $excel_row, $value->is_local_directory);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(76) . $excel_row, $value->local_directory_path);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(77) . $excel_row, $value->number_value_label);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(78) . $excel_row, $value->esg_answer_formula);
-                $sheet->setCellValue(Coordinate::stringFromColumnIndex(79) . $excel_row, $question_options->options_value);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(73) . $excel_row, $value->is_repeat_question);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(74) . $excel_row, $value->fvf_max_question_number);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(75) . $excel_row, $value->is_energy_difference_report);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(76) . $excel_row, $value->is_local_directory);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(77) . $excel_row, $value->local_directory_path);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(78) . $excel_row, $value->number_value_label);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(79) . $excel_row, $value->esg_answer_formula);
+                $sheet->setCellValue(Coordinate::stringFromColumnIndex(80) . $excel_row, $question_options->options_value);
                 // end@maulik
                 // Add other fields as per the original logic
                 // Mapping values to corresponding cells based on table_columns...
@@ -3158,6 +3162,11 @@ class FormViaFormMainQuestionController extends CI_Controller
 
         $answer_remark_label = $this->input->post("answer_remark_label"); //@kiran@03072025#feature_answer_remark_label
 
+        //@kiran@01092025#isrepeatquestion
+        $is_repeat_question = $this->input->post("is_repeat_question");
+        $repeat_question_label = $this->input->post("repeat_question_label");
+        //end
+
         //  echo '<pre>';
         // print_r($_POST);
         // die;
@@ -3328,6 +3337,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                 "question_prefix" => $question_prefix[$qkey] ? $question_prefix[$qkey] : '', //@maulik@12-11-2024 ##-question-prefix
                 "question_nc_approvers" => isset($question_nc_approvers[$qkey]) && is_array($question_nc_approvers[$qkey]) ? implode(',', $question_nc_approvers[$qkey]) : null, //@kiran@10012025#questionncapprovers
                 "answer_remark_label" => $answer_remark_label[$qkey] ? $answer_remark_label[$qkey] : null, //@kiran@03072025#feature_answer_remark_label
+                "is_repeat_question" => $is_repeat_question[$qkey] ? 1 : 0, //@kiran@01092025#isrepeatquestion
+                "repeat_question_label" => $repeat_question_label[$qkey] ? $repeat_question_label[$qkey] : null, //@kiran@01092025#isrepeatquestion
             );
             //@udit 17022024  attachment add 
             if (isset($model_type[$qkey]) && $model_type[$qkey] == 'Attachment') {
@@ -3343,6 +3354,13 @@ class FormViaFormMainQuestionController extends CI_Controller
                 $insert_question["is_attachment_mandatory_required"] =  0;
                 $insert_question["is_multiimage_mandatory_required"] = $isMultiImageMandatoryRequired[$qkey] == 1 ? 1 : 0;
             }
+
+            //@kiran@09092025#isrepeatquestion - Remove repeat question functionality for drilldown answer type
+            if ($ans_type == 'DrillDown') {
+                $insert_question["is_repeat_question"] = 0;
+                $insert_question["repeat_question_label"] = null;
+            }
+            //end@kiran
 
 
             // echo "<pre>";

@@ -1,4 +1,4 @@
-<div class="hide-questions-div<?= $question_id; ?> hide-questions-div-section<?= $section_id; ?>" id="hidequestiondiv<?= $value_op->fvf_main_field_option_id; ?>_<?= $uniqueSectionCount ?>">
+<div class="hide-questions-div<?= $question_id; ?> hide-questions-div-section<?= $section_id; ?>" id="hidequestiondiv<?= $value_op->fvf_main_field_option_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>">
     <hr>
     <?php 
     //@mitesh@06082025#RemoveQuestionWhichDontHaveAnyOptions - From Checkbox, Radio and Dropdown questions, if there are no options then don't show the question
@@ -6,9 +6,9 @@
     ?>
         <div class="question-div mt-4">
 
-            <input type="hidden" name="opt_question_id[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" value="<?= $value_opqn_qn->opt_question_id; ?>">
-            <input type="hidden" name="opt_question_name[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" value="<?= $value_opqn_qn->opt_question_name; ?>">
-            <input type="hidden" name="answer_type[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" value="<?= $value_opqn_qn->answer_type; ?>">
+            <input type="hidden" name="opt_question_id[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $uniqueQuestionCount; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" value="<?= $value_opqn_qn->opt_question_id; ?>">
+            <input type="hidden" name="opt_question_name[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $uniqueQuestionCount; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" value="<?= $value_opqn_qn->opt_question_name; ?>">
+            <input type="hidden" name="answer_type[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $uniqueQuestionCount; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" value="<?= $value_opqn_qn->answer_type; ?>">
 
             <div class="question-name">
                 <label class="form-label" style="width: 100%;text-align: left;">
@@ -22,7 +22,9 @@
                 $optQueValue = ""; //@mitesh@31012025 #StoreHiddenQuestionId - For Draft
                 $fvf_main_op_quest_audit_id = ""; // @mitesh@02072025#HiddenQuestionDrillDown - Pass form_via_form_main_opt_quest_audits PK as hidden value to get draft answers
                 $answerRemark = ""; //@mitesh@25072025#NextLevelHiddenQuestionRemark - To get the remark of hidden question
-
+                
+                //@mitesh@13092025#HiddenQuestion-IsOptionRemarkMandatory
+                $remarkLabel = (isset($value_opqn_qn->remark_label) && $value_opqn_qn->remark_label && $value_opqn_qn->remark_label!="")?$value_opqn_qn->remark_label:"Remark"; //@mitesh@13092025#IsOptionRemarkMandatory - Default Remark Label
                 /* @mitesh@02072025#HiddenQuestionDrillDown $value_opqn_qn->answer_object_hide->answer_type == $value_opqn_qn->answer_type - This condition is used to check if the answer type matches the expected type for the hidden question.
                   This is to ensure that the hidden question's answer type is consistent with the main question
                 */                
@@ -32,34 +34,34 @@
                     $optQueValue = $value_opqn_qn->answer_object_hide->ans_opt_question_value; //@mitesh@31012025 #StoreHiddenQuestionId
                     $fvf_main_op_quest_audit_id = $value_opqn_qn->answer_object_hide->fvf_main_op_quest_audit_id; // @mitesh@02072025#HiddenQuestionDrillDown
                     $answerRemark = $value_opqn_qn->answer_object_hide->answer_remark; // @mitesh@25072025#NextLevelHiddenQuestionRemark
-                    if(isset($is_clone_icon) && $is_clone_icon == 1) //@mitesh@31072025#HiddenQuestionDrillDown
+                    if(isset($is_clone_icon) && $is_clone_icon == 1) //@mitesh@13092025#IsOptionRemarkMandatory
                     {
                         $fvf_main_op_quest_audit_id = "";
                     }
                 }
                 ?>
 
-                <input type="hidden" name="ans_opt_question_id[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" class="ans_opt_question_id_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>" value="<?= $optQueId ?>">
-                <input type="hidden" name="ans_opt_question_value[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" class="ans_opt_question_value_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>" value="<?= $optQueValue ?>">
+                <input type="hidden" name="ans_opt_question_id[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $uniqueQuestionCount; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" class="ans_opt_question_id_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" value="<?= $optQueId ?>">
+                <input type="hidden" name="ans_opt_question_value[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $uniqueQuestionCount; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" class="ans_opt_question_value_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" value="<?= $optQueValue ?>">
                 <!-- // @mitesh@02072025#HiddenQuestionDrillDown Added hidden value below -->
-                <input type="hidden" name="fvf_main_op_quest_audit_id[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" class="fvf_main_op_quest_audit_id_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>" value="<?= $fvf_main_op_quest_audit_id ?>">
+                <input type="hidden" name="fvf_main_op_quest_audit_id[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $uniqueQuestionCount; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" class="fvf_main_op_quest_audit_id_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" value="<?= $fvf_main_op_quest_audit_id ?>">
 
                 <?php 
                 if ($value_opqn_qn->answer_type == "Textbox") { ?>
-                    <input type="text" name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" value="<?= $optQueAns; ?>" class="required_input form-control hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>" data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>" required>
-                    <div class="hidden_question_error error-<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>">Please enter a value</div>
+                    <input type="text" name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $uniqueQuestionCount; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" value="<?= $optQueAns; ?>" class="required_input form-control hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>" data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>" required>
+                    <div class="hidden_question_error error-<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>">Please enter a value</div>
                 <?php }
                 else if ($value_opqn_qn->answer_type == "Number") { ?>
-                    <input type="number" name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" value="<?= $optQueAns; ?>" class="required_input form-control hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>" data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>" required>
-                    <div class="hidden_question_error error-<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>">Please enter a number value</div>
+                    <input type="number" name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $uniqueQuestionCount; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" value="<?= $optQueAns; ?>" class="required_input form-control hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>" data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>" required>
+                    <div class="hidden_question_error error-<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>">Please enter a number value</div>
                 <?php } 
                 else if ($value_opqn_qn->answer_type == "Date") { ?>
-                    <input type="text" name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" value="<?= $optQueAns; ?>" class="required_input form-control m_datetimepicker_date hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>" data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>" required readonly>
-                    <div class="hidden_question_error error-<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>">Please select date</div>
+                    <input type="text" name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $uniqueQuestionCount; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" value="<?= $optQueAns; ?>" class="required_input form-control m_datetimepicker_date hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>" data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>" required readonly>
+                    <div class="hidden_question_error error-<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>">Please select date</div>
                 <?php } 
                 else if ($value_opqn_qn->answer_type == "DateTime") { ?>
-                    <input type="text" name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" value="<?= $optQueAns; ?>" class="required_input  form-control m_datetimepicker_datetime hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>" data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>" required readonly>
-                    <div class="hidden_question_error error-<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>">Please select date and time</div>
+                    <input type="text" name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $uniqueQuestionCount; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" value="<?= $optQueAns; ?>" class="required_input  form-control m_datetimepicker_datetime hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>" data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>" required readonly>
+                    <div class="hidden_question_error error-<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>">Please select date and time</div>
                 <?php } 
                 else if ($value_opqn_qn->answer_type == "Dropdown") { ?>
                     <select
@@ -67,12 +69,13 @@
                             this,
                             'select',
                             <?= $value_opqn_qn->opt_question_id; ?>,
-                            '<?= $uniqueSectionCount ?>'
-                            );hideShowHiddenRemark('dropdown',this,'remark-div-<?= $question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>')"
-                        class="required_input form-control DynamicSelectHidden hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>"
-                        data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>"
-                        id="option_question_dropdownAnswer<?= $question_id; ?>_<?= strtotime("now") ?>_<?= $uniqueSectionCount ?>_<?=rand(1,1000)?>"
-                        name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]"
+                            '<?= $uniqueSectionCount ?>',
+                            '<?= $uniqueQuestionCount ?>'
+                            );hideShowHiddenRemark('dropdown',this,'remark-div-<?= $question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount?>')"
+                        class="required_input form-control DynamicSelectHidden hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>"
+                        data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>"
+                        id="option_question_dropdownAnswer<?= $question_id; ?>_<?= strtotime("now") ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount?><?=rand(1,1000)?>"
+                        name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $uniqueQuestionCount; ?>][<?= $value_opqn_qn->opt_question_id; ?>]"
                         style="width: 100%;"
                         required>
                         <option value="">--- Select Answer ---</option>
@@ -87,6 +90,7 @@
                                 data-ans_opt_question_value="<?= $value_oqqnop->ans_opt_question_value; ?>"
                                 data-rel_option_exists="<?= $value_oqqnop->rel_option_exists; ?>"
                                 data-is-option-remark-required="<?= $value_oqqnop->is_option_remark_required; ?>"
+                                data-is-option-remark-mandatory="<?= $value_oqqnop->is_option_remark_mandatory; ?>"
                                 value="<?= $value_oqqnop->ans_opt_question_name; ?>"
                                 <?= ($value_oqqnop->ans_opt_question_name == $optQueAns || $optionCount==1) ? 'selected' : '' ?>>
                                 <?= $value_oqqnop->ans_opt_question_name; ?>
@@ -95,7 +99,7 @@
                         }
                         ?>
                     </select>
-                    <!-- <div class="hidden_question_error error-<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>">Please select a value</div> -->
+                    <!-- <div class="hidden_question_error error-<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>">Please select a value</div> -->
                 <?php } 
                 else if ($value_opqn_qn->answer_type == "Radio") { ?>
                     <?php
@@ -110,22 +114,29 @@
                                         'radio',
                                         <?= $value_opqn_qn->opt_question_id; ?>,
                                         '<?= $uniqueSectionCount ?>',
+                                        '<?= $uniqueQuestionCount ?>',
                                         '<?= $value_oqqnop->ans_opt_question_id; ?>',
                                         '<?= $value_oqqnop->ans_opt_question_value; ?>'
                                     )"
-                                    onclick="radioCheckedOptionQuestion(this,<?= $value_opqn_qn->opt_question_id; ?>,'<?= $uniqueSectionCount ?>')"
+                                    onclick="radioCheckedOptionQuestion(this,<?= $value_opqn_qn->opt_question_id; ?>,'<?= $uniqueSectionCount ?>','<?= $uniqueQuestionCount ?>')"
                                     type="radio"
-                                    class="required_input radioQuestionOpQuestion_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?> hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>"
+                                    class="required_input radioQuestionOpQuestion_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?> hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>"
                                     data-is-option-remark-required="<?= $value_oqqnop->is_option_remark_required; ?>"
+<<<<<<< HEAD
+                                    data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>"
+                                    name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $uniqueQuestionCount; ?>][<?= $value_opqn_qn->opt_question_id; ?>]"
+=======
+                                    data-is-option-remark-mandatory="<?= $value_oqqnop->is_option_remark_mandatory; ?>"
                                     data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>"
                                     name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]"
+>>>>>>> aad993a1accebdec14f3996c3d752caaf451e220
                                     value="<?= $value_oqqnop->ans_opt_question_name; ?>"
                                     <?= $value_oqqnop->ans_opt_question_name == $optQueAns ? 'checked' : '' ?>
                                     required>
                                 <?php
                                 if ($radioCount == 0) {
                                 ?>
-                                    <div class="hidden_question_error error-<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>">Please select a value</div>
+                                    <div class="hidden_question_error error-<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>">Please select a value</div>
                                 <?php
                                 }
                                 ?>
@@ -143,8 +154,8 @@
                     <?php
                     $optQueAnsCheckbox = explode(",", $optQueAns);
                     ?>
-                    <input type="hidden" name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" class="hidden_question_value required_input checkboxQuestionValueOpqn_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?> hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>" data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>" value="<?= $optQueAns; ?>">
-                    <div class="hidden_question_error error-<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>">Please select a value</div>
+                    <input type="hidden" name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $uniqueQuestionCount; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" class="hidden_question_value required_input checkboxQuestionValueOpqn_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?> hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>" data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>" value="<?= $optQueAns; ?>">
+                    <div class="hidden_question_error error-<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>">Please select a value</div>
                     <?php
                     foreach ($value_opqn_qn->option_question_options as $key_oqqnop => $value_oqqnop) {
                     ?>
@@ -156,10 +167,15 @@
                                 data-ans_opt_question_value="<?= $value_oqqnop->ans_opt_question_value; ?>"
                                 <?= in_array($value_oqqnop->ans_opt_question_name, $optQueAnsCheckbox) ? 'checked' : '' ?>
                                 style="width: 20px; height: 20px;"
-                                class="required_input checkboxQuestionOpQuestion_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?> hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>"
-                                data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>"
+                                class="required_input checkboxQuestionOpQuestion_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?> hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>"
+                                data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>"
                                 data-is-option-remark-required="<?= $value_oqqnop->is_option_remark_required; ?>"
+<<<<<<< HEAD
+                                onclick="checkboxCheckedOptionQuestion(this,<?= $value_opqn_qn->opt_question_id; ?>,'<?= $uniqueSectionCount ?>','<?= $uniqueQuestionCount ?>')">&nbsp;&nbsp;&nbsp;<strong>
+=======
+                                data-is-option-remark-mandatory="<?= $value_oqqnop->is_option_remark_mandatory; ?>"
                                 onclick="checkboxCheckedOptionQuestion(this,<?= $value_opqn_qn->opt_question_id; ?>,'<?= $uniqueSectionCount ?>')">&nbsp;&nbsp;&nbsp;<strong>
+>>>>>>> aad993a1accebdec14f3996c3d752caaf451e220
                                 <font>
                                     <?= $value_oqqnop->ans_opt_question_name; ?>
                                 </font>
@@ -176,17 +192,17 @@
                         <div class="border-top-0">
                             <div class="range_sliderdiv">
                                 <input 
-                                class="ex5 hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>" 
-                                data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>" 
-                                type="text" name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" 
+                                class="ex5 hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>" 
+                                data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>" 
+                                type="text" name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $uniqueQuestionCount; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" 
                                 data-slider-min="<?= $value_opqn_qn->scoring_min_range; ?>" 
                                 data-slider-max="<?= $value_opqn_qn->scoring_max_range; ?>" 
                                 data-slider-step="<?= $value_opqn_qn->scoring_step_range; ?>" 
                                 data-slider-value="<?= $optQueAns ? $optQueAns : 0 ?>" 
-                                id="vrange_slider_<?= $value_opqn_qn->question_id; ?>_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>"
+                                id="vrange_slider_<?= $value_opqn_qn->question_id; ?>_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
                                 />
                                 <div 
-                                class="hidden_question_error error_<?= $value_opqn_qn->question_id; ?>_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>"
+                                class="hidden_question_error error_<?= $value_opqn_qn->question_id; ?>_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
                                 >Please select a range</div>
                             </div>
                         </div>
@@ -196,7 +212,7 @@
                     ?>
                         <script>
                             document.addEventListener('DOMContentLoaded', function() {
-                                callRangeslidervalue("#vrange_slider_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>");
+                                callRangeslidervalue("#vrange_slider_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>");
                             });
                         </script>
                     <?php
@@ -205,16 +221,17 @@
                 <?php } 
                 else if ($value_opqn_qn->answer_type == "Material") { ?>
                     <select
-                        class="form-control select2removed hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>"
-                        data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>"
-                        name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]"
-                        id="materialAnswerTypeMainHide<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>"
-                        onchange="materialSelected(this,'MainHide','<?= $value_opqn_qn->opt_question_id; ?>','<?= $uniqueSectionCount ?>'),
+                        class="form-control select2removed hideanswer<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>"
+                        data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>"
+                        name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $uniqueQuestionCount; ?>][<?= $value_opqn_qn->opt_question_id; ?>]"
+                        id="materialAnswerTypeMainHide<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>"
+                        onchange="materialSelected(this,'MainHide','<?= $value_opqn_qn->opt_question_id; ?>','<?= $uniqueSectionCount ?>','<?= $uniqueQuestionCount ?>'),
                     setHiddenQuestionData(
                             this,
                             'material',
                             <?= $value_opqn_qn->opt_question_id; ?>,
-                            '<?= $uniqueSectionCount ?>'
+                            '<?= $uniqueSectionCount ?>',
+                            '<?= $uniqueQuestionCount ?>'
                             )"
                         style="width: 100%;"
                         required>
@@ -234,17 +251,17 @@
                         }
                         ?>
                     </select>
-                    <div class="hidden_question_error error-<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>">Please select a value</div>
-                    <div class="materialqtydiv mt-3" id="materialqtyDivMainHide<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>" style="display: none;">
-                        <button type="button" class="btn default mb-2" onclick="fetchMaterialQty(this,'MainHide','<?= $value_opqn_qn->opt_question_id; ?>','<?= $uniqueSectionCount ?>')">
+                    <div class="hidden_question_error error-<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>">Please select a value</div>
+                    <div class="materialqtydiv mt-3" id="materialqtyDivMainHide<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" style="display: none;">
+                        <button type="button" class="btn default mb-2" onclick="fetchMaterialQty(this,'MainHide','<?= $value_opqn_qn->opt_question_id; ?>','<?= $uniqueSectionCount ?>','<?= $uniqueQuestionCount ?>')">
                             Fetch Quantity
                         </button>
-                        <p class="material-qtylabel" id="materialQtyLabelMainHide<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>">
+                        <p class="material-qtylabel" id="materialQtyLabelMainHide<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>">
                         </p>
                     </div>
                     <?php if ($value_opqn_qn->is_value) : ?>
                         <div class="mt-2">
-                            <input type="text" name="is_value_hideq[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" placeholder="Material Value" value="" class="form-control" required>
+                            <input type="text" name="is_value_hideq[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $uniqueQuestionCount; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" placeholder="Material Value" value="" class="form-control" required>
                         </div>
                     <?php endif; ?>
 
@@ -252,24 +269,26 @@
                 else if ($value_opqn_qn->answer_type == "Image") {
                     ?>
                     <div class="mt-3">
-                        <input is-required="<?= $value_opqn_qn->image_attachment_mandatory == 1 ? (isset($value_opqn_qn->answer_object_hide->answer_type_image_url) && $value_opqn_qn->answer_object_hide->answer_type_image_url ? '0' : '1') : "0"; ?>" type="hidden" name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" value="<?= $optQueAns; ?>" class="audit_temp_image_cls" id="audit_temp_image_id_<?= $question_id; ?>_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>" data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>">
-                        <div class="hidden_question_error error-<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>">Please upload an image</div>
-                        <input accept="image/*" type="file" id="answer_file_<?= $question_id; ?>_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>" class="form-control" onchange="readImageUploadQues(this,'<?= $question_id; ?>_<?= $value_opqn_qn->opt_question_id; ?>','<?= $uniqueSectionCount ?>','hidden_question');" <?= $value_opqn_qn->image_attachment_mandatory == 1 ? (isset($value_opqn_qn->answer_object_hide->answer_type_image_url) && $value_opqn_qn->answer_object_hide->answer_type_image_url ? '' : 'required') : ""; ?>>
-                        <a href="<?= isset($value_opqn_qn->answer_object_hide->answer_type_image_url) ? $value_opqn_qn->answer_object_hide->answer_type_image_url : 'javascript:void(0)' ?>" target="_blank"><img class="mt-3 mb-3" width="100" id="imagepreview_<?= $question_id; ?>_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>" src="<?= isset($value_opqn_qn->answer_object_hide->answer_type_image_url) ? $value_opqn_qn->answer_object_hide->answer_type_image_url : '' ?>" alt="" /></a>
+                        <input is-required="<?= $value_opqn_qn->image_attachment_mandatory == 1 ? (isset($value_opqn_qn->answer_object_hide->answer_type_image_url) && $value_opqn_qn->answer_object_hide->answer_type_image_url ? '0' : '1') : "0"; ?>" type="hidden" name="option_question_answer[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $uniqueQuestionCount; ?>][<?= $value_opqn_qn->opt_question_id; ?>]" value="<?= $optQueAns; ?>" class="audit_temp_image_cls" id="audit_temp_image_id_<?= $question_id; ?>_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount?>" data-class="<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>">
+                        <div class="hidden_question_error error-<?= $value_opqn_qn->question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>">Please upload an image</div>
+                        <input accept="image/*" type="file" id="answer_file_<?= $question_id; ?>_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount?>" class="form-control" onchange="readImageUploadQues(this,'<?= $question_id; ?>_<?= $value_opqn_qn->opt_question_id; ?>','<?= $uniqueSectionCount ?>','<?= $uniqueQuestionCount?>','hidden_question');" <?= $value_opqn_qn->image_attachment_mandatory == 1 ? (isset($value_opqn_qn->answer_object_hide->answer_type_image_url) && $value_opqn_qn->answer_object_hide->answer_type_image_url ? '' : 'required') : ""; ?>>
+                        <a href="<?= isset($value_opqn_qn->answer_object_hide->answer_type_image_url) ? $value_opqn_qn->answer_object_hide->answer_type_image_url : 'javascript:void(0)' ?>" target="_blank"><img class="mt-3 mb-3" width="100" id="imagepreview_<?= $question_id; ?>_<?= $value_opqn_qn->opt_question_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount?>" src="<?= isset($value_opqn_qn->answer_object_hide->answer_type_image_url) ? $value_opqn_qn->answer_object_hide->answer_type_image_url : '' ?>" alt="" /></a>
                     </div>
                 <?php } ?>
 
                 <!-- //@mitesh@24072025#NextLevelHiddenQuestionRemark -->
-                <div class="mt-3 mb-3 remark-div-<?= $question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>" style="display: none;">
+                <div class="mt-3 mb-3 remark-div-<?= $question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?>" style="display: none;">
                     <div class="question-name">
-                        <label class="form-label" style="font-size: 13px;">Remark</label>
-                        <textarea required class="required_input form-control " disabled name="hidden_answer_remark[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]"><?=$answerRemark?></textarea>
+                        
+                        <!-- //@mitesh@13092025#HiddenQuestion-IsOptionRemarkMandatory -->
+                        <label class="form-label" style="font-size: 13px;"><?=$remarkLabel?></label>
+                        <textarea class="required_input form-control " disabled name="hidden_answer_remark[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]"><?=$answerRemark?></textarea>
                     </div>
                 </div>
 
             </div>
 
-            <div class="answer-div-<?= $question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?> p-3">
+            <div class="answer-div-<?= $question_id; ?>-<?= $value_opqn_qn->opt_question_id; ?>-<?= $uniqueSectionCount ?>-<?= $uniqueQuestionCount ?> p-3">
             </div>
         </div>
     <?php endforeach; ?>

@@ -3871,4 +3871,8 @@ $route['api/v3/formviaform/bot-api/factory-admin-action'] = 'api/v3/formviaform/
 $route['api/v3/formviaform/bot-api/admineditapr-user-action'] = 'api/v3/formviaform/FormNCassignApiController/adminEditRejectMarkDraft'; //@kiran@28092025
 //end@kiran
 
+// @mitesh@03092025
+$route['admin/web/formviaform/main/form/repeat-question'] = 'admin/form_via_form/webaudit/v3web/FormViaFormWebAuditNewController/cloneQuestion';
+// end@mitesh@03092025
+
 ?>
