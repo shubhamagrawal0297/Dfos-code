@@ -153,8 +153,9 @@ class FormQuestionNewControllerApi extends REST_Controller
             @mitesh@02072025#HiddenQuestionDrillDown - New query
             Reason for new query - To identify if selected option has more question (Level 2 Drilldown case)
             - Only selected columns returned instead of select *
+            //@mitesh@13092025#HiddenQuestion-IsOptionRemarkMandatory - Added qoq.is_option_remark_mandatory
             */
-            $this->db->select("qoq.ans_opt_question_id,qoq.opt_question_id,qoq.ans_opt_question_name,qoq.ans_opt_question_value,qoq.answer_type,qoq.is_option_remark_required,
+            $this->db->select("qoq.ans_opt_question_id,qoq.opt_question_id,qoq.ans_opt_question_name,qoq.ans_opt_question_value,qoq.answer_type,qoq.is_option_remark_required,qoq.is_option_remark_mandatory,
                 CASE 
                     WHEN (qo.answer_type = 'Dropdown' AND qo.rel_option_id IS NOT NULL) THEN 1 
                     ELSE 0 
