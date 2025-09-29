@@ -3854,4 +3854,9 @@ $route['admin/formviaform/main/field/store/new/sectionwise/excelupload/new'] = '
 $route['admin/web/formviaform/main/form/repeat-question'] = 'admin/form_via_form/webaudit/v3web/FormViaFormWebAuditNewController/cloneQuestion';
 // end@mitesh@03092025
 
+// @Nilesh@29092025##-data-model tags add 
+$route['admin/data/model/tags/add/(:num)'] = "admin/data_model/DataModelController/dataTagsAdd/$1";
+$route['admin/data/mode/tags/store'] = "admin/data_model/DataModelController/dataTagStore";
+$route['admin/data/model/tag/delete/(:num)'] = "admin/data_model/DataModelController/dataTagDelete/$1";
+// end
 ?>
