@@ -29,6 +29,7 @@
                   This is to ensure that the hidden question's answer type is consistent with the main question
                 */                
                 if (isset($value_opqn_qn->answer_object_hide) && isset($value_opqn_qn->answer_object_hide->answer) && $value_opqn_qn->answer_object_hide->answer_type == $value_opqn_qn->answer_type) {
+                    
                     $optQueAns = $value_opqn_qn->answer_object_hide->answer;
                     $optQueId = $value_opqn_qn->answer_object_hide->ans_opt_question_id; //@mitesh@31012025 #StoreHiddenQuestionId
                     $optQueValue = $value_opqn_qn->answer_object_hide->ans_opt_question_value; //@mitesh@31012025 #StoreHiddenQuestionId
@@ -273,7 +274,7 @@
                         
                         <!-- //@mitesh@13092025#HiddenQuestion-IsOptionRemarkMandatory -->
                         <label class="form-label" style="font-size: 13px;"><?=$remarkLabel?></label>
-                        <textarea class="required_input form-control " disabled name="hidden_answer_remark[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $value_opqn_qn->opt_question_id; ?>]"><?=$answerRemark?></textarea>
+                        <textarea class="required_input form-control " disabled name="hidden_answer_remark[<?= $section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $question_id; ?>][<?= $uniqueQuestionCount; ?>][<?= $value_opqn_qn->opt_question_id; ?>]"><?=$answerRemark?></textarea>
                     </div>
                 </div>
 
