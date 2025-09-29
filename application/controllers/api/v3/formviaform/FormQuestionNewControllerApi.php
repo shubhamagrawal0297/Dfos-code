@@ -155,11 +155,16 @@ class FormQuestionNewControllerApi extends REST_Controller
             - Only selected columns returned instead of select *
             //@mitesh@13092025#HiddenQuestion-IsOptionRemarkMandatory - Added qoq.is_option_remark_mandatory
             */
-            $this->db->select("qoq.ans_opt_question_id,qoq.opt_question_id,qoq.ans_opt_question_name,qoq.ans_opt_question_value,qoq.answer_type,qoq.is_option_remark_required,qoq.is_option_remark_mandatory,
-                CASE 
-                    WHEN (qo.answer_type = 'Dropdown' AND qo.rel_option_id IS NOT NULL) THEN 1 
-                    ELSE 0 
-                END AS rel_option_exists", false); //is_option_remark_required key added - @mitesh@24072025#NextLevelHiddenQuestionRemark
+
+            //@mitesh@29092025- rel_option_exists is 1 only when answer_type is Dropdown otherwise 0
+            $caseCondition = "";
+            if ($arg['answer_type'] == "Dropdown") {
+                $caseCondition .= "1 as rel_option_exists ";
+            } else {
+                $caseCondition .= "0 as rel_option_exists ";
+            }
+            
+            $this->db->select("qoq.ans_opt_question_id,qoq.opt_question_id,qoq.ans_opt_question_name,qoq.ans_opt_question_value,qoq.answer_type,qoq.is_option_remark_required,qoq.is_option_remark_mandatory,$caseCondition", false); //is_option_remark_required key added - @mitesh@24072025#NextLevelHiddenQuestionRemark
             $this->db->from("form_via_form_main_fields_opt_question_options qoq");
             $this->db->join("form_via_form_main_fields_opt_questions qo", "qo.rel_option_id = qoq.ans_opt_question_id", "LEFT");
             $this->db->where("qoq.opt_question_id", $arg['opt_question_id']);
