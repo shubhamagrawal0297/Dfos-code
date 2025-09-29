@@ -958,13 +958,13 @@ if (!$isQuestionCreationAvailable):
                                                                                             ?>
                                                                                             <tr>
                                                                                                 <td>
-                                                                                                    <input placeholder="Enter answer" type="text" name="answer_option[<?= $qvalue->question_id ?>][<?= $ovalue->ans_option_id ?>][]" value="<?= $ovalue->ans_option_name; ?>" class="form-control m-input" style="width: 96%;float: left;">
+                                                                                                    <input placeholder="Enter answer" type="text" name="answer_option[<?= $qvalue->question_id ?>][<?= $ovalue->ans_option_id ?>]" value="<?= $ovalue->ans_option_name; ?>" class="form-control m-input" style="width: 96%;float: left;">
                                                                                                 </td>
                                                                                                 <td>
                                                                                                     <div class="form-group">
                                                                                                         <div class="m-checkbox-inline">
                                                                                                             <label class="m-checkbox m-checkbox--brand">
-                                                                                                                <input type="checkbox" value="1" name="is_option_remark_required[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>][]" <?= ($ovalue->is_option_remark_required) ? "checked" : ''; ?> class="dataFlag" />Is Remark Req
+                                                                                                                <input type="checkbox" value="1" name="is_option_remark_required[<?= $qvalue->fvf_main_field_id ?>][<?= $ovalue->ans_option_id ?>]" <?= ($ovalue->is_option_remark_required) ? "checked" : ''; ?> class="dataFlag" />Is Remark Req
                                                                                                                 <span></span>
                                                                                                             </label>
                                                                                                         </div>
