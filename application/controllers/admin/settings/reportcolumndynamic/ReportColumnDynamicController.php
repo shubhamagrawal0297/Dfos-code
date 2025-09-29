@@ -86,6 +86,13 @@ class ReportColumnDynamicController extends CI_Controller {
         }
 
         foreach ($report_column_id as $key => $value) {
+
+            // @Nilesh@26092025##-if column name empty then get defualt column name from database and update
+            if(!$report_column_modulwise_name[$value]){
+                $report_column_modulwise_name[$value] = $this->SitefunctionIot->get_data_by_id('report_columns',"report_column_id",$value,'report_column_name')[0]->report_column_name ?? '';
+            }
+            // end
+
             $insert_array = array(
                 "report_column_id"=>$value,
                 "module_id"=>$module_id,

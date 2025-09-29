@@ -187,7 +187,35 @@ class FormCloneNewController extends CI_Controller {
             $formInsert['updated_at'] =  CURRENT_DATETIME;
             $formInsert['openurl_qr_code'] =  "";
             $formInsert['nc_form_open_url'] =  "";
-            $formInsert['nc_form_id'] = NULL;//@kiran@01042025 - Remove NC form Id on clone
+            
+            /**
+             * @kiran@24092025 - Requirement for Hero
+             * NC Form ID Validation Logic
+             * When cloning a form that has an NC (Non-Conformance) form ID reference,
+             * we need to ensure the referenced closure form exists in the target module.
+             * This prevents orphaned NC form relationships after cloning.
+             */
+            if($formInsert['nc_form_id']){
+                // Query to verify existence of a valid closure form in target module
+                $checkNCForm = $this->db->select('fvf_main_form_id')
+                    ->from('form_via_form_main_forms')
+                    ->where('module_id',$formInsert['module_id'])
+                    ->where('deleted_at','0000-00-00 00:00:00')
+                    ->where('is_closure_form', 1)
+                    ->limit(1)
+                    ->get()
+                    ->row();
+                /**
+                 * Decision Logic:
+                 * - If closure form exists: preserve nc_form_id to maintain relationship
+                 * - If no closure form: clear nc_form_id to prevent invalid reference
+                 */
+                if(empty($checkNCForm)){
+                    $formInsert['nc_form_id'] = NULL;
+                }
+            }
+            //end@kiran
+
             //$formInsert['global_tag_id'] =  ""; //@gunjan@13022025 - code commented by gunjan to resolve global tag clonning issue.
             $formInsert['clone_remark'] =  $formData->clone_remark ? $formData->clone_remark : '';
             $formInsert['workflow_version'] =  0;
@@ -214,6 +242,7 @@ class FormCloneNewController extends CI_Controller {
                 $formInsert['fvf_main_resource_question'] =  null;
                 $formInsert['fvf_main_subresource_question'] =  null;
                 $formInsert['fvf_main_sku_question'] =  null;
+                $formInsert['nc_form_id'] = null;
             }
 
             //@kiran@24012025
@@ -525,6 +554,70 @@ class FormCloneNewController extends CI_Controller {
                 ])->result();
                 $this->cloneOptionQuestionOptions($opt_question_options, $new_opt_question_id, $new_question_id);
             }
+
+            #@mitesh@17092025 - Add Level2 Dropdown Questions
+            $level2Questions = $this->db->get_where('form_via_form_main_fields_opt_questions', [
+                    'option_id' => null,
+                    'question_id' => $opt_question->question_id,
+                    'rel_opt_question_id' => $opt_question->opt_question_id,
+                    'deleted_at' => '0000-00-00 00:00:00'
+                ])->result();
+
+            foreach($level2Questions as $level2Question)
+            {
+                $newRelOptionId = "";
+                if($level2Question->rel_option_id)
+                {
+                    $level2OptionData = $this->db->get_where('form_via_form_main_fields_opt_question_options', [
+                        'ans_opt_question_id' => $level2Question->rel_question_id,
+                        'opt_question_id' => $level2Question->rel_opt_question_id,
+                        'deleted_at' => '0000-00-00 00:00:00'
+                    ])->row();
+
+                    if($level2OptionData)
+                    {
+                        $data = $this->prepareInsertData((array)$level2OptionData, [
+                            'ans_opt_question_id' => null,
+                            'opt_question_id' => $new_opt_question_id,
+                            'created_at' => CURRENT_DATETIME,
+                            'updated_at' => CURRENT_DATETIME
+                        ]);
+                        $newRelOptionId = $this->db->insert('form_via_form_main_fields_opt_question_options', $data);
+                    }
+                }
+
+                if($newRelOptionId)
+                {
+                    $data = $this->prepareInsertData((array)$level2Question, [
+                        'opt_question_id' => null,
+                        'question_id' => $new_question_id,
+                        'rel_opt_question_id' => $new_opt_question_id,
+                        'rel_option_id' => $newRelOptionId,
+                        'created_at' => CURRENT_DATETIME,
+                        'updated_at' => CURRENT_DATETIME
+                    ]);
+
+                    $this->db->insert('form_via_form_main_fields_opt_questions', $data);
+                    $level2OptQuestionId = $this->db->insert_id();
+
+                    $level2QuestionOptions = $this->db->get_where('form_via_form_main_fields_opt_question_options', [
+                        'opt_question_id' => $level2Question->opt_question_id,
+                        'deleted_at' => '0000-00-00 00:00:00'
+                    ])->result();
+
+                    foreach($level2QuestionOptions as $level2QuestionOption)
+                    {
+                        $data = $this->prepareInsertData((array)$level2QuestionOption, [
+                            'ans_opt_question_id' => null,
+                            'opt_question_id' => $level2OptQuestionId,
+                            'created_at' => CURRENT_DATETIME,
+                            'updated_at' => CURRENT_DATETIME
+                        ]);
+                        $this->db->insert('form_via_form_main_fields_opt_question_options', $data);
+                    }   
+                }   
+            } 
+            #end@mitesh@17092025 - Add Level2 Dropdown Questions 
         }
     }
 

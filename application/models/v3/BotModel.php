@@ -40,7 +40,7 @@ class BotModel extends CI_Model{
             endif;
             
             $hostname = parse_url($botData->bot_url, PHP_URL_HOST);
-            $urlArray = array("airflow.dfos.co","airflowprod.dfos.co");
+            $urlArray = $this->botWhitelistedURLs();
             if(!in_array($hostname,$urlArray)):
                 if($is_debug):
                     return "Not a valid hostname";
@@ -145,7 +145,7 @@ class BotModel extends CI_Model{
             endif;
             
             $hostname = parse_url($botData->bot_url, PHP_URL_HOST);
-            $urlArray = array("airflow.dfos.co","airflowprod.dfos.co");
+            $urlArray = $this->botWhitelistedURLs();
             if(!in_array($hostname,$urlArray)):
                 return false;
             endif;
@@ -633,5 +633,10 @@ class BotModel extends CI_Model{
     }
     // EndNilesh
 
+    //@kiran@25092025 - Added two new url in bot whitelisted urls
+    function botWhitelistedURLs(){
+        return array("airflow.dfos.co","airflowprod.dfos.co","qabot.dfos.co","bot.dfos.co");
+    }
+ 
 }
 ?>

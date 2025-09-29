@@ -5952,6 +5952,10 @@ if (!$isQuestionCreationAvailable):
                     var selectbox_param = $(thiselement).parent().parent().find("#api_parameters");
                     var selectbox_params = $(thiselement).parent().parent().find("#api_param_name");
 
+                    //@kiran@24092025 -  Clear existing options before appending new ones
+                    selectbox_param.empty();
+                    selectbox_params.empty();
+
                     if(response && response.trim() !== "")
                     {
                         var data = JSON.parse(response);
