@@ -268,32 +268,53 @@ $audit_detail = $activity_details->audit_detail;
                                     <thead class="table-dark text-white">
                                         <tr>
                                             <?php if ($task_assigned_by): ?>
-                                                <th>Task Assigned By</th>
+                                                <th>Assigned By</th>
                                             <?php endif; ?>
 
                                             <?php if ($task_responsibility_name): ?>
-                                                <th>Task Responsibility</th>
+                                                <th>Responsibility</th>
                                             <?php endif; ?>
 
                                             <?php if ($value->task_target_date): ?>
-                                                <th>Task Target Date</th>
+                                                <th>Target Date</th>
                                             <?php endif; ?>
 
                                             <?php if ($value->task_remark): ?>
-                                                <th>Task Remarks</th>
+                                                <th>Remark</th>
                                             <?php endif; ?>
 
+                                            <!-- //@kiran@25092025#ShowTaskDetailsInAuditDetail - Show approval and NC closure data -->
+                                            <?php 
+                                                if(!empty($value->nc_closuredata)) : 
+                                                    foreach($value->nc_closuredata as $nckey => $closureData):
+                                            ?>
+                                                <th><?=$closureData->fvf_main_field_name;?>
+                                            <?php endforeach; endif;?>
+                                            <!-- end -->
+
                                             <?php if ($value->task_status_name): ?>
-                                                <th>Task Status</th>
+                                                <th>Status</th>
                                             <?php endif; ?>
 
                                             <?php if ($value->task_completion_date): ?>
-                                                <th>Task Completion Date</th>
+                                                <th>Completion Date</th>
+                                            <?php endif; ?>
+                                            
+                                            <?php if (!empty($value->task_completion_image)): ?>
+                                                <th class="text-center">Completion Image</th>
                                             <?php endif; ?>
 
-                                            <?php if (!empty($value->task_completion_image)): ?>
-                                                <th class="text-center">Task Completion Image</th>
-                                            <?php endif; ?>
+                                            <!-- //@kiran@25092025#ShowTaskDetailsInAuditDetail - NC Show approval -->
+                                            <?php 
+                                                if(!empty($value->nc_approvaldata)) : 
+                                            ?>
+                                                <th class="text-center">Approval status</th>
+                                                <th class="text-center">Approval by</th>
+                                                <th class="text-center">Approval remark</th>
+                                                <th class="text-center">Approval date</th>
+                                            <?php endif;?>
+                                            <!-- end -->
+                                            
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -314,6 +335,15 @@ $audit_detail = $activity_details->audit_detail;
                                                 <td><?= $value->task_remark; ?></td>
                                             <?php endif; ?>
 
+                                            <!-- //@kiran@25092025#ShowTaskDetailsInAuditDetail - Show approval and NC closure data -->
+                                            <?php
+                                                if(!empty($value->nc_closuredata)) : 
+                                                    foreach($value->nc_closuredata as $nckey => $closureData):
+                                            ?>
+                                                <th><?=$closureData->answer;?>
+                                            <?php endforeach; endif;?>
+                                            <!-- end -->
+
                                             <?php if ($value->task_status_name): ?>
                                                 <td><?= $value->task_status_name; ?></td>
                                             <?php endif; ?>
@@ -330,6 +360,18 @@ $audit_detail = $activity_details->audit_detail;
                                                         src="<?= $value->task_completion_image; ?>" width="100" height="100">
                                                 </td>
                                             <?php endif; ?>
+
+                                            <!-- //@kiran@25092025#ShowTaskDetailsInAuditDetail - NC Show approval -->
+                                            <?php 
+                                                if(!empty($value->nc_approvaldata)) : 
+                                            ?>
+                                                <td class="text-center"><?=$value->nc_approvaldata->nc_approve_status == 1 ? 'Approved' : 'Rejected';?></td>
+                                                <td class="text-center"><?=$value->nc_approvaldata->nc_approvedby_name;?></td>
+                                                <td class="text-center"><?=$value->nc_approvaldata->nc_approver_remark;?></td>
+                                                <td class="text-center"><?=$value->nc_approvaldata->nc_approval_date;?></td>
+                                            <?php endif;?>
+                                            <!-- end -->
+                                            
                                         </tr>
                                     </tbody>
                                 </table>
