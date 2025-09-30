@@ -85,7 +85,13 @@
             <div class="btn-div">
                 <a href="<?=site_url();?>admin/digital-twin-new/sap" class="btn btn-twins <?=$active_twin == 'sap' || $active_twin == 'bot' ? 'btn-success': 'btn-default';?>">
                     <img src="<?= site_url(); ?>assets/image_used/<?=$active_twin == 'sap' || $active_twin == 'bot' ? 'document-cloud_active.svg': 'document-cloud.svg';?>" alt="SAP" class="m-menu__link-icon" style="width: 16px; height: 16px;">
-                    API Integration
+                    API <!-- @Nilesh@30092025#-commented by Nishat or deep 'Integration' -->
+                </a>
+            </div>
+             <div class="btn-div">
+                <a href="<?=site_url('admin/data/model/add');?>" class="btn btn-twins <?=$active_twin == 'data_model' ? 'btn-success': 'btn-default';?>">
+                    <img src="<?= site_url(); ?>assets/image_used/<?=$active_twin == 'data_model' ? 'box-search_active.svg': 'box-search.svg';?>" alt="Data Model" class="m-menu__link-icon" style="width: 16px; height: 16px;">
+                    Data Model
                 </a>
             </div>
             <!-- <div class="btn-div">

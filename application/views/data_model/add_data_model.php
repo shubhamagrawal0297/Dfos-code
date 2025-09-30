@@ -22,50 +22,35 @@ $this->load->view("layout/header");
         <div class="m-portlet__head">
             <div class="m-portlet__head-caption">
                 <div class="m-portlet__head-title">
-                    <h3 class="m-portlet__head-text"><?=!empty($location_data) ? $location_data->location_name.' / ' : '';?>Data-Model Tags</h3>
+                    <h3 class="m-portlet__head-text">Data-Model Add</h3>
                 </div>
             </div>
         </div>
 		<?php $this->load->view("layout/flash_messages"); ?>
 		<div class="m-portlet__body">
-			<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url('admin/data/mode/tags/store');?>">
+			<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url('admin/data/mode/store');?>">
 				<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
-                <input type="hidden" value="<?=$location_id;?>" id="location_id" name="location_id">
 				<div class="m-portlet__body">
 					<table id="sample_2" class="table table-bordered resourceTbl" style="width:100%;">
 						<thead>
 							<tr>
-								<th>Parameter Name</th>
-								<th>Column Name</th>
-								<th>DataType</th>
-								<th>Lenght</th>
+								<th>Data Model Name</th>
+								<!-- <th>Data Model Table Name</th> -->
 								<th>Action</th>
 							</tr>
 						</thead>
 						<tbody>
 							<tr>
 								<td>
-									<input type="hidden" value="<?=(!empty($edit_data) ? $edit_data->data_tag_id : '');?>" name="id[]">
-                                    <input class="form-control m-input" type="text" value="<?=isset($tag_id) ? $edit_data->data_tag_name : '';?>" id="data_tag_name" name="data_tag_name[]" required >
+									<input type="hidden" value="<?=(!empty($edit_data) ? $edit_data->data_model_id : '');?>" name="id[]">
+                                    <input class="form-control m-input" type="text" value="<?=!empty($edit_data) ? $edit_data->data_model_name : '';?>" id="data_model_name" name="data_model_name[]" required >
 									
 								</td>
-								<td>
-									<input class="form-control m-input" type="text" value="<?=isset($tag_id) ? $edit_data->data_tag_column : '';?>" id="data_tag_column" name="data_tag_column[]" required >
-								</td>
-								<td>
-                                    <select class="form-control" name="data_tag_data_type[]" id="data_tag_data_type" required >
-										<option value="">---Data Type---</option>
-										<option value="int" <?=(!empty($edit_data) && $edit_data->data_tag_data_type == 'int' ? 'selected' : '');?> >Integer</option>
-										<option value="float" <?=(!empty($edit_data) && $edit_data->data_tag_data_type == 'float' ? 'selected' : '');?> >Float</option>
-										<option value="varchar" <?=(!empty($edit_data) && $edit_data->data_tag_data_type == 'varchar' ? 'selected' : '');?> >Varchar</option>
-										<option value="text"<?=(!empty($edit_data) && $edit_data->data_tag_data_type == 'text' ? 'selected' : '');?> >Text</option>
-									</select>
-								</td>
-								<td>
-									<input class="form-control m-input" type="number" value="<?=isset($tag_id) ? $edit_data->data_tag_length : '';?>" id="data_tag_length" name="data_tag_length[]" required >
-								</td>
+								<!-- <td>
+									<input class="form-control m-input" type="text" value="<?=!empty($edit_data) ? $edit_data->data_model_table_name : '';?>" id="data_model_table_name" name="data_model_table_name[]" required >
+								</td> -->
 								<td align="center">
-                                    <img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id="<?= (!empty($edit_data) ? $edit_data->data_tag_id : ''); ?>">
+                                    <img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id="<?= (!empty($edit_data) ? $edit_data->data_model_id : ''); ?>">
 								</td>
 							</tr>
 						</tbody>
@@ -79,7 +64,7 @@ $this->load->view("layout/header");
                                 <button type="Submit" class="btn btn-success">
                                     Submit
                                 </button>
-                                <button type="button" onclick="window.location.href='<?=site_url('admin/production/quantity/add/');?><?=$location_id;?>?type=<?=$type;?>'" class="btn btn-secondary">Cancel</button>
+                                <button type="button" onclick="window.location.href='<?=site_url('admin/data/model/add');?>'" class="btn btn-secondary">Cancel</button>
                             </div>
                         </div>
                     </div>
@@ -93,34 +78,31 @@ $this->load->view("layout/header");
 					<thead>
 					<tr>
 						<th>Sr. No.</th>
-                        <th>Location Name</th>
-						<th>Parameter Name</th>
-						<th>Column Name</th>
-						<th>Data Type</th>
-						<th>Data Length</th>
+                        <th>Data Model Name</th>
+						<!-- <th>Data Model Table Name</th> -->
+						<th>Created_At</th>
 						<th>Action</th>
 					</tr>
 				</thead>
 				<tbody>
-					<?php if(!empty($tag_list)) : ?>
-                        <?php foreach ($tag_list as $key => $value) : ?>
+					<?php if(!empty($model_list)) : ?>
+                        <?php foreach ($model_list as $key => $value) : ?>
                         <tr>
                             <td><?=($key + 1);?></td>
-                            <td><?=!empty($location_data) ? $location_data->location_name : '';?></td>
-                            <td><?=$value->data_tag_name ?? '';?></td>
-                            <td><?=$value->data_tag_column ?? '';?></td>
-                            <td><?=$value->data_tag_data_type ?? '';?></td>
-                            <td><?=$value->data_tag_length ?? '';?></td>
+                            <td><?=$value->data_model_name ?? '';?></td>
+                            <!-- <td><?=$value->data_model_table_name ?? '';?></td> -->
+                            <td><?=$value->created_at ?? '';?></td>
                             <td>
                                 <div class="dropdown">
                                     <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
                                         <img src="<?= site_url(); ?>assets/image_used/Frame 26086365.svg" style="margin-top: 4px">
                                     </a>
                                     <div class="dropdown-menu dropdown-menu-right">
-                                        <a title="Edit" class="dropdown-item" href="<?=site_url('admin/data/model/tags/add/');?><?=$location_id;?>?tag_id=<?=$value->data_tag_id; ?>" onclick="return confirm('Data could be lost if you change data type, Are you sure?')"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>
+                                        <a title="Edit" class="dropdown-item" href="<?=site_url('admin/data/model/add');?>?id=<?=$value->data_model_id; ?>" ><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>
                                         
-                                        <a title="Delete" class="dropdown-item" href="<?=site_url();?>admin/data/model/tag/delete/<?=$value->data_tag_id; ?>" onclick="return confirm('Are you sure want to delete?')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
-							
+                                        <a title="Delete" class="dropdown-item" href="<?=site_url();?>admin/data/model/delete/<?=$value->data_model_id; ?>" onclick="return confirm('Are you sure want to delete?')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
+
+										<a title="Edit" class="dropdown-item" href="<?=site_url('admin/data/model/tags/add/');?><?=$value->data_model_id; ?>" ><img src="<?= site_url(); ?>assets/image_used/Group 1182.svg?>" alt="Edit">Add Parameter</a>
                                     </div>
                                 </div>
                             </td>
@@ -208,7 +190,7 @@ $this->load->view("layout/header");
     var j = 0;
 	$(".addNewRow").on("click", function() {
 		j++;
-		var rowHtml = '<tr><td><input type="hidden" value=""><input class="form-control m-input" type="text" value="" id="data_tag_name" name="data_tag_name[]" required ></td><td><input class="form-control m-input" type="text" value="" id="data_tag_column" name="data_tag_column[]" required ></td><td><select class="form-control" name="data_tag_data_type[]" id="data_tag_data_type" required ><option value="">---Data Type---</option><option value="int" >Integer</option><option value="float" >Float</option><option value="varchar" >Varchar</option><option value="text" >Text</option></select></td><td><input class="form-control m-input" type="number" value="" id="data_tag_length" name="data_tag_length[]" required ></td><td align="center"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id=""></td></tr>';
+		var rowHtml = '<tr><td><input type="hidden" value="" name="id[]"><input class="form-control m-input" type="text" value="" id="data_model_name" name="data_model_name[]" required ></td><td align="center"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id=""></td></tr>';
 		$("#sample_2").append(rowHtml);
 	});
 	$("#sample_2").on('click', '.deleteRow', function() {
@@ -227,10 +209,10 @@ $this->load->view("layout/header");
 	});
 
 	function delete_mould(id) {
-        let url = site_url + "admin/data/model/tags/add/" + <?=$location_id;?>;
+        let url = site_url + "admin/data/model/add";
 		$.ajax({
 			type: 'get',
-			url: site_url + "admin/data/model/tag/delete/" + id,
+			url: site_url + "admin/data/model/delete/" + id,
 			data: {
 				id: id
 			},

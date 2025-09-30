@@ -14,18 +14,20 @@ class DataModelController extends CI_Controller
         $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
     }
     // @Nilesh@29092025# data model tag creation 
-    public function dataTagsAdd($location_id = 0){
-        if ($location_id) {
+    public function dataTagsAdd($data_model_id = 0){
+        if ($data_model_id) {
             $tag_id = $this->input->get('tag_id');
             if($tag_id){
                 $this->data['tag_id'] = $tag_id;
                 $this->data['edit_data'] = $this->SitefunctionIot->get_data_by_id("data_model_tags","data_tag_id",$tag_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
             }
-            $this->data['location_id'] = $location_id;
-            $this->data['tag_list'] = $this->SitefunctionIot->get_data_by_id("data_model_tags","location_id",$location_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"));
-            $this->data['location_data'] = $this->Sitefunction->getIdWiseData("locations", "location_id", $location_id);
-            $this->data['active_twin'] = 'machine';
-            $this->load->view('data_model/add_data_model', $this->data);
+            $this->data['data_model_id'] = $data_model_id;
+            $this->data['tag_list'] = $this->SitefunctionIot->get_data_by_id("data_model_tags","location_id",$data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"));
+            $this->data['data_model'] = $this->SitefunctionIot->get_data_by_id("data_model","data_model_id",$data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
+
+            $this->data['location_data'] = $this->Sitefunction->getIdWiseData("locations", "location_id", $data_model_id);
+            $this->data['active_twin'] = 'data_model';
+            $this->load->view('data_model/add_data_model_tag', $this->data);
         }else{
             redirect('/', 'refresh');
         }
@@ -35,16 +37,63 @@ class DataModelController extends CI_Controller
     //@Nilesh@29092025# store data tag id
     public function dataTagStore(){
         // echo "<pre>";print_r($this->input->post());exit;
-        $location_id = $this->input->post('location_id');
+        $data_model_id = $this->input->post('data_model_id');
         $id = $this->input->post('id');
         $data_tag_name = $this->input->post('data_tag_name');
         $data_tag_column = $this->input->post('data_tag_column');
         $data_tag_data_type = $this->input->post('data_tag_data_type');
         $data_tag_length = $this->input->post('data_tag_length');
-        if($location_id && !empty($data_tag_name)){
+        if($data_model_id && !empty($data_tag_name)){
+
+            $tbl_name = "data_model_" . $data_model_id;
+            
             foreach ($data_tag_name as $key => $value) {
+                $size = "";
+                $tbl_col_name = $data_tag_column[$key] ?? '';
+                $data_type = $data_tag_data_type[$key] ?? '';
+                $d_length = $data_tag_length[$key] ?? '';
+
+                if($this->db->table_exists($tbl_name) && $tbl_col_name != ''){
+                    if ($data_type == 'float') {
+                        $d_length = !empty($d_length) ? $d_length : 4;
+                        $size = 'FLOAT(10,' . $d_length . ')';
+                    } else if ($data_type == 'int') {
+                        $d_length = !empty($d_length) ? $d_length : '11';
+                        if ($d_length <= 3) {
+                            $size = "TINYINT(" . $d_length . ")";
+                        } else {
+                            $size = 'INT(' . $d_length . ')';
+                        }
+                    }else if($data_type == 'tinyint'){
+                        $size = "TINYINT(" . 3 . ")";
+                    }else if ($data_type == "varchar") {
+                        $d_length = !empty($d_length) ? $d_length : '255';
+                        $size = 'VARCHAR(' . $d_length . ')';
+                    } else if ($data_type == "text") {
+                        $size = 'TEXT';
+                    } else if ($data_type == "long_text") {
+                        $size = 'LONGTEXT';
+                    } else if ($data_type == "date") {
+                        $size = 'DATE';
+                    } else if ($data_type == "time") {
+                        $size = 'TIME';
+                    } else if ($data_type == "date_time") {
+                        $size = 'DATETIME';
+                    } else {
+                        $d_length = !empty($d_length) ? $d_length : '255';
+                        $size = 'VARCHAR(' . $d_length . ')';
+                    }
+
+                    $rCheck = $this->db->query("SHOW COLUMNS FROM $tbl_name LIKE '" . $tbl_col_name . "' ");
+                    if ($rCheck->num_rows() > 0) {
+                        $this->db->query("ALTER TABLE $tbl_name MODIFY COLUMN " . $tbl_col_name . "  " . $size . " ");
+                    } else {
+                        $this->db->query("ALTER TABLE $tbl_name ADD COLUMN " . $tbl_col_name . "  " . $size . " NULL DEFAULT NULL AFTER `created_at` ");
+                    }
+                }
+
                 $insert_array = array(
-                    "location_id" => $location_id,
+                    "location_id" => $data_model_id,
                     "data_tag_name" => $value,
                     "data_tag_column" => $data_tag_column[$key] ?? '',
                     "data_tag_data_type" => $data_tag_data_type[$key] ?? '',
@@ -61,7 +110,7 @@ class DataModelController extends CI_Controller
                     $this->session->set_flashdata('success', 'Inserted Successfully.');
                 }
             }
-            redirect('admin/data/model/tags/add/'.$location_id,'refresh');
+            redirect('admin/data/model/tags/add/'.$data_model_id,'refresh');
         }else{
             redirect('/', 'refresh');
         }
@@ -79,5 +128,99 @@ class DataModelController extends CI_Controller
         }
     }
     // end
+
+    public function dataModelAdd(){
+        $id = $this->input->get('id');
+        if($id){
+            $this->data['id'] = $id;
+            $this->data['edit_data'] = $this->SitefunctionIot->get_data_by_id("data_model","data_model_id",$id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
+        }
+        
+        $this->data['model_list'] = $this->SitefunctionIot->get_data_by_id("data_model","company_id",$this->company_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"));
+        $this->data['active_twin'] = 'data_model';
+        $this->load->view('data_model/add_data_model', $this->data);
+    }
+    // @Nilesh@30092025# store data model data in database and create data model datatable
+    public function dataModelStore(){
+
+        $id = $this->input->post('id');
+        $data_model_name = $this->input->post('data_model_name');
+        $data_model_table_name = $this->input->post('data_model_table_name');
+        if(!empty($data_model_name)){
+            foreach ($data_model_name as $key => $value) {
+                $insert_array = array(
+                    "company_id" => $this->company_id,
+                    "data_model_name" => $value,
+                    // "data_model_table_name" => $data_model_table_name[$key] ?? '',
+                    "updated_at" => CURRENT_DATETIME
+                );
+                if(!empty($id[$key]) && $id[$key] > 0){
+                    $this->SitefunctionIot->updateData("data_model", "data_model_id", $id[$key], $insert_array);
+                    $this->createDataModelTable($id[$key]); //create data model table if not exists.
+                    $this->session->set_flashdata('success', 'Update Successfully.');
+                }else{
+                    $insert_array['created_at'] = CURRENT_DATETIME;
+                    $data_model_id = $this->SitefunctionIot->insertData("data_model", $insert_array);
+                    $this->createDataModelTable($data_model_id); //create data model table if not exists.
+                    $this->session->set_flashdata('success', 'Inserted Successfully.');
+                }
+            }
+            redirect('admin/data/model/add','refresh');
+        }else{
+            redirect('/', 'refresh');
+        }
+    }
+
+    // @Nilesh@30092025#-create dynamic data model table defualt 
+    public function createDataModelTable($model_id){
+        $tablename = "data_model_".$model_id;
+        if(!$this->db->table_exists($tablename)){
+            // Start building the SQL statement
+            $sql = "CREATE TABLE `" . $tablename . "` (
+                `id` INT NOT NULL AUTO_INCREMENT,
+                `created_at` DATETIME NOT NULL,
+                PRIMARY KEY (`id`) USING BTREE
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;";
+            // Execute the query
+            $result = $this->db->query($sql);
+            // end
+            if ($result == 1) {
+                return true;
+            } else {
+                return false;
+            }
+        }
+    }
+    // end
+
+    //@Nilesh@30092025# delete data model
+    public function dataModelDelete($id)
+    {
+        if ($id != '') {
+            $deleteUp = array("deleted_at" => CURRENT_DATETIME);
+            $this->SitefunctionIot->updateData("data_model", "data_model_id", $id, $deleteUp);
+            $this->session->set_flashdata('success', 'Deleted Successfully.');
+            redirect($_SERVER['HTTP_REFERER']);
+        }
+    }
+    // end
+
+    public function check_column_exists()
+    {
+        $data_model_id = $this->input->post('data_model_id');
+        $column_name   = $this->input->post('column_name');
+
+        $exists = $this->db->where('location_id', $data_model_id)
+                        ->where('data_tag_column', $column_name)
+                        ->where('deleted_at','0000-00-00 00:00:00')
+                        ->get('data_model_tags')
+                        ->row();
+
+        if ($exists) {
+            echo json_encode(['status' => 'error', 'message' => 'Column name <strong>' . $column_name . '</strong> already exists']);
+        } else {
+            echo json_encode(['status' => 'ok']);
+        }
+    }
 
 }
