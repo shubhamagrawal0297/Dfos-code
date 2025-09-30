@@ -1429,7 +1429,6 @@ class Form_audit_model extends CI_Model
         endif;
 
         $answer_json_data = $this->getAuditAnswerApi($audit);
-        
         //@kiran@22072025#areainActivityTTm - 391542 - Area to be shown in Activity & TTM listing screen.
         if($audit->area_id && $audit->module_id) {
             $areaData = $this->Sitefunction->fetchDataSingleRow("departments", array("department_id" => $audit->area_id), "department_name as area_name");
@@ -1459,23 +1458,37 @@ class Form_audit_model extends CI_Model
         if($audit->form_hidden_questions)
         {
             $auditHiddenAnswer = $this->getHiddenQuestionAnswer($audit);
-            if (is_array($answer_json_data)) {
-                foreach($auditHiddenAnswer as $key => $value) {
-                    $answer_json_data[]= $value;
+
+            //@mitesh@30092025
+            foreach($auditHiddenAnswer as $key => $value) {
+                $answer_json_data[]= $value;
+                $auditNextLevelHiddenAnswer = $this->getNextLevelHiddenQuestionAnswer($audit,$value);
+                if (is_array($answer_json_data)) {
+                    foreach($auditNextLevelHiddenAnswer as $key => $value) {
+                        $answer_json_data[]= $value;
+                    }
+                } else {
+                    $answer_json_data = ($auditNextLevelHiddenAnswer);
                 }
-            } else {
-                $answer_json_data = ($auditHiddenAnswer);
             }
 
-            //@mitesh@24092025#HiddenQuestionAnswerInAuditDetailCard
-            $auditNextLevelHiddenAnswer = $this->getNextLevelHiddenQuestionAnswer($audit);
-            if (is_array($answer_json_data)) {
-                foreach($auditNextLevelHiddenAnswer as $key => $value) {
-                    $answer_json_data[]= $value;
-                }
-            } else {
-                $answer_json_data = ($auditNextLevelHiddenAnswer);
-            }
+            // if (is_array($answer_json_data)) {
+            //     foreach($auditHiddenAnswer as $key => $value) {
+            //         if($value->fvf_main_op_quest_audit_id)
+            //         {
+            //             $auditNextLevelHiddenAnswer = $this->getNextLevelHiddenQuestionAnswer($audit,$value);
+            //             if (is_array($answer_json_data)) {
+            //                 foreach($auditNextLevelHiddenAnswer as $key => $value) {
+            //                     $answer_json_data[]= $value;
+            //                 }
+            //             } else {
+            //                 $answer_json_data = ($auditNextLevelHiddenAnswer);
+            //             }
+            //         }
+            //     }
+            // } else {
+            //     $answer_json_data = ($auditHiddenAnswer);
+            // }
         }
         //End@kiran
 
@@ -1545,7 +1558,7 @@ class Form_audit_model extends CI_Model
         $mainansData = null;
         if ($audit->form_hidden_questions) :
             //@kiran@19032025 - Feature - Display Serial no. in NC Card
-            $this->db->select("q.question_prefix,oq.fvf_main_op_quest_answer as answer,oq.answer_type as fvf_main_field_type", false)
+            $this->db->select("oq.fvf_main_op_quest_audit_id,q.question_prefix,oq.opt_question_name,oq.fvf_main_op_quest_answer as answer,oq.answer_type as fvf_main_field_type", false)
                 ->from('form_via_form_main_audit_answers aa')
                 ->join('form_via_form_main_fields q', 'q.fvf_main_field_id = aa.fvf_main_field_id', 'inner')
                 ->join('form_via_form_main_opt_quest_audits oq', 'oq.fvf_main_ans_id = aa.fvf_main_ans_id', 'inner')
@@ -1592,17 +1605,18 @@ class Form_audit_model extends CI_Model
     }
 
     //@mitesh@24092025#HiddenQuestionAnswerInAuditDetailCard
-    public function getNextLevelHiddenQuestionAnswer($audit)
+    public function getNextLevelHiddenQuestionAnswer($audit,$value)
     {
         $mainansData = null;
         if ($audit->form_hidden_questions) :
-            $this->db->select("q.question_prefix,oq2.fvf_main_op_quest_answer as answer,oq.answer_type as fvf_main_field_type", false)
+            $this->db->select("q.question_prefix,oq2.opt_question_name,oq2.fvf_main_op_quest_answer as answer,oq.answer_type as fvf_main_field_type", false)
                 ->from('form_via_form_main_audit_answers aa')
                 ->join('form_via_form_main_fields q', 'q.fvf_main_field_id = aa.fvf_main_field_id', 'inner')
                 ->join('form_via_form_main_opt_quest_audits oq', 'oq.fvf_main_ans_id = aa.fvf_main_ans_id', 'inner')
                 ->join('form_via_form_main_opt_quest_audits oq2', 'oq2.ref_fvf_main_op_quest_audit_id = oq.fvf_main_op_quest_audit_id', 'inner')
                 ->where_in('oq2.opt_question_id', explode(',', $audit->form_hidden_questions)) // Ensure it’s an array
                 ->where('oq2.ref_fvf_main_op_quest_audit_id IS NOT NULL')
+                ->where('oq2.ref_fvf_main_op_quest_audit_id', $value['fvf_main_op_quest_audit_id'])
                 ->where('oq2.deleted_at', '0000-00-00 00:00:00')
                 ->where('aa.deleted_at', '0000-00-00 00:00:00'); // Ensure it’s an array
                 if($audit->screen_name && $audit->screen_name == 'nclist'):
