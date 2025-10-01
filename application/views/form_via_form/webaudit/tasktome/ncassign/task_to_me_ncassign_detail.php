@@ -71,6 +71,11 @@
                         <div class="col-md-12 mb-3 row">
                             <strong>Obtained Percentage : <?=$obtained_score_percentage ?? 0;?> % </strong>
                         </div>
+                        <!-- //@kiran@01102025 -->
+                        <div class="col-md-12 mb-3 row">
+                            <strong>Note: </strong> <span class="ml-2">Assign NC is mandatory for the checkpoints with an obtained score of less than max score.</span>
+                        </div>
+                        <!-- end -->
                         <table class="table table-responsive table-bordered" id="sample_1">
                             <thead>
                                 <tr>

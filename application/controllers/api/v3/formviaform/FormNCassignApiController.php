@@ -676,23 +676,54 @@ class FormNCassignApiController extends REST_Controller {
             //     $this->response($response, 403);
             // endif;
             
-            // Get total NCs for this audit
-            $totalNCData = $this->db->select('COUNT(fvf_main_ans_id) as count,fvf_main_form_id')
+            /*
+            @kiran@01102025 - Assign NC is mandatory for the checkpoints with an obtained score of less than max score
+            */
+            // Get total NCs for this audit 
+            // Get total NCs for this audit based on two logics:
+            // 1. is_nc_marked = 1 AND task_status > 0
+            // 2. answer < fvf_max_question_number (from form_via_form_main_fields)
+            // Get last answer for each fvf_main_field_id for this audit
+            // Get last answer for each fvf_main_field_id for this audit
+            $subQuery = $this->db
+                ->select('MAX(question_repeat_id) as max_repeat_id, fvf_main_field_id')
                 ->from('form_via_form_main_audit_answers')
-                ->where('is_nc_marked',1)
-                ->where('task_status > ',0)
-                ->where('fvf_main_audit_id',$fvf_main_audit_id)
-                ->where('deleted_at','0000-00-00 00:00:00')
-                ->get()
-                ->row();
+                ->where('fvf_main_audit_id', $fvf_main_audit_id)
+                ->where('deleted_at', '0000-00-00 00:00:00')
+                ->group_by('fvf_main_field_id')
+                ->get_compiled_select();
+            $this->db->select('COUNT(ans.fvf_main_ans_id) as count, ans.fvf_main_form_id,group_concat(ans.fvf_main_ans_id) as answer_ids')
+                ->from('form_via_form_main_audit_answers ans')
+                ->join("($subQuery) last_ans", 'ans.fvf_main_field_id = last_ans.fvf_main_field_id AND ans.question_repeat_id = last_ans.max_repeat_id', 'inner')
+                ->join('form_via_form_main_fields fld', 'ans.fvf_main_field_id = fld.fvf_main_field_id', 'left')
+                ->where('ans.fvf_main_audit_id', $fvf_main_audit_id)
+                ->where('ans.deleted_at', '0000-00-00 00:00:00')
+                ->where("(
+                    (ans.is_nc_marked = 1 AND ans.task_status > 0) 
+                    OR 
+                    (fld.fvf_max_question_number > 0 AND ans.answer < fld.fvf_max_question_number)
+                )")
+                ->group_by('ans.fvf_main_form_id');
+            $totalNCData = $this->db->get()->row();
             $totalNCs = $totalNCData->count;
+            
+            if(!$totalNCData || $totalNCs == 0){
+                $response = [
+                    'status' => 'error',
+                    'message' => 'No NC found for this audit'
+                ];
+                $this->response($response, 404);
+            }
+
+            $answer_ids = $totalNCData->answer_ids;
+
+            /* end@kiran@01102025 */
 
             // Get approved NCs at stage 3
             $approvedNCs = $this->db->select('COUNT(DISTINCT ans.fvf_main_ans_id) as count')
                 ->from('form_via_form_main_audit_answers ans')
                 ->join('form_via_form_nc_approvers apr','ans.fvf_main_ans_id = apr.fvf_main_ans_id','INNER')
-                ->where('ans.is_nc_marked',1)
-                ->where('ans.task_status',2)
+                ->where("ans.fvf_main_ans_id IN ($answer_ids)") //@kiran@01102025
                 ->where('ans.fvf_main_audit_id',$fvf_main_audit_id)
                 ->where('ans.deleted_at','0000-00-00 00:00:00')
                 ->where('apr.nc_approval_stage',3) //Third level Campus approver
@@ -700,6 +731,7 @@ class FormNCassignApiController extends REST_Controller {
                 ->order_by('apr.id','desc')
                 ->get()
                 ->row()->count;
+
             // Validate
             if ($totalNCs > 0 && $totalNCs == $approvedNCs) {
                 //Find factory manager form-id
@@ -732,7 +764,7 @@ class FormNCassignApiController extends REST_Controller {
             $response = [
                 'status' => 'success',
                 'message' => 'Api called successfully',
-                'Root'=> $data
+                'Root'=> []
             ];
             $this->response($response, 200);
 
