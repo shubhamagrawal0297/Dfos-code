@@ -3861,5 +3861,6 @@ $route['admin/data/model/delete/(:num)'] = "admin/data_model/DataModelController
 $route['admin/data/model/tags/add/(:num)'] = "admin/data_model/DataModelController/dataTagsAdd/$1";
 $route['admin/data/mode/tags/store'] = "admin/data_model/DataModelController/dataTagStore";
 $route['admin/data/model/tag/delete/(:num)'] = "admin/data_model/DataModelController/dataTagDelete/$1";
+$route['admin/data/model/tag/csv_upload/(:num)'] = "admin/data_model/DataModelController/tagCSVUpload/$1";
 // end
 ?>
