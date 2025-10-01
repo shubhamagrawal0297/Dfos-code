@@ -141,6 +141,7 @@ $this->load->view("layout/header");
         $('#mytable tr:last').before(clonehtml);
     }
 
+    //@mitesh@01102025#BarcodeDeleteBug - JS alert replaced with swal 
     function deleteBtn(thisa, id = null) {
         Swal.fire({
             title: "Are you sure?",
