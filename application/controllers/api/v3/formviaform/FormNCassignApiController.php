@@ -314,6 +314,9 @@ class FormNCassignApiController extends REST_Controller {
                     if($factFormData && $isFactFormAudited){
                         $audit->is_ncassign_btn = 0; //Hide NC assign button if Factory mgr form is submitted
                     }
+                    if($audit->answer >= $audit->fvf_max_question_number){
+                        $audit->is_ncassign_btn = 0; //@kiran@01102025 - Hide NC assign button if obtained score is equal to max score
+                    }
                 }
 
                 //Find answers closureform audit answers
