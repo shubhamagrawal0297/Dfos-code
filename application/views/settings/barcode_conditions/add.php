@@ -63,7 +63,7 @@ $this->load->view("layout/header");
                                                 <td>
                                                     <img src="<?= site_url(); ?>assets/image_used/Delete.svg"
                                                         alt="Delete Icon"
-                                                        onclick="deleteBtn(this)"
+                                                        onclick="deleteBtn(this,'<?= $value->id ?>')"
                                                         data-id=""
                                                         data-rel="checkboxOptionTable">
                                                 </td>
@@ -142,15 +142,38 @@ $this->load->view("layout/header");
     }
 
     function deleteBtn(thisa, id = null) {
-        var isconfirm = confirm('Are you sure want to delete?');
-        if (!isconfirm) {
-            return false;
-        }
-        if (id) {
-            $('#delete_ids').val(function(i, val) {
-                return val + (!val ? '' : ',') + id;
-            });
-        }
-        $(thisa).closest('tr').remove();
+        Swal.fire({
+            title: "Are you sure?",
+            text: "Do you really want to delete this item?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#d33",
+            cancelButtonColor: "#3085d6",
+            confirmButtonText: "Yes, delete it!",
+            cancelButtonText: "Cancel"
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Add ID to hidden field if provided
+                if (id) {
+                    $('#delete_ids').val(function(i, val) {
+                        return val + (!val ? '' : ',') + id;
+                    });
+                }
+                // Remove the table row
+                $(thisa).closest('tr').remove();
+
+                 // ✅ Show toast instead of popup
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'success',
+                    title: 'Record will be deleted after submit!',
+                    showConfirmButton: false,
+                    timer: 2000,
+                    timerProgressBar: true
+                });
+            }
+        });
     }
+
 </script>
