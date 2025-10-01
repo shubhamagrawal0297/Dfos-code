@@ -1,6 +1,11 @@
 <?php
 // @maulik@11092024##botapinewmenu
 $nameLabel = "BOT";
+if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
+    $burl = "https://qabot.dfos.co:8080/";
+} else {
+    $burl = "https://bot.dfos.co:8080/";
+}
 ?>
 <?php $this->load->view("layout/header"); ?>
 
@@ -161,7 +166,7 @@ $nameLabel = "BOT";
                         <td><?=$fileName;?></td>
                         <td><?=$value->description;?></td>
                         <td><?= $value->dag_run_id; ?></td>
-                        <td><?= 'https://qabot.dfos.co:8080/api/v1/dags/'.$fileName.'/dagRuns' ?></td>
+                        <td><?= $burl . 'api/v1/dags/'.$fileName.'/dagRuns' ?></td>
                         <td>
                             <div class="dropdown mt-2">
                                 <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">

@@ -239,11 +239,11 @@ class {$className}
             $trimmedQuery = ltrim($query);
             
                 
-            // if (!preg_match('/^SELECT/i', $trimmedQuery)) {
-            //     http_response_code(400);
-            //     echo json_encode(['status' => 'error', 'message' => "Only SELECT queries are allowed."]);
-            //     die;
-            // }
+            if (!preg_match('/^SELECT/i', $trimmedQuery)) {
+                http_response_code(400);
+                echo json_encode(['status' => 'error', 'message' => "Only SELECT queries are allowed."]);
+                die;
+            }
                 
             $queryResult = $this->db->query($query);
             $data = $queryResult->result_array();
@@ -802,8 +802,16 @@ PHP;
         // Encode as JSON
         $jsonData = json_encode($payload);
 
+        if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
+            // API endpoint
+            $burl = "https://qabot.dfos.co:8080/";
+        } else {
+            // API endpoint
+            $burl = "https://bot.dfos.co:8080/";
+        }
+
         // API endpoint
-        $url = "https://qabot.dfos.co:8080/api/v1/dags/dag_creator_trial_v3_2/dagRuns";
+        $url = $burl . "api/v1/dags/dag_creator_trial_v3_2/dagRuns";
 
         // cURL init
         $ch = curl_init($url);
