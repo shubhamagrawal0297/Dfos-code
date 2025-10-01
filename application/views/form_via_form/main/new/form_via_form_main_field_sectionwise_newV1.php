@@ -9150,11 +9150,11 @@ if (!$isQuestionCreationAvailable):
                             selectbox_params.append('<option value="' + data[i] + '">' + data[i] + '</option>');
                         }
                     }
-                    else
-                    {
-                        selectbox_param.html('<option></option>');
-                        selectbox_params.html('<option></option>');
-                    }
+                    // else
+                    // {
+                    //     selectbox_param.html('<option></option>');
+                    //     selectbox_params.html('<option></option>');
+                    // }
                     
                     selectbox_param.select2({
                         placeholder: 'Select Parameters'

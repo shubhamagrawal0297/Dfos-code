@@ -1820,6 +1820,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 $.ajax({
                     url: $(this).data("drilldown_api"),
                     type: "POST",
+                    dataType: "json",
                     data: {
                         selected_values: Object.keys(uniqueValues).length ? JSON.stringify(uniqueValues) : "", // Ensuring it's always a string
                         current_section_key: cloneId,

@@ -3850,6 +3850,18 @@ $route['admin/resource/tag/csv/store'] = "admin/computervision/ComputerVisionCon
 $route['admin/formviaform/main/field/store/new/sectionwise/excelupload/new'] = 'admin/form_via_form/FormStandardExcelController/standardExcelUpload';
 //end@kiran
 
+//@bhavesh@18092025 - Data & Bot External API
+$route['admin/data_api'] = "admin/DataApiController/dataAPI";
+$route['admin/data_api/store'] = "admin/DataApiController/DataAPIStore";
+
+$route['admin/bot_external_api'] = "admin/DataApiController/botExternalAPI";
+$route['admin/bot_external_api/store'] = "admin/DataApiController/botExternalAPIStore";
+
+// Fixed route for custom APIs - this will catch all URLs starting with /data/api/v1/custom/
+//$route['api/v6/custom/data/(:any)'] = 'admin/DataApiController/run/$1';
+$route['api/v6/custom/data/(:any)'] = 'api/DynamicDataApiController/dataApi/$1'; // Handle URLs with custom names after /data/api/v1/custom/
+$route['api/v6/custom/drilldown/(:any)'] = 'api/DynamicDataApiController/drillDown/$1'; // Handle URLs with custom names after /data/api/v1/custom/
+//@bhavesh@18092025 - End Data & Bot External API
 // @mitesh@03092025
 $route['admin/web/formviaform/main/form/repeat-question'] = 'admin/form_via_form/webaudit/v3web/FormViaFormWebAuditNewController/cloneQuestion';
 // end@mitesh@03092025

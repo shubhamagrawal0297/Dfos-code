@@ -888,6 +888,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                 CURLOPT_SSL_VERIFYPEER => "false", //@gunjan@20012025 - Disable SSL verification #sslverifyfalse
                 CURLOPT_HTTPHEADER => array(
                     "Content-Type: application/json",
+                    "Authorization:" . $token,
+                    "user_id: " . $user_id,
                 ),
             ));
             $response = curl_exec($curl);
