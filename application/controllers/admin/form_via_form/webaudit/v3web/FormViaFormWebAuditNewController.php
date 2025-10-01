@@ -1177,6 +1177,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
         $botref_schedule_id = $this->input->post("botref_schedule_id");
         //end@kiran@16092025#reschedulebutton
 
+        $fvf_main_field_option_value = $this->input->post('fvf_main_field_option_value'); //@mitesh@01102025
 
         if (empty($is_secondary_audit)) {
             $is_secondary_audit = 0;
@@ -1232,6 +1233,7 @@ class FormViaFormWebAuditNewController extends CI_Controller
                             "fvf_main_field_type" => $fvf_main_field_type[$key][$keyA][$keyQ][$keyRepeatQ],
                             "question_repeat_id" => $last_question_repeat_id?($last_question_repeat_id++):$question_repeat_id[$key][$keyA][$keyQ][$keyRepeatQ],
                             "answer" => isset($answer[$key][$keyA][$keyQ][$keyRepeatQ]) ? $answer[$key][$keyA][$keyQ][$keyRepeatQ] : "",
+                            "fvf_main_field_option_value" => isset($fvf_main_field_option_value[$key][$keyA][$keyQ][$keyRepeatQ]) ? $fvf_main_field_option_value[$key][$keyA][$keyQ][$keyRepeatQ] : "", //@mitesh@01102025
                             "fvf_main_ans_id" => isset($fvf_main_ans_id[$key][$keyA][$keyQ][$keyRepeatQ]) ? $fvf_main_ans_id[$key][$keyA][$keyQ][$keyRepeatQ] : "" //@mitesh@saveasdraft - To identify if answered question is new or drafted one in case of repeat section specially
                         );
 
