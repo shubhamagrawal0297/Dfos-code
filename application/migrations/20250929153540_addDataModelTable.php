@@ -14,12 +14,12 @@ class Migration_AddDataModelTable extends CI_Migration {
                     'unsigned'       => TRUE,
                     'auto_increment' => TRUE
                 ],
-                'location_id' => array(
+                'data_model_id' => array(
                     'type' => 'INT',
                     'constraint' => 11,
                     'unsigned' => TRUE,
                     'null' => FALSE,
-                    'comment' => 'reference to machine id from location table' // Note: dbforge doesn't support comment natively
+                    'comment' => 'reference from data model table' // Note: dbforge doesn't support comment natively
                 ),
                 'data_tag_name' => [
                     'type'       => 'VARCHAR',

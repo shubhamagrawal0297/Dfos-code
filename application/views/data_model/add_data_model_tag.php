@@ -27,11 +27,14 @@ $this->load->view("layout/header");
 	<?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
 
 	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
-        <div class="m-portlet__head">
+        <div class="m-portlet__head" >
             <div class="m-portlet__head-caption">
-                <div class="m-portlet__head-title">
-                    <h3 class="m-portlet__head-text"><?=!empty($data_model) ? $data_model->data_model_name.' / ' : '';?>Data-Model Tags</h3>
+                <div class="m-portlet__head-title float-left">
+                    <h3 class="m-portlet__head-text"><?=!empty($data_model) ? $data_model->data_model_name.' / ' : '';?>Data-Model Tags Add</h3>
                 </div>
+				<a href="<?=site_url('admin/data/model/add');?>" class="btn btn-white hidden float-right" style="background-color: #F8FAFC !important;margin-top: 14px; margin-left: 7px; width:75px;" >Back</a>
+
+				<a href="<?=site_url('admin/data/model/tag/csv_upload/');?><?=$data_model_id;?>" class="btn btn-white hidden float-right" style="background-color: #F8FAFC !important;margin-top: 14px;"><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</a>
             </div>
         </div>
 		<?php $this->load->view("layout/flash_messages"); ?>
@@ -101,7 +104,7 @@ $this->load->view("layout/header");
 					<thead>
 					<tr>
 						<th>Sr. No.</th>
-                        <th>Location Name</th>
+                        <th>Data Model Name</th>
 						<th>Parameter Name</th>
 						<th>Column Name</th>
 						<th>Data Type</th>
@@ -281,26 +284,13 @@ $this->load->view("layout/header");
 
 		if (columnName === "") return;
 
-		// // 1. Empty check
-        // if (columnName === "") {
-        //     alert("Column name cannot be empty.");
-        //     valid = false;
-        //     return false; // break loop
-        // }
-
-        // 2. Format check
+        //  Format check
         if (!isValidColumnName(columnName)) {
+			input.closest("td").find(".error-msg").remove();
             input.after('<span class="error-msg text-danger">Invalid column name: ' + columnName + '. Use only letters, numbers, and underscore, starting with a letter.</span>');
 			input.addClass("is-invalid");
             return false;
         }
-
-        // // 3. Duplicate check inside form
-        // if (columns.includes(columnName)) {
-        //     alert("Duplicate column name found in form: " + columnName);
-        //     valid = false;
-        //     return false;
-        // }
 
 		$.ajax({
 			url: "<?= site_url('admin/data_model/DataModelController/check_column_exists'); ?>",
@@ -309,7 +299,6 @@ $this->load->view("layout/header");
 			data: {
 				column_name: columnName,
 				data_model_id: dataModelId,
-				// csrf_token: $("input[name='csrf_token']").val()
 			},
 			success: function (res) {
 				// Remove previous error

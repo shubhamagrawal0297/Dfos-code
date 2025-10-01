@@ -79,7 +79,7 @@ $this->load->view("layout/header");
 					<tr>
 						<th>Sr. No.</th>
                         <th>Data Model Name</th>
-						<!-- <th>Data Model Table Name</th> -->
+						<th>Table name</th>
 						<th>Created_At</th>
 						<th>Action</th>
 					</tr>
@@ -90,7 +90,7 @@ $this->load->view("layout/header");
                         <tr>
                             <td><?=($key + 1);?></td>
                             <td><?=$value->data_model_name ?? '';?></td>
-                            <!-- <td><?=$value->data_model_table_name ?? '';?></td> -->
+                            <td><?=$value->data_model_table_name ?? '';?></td>
                             <td><?=$value->created_at ?? '';?></td>
                             <td>
                                 <div class="dropdown">
