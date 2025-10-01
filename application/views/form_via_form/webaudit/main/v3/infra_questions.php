@@ -15,7 +15,7 @@ $infra_answers = $other_data ? $other_data->audit_data : ''; //@mitesh@saveasdra
                 ?>
                 <label><?= $other_data->infra_label->site; ?></label>
                 <select class="infra_question form-control DynamicSelect" name="site_id" id="infra_siteid" required>
-                    <option value=""></option>
+                    <option value="">Select Site</option>
                     <?php
                     $sitecount = count($sitelist);
                     foreach ($sitelist as $key => $value) { ?>
@@ -44,7 +44,7 @@ $infra_answers = $other_data ? $other_data->audit_data : ''; //@mitesh@saveasdra
                 <label><?= $other_data->infra_label->plant; ?></label>
                 <select class="infra_question form-control DynamicSelect" name="plant_id" id="infra_plantid" required>
                     <?php if  (  count($plantlist) != 1) : ?>
-                        <option value=""></option>
+                        <option value="">Select Plant</option>
                     <?php endif; ?>
 
                     <?php foreach ($plantlist as $key => $value) { ?>
@@ -53,16 +53,7 @@ $infra_answers = $other_data ? $other_data->audit_data : ''; //@mitesh@saveasdra
                 </select>
             </div>
         <?php endif; 
-        
-        
-        
-        
         ?>
-
-        
-
-
-
         <?php if (!empty($other_data) && $other_data->is_fvf_main_area) : ?>
             <div class="form-group col-md-4 mt-3">
                 <!-- Setup Infra - Area selection -->
@@ -77,7 +68,7 @@ $infra_answers = $other_data ? $other_data->audit_data : ''; //@mitesh@saveasdra
                 <select class="infra_question form-control DynamicSelect" name="area_id" id="infra_areaid" required>
 
                     <?php if (count($arealist) != 1) : ?>
-                        <option value=""></option>
+                        <option value="">Select Area</option>
                     <?php endif; ?>
 
                     <?php foreach ($arealist as $key => $value) { ?>
@@ -103,7 +94,7 @@ $infra_answers = $other_data ? $other_data->audit_data : ''; //@mitesh@saveasdra
                 <select class="infra_question form-control DynamicSelect" name="line_id" id="infra_lineid" required>
 
                     <?php if (count($linelist) != 1) : ?>
-                        <option value=""></option>
+                        <option value="">Select Line</option>
                     <?php endif; ?>
 
                     <?php foreach ($linelist as $key => $value) { ?>
@@ -125,7 +116,7 @@ $infra_answers = $other_data ? $other_data->audit_data : ''; //@mitesh@saveasdra
                 <select class="infra_question form-control DynamicSelect" name="resource_id" id="infra_resourceid" required>
 
                     <?php if (!$resourcelist || count($resourcelist) != 1) : ?>
-                        <option value="">Select <?= $other_data->infra_label->resource; ?></option>
+                        <option value="">Select <?= $resourceLabel; ?></option>
                     <?php endif; ?>
 
                     <?php foreach ($resourcelist as $key => $value) { ?>

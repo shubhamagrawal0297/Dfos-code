@@ -130,6 +130,7 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                     <input type="hidden" name="fvf_section_id_audit" value="<?= $fvf_section_id_audit; ?>">
                     <input type="hidden" name="fvf_main_audit_id" value="<?= $fvf_main_audit_id; ?>">
                     <input type="hidden" name="last_section_repeat_id" value="<?= $last_section_repeat_id; ?>">
+                    <input type="hidden" name="last_question_repeat_id" value="<?= $last_question_repeat_id; ?>">
                     <input type="hidden" name="clone_reference_audit_id" value="<?= $clone_reference_audit_id; ?>">
                     <input type="hidden" name="fvf_schedule_id" value="<?= $fvf_schedule_id; ?>">
                     <input type="hidden" name="is_open_url" value="<?= $is_open_url; ?>">
@@ -161,6 +162,12 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                     <!-- //@kiran@03092025#reschedulebutton - 394460 -->
                     <input type="hidden" name="botref_schedule_id" value="<?= $botref_schedule_id; ?>">
                     <!-- end@kiran -->
+
+                    <!-- //@mitesh@16092025#FeatureAuditEdit -->
+                    <input type="hidden" name="section_repeat_id" value="<?= $section_repeat_id; ?>">
+                    <input type="hidden" name="section_repeat_id_repeatqn" value="<?= $section_repeat_id_repeatqn; ?>">
+
+                    <input type="hidden" name="reference_screen_name" value="<?= $reference_screen_name; ?>">
 
                     <?php
                     // start@mitesh07052025#FeatureAuditEdit
@@ -362,7 +369,7 @@ $repeatSectionCounter = isset($last_section_repeat_id) && $last_section_repeat_i
                                         $repeat_label = !empty($value_sec->is_repeat_label) ? $value_sec->is_repeat_label : 'Repeat Section';
                                     ?>
                                         <div class="row col-md-12 ml-0">
-                                            <button type="button" class="btn default btn-repeat-section"
+                                            <button type="button" class="btn default btn-repeat-section process_termination_class"
                                                 onclick="return repeatSection(this,<?= $value_sec->fvf_section_id; ?>,'<?= $other_data->fvf_main_form_id; ?>','<?= $keyS ?>')"><i
                                                     class="fa fa-plus mr-2"></i><?= $repeat_label ?></button> <span
                                                 class="mt-2">
@@ -516,6 +523,25 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     var isDefaultAnsAccept = "<?= $other_data->is_defaultans_accept == 1 ? true : false ?>";
     var isRepeatSectionCall = false; //@mitesh@07042025#PreventAutoSelectionInRepeatSection
 
+    //@mitesh@17092025 = On click of enter in bluetooth input focus should move to next bluetooth input
+    $('input.bluetooth','input[type=number]').on('keydown', function(event) {
+        if (event.key === 'Enter') {
+            // Prevent the default action (e.g., form submission)
+            event.preventDefault();
+            // Get the current index of the input in the collection
+            var currentIndex = $('input.bluetooth').index(this);
+            // Find the next input in the collection
+            var nextInput = $('input.bluetooth').eq(currentIndex + 1);
+            // If the next input exists, focus it
+            if (nextInput.length) {
+                nextInput.focus();
+            } else {
+                // If there is no next input, you can loop back to the first one or do nothing
+                $('input.bluetooth').first().focus();
+            }
+        }
+    });
+
     calculateTotalScore();
 
     function calculateTotalScore() { //@kiran@23102023
@@ -553,14 +579,14 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     }
     ?>
 
-    function autoResize(thiselement, question_id, cloneId = "0") { //#Pending - for testing
-        let questionSelector = question_id + "_" + cloneId;
+    function autoResize(thiselement, question_id, cloneId = "0",questionCounter = '0') { //#Pending - for testing
+        let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
         thiselement.style.height = 'auto'; // Reset the height to auto
         thiselement.style.height = thiselement.scrollHeight + 'px'; // Set the height based on the content
         var thisNc = $('.ncmarked_' + questionSelector);
         var ncValue = $('#is_nc_marked_id_' + questionSelector).val();
         if (ncValue == 1) {
-            markAsNCchecked(thisNc, question_id, cloneId);
+            markAsNCchecked(thisNc, question_id, cloneId, questionCounter);
         }
     }
 
@@ -588,8 +614,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         }
     }
 
-    function answerRemarkClicked(thiselement, question_id, cloneId = "0") { //#AnswerRemark
-        let questionSelector = question_id + "_" + cloneId;
+    function answerRemarkClicked(thiselement, question_id, cloneId = "0",questionCounter = '0') { //#AnswerRemark
+        let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
         var remarkRequired = $(".answer_remark_add_" + questionSelector).attr('data-remark');
         if (remarkRequired == 0) {
             $("#answer_remark_div_" + questionSelector).toggle();
@@ -598,8 +624,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     }
 
     //To clear Answer Remark
-    function clearRemark(question_id, cloneId = '0') {
-        let questionSelector = question_id + "_" + cloneId;
+    function clearRemark(question_id, cloneId = '0',questionCounter = '0') {
+        let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
         let selector = 'answer_remark_field_' + questionSelector;
         $('textarea#' + selector).val('');
         $('#clear_remark' + questionSelector).hide(); //Hide clear button after cleared the input
@@ -621,6 +647,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         }
         let repeatSectionNumber = repeatSectionCount[section_id]; //Pass this value to create repeat secion html - to bind [0-0], [1-0] input name
         var nextRepeatSectionNumber = repeatSectionNumber + 1;
+        var questionCounter = '0';
 
         isRepeatSectionCall = true; //@mitesh@07042025#PreventAutoSelectionInRepeatSection
         $.ajax({
@@ -647,6 +674,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     repeatSectionCount[section_id] = repeatSectionCount[section_id] + 1; //increase repeat section count for related section id
                     repeatSectionNumberBinding(section_id);
                     calculateTotalScore();
+                    reAssignProcessTerminationCount();//@mitesh@15092025#ProcessTerminationBugFix
                     if ($(".ex5").length) { //Bind slider js only when it exist in UI
                         bindSliderJs();
                     }
@@ -666,7 +694,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                                 if (fieldType == "radio") {
                                     parentQuestion = $(".question_" + drillDownQuestionId + "_0:checked");
                                 }
-                                getDrillDownSelect("6", drillDownQuestionId, fieldType, null, nextRepeatSectionNumber, parentSectionId, parentQuestion);
+                                getDrillDownSelect("6", drillDownQuestionId, fieldType, null, nextRepeatSectionNumber, questionCounter, parentSectionId, parentQuestion);
                             }
                         }
                     });
@@ -723,7 +751,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             $el.removeClass(classesToRemove.join(" "));
             $el.addClass("is_process_termination_" + (index + 1));
 
-            $el.find("select").attr("data-question-sequence", ((index + 2))); //@mitesh@27022025#ProcessTermination - Bind dropdown dyanmic index number
+            //$el.find("select").attr("data-question-sequence", ((index + 2))); //@mitesh@27022025#ProcessTermination - Bind dropdown dyanmic index number
 
             numberid = (index + 1);
         });
@@ -778,6 +806,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
                 repeatSectionNumberBinding(section_id);
                 calculateTotalScore();
+                reAssignProcessTerminationCount();//@mitesh@15092025#ProcessTerminationBugFix
             }
         });
     }
@@ -798,14 +827,14 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         });
     }
 
-    function checkFormValidation(thiselement, range_object, validation_fields = null, cloneId = "0", callFrom = "") {
+    function checkFormValidation(thiselement, range_object, validation_fields = null, cloneId = "0",questionCounter = '0', callFrom = "") {
         if (!thiselement) {
             return false; //@mitesh@10022025
         }
         let question_id = range_object.question_id;
-        let questionSelector = question_id + "_" + cloneId;
+        let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
         let showRemark = true;
-        checkNumberRange(thiselement, range_object, cloneId, callFrom, showRemark);
+        checkNumberRange(thiselement, range_object, cloneId, questionCounter, callFrom, showRemark);
         var fields_array = (validation_fields && validation_fields.trim() !== "") ? JSON.parse(validation_fields) : (validationFields ? JSON.parse(validationFields) : false); //Here validationFields is variable declared inside formviaform_mainform_questions.php file 
         if (!fields_array) {
             return false;
@@ -815,14 +844,16 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             var isAllValueFilled = true;
             for (let key in fields_array[i]) {
                 // alert(key);
-                var formula = $("#numberidv_" + key + "_" + cloneId).attr("esg_answer_formula");
+
+                let selector = key + "_" + cloneId +"_"+ questionCounter;
+                var formula = $("#numberidv_" + selector).attr("esg_answer_formula");
                 if (fields_array[i].hasOwnProperty(key)) {
                     const values = fields_array[i][key];
                     values.forEach(function(element) {
-                        var fieldInputValue = parseFloat($("#numberidv_" + element + "_" + cloneId).val());
+                        var fieldInputValue = parseFloat($("#numberidv_" + element + "_" + cloneId+ "_" +questionCounter).val());
                         if (isNaN(fieldInputValue)) {
                             isAllValueFilled = false;
-                            $("#numberidv_" + key + "_" + cloneId).val('');
+                            $("#numberidv_" + selector).val('');
                         } else {
                             formula = formula.split(element).join(fieldInputValue);
                         }
@@ -833,26 +864,26 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     formula = formula.split('{').join('(');
                     formula = formula.split('}').join(')');
                     const result = math.evaluate(formula);
-                    $("#numberidv_" + key + "_" + cloneId).val(result);
+                    $("#numberidv_" + selector).val(result);
 
                     // var current_val = $(thisa).val();
-                    $("#numberidv_" + key + "_" + cloneId).attr('style', 'border-color:lightgray !important');
+                    $("#numberidv_" + selector).attr('style', 'border-color:lightgray !important');
 
                     //NC trigger if out of range
-                    var thisnc = $("#numberidv_" + key + "_" + cloneId).parent().find('.ncmarked_' + key + "_" + cloneId);
+                    var thisnc = $("#numberidv_" + selector).parent().find('.ncmarked_' + selector);
                     var select_element = $(thisnc).parent().parent();
-                    var nc_value = select_element.find('#is_nc_marked_id_' + key + "_" + cloneId).val();
+                    var nc_value = select_element.find('#is_nc_marked_id_' + selector).val();
                     if (nc_value == 1) {
-                        markAsNCchecked(thisnc, key, cloneId);
+                        markAsNCchecked(thisnc, key, cloneId, questionCounter);
                     }
-                    var number_min_range = $("#numberidv_" + key + "_" + cloneId).attr("number_min_range");
-                    var number_max_range = $("#numberidv_" + key + "_" + cloneId).attr("number_max_range");
+                    var number_min_range = $("#numberidv_" + selector).attr("number_min_range");
+                    var number_max_range = $("#numberidv_" + selector).attr("number_max_range");
                     if (number_max_range >
                         0.0000
                     ) { //@kiran@6052024 - Bug :- In the formula validation, if we don't define range in the number answer type then it's considered as out of range (NC) Question.
                         if (result < number_min_range || result > number_max_range) {
-                            $("#numberidv_" + key + "_" + cloneId).attr('style', 'border-color:red !important');
-                            markAsNCchecked(thisnc, key, cloneId); //NC trigger if out range
+                            $("#numberidv_" + selector).attr('style', 'border-color:red !important');
+                            markAsNCchecked(thisnc, key, cloneId, questionCounter); //NC trigger if out range
                         }
                     }
                 }
@@ -862,12 +893,12 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     }
 
     //Execute on click on NC button
-    function markAsNCchecked(thiselement, question_id, cloneId = '0', taskResposiblityId = false, callFrom = "", setNCbuttonActive = null, workFlowData = null) {
+    function markAsNCchecked(thiselement, question_id, cloneId = '0',questionCounter = '0', taskResposiblityId = false, callFrom = "", setNCbuttonActive = null, workFlowData = null) {
         
         $("#loading_ajax").show();
 
         workFlowData = workFlowData ? (JSON.parse(workFlowData)) : '';
-        let questionSelector = question_id + "_" + cloneId;
+        let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
         let qndiv = $('.question_ans_options_' + questionSelector);
         let ansopdiv = $('.answer_extra_options_' + questionSelector);
         let ncmarkedDiv = $(ansopdiv).find('#nc_marked_div_' + questionSelector);
@@ -1033,8 +1064,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     }
 
     //#MarkAsImprovement
-    function markedAsImprovement(thiselement, question_id, cloneId = '0') {
-        let questionSelector = question_id + "_" + cloneId;
+    function markedAsImprovement(thiselement, question_id, cloneId = '0', questionCounter = '0') {
+        let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
         let imp_value = $('#is_improvement_id_' + questionSelector).val();
 
         if (imp_value != 0) {
@@ -1047,8 +1078,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     }
 
     //#MarkAsRNC
-    function isRNCMarked(thiselement, question_id, cloneId = '0') {
-        let questionSelector = question_id + "_" + cloneId;
+    function isRNCMarked(thiselement, question_id, cloneId = '0', questionCounter = '0') {
+        let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
         let rnc_value = $('#is_rnc_id_' + questionSelector).val();
         if (rnc_value != 0) {
             $('#is_rnc_id_' + questionSelector).val(0);
@@ -1060,8 +1091,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     }
 
     //#MarkAsNA
-    function isNAMarked(thiselement, question_id, question_type = '', cloneId = '0') {
-        let questionSelector = question_id + "_" + cloneId;
+    function isNAMarked(thiselement, question_id, question_type = '', cloneId = '0',questionCounter = '0') {
+        let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
         let naValueSelector = $('#is_na_id_' + questionSelector);
         let na_value = naValueSelector.val();
         let ansopdiv = $(".answer_extra_options_" + questionSelector);
@@ -1084,7 +1115,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             $('.dropdown_' + questionSelector).prop('disabled', false); //All dropdown has same class so no need to specify each select input class here
 
             let remarkCheck = $(".answer_remark_add_" + questionSelector).attr("data-remark");
-            hideShowRemark(remarkCheck, question_id, cloneId, ''); //When is_remark_mandatory == 1 then this will auto select Remark button and open the remark text box. else work as it is
+            hideShowRemark(remarkCheck, question_id, cloneId, questionCounter, ''); //When is_remark_mandatory == 1 then this will auto select Remark button and open the remark text box. else work as it is
         } else {
 
             naValueSelector.val(1);
@@ -1121,7 +1152,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
             if (question_type) {
                 //@mitesh@28062024 - on click of NA clear the drill down selected value and options
-                getDrillDownSelect("3", question_id, question_type.toLowerCase(), null, cloneId);
+                getDrillDownSelect("3", question_id, question_type.toLowerCase(), null, cloneId, questionCounter);
             }
 
             $(thiselement).css('pointer-events', 'all'); //So that NA button can clickable in question div
@@ -1211,22 +1242,22 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             dataType: 'json',
             success: function(res) {
                 if (res.status) {
-                    $(".number_value_" + numberValueAr.fvf_main_field_id + "_" + numberValueAr.uniqueSectionCount).append(res.view);
+                    $(".number_value_" + numberValueAr.fvf_main_field_id + "_" + numberValueAr.uniqueSectionCount+"_"+numberValueAr.uniqueQuestionCount).append(res.view);
                 }
             }
         });
     }
 
-    function materialSelected(thiselement, type, id, cloneId = "0") {
-        $(thiselement).parent().find("#materialqtyDiv" + type + id + "_" + cloneId).show();
-        $(thiselement).parent().find("#materialQtyLabel" + type + id + "_" + cloneId).text("");
+    function materialSelected(thiselement, type, id, cloneId = "0", questionCounter = '0') {
+        $(thiselement).parent().find("#materialqtyDiv" + type + id + "_" + cloneId + "_" + questionCounter).show();
+        $(thiselement).parent().find("#materialQtyLabel" + type + id + "_" + cloneId + "_" + questionCounter).text("");
         if (type == 'Main') {
-            getOptionId(thiselement, id, 'selected', 'data-id', cloneId);
+            getOptionId(thiselement, id, 'selected', 'data-id', cloneId, questionCounter);
         }
     }
 
-    function fetchMaterialQty(thiselement, type, id, cloneId = "0") { //#Pending = Need to test it
-        var material_id = $("#materialAnswerType" + type + id + "_" + cloneId).find(":selected").attr("data-id");
+    function fetchMaterialQty(thiselement, type, id, cloneId = "0", questionCounter = '0') { //#Pending = Need to test it
+        var material_id = $("#materialAnswerType" + type + id + "_" + cloneId + "_" + questionCounter).find(":selected").attr("data-id");
         if (material_id) {
             $.ajax({
                 url: site_url + "admin/web/formviaform/findmaterialqty?is_open_url=<?= $is_open_url ?>",
@@ -1235,14 +1266,16 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                     material_id: material_id
                 },
                 success: function(res) {
-                    $(thiselement).parent().find("#materialQtyLabel" + type + id + "_" + cloneId).text(res);
+                    $(thiselement).parent().find("#materialQtyLabel" + type + id + "_" + cloneId+ "_" + questionCounter).text(res);
                 }
             });
         }
     }
 
-    function fetchExternalApiData(thisa, question_id, cloneId) {
-        let questionSelector = question_id + "_" + cloneId;
+    /*
+    ** Commented by @mitesh@03092025 As it is duplicate function
+    function fetchExternalApiData(thisa, question_id, cloneId, questionCounter) {
+        let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
         let answer = $(`#externalApiAnswer_${questionSelector}`).val();
         if (!answer) {
             return false;
@@ -1272,42 +1305,43 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             }
         });
     }
+    */
 
     function removeNumberInput(thiselement) { //To mangae remove btn of number values (After add more)
         $(thiselement).closest('div.number_value_add_more').remove();
     }
 
-    function checkboxChecked(thiselement, question_id, cloneId = "0", callFrom = "") {
-        let questionSelector = question_id + "_" + cloneId;
+    function checkboxChecked(thiselement, question_id, cloneId = "0", questionCounter = "0", callFrom = "") {
+        let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
 
         var data = $('.chk_que_' + questionSelector + ':checked').map(function() {
             return this.value;
         }).get().join(',');
 
-        getOptionId(thiselement, question_id, 'checked', 'idname', cloneId);
+        getOptionId(thiselement, question_id, 'checked', 'idname', cloneId, questionCounter);
 
         var remarkCheck = false;
         remarkCheck = $('.chk_que_' + questionSelector + ':checked').toArray().some(function(checkbox) {
             return $(checkbox).attr("remarkcheck") == 1;
         });
 
-        hideShowRemark(remarkCheck, question_id, cloneId, callFrom);
+        hideShowRemark(remarkCheck, question_id, cloneId, questionCounter, callFrom);
 
         $(".checkboxquestionvalue_" + questionSelector).val(data);
     }
 
-    function drpdownOptionSelected(thiselement, question_id, questionSeqId = '', isAnswerRemarkRequired = '', remakrValue = '', callFrom = "", cloneId = "0") {
-        let questionSelector = question_id + "_" + cloneId;
+    function drpdownOptionSelected(thiselement, question_id, questionSeqId = '', isAnswerRemarkRequired = '', remakrValue = '', callFrom = "", cloneId = "0", questionCounter = '0') {
+        let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
         var selectedDropdown = $("#dropdownAnswerType_" + questionSelector);
         var currentSectionId = $(thiselement).attr("data-section-id"); //@mitesh@10032025#DrillDownWithDifferentSection
-        getDrillDownSelect("1", question_id, 'dropdown', thiselement, cloneId, currentSectionId); //@mitesh@10032025#DrillDownWithDifferentSection
+        getDrillDownSelect("1", question_id, 'dropdown', thiselement, cloneId, questionCounter, currentSectionId); //@mitesh@10032025#DrillDownWithDifferentSection
 
         //@mitesh@02072024-get hidden question=>if selected option has value is_parent_question == 1 then call api to get hidden question
         var isParentQuestion = selectedDropdown.find('option:selected').data('is-parent-question');
         var fvfAnswerId = selectedDropdown.find('option:selected').data('fvf-answer-id');
         var selectedOptionId = selectedDropdown.find('option:selected').data('optionid');
         var sectionId = selectedDropdown.data('section-id');
-        getHiddenQuestions(isParentQuestion, question_id, selectedOptionId, sectionId, fvfAnswerId, cloneId);
+        getHiddenQuestions(isParentQuestion, question_id, selectedOptionId, sectionId, fvfAnswerId, cloneId, questionCounter);
         //@end@mitesh@02072024-get hidden question
 
         var thisNc = $(".ncmarked_" + questionSelector);
@@ -1316,19 +1350,19 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
         if ((ncValue == 1 || isNotOkFlag == 1) && callFrom == "") { //here callFrom != "" when it called during draft time -- onload and blank when called intrernally via js
             let setNCbuttonActive = isNotOkFlag == 1 ? true : false;
-            markAsNCchecked(thisNc, question_id, cloneId, false, "B", setNCbuttonActive);
+            markAsNCchecked(thisNc, question_id, cloneId, questionCounter, false, "B", setNCbuttonActive);
         } else if ((isNotOkFlag == 1) && callFrom == "onload") { //#Pending - Testing required
             let setNCbuttonActive = isNotOkFlag == 1 ? true : false;
-            markAsNCchecked(thisNc, question_id, cloneId, false, "B", setNCbuttonActive);
+            markAsNCchecked(thisNc, question_id, cloneId, questionCounter, false, "B", setNCbuttonActive);
         }
 
         if (isNotOkFlag != 1) {
             let setNCbuttonActive = false;
-            markAsNCchecked(thisNc, question_id, cloneId, false, "B", setNCbuttonActive);
+            markAsNCchecked(thisNc, question_id, cloneId, questionCounter, false, "B", setNCbuttonActive);
         }
 
-        fetchApiDataHideQuestion(thiselement, question_id, cloneId); // auto fill answer #Pending-KT
-        getOptionId(thiselement, question_id, 'selected', 'idname', cloneId);
+        fetchApiDataHideQuestion(thiselement, question_id, cloneId, questionCounter); // auto fill answer #Pending-KT
+        getOptionId(thiselement, question_id, 'selected', 'idname', cloneId, questionCounter);
 
         var option_data_json = selectedDropdown.find('option:selected').attr('jsonobject');
         if (option_data_json == undefined) {
@@ -1339,144 +1373,186 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         var is_process_termination = option_data_json.is_process_termination;
 
         questionSeqId = $(thiselement).attr("data-question-sequence"); //@mitesh@27022025#ProcessTermination - get dynamic assigned value of attr data-question-sequence
-
+        questionSeqId = parseInt(questionSeqId);
+        
+        let totalQuestionInDom = $(".process_termination_class").length;
         if (is_process_termination == 1) {
-            for (var i = questionSeqId; i <= numberid; i++) {
-                const $section = $(".is_process_termination_" + i);
-
-                // Disable NA buttons and revert if active
-                $section.find('.icon-flag.na-icon.active-icon')
-                    .css("pointer-events", "none")
-                    .trigger("click");
-
-                // Hide validation errors
-                $section.find('label.error').hide();
-
-                // Disable and adjust required fields in the current section
-                $section.find("[required]").each(function() {
-                    const $el = $(this);
-
-                    // If checkbox, uncheck it
-                    if ($el.is(':checkbox') || $el.is(':radio')) { //@mitesh@27022025#ProcessTermination
-                        if ($el.prop("checked")) //If checkbox is checked then trigger click and uncheck it
-                        {
-                            $el.trigger("click").prop('checked', false);
-                        }
-                    } else if ($el.is('select')) { //@mitesh@27022025#ProcessTermination
-                        if ($el.val()) {
-                            $el.val("").trigger("change");
-                        }
-                    } else {
-                        $el.val(""); // Clear value for other input types
-                    }
-
-                    $el
-                        .removeAttr("required")
-                        .attr("data-custom-validation", "true")
-                        .css("pointer-events", "none");
-                });
-
-                $section.find(".radio-view-button").each(function() { //Radio - View as button - Remove additonally applied style
-                    const $el = $(this);
-                    $el.removeAttr("style");
-                });
-
-                $section.find(".range_slider").each(function() { //Set range slider value to 0
-                    const $el = $(this);
-                    $el.slider('setValue', "0");
-                    $el.val("");
-                });
-
-                $section.find(".hidden_value").each(function() { //Added hidden_value class to hidden inputs 
-                    const $el = $(this);
-                    $el.val("");
-                });
-
-                $section.find("[type=file]").each(function() { //Added hidden_value class to hidden inputs 
-                    const $el = $(this);
-                    if ($el.attr("data-max_upload_limit") !== undefined) {
-                        $el.attr("data-multi_imageupload_limit", $el.attr("data-max_upload_limit"));
-                    }
-                    $el.val("");
-                });
-
-                $section.find(".imagepreviewdiv").each(function() { //Added hidden_value class to hidden inputs 
-                    const $el = $(this);
-                    $el.html("");
-                });
-
-                $section.find("[type=radio]").each(function() { //@mitesh@27022025#ProcessTermination
-                    const $el = $(this);
-                    $el.prop('checked', false);
-                    $el
-                        .removeAttr("required")
-                        .attr("data-custom-validation", "true")
-                        .css("pointer-events", "none");
-                });
-
-                // Mark section as disabled
-                $section.addClass("disabledbutton");
-                $section.closest(".sectionQuestions").find(".section-delete-btn").attr("disabled", true); //@mitesh@27022025#ProcessTermination - disabled repeat section button
-            }
-
-            // Set the termination value
-            $("#is_process_termination_val").val(1);
-            $(".btn-repeat-section").css("pointer-events", "none").attr("disabled", true); //@mitesh@27022025#ProcessTermination - disabled delete repeat section button
+            terminateProcess(thiselement,questionSeqId,totalQuestionInDom);
         } else {
-            for (let i = questionSeqId; i <= numberid; i++) {
-                const $section = $(".is_process_termination_" + i);
-                const hasNAActiveIcon = $section.find("span.icon-flag.na-icon.active-icon").length > 0;
-                // console.log($section);
-
-                //NAMarked
-
-                // Restore inputs with data-custom-validation
-                $section.find("[data-custom-validation]").each(function() {
-
-                    if (hasNAActiveIcon) {
-                        return;
-                    }
-                    $(this).removeAttr("data-custom-validation")
-                        .attr("required", true)
-                        .css("pointer-events", "all");
-                });
-
-                $section.find("[type=radio]").each(function() { //@mitesh@27022025#ProcessTermination
-                    const $el = $(this);
-                    $el
-                        .removeAttr("data-custom-validation", "true")
-                        .css("pointer-events", "all");
-                });
-
-                // Allow NA buttons clickable
-                $section.find(".icon-flag.na-icon").css("pointer-events", "all");
-
-                // Remove disabled class
-                $section.removeClass("disabledbutton");
-                $section.closest(".sectionQuestions").find(".section-delete-btn").attr("disabled", false); //@mitesh@27022025#ProcessTermination - enable delete repeated section button
-            }
-
-            // Set the hidden field once, outside the loop
-            $("#is_process_termination_val").val(0);
-            $(".btn-repeat-section").css("pointer-events", "all").attr("disabled", false); //@mitesh@27022025#ProcessTermination - enable repeat section button
+            revertTerminateProcess(thiselement,questionSeqId,totalQuestionInDom);
         }
 
         var remarkCheck = option_data_json.is_option_remark_required;
-        hideShowRemark(remarkCheck, question_id, cloneId, callFrom);
+        hideShowRemark(remarkCheck, question_id, cloneId, questionCounter, callFrom);
 
         let max_number = parseFloat(selectedDropdown.attr("maxqnum"));
         let scoreradio_value = parseFloat(selectedDropdown.find('option:selected').attr("dropdownvalue"));
         scoreradio_value = !isNaN(scoreradio_value) ? scoreradio_value : 0;
         if (!isNaN(max_number) && !isNaN(scoreradio_value) && max_number > 0) {
-            totalScoreGivenAr[question_id + "_" + cloneId] = scoreradio_value; //@mitesh@29012025 #TotalScroreRepeatSection
-            totalScoreAr[question_id + "_" + cloneId] = max_number; //@mitesh@29012025 #TotalScroreRepeatSection
+            totalScoreGivenAr[question_id + "_" + cloneId + "_" + questionCounter] = scoreradio_value; //@mitesh@29012025 #TotalScroreRepeatSection
+            totalScoreAr[question_id + "_" + cloneId + "_" + questionCounter] = max_number; //@mitesh@29012025 #TotalScroreRepeatSection
             calculateTotalScoreValue();
         }
     }
 
-    function checkNumberRange(thiselement, range_object, cloneId = '', callFrom = "", showRemark = false) {
+    function terminateProcess(thiselement,questionSeqId,totalQuestionInDom)
+    {
+        for (var i = (questionSeqId); i < (totalQuestionInDom); i++) {
+            let currentIndex = i;
+            let $currentSection = $(".process_termination_class[data-process-ternination-count="+currentIndex+"]");
+
+            let nextIndex = i+1;
+            let $section = $(".process_termination_class[data-process-ternination-count="+nextIndex+"]");
+            
+            $currentSection.find(".deleteIcon").css("pointer-events", "none");
+
+            if($section.hasClass("btn-repeat-question"))
+            {
+                $section.css("pointer-events", "all").attr("disabled", true);
+            }  
+
+            if($section.hasClass("btn-repeat-section"))
+            {
+                $section.css("pointer-events", "all").attr("disabled", true);
+            }
+
+            // Disable NA buttons and revert if active
+            $section.find('.icon-flag.na-icon.active-icon')
+                .css("pointer-events", "none")
+                .trigger("click");
+
+            // Hide validation errors
+            $section.find('label.error').hide();
+
+            // Disable and adjust required fields in the current section
+            $section.find("[required]").each(function() {
+                const $el = $(this);
+
+                // If checkbox, uncheck it
+                if ($el.is(':checkbox') || $el.is(':radio')) { //@mitesh@27022025#ProcessTermination
+                    if ($el.prop("checked")) //If checkbox is checked then trigger click and uncheck it
+                    {
+                        $el.trigger("click").prop('checked', false);
+                    }
+                } else if ($el.is('select')) { //@mitesh@27022025#ProcessTermination
+                    if ($el.val()) {
+                        $el.val("").trigger("change");
+                    }
+                } else {
+                    $el.val(""); // Clear value for other input types
+                }
+
+                $el
+                    .removeAttr("required")
+                    .attr("data-custom-validation", "true")
+                    .css("pointer-events", "none");
+            });
+
+            $section.find(".radio-view-button").each(function() { //Radio - View as button - Remove additonally applied style
+                const $el = $(this);
+                $el.removeAttr("style");
+            });
+
+            $section.find(".range_slider").each(function() { //Set range slider value to 0
+                const $el = $(this);
+                $el.slider('setValue', "0");
+                $el.val("");
+            });
+
+            $section.find(".hidden_value").each(function() { //Added hidden_value class to hidden inputs 
+                const $el = $(this);
+                $el.val("");
+            });
+
+            $section.find("[type=file]").each(function() { //Added hidden_value class to hidden inputs 
+                const $el = $(this);
+                if ($el.attr("data-max_upload_limit") !== undefined) {
+                    $el.attr("data-multi_imageupload_limit", $el.attr("data-max_upload_limit"));
+                }
+                $el.val("");
+            });
+
+            $section.find(".imagepreviewdiv").each(function() { //Added hidden_value class to hidden inputs 
+                const $el = $(this);
+                $el.html("");
+            });
+
+            $section.find("[type=radio]").each(function() { //@mitesh@27022025#ProcessTermination
+                const $el = $(this);
+                $el.prop('checked', false);
+                $el
+                    .removeAttr("required")
+                    .attr("data-custom-validation", "true")
+                    .css("pointer-events", "none");
+            });
+
+            // Mark section as disabled
+            $section.addClass("disabledbutton");
+            $section.closest(".sectionQuestions").find(".section-delete-btn").attr("disabled", true); //@mitesh@27022025#ProcessTermination - disabled repeat section button
+        }
+
+        // Set the termination value
+        $("#is_process_termination_val").val(1);
+        //$(".btn-repeat-section").css("pointer-events", "none").attr("disabled", true); //@mitesh@27022025#ProcessTermination - disabled delete repeat section button
+    }
+
+    function revertTerminateProcess(thiselement,questionSeqId,totalQuestionInDom)
+    {
+        for (let i = questionSeqId; i < (totalQuestionInDom); i++) {
+
+            let currentIndex = i;
+            let $currentSection = $(".process_termination_class[data-process-ternination-count="+currentIndex+"]");
+
+            $currentSection.find(".deleteIcon").css("pointer-events", "all");
+
+            let nextIndex = i+1;
+            let $section = $(".process_termination_class[data-process-ternination-count="+nextIndex+"]");
+
+            if($section.hasClass("btn-repeat-question"))
+            {
+                $section.css("pointer-events", "all").attr("disabled", false);
+            }
+
+            if($section.hasClass("btn-repeat-section"))
+            {
+                $section.css("pointer-events", "all").attr("disabled", false);
+            }
+
+            const hasNAActiveIcon = $section.find("span.icon-flag.na-icon.active-icon").length > 0;
+
+            // Restore inputs with data-custom-validation
+            $section.find("[data-custom-validation]").each(function() {
+
+                if (hasNAActiveIcon) {
+                    return;
+                }
+                $(this).removeAttr("data-custom-validation")
+                    .attr("required", true)
+                    .css("pointer-events", "all");
+            });
+
+            $section.find("[type=radio]").each(function() { //@mitesh@27022025#ProcessTermination
+                const $el = $(this);
+                $el
+                    .removeAttr("data-custom-validation", "true")
+                    .css("pointer-events", "all");
+            });
+
+            // Allow NA buttons clickable
+            $section.find(".icon-flag.na-icon").css("pointer-events", "all");
+
+            // Remove disabled class
+            $section.removeClass("disabledbutton");
+            $section.closest(".sectionQuestions").find(".section-delete-btn").attr("disabled", false); //@mitesh@27022025#ProcessTermination - enable delete repeated section button
+        }
+
+        // Set the hidden field once, outside the loop
+        $("#is_process_termination_val").val(0);
+    }
+
+    function checkNumberRange(thiselement, range_object, cloneId = '', questionCounter = '0', callFrom = "", showRemark = false) {
         let question_id = range_object.question_id;
-        let questionSelector = question_id + "_" + cloneId;
+        let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
         var current_val = $(thiselement).val();
         var thisnc = $('.ncmarked_' + questionSelector);
         var nc_value = $('#is_nc_marked_id_' + questionSelector).val();
@@ -1485,18 +1561,18 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         var is_outrange_nc_enabled = $(thiselement).attr('is_outrange_nc_enabled');
 
         // if (nc_value == 1 && callFrom == '') {
-        //     markAsNCchecked(thisnc, question_id, cloneId, '', 'AA', true);
+        //     markAsNCchecked(thisnc, question_id, cloneId, questionCounter, '', 'AA', true);
         // }
         var is_remark_outrange = range_object.is_remark_outrange;
         var is_answer_remark = range_object.is_answer_remark;
         var is_answer_remark_required = range_object.is_answer_remark_required;
 
         if (is_answer_remark_required != 1 && is_answer_remark == 1) {
-            hideShowRemark(true, question_id, cloneId, callFrom, 0);
+            hideShowRemark(true, question_id, cloneId, questionCounter, callFrom, 0);
         }
 
         if (is_answer_remark_required != 1) {
-            hideShowRemark(false, question_id, cloneId, callFrom);
+            hideShowRemark(false, question_id, cloneId, questionCounter, callFrom);
         }
 
         var parts = current_val ? current_val.split('.') : [];
@@ -1507,7 +1583,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         if (range_object.is_number_range && (current_val < range_object.number_min_range || current_val > range_object
                 .number_max_range) && current_val != '') {
             if (is_remark_outrange == 1) {
-                hideShowRemark(true, question_id, cloneId, callFrom);
+                hideShowRemark(true, question_id, cloneId, questionCounter, callFrom);
             }
             $(thiselement).attr('style', 'border-color:red !important');
 
@@ -1517,19 +1593,19 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
             // @mitesh@25042025#is_outrange_nc_enabled
             if (is_outrange_nc_enabled == 1) {
-                markAsNCchecked(thisnc, question_id, cloneId, false, 'BB', true); //NC trigger if out range
+                markAsNCchecked(thisnc, question_id, cloneId, questionCounter, false, 'BB', true); //NC trigger if out range
             }
         } else {
             $(thiselement).attr('style', 'border-color:lightgray !important');
-            markAsNCchecked(thisnc, question_id, cloneId, '', 'CC', false);
+            markAsNCchecked(thisnc, question_id, cloneId, questionCounter, '', 'CC', false);
         }
     }
 
-    function apiDropdownChange(thiselement, question_id, cloneId = "0") {
+    function apiDropdownChange(thiselement, question_id, cloneId = "0", questionCounter = '0') {
         var currentSectionId = $(thiselement).attr("data-section-id");
-        let questionSelector = question_id + "_" + cloneId;
+        let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
 
-        getDrillDownSelect("4", question_id, 'api', null, cloneId, currentSectionId);
+        getDrillDownSelect("4", question_id, 'api', null, cloneId, questionCounter, currentSectionId);
         $(".apitype_labeldata_" + questionSelector).html("");
 
         var apioption_json = $('option:selected', thiselement).attr('api_parameters_object');
@@ -1550,43 +1626,43 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         //End
     }
 
-    function drillDownOptionSelectedFn(thiselement, question_id, cloneId = "0") {
-        let questionSelector = question_id + "_" + cloneId;
+    function drillDownOptionSelectedFn(thiselement, question_id, cloneId = "0", questionCounter = '0') {
+        let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
         let currentSectionId = $(thiselement).attr("data-section-id");
-        getDrillDownSelect("2", question_id, 'dropdown', thiselement, cloneId, currentSectionId);
+        getDrillDownSelect("2", question_id, 'dropdown', thiselement, cloneId, questionCounter, currentSectionId);
         //@kiran@19062024 - Store option ID for api answer
         selected_option_id = $(thiselement).find('option:selected').attr('data-optionid');
         $('#fvf_main_field_option_id_' + questionSelector).val(selected_option_id);
         //End
     }
 
-    function getDrillDownSelect(callFrom, question_id, question_type, thiselement = null, cloneId = "0", parentSectionId = null, parentQuestion = null) {
+    function getDrillDownSelect(callFrom, question_id, question_type, thiselement = null, cloneId = "0", questionCounter = '0', parentSectionId = null, parentQuestion = null) {
         //console.log("CallFrom = " + callFrom);
-        let questionSelector = question_id + "_" + cloneId;
+        let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
         //console.log("questionSelector = " + questionSelector);
         if (callFrom == 6) //@mitesh@10032025#DrillDownWithDifferentSection
         {
-            var drillDownSelector = $(".drillDown-select-" + cloneId + ":not([data-section-id='" + parentSectionId + "'])"); //@mitesh@10032025#DrillDownWithDifferentSection
+            var drillDownSelector = $(".drillDown-select-" + cloneId + '-' + questionCounter + ":not([data-section-id='" + parentSectionId + "'])"); //@mitesh@10032025#DrillDownWithDifferentSection
         } else {
-            var drillDownSelector = $(".drillDown-select-" + cloneId + "[data-section-id='" + parentSectionId + "']");
+            var drillDownSelector = $(".drillDown-select-" + cloneId + '-' + questionCounter + "[data-section-id='" + parentSectionId + "']");
         }
 
         if (cloneId == 0) { //@mitesh@10032025#DrillDownWithDifferentSection
             var drillDownRelSelector = $(".dd_relational_" + question_id + ":not([data-section-id='" + parentSectionId + "'])");
             //var currentSectionId = $(".drillDown-select-" + cloneId).first().attr('data-section-id');
             if (drillDownRelSelector.length && parentSectionId) {
-                drillDownAjax(callFrom, drillDownRelSelector, question_id, question_type, thiselement, cloneId, parentSectionId, parentQuestion);
+                drillDownAjax(callFrom, drillDownRelSelector, question_id, question_type, thiselement, cloneId, questionCounter, parentSectionId, parentQuestion);
             }
         }
 
         if (drillDownSelector.length) {
-            drillDownAjax(callFrom, drillDownSelector, question_id, question_type, thiselement, cloneId, parentSectionId, parentQuestion);
+            drillDownAjax(callFrom, drillDownSelector, question_id, question_type, thiselement, cloneId, questionCounter, parentSectionId, parentQuestion);
         }
     }
 
     //@mitesh@10032025#DrillDownWithDifferentSection
-    function drillDownAjax(callFrom, drillDownSelector, question_id, question_type, thiselement = null, cloneId = "0", parentSectionId = null, parentQuestion = null) {
-        let questionSelector = question_id + "_" + cloneId;
+    function drillDownAjax(callFrom, drillDownSelector, question_id, question_type, thiselement = null, cloneId = "0", questionCounter = '0', parentSectionId = null, parentQuestion = null) {
+        let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
         drillDownSelector.each(function() {
             currentSectionId = $(this).attr("data-section-id");
 
@@ -1857,9 +1933,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         $("#totalscorevalue").text(totalScore);
     }
 
-    function hideShowRemark(remarkCheck, question_id, cloneId, callFrom = "", remarkMandatory = 1) {
-        let questionSelector = question_id + "_" + cloneId;
-
+    function hideShowRemark(remarkCheck, question_id, cloneId, questionCounter, callFrom = "", remarkMandatory = 1) {
+        let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
         var remarkDiv = $('#answer_remark_div_' + questionSelector);
         var remarkField = $('#answer_remark_field_' + questionSelector);
         var answerRemarkFlag = $('.answer_remark_add_' + questionSelector);
@@ -1874,14 +1949,14 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             remarkDiv.css('display', 'none');
             answerRemarkFlag.attr('data-remark', 0);
             if (callFrom == "") { //When called from on click event of any input then callFrom == ''
-                clearRemark(question_id, cloneId); //Clear the remark if any
+                clearRemark(question_id, cloneId, questionCounter); //Clear the remark if any
             }
             remarkField.removeAttr('required');
         }
     }
 
-    function getHiddenQuestions(isParentQuestion, question_id, selected_option_id, section_id, fvfAnswerId = '', cloneId = '0') {
-        let questionSelector = question_id + "_" + cloneId;
+    function getHiddenQuestions(isParentQuestion, question_id, selected_option_id, section_id, fvfAnswerId = '', cloneId = '0', questionCounter = '0') {
+        let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
         var hiddenQuestionSelector = $(`.hidden-question-list-` + questionSelector);
         hiddenQuestionSelector.html(""); //Empty the html first
 
@@ -1895,6 +1970,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 },
                 data: {
                     clone_id: cloneId,
+                    question_counter: questionCounter,
                     section_id: section_id,
                     question_id: question_id,
                     selected_option_id: selected_option_id,
@@ -1919,6 +1995,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                                 {   
                                     let hiddenDrilldownParam = {
                                         clone_id: cloneId?cloneId:"0",
+                                        question_counter: questionCounter?questionCounter:"0",//@mitesh@10092025#RepeatQuestion
                                         section_id: section_id,
                                         question_id: question_id,
                                         selected_option_id: $(this).find('option:selected').attr("data-opt_question_id"),
@@ -1944,6 +2021,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                                 let hasMoreHiddenQuestion = $(this).find('option:selected').attr("data-rel_option_exists");
                                 let hiddenDrilldownParam = {
                                         clone_id: cloneId?cloneId:"0",
+                                        question_counter: questionCounter?questionCounter:"0",//@mitesh@10092025#RepeatQuestion
                                         section_id: section_id,
                                         question_id: question_id,
                                         selected_option_id: $(this).find('option:selected').attr("data-opt_question_id"),
@@ -1959,7 +2037,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                                 }
                                 else
                                 {
-                                    $(`.answer-div-${hiddenDrilldownParam.question_id}-${hiddenDrilldownParam.selected_option_id}-${hiddenDrilldownParam.clone_id}`).html(""); //Empty the answer div if no value selected or no more hidden question
+                                    $(`.answer-div-${hiddenDrilldownParam.question_id}-${hiddenDrilldownParam.selected_option_id}-${hiddenDrilldownParam.clone_id}-${hiddenDrilldownParam.question_counter}`).html(""); //Empty the answer div if no value selected or no more hidden question
                                 }
                             });
                         }
@@ -1985,8 +2063,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         }
     }
 
-    function getOptionId(thiselement, question_id, type, attrName = 'idname', cloneId) {
-        let questionSelector = question_id + "_" + cloneId;
+    function getOptionId(thiselement, question_id, type, attrName = 'idname', cloneId, questionCounter = '0') {
+        let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
         var selected_option_id = '';
         var selected_option_jsonobject = ''; // Initialize selected_option_jsonobject
         if (type == 'selected') {
@@ -2040,14 +2118,14 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         $('#fvf_main_field_option_value_' + questionSelector).val(selected_option_id);
     }
 
-    function fetchApiDataHideQuestion(thiselement, question_id, cloneId = "0") {
+    function fetchApiDataHideQuestion(thiselement, question_id, cloneId = "0", questionCounter = '0') {
 
         var ingredientQn = 15587; //#Pending - Why static??
         if (ingredientQn != question_id) {
             return;
         }
 
-        let questionSelector = question_id + "_" + cloneId;
+        let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
         var selectedDropdown = $("#dropdownAnswerType_" + questionSelector);
 
         var drpAnswer = selectedDropdown.val();
@@ -2067,16 +2145,16 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 var expiryDateQn = data.expDateId;
                 var weightId = data.weightId;
                 var temperatureId = data.temperatureId;
-                $(thiselement).parent().find(".hideanswer" + ingredientQn + '-' + batchNumberQn + '-' + cloneId).val(data.batch_no);
-                $(thiselement).parent().find(".hideanswer" + ingredientQn + '-' + expiryDateQn + '-' + cloneId).val(data.expiry_date);
-                $(thiselement).parent().find(".hideanswer" + ingredientQn + '-' + weightId + '-' + cloneId).val(data.weight);
-                $(thiselement).parent().find(".hideanswer" + ingredientQn + '-' + temperatureId + '-' + cloneId).val(data.temprature);
+                $(thiselement).parent().find(".hideanswer" + ingredientQn + '-' + batchNumberQn + '-' + cloneId + '-' + questionCounter).val(data.batch_no);
+                $(thiselement).parent().find(".hideanswer" + ingredientQn + '-' + expiryDateQn + '-' + cloneId + '-' + questionCounter).val(data.expiry_date);
+                $(thiselement).parent().find(".hideanswer" + ingredientQn + '-' + weightId + '-' + cloneId + '-' + questionCounter).val(data.weight);
+                $(thiselement).parent().find(".hideanswer" + ingredientQn + '-' + temperatureId + '-' + cloneId + '-' + questionCounter).val(data.temprature);
             }
         });
     }
 
-    function fetchExternalApiData(question_id, cloneId) {
-        let questionSelector = question_id + "_" + cloneId;
+    function fetchExternalApiData(question_id, cloneId, questionCounter = '0') {
+        let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
 
         let answer = $(`#external_api_answer_` + questionSelector).val();
         if (!answer) {
@@ -2119,14 +2197,15 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         taskResposiblityId = '',
         callFrom = '',
         cloneId = "0",
+        questionCounter = '0',
         fvf_main_field_option_id = ""
     ) {
 
-        let questionSelector = question_id + "_" + cloneId;
+        let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
         // alert(questionSelector);
 
         var currentSectionId = $(thiselement).attr("data-section-id"); //@mitesh@10032025#DrillDownWithDifferentSection
-        getDrillDownSelect("5", question_id, 'radio', thiselement, cloneId, currentSectionId);
+        getDrillDownSelect("5", question_id, 'radio', thiselement, cloneId, questionCounter, currentSectionId);
         let resultdata = a; //a = ColorFlag
 
         //HideShowRemark
@@ -2134,7 +2213,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         if (is_option_remark_required == '1') {
             remarkCheck = true;
         }
-        hideShowRemark(remarkCheck, question_id, cloneId, callFrom);
+        hideShowRemark(remarkCheck, question_id, cloneId, questionCounter, callFrom);
 
         var radioSelector = '.radio_view_button_' + questionSelector + '_' + fvf_main_field_option_id;
         /*@kiran@31-5-23 radio as button color change on select*/
@@ -2151,8 +2230,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         let scoreradio_value = parseFloat($(thiselement).attr("radiovalue"));
         scoreradio_value = !isNaN(scoreradio_value) ? scoreradio_value : 0;
         if (!isNaN(max_number) && !isNaN(scoreradio_value) && max_number > 0) {
-            totalScoreGivenAr[question_id + "_" + cloneId] = scoreradio_value; //@mitesh@29012025 #TotalScroreRepeatSection
-            totalScoreAr[question_id + "_" + cloneId] = max_number; //@mitesh@29012025 #TotalScroreRepeatSection
+            totalScoreGivenAr[question_id + "_" + cloneId + "_" + questionCounter] = scoreradio_value; //@mitesh@29012025 #TotalScroreRepeatSection
+            totalScoreAr[question_id + "_" + cloneId + "_" + questionCounter] = max_number; //@mitesh@29012025 #TotalScroreRepeatSection
             calculateTotalScoreValue();
         }
         /*end*/
@@ -2162,12 +2241,12 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         if (is_notok_flag == 1 && callFrom == "") { //here callFrom != "" when it called during draft time -- onload and blank when called intrernally via js
             $(thisnc).removeClass('active-icon');
             let setNCbuttonActive = true;
-            markAsNCchecked(thisnc, question_id, cloneId, '', '', setNCbuttonActive);
+            markAsNCchecked(thisnc, question_id, cloneId, questionCounter, '', '', setNCbuttonActive);
             return;
         } else if (is_notok_flag == 1 && callFrom == "onload") {
             $(thisnc).removeClass('active-icon');
             let setNCbuttonActive = true;
-            markAsNCchecked(thisnc, question_id, cloneId, '', '', setNCbuttonActive);
+            markAsNCchecked(thisnc, question_id, cloneId, questionCounter, '', '', setNCbuttonActive);
             return;
         }
 
@@ -2175,7 +2254,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         {
             //$(thisnc).removeClass('active-icon');
             let setNCbuttonActive = false;
-            markAsNCchecked(thisnc, question_id, cloneId, '', '', setNCbuttonActive);
+            markAsNCchecked(thisnc, question_id, cloneId, questionCounter, '', '', setNCbuttonActive);
         }
 
         $('#is_nc_marked_id_' + questionSelector).val(0);
@@ -2210,16 +2289,16 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         rangeslidervalue(rangeSlider, true);
     }
 
-    function callDrpdownOptionSelected(selector, fvf_main_field_id, question_count, is_answer_remark_required, answerRemark, calledOn, uniqueSectionCount) {
+    function callDrpdownOptionSelected(selector, fvf_main_field_id, question_count, is_answer_remark_required, answerRemark, calledOn, uniqueSectionCount, questionCounter = '0') {
         //This function is called on load #@mitesh@30012025 - #TotalScroreRepeatSection
         var dropdown = document.querySelector(selector);
-        drpdownOptionSelected(dropdown, fvf_main_field_id, question_count, is_answer_remark_required, answerRemark, calledOn, uniqueSectionCount);
+        drpdownOptionSelected(dropdown, fvf_main_field_id, question_count, is_answer_remark_required, answerRemark, calledOn, uniqueSectionCount, questionCounter);
     }
 
-    function callRadioOptionSelect(selector, fvf_main_field_id, enable_color_code_flag, is_color_flag, a, is_option_remark_required, taskResponsibleId, calledOn, uniqueSectionCount, fvf_main_field_option_id) {
+    function callRadioOptionSelect(selector, fvf_main_field_id, enable_color_code_flag, is_color_flag, a, is_option_remark_required, taskResponsibleId, calledOn, uniqueSectionCount, questionCounter = '0', fvf_main_field_option_id) {
         //This function is called on load #@mitesh@30012025 - #TotalScroreRepeatSection
         var radio = document.querySelector(selector);
-        radioOptionSelected(radio, fvf_main_field_id, enable_color_code_flag, is_color_flag, a, is_option_remark_required, taskResponsibleId, calledOn, uniqueSectionCount, fvf_main_field_option_id);
+        radioOptionSelected(radio, fvf_main_field_id, enable_color_code_flag, is_color_flag, a, is_option_remark_required, taskResponsibleId, calledOn, uniqueSectionCount, questionCounter, fvf_main_field_option_id);
     }
 
     function bindSliderJs() {
@@ -2354,6 +2433,14 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     }
 
     $(function() {
+
+        $(".disableAllInputs").css("background", "whitesmoke").css("pointer-events", "none");
+        $(".disableAllInputs button").prop("disabled", true);
+        // $(".disableAllInputs")
+        // .find("input, select, textarea, button")
+        // .prop("disable", true).css("pointer-events", "none"); 
+
+        reAssignProcessTerminationCount();//@mitesh@15092025#ProcessTerminationBugFix
 
         //@mitesh@01082025#RepeatSectionCounterBug-Start - Rebind repeat section number on load
         let prevValue = null;
@@ -2607,6 +2694,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                                 dataType: 'json', // Expected response type
                                 success: function(response) {
                                     // response = JSON.parse(response);
+                                    //console.log(response);
                                     if (response.csrf_token) {
                                         $("#fvfAuditForminput[name=csrf_token]").val(response.csrf_token);
                                     }
@@ -2812,6 +2900,121 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
     replaceDynamicVariable(dynamicVariables);
 </script>
+
+<!-- @kiran@02092025#isrepeatquestion - Repeat Question Button click event code -->
+<script>
+    function repeatQuestion(thiselement, section_id, question_id, form_id, uniqueSectionCount, question_repeat_no = 0, question_count, questionType='') {
+        let repeatQuestionNumber = $(`.question-id-cls${question_id}_${uniqueSectionCount}`).length;
+        var nextRepeatQuestionNumber = repeatQuestionNumber + 1;
+        isRepeatSectionCall = true; //@mitesh@07042025#PreventAutoSelectionInRepeatSection
+        
+        //@mitesh@15092025#API_ExcludeSameOptionInRepeatQuestion
+        var apiQuestionSelectedAnswers = [];
+        if ($(".api_answer_type_" + question_id).length && questionType == 'Api') {
+            $(".api_answer_type_" + question_id).each(function() {
+                if ($(this).attr('data-exclude-same-option') == 1) {
+                    apiQuestionSelectedAnswers.push($(this).val());
+                }
+            });
+        }
+
+        $.ajax({
+            url: site_url + "admin/web/formviaform/main/form/repeat-question",
+            type: "POST",
+            data: {
+                'form_id': form_id,
+                'section_id': section_id,
+                'question_id': question_id,
+                'repeat_section_count': uniqueSectionCount,
+                'question_repeat_no' : nextRepeatQuestionNumber,
+                'is_open_url': isOpenUrl, //@mitesh@16042025#RepeatSectionApiCall - New parameter passed from view page - ajax call - repeat section time 
+                'fvf_main_audit_id': '<?= $fvf_main_audit_id ?>', //@mitesh@16042025#RepeatSectionApiCall - New parameter passed from view page - ajax call - repeat section time 
+                'is_clone_icon': '<?= $is_clone_icon ?>', //@mitesh@16042025#RepeatSectionApiCall - New parameter passed from view page - ajax call - repeat section time 
+                'is_draft_audit': '0', //@mitesh@16042025#RepeatSectionApiCall - New parameter passed from view page - ajax call - repeat section time  @mitesh07052025#FeatureAuditEdit -- Passed 0 manually as it featch previous section's answers
+                'linked_mainaudit_id': '<?= $linked_mainaudit_id ?>', //@mitesh@16042025#RepeatSectionApiCall - New parameter passed from view page - ajax call - repeat section time 
+                'question_count': question_count,
+                'api_question_selected_answers': apiQuestionSelectedAnswers, //To Exclude Selected API Answer Type's answers @mitesh@15092025#API_ExcludeSameOptionInRepeatQuestion
+            },
+            dataType: 'json',
+            success: function(res) {
+                if (res.status) {
+                    $('#questioncloneAppendDiv' + section_id + '_' + question_id + '_' + uniqueSectionCount + '_' + question_repeat_no).append(res.view);
+                    $('.DynamicSelect_' + uniqueSectionCount).each(function() {
+                        if (!$(this).hasClass('select2-hidden-accessible')) {
+                            $(this).select2({
+                                placeholder: "--- Select Value ---",
+                                width: 'style'
+                            });
+                        }
+                    });
+
+                    if ($(".ex5").length) { //Bind slider js only when it exist in UI
+                        bindSliderJs();
+                    }
+
+                    reAssignProcessTerminationCount();
+                    calculateTotalScore();
+                }
+            }
+        });
+    }
+
+    //@mitesh@15092025#ProcessTerminationBugFix
+    function reAssignProcessTerminationCount()
+    {
+        $(".process_termination_class").each(function(i){
+            let index = (i+1);
+            $(this).attr("data-process-ternination-count",index);
+            $(this).find('select').each(function() {
+                $(this).attr("data-question-sequence", index);
+            });
+        });
+    }
+
+    //@mitesh@09092025#RepeatQuestionDelete - To remove repeated question with confirmation and also get deleted question answer ids
+    function removeRepeatedQuestion(fieldId, uniqueSectionId, uniqueQuestionId, section_id) {
+        Swal.fire({
+            title: 'Are you sure you want to remove this question?',
+            text: "You won't be able to revert this!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Yes, remove it!',
+            cancelButtonText: 'No, cancel!',
+            allowOutsideClick: false, // This prevents closing the modal on outside click
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const matchedValues = [];
+                let prefix = `fvf_main_ans_id[${section_id}][0-${uniqueSectionId}][${fieldId}][${uniqueQuestionId}]`; // Adjust the prefix as needed
+                matchedValues.push($(`input[name^='${prefix}'`).val());
+                
+                // Update the hidden input
+                let $deletedInput = $("input[name='deleted_answer_ids']");
+                let existingValues = $deletedInput.val();
+
+                // Merge or assign values
+                if (existingValues) {
+                    let existingArray = existingValues.split(',').filter(Boolean);
+                    let mergedArray = existingArray.concat(matchedValues);
+                    // Remove duplicates if needed
+                    let uniqueArray = [...new Set(mergedArray)];
+                    $deletedInput.val(uniqueArray.join(','));
+                } else {
+                    $deletedInput.val(matchedValues.join(','));
+                }
+
+                $(`.question_item_${fieldId}_${uniqueSectionId}_${uniqueQuestionId}`).remove();
+
+                //ReIndexing of Repeat Question Numbers
+                $(".question_repeat_class_"+fieldId+"_"+uniqueSectionId).each(function(i){
+                    $(this).val(i);
+                });
+
+                calculateTotalScore();
+            }
+        });
+    }
+</script>
+<!-- end@kiran -->
 
 <?php
 //JS code for setup infra

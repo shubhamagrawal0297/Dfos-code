@@ -58,7 +58,7 @@
 
                     var plantcount = data.length;
                     if (plantcount != 1) {
-                        plants_dp.append("<option value=\"\"></option>");
+                        plants_dp.append("<option value=\"\">Select Plant</option>");
                     }
 
                     $.each(data, function (key, value) {
@@ -110,7 +110,7 @@
 
                     var areacount = data.length;
                     if (typeof areacount != 'undefined' && areacount != 1) {
-                        area_dp.append("<option value=\"\"></option>");
+                        area_dp.append("<option value=\"\">Select Area</option>");
                     }
 
                     $.each(data, function (key, value) {
@@ -200,7 +200,7 @@
                     line_dp.empty();
                     var linecount = data.length;
                     if (linecount != 1) {
-                        line_dp.append("<option value=\"\"></option>");
+                        line_dp.append("<option value=\"\">Select Line</option>");
                     }
                     $.each(data, function (key, value) {
                         line_dp.append("<option value=\"" + value.line_id + "\">" + value.line_name +
@@ -210,6 +210,11 @@
                     if (is_fvf_main_resource != 0 && typeof linecount != 'undefined' && linecount == 1) {
                         resourcelinelistInfra(data[0].line_id);
                     }
+                },
+                error: function (xhr, status, error) {
+                    var line_dp = $("#infra_lineid");
+                    line_dp.empty();
+                    line_dp.append("<option value=\"\">Select Line</option>");
                 }
             });
         }
@@ -241,7 +246,7 @@
                     resource_dp.empty();
                     var resourcecount = data.length;
                     if (resourcecount != 1) {
-                        resource_dp.append("<option value=\"\"></option>");
+                        resource_dp.append("<option value=\"\">Select Resource</option>");
                     }
                     $.each(data, function (key, value) {
                         resource_dp.append("<option value=\"" + value.resource_id + "\">" + value
@@ -286,7 +291,7 @@
                     resource_dp.empty();
                     var resourcecount = data.length;
                     if (resourcecount != 1) {
-                        resource_dp.append("<option value=\"\"></option>");
+                        resource_dp.append("<option value=\"\">Select Resource</option>");
                     }
                     $.each(data, function (key, value) {
                         resource_dp.append("<option value=\"" + value.resource_id + "\">" + value
@@ -336,7 +341,7 @@
                     subresource_dp.empty();
                     var subresourcecount = data.length;
                     if (subresourcecount != 1) {
-                        subresource_dp.append("<option value=\"\"></option>");
+                        subresource_dp.append("<option value=\"\">Select Sub Resource</option>");
                     }
                     $.each(data, function (key, value) {
                         subresource_dp.append("<option value=\"" + value.subresource_id + "\">" + value

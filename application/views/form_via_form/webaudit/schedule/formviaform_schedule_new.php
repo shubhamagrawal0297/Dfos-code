@@ -280,7 +280,7 @@ set_audit_previous_url_cookie(current_url() . '?' . $_SERVER['QUERY_STRING']);
                         return btoa(unescape(encodeURIComponent(str)));
                     }
                     let is_viewdetail_btn = '';
-                    if(value.fvf_main_audit_id){
+                    if(value.fvf_main_audit_id && value.fvf_main_audit_id > 0){
                         let auditdetail_url = "";
                         let current_url = new URL(window.location.href);
                         if(value.schedule_audit_status == "Draft"){

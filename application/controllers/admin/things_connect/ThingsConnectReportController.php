@@ -17,6 +17,7 @@
         	$this->load->model('ModuleModel');
         	$this->load->model('IOTModel');
             $this->load->model('ThingsConnectReportModel');
+            $this->load->model('ReportColumnDynamicModel');
 
 			// ini_set('display_errors', '1');
        		// error_reporting(E_ALL);
@@ -305,6 +306,10 @@
             // echo "<pre>";print_r($this->data['shift_list']);exit;
             $this->data['rejection_list'] = $this->SitefunctionIot->get_data_by_id("tbl_reason_master","reason_type","downtime","*",array("company_id"=>$this->company_id,"module_id"=>$this->module_id));
 
+            $this->data['report_columns'] = $this->ReportColumnDynamicModel->reportColumnsDisplay(array("module_id"=>$this->module_id,"report_type"=>"downtime_report"));  
+            
+            // echo "<pre>";print_r($this->data['report_columns']);exit;
+
             // echo $this->db->last_query();exit;
             $this->load->view('things_connect/report/HPI_reports/downtime_report',$this->data);
         }
@@ -374,7 +379,7 @@
 
         // @Nilesh@12082024 downtime add model show 
         public function downtimeAdd(){
-            $this->load->model('ReportColumnDynamicModel');
+            // $this->load->model('ReportColumnDynamicModel');
             $resource_id = $this->input->get("resource_id");
             $active_date = $this->input->get("fromdate");
             $total_downtime = $this->input->get("total_downtime");
@@ -611,7 +616,10 @@
             if(empty($this->data['shift_list'])){
                 $this->data['shift_list'] = $this->Sitefunction->getIdWiseDataAllData("tbl_shift","company_id",$this->company_id); //shift list 
             }
-            // echo "<pre>";print_r($this->data);exit;
+
+            $this->data['report_columns'] = $this->ReportColumnDynamicModel->reportColumnsDisplay(array("module_id"=>$this->module_id,"report_type"=>"rejection_report"));  
+            // echo $this->db->last_query();exit;
+            // echo "<pre>";print_r($this->data['report_columns']);exit;
             
 
             $this->data['rejection_list'] = $this->ThingsConnectModel->get_reason_data($resource_id,"downtime");
@@ -686,7 +694,7 @@
 
         // @Nilesh@16082024 ##- rejection add form 
         public function rejectionAdd(){
-            $this->load->model('ReportColumnDynamicModel');
+            // $this->load->model('ReportColumnDynamicModel');
             $resource_id = $this->input->get("resource_id");
             $hours = $this->input->get("hours");
             $fromdate = $this->input->get("fromdate");
@@ -898,6 +906,10 @@
             // Fetch downtime reasons
             $this->data['rejection_list'] = $this->SitefunctionIot->get_data_by_id("tbl_reason_master", "reason_type", "downtime", "*",array("company_id" => $this->company_id, "module_id" => $this->module_id));
             
+            $this->data['report_columns'] = $this->ReportColumnDynamicModel->reportColumnsDisplay(array("module_id"=>$this->module_id,"report_type"=>"downtime_report"));  
+
+            // echo "<pre>";print_r($this->data['report_columns']);exit;
+
             // Load downtime report view
             $this->load->view('things_connect/report/onchange_reports/downtime_report', $this->data);
         }
@@ -1011,6 +1023,8 @@
             
             // Fetch rejection reasons
             $this->data['rejection_list'] = $this->ThingsConnectModel->get_reason_data($resource_id, "downtime");
+
+            $this->data['report_columns'] = $this->ReportColumnDynamicModel->reportColumnsDisplay(array("module_id"=>$this->module_id,"report_type"=>"rejection_report"));  
             
             // Load rejection report view
             $this->load->view('things_connect/report/onchange_reports/rejection_report', $this->data);

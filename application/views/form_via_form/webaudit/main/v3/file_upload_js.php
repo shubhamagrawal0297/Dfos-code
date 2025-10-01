@@ -3,8 +3,8 @@
     var canvas;
     var answer_type_img;
     
-    function fnStartCamera(question_id, cloneId, callFrom) {
-        let questionSelector = question_id + "_" + cloneId;
+    function fnStartCamera(question_id, cloneId, questionCounter = '0', callFrom) {
+        let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
 
         var cameraDiv = ".cameraDiv_";
         var cameraView = ".cameraView_";
@@ -32,13 +32,13 @@
             });
             video_data[questionSelector] = video;
         }).catch((error) => {
-            closeCamera(question_id, cloneId, callFrom);
+            closeCamera(question_id, cloneId, questionCounter, callFrom);
             swal.fire('Error accessing camera, ' + error);
         });
     }
 
-    function fnCapureImage(thisa, question_id, cloneId, callFrom, multi_imageupload_limit = null) {
-        let questionSelector = question_id + "_" + cloneId;
+    function fnCapureImage(thisa, question_id, cloneId, questionCounter= '0', callFrom,  multi_imageupload_limit = null) {
+        let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
 
         var cameraImagePreview = ".cameraImagePreview_";
         var answerFile = "#answer_file_";
@@ -78,7 +78,7 @@
 
             var image_html = `<div class="image-container">
             <span class="delete-icon camera-delete-icon" title="Delete"
-            onclick='deleteCaptureImage(this,${question_id},${cloneId},"${callFrom}",${multi_imageupload_limit})' 
+            onclick='deleteCaptureImage(this,${question_id},${cloneId},"${questionCounter}","${callFrom}",${multi_imageupload_limit})' 
             rel="${data_return.audit_temp_image}">&#10006;</span>
             <img title="Click here to preview" onclick="showDetails('${data_base64}',false)" class="delete-upload-img cursor-pointer" src="${data_base64}" rel="${data_return.audit_temp_image}">
             </div>`;
@@ -118,8 +118,8 @@
         });
     }
 
-    function deleteCaptureImage(thisa, question_id, cloneId, callFrom, multi_imageupload_limit) {
-        let questionSelector = question_id + "_" + cloneId;
+    function deleteCaptureImage(thisa, question_id, cloneId, questionCounter = '0', callFrom, multi_imageupload_limit) {
+        let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
 
         var answerFile = "#answer_file_";
         var auditTempImageSelector = "#audit_temp_image_id_";
@@ -225,8 +225,8 @@
         });
     }
 
-    function closeCamera(question_id, cloneId, callFrom) {
-        let questionSelector = question_id + "_" + cloneId;
+    function closeCamera(question_id, cloneId, questionCounter = '0', callFrom) {
+        let questionSelector = question_id + "_" + cloneId + "_" + questionCounter;
 
         var cameraView = ".cameraView_";
         var canvasView = ".canvasView_";
@@ -258,11 +258,11 @@
         }
     }
 
-    function readImageUploadQues(input, id, cloneId, callFrom) {
+    function readImageUploadQues(input, id, cloneId, questionCounter='0', callFrom) {
         let multi_imageupload_limit = $(input).attr('data-multi_imageupload_limit');
         let is_multiimage_mandatory_required = $(input).attr('data-is_multiimage_mandatory_required') || 1; //@mitesh@13022025 - If atrribute exist then take its value else default true
         let max_upload_limit = $(input).attr('data-max_upload_limit');
-        let questionSelector = id + "_" + cloneId;
+        let questionSelector = id + "_" + cloneId + "_" + questionCounter;
         var totalSelectedImages = input.files.length;
         var allowedExtensions = /(\.jpg|\.jpeg|\.png|\.gif)$/i;
 
@@ -392,15 +392,15 @@
                         }
                     };
                     reader.readAsDataURL(input.files[index]);
-                    uploadAnswerImage(input, input.files[index], id, index, cloneId, callFrom, imgSelector);
+                    uploadAnswerImage(input, input.files[index], id, index, cloneId, questionCounter, callFrom, imgSelector);
                 }, index * 100); // 100ms delay between each image upload
             })(i);
         }
         //$('#imagepreview' + id).css("display", "block"); //#Pending // @maulik@04-06-2024 show image preview when upload from file control after unselect NA
     }
 
-    function uploadAnswerImage(thisa, file, id, index, cloneId, callFrom, imgSelector = null) {
-        let questionSelector = id + "_" + cloneId;
+    function uploadAnswerImage(thisa, file, id, index, cloneId, questionCounter = '0', callFrom, imgSelector = null) {
+        let questionSelector = id + "_" + cloneId + "_" + questionCounter;
 
         var answerFile = "#answer_file_";
 
@@ -411,11 +411,11 @@
         var data = new FormData();
         data.append('answer_image', $(answerFile + questionSelector).get(0).files[index]);
         data.append('csrf_token', $("#csrf_token_id").val());
-        uploadImageAjax(thisa, data, id, index, cloneId, callFrom, imgSelector);
+        uploadImageAjax(thisa, data, id, index, cloneId, questionCounter, callFrom, imgSelector);
     }
 
-    function uploadImageAjax(thisa, data, id, index, cloneId, callFrom, imgSelector = null) {
-        let questionSelector = id + "_" + cloneId;
+    function uploadImageAjax(thisa, data, id, index, cloneId, questionCounter, callFrom, imgSelector = null) {
+        let questionSelector = id + "_" + cloneId + "_" + questionCounter;
 
         var answerFile = "#answer_file_";
         var auditTempImageSelector = "#audit_temp_image_id_";
@@ -537,7 +537,7 @@
         });
     }
 
-    function readEnableAttachmentFileUploadQues(input, id, cloneId) {
+    function readEnableAttachmentFileUploadQues(input, id, cloneId, questionCounter = '0') {
         // File type restrictions (no image files allowed)
         const disallowedTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/svg+xml'];
 
@@ -565,13 +565,13 @@
             }
 
             // If passes all checks, proceed with uploading or processing
-            uploadEnableAttachmentAnswer(input, file, id, cloneId);
+            uploadEnableAttachmentAnswer(input, file, id, cloneId, questionCounter);
         }
     }
 
-    function readFileUploadQues(input, id, cloneId = "0") {
+    function readFileUploadQues(input, id, cloneId = "0",questionCounter='0') {
         //@mitesh@25022024#MultipleAttachment
-        let questionSelector = id + "_" + cloneId;
+        let questionSelector = id + "_" + cloneId +"_" + questionCounter;
 
         var totalSelectedAttachments = input.files.length;
         var maxLimit = $(input).attr("data-max_upload_limit");
@@ -595,21 +595,21 @@
 
         }
         // if (input.files && input.files[0]) {
-        //     uploadAnswerAttachment(input, input.files[0], id, cloneId);
+        //     uploadAnswerAttachment(input, input.files[0], id, cloneId, questionCounter);
         // }
 
 
         for (let i = 0; i < totalSelectedAttachments; i++) {
             (function(index) {
                 setTimeout(function() {
-                    uploadAnswerAttachment(input, input.files[index], id, cloneId, index);
+                    uploadAnswerAttachment(input, input.files[index], id, cloneId, questionCounter, index);
                 }, index * 100); // 100ms delay between each  upload
             })(i);
         }
     }
 
-    function uploadAnswerAttachment(thisa, file, id, cloneId = "0", index = 0) {
-        let questionSelector = id + "_" + cloneId;
+    function uploadAnswerAttachment(thisa, file, id, cloneId = "0", questionCounter = '0', index = 0) {
+        let questionSelector = id + "_" + cloneId + "_" + questionCounter;
 
         // @mitesh@20022024#MultipleAttachment
         let max_upload_limit = $(thisa).attr('data-max_upload_limit');
@@ -669,8 +669,8 @@
         });
     }
 
-    function uploadEnableAttachmentAnswer(thisa, file, id, cloneId) {
-        let questionSelector = id + "_" + cloneId;
+    function uploadEnableAttachmentAnswer(thisa, file, id, cloneId, questionCounter = '0') {
+        let questionSelector = id + "_" + cloneId +"_" + questionCounter;
 
         var data = new FormData();
         data.append('answer_image', $("#answer_image_" + questionSelector).get(0).files[0]);

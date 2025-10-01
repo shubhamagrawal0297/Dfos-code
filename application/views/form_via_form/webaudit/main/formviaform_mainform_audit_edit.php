@@ -2067,7 +2067,8 @@ if ($audit_data->is_nc_marked){
                                     rel_option_id: $(this).find('option:selected').attr("data-ans_opt_question_id"),
                                     rel_option_value: $(this).val(),
                                     fvf_main_ans_id: <?= $audit_data->fvf_main_ans_id ?>,
-                                    is_open_url: "0"
+                                    is_open_url: "0",
+                                    question_counter: "0"
                                 };
                                 getNextLevelHiddenQuestion(hiddenDrilldownParam);
                             }
@@ -2084,7 +2085,8 @@ if ($audit_data->is_nc_marked){
                                 rel_option_id: $(this).find('option:selected').attr("data-ans_opt_question_id"),
                                 rel_option_value: $(this).val(),
                                 fvf_main_ans_id: "",
-                                is_open_url: "0"
+                                is_open_url: "0",
+                                question_counter: "0"
                             };
                             getNextLevelHiddenQuestion(hiddenDrilldownParam);//Get Relational Drilldown 
                         });
