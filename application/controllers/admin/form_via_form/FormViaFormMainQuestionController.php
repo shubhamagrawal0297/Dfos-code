@@ -3625,6 +3625,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                                     "scoring_step_range" => $ddVal->scoring_step_range,
                                     "opt_question_status" => $ddVal->opt_question_status,
                                     "image_attachment_mandatory" => $ddVal->image_attachment_mandatory,
+                                    "remark_label" => $ddVal->remark_label
                                 );
 
                                 $new_opt_question_id = $this->Sitefunction->insertData("form_via_form_main_fields_opt_questions", $insert_question);

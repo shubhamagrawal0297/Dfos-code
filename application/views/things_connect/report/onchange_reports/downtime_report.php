@@ -1,4 +1,20 @@
-<?php $this->load->view("layout/header");?>
+<?php 
+	$this->load->view("layout/header");
+    $cl_date = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"date");
+    $cl_shift = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"shift");
+    $cl_hour = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"hour");
+    $cl_machine_name = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"machine_name");
+    $cl_uptime = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"uptime");
+    $cl_available_min = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"available_min");
+    $cl_npa = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"npa");
+	$cl_model = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"model");
+	$cl_total_downtime_mins = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"total_downtime_mins");
+	$cl_planned_downtime_mins = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"planned_downtime_mins");
+	$cl_downtime_reason = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"downtime_reason");
+	$cl_station_master = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"station_master");
+	$cl_remark = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"remark");
+	$cl_unplanned_downtime_mins = $this->ReportColumnDynamicModel->findReportColumnName($report_columns,"unplanned_downtime_mins");
+?>
 
 <style type="text/css">
     .buttons-excel {
@@ -128,40 +144,89 @@
 						<thead>
 							<tr>
 								<th><input type="checkbox" class="checkAll rowCheckbox" rel="" /> Action</th>
-								<th id="mxwidcol">Date</th>
-								<th id="mxwidcol">Hour</th>
-								<th id="mxwidcol">Machine Name</th>
-								<th id="mxwidcol">Model/SKU</th>
-								<th align="right">Uptime</th>
-								<th align="right">Available Minutes</th>
-								<th align="right">NPA</th>
-								<!-- <th>Stop Time</th> -->
-								<th>Downtime (mins.)</th>
-								<th>Planned Downtime (mins.)</th>
-								<th>UnPlanned Downtime (mins.)</th>
-								<th>Downtime Reason</th>
-								<th>Station Master</th>
-								<th>Remark</th>
-								<!-- <th>Mark As No Plan</th> -->
+								<?php if($cl_date->is_display): ?>
+									<th id="mxwidcol"><?=$cl_date->columnName;?></th>
+								<?php endif;?>
+								<?php if($cl_hour->is_display): ?>
+									<th id="mxwidcol"><?=$cl_hour->columnName;?></th>
+								<?php endif;?>
+								<?php if($cl_machine_name->is_display): ?>
+									<th id="mxwidcol"><?=$cl_machine_name->columnName;?></th>
+								<?php endif;?>
+								<?php if($cl_model->is_display): ?>
+									<th id="mxwidcol"><?=$cl_model->columnName;?></th>
+								<?php endif;?>
+								<?php if($cl_uptime->is_display): ?>
+									<th align="right"><?=$cl_uptime->columnName;?></th>
+								<?php endif;?>
+								<?php if($cl_available_min->is_display): ?>
+									<th align="right"><?=$cl_available_min->columnName;?></th>
+								<?php endif;?>
+								<?php if($cl_npa->is_display): ?>
+									<th align="right"><?=$cl_npa->columnName;?></th>
+								<?php endif;?>
+								<?php if($cl_total_downtime_mins->is_display): ?>
+									<th><?=$cl_total_downtime_mins->columnName;?></th>
+								<?php endif;?>
+								<?php if($cl_planned_downtime_mins->is_display): ?>
+									<th><?=$cl_planned_downtime_mins->columnName;?></th>
+								<?php endif;?>
+								<?php if($cl_unplanned_downtime_mins->is_display): ?>
+									<th><?=$cl_unplanned_downtime_mins->columnName;?></th>
+								<?php endif;?>
+								<?php if($cl_downtime_reason->is_display): ?>
+									<th><?=$cl_downtime_reason->columnName;?></th>
+								<?php endif;?>
+								<?php if($cl_station_master->is_display): ?>
+									<th><?=$cl_station_master->columnName;?></th>
+								<?php endif;?>
+								<?php if($cl_remark->is_display): ?>
+									<th><?=$cl_remark->columnName;?></th>
+								<?php endif;?>
 							</tr>
 						</thead>
 						<tfoot>
 							<tr>
-								<th>Total</th> <!-- Empty for the action column -->
-								<th></th>
-								<th></th> <!-- Total will be inserted here for 'hours' -->
-								<th></th>
-								<th></th>
-								<th></th> <!-- Total will be inserted here for 'uptime' -->
-								<!-- <th></th> -->
-								<th></th>
-								<th></th>
-								<th></th>
-								<th></th> <!-- Total will be inserted here for 'downtime' -->
-								<th></th>
-								<th></th>
-								<th></th>
-								<th></th>
+								<th>Total</th>
+								<?php if($cl_date->is_display): ?>
+									<th></th>
+								<?php endif;?>
+								<?php if($cl_hour->is_display): ?>
+									<th></th> 
+								<?php endif;?>
+								<?php if($cl_machine_name->is_display): ?>
+									<th></th>
+								<?php endif;?>
+								<?php if($cl_model->is_display): ?>
+									<th></th> <!--	model/sku -->
+								<?php endif;?>
+								<?php if($cl_uptime->is_display): ?>
+									<th></th>
+								<?php endif;?>
+								<?php if($cl_available_min->is_display): ?>
+									<th></th>
+								<?php endif;?>
+								<?php if($cl_npa->is_display): ?>
+									<th></th>
+								<?php endif;?>
+								<?php if($cl_total_downtime_mins->is_display): ?>
+									<th></th>
+								<?php endif;?>
+								<?php if($cl_planned_downtime_mins->is_display): ?>
+									<th></th> 
+								<?php endif;?>
+								<?php if($cl_unplanned_downtime_mins->is_display): ?>
+									<th></th>
+								<?php endif;?>
+								<?php if($cl_downtime_reason->is_display): ?>
+									<th></th>
+								<?php endif;?>
+								<?php if($cl_station_master->is_display): ?>
+									<th></th>
+								<?php endif;?>
+								<?php if($cl_remark->is_display): ?>
+									<th></th>
+								<?php endif;?>
 							</tr>
 						</tfoot>
 					</table>
@@ -436,7 +501,9 @@
             },
             'columns': [
 				{
-                    data: '',
+                    data: null,
+					orderable: false,
+					searchable: false,
                     render: function(data, type, detail, meta) {
                         var html_action = '';
                         if (detail.machine_id && detail.machine_id) {
@@ -451,23 +518,19 @@
                         return html_action;
                     },
                 },
-                {data: 'shift_date'},
-                {data: 'hours'},
-				{data: 'machine_name'},
-				{data: 'model_name'},
-				{data: 'uptime',className: 'text-right'},
-				{data: 'available_minutes',className: 'text-right'},
-				{data: 'npa',className: 'text-right'},
-			//	{data: 'stoptime',className: 'text-right'},
-				{data: 'downtime',className: 'text-right'},
-				{data: 'planned_downtime',className: 'text-right'},
-				{data: 'unplanned_downtime',className: 'text-right'},
-				{data: 'reasons_list'},
-				{data: 'station_master'},
-				{data: 'remark'}
-				// {data: 'mark_as_no_plan'},
-				// {data: 'machine_id'},
-                
+                <?php if($cl_date->is_display): ?>{ data: 'shift_date' },<?php endif;?>
+                <?php if($cl_hour->is_display): ?>{ data: 'hours' },<?php endif;?>
+				<?php if($cl_machine_name->is_display): ?>{ data: 'machine_name' },<?php endif;?>
+				<?php if($cl_model->is_display): ?> { data: 'model_name' }, <?php endif;?>
+				<?php if($cl_uptime->is_display): ?>{ data: 'uptime', className:'text-right' },<?php endif;?>
+				<?php if($cl_available_min->is_display): ?>{ data: 'available_minutes', className:'text-right' },<?php endif;?>
+				<?php if($cl_npa->is_display): ?>{ data: 'npa', className:'text-right' },<?php endif;?>
+				<?php if($cl_total_downtime_mins->is_display): ?>{ data: 'downtime', className:'text-right' },<?php endif;?>
+				<?php if($cl_planned_downtime_mins->is_display): ?> { data: 'planned_downtime', className:'text-right' }, <?php endif;?>
+				<?php if($cl_unplanned_downtime_mins->is_display): ?>{ data: 'unplanned_downtime', className:'text-right' },<?php endif;?>
+				<?php if($cl_downtime_reason->is_display): ?>{ data: 'reasons_list' },<?php endif;?>
+				<?php if($cl_station_master->is_display): ?>{ data: 'station_master' },<?php endif;?>
+				<?php if($cl_remark->is_display): ?>{ data: 'remark' },<?php endif;?>
             ],
 			"footerCallback": function(row, data, start, end, display) {
 				var api = this.api();
@@ -479,19 +542,6 @@
 						typeof i === 'number' ?
 						i : 0;
 				};
-
-				// avg function 
-				var avgVal = function(columnIndex) {
-					var total = api
-						.column(columnIndex)
-						.data()
-						.reduce(function(a, b) {
-							return intVal(a) + intVal(b);
-						}, 0);
-
-					return total / api.column(columnIndex).data().length;
-				};
-				// end
 
 				// sum function
 				var samVal = function(columnIndex) {
@@ -507,12 +557,23 @@
 				// end
 
 				// Update the footer with the total values
-				// $(api.column(4).footer()).html(samVal(4).toFixed(2));
-				$(api.column(5).footer()).html(samVal(5).toFixed(2));
-				$(api.column(6).footer()).html(samVal(6).toFixed(2));
-				$(api.column(7).footer()).html(samVal(7).toFixed(2));
-				$(api.column(8).footer()).html(samVal(8).toFixed(2));
-				$(api.column(9).footer()).html(samVal(9).toFixed(2));
+				api.columns().every(function(index) {
+					var data = api.column(index).data().toArray(); // convert to JS array
+
+					var isNumeric = data.every(function(val) {
+						return val !== null && val !== "" && !isNaN(intVal(val));
+					});
+
+					if(index == 0){
+						$(api.column(index).footer()).html('Total');
+					}else{
+						if (isNumeric) {
+							$(api.column(index).footer()).html(samVal(index).toFixed(2));
+						} else {
+							$(api.column(index).footer()).html('');
+						}
+					}
+				});
 			}
         });
     }
