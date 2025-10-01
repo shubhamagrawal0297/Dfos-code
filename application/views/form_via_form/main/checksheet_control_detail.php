@@ -823,7 +823,7 @@ if ($mainform_data->is_secondary == '1') {
                             <div class="col-md-9">
                                 <div class="form-group">
                                     <!-- #Maulik#18-03-2024 multiselect form main question -->
-                                    <label class="label-for">Select Question</label>
+                                    <label class="label-for">Select Question (For Filter Purpose Only) </label>
                                     <select placeholder="Select Question" class="form-control m-input" name="select_main_question[]" id="select_main_question" multiple="">
                                         <option value="">No Question</option>
                                         <?php

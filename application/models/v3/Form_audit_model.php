@@ -1545,7 +1545,7 @@ class Form_audit_model extends CI_Model
         $mainansData = null;
         if ($audit->fvf_form_main_question) :
             //@kiran@19032025 - Feature - Display Serial no. in NC Card
-            $this->db->select("q.question_prefix,aa.answer,q.fvf_main_field_type,aa.fvf_main_ans_id", false)
+            $this->db->select("q.question_prefix,aa.fvf_main_field_name as opt_question_name,aa.answer,q.fvf_main_field_type,aa.fvf_main_ans_id", false)
                 ->from('form_via_form_main_audit_answers aa')
                 ->join('form_via_form_main_fields q', 'q.fvf_main_field_id = aa.fvf_main_field_id', 'inner')
                 ->where('aa.deleted_at', '0000-00-00 00:00:00')
