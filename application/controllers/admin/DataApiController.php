@@ -750,7 +750,7 @@ PHP;
             $api_name = $api_name . date('Ymd_His') . '.txt'; // Append timestamp to ensure uniqueness
         }
 
-        $api_name = lowercase($api_name);
+        $api_name = strtolower(preg_replace('/[^A-Za-z0-9]/', '', $api_name));
 
         if($edit_file && $edit_file != ''){
             $api_name = $edit_file; // Use existing file name for edits
