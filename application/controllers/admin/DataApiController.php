@@ -742,13 +742,15 @@ PHP;
             // Split into name and extension
             $parts = explode('.', $api_name);
             $extension = array_pop($parts); // Get the last part as extension
-            $name = implode('_', $parts);   // Rejoin the rest as filename
+            $name = implode('', $parts);   // Rejoin the rest as filename
             
-            $api_name = $name . '_' . date('Ymd_His') . '.txt'; // Append timestamp to ensure uniqueness
+            $api_name = $name . date('Ymd_His') . '.txt'; // Append timestamp to ensure uniqueness
         } else {
             // No extension found, append default extension
-            $api_name = $api_name . '_' . date('Ymd_His') . '.txt'; // Append timestamp to ensure uniqueness
+            $api_name = $api_name . date('Ymd_His') . '.txt'; // Append timestamp to ensure uniqueness
         }
+
+        $api_name = lowercase($api_name);
 
         if($edit_file && $edit_file != ''){
             $api_name = $edit_file; // Use existing file name for edits
