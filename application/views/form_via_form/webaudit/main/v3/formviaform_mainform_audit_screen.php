@@ -1820,6 +1820,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 $.ajax({
                     url: $(this).data("drilldown_api"),
                     type: "POST",
+                    dataType: "json",
                     data: {
                         selected_values: Object.keys(uniqueValues).length ? JSON.stringify(uniqueValues) : "", // Ensuring it's always a string
                         current_section_key: cloneId,
@@ -2227,6 +2228,10 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         /*@Kiran@14-6-23&&23-10-2023 Calculate Radio answer as score */
         let max_number = parseFloat($(thiselement).attr("maxqnum"));
         let scoreradio_value = parseFloat($(thiselement).attr("radiovalue"));
+        if(scoreradio_value)
+        {
+            $('#fvf_main_field_option_value_' + questionSelector).val(scoreradio_value); //@mitesh@01102025
+        }
         scoreradio_value = !isNaN(scoreradio_value) ? scoreradio_value : 0;
         if (!isNaN(max_number) && !isNaN(scoreradio_value) && max_number > 0) {
             totalScoreGivenAr[question_id + "_" + cloneId + "_" + questionCounter] = scoreradio_value; //@mitesh@29012025 #TotalScroreRepeatSection
