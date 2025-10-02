@@ -247,11 +247,11 @@ class {$className}
             $trimmedQuery = ltrim($query);
             
                 
-            if (!preg_match('/^SELECT/i', $trimmedQuery)) {
-                http_response_code(400);
-                echo json_encode(['status' => 'error', 'message' => "Only SELECT queries are allowed."]);
-                die;
-            }
+            // if (!preg_match('/^SELECT/i', $trimmedQuery)) {
+            //     http_response_code(400);
+            //     echo json_encode(['status' => 'error', 'message' => "Only SELECT queries are allowed."]);
+            //     die;
+            // }
                 
             $queryResult = $this->db->query($query);
             $data = $queryResult->result_array();
