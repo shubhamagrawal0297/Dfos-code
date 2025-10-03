@@ -195,7 +195,16 @@ $audit_detail = $activity_details->audit_detail;
                                 <i class="edit_icon audit_edit_btn<?= $other_data->fvf_main_audit_id; ?> fa fa-edit" style="z-index:2" rel="<?= $value->fvf_main_ans_id; ?>" sectionID="<?= $fvf_section_id_new; ?>" id="goto<?= $value->fvf_main_ans_id; ?>"></i>
                             <?php endif; ?>
                             <!-- @shraddha24052024- add sectionID attr -->
+                            
+                            <?php 
+                                //@kiran@03102025 - Hide question label if it is repeat question
+                                if(!$value->question_repeat_id): 
+                            ?>
                             <p><strong><?= $labelData->app_question ?> <?= $value->fvf_main_field_name; ?> </strong></p>
+                            <?php 
+                                endif;
+                            ?>
+                            
                             <?php if ($value->fvf_main_field_type == "Attachment") : ?>
                                 <?php
 
