@@ -200,7 +200,7 @@ $audit_detail = $activity_details->audit_detail;
                                 //@kiran@03102025 - Hide question label if it is repeat question
                                 if(!$value->question_repeat_id): 
                             ?>
-                            <p class="mb-3"><strong><?= $labelData->app_question ?> <?= $value->fvf_main_field_name; ?> </strong></p>
+                            <p class="mb-2"><strong><?= $labelData->app_question ?> <?= $value->fvf_main_field_name; ?> </strong></p>
                             <?php 
                                 endif;
                             ?>
