@@ -213,3 +213,17 @@ if (!function_exists('getMobilePageLogo')) { //@mitesh@18032025 - For Login and 
         }
     }
 }
+
+if (!function_exists('getWebDescription')) { //@mitesh@18032025 - For Login and other page logo URL
+    function getWebDescription()
+    {
+        return "DFOS (Digital Factory Operating System) is a SaaS-based DIY platform to design, analyse, automate, and measure shop floor processes.";
+    }
+}
+
+if (!function_exists('getFavIcon')) { //@mitesh@18032025 - For Login and other page logo URL
+    function getFavIcon()
+    {
+        return site_url("assets/image_used/logo_login.png");
+    }
+}

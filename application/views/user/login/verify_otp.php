@@ -15,7 +15,7 @@ $login_logo = $logo_data['login_logo'];print_r($res);
 		<meta http-equiv="X-UA-Compatible" content="IE=edge">
 		<meta http-equiv="Cache-Control" content="no-cache" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-		<meta name="description" content="Fully Featured Audit based Web Application.">
+		<meta name="description" content="<?=getWebDescription();?>">
 		<!--begin::Web font -->
 		<script src="<?=site_url();?>assets/externaljscss/jquery/webfont.js"></script>
 		<script>
