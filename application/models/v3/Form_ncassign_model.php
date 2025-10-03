@@ -210,5 +210,27 @@ Class Form_ncassign_model extends CI_Model {
         return null;
     }
     //end@kiran@29092025#ncassigntab_itc
+    
+    //@kiran@03102025#ncassigntab_itc - Validate Admin Edit & approval form is submitted or not
+    public function validateAdminEditApprovalForm($audit_id,$form_id){
+        $isAdminEditAprForm = $this->findAdminEditApprovalForm(['main_form_id'=>$form_id]);
+        if(!$isAdminEditAprForm){
+            return true; //If no admin edit & approval form is assigned then return true
+        }
+        //Check Admin Edit & approval form is submitted or not
+        $this->db->select('fvf_main_audit_id');
+        $this->db->from('form_via_form_main_audits');
+        $this->db->where('linked_mainaudit_id', $audit_id);
+        $this->db->where('fvf_main_form_id', $isAdminEditAprForm->fvf_main_form_id);
+        $this->db->where('deleted_at', '0000-00-00 00:00:00');
+        $this->db->limit(1);
+        $res = $this->db->get();
+        if ($res->num_rows() > 0) {
+            return true;
+        }
+        return false;
+    }
+    //end@kiran
+    
 }
 ?>

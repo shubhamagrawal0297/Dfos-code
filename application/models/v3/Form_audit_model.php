@@ -288,6 +288,11 @@ class Form_audit_model extends CI_Model
         }
         //end@kiran
 
+        //@kiran@03102025#ncassigntab_itc - Check Admin Edit & Approval form is submitted or not
+        $this->load->model('v3/Form_ncassign_model');
+        $isAdminEditAprFormAudited = $this->Form_ncassign_model->validateAdminEditApprovalForm($auditData->fvf_main_audit_id,$auditData->fvf_main_form_id);
+        //end@kiran
+
         foreach ($sections as $section) {
 
             $return_array = $section;
@@ -563,6 +568,10 @@ class Form_audit_model extends CI_Model
                         $value->last_question_repeat_id = (string)($latestQnRepeatData->question_repeat_id + 1);
                         $value->is_repeat_question_btn = $value->question_repeat_id == $latestQnRepeatData->question_repeat_id ? 1 : 0; //@kiran@19092025 - Show repeat question button in detail only for last repeated question
                     }
+                    
+                    //@kiran@03102025#ncassigntab_itc- If Admin edit & approval form is audited then not allow to add repeat question //isAdminEditAprFormAudited = ITC based form identified based on global tag
+                    $value->is_repeat_question_btn = $value->is_repeat_question_btn == 1 && $isAdminEditAprFormAudited == false ? 1 : 0;
+                    //end@kiran
                 }
                 $value->answer_submitted_by_name = "";
                 if($value->is_repeat_question == 1){
