@@ -25,7 +25,11 @@ class DataApiController extends CI_Controller
     // @bhavesh@18092025 - Data API
     public function dataAPI()
     {
-        $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
+        $userRole = array(2);
+        if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
+            $userRole = array(2,7);
+        }
+        $this->UrlAccessModel->canAcessSettings($userRole); //@mitesh@14112024#brokenaccesscontrol
         $editFile = $this->input->get("file");
 
         $data['list'] = $this->Sitefunction->fetchData(
@@ -98,7 +102,11 @@ class DataApiController extends CI_Controller
     //This method will save the API code to a file wrapped in a boilerplate template
     public function DataAPIStore()
     {
-        $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
+        $userRole = array(2);
+        if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
+            $userRole = array(2,7);
+        }
+        $this->UrlAccessModel->canAcessSettings($userRole); //@mitesh@14112024#brokenaccesscontrol
         // Retrieve form data
         
         $api_name         = $this->input->post("api_url");
@@ -239,11 +247,11 @@ class {$className}
             $trimmedQuery = ltrim($query);
             
                 
-            if (!preg_match('/^SELECT/i', $trimmedQuery)) {
-                http_response_code(400);
-                echo json_encode(['status' => 'error', 'message' => "Only SELECT queries are allowed."]);
-                die;
-            }
+            // if (!preg_match('/^SELECT/i', $trimmedQuery)) {
+            //     http_response_code(400);
+            //     echo json_encode(['status' => 'error', 'message' => "Only SELECT queries are allowed."]);
+            //     die;
+            // }
                 
             $queryResult = $this->db->query($query);
             $data = $queryResult->result_array();
@@ -691,7 +699,11 @@ PHP;
 
     public function botExternalAPI()
     {
-        $this->UrlAccessModel->canAcessSettings([2,7]); //@bhavesh@25092025#brokenaccesscontrol
+        $userRole = array(2);
+        if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
+            $userRole = array(2,7);
+        }
+        $this->UrlAccessModel->canAcessSettings($userRole); //@bhavesh@25092025#brokenaccesscontrol
         $editFile = $this->input->get("file");
 
         $data['list'] = $this->Sitefunction->fetchData(
@@ -722,7 +734,11 @@ PHP;
 
     public function botExternalAPIStore()
     {
-        $this->UrlAccessModel->canAcessSettings([2,7]); //@mitesh@14112024#brokenaccesscontrol
+        $userRole = array(2);
+        if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
+            $userRole = array(2,7);
+        }
+        $this->UrlAccessModel->canAcessSettings($userRole); //@mitesh@14112024#brokenaccesscontrol
         // Retrieve form data
         
         $api_name        = $this->input->post("api_url");
