@@ -57,6 +57,10 @@ if (isset($value->answer_object) && isset($value->answer_object->answer)) {
     $answerRemark = $value->answer_object->answer_remark;
     $taskResponsibleId = $value->answer_object->task_responsibility_id;
     $isNcMarked = $value->answer_object->is_nc_marked;
+    if($is_clone_icon == 1) //@mitesh@03102025#As per Kiran Guidence
+    {
+        $isNcMarked = 0;
+    }
     $isImprovement = $value->answer_object->is_improvement;
     $isNa = $value->answer_object->is_na;
     $isRNC = $value->answer_object->is_rnc;
