@@ -3862,5 +3862,7 @@ $route['admin/data/model/tags/add/(:num)'] = "admin/data_model/DataModelControll
 $route['admin/data/mode/tags/store'] = "admin/data_model/DataModelController/dataTagStore";
 $route['admin/data/model/tag/delete/(:num)'] = "admin/data_model/DataModelController/dataTagDelete/$1";
 $route['admin/data/model/tag/csv_upload/(:num)'] = "admin/data_model/DataModelController/tagCSVUpload/$1";
+$route['admin/data/model/add/edit/show'] = "admin/data_model/DataModelController/dataModelAddView";
+$route['admin/data/model/module/map/store'] = "admin/data_model/DataModelController/dataModelMap";
 // end
 ?>

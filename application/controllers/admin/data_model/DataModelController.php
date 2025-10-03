@@ -12,6 +12,7 @@ class DataModelController extends CI_Controller
         $this->user_id = $this->session->userdata("is_user_logged_in")['USER_ID'];
         $this->company_id = $this->session->userdata('company_data')['company_id'];
         $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
+        $this->load->model('ModuleModel');
     }
     // @Nilesh@29092025# data model tag creation 
     public function dataTagsAdd($data_model_id = 0){
@@ -409,6 +410,70 @@ class DataModelController extends CI_Controller
     {
         // Must start with a letter, contain only letters, numbers, and underscore
         return preg_match('/^[a-zA-Z][a-zA-Z0-9_]*$/', $name);
+    }
+    // end
+
+    // @Nilesh@03122025# edit data-model 
+    public function dataModelAddView()
+    {
+        $id = $this->input->get('id');
+        $this->data['id'] = $id;
+        $this->data['edit_data'] = $this->SitefunctionIot->get_data_by_id("data_model","data_model_id",$id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
+        $this->load->view('data_model/add_data_model_show', $this->data);
+    }
+    // end
+
+    // @Nilesh@03102025#- data model mapping with modules 
+     public function machineMapView()
+    {
+        $data_model_id = $this->input->get("data_model_id");
+        if (!$data_model_id) {
+            return "";
+        }
+        $data['data_model_id'] = $data_model_id;
+        $data['module_list'] = $this->ModuleModel->getModulesFromCompanyIds(array('id' => $this->company_id));
+        $data['data_model_data'] = $this->SitefunctionIot->get_data_by_id("data_model","data_model_id",$data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
+
+        $data['modules_assigned'] = !empty($data['data_model_data']->module_id) ? $data['data_model_data']->module_id : "";
+
+        // echo "<pre>";print_r($data['modules_assigned']);exit;
+
+        $this->load->view("data_model/data_model_map", $data);
+    }
+    // end
+
+    // @Nilesh@03102025#- data model mapping with modules store
+    public function dataModelMap(){
+        $data_model_id = $this->input->post('data_model_id');
+        $modules = $this->input->post('modules');
+        if($data_model_id > 0 && !empty($modules)){
+            
+            $update_arr = array(
+                "module_id" => implode(",",$modules),
+                "updated_at" => CURRENT_DATETIME
+            );
+            $this->SitefunctionIot->updateData("data_model", "data_model_id", $data_model_id, $update_arr);
+            $this->session->set_flashdata('success', 'Update Successfully.');
+        }
+        redirect($_SERVER['HTTP_REFERER'],"refresh");
+    }
+    // end
+
+    // @Nilesh@03102025#- check data model already exists 
+     public function check_model_exists()
+    {
+        $column_name   = $this->input->post('column_name');
+
+        $exists = $this->db->where('data_model_name', $column_name)
+                        ->where('deleted_at','0000-00-00 00:00:00')
+                        ->get('data_model')
+                        ->row();
+
+        if ($exists) {
+            echo json_encode(['status' => 'error', 'message' => 'Data Model name <strong>' . $column_name . '</strong> already exists']);
+        } else {
+            echo json_encode(['status' => 'ok']);
+        }
     }
     // end
 }

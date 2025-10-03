@@ -39,7 +39,7 @@ $this->load->view("layout/header");
         </div>
 		<?php $this->load->view("layout/flash_messages"); ?>
 		<div class="m-portlet__body">
-			<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url('admin/data/mode/tags/store');?>">
+			<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url('admin/data/mode/tags/store');?>" id="tagsForm" >
 				<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
                 <input type="hidden" value="<?=$data_model_id;?>" id="data_model_id" name="data_model_id">
 				<div class="m-portlet__body">
@@ -61,7 +61,7 @@ $this->load->view("layout/header");
 									
 								</td>
 								<td>
-									<input class="form-control m-input" type="text" value="<?=isset($tag_id) ? $edit_data->data_tag_column : '';?>" id="data_tag_column" name="data_tag_column[]" required >
+									<input class="form-control m-input" type="text" value="<?=isset($tag_id) ? $edit_data->data_tag_column : '';?>" id="data_tag_column" name="data_tag_column[]" required pattern="^[a-zA-Z_][a-zA-Z0-9_]*$" >
 								</td>
 								<td>
                                     <select class="form-control" name="data_tag_data_type[]" id="data_tag_data_type" required >
@@ -219,7 +219,7 @@ $this->load->view("layout/header");
     var j = 0;
 	$(".addNewRow").on("click", function() {
 		j++;
-		var rowHtml = '<tr><td><input type="hidden" value=""><input class="form-control m-input" type="text" value="" id="data_tag_name" name="data_tag_name[]" required ></td><td><input class="form-control m-input" type="text" value="" id="data_tag_column" name="data_tag_column[]" required ></td><td><select class="form-control" name="data_tag_data_type[]" id="data_tag_data_type" required ><option value="">---Data Type---</option><option value="int" >Integer</option><option value="float" >Float</option><option value="varchar" >Varchar</option><option value="text" >Text</option></select></td><td><input class="form-control m-input" type="number" value="" id="data_tag_length" name="data_tag_length[]" required ></td><td align="center"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id=""></td></tr>';
+		var rowHtml = '<tr><td><input type="hidden" value=""><input class="form-control m-input" type="text" value="" id="data_tag_name" name="data_tag_name[]" required ></td><td><input class="form-control m-input" type="text" value="" id="data_tag_column" name="data_tag_column[]" required pattern="^[a-zA-Z_][a-zA-Z0-9_]*$" ></td><td><select class="form-control" name="data_tag_data_type[]" id="data_tag_data_type" required ><option value="">---Data Type---</option><option value="int" >Integer</option><option value="float" >Float</option><option value="varchar" >Varchar</option><option value="text" >Text</option></select></td><td><input class="form-control m-input" type="number" value="" id="data_tag_length" name="data_tag_length[]" required ></td><td align="center"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id=""></td></tr>';
 		$("#sample_2").append(rowHtml);
 	});
 	$("#sample_2").on('click', '.deleteRow', function() {
@@ -277,7 +277,7 @@ $this->load->view("layout/header");
 	}
 
 
-	$(document).on("input", "input[name='data_tag_column[]']", function () {
+	$(document).on("blur", "input[name='data_tag_column[]']", function () {
 		var input = $(this);
 		var columnName = input.val().trim();
 		var dataModelId = $("#data_model_id").val();
@@ -314,6 +314,34 @@ $this->load->view("layout/header");
 			}
 		});
 	});
+
+	$("form#tagsForm").on("submit", function(e) {
+		let isValid = true;
+		let regex = /^[a-zA-Z_][a-zA-Z0-9_]*$/;
+		let seen = [];
+
+		$(".error-msg").remove();
+
+		$("input[name='data_tag_column[]']").each(function(index) {
+			let value = $(this).val().trim().toLowerCase();
+
+			if (value === "") {
+				isValid = false;
+				$(this).after('<span class="text-danger error-msg">Column name is required</span>');
+			} else if (!regex.test(value)) {
+				isValid = false;
+				$(this).after('<span class="text-danger error-msg">Invalid column name</span>');
+			} else if (seen.includes(value)) {
+				isValid = false;
+				$(this).after('<span class="text-danger error-msg">Duplicate column name not allowed</span>');
+			} else {
+				seen.push(value);
+			}
+		});
+
+		if (!isValid) e.preventDefault();
+	});
+
 
 	
 </script>
