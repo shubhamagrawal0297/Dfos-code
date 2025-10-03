@@ -1764,7 +1764,7 @@ class SiteFunction extends CI_Model
             $data['name_logo'] = $company_logo;
         }
         if ($array_arg['login_logo'] && isset($array_arg['login_logo']) && $array_arg['login_logo']) {
-            $login_logo = site_url() . "assets/image_used/logo_login.png";
+            $login_logo = getPageLogo();
             $serverhost = $_SERVER['HTTP_HOST'];
             if (strpos($serverhost, 'stl') !== false):
                 $login_logo = site_url() . "assets/image_used/company_logos/stl_logo.png";

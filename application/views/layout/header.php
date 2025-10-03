@@ -40,13 +40,27 @@ $login_logo = $logo_data['login_logo'];
 	<title>
 		<?= APP_TITLE; ?> | Dashboard
 	</title>
+
+	<!-- Open Graph Meta Tags -->
+	<meta property="og:title" content="DFOS" />
+	<meta property="og:description" content="Fully Featured Audit based Web Application." />
+	<meta property="og:url" content="<?=$_SERVER['HTTP_HOST']?>" />
+	<meta property="og:type" content="website" />
+	<meta property="og:image" content="<?=getPageLogo()?>" />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
+
+	<!-- Optional Twitter card for better preview -->
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:image" content="<?=getPageLogo()?>" />
+
 	<script type="text/javascript">
 		window.onbeforeunload = function() {
 			var data = window.confirm("Did you save your stuff?");
 
 		}
 	</script>
-	<meta name="description" content="Latest updates and statistic charts">
+	<meta name="description" content="Fully Featured Audit based Web Application.">
 	<meta http-equiv="X-UA-Compatible" content="IE=edge">
 	<meta http-equiv="Cache-Control" content="no-cache" />
 	<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
