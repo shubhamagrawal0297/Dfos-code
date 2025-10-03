@@ -558,6 +558,8 @@ class FormNCassignApiController extends REST_Controller {
             
             //nc_approve_status : 1 : Approved 2 : Rejected
 
+            $this->db->trans_start();
+
             $nc_approve_insert = array(
                 "fvf_main_ans_id"=>$fvf_main_ans_id,
                 "nc_approve_status"=>$nc_approve_status,
@@ -583,6 +585,9 @@ class FormNCassignApiController extends REST_Controller {
             }
 
             if(!$isinserted){
+
+                $this->db->trans_rollback();
+
                 $response = [
                     'status' => 'error',
                     'message' => 'Something went wrong'
@@ -600,7 +605,12 @@ class FormNCassignApiController extends REST_Controller {
                     "nc_secondary_users" => NULL,
                     "bot_engine" => "nc-reopen" //To indetify is NC rejected and re-opened
                 );
-                $this->Sitefunction->updateData("form_via_form_main_audit_answers", "fvf_main_ans_id", $fvf_main_ans_id, $open_nc_up);
+                $isupdated = $this->Sitefunction->updateData("form_via_form_main_audit_answers", "fvf_main_ans_id", $fvf_main_ans_id, $open_nc_up);
+                
+                if(!$isupdated){
+                    $this->db->trans_rollback();
+                    throw new Exception('Something went wrong while updating NC status.');
+                }
             }
             //end
 
@@ -624,6 +634,8 @@ class FormNCassignApiController extends REST_Controller {
                 }
             }
             //end
+
+            $this->db->trans_complete();
 
             // This API call will be moved to the bot in the future. Here, if the approval status is "Approved" and the approval stage is "Campus Approval", call the API to check if all NCs for the current audit are approved. If yes, then enable the Factory Manager approval form.
             if($nc_approval_stage == 3){
@@ -1054,6 +1066,8 @@ class FormNCassignApiController extends REST_Controller {
                 return;
             }
 
+            $this->db->trans_start();
+
             // Mark audit as draft as Admin Edit approval rejection
             $this->db->where('fvf_main_audit_id', $auditData->linked_mainaudit_id);
             $this->db->where('deleted_at', '0000-00-00 00:00:00');
@@ -1085,6 +1099,8 @@ class FormNCassignApiController extends REST_Controller {
                 $this->db->update('form_via_form_main_audit_answers', ['is_draft_answer' => 1]);
             }
 
+            $this->db->trans_complete();
+
             $response = [
                 'status' => 'success',
                 'message' => 'Bot based API called successfully (Admin Rejected)',
@@ -1093,6 +1109,9 @@ class FormNCassignApiController extends REST_Controller {
             $this->response($response, 200);
 
         } catch (Exception $e) {
+
+            $this->db->trans_rollback();
+            
             $response = [
                 'status' => 'error',
                 'message' => $e->getMessage()
