@@ -109,7 +109,8 @@
             'is_clone_call' => isset($is_clone_icon) ? $is_clone_icon : false,
             'is_audit_edit' => isset($is_audit_edit) ? $is_audit_edit : 0,
             'show_save_as_draft' => isset($show_save_as_draft) ? $show_save_as_draft : false,
-            'question_count' => $question_count
+            'question_count' => $question_count,
+            'drillDownEnabledAnswerTypes' => $drillDownEnabledAnswerTypes
             // Add any other variables used in the question loop
         ];
         $this->load->view('form_via_form/webaudit/main/v3/formviaform_mainform_question_item', $question_data);
