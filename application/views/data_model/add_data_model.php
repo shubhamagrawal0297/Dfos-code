@@ -177,12 +177,6 @@ $this->load->view("layout/header");
 	    });
     });
 
-   
-
-	<?php if(!empty($edit_data) && $edit_data->data_model_id > 0) : ?>
-		// $('#machineAddEditView').modal('show');
-	<?php endif; ?>
-
 	$("#btnAddDataModel").on("click", function (e) {
         e.preventDefault();
         addEditDataModel();
@@ -206,11 +200,6 @@ $this->load->view("layout/header");
             }
         });
     }
-
-	$("#btnAddDataModel").on("click", function (e) {
-        e.preventDefault();
-        $('#machineAddEditView').modal('toggle');
-    });
 
 	$(document).on("click", ".mapMachine", function () {
         var data_model_id = $(this).attr("rel");
