@@ -3866,4 +3866,15 @@ $route['api/v6/custom/drilldown/(:any)'] = 'api/DynamicDataApiController/drillDo
 $route['admin/web/formviaform/main/form/repeat-question'] = 'admin/form_via_form/webaudit/v3web/FormViaFormWebAuditNewController/cloneQuestion';
 // end@mitesh@03092025
 
+// @Nilesh@29092025##-data-model tags add 
+$route['admin/data/model/add'] = "admin/data_model/DataModelController/dataModelAdd";
+$route['admin/data/mode/store'] = "admin/data_model/DataModelController/dataModelStore";
+$route['admin/data/model/delete/(:num)'] = "admin/data_model/DataModelController/dataModelDelete/$1";
+$route['admin/data/model/tags/add/(:num)'] = "admin/data_model/DataModelController/dataTagsAdd/$1";
+$route['admin/data/mode/tags/store'] = "admin/data_model/DataModelController/dataTagStore";
+$route['admin/data/model/tag/delete/(:num)'] = "admin/data_model/DataModelController/dataTagDelete/$1";
+$route['admin/data/model/tag/csv_upload/(:num)'] = "admin/data_model/DataModelController/tagCSVUpload/$1";
+$route['admin/data/model/add/edit/show'] = "admin/data_model/DataModelController/dataModelAddView";
+$route['admin/data/model/module/map/store'] = "admin/data_model/DataModelController/dataModelMap";
+// end
 ?>
