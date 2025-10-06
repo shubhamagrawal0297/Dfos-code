@@ -21,6 +21,13 @@ class Migration_AddDataTableModel extends CI_Migration {
                     'null' => FALSE,
                     'comment' => 'reference to company id from companies table' // Note: dbforge doesn't support comment natively
                 ),
+                'module_id' => array(
+                    'type' => 'VARCHAR',
+                    'constraint' => '255',
+                    'null'       => TRUE,
+                    'default'    => NULL,
+                    'comment' => 'reference to module id from modules table' // Note: dbforge doesn't support comment natively
+                ),
                 'data_model_name' => [
                     'type'       => 'VARCHAR',
                     'constraint' => '255',
