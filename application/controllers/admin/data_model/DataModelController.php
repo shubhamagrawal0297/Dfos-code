@@ -13,6 +13,10 @@ class DataModelController extends CI_Controller
         $this->company_id = $this->session->userdata('company_data')['company_id'];
         $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
         $this->load->model('ModuleModel');
+
+        //@Nilesh@06102025#brokenaccesscontrol, You can pass specific roles here if needed
+        $this->UrlAccessModel->canAcessDigitalTwin(2);
+        // end
     }
     // @Nilesh@29092025# data model tag creation 
     public function dataTagsAdd($data_model_id = 0){
