@@ -103,7 +103,7 @@ if (($isDefaultAnsAccept || $isAutoFillAnswer) && !$queAnswer) {
     }
 }
 ?>
-<div class="question-id-cls<?=$value->fvf_main_field_id;?>_<?=$uniqueSectionCount?> question_item_<?=$value->fvf_main_field_id;?>_<?=$uniqueSectionCount?>_<?=$uniqueQuestionCount?> <?=$cssClass;?>" style="width: 100%;">
+<div class="<?= $columnstyle; ?> question-id-cls<?=$value->fvf_main_field_id;?>_<?=$uniqueSectionCount?> question_item_<?=$value->fvf_main_field_id;?>_<?=$uniqueSectionCount?>_<?=$uniqueQuestionCount?> <?=$cssClass;?>" style="<?= $columnstyle!="col-md-4"?'width: 100%;':''; ?>">
 <input type="hidden" name="user_id[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" class="user_id_class" value="<?= $savedUserId ? $savedUserId : $user_id; ?>">
 <input type="hidden" name="fvf_main_field_id[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" class="fvf_main_field_id_class" value="<?= $value->fvf_main_field_id; ?>">
 <input type="hidden" name="fvf_main_field_name[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" value="<?= $value->fvf_main_field_name; ?>">
@@ -124,7 +124,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
 
 <!-- Audit Question Div -->
 <!-- //@mitesh@26052025 id=is_process_termination_1" changed with class and repeat-section-count attribute so it can works find for repeat section part-->
-<div class="<?= $columnstyle; ?> audit-question-div mt-1 process_termination_class" repeat-section-count="<?= $uniqueSectionCount ?>" data-is-repeat-question="<?=isset($is_repeat_question)?$is_repeat_question:0?>" data-process-ternination-count="">
+<div class="audit-question-div mt-1 process_termination_class" repeat-section-count="<?= $uniqueSectionCount ?>" data-is-repeat-question="<?=isset($is_repeat_question)?$is_repeat_question:0?>" data-process-ternination-count="">
     <div class="form-group m-form__group row">
         <!-- Question Div -->
         <div class="<?=$questionDisableClass;?> question-div question_div_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>">
@@ -1517,7 +1517,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                             </div>
                             <div id="workflow_userselection_div_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount ?>_<?= $uniqueQuestionCount ?>" class="mb-2">
                                 <label class="form-label">Task Responsibility</label>
-                                <select name="workflow_manual_user_id[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" class="form-control DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?>" style="width: 100%;">
+                                <select name="workflow_manual_user_id[<?= $value_sec->fvf_section_id; ?>][0-<?= $uniqueSectionCount ?>][<?= $value->fvf_main_field_id; ?>][<?=$uniqueQuestionCount?>]" class="form-control DynamicSelect DynamicSelect_<?= $uniqueSectionCount ?>" style="<?= $columnstyle!="col-md-4"?'width: 100%;':''; ?>">
                                     <option value=""></option>
                                 </select>
                             </div>

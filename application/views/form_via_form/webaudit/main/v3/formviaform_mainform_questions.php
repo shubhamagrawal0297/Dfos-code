@@ -121,7 +121,7 @@
         if(!$isSameQuestion)
         {
             ?>
-            <div id="questioncloneAppendDiv<?= $value_sec->fvf_section_id; ?>_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount?>_<?= $key ?>" style="width: 100%;"></div>
+            <div id="questioncloneAppendDiv<?= $value_sec->fvf_section_id; ?>_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount?>_<?= $key ?>" style="<?= $columnstyle!="col-md-4"?'width: 100%;':''; ?>"></div>
             <?php if($value->is_repeat_question == 1) { ?>
             <div class="row col-md-12">
                 <div class="form-group m-form__group">

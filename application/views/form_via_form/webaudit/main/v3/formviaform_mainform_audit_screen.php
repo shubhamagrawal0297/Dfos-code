@@ -2943,6 +2943,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             success: function(res) {
                 if (res.status) {
                     $('#questioncloneAppendDiv' + section_id + '_' + question_id + '_' + uniqueSectionCount + '_' + question_repeat_no).append(res.view);
+                    $('#questioncloneAppendDiv' + section_id + '_' + question_id + '_' + uniqueSectionCount + '_' + question_repeat_no).css("width", "100%");
+
                     $('.DynamicSelect_' + uniqueSectionCount).each(function() {
                         if (!$(this).hasClass('select2-hidden-accessible')) {
                             $(this).select2({
