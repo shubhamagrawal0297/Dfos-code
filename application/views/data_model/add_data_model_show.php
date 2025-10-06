@@ -80,7 +80,7 @@
 	}
 </script>
 <script>
-	$(document).on("blur", "input[name='data_model_name[]']", function () {
+	$(document).on("blur", "input[name='data_model_name[]']", function () {2323232323
 		var input = $(this);
 		var columnName = input.val().trim();
 
