@@ -32,9 +32,7 @@
                 <div class="row">
                     <div class="col-12">
                         <button type="button" class="btn btn-add addNewRow" id="btnAddUser" data-rel="checkboxOptionTable"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" style="margin-right: 6px;">Add New</button>
-                        <button type="Submit" class="btn btn-success">
-                            Submit
-                        </button>
+                        <button type="Submit" class="btn btn-success">Submit</button>
                         <button type="button"  class="btn btn-secondary  " data-dismiss="modal" >Cancel</button>
                     </div>
                 </div>
@@ -80,7 +78,7 @@
 	}
 </script>
 <script>
-	$(document).on("blur", "input[name='data_model_name[]']", function () {2323232323
+	$(document).on("blur", "input[name='data_model_name[]']", function () {
 		var input = $(this);
 		var columnName = input.val().trim();
 

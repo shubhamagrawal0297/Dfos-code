@@ -89,6 +89,17 @@ if (!$selected_module || $selected_module == "form_via_form") {
 		)
 	);
 
+	// @Nilesh@06102025## fetch dynamic label for data model 
+	if($module_id){
+		$data_model_label_data = $this->Sitefunction->dynamicLabelWithDisplay(
+			array(
+				'labelKey' => 'data_model',
+				'module_id' => $module_id
+			)
+		);
+	}
+	// end
+
 	//$external_report = $this->Sitefunction->getIdWiseDataAllData("tbl_external_reports","company_id",$this->company_id);
 	$query_string_status = false;
 	if (empty($module_id)) {
@@ -3379,7 +3390,18 @@ if (!$selected_module || $selected_module == "form_via_form") {
 				</span>
 			</a>
 		</li>-->
-
+		<!-- @Nilesh@06102025#- show data model if enable -->
+		<?php if(isset($data_model_label_data) && $data_model_label_data->is_display == 1) : ?>
+			<li class="m-menu__item dashboardMenu" aria-haspopup="true">
+				<a href="<?= site_url('admin/data/model/view'); ?>" class="m-menu__link ">
+					<img src="<?= site_url(); ?>assets/image_used/menu/new/reports.svg" alt="no img" />
+					<span class="m-menu__link-text">
+						<?=$data_model_label_data->label_name;?>
+					</span>
+				</a>
+			</li>
+		<?php endif; ?>
+		<!-- end -->
 		</ul>
 	</div>
 	<!-- END: Aside Menu -->
