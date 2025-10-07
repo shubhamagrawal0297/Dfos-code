@@ -25,7 +25,7 @@ $this->load->view("layout/header");
 		<div class="m-portlet__body">
 			<button type="button" class="btn btn-white hidden" id="btnAddDataModel" style="position: absolute; right: 20px; z-index:1; padding: 12px 18px; width: 170px;"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Add Data Model</button>
 			<table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
-					<thead>
+				<thead>
 					<tr>
 						<th>ID</th>
 						<th>Action</th>
