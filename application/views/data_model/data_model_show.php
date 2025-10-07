@@ -7,8 +7,8 @@ $this->load->view("layout/header");
     .table-bordered th{
         color: #6E7079 !important;
     }
-    .dataTables_wrapper{
-        /* margin-top: 0 !important; */
+    .hidden{
+        visibility:hidden;
     }
 </style>
 <div class="m-content">
@@ -27,7 +27,7 @@ $this->load->view("layout/header");
             <form method="post" action="<?=site_url('admin/data_model/DataModelController/updateTableData');?>" >
                 <input type="hidden" name="data_model_id" value="<?=$data_model_id?>">
                 <div class="m-portlet__body" style="padding-top: 0 !important;">
-                    <table id="sample_2" class="table table-bordered" style="width:100%;">
+                    <table id="sample_2" class="table-bordered display nowrap hidden" style="width:100%;">
                         <thead>
                             <tr>
                                 <th>Action</th>
@@ -98,6 +98,9 @@ $this->load->view("layout/header");
 	}
 </style>
 <script type="text/javascript">
+    $(document).ready(function () {
+        $('.hidden').css('visibility', 'visible');
+    });
     $('#sample_2').dataTable({
         "paging":   false,
         "ordering": false,
@@ -143,82 +146,6 @@ $this->load->view("layout/header");
             }
         });
     }
-
-    $(".btn-export").on("click",  function(){
-        var data_model_id = $(this).attr("rel");
-        $.ajax({
-            type: 'get',
-            url: site_url+'admin/data_model/DataModelController/exportRowTable',
-            data:{data_model_id:data_model_id},   
-            success:function(data){
-                var respons = JSON.parse(data);
-                var filename = respons.name;
-                var fileurl = respons.file;
-                // console.log(respons.file);
-                // window.open(respons.file,'_blank',filename);
-
-                var downloadLink = document.createElement("a");
-                downloadLink.href = fileurl;
-                downloadLink.download = filename;
-
-                document.body.appendChild(downloadLink);
-                downloadLink.click();
-                document.body.removeChild(downloadLink);
-            }
-        });
-    });
-    $(".btn-tag-ref").on("click", function(){
-        var data_model_id = $(this).attr("rel");
-        $.ajax({
-            type: 'get',
-            url: site_url+'admin/data_model/DataModelController/exportTagRef',
-            data:{data_model_id:data_model_id},   
-            success:function(data){
-                var respons = JSON.parse(data);
-                var filename = respons.name;
-                var fileurl = respons.file;
-                var downloadLink = document.createElement("a");
-                downloadLink.href = fileurl;
-                downloadLink.download = filename;
-                document.body.appendChild(downloadLink);
-                downloadLink.click();
-                document.body.removeChild(downloadLink);
-            }
-        });
-    });
-    $(".custom-file-input").on("change", function(){
-        var data_model_id = $(this).attr("rel");
-        // alert(location_id);
-        if(!data_model_id){
-            return false;
-        }
-        var files = $(this)[0].files;
-        if(files.length <= 0){
-            return false;
-        }
-        var data = {data_model_id:data_model_id};
-        var formData = new FormData();
-        formData.append("data", JSON.stringify(data));
-        formData.append('machine_data_file',files[0]);
-        $.ajax({
-            type: "POST",
-            url: site_url+'admin/data_model/DataModelController/uploadMachineData',
-            data: formData,
-            // dataType: 'json',
-            contentType: false,
-            processData: false,
-            success: function (response) {
-                var res = JSON.parse(response);
-                if(confirm(res.message)){
-					// location.reload();
-				}
-				location.reload();
-                // console.log(response);                      
-            }
-        });
-        // var newfile = document.getElementById("file2");
-        // newfile.value = newfile.defaultValue;
-    });
 </script>
 
 

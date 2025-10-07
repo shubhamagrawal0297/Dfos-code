@@ -3391,9 +3391,9 @@ if (!$selected_module || $selected_module == "form_via_form") {
 			</a>
 		</li>-->
 		<!-- @Nilesh@06102025#- show data model if enable -->
-		<?php if(isset($data_model_label_data) && $data_model_label_data->is_display == 1) : ?>
-			<li class="m-menu__item dashboardMenu" aria-haspopup="true">
-				<a href="<?= site_url('admin/data/model/view'); ?>" class="m-menu__link ">
+		<?php if(isset($data_model_label_data) && $data_model_label_data->is_column_display == 1) : ?>
+			<li class="m-menu__item dashboardMenu" aria-haspopup="true"  >
+				<a href="<?= site_url('admin/data/model/view'); ?>" class="m-menu__link " title="<?=$data_model_label_data->label_name;?>" >
 					<img src="<?= site_url(); ?>assets/image_used/menu/new/reports.svg" alt="no img" />
 					<span class="m-menu__link-text">
 						<?=$data_model_label_data->label_name;?>

@@ -22,10 +22,11 @@ $dylabels = $this->Sitefunction->getDynamicLables();
     }
     .custom-file-control::before{
         color: #fff !important;
-        background-color: #00a963 !important;
-        border-color: #00a963 !important;
         border-radius: 4px !important;
         cursor: pointer !important;
+        background-color: #5670F1 !important;
+        border-color: transparent !important;
+
     }
 </style>
 <style type="text/css">
@@ -53,10 +54,13 @@ $dylabels = $this->Sitefunction->getDynamicLables();
         border-color: #F8FAFC !important;
         color: #6C7D91 !important;
     }
+    .hidden{
+        visibility:hidden;
+    }
 </style>
 <div class="m-content">
-	<div class="m-portlet m-portlet--mobile">
-		<!-- <div class="m-portlet__head">
+    <!-- <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
+		<div class="m-portlet__head">
 			<div class="m-portlet__head-caption">
 				<div class="m-portlet__head-title">
 					<h3 class="m-portlet__head-text">
@@ -64,10 +68,11 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 					</h3>
 				</div>
 			</div>
-		</div> -->
-
+		</div>
+    </div> -->
+	<div class="m-portlet m-portlet--mobile">
 		<div class="m-portlet__body">
-			<table id="sample_2" class="table-bordered display nowrap">
+			<table id="sample_2" class="table-bordered display nowrap hidden" style="width:100%">
 				<thead>
 					<tr>
 						<th>Data Model Name</th>
@@ -88,7 +93,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                             <!-- <button class="btn btn-warring btn-log-view" rel="<?=$value->data_model_id;?>" title="Log Report" ><i class="fa fa-folder-open-o"></i> Log Report</button> -->
                             <a href="<?=site_url('admin/data/model/data/edit/')?><?=$value->data_model_id;?>" class="btn btn-white hidden add-edit" title="Add/Edit Data" >Add/Edit Data</a>
 
-                            <label class="custom-file">
+                            <label class="custom-file hidden">
                                 <input type="file" id="file2" class="custom-file-input" accept="application/vnd.ms-excel"  rel="<?=$value->data_model_id;?>" >
                                 <span class="custom-file-control form-control"></span>
                             </label>
@@ -130,6 +135,9 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 <?php $this->load->view("layout/newDesignJsCss");?>
 <?php $this->load->view("layout/DatatableJsCss");?>
 <script type="text/javascript">
+    $(document).ready(function () {
+        $('.hidden').css('visibility', 'visible');
+    });
     $('#sample_2').dataTable({
 		"bSort":false,
         "ordering": false,

@@ -14,6 +14,9 @@ $this->load->view("layout/header");
     div.dt-buttons{
         right: 175px !important;
     }
+    .hidden{
+        visibility:hidden;
+    }
 </style>
 <div class="m-content">
 	<?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
@@ -115,6 +118,9 @@ $this->load->view("layout/header");
 	}
 </style>
 <script type="text/javascript">
+    $(document).ready(function () {
+        $('.hidden').css('visibility', 'visible');
+    });
     $('#sample_1').dataTable({
 		"bSort":false,
         "ordering": false,
@@ -131,6 +137,7 @@ $this->load->view("layout/header");
                 }
             },
         ],
+        'processing': true,
 		"language": {
             "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
             "searchPlaceholder": "Search",

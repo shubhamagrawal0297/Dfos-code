@@ -1585,7 +1585,7 @@ if($module_id){
                 </li> -->
             <?php endif; ?>
         <!-- @Nilesh@06102025#- show data model if enable -->
-        <?php if(isset($data_model_label_data) && $data_model_label_data->is_display == 1) : ?>
+        <?php if(isset($data_model_label_data) && $data_model_label_data->is_column_display == 1) : ?>
 			<li class="m-menu__item dashboardMenu" aria-haspopup="true">
 				<a href="<?= site_url('admin/data/model/view'); ?>" class="m-menu__link ">
 					<img src="<?= site_url(); ?>assets/image_used/menu/new/reports.svg" alt="no img" />
