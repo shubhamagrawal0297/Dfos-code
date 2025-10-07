@@ -516,22 +516,67 @@ class DataModelController extends CI_Controller
     }
 
     public function showDataModelData($data_model_id){
-        // $data_model_id = $this->input->get('data_model_id');
-        // $this->data['module_id'] = $this->module_id;
-        // $this->data['model_list'] = $this->SitefunctionIot->get_data_model_list($this->module_id,$this->company_id);
-        // if(!$data_model_id){
-        //     $data_model_id = $this->data['model_list'][0]->data_model_id ?? 0; 
-        // }
-        if($this->db->table_exists("data_model_".$data_model_id)){
-            $this->data['columns_list'] = $this->SitefunctionIot->tableFieldList("data_model_".$data_model_id);
-            $this->data['row_list'] = $this->SitefunctionIot->get_data_by_id("data_model_".$data_model_id,"created_at != ","0000-00-00 00:00:00");
-            // echo "<pre>";print_r($this->data['columns_list']);exit;
-        }else{
+        $limit = 25; // Show 10 records per page
+        $page = $this->input->get('page') ?? 0;
+        $offset = $page;
+
+        // echo $offset;exit;
+
+        $tablename = "data_model_" . $data_model_id;
+        if(!$this->db->table_exists($tablename)){
             $this->session->set_flashdata('error', 'Raw Table not exists.');
+            redirect($_SERVER['HTTP_REFERER'],"refresh");
         }
-        $this->data['data_model_id'] = $data_model_id;
-        $this->data['data_model_label_data'] = $this->Sitefunction->dynamicLabelWithDisplay(array('labelKey' => 'data_model','module_id' => $this->module_id));
-        $this->load->view('data_model/data_model_show', $this->data);
+
+        // Get total record count
+        $total_rows = $this->db->where('created_at != ','0000-00-00 00:00:00')
+                            ->count_all_results($tablename);
+
+        // Fetch limited records
+        $row_list = $this->db->where('created_at != ','0000-00-00 00:00:00')
+                            ->limit($limit, $offset)
+                            ->order_by('id','ASC')
+                            ->get($tablename)
+                            ->result();
+
+        // echo $this->db->last_query();exit;
+
+
+        // Fetch columns list as before
+        $columns_list = $this->SitefunctionIot->tableFieldList("data_model_".$data_model_id);
+
+        // Generate pagination links (optional, using CI pagination library)
+        $this->load->library('pagination');
+        $config['base_url'] = site_url('admin/data/model/data/edit/'.$data_model_id);
+        $config['total_rows'] = $total_rows;
+        $config['per_page'] = $limit;
+        $config['page_query_string'] = TRUE;
+        $config['query_string_segment'] = 'page';
+        $this->pagination->initialize($config);
+
+        $pagination_links = $this->pagination->create_links();
+
+        $data_model_label_data = $this->Sitefunction->dynamicLabelWithDisplay(array('labelKey' => 'data_model','module_id' => $this->module_id));
+
+        $this->load->view('data_model/data_model_show', [
+            'row_list' => $row_list,
+            'columns_list' => $columns_list,
+            'pagination_links' => $pagination_links,
+            'data_model_id' => $data_model_id,
+            'data_model_label_data' => $data_model_label_data
+        ]);
+
+
+        // if($this->db->table_exists("data_model_".$data_model_id)){
+        //     $this->data['columns_list'] = $this->SitefunctionIot->tableFieldList("data_model_".$data_model_id);
+        //     $this->data['row_list'] = $this->SitefunctionIot->get_data_by_id("data_model_".$data_model_id,"created_at != ","0000-00-00 00:00:00");
+        //     // echo "<pre>";print_r($this->data['columns_list']);exit;
+        // }else{
+        //     $this->session->set_flashdata('error', 'Raw Table not exists.');
+        // }
+        // $this->data['data_model_id'] = $data_model_id;
+        // $this->data['data_model_label_data'] = $this->Sitefunction->dynamicLabelWithDisplay(array('labelKey' => 'data_model','module_id' => $this->module_id));
+        // $this->load->view('data_model/data_model_show', $this->data);
     }
 
     // @Nilesh@15042024-update batch row table data
