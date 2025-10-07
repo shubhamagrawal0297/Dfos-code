@@ -375,6 +375,34 @@ if($module_id){
                                     </a>
                                 </li> -->
                             <?php endif; ?>
+                            <?php 
+                            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
+                                $userRole = array(2,7);
+                            } else{
+                                $userRole = array(2);
+                            }?>
+                            <?php if (in_array($user_role, $userRole)) : ?>
+                                <!-- @bhavesh22092025 - data api and external bot api -->
+                                <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
+                                    <a href="<?= site_url('admin/data_api'); ?>" class="m-menu__link ">
+                                        <i class="m-menu__link-bullet">
+                                            <img class="" src="<?= site_url()?>assets/image_used/story.svg" />
+                                            <span></span>
+                                        </i>
+                                        <span class="m-menu__link-text">Data API</span>
+                                    </a>
+                                </li>
+                                <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
+                                    <a href="<?= site_url('admin/bot_external_api'); ?>" class="m-menu__link ">
+                                        <i class="m-menu__link-bullet">
+                                            <img class="" src="<?= site_url()?>assets/image_used/story.svg" />
+                                            <span></span>
+                                        </i>
+                                        <span class="m-menu__link-text">External BOT API</span>
+                                    </a>
+                                </li>
+                                <!-- @bhavesh22092025 End  -->
+                            <?php endif; ?>
                         </ul>
                     </div>
                     <?php /*else : ?>

@@ -888,6 +888,8 @@ class FormViaFormMainQuestionController extends CI_Controller
                 CURLOPT_SSL_VERIFYPEER => "false", //@gunjan@20012025 - Disable SSL verification #sslverifyfalse
                 CURLOPT_HTTPHEADER => array(
                     "Content-Type: application/json",
+                    "Authorization:" . $token,
+                    "user_id: " . $user_id,
                 ),
             ));
             $response = curl_exec($curl);
@@ -3625,6 +3627,7 @@ class FormViaFormMainQuestionController extends CI_Controller
                                     "scoring_step_range" => $ddVal->scoring_step_range,
                                     "opt_question_status" => $ddVal->opt_question_status,
                                     "image_attachment_mandatory" => $ddVal->image_attachment_mandatory,
+                                    "remark_label" => $ddVal->remark_label
                                 );
 
                                 $new_opt_question_id = $this->Sitefunction->insertData("form_via_form_main_fields_opt_questions", $insert_question);

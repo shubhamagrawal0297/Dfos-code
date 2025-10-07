@@ -109,7 +109,8 @@
             'is_clone_call' => isset($is_clone_icon) ? $is_clone_icon : false,
             'is_audit_edit' => isset($is_audit_edit) ? $is_audit_edit : 0,
             'show_save_as_draft' => isset($show_save_as_draft) ? $show_save_as_draft : false,
-            'question_count' => $question_count
+            'question_count' => $question_count,
+            'drillDownEnabledAnswerTypes' => $drillDownEnabledAnswerTypes
             // Add any other variables used in the question loop
         ];
         $this->load->view('form_via_form/webaudit/main/v3/formviaform_mainform_question_item', $question_data);
@@ -121,7 +122,7 @@
         if(!$isSameQuestion)
         {
             ?>
-            <div id="questioncloneAppendDiv<?= $value_sec->fvf_section_id; ?>_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount?>_<?= $key ?>" style="width: 100%;"></div>
+            <div id="questioncloneAppendDiv<?= $value_sec->fvf_section_id; ?>_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount?>_<?= $key ?>" style="<?= $columnstyle!="col-md-4"?'width: 100%;':''; ?>"></div>
             <?php if($value->is_repeat_question == 1) { ?>
             <div class="row col-md-12">
                 <div class="form-group m-form__group">

@@ -9,7 +9,7 @@
 		<meta name="description" content="Latest updates and statistic charts">
 		<meta http-equiv="X-UA-Compatible" content="IE=edge">
 		<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-		<meta name="description" content="Fully Featured Audit based Web Application.">
+		<meta name="description" content="<?=getWebDescription();?>">
 		<!--begin::Web font -->
 		<script src="<?=site_url();?>assets/externaljscss/jquery/webfont.js"></script>
 		<script>

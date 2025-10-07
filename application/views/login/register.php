@@ -29,11 +29,11 @@ $login_logo = $logo_data['login_logo'];
             <div class="flex justify-center">
                 <img src="<?= getPageLogo(); ?>" alt="" class="w-[60%]" />
             </div>
-            <div class="flex justify-center text-[14px] lg:text-[20px] 2xl:text-[20px] text-[#002147] font-medium mt-[31px]">
+            <!-- <div class="flex justify-center text-[14px] lg:text-[20px] 2xl:text-[20px] text-[#002147] font-medium mt-[31px]">
                 <p class="w-[100%] text-center">
                     <?= LOGIN_PAGE_TEXT ?>
                 </p>
-            </div>
+            </div> -->
             <div class="mt-[40px] flex justify-center">
                 <img
                     src="<?= site_url(); ?>assets/login/media/side_image.svg"
@@ -44,9 +44,9 @@ $login_logo = $logo_data['login_logo'];
         <div class="bg-[#002147] min-h-screen flex items-center justify-center">
             <div class="w-full md:w-full max-w-[500px] mx-auto">
                 <div class="overflow-auto h-[95vh]">
-                    <div class="flex justify-center md:hidden pt-[20px]">
+                    <div class="flex justify-center md:hidden pt-[20px] pb-[30px]">
                         <img
-                            src="<?= getPageLogo(); ?>"
+                            src="<?= getMobilePageLogo(); ?>"
                             alt=""
                             class="h-[70px]" />
                     </div>

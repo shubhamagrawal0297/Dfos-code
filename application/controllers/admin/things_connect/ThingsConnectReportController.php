@@ -906,6 +906,10 @@
             // Fetch downtime reasons
             $this->data['rejection_list'] = $this->SitefunctionIot->get_data_by_id("tbl_reason_master", "reason_type", "downtime", "*",array("company_id" => $this->company_id, "module_id" => $this->module_id));
             
+            $this->data['report_columns'] = $this->ReportColumnDynamicModel->reportColumnsDisplay(array("module_id"=>$this->module_id,"report_type"=>"downtime_report"));  
+
+            // echo "<pre>";print_r($this->data['report_columns']);exit;
+
             // Load downtime report view
             $this->load->view('things_connect/report/onchange_reports/downtime_report', $this->data);
         }
@@ -1019,6 +1023,8 @@
             
             // Fetch rejection reasons
             $this->data['rejection_list'] = $this->ThingsConnectModel->get_reason_data($resource_id, "downtime");
+
+            $this->data['report_columns'] = $this->ReportColumnDynamicModel->reportColumnsDisplay(array("module_id"=>$this->module_id,"report_type"=>"rejection_report"));  
             
             // Load rejection report view
             $this->load->view('things_connect/report/onchange_reports/rejection_report', $this->data);
