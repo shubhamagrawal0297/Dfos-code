@@ -293,6 +293,11 @@ class Form_audit_model extends CI_Model
         $isAdminEditAprFormAudited = $this->Form_ncassign_model->validateAdminEditApprovalForm($auditData->fvf_main_audit_id,$auditData->fvf_main_form_id);
         //end@kiran
 
+        //@kiran@07102025#ncassigntab_itc - Show Total score in audit detail screen
+        $totalScoreObtain = [];
+        $totalScoreMax = [];
+        //end@kiran
+        
         foreach ($sections as $section) {
 
             $return_array = $section;
@@ -578,6 +583,8 @@ class Form_audit_model extends CI_Model
                     $answerAuditor = $this->User->getUserdataFromId($value->user_id);
                     $value->answer_submitted_by_name = $answerAuditor->name ? $answerAuditor->name : "";
                 }
+                $totalScoreMax[] = $value->fvf_max_question_number;
+                $totalScoreObtain[] = $value->answer;
                 //end@kiran
 
                 $return_array->question_answers[] = $value;
@@ -609,6 +616,11 @@ class Form_audit_model extends CI_Model
 
             $detailData[] = $return_array;
         }
+
+        //@kiran@07102025#ncassigntab_itc - Show Total score in audit detail screen
+        $auditData->total_score_obtain = is_array($totalScoreObtain) && count($totalScoreObtain) > 0 ? array_sum($totalScoreObtain) : 0;
+        $auditData->total_score_max = is_array($totalScoreMax) && count($totalScoreMax) > 0 ? array_sum($totalScoreMax) : 0;
+        //end@kiran
 
         $infra_object = $this->auditDetailJson($auditData);
         // echo '<pre>';print_r($infra_object); echo '</pre>';exit;
@@ -929,6 +941,10 @@ class Form_audit_model extends CI_Model
         }
 
         //End@kiran@14032024
+
+        //@kiran@07102025#ncassigntab_itc - Show Total score in audit detail screen
+        $objectpass['Obtained Score : '] = $auditData->total_score_obtain . ' out of ' . $auditData->total_score_max;
+        //end@kiran
 
         $data = $objectpass && is_array($objectpass) ? array_filter($objectpass) : [];
         return !empty($data) ? $data : "";
