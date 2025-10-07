@@ -7,6 +7,9 @@
 		margin-top: -50px;
 	}
 	#tags_csv { padding: 8px;}
+	.hidden{
+        visibility:hidden;
+    }
 </style>
 <div class="m-content">
 	<div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
@@ -46,10 +49,10 @@
                     <div class="m-form__actions">
                         <div class="row">
                             <div class="col-12">
-								<button type="Submit" class="btn btn-success">
+								<button type="Submit" class="btn btn-success hidden">
                                     Upload
                                 </button>
-                                <button type="button" onclick="window.location.href='<?=site_url('admin/data/model/tag/csv_upload/');?><?=$data_model_id;?>'" class="btn btn-secondary">Cancel</button>
+                                <button type="button" onclick="window.location.href='<?=site_url('admin/data/model/tag/csv_upload/');?><?=$data_model_id;?>'" class="btn btn-secondary hidden">Cancel</button>
 							</div>
 						</div>
 					</div>
@@ -60,5 +63,10 @@
 </div>
 <?php $this->load->view("layout/footer"); ?>
 <?php $this->load->view("layout/newDesignJsCss");?>
+<script>
+	$(document).ready(function () {
+        $('.hidden').css('visibility', 'visible');
+    });
+</script>
 
 

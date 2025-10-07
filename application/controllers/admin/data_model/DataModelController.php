@@ -1,4 +1,11 @@
 <?php if (! defined('BASEPATH')) exit('No direct script access allowed');
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use PhpOffice\PhpSpreadsheet\Shared\Date;
+use PhpOffice\PhpSpreadsheet\Writer\Csv;
+
 
 class DataModelController extends CI_Controller
 {
@@ -13,13 +20,12 @@ class DataModelController extends CI_Controller
         $this->company_id = $this->session->userdata('company_data')['company_id'];
         $this->module_id = $this->session->userdata("is_user_logged_in")['module_id'];
         $this->load->model('ModuleModel');
-
-        //@Nilesh@06102025#brokenaccesscontrol, You can pass specific roles here if needed
-        $this->UrlAccessModel->canAcessDigitalTwin(2);
-        // end
     }
     // @Nilesh@29092025# data model tag creation 
     public function dataTagsAdd($data_model_id = 0){
+        //@Nilesh@06102025#brokenaccesscontrol, You can pass specific roles here if needed
+        $this->UrlAccessModel->canAcessDigitalTwin(2);
+        // end
         if ($data_model_id) {
             $tag_id = $this->input->get('tag_id');
             if($tag_id){
@@ -40,7 +46,9 @@ class DataModelController extends CI_Controller
 
     //@Nilesh@29092025# store data tag id
     public function dataTagStore(){
-        // echo "<pre>";print_r($this->input->post());exit;
+        //@Nilesh@06102025#brokenaccesscontrol, You can pass specific roles here if needed
+        $this->UrlAccessModel->canAcessDigitalTwin(2);
+        // end
         $data_model_id = $this->input->post('data_model_id');
         $id = $this->input->post('id');
         $data_tag_name = $this->input->post('data_tag_name');
@@ -124,6 +132,9 @@ class DataModelController extends CI_Controller
     //@Nilesh@29092025# delete data tag id
     public function dataTagDelete($id)
     {
+        //@Nilesh@06102025#brokenaccesscontrol, You can pass specific roles here if needed
+        $this->UrlAccessModel->canAcessDigitalTwin(2);
+        // end
         if ($id != '') {
             $deleteUp = array("deleted_at" => CURRENT_DATETIME);
             $this->SitefunctionIot->updateData("data_model_tags", "data_tag_id", $id, $deleteUp);
@@ -134,6 +145,9 @@ class DataModelController extends CI_Controller
     // end
 
     public function dataModelAdd(){
+        //@Nilesh@06102025#brokenaccesscontrol, You can pass specific roles here if needed
+        $this->UrlAccessModel->canAcessDigitalTwin(2);
+        // end
         $id = $this->input->get('id');
         if($id){
             $this->data['id'] = $id;
@@ -146,7 +160,9 @@ class DataModelController extends CI_Controller
     }
     // @Nilesh@30092025# store data model data in database and create data model datatable
     public function dataModelStore(){
-
+        //@Nilesh@06102025#brokenaccesscontrol, You can pass specific roles here if needed
+        $this->UrlAccessModel->canAcessDigitalTwin(2);
+        // end
         $id = $this->input->post('id');
         $data_model_name = $this->input->post('data_model_name');
         $data_model_table_name = $this->input->post('data_model_table_name');
@@ -267,6 +283,9 @@ class DataModelController extends CI_Controller
 
     // @Nilesh@01102025#-model data tags csv upload 
     public function tagCSVUpload($data_model_id){
+        //@Nilesh@06102025#brokenaccesscontrol, You can pass specific roles here if needed
+        $this->UrlAccessModel->canAcessDigitalTwin(2);
+        // end
         $this->data['data_model_id'] = $data_model_id;
         $this->data['data_model'] = $this->SitefunctionIot->get_data_by_id("data_model","data_model_id",$data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
         $this->load->view('data_model/data_model_tags_csv_upload',$this->data);
@@ -420,6 +439,9 @@ class DataModelController extends CI_Controller
     // @Nilesh@03122025# edit data-model 
     public function dataModelAddView()
     {
+        //@Nilesh@06102025#brokenaccesscontrol, You can pass specific roles here if needed
+        $this->UrlAccessModel->canAcessDigitalTwin(2);
+        // end
         $id = $this->input->get('id');
         $this->data['id'] = $id;
         $this->data['edit_data'] = $this->SitefunctionIot->get_data_by_id("data_model","data_model_id",$id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
@@ -428,8 +450,11 @@ class DataModelController extends CI_Controller
     // end
 
     // @Nilesh@03102025#- data model mapping with modules 
-     public function machineMapView()
+    public function machineMapView()
     {
+         //@Nilesh@06102025#brokenaccesscontrol, You can pass specific roles here if needed
+        $this->UrlAccessModel->canAcessDigitalTwin(2);
+        // end
         $data_model_id = $this->input->get("data_model_id");
         if (!$data_model_id) {
             return "";
@@ -480,4 +505,273 @@ class DataModelController extends CI_Controller
         }
     }
     // end
+
+    public function dataModelList(){
+       
+        $this->data['module_id'] = $this->module_id;
+        $this->data['model_list'] = $this->SitefunctionIot->get_data_model_list($this->module_id,$this->company_id);
+       
+        $this->data['data_model_label_data'] = $this->Sitefunction->dynamicLabelWithDisplay(array('labelKey' => 'data_model','module_id' => $this->module_id));
+        $this->load->view('data_model/data_model_list', $this->data);
+    }
+
+    public function showDataModelData($data_model_id){
+        // $data_model_id = $this->input->get('data_model_id');
+        // $this->data['module_id'] = $this->module_id;
+        // $this->data['model_list'] = $this->SitefunctionIot->get_data_model_list($this->module_id,$this->company_id);
+        // if(!$data_model_id){
+        //     $data_model_id = $this->data['model_list'][0]->data_model_id ?? 0; 
+        // }
+        if($this->db->table_exists("data_model_".$data_model_id)){
+            $this->data['columns_list'] = $this->SitefunctionIot->tableFieldList("data_model_".$data_model_id);
+            $this->data['row_list'] = $this->SitefunctionIot->get_data_by_id("data_model_".$data_model_id,"created_at != ","0000-00-00 00:00:00");
+            // echo "<pre>";print_r($this->data['columns_list']);exit;
+        }else{
+            $this->session->set_flashdata('error', 'Raw Table not exists.');
+        }
+        $this->data['data_model_id'] = $data_model_id;
+        $this->data['data_model_label_data'] = $this->Sitefunction->dynamicLabelWithDisplay(array('labelKey' => 'data_model','module_id' => $this->module_id));
+        $this->load->view('data_model/data_model_show', $this->data);
+    }
+
+    // @Nilesh@15042024-update batch row table data
+    public function updateTableData(){
+        $data_model_id = $this->input->post('data_model_id');
+        $id = $this->input->post('id');
+        if($data_model_id) {
+            $tablename = "data_model_".$data_model_id;
+            $columns = $this->SitefunctionIot->tableFieldList($tablename);
+            $postData = $this->input->post();
+            // echo "<pre>";print_r($columns);exit;
+            foreach ($id as $key => $idvalue) {
+                $insert_data = array();
+                foreach ($columns as $ckey => $colName) {
+                    if($colName != 'created_at' && $colName != 'id'  && $colName != 'updated_at' && $colName != 'deleted_at' && $colName != 'reference_audit_id'){
+                        $insert_data[$colName] = $postData[$colName][$key] ?? '';
+                    }
+                }
+                $insert_data['updated_at'] = CURRENT_DATETIME;
+                if(!empty($idvalue) && $idvalue > 0){
+                    $this->SitefunctionIot->updateData($tablename,"id",$idvalue,$insert_data);
+                    $this->session->set_flashdata('success', 'Table data updated successfully.');
+                }else{
+                    $insert_data['created_at'] = CURRENT_DATETIME;
+                    $this->SitefunctionIot->insertData($tablename,$insert_data);
+                    $this->session->set_flashdata('success', 'Table data inserted successfully.');
+                }
+            }
+        }else{
+            $this->session->set_flashdata('error', 'Resource Id Required.');
+        }
+        redirect($_SERVER['HTTP_REFERER']);die();
+    }
+    // @Nilesh@06102025 delete table row data
+    public function deleteTableRow(){
+        $data_model_id = $this->input->get('data_model_id');
+        $id = $this->input->get('id');
+        if($id && $data_model_id){
+            $tablename = "data_model_".$data_model_id;
+            $this->SitefunctionIot->deleteData($tablename,"id",$id);
+            echo json_encode("success");
+        }
+    }
+
+    public function exportRowTable()
+    {
+
+        error_reporting(E_ALL);
+        ini_set('display_errors', 1);
+
+        $data_model_id = $this->input->get("data_model_id");
+        if (!$data_model_id) {
+            return "";
+        }
+        $tablename = "data_model_" . $data_model_id;
+        if (!$this->db->table_exists($tablename)) {
+            return false;
+        }
+
+        $columns = $this->db->list_fields($tablename);
+
+        $tags_column = $this->SitefunctionIot->get_data_by_id("data_model_tags","data_model_id",$data_model_id,"*",array("deleted_at" => "0000-00-00 00:00:00"),"data_tag_id","ASC"); 
+
+        // echo "<pre>";print_r($tagList);exit();
+        // echo $this->db->last_query();exit();
+
+        $object = new Spreadsheet();
+        $object->setActiveSheetIndex(0);
+        $columnIndex = 1;
+        foreach ($tags_column as $field) {
+            if (in_array($field->data_tag_column, $columns)) {
+                $columnLetter = Coordinate::stringFromColumnIndex($columnIndex); // Convert numeric index to column letter
+                $object->getActiveSheet()->setCellValue($columnLetter . '1', $field->data_tag_name);
+                $object->getActiveSheet()->setCellValue($columnLetter . '2', $field->data_tag_column);
+                $columnIndex++;
+            }
+        }
+
+        $object_writer = IOFactory::createWriter($object, 'Xls');
+        ob_start();
+        header('Content-Type: application/vnd.ms-excel');
+        header('Content-Disposition: attachment;filename="' . $tablename . '.xls"');
+        $object_writer->save('php://output');
+        $xlsData = ob_get_contents();
+        ob_end_clean();
+        $response = array(
+            'op' => 'ok',
+            'name' => $tablename . '.xls',
+            'file' => "data:application/vnd.ms-excel;base64," . base64_encode($xlsData)
+        );
+        die(json_encode($response));
+        return true;
+    }
+
+    public function exportTagRef()
+    {
+        $data_model_id = $this->input->get("data_model_id");
+        if (!$data_model_id) {
+            return "";
+        }
+
+        $tags_column = $this->SitefunctionIot->get_data_by_id("data_model_tags","data_model_id",$data_model_id,"*",array("deleted_at" => "0000-00-00 00:00:00"),"data_tag_id","ASC");
+
+        $object = new Spreadsheet();
+        $object->setActiveSheetIndex(0);
+
+        // Set header row
+        $object->getActiveSheet()->setCellValue('A1', 'Tag Name');
+        $object->getActiveSheet()->setCellValue('B1', 'Column Name');
+
+        $rowIndex = 2; // Start writing data from the second row
+
+        foreach ($tags_column as $row) {
+            $object->getActiveSheet()->setCellValue('A' . $rowIndex, $row->data_tag_name);
+            $object->getActiveSheet()->setCellValue('B' . $rowIndex, $row->data_tag_column);
+            $rowIndex++;
+        }
+
+        $object_writer = IOFactory::createWriter($object, 'Xls'); // Use 'Xls' for compatibility
+        ob_start();
+        header('Content-Type: application/vnd.ms-excel');
+        header('Content-Disposition: attachment;filename="export_column_reference.xls"');
+        $object_writer->save('php://output');
+        $xlsData = ob_get_contents();
+        ob_end_clean();
+
+        $response = [
+            'op' => 'ok',
+            'name' => 'export_column_reference.xls',
+            'file' => "data:application/vnd.ms-excel;base64," . base64_encode($xlsData)
+        ];
+
+        die(json_encode($response));
+        return true;
+    }
+
+     public function uploadMachineData()
+    {
+       // error_reporting(E_ALL);
+       // ini_set('display_errors', 1);
+        $data = json_decode($this->input->post("data"));
+        $data_model_id = $data->data_model_id ?? 0;
+        if (!$data_model_id) {
+            return false;
+        }
+        $tablename = "data_model_" . $data_model_id;
+        if (!$this->db->table_exists($tablename)) {
+            $response = array(
+                'status' => 'error',
+                'message' => 'Table ' . $tablename . ' does not exist!'
+            );
+            echo json_encode($response);
+            exit;
+        }
+        if (!isset($_FILES["machine_data_file"]["name"])) {
+            $response = array(
+                'status' => 'error',
+                'message' => 'Please select excel file.'
+            );
+            echo json_encode($response);
+            exit;
+        }
+        $path = $_FILES["machine_data_file"]["tmp_name"];
+
+        $object = IOFactory::load($path);
+        $column = 0;
+        $column_array = array();
+        $data_array = array();
+        $start_date = CURRENT_DATETIME;
+        foreach ($object->getWorksheetIterator() as $worksheet) {
+            if ($column == 0) {
+                foreach ($worksheet->getRowIterator() as $row) {
+                    $cellIterator = $row->getCellIterator();
+                    foreach ($cellIterator as $cell) {
+                        $colnmae = $cell->getCalculatedValue();
+                        if ($colnmae != '') {
+
+                            $checkCol = $this->db->query("SHOW COLUMNS FROM `$tablename` LIKE '$colnmae'");
+                            if ($checkCol->num_rows() > 0) {
+                                $column_array[] = $colnmae;
+                            }
+                        }
+                    }
+                }
+                $column++;
+            }
+            $highestRow = $worksheet->getHighestRow();
+            $highestColumn = $worksheet->getHighestColumn();
+            // if($column > 0){
+            for ($row = 3; $row <= $highestRow; $row++) {
+                if (!empty($column_array) && count($column_array) > 0) {
+                    $count = 1;
+                    $data_object = new stdClass();
+                    $upload_status = false;
+                    foreach ($column_array as $col_key => $col_id) {
+                        $columnLetter = Coordinate::stringFromColumnIndex($count); // Convert numeric index to column letter
+                      
+                        if (Date::isDateTime($worksheet->getCell($columnLetter . $row))) {
+                            $tag_data = trim($worksheet->getCell($columnLetter . $row)->getFormattedValue()) ?? '';
+                        } else {
+                            $tag_data = trim($worksheet->getCell($columnLetter . $row)->getValue()) ?? '';
+                        }
+                        if ($tag_data != '') {
+                            $upload_status = true;
+                        }
+                        $data_object->$col_id = $tag_data;
+                        $count++;
+                    }
+                    if ($upload_status == true) {
+                        $data_object->created_at = CURRENT_DATETIME;
+                        $data_object->updated_at = CURRENT_DATETIME;
+                        $data_array[] = $data_object;
+                    }
+                }
+            }
+            // }
+
+        }
+        if (!empty($data_array) && count($data_array) > 0) {
+
+            $this->db->insert_batch($tablename, $data_array);
+
+            // $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . "log_csv/";
+            // $upload_csv = $this->ImageUpload->file_upload($upload_path, 'machine_data_file');
+
+            // $log_data = array(
+            //     "location_id" => $resource_id,
+            //     "start_datetime" => $start_date,
+            //     "end_datetime" => CURRENT_DATETIME,
+            //     "upload_path" => $upload_csv,
+            //     "log_status" => 0,
+            //     "created_at" => CURRENT_DATETIME
+            // );
+            // $this->SitefunctionIot->insertData("tbl_iot_excel_log", $log_data);
+        }
+        $response = array(
+            'status' => 'success',
+            'message' => 'data inserted Successfully.'
+        );
+        echo json_encode($response);
+        exit();
+    }
 }
