@@ -51,6 +51,18 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
         'company_id' => $company_id
     )
 );
+
+// @Nilesh@06102025## fetch dynamic label for data model 
+if($module_id){
+    $data_model_label_data = $this->Sitefunction->dynamicLabelWithDisplay(
+        array(
+            'labelKey' => 'data_model',
+            'module_id' => $module_id
+        )
+    );
+}
+// end
+
 ?>
 
 <style type="text/css">
@@ -1572,7 +1584,18 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                     </a>
                 </li> -->
             <?php endif; ?>
-
+        <!-- @Nilesh@06102025#- show data model if enable -->
+        <?php if(isset($data_model_label_data) && $data_model_label_data->is_column_display == 1) : ?>
+			<li class="m-menu__item dashboardMenu" aria-haspopup="true">
+				<a href="<?= site_url('admin/data/model/view'); ?>" class="m-menu__link ">
+					<img src="<?= site_url(); ?>assets/image_used/menu/new/reports.svg" alt="no img" />
+					<span class="m-menu__link-text">
+						<?=$data_model_label_data->label_name;?>
+					</span>
+				</a>
+			</li>
+		<?php endif; ?>
+        <!-- end -->
     </ul>
 </div>
 <!-- END: Aside Menu -->

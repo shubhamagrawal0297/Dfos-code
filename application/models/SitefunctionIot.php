@@ -1091,5 +1091,16 @@ class SitefunctionIot extends CI_Model
         return $result['report_name'] ?? "";
 
     }
+
+    // @Nilesh@06102025#- get data model list module wise 
+    public function get_data_model_list($module_id,$company_id){
+        $this->db->select('*');
+        $this->db->from('data_model');
+        $this->db->where("FIND_IN_SET('".$module_id."', module_id) !=", 0, FALSE); 
+        $this->db->where("company_id",$company_id);
+        $this->db->where("deleted_at","0000-00-00 00:00:00");
+        $result = $this->db->get();
+        return $result->num_rows() > 0 ? $result->result() : array();
+    }
 } 
 ?>
