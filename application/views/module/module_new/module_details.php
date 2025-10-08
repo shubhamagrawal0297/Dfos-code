@@ -48,7 +48,7 @@ $this->load->view("layout/header");
         </div>
         <!-- @maulik@22012025 ## module details changes  -->
         <div class="m-portlet__body">
-            <form id="module_details_form" action="<?= site_url('admin/module/details/storeDetails'); ?>" method="post" enctype="multipart/form-data" novalidate>
+            <form id="module_details_form" action="<?= site_url('admin/module/details/storeDetails'); ?>" method="post" enctype="multipart/form-data">
                 <input type="hidden" name="module_id" value="<?= $module_id ?>">
                 <input type="hidden" name="module_details_id" value="<?= $module_data->id ?>">
                 <div class="m-portlet__body">
@@ -221,6 +221,18 @@ $this->load->view("layout/header");
                             </select>
                         </div>
                         <!-- end -->
+                            
+                        <!-- //@kiran@08102025 - 396353 - License expiring message flashing on Module and correction of date format for Project Detail -->
+                        <div class="col-md-3 mt-3 form-group">
+                            <label>Expiring Soon</label>
+                            <div class="custom-control pl-0 custom-checkbox">
+                                <span class="m-switch m-switch--outline m-switch--warning">
+                                    <input type="checkbox" class="expiring_soon" name="expiring_soon" value="1" <?= (isset($module_data->expiring_soon) && $module_data->expiring_soon == 1) ? 'checked' : ''; ?>>
+                                    <span></span>
+                                </span>
+                            </div>
+                        </div>
+                        <!-- end -->
 
                     </div>
                 </div>
@@ -268,6 +280,7 @@ $this->load->view("layout/header");
                         <th>Attachment File</th>
                         <th>Attachment File 2</th>
                         <th>Financial Year</th>
+                        <th>Expiring Soon</th> <!-- //@kiran@08102025 - 396353 - License expiring message flashing on Module and correction of date format for Project Detail -->
                     </tr>
                 </thead>
                 <tbody>
@@ -313,6 +326,7 @@ $this->load->view("layout/header");
                             <td><?= $row->attachment_file ? '<a href="' . site_url() . IMAGES_UPLOAD_DISPLAY_PATH . $row->attachment_file_path . '" target="_blank">View File</a>' : '' ?></td>
                             <td><?= $row->attachment_file2 ? '<a href="' . site_url() . IMAGES_UPLOAD_DISPLAY_PATH . $row->attachment_file2_path . '" target="_blank">View File</a>' : '' ?></td>
                             <td><?= $row->financial_year; ?></td>
+                            <td><?=$row->expiring_soon == 1 ? 'Yes' : 'No'; ?></td> <!-- //@kiran@08102025 - 396353 - License expiring message flashing on Module and correction of date format for Project Detail -->
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
@@ -350,6 +364,10 @@ $this->load->view("layout/header");
         todayHighlight: true,
         orientation: "bottom auto"
     });
+    //end@kiran
+
+    ////@kiran@08102025 - 396353 - License expiring message flashing on Module and correction of date format for Project Detail
+    $(".expiring_soon").bootstrapSwitch();
     //end@kiran
 
     $('#project_type').select2({
