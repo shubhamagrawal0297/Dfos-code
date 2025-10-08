@@ -4802,12 +4802,23 @@ class ModuleController extends CI_Controller
         //@kiran@26112024#brokenaccesscontrol
         $this->UrlAccessModel->validateModuleAccess(array("module_id" => $module_id, "is_page" => "module"));
 
+        //@kiran@07102025 - datepicker change date format
+        if($start_date){
+            $date = DateTime::createFromFormat('d/m/Y', $start_date);
+            $start_date =  $date->format('Y-m-d');
+        }
+        if($last_amc_date){
+            $date = DateTime::createFromFormat('d/m/Y', $last_amc_date);
+            $last_amc_date =  $date->format('Y-m-d');
+        }
+        //end
+
         if ($alreadyData) {
             $update_module_details_data = array(
                 "module_id" => $module_id ?? 0,
                 "consultant_name" => $consultant_email ?? null,
                 "po_number" => $po_number ?? null,
-                "start_date" => date('Y-m-d', strtotime($start_date)) ?? null,
+                "start_date" => $start_date ?? null,
                 "client_name" => $client_name ?? null,
                 "location" => $location ?? null,
                 "tag1" => $tag1 ?? null,
@@ -4860,7 +4871,7 @@ class ModuleController extends CI_Controller
                 "module_id" => $module_id ?? 0,
                 "consultant_name" => $consultant_email ?? null,
                 "po_number" => $po_number ?? null,
-                "start_date" => date('Y-m-d', strtotime($start_date)) ?? null,
+                "start_date" => $start_date ?? null,
                 "client_name" => $client_name ?? null,
                 "location" => $location ?? null,
                 "tag1" => $tag1 ?? null,
