@@ -40,6 +40,23 @@
                             <?php foreach($answerData->closure_audit_ans as $fieldId => $closureansdata):?>
                                 <div class="col-md-12">
                                     <label><b><?=$closureansdata->fvf_main_field_name;?></b> : <span><?=$closureansdata->answer;?></span></label>
+                                    <!-- @kiran@08102025#ncassigntab_itc - Show closure image in nc detail activity -->
+                                    <?php if ($closureansdata->answer_image) : ?>
+                                        <br>
+                                        <label><b>Closure Image : </b>
+                                            <span>
+                                                <?php
+                                                $multi_ans = explode(',', $closureansdata->answer_image);
+                                                foreach ($multi_ans as $img_url) :
+                                                ?>
+                                                    <a href="<?= $img_url; ?>" target="_blank"><img class="cursor-pointer" src="<?= $img_url; ?>" width="100"></a>
+                                                <?php
+                                                endforeach;
+                                                ?>
+                                            </span>
+                                        </label>
+                                    <?php endif; ?>
+                                    <!-- end@kiran@08102025 -->
                                 </div>
                             <?php endforeach;?>
                         <?php endif;?>

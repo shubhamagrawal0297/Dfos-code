@@ -298,6 +298,11 @@ $audit_detail = $activity_details->audit_detail;
                                                     foreach($value->nc_closuredata as $nckey => $closureData):
                                             ?>
                                                 <th><?=$closureData->fvf_main_field_name;?>
+                                                <!-- @kiran@08102025#ncassigntab_itc - Show closure image in nc detail activity -->
+                                                <?php if($closureData->answer_image):?>
+                                                    <th>Closure Image</th>
+                                                <?php endif;?>
+                                                <!-- end@kiran -->
                                             <?php endforeach; endif;?>
                                             <!-- end -->
 
@@ -349,7 +354,24 @@ $audit_detail = $activity_details->audit_detail;
                                                 if(!empty($value->nc_closuredata)) : 
                                                     foreach($value->nc_closuredata as $nckey => $closureData):
                                             ?>
-                                                <th><?=$closureData->answer;?>
+                                                <td>
+                                                    <?=$closureData->answer;?>
+                                                </td>
+                                                <!-- @kiran@08102025#ncassigntab_itc - Show closure image in nc detail activity -->
+                                                <?php if ($closureData->answer_image) : ?>
+                                                    <td>
+                                                        <?php
+                                                        $multi_ans = explode(',', $closureData->answer_image);
+                                                        foreach ($multi_ans as $img_url) :
+                                                        ?>
+                                                            <a href="<?= $img_url; ?>" target="_blank"><img class="cursor-pointer" src="<?= $img_url; ?>" width="100"></a>
+                                                        <?php
+                                                        endforeach;
+                                                        ?>
+                                                    </td>
+                                                <?php endif; ?>
+                                                <!-- end@kiran@08102025 -->
+
                                             <?php endforeach; endif;?>
                                             <!-- end -->
 

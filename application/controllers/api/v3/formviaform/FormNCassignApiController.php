@@ -322,7 +322,7 @@ class FormNCassignApiController extends REST_Controller {
                 //Find answers closureform audit answers
                 $audit->closure_audit_ans = null;
                 if($audit->task_status == 2):
-                    $closureAuditAns = $this->db->select('fvf_main_audit_id,fvf_main_field_id,fvf_main_field_name,answer')
+                    $closureAuditAns = $this->db->select('fvf_main_audit_id,fvf_main_field_id,fvf_main_field_name,answer,answer_image,created_at')
                         ->from('form_via_form_main_audit_answers')
                         ->where('fvf_main_audit_id',$audit->closureform_audit_id)
                         ->where('deleted_at','0000-00-00 00:00:00')
@@ -331,6 +331,17 @@ class FormNCassignApiController extends REST_Controller {
                         ->result();
                     if(!empty($closureAuditAns)){
                         $audit->closure_audit_ans = array_reduce($closureAuditAns, function($carry, $item) {
+                            if ($item->answer_image) :
+                                $answer_image_ex = explode(',', $item->answer_image);
+                                $answer_multi = array();
+                                foreach ($answer_image_ex as $multi_img) :
+                                    $image_url_multi = $this->ImageUpload->getAnswerImageUrl($multi_img, $item->created_at);
+                                    if ($image_url_multi) :
+                                        $answer_multi[] = $image_url_multi;
+                                    endif;
+                                endforeach;
+                                $item->answer_image = implode(',', $answer_multi);
+                            endif;
                             $carry[$item->fvf_main_field_id] = $item;
                             return $carry;
                         }, []);   

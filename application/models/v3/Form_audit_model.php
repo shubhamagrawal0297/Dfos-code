@@ -319,14 +319,33 @@ class Form_audit_model extends CI_Model
                 //@kiran@25092025#ShowTaskDetailsInAuditDetail - Show approval and NC closure data
                 if($value->closureform_audit_id && $value->closureform_audit_id > 0){
                     //Closure form data
-                    $closureAuditAns = $this->db->select('fvf_main_field_name,answer')
+                    $closureAuditAns = $this->db->select('fvf_main_field_name,answer,answer_image,created_at')
                         ->from('form_via_form_main_audit_answers')
                         ->where('fvf_main_audit_id',$value->closureform_audit_id)
                         ->where('deleted_at','0000-00-00 00:00:00')
                         ->order_by('created_at','desc')
                         ->get()
                         ->result();
-                    $value->nc_closuredata = !empty($closureAuditAns) ? $closureAuditAns : [];
+                    $data_closureaudit = [];
+                    //@kiran@08102025#ncassigntab_itc - Show closure image in nc detail activity
+                    if(!empty($closureAuditAns)){
+                        foreach($closureAuditAns as $closureAns){
+                            if ($closureAns->answer_image) :
+                                $answer_image_ex = explode(',', $closureAns->answer_image);
+                                $answer_multi = array();
+                                foreach ($answer_image_ex as $multi_img) :
+                                    $image_url_multi = $this->ImageUpload->getAnswerImageUrl($multi_img, $closureAns->created_at);
+                                    if ($image_url_multi) :
+                                        $answer_multi[] = $image_url_multi;
+                                    endif;
+                                endforeach;
+                                $closureAns->answer_image = implode(',', $answer_multi);
+                            endif;
+                            $data_closureaudit[] = $closureAns;
+                        }
+                    }
+                    //end@kiran#ncassigntab_itc
+                    $value->nc_closuredata = !empty($data_closureaudit) ? $data_closureaudit : [];
                     //Approval Data
                     $ncApprovalData = $this->db->select('napr.id,napr.nc_approve_status,napr.nc_approver_id,napr.nc_approver_remark,napr.nc_approval_stage,napr.created_at as approval_date,CONCAT(ur.firstname," ",ur.lastname) as nc_approvedby_name')
                         ->from('form_via_form_nc_approvers napr')
