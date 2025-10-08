@@ -145,7 +145,20 @@
                                                             //end@kiran@16072025
                                                         ?>
                                                     </p>
-                                                    <button class="btn btn-active mt-0 float-right mr-0"> Active</button>
+
+                                                    <!-- //@kiran@08102024 - 396353 - License expiring message flashing on Module and correction of date format for Project Detail -->
+                                                    <?php
+                                                        $licenseExpiringMsg = $this->ModuleModel->getLicenseExpiringMsg($value->module_id);
+                                                    ?>
+                                                    <style>
+                                                        .expiring-soon-cls{
+                                                            width: auto !important;
+                                                            color: red !important;
+                                                        }
+                                                    </style>
+                                                    <button class="btn <?=$licenseExpiringMsg['class'];?> mt-0 float-right mr-0"><?=$licenseExpiringMsg['label'];?></button>
+                                                    <!-- end -->
+                                                     
                                                 </div>
                                             </div>
                                         </a>
