@@ -14,7 +14,7 @@
                     <tr>
                         <td>
                             <input type="hidden" value="<?=(!empty($edit_data) ? $edit_data->data_model_id : '');?>" name="id[]">
-                            <input class="form-control m-input" type="text" value="<?=!empty($edit_data) ? $edit_data->data_model_name : '';?>" id="data_model_name" name="data_model_name[]" required >
+                            <input class="form-control m-input" type="text" value="<?=!empty($edit_data) ? $edit_data->data_model_name : '';?>" id="data_model_name" name="data_model_name[]" rel=<?=$edit_data->data_model_id ?? 0;?> required >
                             
                         </td>
                         <!-- <td>
@@ -45,7 +45,7 @@
      var j = 0;
 	$(".addNewRow").on("click", function() {
 		j++;
-		var rowHtml = '<tr><td><input type="hidden" value="" name="id[]"><input class="form-control m-input" type="text" value="" id="data_model_name" name="data_model_name[]" required ></td><td align="center"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id=""></td></tr>';
+		var rowHtml = '<tr><td><input type="hidden" value="" name="id[]"><input class="form-control m-input" type="text" value="" id="data_model_name" name="data_model_name[]" rel="" required ></td><td align="center"><img src="<?= site_url(); ?>assets/image_used/Delete.svg" class="deleteRow" data-rel="checkboxOptionTable" data-id=""></td></tr>';
 		$("#sample_2").append(rowHtml);
 	});
 	$("#sample_2").on('click', '.deleteRow', function() {
@@ -81,6 +81,7 @@
 	$(document).on("blur", "input[name='data_model_name[]']", function () {
 		var input = $(this);
 		var columnName = input.val().trim();
+		var data_model_id = input.attr('rel');
 
 		if (columnName === "") return;
 
@@ -89,6 +90,7 @@
 			type: "POST",
 			dataType: "json",
 			data: {
+				data_model_id : data_model_id,
 				column_name: columnName,
 			},
 			success: function (res) {

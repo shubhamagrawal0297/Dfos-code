@@ -165,13 +165,11 @@ class DataModelController extends CI_Controller
         // end
         $id = $this->input->post('id');
         $data_model_name = $this->input->post('data_model_name');
-        $data_model_table_name = $this->input->post('data_model_table_name');
         if(!empty($data_model_name)){
             foreach ($data_model_name as $key => $value) {
                 $insert_array = array(
                     "company_id" => $this->company_id,
                     "data_model_name" => $value,
-                    // "data_model_table_name" => $data_model_table_name[$key] ?? '',
                     "updated_at" => CURRENT_DATETIME
                 );
                 if(!empty($id[$key]) && $id[$key] > 0){
@@ -216,9 +214,11 @@ class DataModelController extends CI_Controller
                 `deleted_at` DATETIME NOT NULL DEFAULT '0000-00-00 00:00:00',
                 PRIMARY KEY (`id`) USING BTREE
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;";
+
             // Execute the query
             $result = $this->db->query($sql);
-            if ($result == 1) {
+
+            if ($result === TRUE) {
 
                 // Grant privileges to airflow_db_excel
                 // $grant_sql = "GRANT SELECT, INSERT, UPDATE
@@ -246,7 +246,8 @@ class DataModelController extends CI_Controller
                 return false;
             }
         }else{
-            return false;
+            return $tablename;
+            // return false;
         }
     }
     // end
@@ -489,14 +490,25 @@ class DataModelController extends CI_Controller
     // end
 
     // @Nilesh@03102025#- check data model already exists 
-     public function check_model_exists()
+    public function check_model_exists()
     {
+        $data_model_id   = $this->input->post('data_model_id');
         $column_name   = $this->input->post('column_name');
-
-        $exists = $this->db->where('data_model_name', $column_name)
+        if($data_model_id){
+            $exists = $this->db->where('data_model_name', $column_name)
+                        ->where('data_model_id != ',$data_model_id)
                         ->where('deleted_at','0000-00-00 00:00:00')
                         ->get('data_model')
                         ->row();
+
+        }else{
+            $exists = $this->db->where('data_model_name', $column_name)
+                        ->where('deleted_at','0000-00-00 00:00:00')
+                        ->get('data_model')
+                        ->row();
+        }
+
+        
 
         if ($exists) {
             echo json_encode(['status' => 'error', 'message' => 'Data Model name <strong>' . $column_name . '</strong> already exists']);
@@ -640,17 +652,14 @@ class DataModelController extends CI_Controller
 
         $tags_column = $this->SitefunctionIot->get_data_by_id("data_model_tags","data_model_id",$data_model_id,"*",array("deleted_at" => "0000-00-00 00:00:00"),"data_tag_id","ASC"); 
 
-        // echo "<pre>";print_r($tagList);exit();
-        // echo $this->db->last_query();exit();
-
         $object = new Spreadsheet();
         $object->setActiveSheetIndex(0);
         $columnIndex = 1;
         foreach ($tags_column as $field) {
             if (in_array($field->data_tag_column, $columns)) {
                 $columnLetter = Coordinate::stringFromColumnIndex($columnIndex); // Convert numeric index to column letter
-                $object->getActiveSheet()->setCellValue($columnLetter . '1', $field->data_tag_name);
-                $object->getActiveSheet()->setCellValue($columnLetter . '2', $field->data_tag_column);
+                $object->getActiveSheet()->setCellValue($columnLetter . '1', $field->data_tag_column);
+                // $object->getActiveSheet()->setCellValue($columnLetter . '2', $field->data_tag_column);
                 $columnIndex++;
             }
         }
@@ -742,81 +751,124 @@ class DataModelController extends CI_Controller
         $path = $_FILES["machine_data_file"]["tmp_name"];
 
         $object = IOFactory::load($path);
-        $column = 0;
-        $column_array = array();
-        $data_array = array();
-        $start_date = CURRENT_DATETIME;
-        foreach ($object->getWorksheetIterator() as $worksheet) {
-            if ($column == 0) {
-                foreach ($worksheet->getRowIterator() as $row) {
-                    $cellIterator = $row->getCellIterator();
-                    foreach ($cellIterator as $cell) {
-                        $colnmae = $cell->getCalculatedValue();
-                        if ($colnmae != '') {
+        $worksheet = $object->getActiveSheet();
+        //  Read header row (1st row)
+        $column_array = [];
+        $headerRow = 1;
+        $highestRow = $worksheet->getHighestRow();
+        $highestColumn = $worksheet->getHighestColumn();
 
-                            $checkCol = $this->db->query("SHOW COLUMNS FROM `$tablename` LIKE '$colnmae'");
-                            if ($checkCol->num_rows() > 0) {
-                                $column_array[] = $colnmae;
-                            }
-                        }
-                    }
-                }
-                $column++;
-            }
-            $highestRow = $worksheet->getHighestRow();
-            $highestColumn = $worksheet->getHighestColumn();
-            // if($column > 0){
-            for ($row = 3; $row <= $highestRow; $row++) {
-                if (!empty($column_array) && count($column_array) > 0) {
-                    $count = 1;
-                    $data_object = new stdClass();
-                    $upload_status = false;
-                    foreach ($column_array as $col_key => $col_id) {
-                        $columnLetter = Coordinate::stringFromColumnIndex($count); // Convert numeric index to column letter
-                      
-                        if (Date::isDateTime($worksheet->getCell($columnLetter . $row))) {
-                            $tag_data = trim($worksheet->getCell($columnLetter . $row)->getFormattedValue()) ?? '';
-                        } else {
-                            $tag_data = trim($worksheet->getCell($columnLetter . $row)->getValue()) ?? '';
-                        }
-                        if ($tag_data != '') {
-                            $upload_status = true;
-                        }
-                        $data_object->$col_id = $tag_data;
-                        $count++;
-                    }
-                    if ($upload_status == true) {
-                        $data_object->created_at = CURRENT_DATETIME;
-                        $data_object->updated_at = CURRENT_DATETIME;
-                        $data_array[] = $data_object;
-                    }
+        $cellIterator = $worksheet->getRowIterator($headerRow, $headerRow)->current()->getCellIterator();
+        $cellIterator->setIterateOnlyExistingCells(false);
+
+        foreach ($cellIterator as $cell) {
+            $colname = trim($cell->getValue());
+            if ($colname != '') {
+                $checkCol = $this->db->query("SHOW COLUMNS FROM `$tablename` LIKE '$colname'");
+                if ($checkCol->num_rows() > 0) {
+                    $column_array[] = $colname;
                 }
             }
-            // }
-
         }
+
+        // ✅ Now read data rows
+        $data_array = [];
+        for ($row = 2; $row <= $highestRow; $row++) {
+            $data_object = new stdClass();
+            $upload_status = false;
+
+            foreach ($column_array as $col_key => $col_id) {
+                $columnLetter = Coordinate::stringFromColumnIndex($col_key + 1);
+                $cell = $worksheet->getCell($columnLetter . $row);
+                $tag_data = trim($cell->getFormattedValue() ?? $cell->getValue() ?? '');
+
+                if ($tag_data !== '') {
+                    $upload_status = true;
+                }
+
+                $data_object->$col_id = $tag_data;
+            }
+
+            if ($upload_status) {
+                $data_object->created_at = CURRENT_DATETIME;
+                $data_object->updated_at = CURRENT_DATETIME;
+                $data_array[] = $data_object;
+            }
+        }
+
         if (!empty($data_array) && count($data_array) > 0) {
-
             $this->db->insert_batch($tablename, $data_array);
-
-            // $upload_path = IMAGES_UPLOAD_DISPLAY_PATH . "log_csv/";
-            // $upload_csv = $this->ImageUpload->file_upload($upload_path, 'machine_data_file');
-
-            // $log_data = array(
-            //     "location_id" => $resource_id,
-            //     "start_datetime" => $start_date,
-            //     "end_datetime" => CURRENT_DATETIME,
-            //     "upload_path" => $upload_csv,
-            //     "log_status" => 0,
-            //     "created_at" => CURRENT_DATETIME
-            // );
-            // $this->SitefunctionIot->insertData("tbl_iot_excel_log", $log_data);
+            $response = array(
+                'status' => 'success',
+                'message' => 'data inserted Successfully.'
+            );
+            echo json_encode($response);
+            exit();
+        }else{
+            $response = array(
+                'status' => 'error',
+                'message' => 'Data not found!'
+            );
+            echo json_encode($response);
+            exit();
         }
-        $response = array(
-            'status' => 'success',
-            'message' => 'data inserted Successfully.'
-        );
-        echo json_encode($response);
-        exit();
+
+        // echo"<pre>"; print_r($data_array);exit;
+
+
+        // $object = IOFactory::load($path);
+        // $column = 0;
+        // $column_array = array();
+        // $data_array = array();
+        // $start_date = CURRENT_DATETIME;
+        // foreach ($object->getWorksheetIterator() as $worksheet) {
+        //     if ($column == 0) {
+        //         foreach ($worksheet->getRowIterator() as $row) {
+        //             $cellIterator = $row->getCellIterator();
+        //             foreach ($cellIterator as $cell) {
+        //                 $colnmae = $cell->getCalculatedValue();
+        //                 if ($colnmae != '') {
+
+        //                     $checkCol = $this->db->query("SHOW COLUMNS FROM `$tablename` LIKE '$colnmae'");
+        //                     if ($checkCol->num_rows() > 0) {
+        //                         $column_array[] = $colnmae;
+        //                     }
+        //                 }
+        //             }
+        //         }
+        //         $column++;
+        //     }
+        //     $highestRow = $worksheet->getHighestRow();
+        //     $highestColumn = $worksheet->getHighestColumn();
+        //     // if($column > 0){
+        //     for ($row = 3; $row <= $highestRow; $row++) {
+        //         if (!empty($column_array) && count($column_array) > 0) {
+        //             $count = 1;
+        //             $data_object = new stdClass();
+        //             $upload_status = false;
+        //             foreach ($column_array as $col_key => $col_id) {
+        //                 $columnLetter = Coordinate::stringFromColumnIndex($count); // Convert numeric index to column letter
+                      
+        //                 if (Date::isDateTime($worksheet->getCell($columnLetter . $row))) {
+        //                     $tag_data = trim($worksheet->getCell($columnLetter . $row)->getFormattedValue()) ?? '';
+        //                 } else {
+        //                     $tag_data = trim($worksheet->getCell($columnLetter . $row)->getValue()) ?? '';
+        //                 }
+        //                 if ($tag_data != '') {
+        //                     $upload_status = true;
+        //                 }
+        //                 $data_object->$col_id = $tag_data;
+        //                 $count++;
+        //             }
+        //             if ($upload_status == true) {
+        //                 $data_object->created_at = CURRENT_DATETIME;
+        //                 $data_object->updated_at = CURRENT_DATETIME;
+        //                 $data_array[] = $data_object;
+        //             }
+        //         }
+        //     }
+        //     // }
+
+        // }
     }
 }
