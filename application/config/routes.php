@@ -3876,6 +3876,8 @@ $route['admin/data/model/tag/delete/(:num)'] = "admin/data_model/DataModelContro
 $route['admin/data/model/tag/csv_upload/(:num)'] = "admin/data_model/DataModelController/tagCSVUpload/$1";
 $route['admin/data/model/add/edit/show'] = "admin/data_model/DataModelController/dataModelAddView";
 $route['admin/data/model/module/map/store'] = "admin/data_model/DataModelController/dataModelMap";
+$route['admin/data/model/data/edit/(:num)'] = "admin/data_model/DataModelController/showDataModelData/$1";
+$route['admin/data/model/view'] = "admin/data_model/DataModelController/dataModelList";
 // end
 
 #@mitesh@07102025#ActivityScreenTableView

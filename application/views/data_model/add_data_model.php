@@ -14,6 +14,9 @@ $this->load->view("layout/header");
     div.dt-buttons{
         right: 175px !important;
     }
+    .hidden{
+        visibility:hidden;
+    }
 </style>
 <div class="m-content">
 	<?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
@@ -22,7 +25,7 @@ $this->load->view("layout/header");
 		<div class="m-portlet__body">
 			<button type="button" class="btn btn-white hidden" id="btnAddDataModel" style="position: absolute; right: 20px; z-index:1; padding: 12px 18px; width: 170px;"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Add Data Model</button>
 			<table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
-					<thead>
+				<thead>
 					<tr>
 						<th>ID</th>
 						<th>Action</th>
@@ -115,6 +118,9 @@ $this->load->view("layout/header");
 	}
 </style>
 <script type="text/javascript">
+    $(document).ready(function () {
+        $('.hidden').css('visibility', 'visible');
+    });
     $('#sample_1').dataTable({
 		"bSort":false,
         "ordering": false,
@@ -131,6 +137,7 @@ $this->load->view("layout/header");
                 }
             },
         ],
+        'processing': true,
 		"language": {
             "search": '<img src="<?=site_url();?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
             "searchPlaceholder": "Search",

@@ -712,7 +712,10 @@ class Form_audit_model extends CI_Model
         $this->db->group_by('fs.fvf_section_id');
 
         //@kiran@04062024#repeatsectiondetail - Bug - Repeat section showing data in single section
-        $this->db->group_by('a.section_repeat_id');
+        //$this->db->group_by('a.section_repeat_id');
+        //@kiran@07102025 - Bug - While Submission, showing double/repeated sections Dabur dfos.co
+        $this->db->group_by('IFNULL(a.section_repeat_id, 0)');
+        //end@kiran
 
         $this->db->order_by('fs.order_sequence', 'asc');
         $res = $this->db->get();

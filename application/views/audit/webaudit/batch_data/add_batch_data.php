@@ -16,6 +16,40 @@ $dylabels = $this->Sitefunction->getDynamicLables();
         min-width: 200px !important;
         white-space: normal;
     }
+
+    /* @nilesh@08102025#- pagination new css ui changes */
+    .pagination-container {
+        display: flex;
+        justify-content: left;
+        align-items: center;
+        gap: 6px;
+        margin-top: 20px;
+    }
+
+    .pagination-container a,
+    .pagination-container strong {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 14px;
+        color: #4a4a4a;
+        border: 1px solid #e0e0e0;
+        background-color: #fff;
+        transition: all 0.2s ease;
+    }
+
+    .pagination-container a:hover {
+        background-color: #f5f5f5;
+        border-color: #bdbdbd;
+    }
+
+    .pagination-container strong {
+        background-color: #4f46e5; /* your blue tone */
+        border-color: #4f46e5;
+        color: white;
+    }
+    /* end */
 </style>
 <div class="m-content">
 
@@ -76,6 +110,9 @@ $dylabels = $this->Sitefunction->getDynamicLables();
                         </tbody>
                     </table>
                 <!--end: Datatable -->
+                </div>
+                <div class="pagination-container" style="margin-top:15px;">
+                    <?=$pagination_links;?>
                 </div>
                 <div class="group-btn" style="text-align: right;margin-top: 15px;">
                     <strong style="text-decoration: underline;cursor: pointer;" class="addValueNew" data-rel="checkboxOptionTable" >Add New Value</strong>

@@ -22,6 +22,9 @@ $this->load->view("layout/header");
 	.is-invalid {
 		border-color: red;
 	}
+	.hidden{
+        visibility:hidden;
+    }
 </style>
 <div class="m-content">
 	<?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
@@ -42,8 +45,8 @@ $this->load->view("layout/header");
 			<form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?=site_url('admin/data/mode/tags/store');?>" id="tagsForm" >
 				<input type="hidden" name="csrf_token" value="<?=$this->security->get_csrf_hash();?>" />
                 <input type="hidden" value="<?=$data_model_id;?>" id="data_model_id" name="data_model_id">
-				<div class="m-portlet__body">
-					<table id="sample_2" class="table table-bordered resourceTbl" style="width:100%;">
+				<div class="m-portlet__body table-responsive">
+					<table id="sample_2" class="table-bordered display nowrap hidden" style="width:100%;">
 						<thead>
 							<tr>
 								<th>Parameter Name</th>
@@ -90,7 +93,7 @@ $this->load->view("layout/header");
                                 <button type="Submit" class="btn btn-success">
                                     Submit
                                 </button>
-                                <button type="button" onclick="window.location.href='<?=site_url('admin/production/quantity/add/');?><?=$data_model_id;?>?type=<?=$type;?>'" class="btn btn-secondary">Cancel</button>
+                                <button type="button" onclick="window.location.href='<?=site_url('admin/data/model/tags/add/');?><?=$data_model_id;?>'" class="btn btn-secondary">Cancel</button>
                             </div>
                         </div>
                     </div>
@@ -99,7 +102,7 @@ $this->load->view("layout/header");
 		</div>
 	</div>
 	<div class="m-portlet m-portlet--mobile">
-		<div class="m-portlet__body">
+		<div class="m-portlet__body table-responsive">
 			<table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
 					<thead>
 					<tr>
@@ -154,6 +157,10 @@ $this->load->view("layout/header");
 	}
 </style>
 <script type="text/javascript">
+	$(document).ready(function () {
+        $('.hidden').css('visibility', 'visible');
+    });
+
     $('#sample_1').dataTable({
 		"bSort":false,
         "ordering": false,

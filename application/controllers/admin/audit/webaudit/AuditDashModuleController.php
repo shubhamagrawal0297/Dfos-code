@@ -463,16 +463,57 @@ class AuditDashModuleController extends CI_Controller {
     }
     // @Nilesh@15042024-batch data add/edit
     public function editBatchData($resource_id){
-        $this->data['resource_id'] = $resource_id;
-        if($this->db->table_exists("plc_floattable_".$resource_id)){
-            $this->data['columns_list'] = $this->SitefunctionIot->tableFieldList("plc_floattable_".$resource_id);
-            $this->data['row_list'] = $this->SitefunctionIot->get_data_by_id("plc_floattable_".$resource_id,"created_at != ","0000-00-00 00:00:00");
-            // echo "<pre>";print_r($this->data['row_list']);exit;
-            $this->load->view('audit/webaudit/batch_data/add_batch_data',$this->data);
-        }else{
+        $limit = 25; // Show 10 records per page
+        $page = $this->input->get('page') ?? 0;
+        $offset = $page;
+
+        $tablename = "plc_floattable_" . $resource_id;
+        if(!$this->db->table_exists($tablename)){
             $this->session->set_flashdata('error', 'Raw Table not exists.');
-            redirect($_SERVER['HTTP_REFERER']);die();
+            redirect($_SERVER['HTTP_REFERER'],"refresh");
         }
+
+         // Get total record count
+        $total_rows = $this->db->where('created_at != ','0000-00-00 00:00:00')
+                            ->count_all_results($tablename);
+
+        // Fetch limited records
+        $row_list = $this->db->where('created_at != ','0000-00-00 00:00:00')
+                            ->limit($limit, $offset)
+                            ->order_by('id','ASC')
+                            ->get($tablename)
+                            ->result();
+
+        // Fetch columns list as before
+        $columns_list = $this->SitefunctionIot->tableFieldList($tablename);
+
+        // Generate pagination links (optional, using CI pagination library)
+        $this->load->library('pagination');
+        $config['base_url'] = site_url('admin/audit/batch/data/edit/'.$resource_id);
+        $config['total_rows'] = $total_rows;
+        $config['per_page'] = $limit;
+        $config['page_query_string'] = TRUE;
+        $config['query_string_segment'] = 'page';
+        $this->pagination->initialize($config);
+
+        $pagination_links = $this->pagination->create_links();
+        $this->load->view('audit/webaudit/batch_data/add_batch_data', [
+            'row_list' => $row_list,
+            'columns_list' => $columns_list,
+            'pagination_links' => $pagination_links,
+            'resource_id' => $resource_id,
+        ]);
+
+        // $this->data['resource_id'] = $resource_id;
+        // if($this->db->table_exists("plc_floattable_".$resource_id)){
+        //     $this->data['columns_list'] = $this->SitefunctionIot->tableFieldList("plc_floattable_".$resource_id);
+        //     $this->data['row_list'] = $this->SitefunctionIot->get_data_by_id("plc_floattable_".$resource_id,"created_at != ","0000-00-00 00:00:00");
+        //     // echo "<pre>";print_r($this->data['row_list']);exit;
+        //     $this->load->view('audit/webaudit/batch_data/add_batch_data',$this->data);
+        // }else{
+        //     $this->session->set_flashdata('error', 'Raw Table not exists.');
+        //     redirect($_SERVER['HTTP_REFERER']);die();
+        // }
     }
     // @Nilesh@15042024-update batch row table data
     public function updateBatchTableData(){
