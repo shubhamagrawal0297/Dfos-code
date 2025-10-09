@@ -1,4 +1,7 @@
 <?php
+$isDefaultAnsAccept = $other_data->is_defaultans_accept; //@mitesh@09012025 #isDefaultAnsAccept
+$drillDownEnabledAnswerTypes = (isset($other_data->drilldown_enabled_answer_types) && $other_data->drilldown_enabled_answer_types) ? $other_data->drilldown_enabled_answer_types : []; //@mitesh@20052025#DrillDown-API-Json-Fields-Dynamic
+
 $cssClass = ""; 
 $questionDisableClass = ""; 
 if ($value->is_rpn_question) {

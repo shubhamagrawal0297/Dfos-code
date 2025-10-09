@@ -39,9 +39,6 @@
         ?>
     </div>
     <?php
-    $isDefaultAnsAccept = $other_data->is_defaultans_accept; //@mitesh@09012025 #isDefaultAnsAccept
-    $drillDownEnabledAnswerTypes = (isset($other_data->drilldown_enabled_answer_types) && $other_data->drilldown_enabled_answer_types) ? $other_data->drilldown_enabled_answer_types : []; //@mitesh@20052025#DrillDown-API-Json-Fields-Dynamic
-    
     $isSameQuestion = false; // To check if same question is repeated in a section
     $previousQuestionId = ''; // To store the previous question id for comparison
     $uniqueQuestionCount = 0; // To keep track of unique questions in a section
@@ -109,8 +106,7 @@
             'is_clone_call' => isset($is_clone_icon) ? $is_clone_icon : false,
             'is_audit_edit' => isset($is_audit_edit) ? $is_audit_edit : 0,
             'show_save_as_draft' => isset($show_save_as_draft) ? $show_save_as_draft : false,
-            'question_count' => $question_count,
-            'drillDownEnabledAnswerTypes' => $drillDownEnabledAnswerTypes
+            'question_count' => $question_count
             // Add any other variables used in the question loop
         ];
         $this->load->view('form_via_form/webaudit/main/v3/formviaform_mainform_question_item', $question_data);
