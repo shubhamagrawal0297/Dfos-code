@@ -1365,6 +1365,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         getOptionId(thiselement, question_id, 'selected', 'idname', cloneId, questionCounter);
 
         var option_data_json = selectedDropdown.find('option:selected').attr('jsonobject');
+        var processTerminationExistFlag = selectedDropdown.attr('processTerminationExistFlag'); //@mitesh@09102025#Identify which dropdown has termination exist. if exist then it will check for option level
         if (option_data_json == undefined) {
             option_data_json = '{}';
         }
@@ -1376,10 +1377,14 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         questionSeqId = parseInt(questionSeqId);
         
         let totalQuestionInDom = $(".process_termination_class").length;
-        if (is_process_termination == 1) {
-            terminateProcess(thiselement,questionSeqId,totalQuestionInDom);
-        } else {
-            revertTerminateProcess(thiselement,questionSeqId,totalQuestionInDom);
+
+        if(processTerminationExistFlag == 1)
+        {
+            if (is_process_termination == 1) {
+                terminateProcess(thiselement,questionSeqId,totalQuestionInDom);
+            } else {
+                revertTerminateProcess(thiselement,questionSeqId,totalQuestionInDom);
+            }
         }
 
         var remarkCheck = option_data_json.is_option_remark_required;
