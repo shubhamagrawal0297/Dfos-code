@@ -17,28 +17,23 @@
 </style>
 <div class="m-content">
 <?php $this->load->view("layout/flash_messages"); ?>
-	
 	<div class="m-portlet m-portlet--mobile">
 		<div class="m-portlet__head">
 			<div class="m-portlet__head-caption">
-				<!-- <div class="m-portlet__head-title float-left">
-					<h3 class="m-portlet__head-text">
-                        <a href="<?=site_url().'admin/web/formviaform/main/auditedforms'; ?>" class="btn btn-secondary" style="background: #ccc">BACK</a> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Activity List
-					</h3>
-				</div> -->
-				<div class="float-right mt-3">
-				<!-- <a type="button" class="btn btn-primary" href="<?=site_url()?>admin/web/formviaform/main/auditedform/list">Switch To Old Screen</a> //@kiran@03062024 -->
-					<?php if($activity_type != 2){ ?>
+				<div class="float-right mt-3">					
+					<a id="switchToTabularView" 
+						title="Switch to Tabular View"
+						href="<?= site_url('admin/web/formviaform/main/auditedforms-table-view'); ?>" 
+						class="btn hidden btn-k-i-transperancy p-0">
+						<img width="44" src="<?= site_url('assets/icons/table_view.png'); ?>" alt="Table View">
+					</a>
 					<button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">Filter</button>
 					<button type="button" class="btn btn-primary" id="clear_filter" style="display: none;" onclick="location.reload()">Clear Filter</button>
-
-					<?php } ?>
 				</div>
 			</div>
 		</div>
         <div class="m-portlet__body">
-
-        <?php $this->load->view("form_via_form/webaudit/activity/activity_list_header",['activebtn'=>$activebtn]); ?>
+        	<?php $this->load->view("form_via_form/webaudit/activity/activity_list_header",['activebtn'=>$activebtn,'table_view'=>false]); ?>
 			<div class="row nc_list">
 				<?php
 					$this->load->view('form_via_form/webaudit/activity/audit_activity_list_cards',[
@@ -114,7 +109,7 @@
       </div>
       <div class="modal-footer">
         <!-- <button type="button" class="btn btn-secondary" data-dismiss="modal">Clear Filter</button> -->
-        <button type="button" onclick="searchFilter()" class="btn btn-primary">Search</button>
+        <button type="button" onclick="searchFilter('<?=$activity_type?>')" class="btn btn-primary">Search</button>
       </div>
     </div>
   </div>
@@ -123,9 +118,10 @@
 <?php $this->load->view("layout/footer"); ?>
 <script>
 	var dynamicLabel = JSON.parse('<?=json_encode($dynamic_labels); ?>');
-	function searchFilter(){
+	// #@mitesh@07102025#ActivityScreenTableView
+	function searchFilter(activityType = 3){
 		$('.loadMore').attr('rel',0)
-		formList(3);
+		formList(activityType);
 	}
 	
 	var xhr;
@@ -142,7 +138,7 @@
 		//@kiran@25042024-filter error issue
 		Object.keys(formDataObject).forEach(key => formDataObject[key] === '' && delete formDataObject[key]);
 		if(Object.keys(formDataObject).length !== 0){
-			activity_type = 3;
+			//activity_type = 3; //#@mitesh@07102025#ActivityScreenTableView - Line commented to add filter in case of draft audits
 		}
 		if(activity_type == 3){
 			if(Object.keys(formDataObject).length === 0){ return false; };
@@ -245,6 +241,22 @@
 	<?php
 	}
 	?>
+</script>
+<script>
+	// #@mitesh@07102025#ActivityScreenTableView
+    // Check if the current URL has '?is_draft=1'
+    if (window.location.search.indexOf('is_draft=1') !== -1) {
+        // Get the existing href of the link
+        var url = document.getElementById('switchToTabularView').href;
+        
+        // If URL already has query parameters, append with '&is_draft=1'
+        // Otherwise, append with '?is_draft=1'
+        if (url.indexOf('?') !== -1) {
+            document.getElementById('switchToTabularView').href = url + '&is_draft=1';
+        } else {
+            document.getElementById('switchToTabularView').href = url + '?is_draft=1';
+        }
+    }
 </script>
 <!-- Added by @mitesh@24072024 -->
 <script src="<?=site_url();?>assets/externaljscss/gui-flow/sweetalert2@9.js"></script> 

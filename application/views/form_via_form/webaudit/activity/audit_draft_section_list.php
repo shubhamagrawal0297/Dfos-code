@@ -53,6 +53,14 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 		<div class="col-md-12">
 			<?php
 			$url_back = site_url()."admin/web/formviaform/main/auditedforms?is_draft=1";
+
+			#@mitesh@07102025#ActivityScreenTableView
+			$backPageView = (isset($_GET['view']) && $_GET['view']) ? $_GET['view']:'';
+			if($backPageView == "tabular")
+			{
+				$url_back = site_url()."admin/web/formviaform/main/auditedforms-table-view?is_draft=1";
+			}
+
 			//@kiran@23052024#informationForm
 			if($is_informationform == 1):
 				$url_back = site_url()."admin/formviaform/gui/flow";
@@ -66,6 +74,7 @@ $allowEditAudit = isset($allowEditAudit)?$allowEditAudit:false;
 			if (isset($_GET['backUrl']) && $_GET['backUrl']) {#it will redirect to Excel upload page //@gunjan@23052025
 				$url_back = $_GET['backUrl']; 
 			} 
+			
 			?>
 			<a href="<?=$url_back;?>" class="btn btn-white hidden show_loader" style="width: 76px;text-transform: none !important;" >Back</a>
 		</div>

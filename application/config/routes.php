@@ -3877,4 +3877,7 @@ $route['admin/data/model/tag/csv_upload/(:num)'] = "admin/data_model/DataModelCo
 $route['admin/data/model/add/edit/show'] = "admin/data_model/DataModelController/dataModelAddView";
 $route['admin/data/model/module/map/store'] = "admin/data_model/DataModelController/dataModelMap";
 // end
+
+#@mitesh@07102025#ActivityScreenTableView
+$route['admin/web/formviaform/main/auditedforms-table-view'] = 'admin/form_via_form/webaudit/v3web/FormWebActivityController/activityListTableView';
 ?>
