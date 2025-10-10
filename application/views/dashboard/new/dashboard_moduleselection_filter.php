@@ -164,6 +164,8 @@
                                                             color: #a64d50 !important;
                                                             background: #f6cfd3 !important;
                                                             font-weight: bold;
+                                                            padding-left: 15px;
+                                                            padding-right: 15px;
                                                         }
                                                         button.btn-active.expiring-soon-cls:hover{
                                                             width: auto !important;
