@@ -638,7 +638,10 @@ class FormNCassignApiController extends REST_Controller {
                         $deleteForm_audit[] = $adminmgr_formid->fvf_main_form_id;
                     }
                     if(!empty($deleteForm_audit)){
-                        $this->deleteFormAudit($deleteForm_audit, $fvf_main_audit_id, false);
+                        //$this->deleteFormAudit($deleteForm_audit, $fvf_main_audit_id, false);//Code commented by @kiran@1010102025
+                        //@kiran@10102025 - Retrigger secondary form functionality
+                        $this->enableReTriggerForm($deleteForm_audit, $fvf_main_audit_id);
+                        $this->updateIfblockStatus($deleteForm_audit, $fvf_main_audit_id, false);
                     }
                 } catch (\Throwable $e) {
                     log_message('error', 'API call ncassign enable factory form error: ' . $e->getMessage());
@@ -915,7 +918,11 @@ class FormNCassignApiController extends REST_Controller {
             ->row();
         $factoryMgrStatus = ($factoryAuditData && $factoryAuditData->answer_option_value == 2) ? 'Rejected' : 'Approved';
         if ($factoryMgrStatus == 'Approved') {
-            $this->deleteFormAudit([$adminMgrForm->fvf_main_form_id], $auditData->linked_mainaudit_id, true);
+            //$this->deleteFormAudit([$adminMgrForm->fvf_main_form_id], $auditData->linked_mainaudit_id, true); //codecommented @kiran@10102025
+            //@kiran@10102025
+            $this->enableReTriggerForm([$adminMgrForm->fvf_main_form_id], $auditData->linked_mainaudit_id);
+            $this->updateIfblockStatus([$adminMgrForm->fvf_main_form_id], $auditData->linked_mainaudit_id, true);
+            //end
         }
     }
     
@@ -934,8 +941,25 @@ class FormNCassignApiController extends REST_Controller {
             ->row();
         $adminMgrStatus = ($adminAuditData && $adminAuditData->answer_option_value == 2) ? 'Rejected' : 'Approved';
         if ($adminMgrStatus == 'Rejected') {
-            $this->deleteFormAudit([$factoryMgrForm->fvf_main_form_id], $auditData->linked_mainaudit_id, true);
+            //$this->deleteFormAudit([$factoryMgrForm->fvf_main_form_id], $auditData->linked_mainaudit_id, true); //codecommented @kiran@10102025
+            //@kiran@10102025
+            $this->enableReTriggerForm([$factoryMgrForm->fvf_main_form_id], $auditData->linked_mainaudit_id);
+            $this->updateIfblockStatus([$factoryMgrForm->fvf_main_form_id], $auditData->linked_mainaudit_id, true);
+            //end
         }
+    }
+
+    private function enableReTriggerForm($formIdArry,$linkedAuditId){
+        // Set retrigger on
+        $this->db->where_in('fvf_main_form_id', $formIdArry);
+        $this->db->where('linked_mainaudit_id', $linkedAuditId);
+        $this->db->update('form_via_form_main_audits', ["enable_audit_resubmission" => 1]);
+    }
+    private function updateIfblockStatus($formIdArry,$linkedAuditId,$isAuditable){
+        // Update ifblock status
+        $this->db->where_in('form_id', $formIdArry);
+        $this->db->where('audit_id', $linkedAuditId);
+        $this->db->update('form_via_form_ifblock_status', ['is_auditable' => $isAuditable ? 1 : 0]);
     }
 
     /**
@@ -1085,13 +1109,18 @@ class FormNCassignApiController extends REST_Controller {
             $this->db->update('form_via_form_main_audits', ['is_draft_save' => 1, "approve_status" => 0]);
 
             //Delete This audit because admin edit approval rejection
-            $this->db->where('fvf_main_audit_id', $auditData->fvf_main_audit_id);
-            $this->db->where('deleted_at', '0000-00-00 00:00:00');
-            $this->db->update('form_via_form_main_audits', ['deleted_at' => CURRENT_DATETIME]);
+            // $this->db->where('fvf_main_audit_id', $auditData->fvf_main_audit_id);
+            // $this->db->where('deleted_at', '0000-00-00 00:00:00');
+            // $this->db->update('form_via_form_main_audits', ['deleted_at' => CURRENT_DATETIME]);
             
-            $this->db->where('fvf_main_audit_id', $auditData->fvf_main_audit_id);
-            $this->db->where('deleted_at', '0000-00-00 00:00:00');
-            $this->db->update('form_via_form_main_audit_answers', ['deleted_at' => CURRENT_DATETIME]);
+            // $this->db->where('fvf_main_audit_id', $auditData->fvf_main_audit_id);
+            // $this->db->where('deleted_at', '0000-00-00 00:00:00');
+            // $this->db->update('form_via_form_main_audit_answers', ['deleted_at' => CURRENT_DATETIME]);
+
+            //@kiran@10102025
+            $this->enableReTriggerForm([$adminEditForm->fvf_main_form_id], $auditData->linked_mainaudit_id);
+            $this->updateIfblockStatus([$adminEditForm->fvf_main_form_id], $auditData->linked_mainaudit_id, false);
+            //end
             
 
             // Mark last section answers as draft
