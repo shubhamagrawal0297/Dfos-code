@@ -221,19 +221,6 @@ $this->load->view("layout/header");
                             </select>
                         </div>
                         <!-- end -->
-                            
-                        <!-- //@kiran@08102025 - 396353 - License expiring message flashing on Module and correction of date format for Project Detail -->
-                        <div class="col-md-3 mt-3 form-group">
-                            <label>Expiring Soon</label>
-                            <div class="custom-control pl-0 custom-checkbox">
-                                <span class="m-switch m-switch--outline m-switch--warning">
-                                    <input type="checkbox" class="expiring_soon" name="expiring_soon" value="1" <?= (isset($module_data->expiring_soon) && $module_data->expiring_soon == 1) ? 'checked' : ''; ?>>
-                                    <span></span>
-                                </span>
-                            </div>
-                        </div>
-                        <!-- end -->
-
                     </div>
                 </div>
                 <div class="m-portlet__foot m-portlet__foot--fit">
@@ -326,7 +313,6 @@ $this->load->view("layout/header");
                             <td><?= $row->attachment_file ? '<a href="' . site_url() . IMAGES_UPLOAD_DISPLAY_PATH . $row->attachment_file_path . '" target="_blank">View File</a>' : '' ?></td>
                             <td><?= $row->attachment_file2 ? '<a href="' . site_url() . IMAGES_UPLOAD_DISPLAY_PATH . $row->attachment_file2_path . '" target="_blank">View File</a>' : '' ?></td>
                             <td><?= $row->financial_year; ?></td>
-                            <td><?=$row->expiring_soon == 1 ? 'Yes' : 'No'; ?></td> <!-- //@kiran@08102025 - 396353 - License expiring message flashing on Module and correction of date format for Project Detail -->
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
@@ -365,11 +351,7 @@ $this->load->view("layout/header");
         orientation: "bottom auto"
     });
     //end@kiran
-
-    ////@kiran@08102025 - 396353 - License expiring message flashing on Module and correction of date format for Project Detail
-    $(".expiring_soon").bootstrapSwitch();
-    //end@kiran
-
+    
     $('#project_type').select2({
         placeholder: "Select Project",
         width: '100%'
