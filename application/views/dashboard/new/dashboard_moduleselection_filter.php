@@ -146,12 +146,24 @@
                                                         ?>
                                                     </p>
 
-                                                    <!-- //@kiran@08102024 - 396353 - License expiring message flashing on Module and correction of date format for Project Detail -->
+                                                    <!-- //@kiran@10102025 - 396353 - License expiring message flashing on Module and correction of date format for Project Detail -->
                                                     <?php
-                                                        $licenseExpiringMsg = $this->ModuleModel->getLicenseExpiringMsg($value->module_id);
+                                                        $licenseExpiringMsg = $value->expiring_soon == 1 ? 
+                                                        [
+                                                            "label"=>'Expiring Soon',
+                                                            "class"=>"btn-active expiring-soon-cls"
+                                                        ] : 
+                                                        [
+                                                            "label"=>'Active',
+                                                            "class"=>"btn-active"
+                                                        ];
                                                     ?>
                                                     <style>
                                                         .expiring-soon-cls{
+                                                            width: auto !important;
+                                                            color: red !important;
+                                                        }
+                                                        .expiring-soon-cls:hover{
                                                             width: auto !important;
                                                             color: red !important;
                                                         }
