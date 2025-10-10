@@ -4791,6 +4791,11 @@ class ModuleController extends CI_Controller
 
         $financial_year = $this->input->post('financial_year');
 
+        //@kiran@08102025 - 396353 - License expiring message flashing on Module and correction of date format for Project Detail
+        $expiring_soon = $this->input->post('expiring_soon');
+        $expiring_soon = isset($expiring_soon) && $expiring_soon == "1" ? $expiring_soon : '0';
+        //End
+
         //@kiran@01042025#moduledetailnewrow
         $alreadyData = null;
         if ($module_details_id) {
@@ -4836,6 +4841,7 @@ class ModuleController extends CI_Controller
                 // "company_spoc2" => $company_spoc_2 ?? null,
                 "amc_module_type" => $amc_module_type ?? null,
                 "last_amc_date" => $last_amc_date ?? null,
+                "expiring_soon" => $expiring_soon, //@kiran@08102025 - 396353 - License expiring message flashing on Module and correction of date format for Project Detail
                 "updated_at" => CURRENT_DATETIME,
             );
 
@@ -4889,6 +4895,7 @@ class ModuleController extends CI_Controller
                 // "company_spoc2" => $company_spoc_2 ?? null,
                 "amc_module_type" => $amc_module_type ?? null,
                 "last_amc_date" => $last_amc_date ?? null,
+                "expiring_soon" => $expiring_soon, //@kiran@08102025 - 396353 - License expiring message flashing on Module and correction of date format for Project Detail
                 "created_at" => CURRENT_DATETIME,
                 "updated_at" => CURRENT_DATETIME,
             );

@@ -1,4 +1,7 @@
 <?php
+$isDefaultAnsAccept = $other_data->is_defaultans_accept; //@mitesh@09012025 #isDefaultAnsAccept
+$drillDownEnabledAnswerTypes = (isset($other_data->drilldown_enabled_answer_types) && $other_data->drilldown_enabled_answer_types) ? $other_data->drilldown_enabled_answer_types : []; //@mitesh@20052025#DrillDown-API-Json-Fields-Dynamic
+
 $cssClass = ""; 
 $questionDisableClass = ""; 
 if ($value->is_rpn_question) {
@@ -428,6 +431,8 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                     ?>
                 <?php
                 } else if ($value->fvf_main_field_type == "Dropdown") {
+                    //@mitesh@09102025#$processTerminationExistFlag => Identify which dropdown has termination exist. if exist then it will check for option level
+                    $processTerminationExistFlag = in_array(1, array_column($value->field_options, 'is_process_termination')) ? 1 : 0;
                     //@mitesh@27022025#ProcessTermination - added data-question-sequence attribute 
                 ?>
                     <select
@@ -443,6 +448,7 @@ if ((isset($show_save_as_draft) && $show_save_as_draft) || (isset($is_audit_edit
                         maxqnum="<?= $value->fvf_max_question_number; ?>"
                         data-question-count="<?= $question_count + 1 ?>"
                         is_answer_remark_required="<?= $value->is_answer_remark_required ?>"
+                        processTerminationExistFlag="<?=$processTerminationExistFlag?>"
                         answerRemark="<?= $answerRemark ?>"
                         uniqueSectionCount="<?= $uniqueSectionCount ?>"
                         required>

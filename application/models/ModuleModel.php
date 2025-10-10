@@ -1966,6 +1966,29 @@ Class ModuleModel extends CI_Model
         }
     }
     // end
+
+    //@kiran@08102024 - 396353 - License expiring message flashing on Module and correction of date format for Project Detail
+    public function getLicenseExpiringMsg($module_id){
+        $licenseData = $this->db->select("module_id,expiring_soon")
+            ->from('module_details')
+            ->where('module_id', $module_id)
+            ->where("(deleted_at = '0000-00-00 00:00:00' OR deleted_at IS NULL)")
+            ->order_by('id', 'DESC')
+            ->limit(1)
+            ->get()
+            ->row();
+        return $licenseData && $licenseData->expiring_soon == 1 ? 
+            [
+                "label"=>'Expiring Soon',
+                "class"=>"btn-active expiring-soon-cls"
+            ] : 
+            [
+                "label"=>'Active',
+                "class"=>"btn-active"
+            ];
+    }
+    //end
+
 }
 
 ?>
