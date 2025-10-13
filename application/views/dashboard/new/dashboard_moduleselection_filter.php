@@ -145,7 +145,38 @@
                                                             //end@kiran@16072025
                                                         ?>
                                                     </p>
-                                                    <button class="btn btn-active mt-0 float-right mr-0"> Active</button>
+
+                                                    <!-- //@kiran@10102025 - 396353 - License expiring message flashing on Module and correction of date format for Project Detail -->
+                                                    <?php
+                                                        $licenseExpiringMsg = $value->expiring_soon == 1 ? 
+                                                        [
+                                                            "label"=>'Expiring Soon',
+                                                            "class"=>"expiring-soon-cls btn-active"
+                                                        ] : 
+                                                        [
+                                                            "label"=>'Active',
+                                                            "class"=>"btn-active"
+                                                        ];
+                                                    ?>
+                                                    <style>
+                                                        .expiring-soon-cls{
+                                                            width: auto !important;
+                                                            color: #a64d50 !important;
+                                                            background: #f6cfd3 !important;
+                                                            font-weight: bold;
+                                                            padding-left: 15px;
+                                                            padding-right: 15px;
+                                                        }
+                                                        button.btn-active.expiring-soon-cls:hover{
+                                                            width: auto !important;
+                                                            color: #a64d50 !important;
+                                                            background: #f6cfd3 !important;
+                                                            font-weight: bold;
+                                                        }
+                                                    </style>
+                                                    <button class="btn <?=$licenseExpiringMsg['class'];?> mt-0 float-right mr-0"><?=$licenseExpiringMsg['label'];?></button>
+                                                    <!-- end -->
+                                                     
                                                 </div>
                                             </div>
                                         </a>
