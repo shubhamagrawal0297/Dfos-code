@@ -772,15 +772,15 @@ PHP;
             $extension = array_pop($parts); // Get the last part as extension
             $name = implode('', $parts);   // Rejoin the rest as filename
             $name = rtrim($name, "txt");
+            $api_name = strtolower(preg_replace('/[^A-Za-z0-9_]/', '', $name)); // Clean to alphanumeric + underscores
             $api_name = $name . date('Ymd_His') . '.txt'; // Append timestamp to ensure uniqueness
         } else {
             $api_name = rtrim($api_name, "txt");
+            $api_name = strtolower(preg_replace('/[^A-Za-z0-9_]/', '', $api_name)); // Clean to alphanumeric + underscores
             // No extension found, append default extension
             $api_name = $api_name . date('Ymd_His') . '.txt'; // Append timestamp to ensure uniqueness
         }
         
-        $api_name = strtolower(preg_replace('/[^A-Za-z0-9_]/', '', $api_name)); // Clean to alphanumeric + underscores
-
         if($edit_file && $edit_file != ''){
             $api_name = $edit_file; // Use existing file name for edits
         }
