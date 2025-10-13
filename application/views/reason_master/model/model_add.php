@@ -185,7 +185,7 @@ $this->load->view("layout/header");
 base_url = '<?=site_url();?>';
 function ajaxTableLoad(is_filter=null){    
 	var offset_start = 0;
-	var page_limit = 0;
+	var page_limit = 50;
 	var pdf_url = base_url+"admin/model/qr/pdf?offset=0&limit=50";
     $('#sample_1').dataTable({
        	order: [],
@@ -234,16 +234,32 @@ function ajaxTableLoad(is_filter=null){
             "info": '_START_ - _END_ of _TOTAL_ items',
         },
         pageLength: 50,
+		initComplete: function() {
+        //  Append the QR button once the table initializes
+			$("div.dt-buttons").append(
+				'<a href="javascript:void(0)" class="btn btn-white" rel="0" data-id="50" id="qrcode-btn">' +
+				'<img src="' + site_url + 'assets/image_used/Group 1181.svg" width="16px" style="margin-right:8px;"> QR Code PDF</a>'
+			);
+		},
+
 		"drawCallback": function( settings ) {
 			// console.log("page lenght = "+settings.oAjaxData.length);
 			page_limit = settings.oAjaxData.length;
 			offset_start = settings.oAjaxData.start;
 			var pdf_url = base_url+"admin/model/qr/pdf?offset="+offset_start+"&limit="+page_limit;
-			$("#qrcode-btn").attr("href", pdf_url);
+			if ($('#qrcode-btn').length) {
+				$('#qrcode-btn')
+					.attr('rel', offset_start)
+					.attr('data-id', page_limit);
+					// .attr('href', pdf_url);
+			} else {
+				console.warn('QR Code button not found in DOM');
+			}
+			// $("#qrcode-btn").attr("href", pdf_url);
         },
-	   	initComplete: function(){
-	      	$("div.dt-buttons").append('<a href="'+pdf_url+'" class="btn btn-white" id="qrcode-btn" > <img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> QR Code PDF</a>');           
-	   	},       
+	   	// initComplete: function(){
+	    //   	$("div.dt-buttons").append('<a href="javascript:void(0)" class="btn btn-white" rel="' + offset_start + '" data-id="' + offset_start + '"  id="qrcode-btn" > <img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> QR Code PDF</a>');           
+	   	// },       
         "lengthMenu": [ 10, 20, 50 , 100 , 200 , 500 ,1000,2000],
         "bSort":false,
         'processing': true,
@@ -394,24 +410,8 @@ function ajaxTableLoad(is_filter=null){
 		});
 	});
 
-	// function model_status(thisStatus) {
-    //     var model_id = $(thisStatus).attr("rel");
-    //     status = thisStatus.checked == true ? 'Enable' : 'Disable';
-    //     var csrf_token = '<?= $this->security->get_csrf_hash(); ?>';
-    //     $.ajax({
-    //         type: 'POST',
-    //         url: site_url + 'admin/reason_master/ReasonMasterController/modelStatusChange',
-    //         data: {
-    //             status: status,
-    //             id: model_id,
-    //             'csrf_token': csrf_token
-    //         },
-    //         success: function(data) {}
-    //     });
-
-    // }
-		// @Nilesh@16082024##- model status chagnes 
-	//function model_status(thisStatus) {
+	
+	// @Nilesh@16082024##- model status chagnes 
 	$(document).on('change', '.model_status', function(e) {
 		e.preventDefault(); // Prevent immediate toggle
     	var $this = $(this);
@@ -536,6 +536,46 @@ function ajaxTableLoad(is_filter=null){
 			$(divRow).remove();
 		}
 	}
+</script>
+
+<script>
+	//  Works even for dynamically created buttons
+	$(document).on("click", "#qrcode-btn", function() {
+		let offset_start = $(this).attr('rel');
+		let page_limit   = $(this).attr('data-id');
+
+		// console.log("QR Button clicked");
+		// console.log("Offset:", offset_start, "Limit:", page_limit);
+
+		// Example: open the PDF in a new tab
+		var pdf_url = base_url + "admin/model/qr/pdf?offset=" + offset_start + "&limit=" + page_limit;
+
+		// Select all checked checkboxes
+		const checkedCheckboxes = Array.from(document.querySelectorAll('.rowCheckbox:checked'));
+
+		// Map the checked checkboxes into an array of objects
+		const selectedData = checkedCheckboxes.map(cb => ({
+			mould_id: cb.getAttribute('rel') // `rel` attribute
+		}));
+
+		// Output the resulting array
+		
+
+		var mould_id = String(Array.from(document.querySelectorAll('.rowCheckbox:checked')).map(cb => cb.getAttribute('rel')));
+
+
+		// console.log(mould_id);
+
+		if (mould_id.length > 0) {
+			var pdf_url = base_url + "admin/model/qr/pdf?mould_ids= " + mould_id;
+		}else{
+			// Example: open the PDF in a new tab
+			var pdf_url = base_url + "admin/model/qr/pdf?offset=" + offset_start + "&limit=" + page_limit;
+		}
+		
+		window.open(pdf_url);
+	});
+
 </script>
 
 

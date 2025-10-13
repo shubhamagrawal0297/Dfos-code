@@ -788,7 +788,10 @@ class FormQuestionNewControllerApi extends REST_Controller
                 $this->db->where("ans.fvf_section_id", $arg->section_id);
             endif;
             $this->db->group_by('fvfms.fvf_section_id');
-            $this->db->group_by('ans.section_repeat_id');
+            //@kiran@07102025 - Bug - While Submission, showing double/repeated sections Dabur dfos.co
+            //$this->db->group_by('ans.section_repeat_id');
+            $this->db->group_by('IFNULL(ans.section_repeat_id, 0)');
+            //end@kiran
             //$this->db->order_by('fvfms.order_sequence', 'asc');
             $this->db->order_by("CASE WHEN (fvfms.order_sequence = 0 OR fvfms.order_sequence IS NULL) THEN fvfms.fvf_section_id ELSE fvfms.order_sequence END", "ASC"); //@kiran@13052025-Bug - Hero - While cloning check sheet, sequence of sections is getting changed
             $res = $this->db->get();

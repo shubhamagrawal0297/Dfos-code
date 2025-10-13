@@ -581,6 +581,18 @@ PHP;
         // }   
         
         // Save as a file
+        $path = "uploads/apis";
+        $directories = explode('/', $path);
+        $fixpath = FCPATH; // Adjust the base path as per your requirement
+        foreach ($directories as $directory) {
+            $fixpath .= $directory . '/';
+            $indexPath = $fixpath . 'index.html';
+            if (!file_exists($indexPath)) {
+                $indexContent = '<!DOCTYPE html><html><head><title>403 Forbidden</title></head><body><p>Directory access is forbidden.</p></body></html>';
+                write_file($indexPath, $indexContent);
+            }
+        }
+
         $save_path = FCPATH . "uploads/apis/"; // Ensure this directory exists and is writable
         if (!is_dir($save_path)) {
             if (!mkdir($save_path, 0777, true)) {
@@ -1020,15 +1032,16 @@ PHP;
             $parts = explode('.', $api_name);
             $extension = array_pop($parts); // Get the last part as extension
             $name = implode('', $parts);   // Rejoin the rest as filename
-            
+            $name = rtrim($name, "txt");
+            $api_name = strtolower(preg_replace('/[^A-Za-z0-9_]/', '', $name)); // Clean to alphanumeric + underscores
             $api_name = $name . date('Ymd_His') . '.txt'; // Append timestamp to ensure uniqueness
         } else {
+            $api_name = rtrim($api_name, "txt");
+            $api_name = strtolower(preg_replace('/[^A-Za-z0-9_]/', '', $api_name)); // Clean to alphanumeric + underscores
             // No extension found, append default extension
             $api_name = $api_name . date('Ymd_His') . '.txt'; // Append timestamp to ensure uniqueness
         }
-
-        $api_name = strtolower(preg_replace('/[^A-Za-z0-9]/', '', $api_name));
-
+        
         if($edit_file && $edit_file != ''){
             $api_name = $edit_file; // Use existing file name for edits
         }
@@ -1041,6 +1054,19 @@ PHP;
             "user_id"     => $this->user_id ?? 0,    // replace with your session value
         );
         //echo '<pre>';print_r($insert_data);exit;
+
+        $path = "uploads/botApis";
+        $directories = explode('/', $path);
+        $fixpath = FCPATH; // Adjust the base path as per your requirement
+        foreach ($directories as $directory) {
+            $fixpath .= $directory . '/';
+            $indexPath = $fixpath . 'index.html';
+            if (!file_exists($indexPath)) {
+                $indexContent = '<!DOCTYPE html><html><head><title>403 Forbidden</title></head><body><p>Directory access is forbidden.</p></body></html>';
+                write_file($indexPath, $indexContent);
+            }
+        }
+
         // Save as a file
         $save_path = FCPATH . "uploads/botApis/"; // Ensure this directory exists and is writable
 

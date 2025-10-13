@@ -39,9 +39,6 @@
         ?>
     </div>
     <?php
-    $isDefaultAnsAccept = $other_data->is_defaultans_accept; //@mitesh@09012025 #isDefaultAnsAccept
-    $drillDownEnabledAnswerTypes = (isset($other_data->drilldown_enabled_answer_types) && $other_data->drilldown_enabled_answer_types) ? $other_data->drilldown_enabled_answer_types : []; //@mitesh@20052025#DrillDown-API-Json-Fields-Dynamic
-    
     $isSameQuestion = false; // To check if same question is repeated in a section
     $previousQuestionId = ''; // To store the previous question id for comparison
     $uniqueQuestionCount = 0; // To keep track of unique questions in a section
@@ -121,7 +118,7 @@
         if(!$isSameQuestion)
         {
             ?>
-            <div id="questioncloneAppendDiv<?= $value_sec->fvf_section_id; ?>_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount?>_<?= $key ?>" style="width: 100%;"></div>
+            <div id="questioncloneAppendDiv<?= $value_sec->fvf_section_id; ?>_<?= $value->fvf_main_field_id; ?>_<?= $uniqueSectionCount?>_<?= $key ?>" style="<?= $columnstyle!="col-md-4"?'width: 100%;':''; ?>"></div>
             <?php if($value->is_repeat_question == 1) { ?>
             <div class="row col-md-12">
                 <div class="form-group m-form__group">

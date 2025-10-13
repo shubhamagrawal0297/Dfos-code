@@ -761,11 +761,11 @@ class ReasonMasterController extends CI_Controller
     /*@Nilesh @24/01/2024 */
     /*model qr code pdf generate*/
     public function modelQRPDF(){
+        $mould_ids = $this->input->get("mould_ids");
         $off_set = $this->input->get("offset");
         $limit = $this->input->get("limit");
-        $this->data['mould_list'] = $this->ReasonMasterModel->get_model_qr_data($this->company_id,$limit,$off_set);
+        $this->data['mould_list'] = $this->ReasonMasterModel->get_model_qr_data($this->company_id,$limit,$off_set,$mould_ids);
         // echo $this->db->last_query();
-        // echo "<pre>";print_r($this->data);exit();
         $this->load->view("reason_master/model/model_qr_code_pdf",$this->data);
     }
     /*end*/
