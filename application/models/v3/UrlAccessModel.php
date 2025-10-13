@@ -222,4 +222,14 @@ class UrlAccessModel extends CI_Model
             $this->redirectToDashboard();
         }
     }
+
+    public function canAccessDataAPI($user_id){
+        $specialAccessData = $this->db->query("SELECT special_access FROM users WHERE user_id = ".$user_id)->row();
+        if($specialAccessData && isset($specialAccessData->special_access) && $specialAccessData->special_access)
+        {
+            $specialAccessData = json_decode($specialAccessData->special_access);
+            return $specialAccessData;
+        }
+        return false;
+    }
 }

@@ -381,7 +381,38 @@ if($module_id){
                             } else{
                                 $userRole = array(2);
                             }?>
-                            <?php if (in_array($user_role, $userRole)) : ?>
+                            <?php if (in_array($user_role, $userRole)) : 
+                               
+                               $can_access_data_api = true;
+                               $can_access_external_bot_api = true;
+
+                               if($user_role == 7)
+                               {
+                                    $can_access_data_api = false;
+                                    $can_access_external_bot_api = false;
+
+                                    $specialAccessData = $this->db->query("SELECT special_access FROM users WHERE user_id = ".$this->user_id)->row();
+                                    if($specialAccessData && isset($specialAccessData->special_access) && $specialAccessData->special_access)
+                                    {
+                                        $specialAccessData = json_decode($specialAccessData->special_access);
+                                        if(isset($specialAccessData->can_access_data_api) && $specialAccessData->can_access_data_api == 1)
+                                        {
+                                            $can_access_data_api = true;
+                                        }
+                                        if(isset($specialAccessData->can_access_external_bot_api) && $specialAccessData->can_access_external_bot_api == 1)
+                                        {
+                                            $can_access_external_bot_api = true;
+                                        }
+                                        
+                                    }
+                                }
+                                
+                                ?>
+
+                                <?php
+                                if($can_access_data_api)
+                                {
+                                ?>
                                 <!-- @bhavesh22092025 - data api and external bot api -->
                                 <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
                                     <a href="<?= site_url('admin/data_api'); ?>" class="m-menu__link ">
@@ -392,6 +423,11 @@ if($module_id){
                                         <span class="m-menu__link-text">Data API</span>
                                     </a>
                                 </li>
+                                <?php
+                                }
+                                if($can_access_external_bot_api)
+                                {
+                                ?>
                                 <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
                                     <a href="<?= site_url('admin/bot_external_api'); ?>" class="m-menu__link ">
                                         <i class="m-menu__link-bullet">
@@ -402,6 +438,9 @@ if($module_id){
                                     </a>
                                 </li>
                                 <!-- @bhavesh22092025 End  -->
+                                <?php
+                                }
+                                ?>
                             <?php endif; ?>
                         </ul>
                     </div>
