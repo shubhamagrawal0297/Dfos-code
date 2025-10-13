@@ -320,6 +320,18 @@ PHP;
         // }   
 
         // Save as a file
+        $path = "uploads/apis";
+        $directories = explode('/', $path);
+        $fixpath = FCPATH; // Adjust the base path as per your requirement
+        foreach ($directories as $directory) {
+            $fixpath .= $directory . '/';
+            $indexPath = $fixpath . 'index.html';
+            if (!file_exists($indexPath)) {
+                $indexContent = '<!DOCTYPE html><html><head><title>403 Forbidden</title></head><body><p>Directory access is forbidden.</p></body></html>';
+                write_file($indexPath, $indexContent);
+            }
+        }
+
         $save_path = FCPATH . "uploads/apis/"; // Ensure this directory exists and is writable
         if (!is_dir($save_path)) {
             if (!mkdir($save_path, 0777, true)) {
@@ -780,6 +792,19 @@ PHP;
             "user_id"     => $this->user_id ?? 0,    // replace with your session value
         );
         //echo '<pre>';print_r($insert_data);exit;
+
+        $path = "uploads/botApis";
+        $directories = explode('/', $path);
+        $fixpath = FCPATH; // Adjust the base path as per your requirement
+        foreach ($directories as $directory) {
+            $fixpath .= $directory . '/';
+            $indexPath = $fixpath . 'index.html';
+            if (!file_exists($indexPath)) {
+                $indexContent = '<!DOCTYPE html><html><head><title>403 Forbidden</title></head><body><p>Directory access is forbidden.</p></body></html>';
+                write_file($indexPath, $indexContent);
+            }
+        }
+
         // Save as a file
         $save_path = FCPATH . "uploads/botApis/"; // Ensure this directory exists and is writable
 
