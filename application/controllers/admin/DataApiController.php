@@ -25,6 +25,24 @@ class DataApiController extends CI_Controller
     // @bhavesh@18092025 - Data API
     public function dataAPI()
     {
+        $canAccessThis = true;
+        if($this->user_role == 7)
+        {
+            $canAccessThis = false;
+            $specialAccess = $this->UrlAccessModel->canAccessDataAPI($this->user_id);
+            if($specialAccess && isset($specialAccess->can_access_data_api) && $specialAccess->can_access_data_api == 1)
+            {
+                $canAccessThis = true;
+            }
+
+        }
+        
+        if(!$canAccessThis)
+        {
+            show_error('Access Forbidden', 403);
+            exit;
+        }
+
         $userRole = array(2);
         if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
             $userRole = array(2,7);
@@ -32,12 +50,13 @@ class DataApiController extends CI_Controller
         $this->UrlAccessModel->canAcessSettings($userRole); //@mitesh@14112024#brokenaccesscontrol
         $editFile = $this->input->get("file");
 
-        $data['list'] = $this->Sitefunction->fetchData(
-            "dataApi",
-            [
-                "deleted_at" => NULL
-            ],'', 'created_at', 'DESC'
-        );
+        $data['list'] = $this->db->query('select * from dataAPi where deleted_at IS NULL AND (company_id IS NULL OR company_id = '.$this->company_id.')')->result();
+        // $data['list'] = $this->Sitefunction->fetchData(
+        //     "dataApi",
+        //     [
+        //         "deleted_at" => NULL
+        //     ],'', 'created_at', 'DESC'
+        // );
 
          // If editing, load existing data
  
@@ -354,7 +373,7 @@ class DataApiController extends CI_Controller
             "name"          => $className,
             "description"   => $api_description,
             "query"         => $code,
-            //"company_id"  => $this->company_id ?? 0, // replace with your session value
+            "company_id"  => $this->company_id ?? 0, // replace with your session value
             "user_id"       => $this->user_id ?? 0,    // replace with your session value
             "method"        => $requested_method,
             "parameters"    => json_encode($this->input->post("argument_key") ?? []),
@@ -972,6 +991,24 @@ PHP;
 
     public function botExternalAPI()
     {
+        $canAccessThis = true;
+        if($this->user_role == 7)
+        {
+            $canAccessThis = false;
+            $specialAccess = $this->UrlAccessModel->canAccessDataAPI($this->user_id);
+            if($specialAccess && isset($specialAccess->can_access_external_bot_api) && $specialAccess->can_access_external_bot_api == 1)
+            {
+                $canAccessThis = true;
+            }
+
+        }
+        
+        if(!$canAccessThis)
+        {
+            show_error('Access Forbidden', 403);
+            exit;
+        }
+
         $userRole = array(2);
         if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
             $userRole = array(2,7);
@@ -979,12 +1016,14 @@ PHP;
         $this->UrlAccessModel->canAcessSettings($userRole); //@bhavesh@25092025#brokenaccesscontrol
         $editFile = $this->input->get("file");
 
-        $data['list'] = $this->Sitefunction->fetchData(
-            "externalBotApi",
-            [
-                "deleted_at" => NULL
-            ],'', 'created_at', 'DESC'
-        );
+        $data['list'] = $this->db->query('select * from externalBotApi where deleted_at IS NULL AND (company_id IS NULL OR company_id = '.$this->company_id.') ORDER BY created_at DESC')->result();
+        
+        // $data['list'] = $this->Sitefunction->fetchData(
+        //     "externalBotApi",
+        //     [
+        //         "deleted_at" => NULL
+        //     ],'', 'created_at', 'DESC'
+        // );
 
         if($editFile && $editFile != ''){ 
             // Load the file content for editing
@@ -1052,6 +1091,7 @@ PHP;
             "description" => $api_description,
             "query"       => $code,
             "user_id"     => $this->user_id ?? 0,    // replace with your session value
+            "company_id"     => $this->company_id ?? 0,    // replace with your session value
         );
         //echo '<pre>';print_r($insert_data);exit;
 
