@@ -391,20 +391,20 @@ if($module_id){
                                     $can_access_data_api = false;
                                     $can_access_external_bot_api = false;
 
-                                    $specialAccessData = $this->db->query("SELECT special_access FROM users WHERE user_id = ".$this->user_id)->row();
-                                    if($specialAccessData && isset($specialAccessData->special_access) && $specialAccessData->special_access)
-                                    {
-                                        $specialAccessData = json_decode($specialAccessData->special_access);
-                                        if(isset($specialAccessData->can_access_data_api) && $specialAccessData->can_access_data_api == 1)
-                                        {
-                                            $can_access_data_api = true;
-                                        }
-                                        if(isset($specialAccessData->can_access_external_bot_api) && $specialAccessData->can_access_external_bot_api == 1)
-                                        {
-                                            $can_access_external_bot_api = true;
-                                        }
+                                    $specialAccessData = $this->db->query("SELECT special_access FROM users WHERE user_id = ".$user_id)->row();
+                                    // if($specialAccessData && isset($specialAccessData->special_access) && $specialAccessData->special_access)
+                                    // {
+                                    //     $specialAccessData = json_decode($specialAccessData->special_access);
+                                    //     if(isset($specialAccessData->can_access_data_api) && $specialAccessData->can_access_data_api == 1)
+                                    //     {
+                                    //         $can_access_data_api = true;
+                                    //     }
+                                    //     if(isset($specialAccessData->can_access_external_bot_api) && $specialAccessData->can_access_external_bot_api == 1)
+                                    //     {
+                                    //         $can_access_external_bot_api = true;
+                                    //     }
                                         
-                                    }
+                                    // }
                                 }
                                 
                                 ?>
