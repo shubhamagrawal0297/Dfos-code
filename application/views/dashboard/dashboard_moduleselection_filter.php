@@ -172,7 +172,24 @@
                                         </a>
                                     <?php } ?>
                                 </div>
-                                <div class="big line-height-4 center truncate-block overflow-hidden break-word no-user-select text-black" style="height: 4.5em;font-size: 14px;margin-top: 10px; "><?= $value->module_name; ?></div>
+                                <div class="big line-height-4 center truncate-block overflow-hidden break-word no-user-select text-black" style="height: 4.5em;font-size: 14px;margin-top: 10px; ">
+                                    <?= $value->module_name; ?>
+                                    <!-- //@kiran@10102025 - 396353 - License expiring message flashing on Module and correction of date format for Project Detail -->
+                                    <?php
+                                        if($value->expiring_soon == 1):
+                                    ?>
+                                    <style>
+                                        .expiring-soon-cls{
+                                            width: auto !important;
+                                            color: red !important;
+                                            background: none;
+                                            width: 100% !important;
+                                        }
+                                    </style>
+                                    <button class="btn btn-active expiring-soon-cls mt-0 float-right mr-0 pt-0">Expiring Soon</button>
+                                    <?php endif;?>
+                                    <!-- end -->
+                                </div>
                             </div>
                     <?php }
                     }
