@@ -379,7 +379,7 @@ if($module_id){
                             if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
                                 $userRole = array(2,7);
                             } else{
-                                $userRole = array(2);
+                                $userRole = array(2,7);
                             }?>
                             <?php if (in_array($user_role, $userRole)) : 
                                
