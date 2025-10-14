@@ -24,7 +24,7 @@ $this->load->view("layout/header");
                 <div class="m-portlet__head-title">
                     <h3 class="m-portlet__head-text">
                         <!-- Setup Proxy Date and SKU -->
-                         Setup Infra Controls
+                         Setup Infra Controls ( <?=$mainform_data->fvf_main_form_name;?> )
                     </h3>
                 </div>
             </div>
