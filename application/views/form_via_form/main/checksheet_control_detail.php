@@ -244,7 +244,7 @@ if ($mainform_data->is_secondary == '1') {
                         style="display: <?= $mainform_data->is_section_wise_audit == '1' ? 'block' : 'none'; ?>;">
                         <span class="m-switch m-switch--outline m-switch--warning">
                             <label>
-                                <input type="checkbox" name="is_section_show"
+                                <input type="checkbox" name="is_section_show" id="is_section_show"
                                     <?= $mainform_data->is_section_show == '1' ? 'checked' : ''; ?>>
                                 <span></span>
                             </label>
@@ -254,6 +254,23 @@ if ($mainform_data->is_secondary == '1') {
                             <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
                         </button>
                     </div>
+
+                    <!-- //@kiran@14102025#checksheetofflineapi - 393112 - Complete Audit in Local Draft in Mobile App (Offline Mode) -->
+                    <div class="form-group m-form__group col-md-3 switch-wrapper p-2 <?= $mainform_data->is_section_show == '1' ? 'd-flex' : 'none'; ?> is_checksheet_offline"
+                        style="display: <?= $mainform_data->is_section_wise_audit == '1' ? 'block' : 'none'; ?>;">
+                        <span class="m-switch m-switch--outline m-switch--warning">
+                            <label>
+                                <input type="checkbox" name="is_checksheet_offline"
+                                    <?= $mainform_data->is_checksheet_offline == '1' ? 'checked' : ''; ?>>
+                                <span></span>
+                            </label>
+                        </span>
+                        <span class="switch-label">Is Checksheet Offline Available</span>
+                        <button type="button" class="info" data-trigger="focus" data-toggle="m-popover" data-content="This column indicates whether a checksheet is available for offline audit submission (1 as offline available).">
+                            <img src="<?= site_url(); ?>assets/image_used/info-circle-gray.svg" />
+                        </button>
+                    </div>
+                    <!-- end@kiran -->
 
                     <div class="form-group m-form__group col-md-3 switch-wrapper p-2 d-flex">
                         <span class="m-switch m-switch--outline m-switch--warning">
@@ -1523,6 +1540,19 @@ if ($mainform_data->is_secondary == '1') {
             $(".is_section_show").removeClass("d-flex");
         }
     });
+
+    //@kiran@14102025#checksheetofflineapi - 393112 - Complete Audit in Local Draft in Mobile App (Offline Mode)
+    $(document).on("change", "#is_section_show", function() {
+        if ($(this).is(":checked")) {
+            $(".is_checksheet_offline").css("display", "block");
+            $(".is_checksheet_offline").addClass("d-flex");
+        } else {
+            $(".is_checksheet_offline").css("display", "none");
+            $(".is_checksheet_offline").removeClass("d-flex");
+        }
+    });
+    //end@kiran
+
 </script>
 
 <script type="text/javascript">
