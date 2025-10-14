@@ -215,7 +215,7 @@ Class Form_ncassign_model extends CI_Model {
     public function validateAdminEditApprovalForm($audit_id,$form_id){
         $isAdminEditAprForm = $this->findAdminEditApprovalForm(['main_form_id'=>$form_id]);
         if(!$isAdminEditAprForm){
-            return true; //If no admin edit & approval form is assigned then return true
+            return false; //If no admin edit & approval form is assigned then return false , allow repeat question without condition related to ITC adminform
         }
         //Check Admin Edit & approval form is submitted or not
         $this->db->select('fvf_main_audit_id');
