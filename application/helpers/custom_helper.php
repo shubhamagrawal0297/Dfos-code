@@ -227,3 +227,10 @@ if (!function_exists('getFavIcon')) { //@mitesh@18032025 - For Login and other p
         return site_url("assets/image_used/logo_login.png");
     }
 }
+
+if (!function_exists('canAccess')) { //@mitesh@18032025 - For Login and other page logo URL
+    function canAccess()
+    {
+        return site_url("assets/image_used/logo_login.png");
+    }
+}

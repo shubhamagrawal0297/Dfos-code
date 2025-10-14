@@ -24,7 +24,16 @@ class DynamicDataApiController extends REST_Controller
     
     public function drillDown_post($filename)
     {
-        $this->_execute_api($filename, 'POST');
+        $user_token = $this->input->post("token") ?? $this->input->get("token");
+        $user_id    = $this->input->post("user_id") ?? $this->input->get("user_id");
+        $this->_execute_api($filename, 'POST', $user_token, $user_id);
+    }
+
+    public function validation_post($filename)
+    {
+        $user_token = $this->input->post("token") ?? $this->input->get("token");
+        $user_id    = $this->input->post("user_id") ?? $this->input->get("user_id");
+        $this->_execute_api($filename, 'POST', $user_token, $user_id);
     }
     
     public function execute_put($filename)

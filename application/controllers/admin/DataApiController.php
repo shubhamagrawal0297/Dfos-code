@@ -25,19 +25,35 @@ class DataApiController extends CI_Controller
     // @bhavesh@18092025 - Data API
     public function dataAPI()
     {
-        $userRole = array(2);
-        if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
-            $userRole = array(2,7);
+        $canAccessThis = true;
+        if($this->user_role == 7)
+        {
+            $canAccessThis = false;
+            $specialAccess = $this->UrlAccessModel->canAccessDataAPI($this->user_id);
+            if($specialAccess && isset($specialAccess->can_access_data_api) && $specialAccess->can_access_data_api == 1)
+            {
+                $canAccessThis = true;
+            }
+
         }
+        
+        if(!$canAccessThis)
+        {
+            show_error('Access Forbidden', 403);
+            exit;
+        }
+
+        $userRole = $this->user_role;
         $this->UrlAccessModel->canAcessSettings($userRole); //@mitesh@14112024#brokenaccesscontrol
         $editFile = $this->input->get("file");
 
-        $data['list'] = $this->Sitefunction->fetchData(
-            "dataApi",
-            [
-                "deleted_at" => NULL
-            ],'', 'created_at', 'DESC'
-        );
+        $data['list'] = $this->db->query('select * from dataAPi where deleted_at IS NULL AND (company_id IS NULL OR company_id = '.$this->company_id.')')->result();
+        // $data['list'] = $this->Sitefunction->fetchData(
+        //     "dataApi",
+        //     [
+        //         "deleted_at" => NULL
+        //     ],'', 'created_at', 'DESC'
+        // );
 
          // If editing, load existing data
  
@@ -49,8 +65,17 @@ class DataApiController extends CI_Controller
                 die("File not found: " . $file_path . " Error: " . print_r(error_get_last(), true));
             }
             $fileContent = file_get_contents($file_path);
-            $userQuery = $this->extractQuery($fileContent);
+            $queryCode = $this->extractQuery($fileContent);
+            $userQuery = ''; // Initialize user query variable
+            if ($queryCode) {
+                foreach ($queryCode as $query) {
+                    $userQuery .= '<!-- Write your query here -->' . PHP_EOL . $query . PHP_EOL . '<!-- End your query -->' . PHP_EOL;
+                }
+            }
+            
             // If no query found, set a default message
+            $additionalCode = $this->extractAdditionalCode($fileContent);
+            $userFormCode = $this->extractUserFormCode($fileContent);
             $fileParts = explode('.', $editFile);
             $className = ucfirst($fileParts[0]);
             $fetchData = $this->Sitefunction->fetchDataSingleRow(
@@ -62,10 +87,10 @@ class DataApiController extends CI_Controller
                 "request_type" => $fetchData->method ?? '',
                 "parameters"   => $fetchData->parameters ?? '[]',
                 "description"  => $fetchData->description ?? '',
-                "code"         => $userQuery ? '<!-- Write your query here!--> \n<!-- eg: Select * from users --> \n' . $userQuery : '<!-- Write your query here!--> \n<!-- eg: Select * from users -->'
-            );
+                "code"         => ($fetchData->method == 'VALIDATION' ? PHP_EOL .'<!-- Write form data -->' . PHP_EOL . $userFormCode . PHP_EOL . '<!-- End form data -->' : '') . PHP_EOL . $userQuery . ($fetchData->method == 'VALIDATION' ? PHP_EOL .'<!-- Write your condition here -->' . PHP_EOL . $additionalCode . PHP_EOL . '<!-- End your condition -->' . PHP_EOL : "" )
+            ); 
         }
-        
+        //echo '<pre>';print_r($editData);die;
         $this->load->view("module/module_new/data_api", ["edit_data" => $editData ?? '', 'list' => $data['list'] ]);
     }
 
@@ -93,8 +118,37 @@ class DataApiController extends CI_Controller
     // Extract the SQL query from the provided code content.
     function extractQuery($content)
     {
-        if (preg_match('/\$query\s*=\s*"(.*?)";/s', $content, $matches)) {
-            return trim($matches[1]);
+        if (preg_match_all('/\$query\d*\s*=\s*"(.*?)";/s', $content, $matches)) {
+            $snippets = array_map('trim', $matches[1]);
+            return $snippets;
+        }
+        return '';
+    }
+
+    // Extract the condition from the provided code content.
+    function extractAdditionalCode($content)
+    {
+        if (preg_match('/\/\/\s*Write your condition here(.*?)\/\/\s*End your condition/s', $content, $matches)) {
+            //return trim($matches[1]);
+
+            // Pattern that matches any combination of these statements
+            $pattern = '/(?:\s*http_response_code\([^)]*\);|\s*header\([^)]*\);|\s*echo\s+json_encode\([^;]*\);|\s*(?:die|exit);)+/';
+            $cleanCode = preg_replace($pattern, '', $matches[1]);
+
+            return trim($cleanCode);
+        }
+        return '';
+    }
+
+    // Extract the user form data from the provided code content.
+    function extractUserFormCode($content)
+    {
+        if (preg_match('/\/\/\s*Write form data(.*?)\/\/\s*End form data/s', $content, $matches)) {
+            if ($matches[1]) {
+                if (preg_match("/\\\$userJson\s*=\s*json_decode\s*\(\s*([\"'])(.*?)\\1\s*\)\s*;/s", $matches[1], $jsonCode)) {
+                    return trim($jsonCode[2]);
+                }
+            }
         }
         return '';
     }
@@ -102,10 +156,7 @@ class DataApiController extends CI_Controller
     //This method will save the API code to a file wrapped in a boilerplate template
     public function DataAPIStore()
     {
-        $userRole = array(2);
-        if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
-            $userRole = array(2,7);
-        }
+        $userRole = $this->user_role;
         $this->UrlAccessModel->canAcessSettings($userRole); //@mitesh@14112024#brokenaccesscontrol
         // Retrieve form data
         
@@ -116,7 +167,7 @@ class DataApiController extends CI_Controller
         $requested_method = $this->input->post("request_type") ?? 'GET';
         
          // Validate request method        
-        if(!in_array($requested_method, ['GET', 'POST', 'PUT', 'DELETE'])) {
+        if(!in_array($requested_method, ['GET', 'POST', 'PUT', 'VALIDATION', 'DELETE'])) {
             die("Invalid request type specified.");
         }
 
@@ -172,14 +223,151 @@ class DataApiController extends CI_Controller
 
         // Replace placeholder with actual user code
         $code = trim(str_replace('<?php', '', $code)); // Remove any existing PHP tags from user code
-        $code = $this->removeCommentLines($code);
+        $modifiedCode = "";     // Initialize modified code variable for condition handling
+        $formData = "";
+        $querySections = '';
+        if ($requested_method == 'VALIDATION') {
+            // Extract Query
+            if (preg_match_all('/<!--\s*Write your query here\s*-->(.*?)<!--\s*End your query\s*-->/s', $code, $matches)) {
+                //$query = trim($matches[1]);
+                // $matches[1] will contain all snippets
+                $snippets = array_map('trim', $matches[1]);
+                $query = $snippets ?? '';
+            }
+
+            // Extract Condition
+            if (preg_match_all('/<!--\s*Write your condition here\s*-->(.*?)<!--\s*End your condition\s*-->/s', $code, $matches)) {
+                $condition = $matches[1];
+                //echo '<pre>';print_r($condition);die;
+                foreach ($condition as $cond) {
+                    // Pattern to match if conditions
+                    $pattern = '/if\s*\([^{]*\)\s*\{[^}]*\}/';
+                    if (preg_match($pattern, $cond)) {
+                        // Add JSON response inside the if block
+                        $modifiedCode .= preg_replace(
+                            '/(if\s*\([^{]*\)\s*\{)([^}]*)(\})/',
+                            '$1$2 http_response_code(400); header("Content-Type: application/json"); echo json_encode(["status" => "error", "message" => $message]);    die;  $3',
+                            $cond
+                        ) . "\n";
+                    }
+                }
+                // Pattern to match if conditions
+                // $pattern = '/if\s*\([^{]*\)\s*\{[^}]*\}/';
+
+                // if (preg_match($pattern, $condition)) {
+                //     // Add JSON response inside the if block
+                //     $modifiedCode = preg_replace(
+                //         '/(if\s*\([^{]*\)\s*\{)([^}]*)(\})/',
+                //         '$1$2 http_response_code(200); header("Content-Type: application/json"); echo json_encode(["status" => "success", "message" => $message]);    die;  $3',
+                //         $condition
+                //     );
+                    
+                //     //echo $modifiedCode;
+                // }
+            }
+
+            // Extract user code
+            if (preg_match('/<!--\s*Write form data\s*-->(.*?)<!--\s*End form data\s*-->/s', $code, $matches)) {
+                $formData = trim(stripslashes($matches[1]));
+            }
+
+            // If no query found, set a default message
+            // if (!$query || $query == '') {
+            //     die("No query found in the provided code for VALIDATION method.");
+            // }
+
+            // set code to just the query for wrapping in template
+            $i = 1;
+            foreach ($snippets as $snippet) {
+                //$code = $snippet; // Use the last snippet found
+                $querySections .= "
+                    \$query{$i} = \"{$snippet}\";
+                    \$trimmedQuery = ltrim(\$query{$i});
+
+                    \$queryResult{$i} = \$this->db->query(\$query{$i});
+                    // Check for database errors
+                    if (!\$queryResult{$i}) {
+                        http_response_code(500);
+                        header('Content-Type: application/json');
+                        echo json_encode([
+                            'status' => 'error',
+                            'message' => 'Database Error',
+                            'error' => \$this->db->error(),
+                            'data' => ['records' => []]
+                        ]);
+                        die;
+                    }
+
+                    \$data{$i} = \$queryResult{$i}->result_array();
+                    //log_message('debug', 'Validation_api Query Result: Data' . $i . ' ' . print_r(\$data{$i}, true));
+                    if(empty(\$data{$i})) {
+                        http_response_code(404);
+                        header('Content-Type: application/json');
+                        echo json_encode([
+                            'status' => 'error',
+                            'message' => 'No Data Found From Query..',
+                            'data' => ['records' => []]
+                        ]);
+                        die;
+                    }
+
+                    // Get all field names and values dynamically
+                    \$queryVal{$i} = '';
+                    //log_message('debug', 'Validation_api Query Result: Data' . $i . ' ' . print_r(\$data{$i}[0], true));
+                    foreach (\$data{$i}[0] as \$fieldName => \$fieldValue) {
+                        \$queryVal{$i} = \$fieldValue;
+
+                        //log_message('debug', 'Validation_api Query Result: QueryVal' . $i . ' ' . print_r(\$queryVal{$i}, true));
+                    }
+                ";
+                $i++;
+            }
+            //echo '<pre>';print_r(\$querySections);die;
+        }
+
+        // Clean up the code by removing comments
+        $code = $this->removeCommentLines(($requested_method == 'VALIDATION') ? $query : $code);
+
+        // If not validation api, wrap the query execution and response handling
+        if ($requested_method != 'VALIDATION') {
+            $querySections = "
+            \$query = \"{$code}\";
+            \$trimmedQuery = ltrim(\$query);
+
+            \$queryResult = \$this->db->query(\$query);
+            // Check for database errors
+            if (!\$queryResult) {
+                http_response_code(500);
+                header('Content-Type: application/json');
+                echo json_encode([
+                    'status' => 'error',
+                    'message' => 'Database Error',
+                    'error' => \$this->db->error(),
+                    'data' => ['records' => []]
+                ]);
+                die;
+            }
+
+            \$data = \$queryResult->result_array();
+            if(empty(\$data)){
+                http_response_code(404);
+                header('Content-Type: application/json');
+                echo json_encode([
+                    'status' => 'error',
+                    'message' => 'No Data Found..',
+                    'data' => ['records' => []]
+                ]);
+                die;
+            }   
+            ";
+        }
 
         // Insert into database
         $insert_data = array(
             "name"          => $className,
             "description"   => $api_description,
             "query"         => $code,
-            //"company_id"  => $this->company_id ?? 0, // replace with your session value
+            "company_id"  => $this->company_id ?? 0, // replace with your session value
             "user_id"       => $this->user_id ?? 0,    // replace with your session value
             "method"        => $requested_method,
             "parameters"    => json_encode($this->input->post("argument_key") ?? []),
@@ -218,64 +406,133 @@ class {$className}
             $this->user_id = $this->ci->input->get_request_header('user_id', TRUE);
         } 
     }
+
+    // Extract answer by field ID from JSON data
+    function getAnswerByFieldId($jsonData, $fieldId) {
+        $formData = json_decode($jsonData, true);
+        // loop through sections and questions to find the answer
+        foreach ($formData as $section) {
+            // loop through question_array which is an array of arrays
+            foreach ($section['question_array'] as $questionGroup) {
+                // loop through each question in the group
+                foreach ($questionGroup as $question) {
+                    // Check if the question has the desired field ID
+                    if ($question['fvf_main_field_id'] == $fieldId) {
+                        return $question['answer']; // Return the answer if found
+                    }
+                }
+            }
+        }
+        return null; // Return null if not found
+    }
+    
     public function index($token = "", $user_id="")
     {
-        $method = '{$requested_method}';
-
+        $method = '{$apiType}';
+        
         // Default GET method check
         if ($_SERVER['REQUEST_METHOD'] !== '{$requested_method}') {
             http_response_code(405);
+            header('Content-Type: application/json');
             echo json_encode(['status' => 'error', 'message' => "Method not allowed.", 'data' => ['records' => []] ]);
             die;
         }
 
         try {
             // Validate token
-            // $decodedToken = $this->Sitefunction->validateHeaderToken($this->token ?? $token, $this->user_id ?? $user_id);
-            // if (!$decodedToken) {
-            //     http_response_code(401);
-            //     echo json_encode(['status' => 'error', 'message' => "Invalid or expired token.", 'data' => ['records' => []] ]);
-            //     die;
-            // }
+            $decodedToken = $this->Sitefunction->validateHeaderToken($this->token ?? $token, $this->user_id ?? $user_id);
+            if (!$decodedToken) {
+                http_response_code(401);
+                header('Content-Type: application/json');
+                echo json_encode(['status' => 'error', 'message' => "Invalid or expired token.", 'data' => ['records' => []] ]);
+                die;
+            }
 
+            // Prepare arguments
+            if($method == 'VALIDATION') {
+                // Extract form data JSON from POST
+                $form_data = $this->ci->input->post('form_answer_json');
+                //log_message('debug', 'form_data JSON: ' . print_r($form_data, true));
+                 // Decode JSON to array and create variables dynamically
+                if ($form_data) {
+                    $form_data = json_decode($form_data, true);
+                    if (json_last_error() !== JSON_ERROR_NONE) {
+                        http_response_code(400);
+                        header('Content-Type: application/json');
+                        echo json_encode(['status' => 'error', 'message' => "Invalid JSON in form_answer_json.", 'data' => ['records' => []] ]);
+                        die;
+                    }
+                    foreach ($form_data as $key => $value) {
+                        // Sanitize keys to be valid variable names
+                        $safe_key = preg_replace('/[^a-zA-Z0-9_]/', '_', $key);
+                        $$safe_key = $value;
+                    }
+                }
+
+                if (empty($form_data)) {
+                    http_response_code(400);
+                    header('Content-Type: application/json');
+                    echo json_encode(['status' => 'error', 'message' => "form_answer_json cannot be empty for VALIDATION method.", 'data' => ['records' => []] ]);
+                    die;
+                }
+                //echo '<pre>';print_r($form_data);die;
+            }
+
+
+            // Prepare argument handling code if needed
             {$arguments_code}
             
             {$arguments_check_code}
 
-            // Example query logic (replace with your own)
-            $query = "{$userCode}";
-            $trimmedQuery = ltrim($query);
-            
+            // Write form data
+            if($method == 'VALIDATION') {
+                $userJson = json_decode('{$formData}');
+                if (json_last_error() !== JSON_ERROR_NONE) {
+                    http_response_code(400);
+                    header('Content-Type: application/json');
+                    echo json_encode(['status' => 'error', 'message' => "Invalid JSON in form data section.", 'data' => ['records' => []] ]);
+                    die;
+                }
+
+                // Example: Extract specific fields if needed
+                // $exampleField = $this->getAnswerByFieldId('{$formData}', 'example_field_id');
+                // You can extract more fields as needed using the getAnswerByFieldId method
+                // Use $userJson as needed in your query
+                // Loop through all items in userJson
+                foreach ($userJson as $obj) {
+                    foreach ($obj as $key => $fieldId) {
+                        $$key = $this->getAnswerByFieldId(json_encode($form_data), $fieldId);
+                    }
+                }
                 
-            // if (!preg_match('/^SELECT/i', $trimmedQuery)) {
-            //     http_response_code(400);
-            //     echo json_encode(['status' => 'error', 'message' => "Only SELECT queries are allowed."]);
-            //     die;
-            // }
-                
-            $queryResult = $this->db->query($query);
-            $data = $queryResult->result_array();
-            
-            if(empty($data)){
-                http_response_code(404);
-                echo json_encode([
-                    'status' => 'error',
-                    'message' => 'No Data Found..',
-                    'data' => ['records' => []]
-                ]);
-                die;
+                //log_message('debug', 'Validation_api: Var1 ' . print_r($var1, true));
+                //log_message('debug', 'Validation_api: Var2 ' . print_r($var2, true));
             }
+            // End form data
+
+            // Example query logic (replace with your own)
+            {$userCode}
+            
+
+            // Write your condition here
+            {$condition}
+            // End your condition
 
             $result = $data;
             if($method == 'POST') {
                 $result = ['status' => 'success', 'message' => 'Data fetched successfully!', 'data' => ['records' => $data]];
             }
+            if($method == 'VALIDATION') {
+                $result = ['status' => 'success', 'message' => 'Successfully!', 'data' => ['records' => [] ]];
+            }
             http_response_code(200);
+            header('Content-Type: application/json');
             echo json_encode($result);
             die;   
 
         } catch (Exception $e) {
             http_response_code(500);
+            header('Content-Type: application/json');
             echo json_encode(['status' => 'error', 'message' => $e->getMessage(), 'data' => ['records' => []] ]);
         }
     }
@@ -285,8 +542,9 @@ PHP;
         
         // Replace placeholder with actual user code
         $template = str_replace('{$className}', $className, $template);
-        $template = str_replace('{$requested_method}', $requested_method, $template);
-        $template = str_replace('{$userCode}', $code, $template);
+        $template = str_replace('{$requested_method}', $requested_method == 'VALIDATION' ? 'POST' : $requested_method, $template);
+        $template = str_replace('{$apiType}', $requested_method, $template);
+        $template = str_replace('{$userCode}', $querySections, $template);
         
         // Prepare argument handling code if needed
         $arguments   = $this->input->post("argument_key");
@@ -313,13 +571,41 @@ PHP;
         } else {
             $template = str_replace('{$arguments_check_code}', '', $template);
         }
+
+        // Prepare condition code if needed
+        if (!empty($modifiedCode)) {
+            //$condition_code = '';
+            //$condition_code .= 'if (!(' . $condition . ')) { http_response_code(400); echo json_encode([\'status\' => \'error\', \'message\' => "Condition failed.", \'data\' => [\'records\' => []] ]); die; }' . "\n";
+            $template = str_replace('{$condition}', $modifiedCode, $template);
+        } else {
+            $template = str_replace('{$condition}', '', $template);
+        }
+
+        // Prepare user condition code if needed
+        if (!empty($formData)) {
+            $template = str_replace('{$formData}', $formData, $template);
+        } else {
+            $template = str_replace('{$formData}', '', $template);
+        }
         
         // If editing, keep the same file name
         // if($edit_file && $edit_file != ''){
         //     $template = $code; // Use existing file name for edits
         // }   
-
+        
         // Save as a file
+        $path = "uploads/apis";
+        $directories = explode('/', $path);
+        $fixpath = FCPATH; // Adjust the base path as per your requirement
+        foreach ($directories as $directory) {
+            $fixpath .= $directory . '/';
+            $indexPath = $fixpath . 'index.html';
+            if (!file_exists($indexPath)) {
+                $indexContent = '<!DOCTYPE html><html><head><title>403 Forbidden</title></head><body><p>Directory access is forbidden.</p></body></html>';
+                write_file($indexPath, $indexContent);
+            }
+        }
+
         $save_path = FCPATH . "uploads/apis/"; // Ensure this directory exists and is writable
         if (!is_dir($save_path)) {
             if (!mkdir($save_path, 0777, true)) {
@@ -699,19 +985,36 @@ PHP;
 
     public function botExternalAPI()
     {
-        $userRole = array(2);
-        if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
-            $userRole = array(2,7);
+        $canAccessThis = true;
+        if($this->user_role == 7)
+        {
+            $canAccessThis = false;
+            $specialAccess = $this->UrlAccessModel->canAccessDataAPI($this->user_id);
+            if($specialAccess && isset($specialAccess->can_access_external_bot_api) && $specialAccess->can_access_external_bot_api == 1)
+            {
+                $canAccessThis = true;
+            }
+
         }
+        
+        if(!$canAccessThis)
+        {
+            show_error('Access Forbidden', 403);
+            exit;
+        }
+
+        $userRole = $this->user_role;
         $this->UrlAccessModel->canAcessSettings($userRole); //@bhavesh@25092025#brokenaccesscontrol
         $editFile = $this->input->get("file");
 
-        $data['list'] = $this->Sitefunction->fetchData(
-            "externalBotApi",
-            [
-                "deleted_at" => NULL
-            ],'', 'created_at', 'DESC'
-        );
+        $data['list'] = $this->db->query('select * from externalBotApi where deleted_at IS NULL AND (company_id IS NULL OR company_id = '.$this->company_id.') ORDER BY created_at DESC')->result();
+        
+        // $data['list'] = $this->Sitefunction->fetchData(
+        //     "externalBotApi",
+        //     [
+        //         "deleted_at" => NULL
+        //     ],'', 'created_at', 'DESC'
+        // );
 
         if($editFile && $editFile != ''){ 
             // Load the file content for editing
@@ -734,10 +1037,8 @@ PHP;
 
     public function botExternalAPIStore()
     {
-        $userRole = array(2);
-        if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
-            $userRole = array(2,7);
-        }
+        $userRole = $this->user_role;
+        
         $this->UrlAccessModel->canAcessSettings($userRole); //@mitesh@14112024#brokenaccesscontrol
         // Retrieve form data
         
@@ -759,15 +1060,16 @@ PHP;
             $parts = explode('.', $api_name);
             $extension = array_pop($parts); // Get the last part as extension
             $name = implode('', $parts);   // Rejoin the rest as filename
-            
+            $name = rtrim($name, "txt");
+            $api_name = strtolower(preg_replace('/[^A-Za-z0-9_]/', '', $name)); // Clean to alphanumeric + underscores
             $api_name = $name . date('Ymd_His') . '.txt'; // Append timestamp to ensure uniqueness
         } else {
+            $api_name = rtrim($api_name, "txt");
+            $api_name = strtolower(preg_replace('/[^A-Za-z0-9_]/', '', $api_name)); // Clean to alphanumeric + underscores
             // No extension found, append default extension
             $api_name = $api_name . date('Ymd_His') . '.txt'; // Append timestamp to ensure uniqueness
         }
-
-        $api_name = strtolower(preg_replace('/[^A-Za-z0-9]/', '', $api_name));
-
+        
         if($edit_file && $edit_file != ''){
             $api_name = $edit_file; // Use existing file name for edits
         }
@@ -778,8 +1080,22 @@ PHP;
             "description" => $api_description,
             "query"       => $code,
             "user_id"     => $this->user_id ?? 0,    // replace with your session value
+            "company_id"     => $this->company_id ?? 0,    // replace with your session value
         );
         //echo '<pre>';print_r($insert_data);exit;
+
+        $path = "uploads/botApis";
+        $directories = explode('/', $path);
+        $fixpath = FCPATH; // Adjust the base path as per your requirement
+        foreach ($directories as $directory) {
+            $fixpath .= $directory . '/';
+            $indexPath = $fixpath . 'index.html';
+            if (!file_exists($indexPath)) {
+                $indexContent = '<!DOCTYPE html><html><head><title>403 Forbidden</title></head><body><p>Directory access is forbidden.</p></body></html>';
+                write_file($indexPath, $indexContent);
+            }
+        }
+
         // Save as a file
         $save_path = FCPATH . "uploads/botApis/"; // Ensure this directory exists and is writable
 
@@ -828,17 +1144,34 @@ PHP;
 
         // API endpoint
         $url = $burl . "api/v1/dags/dag_creator_trial_v3_2/dagRuns";
-
+        $apiUser = 'bot_engine';
+        $apiPass = ')zY^D9z=5;j`vHyh';
         // cURL init
         $ch = curl_init($url);
 
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        /*curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_POST, true);
+        //curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
         curl_setopt($ch, CURLOPT_HTTPHEADER, [
             "Content-Type: application/json",
             "Authorization: Basic " . base64_encode("bot_engine:)zY^D9z=5;j`vHyh")
         ]);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);*/
+
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER ,true);
+        curl_setopt($ch, CURLOPT_ENCODING ,'');
+        curl_setopt($ch, CURLOPT_MAXREDIRS ,10);
+        curl_setopt($ch, CURLOPT_TIMEOUT ,0);
+        curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+        if($apiUser && $apiPass):
+            curl_setopt($ch, CURLOPT_USERPWD, "$apiUser:$apiPass");
+        endif;
+        curl_setopt($ch, CURLOPT_POST, true);
         curl_setopt($ch, CURLOPT_POSTFIELDS, $jsonData);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+            'Content-Type: application/json',
+        ));
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
 
         $response = curl_exec($ch);
 
