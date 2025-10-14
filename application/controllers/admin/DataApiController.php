@@ -43,10 +43,7 @@ class DataApiController extends CI_Controller
             exit;
         }
 
-        $userRole = array(2);
-        if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
-            $userRole = array(2,7);
-        }
+        $userRole = $this->user_role;
         $this->UrlAccessModel->canAcessSettings($userRole); //@mitesh@14112024#brokenaccesscontrol
         $editFile = $this->input->get("file");
 
@@ -121,10 +118,7 @@ class DataApiController extends CI_Controller
     //This method will save the API code to a file wrapped in a boilerplate template
     public function DataAPIStore()
     {
-        $userRole = array(2);
-        if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
-            $userRole = array(2,7);
-        }
+        $userRole = $this->user_role;
         $this->UrlAccessModel->canAcessSettings($userRole); //@mitesh@14112024#brokenaccesscontrol
         // Retrieve form data
         
@@ -736,10 +730,7 @@ PHP;
             exit;
         }
 
-        $userRole = array(2);
-        if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
-            $userRole = array(2,7);
-        }
+        $userRole = $this->user_role;
         $this->UrlAccessModel->canAcessSettings($userRole); //@bhavesh@25092025#brokenaccesscontrol
         $editFile = $this->input->get("file");
 
@@ -773,10 +764,8 @@ PHP;
 
     public function botExternalAPIStore()
     {
-        $userRole = array(2);
-        if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
-            $userRole = array(2,7);
-        }
+        $userRole = $this->user_role;
+        
         $this->UrlAccessModel->canAcessSettings($userRole); //@mitesh@14112024#brokenaccesscontrol
         // Retrieve form data
         
