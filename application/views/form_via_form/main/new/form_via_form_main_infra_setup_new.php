@@ -23,7 +23,8 @@ $this->load->view("layout/header");
             <div class="m-portlet__head-caption">
                 <div class="m-portlet__head-title">
                     <h3 class="m-portlet__head-text">
-                        Setup Proxy Date and SKU
+                        <!-- Setup Proxy Date and SKU -->
+                         Setup Infra Controls
                     </h3>
                 </div>
             </div>
