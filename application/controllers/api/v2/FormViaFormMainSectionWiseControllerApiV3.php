@@ -742,9 +742,9 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                 $this->response(array('status'=>$status,'message'=>$message,'Root'=>$techfiles), 200);
             }
 
-            //@kiran@17102024#answerreferenceaudit - Check is already audited
+            //@kiran@17102024#answerreferenceaudit - Check is already audited //@kiran@15102025 - Retrigger secondary based on resubmission flag
             if($reference_answer_id && $isFreshAudit) {
-                $checkAudited = $this->db->query("SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE fvf_main_form_id = {$fvf_main_form_id} AND reference_answer_id = {$reference_answer_id} AND deleted_at ='0000-00-00 00:00:00' LIMIT 1")->row();
+                $checkAudited = $this->db->query("SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE fvf_main_form_id = {$fvf_main_form_id} AND reference_answer_id = {$reference_answer_id} AND deleted_at ='0000-00-00 00:00:00' AND (enable_audit_resubmission = 0 OR enable_audit_resubmission IS NULL) ORDER BY fvf_main_audit_id DESC LIMIT 1")->row();
                 if($checkAudited):
                     $status = "error";
                     $message = "This form has already been audited.";
@@ -768,9 +768,9 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
             }
             //end
 
-            //@kiran28052025 - added isFreshAudit in ifcondtion - 385905 - Audit Level Edit in Secondary form (repeat section) as well same as main form - API
+            //@kiran28052025 - added isFreshAudit in ifcondtion - 385905 - Audit Level Edit in Secondary form (repeat section) as well same as main form - API //@kiran@15102025 - Retrigger secondary based on resubmission flag
             if($linked_mainaudit_id && !$formdata->is_allow_multiple_audit && $isFreshAudit):
-                $checkAudited = $this->db->query("SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE fvf_main_form_id = {$fvf_main_form_id} AND linked_mainaudit_id = {$linked_mainaudit_id} AND deleted_at ='0000-00-00 00:00:00' AND is_draft_save !=1 LIMIT 1")->row();
+                $checkAudited = $this->db->query("SELECT fvf_main_audit_id FROM form_via_form_main_audits WHERE fvf_main_form_id = {$fvf_main_form_id} AND linked_mainaudit_id = {$linked_mainaudit_id} AND deleted_at ='0000-00-00 00:00:00' AND is_draft_save !=1 AND (enable_audit_resubmission = 0 OR enable_audit_resubmission IS NULL) ORDER BY fvf_main_audit_id DESC LIMIT 1")->row();
                 if($checkAudited):
 
                     //@kiran@27022025 - Improvement: Modify the local draft API to clear local data upon audit completion using the Audit ID or Linked Audit ID.
