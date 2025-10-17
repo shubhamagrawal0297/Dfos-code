@@ -191,6 +191,11 @@ class FormViaFormNotificationController extends CI_Controller {
 
         $fromdate = date('Y-m-d H:i:s', strtotime('-5 minutes'));
         $todate = date('Y-m-d H:i:s');
+
+        //@kiran@17102025 - Define time interval run cronjob every 5 minutes
+        $fromdate = date('Y-m-d H:i:s', strtotime('-6 minutes'));
+        $todate = date('Y-m-d H:i:s',strtotime('-1 minutes'));
+
         $argAudit = (object) array("fromdate"=>$fromdate,"todate"=>$todate);
         $audits = $this->getAuditsNotify($argAudit);
        

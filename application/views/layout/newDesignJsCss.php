@@ -26,7 +26,7 @@
     .dataTables_wrapper .dataTables_filter { margin-bottom: 10px;}
     .dataTables_wrapper .dataTables_filter input { background-color: #fff !important; border-radius: 4px !important; padding: 9px 10px 10px 26px !important; width: calc(15vw); border: transparent !important; font-size: 14px; color: #6C7D91; height: 38px;}
     div.dt-buttons { position: relative; float: right !important; right: 301px;}
-    table.dataTable thead th, table.dataTable thead td { border-bottom: 1px solid #E1E2E9 !important;}
+    table.dataTable thead th, table.dataTable thead td { border-bottom: 1px solid #E1E2E9 !important;background-color: #fff !important;}
     /* .table-bordered th, .table-bordered td { border: 1px solid #E1E2E9 !important;} */
     .table-bordered th, .table-bordered td { border-left: none !important; border-right: none !important;padding: 10px !important; }
     .dataTables_wrapper .dataTables_info { clear: none !important;}
