@@ -6380,9 +6380,9 @@ a.text-dark:focus, a.text-dark:hover {
 
 .btn-primary {
   color: #fff;
-  background-color: #1f73bc;
+  background-color: #1e3f9d;
   /*background-color: #5867dd;*/
-  border-color: #1f73bc;
+  border-color: #1e3f9d;
   /*border-color: #5867dd;*/
    }
   .btn-primary:hover {
@@ -25867,9 +25867,9 @@ body.swal2-shown:not(.swal2-no-backdrop):not(.swal2-toast-shown) {
     background: #fff; }
   .bootstrap-switch .bootstrap-switch-handle-on.bootstrap-switch-brand,
   .bootstrap-switch .bootstrap-switch-handle-off.bootstrap-switch-brand {
-    background-color: #1f73bc;
+    background-color: #1e3f9d;
     /*background-color: #716aca;*/
-    border-color: #1f73bc;
+    border-color: #1e3f9d;
     /*border-color: #716aca;*/
     color: #ffffff; }
   .bootstrap-switch .bootstrap-switch-handle-on.bootstrap-switch-metal,
