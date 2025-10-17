@@ -35,13 +35,13 @@ $this->load->view("layout/header");
 	.addDropdown, .removeDropdown{ font-size: 24px; margin-top: 5px; cursor: pointer; }
 	table.tableBooleanTag > thead {
         border: 0;
-        background: rgb(17,28,49) !important;
+        background: rgb(30,62,158) !important;
         color: white;
         vertical-align: middle;
     }
     table.tableBooleanTag thead th {
         /*border: 0;*/
-        background: rgb(17,28,49) !important;
+        background: rgb(30,62,158) !important;
         color: white;
         vertical-align: middle;
     }

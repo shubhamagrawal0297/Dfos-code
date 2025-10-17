@@ -84,12 +84,12 @@ $company_id = $this->session->userdata('company_data')['company_id'];
     td:nth-child(3) { text-align: center; }
     #sample_2 > thead {
         border: 0;
-        background: rgb(17,28,49) !important;
+        background: rgb(30,62,158) !important;
         color: white;
         vertical-align: middle;
     }
     #sample_2 thead > tr{
-        background: rgb(17,28,49) !important;
+        background: rgb(30,62,158) !important;
     }
     #sample_1 thead th {
         max-width: 1050px !important; 
