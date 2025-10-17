@@ -27,7 +27,7 @@
 		<p>If you want to extend time for more production on the same plan then you can extend though DFOS web or mobile application, Else It will be stopped automatically.</p>
 		<div style='overflow-x:auto;'>
 			<table>
-				<thead style='background: rgb(17,28,49) !important;color: white;vertical-align: middle;'>
+				<thead style='background: rgb(30,62,158) !important;color: white;vertical-align: middle;'>
 					<tr>
 						<th>SR.NO</th>
 						<th>Machine Name</th>

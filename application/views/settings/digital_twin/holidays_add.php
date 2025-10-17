@@ -21,7 +21,7 @@ $dylabels = $this->Sitefunction->getDynamicLables();
 		border: 1px solid grey;
 	}
 	#sample_new_1 > thead{
-        /* background: rgb(17,28,49) !important;rgb(255 255 255) */
+        /* background: rgb(30,62,158) !important;rgb(255 255 255) */
         background: rgb(255 255 255) !important;
         color: white;
         vertical-align: middle;
