@@ -60,7 +60,7 @@ $is_screen = $this->input->get("is_screen");
                         <div class="col-md-12">
                             <table class="table table-bordered table-hover" id="general_table2" style="width:100%">
                                 <thead>
-                                    <tr style="background-color:rgb(17,28,49) !important;color:#FFFFFF;">
+                                    <tr style="background-color:rgb(30,62,158) !important;color:#FFFFFF;">
                                         <th style="text-align:right;">Supplier : <?=$area_name;?>
                                             
                                         </th>
@@ -73,7 +73,7 @@ $is_screen = $this->input->get("is_screen");
                         <div class="col-md-6 table-responsive">
                             <table class="table table-bordered table-hover" id="general_table" style="width:100%" >
                                 <thead>
-                                    <tr style="background-color:rgb(17,28,49) !important;color:#FFFFFF;">
+                                    <tr style="background-color:rgb(30,62,158) !important;color:#FFFFFF;">
                                         <th colspan="2">General Information 1</th>
                                     </tr>
                                     <tr>
@@ -96,7 +96,7 @@ $is_screen = $this->input->get("is_screen");
                         <div class="col-md-6 table-responsive">
                             <table class="table table-bordered table-hover" id="general_table1" style="width:100%" >
                                 <thead>
-                                    <tr style="background-color:rgb(17,28,49) !important;color:#FFFFFF;">
+                                    <tr style="background-color:rgb(30,62,158) !important;color:#FFFFFF;">
                                         <th colspan="2">General Information 2</th>
                                     </tr>
                                     <tr>

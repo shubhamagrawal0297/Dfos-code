@@ -1,6 +1,6 @@
 <?php $this->load->view("layout/header");?>
 <style type="text/css">
-    th { border: 1px solid #ccc; background-color: rgb(17,28,49); color: #fff; }
+    th { border: 1px solid #ccc; background-color: rgb(30,62,158); color: #fff; }
     th, td { text-align: center; min-width: 70px; padding: 10px 5px; }
     tr { border: 1px solid #ccc; }
     td.borderPart { border: 1px solid #ccc; }
@@ -47,7 +47,7 @@
                     if(!empty($location_list)) {
                         foreach ($location_list as $key => $value) {
                             echo '<tr>';
-                            echo '<td style="border-right: 1px solid #ccc; background-color: rgb(17,28,49); color: #fff;"><a href="'.site_url().'admin/things/connect/schedule/detail/view?location_id='.$value->location_id.'">'.$value->location_name.'</a></td>';
+                            echo '<td style="border-right: 1px solid #ccc; background-color: rgb(30,62,158); color: #fff;"><a href="'.site_url().'admin/things/connect/schedule/detail/view?location_id='.$value->location_id.'">'.$value->location_name.'</a></td>';
                             $start_date_b = date('Y-m-d');
                             $end_date_b = date('Y-m-d', strtotime('+30 days'));
                             while (strtotime($start_date_b) <= strtotime($end_date_b)) {
