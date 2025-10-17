@@ -3880,4 +3880,8 @@ $route['admin/data/model/module/map/store'] = "admin/data_model/DataModelControl
 $route['admin/data/model/data/edit/(:num)'] = "admin/data_model/DataModelController/showDataModelData/$1";
 $route['admin/data/model/view'] = "admin/data_model/DataModelController/dataModelList";
 // end
+
+#@mitesh@15102025#BotRetrigger
+$route['admin/formviaform/report/bot-retrigger'] = "admin/form_via_form/FormViaFormReportController/botRetrigger";
+#end@mitesh@15102025
 ?>
