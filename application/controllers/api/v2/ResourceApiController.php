@@ -82,7 +82,7 @@ class ResourceApiController extends REST_Controller {
         //add code for direct audit or form list will shown #vipin@28mar2023 //Bug - QA - Module images are not visible in case user is accessing form using Resource QR
         $location_data->is_direct_audit = 0;
         $path = site_url()."uploads/module_image/";
-        $form_module_list = $this->db->select('modules.module_id,module_name,group_concat(form_id)as form_id_list,module_type,CASE WHEN module_image !="" THEN CONCAT("'.$path.'","",module_image) ELSE "" END as module_image, 3 as selected_tab_id,company_id')->join('modules','ram.module_id = modules.module_id','left')->group_by('ram.module_id')->get_where('resource_assigned_modules as ram',array('resource_id' => $location_id, 'modules.deleted_at' => '0000-00-00 00:00:00'))->result();
+        $form_module_list = $this->db->select('modules.module_id,module_name,group_concat(form_id)as form_id_list,module_type,CASE WHEN module_image !="" THEN CONCAT("'.$path.'","",module_image) ELSE "" END as module_image, 3 as selected_tab_id,company_id,module_bgcolor')->join('modules','ram.module_id = modules.module_id','left')->group_by('ram.module_id')->get_where('resource_assigned_modules as ram',array('resource_id' => $location_id, 'modules.deleted_at' => '0000-00-00 00:00:00'))->result();
         
 
         $location_data->resource_modules = $form_module_list;
