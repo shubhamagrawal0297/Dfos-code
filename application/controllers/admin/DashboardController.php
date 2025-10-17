@@ -40,6 +40,8 @@ class DashboardController extends CI_Controller
         $this->Authorization = $this->AuditDashModel->getUserAuthToken($this->user_id);
         $this->company_id = $this->session->userdata('company_data')['company_id'];
         // echo $this->Authorization;exit();
+        // For Theme Selection
+        $this->selected_theme = isset($this->session->userdata("is_user_logged_in")['selected_theme']) ? $this->session->userdata("is_user_logged_in")['selected_theme'] : 1;
     }
     // Nilesh 06/04/2023
     public function dashboardOption()
@@ -498,13 +500,24 @@ class DashboardController extends CI_Controller
 
         $data['module_list'] = $grouped;
         $data['search_option'] = true;
-        $data['design_option'] = false;
         $data['company_id'] = $this->company_id; // @maulik@07012025 - pass company_id
 
         if ($isFilterCall) {
-            $this->load->view("dashboard/dashboard_moduleselection_filter", $data);
+            if($this->selected_theme == 2) {
+                $data['design_option'] = true;
+                $this->load->view("dashboard/new/dashboard_moduleselection_filter", $data);
+            } else {
+                $data['design_option'] = false;
+                $this->load->view("dashboard/dashboard_moduleselection_filter", $data);
+            }
         } else {
-            $this->load->view("dashboard/dashboard_moduleselection", $data);
+            if($this->selected_theme == 2) {
+                $data['design_option'] = true;
+                $this->load->view("dashboard/new/dashboard_moduleselection", $data);
+            } else {
+                $data['design_option'] = false;
+                $this->load->view("dashboard/dashboard_moduleselection", $data);
+            }
         }
     }
 
@@ -6484,13 +6497,24 @@ class DashboardController extends CI_Controller
         $data['module_list'] = $grouped;
         $data['search_option'] = false;
         $data['company_id'] = $this->company_id; // @maulik@07012025 - pass company_id
-        $data['design_option'] = true;
         $data['moduleList'] = $module_list; // @bhavesh@11072025 - pass module list to view 
 
         if ($isFilterCall) {
-            $this->load->view("dashboard/new/dashboard_moduleselection_filter", $data);
+            if($this->selected_theme == 2) {
+                $data['design_option'] = true;
+                $this->load->view("dashboard/new/dashboard_moduleselection_filter", $data);
+            } else {
+                $data['design_option'] = false;
+                $this->load->view("dashboard/dashboard_moduleselection_filter", $data);
+            }
         } else {
-            $this->load->view("dashboard/new/dashboard_moduleselection", $data);
+            if($this->selected_theme == 2) {
+                $data['design_option'] = true;
+                $this->load->view("dashboard/new/dashboard_moduleselection", $data);
+            } else {
+                $data['design_option'] = false;
+                $this->load->view("dashboard/dashboard_moduleselection", $data);
+            }
         }
     }
     //@bhavesh@15072025 - New function to set theme for user
