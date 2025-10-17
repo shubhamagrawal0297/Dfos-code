@@ -79,10 +79,10 @@ class ResourceApiController extends REST_Controller {
             $location_data->attached_asset_img_url = file_exists("uploads/resource/attached_invoice/".$location_data->attached_asset_img) ? site_url()."uploads/resource/attached_invoice/".$location_data->attached_asset_img : "";
         endif;
 
-        //add code for direct audit or form list will shown #vipin@28mar2023
+        //add code for direct audit or form list will shown #vipin@28mar2023 //Bug - QA - Module images are not visible in case user is accessing form using Resource QR
         $location_data->is_direct_audit = 0;
-        $url = site_url()."assets/image_used/module_icons/";
-        $form_module_list = $this->db->select('modules.module_id,module_name,group_concat(form_id)as form_id_list,module_type,if(module_image != "",concat("'.$url.'",module_image),"") as module_image, 3 as selected_tab_id')->join('modules','ram.module_id = modules.module_id','left')->group_by('ram.module_id')->get_where('resource_assigned_modules as ram',array('resource_id' => $location_id, 'modules.deleted_at' => '0000-00-00 00:00:00'))->result();
+        $path = site_url()."uploads/module_image/";
+        $form_module_list = $this->db->select('modules.module_id,module_name,group_concat(form_id)as form_id_list,module_type,CASE WHEN module_image !="" THEN CONCAT("'.$path.'","",module_image) ELSE "" END as module_image, 3 as selected_tab_id,company_id')->join('modules','ram.module_id = modules.module_id','left')->group_by('ram.module_id')->get_where('resource_assigned_modules as ram',array('resource_id' => $location_id, 'modules.deleted_at' => '0000-00-00 00:00:00'))->result();
         
 
         $location_data->resource_modules = $form_module_list;
@@ -96,7 +96,31 @@ class ResourceApiController extends REST_Controller {
         }
         // end code for direct audit or form list will shown
 
-
+        //@kiran@17102025 - Bug - QA - Module images are not visible in case user is accessing form using Resource QR
+        if($location_data->resource_modules && !empty($location_data->resource_modules)){
+            $data_modules = [];
+            foreach($location_data->resource_modules as $mdata){
+                $image_url = $mdata->module_image;
+                $exp_img = explode('uploads/module_image/', $image_url);
+                if($exp_img){
+                    $path = IMAGES_UPLOAD_DISPLAY_PATH . $mdata->company_id . '/module-images/'.$exp_img[1];
+                    if (!file_exists($path)) {
+                        $iconPath = FCPATH . "assets/image_used/module_icons/" . $exp_img[1];
+                        if (file_exists($iconPath)) {
+                            $mdata->module_image = site_url() . "assets/image_used/module_icons/" . $exp_img[1];
+                        } else {
+                            $mdata->module_image = site_url() . "assets/thumbnails/module_thumbnail.png";
+                        }
+                    }
+                    else{
+                        $mdata->module_image = site_url().IMAGES_UPLOAD_DISPLAY_PATH . $mdata->company_id. '/module-images/'.$exp_img[1];
+                    }
+                }
+                $data_modules[] = $mdata;
+            }
+            $location_data->resource_modules = $data_modules;
+        }
+        //end@kiran@17102025
 
         $location_data->form_data = (object)array();
         $form_data = "";
