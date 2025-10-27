@@ -219,6 +219,15 @@ class FormViaFormGuiNewController extends CI_Controller {
             // @Maulik@17062024 - check if schedule node is connected
             $isScheduleNodeConnected = $this->Sitefunction->fetchData("form_via_form_node_connector", array("left_node_id" => $value->fvf_main_form_id, "nodeName" => 'schedule'));
 
+            // @Nilesh@27102025#qr-code add to show in workflow list 
+            if($value->fvf_main_qrcode != ""){
+                $qrImage = IMAGES_UPLOAD_DISPLAY_PATH . "form_via_form/qrcodes/" . $value->fvf_main_qrcode;
+                $value->fvf_main_qrcode = file_exists($qrImage) ? site_url().$qrImage : '';
+            }else{
+                $value->fvf_main_qrcode = "";
+            }
+            // end
+
             $rowData = array(
                 "fvf_main_form_id" => $value->fvf_main_form_id,
                 "fvf_main_form_name" => $value->fvf_main_form_name,
@@ -515,4 +524,16 @@ class FormViaFormGuiNewController extends CI_Controller {
         $jwt = JWT::encode($payload, $secretkey, 'HS256');
         return $jwt;
     }
+
+    /*mainform qr code pdf generate*/
+    public function QRCodePDF(){
+        $fvf_main_form_ids = $this->input->get("fvf_main_form_ids");
+        $off_set = $this->input->get("offset");
+        $limit = $this->input->get("limit");
+        $this->data['mainform_qr_list'] = $this->FormViaFormMainModel->get_mainform_qr_data($this->company_id,$this->module_id,$limit,$off_set,$fvf_main_form_ids);
+        // echo "<pre>";print_r($this->data);exit;
+        $this->load->view("form_via_form/gui/form_via_form_qr_code",$this->data);
+        // $this->load->view("reason_master/model/model_qr_code_pdf",$this->data);
+    }
+    /*end*/
 }
