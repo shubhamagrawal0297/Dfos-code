@@ -316,7 +316,8 @@ class DataApiController extends CI_Controller
                     //log_message('debug', 'Validation_api Query Result: Data' . $i . ' ' . print_r(\$data{$i}[0], true));
                     foreach (\$data{$i}[0] as \$fieldName => \$fieldValue) {
                         \$queryVal{$i} = \$fieldValue;
-
+                        //log_message('debug', 'Validation_api Query Result: QueryVariable' . $i . ' ' . print_r(\$fieldName, true));
+                        \$\$fieldName = \$fieldValue;
                         //log_message('debug', 'Validation_api Query Result: QueryVal' . $i . ' ' . print_r(\$queryVal{$i}, true));
                     }
                 ";
