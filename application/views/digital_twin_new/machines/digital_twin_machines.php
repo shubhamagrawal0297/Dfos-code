@@ -135,7 +135,10 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                 <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
                     <thead>
                         <tr>
-                            <th><label><input type="checkbox" class="checkAll rowCheckbox" rel="" /><span class="ml-1">ID</span></th>
+                            <th>
+                                ID
+                                <!-- <label><input type="checkbox" class="checkAll rowCheckbox" rel="" /><span class="ml-1">ID</span> -->
+                            </th>
                             <th id="actionCol">Action</th>
                             <th>QR </th>
                             <th>Name</th>
@@ -389,10 +392,10 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
             pageLength: 50,
             initComplete: function() {
             //  Append the QR button once the table initializes
-                $("div.dt-buttons").append(
-                    '<a href="javascript:void(0)" class="btn btn-white" rel="0" data-id="50" id="qrcode-btn">' +
-                    '<img src="' + site_url + 'assets/image_used/Group 1181.svg" width="16px" style="margin-right:8px;"> QR Code PDF</a>'
-                );
+                // $("div.dt-buttons").append(
+                //     '<a href="javascript:void(0)" class="btn btn-white" rel="0" data-id="50" id="qrcode-btn">' +
+                //     '<img src="' + site_url + 'assets/image_used/Group 1181.svg" width="16px" style="margin-right:8px;"> QR Code PDF</a>'
+                // );
             },
             "drawCallback": function( settings ) {
                 page_limit = settings.oAjaxData.length;
@@ -433,7 +436,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                     render: function(data, type, detail, meta) {
                         var html_action = '';
                         if (detail.machine_id) {
-                                html_action += `<div class="d-flex"><input type="checkbox" class="rowCheckbox" rel="${detail.machine_id}" />`;
+                                // html_action += `<div class="d-flex"><input type="checkbox" class="rowCheckbox" rel="${detail.machine_id}" />`;
                         }
                         html_action += `<span class="ml-1">` + detail.machine_id + `</span>`;
 
