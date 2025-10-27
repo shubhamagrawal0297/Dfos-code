@@ -9128,6 +9128,9 @@ if (!$isQuestionCreationAvailable):
             apiurl = $(thiselement).parent().find("select").val();
         }
         if (apiurl) {
+            var eleID = $(thiselement).closest('.modal').find('[name="element_id"]').val(); //alert(eleID);
+            var id_split = eleID.split('_');
+
             $.ajax({
                 type: 'get',
                 url: site_url + "admin/form_via_form/FormViaFormMainQuestionController/answerTypeApiData",
@@ -9135,8 +9138,8 @@ if (!$isQuestionCreationAvailable):
                     apiurl: apiurl
                 },
                 success: function(response) {
-                    var selectbox_param = $(thiselement).closest('#apiOption').find("#api_parameters");
-                    var selectbox_params = $(thiselement).closest('#apiOption').find("#api_param_name");
+                    var selectbox_param = $(thiselement).closest('#apiOption_'+id_split[1]).find("#api_parameters");
+                    var selectbox_params = $(thiselement).closest('#apiOption_'+id_split[1]).find("#api_param_name");
 
                     //@kiran@24092025 -  Clear existing options before appending new ones
                     selectbox_param.empty();
