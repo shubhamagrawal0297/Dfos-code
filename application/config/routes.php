@@ -3879,5 +3879,6 @@ $route['admin/data/model/add/edit/show'] = "admin/data_model/DataModelController
 $route['admin/data/model/module/map/store'] = "admin/data_model/DataModelController/dataModelMap";
 $route['admin/data/model/data/edit/(:num)'] = "admin/data_model/DataModelController/showDataModelData/$1";
 $route['admin/data/model/view'] = "admin/data_model/DataModelController/dataModelList";
+$route['admin/model/sap-qr-code/generate/(:num)'] = 'admin/reason_master/ReasonMasterController/sapQrCodeGenerate/$1';
 // end
 ?>
