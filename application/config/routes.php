@@ -3880,5 +3880,6 @@ $route['admin/data/model/module/map/store'] = "admin/data_model/DataModelControl
 $route['admin/data/model/data/edit/(:num)'] = "admin/data_model/DataModelController/showDataModelData/$1";
 $route['admin/data/model/view'] = "admin/data_model/DataModelController/dataModelList";
 $route['admin/model/sap-qr-code/generate/(:num)'] = 'admin/reason_master/ReasonMasterController/sapQrCodeGenerate/$1';
+$route['admin/digital-twin-new/machines/qr-code-pdf'] = 'admin/digital_twin_new/DigitalTwinNewMachineController/machineQRCodePDF';
 // end
 ?>
