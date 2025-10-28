@@ -24,7 +24,7 @@
 	table.dataTable thead th, table.dataTable thead td {
 	    padding: 10px 18px;
 	    border-bottom: 1px solid #111;
-	    background: #000;
+	    background: #1e3e9e;
 	    color: #fff;
 	}
 </style>

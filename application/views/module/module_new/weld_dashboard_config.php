@@ -9,7 +9,7 @@ $company_id = $this->session->userdata('company_data')['company_id'];
     }
     #sample_1 > thead {
         border: 0;
-        background: rgb(17,28,49) !important;
+        background: rgb(30,62,158) !important;
         color: white;
         vertical-align: middle;
     }

@@ -20,7 +20,7 @@
 ?>
 <div class="table-responsive">
 <table id="sample_1" class=" table-bordered display nowrap " border='1px' style="width:100%;border-collapse: collapse;">
-	<thead style="background-color: rgb(17,28,49) !important; color: #ffffff !important;">
+	<thead style="background-color: rgb(30,62,158) !important; color: #ffffff !important;">
 		<tr>
 			<?php if($sr_no->is_display): ?>
 				<th><?=$sr_no->columnName;?></th>

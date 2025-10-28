@@ -1014,8 +1014,12 @@ class FormTaskControllerApi extends REST_Controller {
             endif;
 
             $arg = (object) array("fvf_main_audit_id"=>$fvf_main_audit_id,"fvf_main_form_id"=>$fvf_main_form_id,"user_id"=>$user_id,"filter_status"=>$filter_status);
-            $secondforms = $this->Form_task_model->getSecondaryFormsListApi($arg);
-            // echo '<pre>';print_r($secondforms); echo '</pre>';exit;
+            if($filter_status == 2){
+                //@kiran@15102025 - Retrigger secondary based on resubmission flag
+                $secondforms = $this->Form_task_model->getSecondaryFormsListCompletedApi($arg);
+            }else{
+                $secondforms = $this->Form_task_model->getSecondaryFormsListApi($arg);
+            }
             if(!$secondforms):
                 $response = [
                     'status' => 'error',

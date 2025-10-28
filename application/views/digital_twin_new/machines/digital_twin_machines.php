@@ -106,17 +106,24 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
     }
     .custom-file-control::before { padding: 0; border: none;}
     .importIcon { position: absolute; left: -1px; top: -2px;}
+
+    .rowCheckbox {
+		transform: scale(1.5); /* Increase size */
+		margin: 5px; /* Add some spacing */
+	}
+    div.dt-buttons{
+        right: 310px !important;
+    }
 </style>
 <div class="m-content">
     <?php $this->load->view('digital_twin_new/digital_twin_header'); ?>
     <div class="m-portlet m-portlet--mobile">
         <div class="m-portlet__body">
             <?php if (!in_array($user_role, array(8))): ?>
+                <!-- <a href="javascript:void(0)" class="btn btn-white" rel="0" data-id="50" id="qrcode-btn" style="position: absolute; right: 20px; z-index:1; padding: 12px 18px;" ><img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right:8px;"> QR Code PDF</a> -->
                 <button type="button" class="btn btn-white hidden" id="btnAddMachine" style="position: absolute; right: 20px; z-index:1; padding: 12px 18px;"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Add
                     <?= $dylabels->resource_label; ?></button>
-                <a href="<?=site_url();?>admin/location/csv/add" class="btn btn-white hidden" style="position: absolute; right: 173px; z-index:1"><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</a>
-                <!-- <a href="<?= site_url(); ?>admin/location/csv/add" class="btn" style="float: right;"><b><img
-                            src="<?= site_url(); ?>assets/image_used/excel_img.png" width="20px">Bulk Upload</b></a> -->
+                <a href="<?=site_url();?>admin/location/csv/add" class="btn btn-white hidden" style="position: absolute; right: 175px; z-index:1"><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</a>
                 <?php if ($company_id == 78) { ?>
                     <div style="text-align: left;margin-bottom: 10px;">
                         <a href="<?= site_url(); ?>admin/formviaform/report/machinehistory/list" class="btn btn-primary"
@@ -128,7 +135,10 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                 <table id="sample_1" class="table-bordered display nowrap hidden" style="width:100%">
                     <thead>
                         <tr>
-                            <th>ID</th>
+                            <th>
+                                ID
+                                <!-- <label><input type="checkbox" class="checkAll rowCheckbox" rel="" /><span class="ml-1">ID</span> -->
+                            </th>
                             <th id="actionCol">Action</th>
                             <th>QR </th>
                             <th>Name</th>
@@ -323,6 +333,8 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
         $('.hidden').css('visibility', 'visible');
     });
 
+    var offset_start = 0;
+	var page_limit = 50;
     //function ajaxTableLoad(is_filter = null) {
         $('#sample_1').DataTable().destroy();
         var table = $('#sample_1').dataTable({
@@ -378,6 +390,26 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
                 "info": '_START_ - _END_ of _TOTAL_ items',
             },
             pageLength: 50,
+            initComplete: function() {
+            //  Append the QR button once the table initializes
+                // $("div.dt-buttons").append(
+                //     '<a href="javascript:void(0)" class="btn btn-white" rel="0" data-id="50" id="qrcode-btn">' +
+                //     '<img src="' + site_url + 'assets/image_used/Group 1181.svg" width="16px" style="margin-right:8px;"> QR Code PDF</a>'
+                // );
+            },
+            "drawCallback": function( settings ) {
+                page_limit = settings.oAjaxData.length;
+                offset_start = settings.oAjaxData.start;
+                var pdf_url = base_url+"admin/model/qr/pdf?offset="+offset_start+"&limit="+page_limit;
+                if ($('#qrcode-btn').length) {
+                    $('#qrcode-btn')
+                        .attr('rel', offset_start)
+                        .attr('data-id', page_limit);
+                        // .attr('href', pdf_url);
+                } else {
+                    console.warn('QR Code button not found in DOM');
+                }
+            },
             "drawCallback": function (settings) {
                 /* $(".resource_status").bootstrapSwitch();
                  $(".batch_status").bootstrapSwitch();
@@ -395,9 +427,25 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
             },
             'deferRender': true,
             'columns': [
+                // {
+                //     data: 'machine_id'
+                // },
+                // @Nilesh@14102025#- add checkbox to action column
                 {
-                    data: 'machine_id'
+                    data: '',
+                    render: function(data, type, detail, meta) {
+                        var html_action = '';
+                        if (detail.machine_id) {
+                                // html_action += `<div class="d-flex"><input type="checkbox" class="rowCheckbox" rel="${detail.machine_id}" />`;
+                        }
+                        html_action += `<span class="ml-1">` + detail.machine_id + `</span>`;
+
+                        html_action += `</div> `;
+
+                        return html_action;
+                    },
                 },
+                // end
                 {
                     data: '',
                     visible: user_role == 8 ? false : true,
@@ -1039,4 +1087,23 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
         $(".userQrCodeDiv").html('<img src="'+userQr+'" alt="QR code" style="width:100%" />');
         $('#qrCodeModel').modal('toggle');
     });
+
+    // @nilesh@14102025#check all action in action column checkbox checked
+    $(document).ready(function () {
+		// When checkAll checkbox is clicked
+		$('.checkAll').on('change', function () {
+			// Check or uncheck all checkboxes based on the state of checkAll
+			$('.rowCheckbox').prop('checked', $(this).prop('checked'));
+		});
+
+		// Optional: If any individual checkbox is unchecked, uncheck the checkAll checkbox
+		$(document).on('change', '.rowCheckbox', function () {
+			if (!$('.rowCheckbox:checked').length) {
+				$('.checkAll').prop('checked', false);
+			} else if ($('.rowCheckbox:checked').length === $('.rowCheckbox').length) {
+				$('.checkAll').prop('checked', true);
+			}
+		});
+	});
+    // end
 </script>

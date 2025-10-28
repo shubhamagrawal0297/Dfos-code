@@ -3336,6 +3336,9 @@ class UserController extends CI_Controller
             'date_of_joining' => !empty($date_of_joining) ? date('Y-m-d', strtotime($date_of_joining)) : null,
             'special_access'=> !empty($specialAccess) ? json_encode($specialAccess):null
         );
+
+        // echo "<pre>";print_r($insert_array);exit;
+
         if ($this->user_role == 5) {
             $insert_array['site_id'] = $this->site_id;
         }

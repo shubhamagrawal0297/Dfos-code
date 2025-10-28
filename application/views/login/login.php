@@ -26,7 +26,7 @@ $login_logo = $logo_data['login_logo'];
 </head>
 <!-- end::Head -->
 
-<body class="font-poppins md:overflow-hidden bg-[#002147] md:bg-white">
+<body class="font-poppins md:overflow-hidden bg-[#1e3e9e] md:bg-white">
 	<div class="block md:grid md:grid-cols-2 gap-4">
 		<div class="hidden md:flex flex-col items-center justify-center min-h-screen bg-white text-center pt-[40px]">
 			<div class="flex justify-center">
@@ -44,7 +44,7 @@ $login_logo = $logo_data['login_logo'];
 					class="w-[75%]" />
 			</div>
 		</div>
-		<div class="bg-[#002147] min-h-screen flex items-center justify-center">
+		<div class="bg-[#1e3e9e] min-h-screen flex items-center justify-center">
 			<div class="w-full md:w-full max-w-[500px] mx-auto">
 				<div class="flex justify-center md:hidden pt-[20px] pb-[30px]">
 					<img

@@ -24,7 +24,7 @@ class DataModelController extends CI_Controller
     // @Nilesh@29092025# data model tag creation 
     public function dataTagsAdd($data_model_id = 0){
         //@Nilesh@06102025#brokenaccesscontrol, You can pass specific roles here if needed
-        $this->UrlAccessModel->canAcessDigitalTwin(2);
+        $this->UrlAccessModel->canAcessDigitalTwin(array(2,7));
         // end
         if ($data_model_id) {
             $tag_id = $this->input->get('tag_id');
@@ -47,7 +47,7 @@ class DataModelController extends CI_Controller
     //@Nilesh@29092025# store data tag id
     public function dataTagStore(){
         //@Nilesh@06102025#brokenaccesscontrol, You can pass specific roles here if needed
-        $this->UrlAccessModel->canAcessDigitalTwin(2);
+        $this->UrlAccessModel->canAcessDigitalTwin(array(2,7));
         // end
         $data_model_id = $this->input->post('data_model_id');
         $id = $this->input->post('id');
@@ -133,7 +133,7 @@ class DataModelController extends CI_Controller
     public function dataTagDelete($id)
     {
         //@Nilesh@06102025#brokenaccesscontrol, You can pass specific roles here if needed
-        $this->UrlAccessModel->canAcessDigitalTwin(2);
+        $this->UrlAccessModel->canAcessDigitalTwin(array(2,7));
         // end
         if ($id != '') {
             $deleteUp = array("deleted_at" => CURRENT_DATETIME);
@@ -146,7 +146,7 @@ class DataModelController extends CI_Controller
 
     public function dataModelAdd(){
         //@Nilesh@06102025#brokenaccesscontrol, You can pass specific roles here if needed
-        $this->UrlAccessModel->canAcessDigitalTwin(2);
+        $this->UrlAccessModel->canAcessDigitalTwin(array(2,7));
         // end
         $id = $this->input->get('id');
         if($id){
@@ -161,7 +161,7 @@ class DataModelController extends CI_Controller
     // @Nilesh@30092025# store data model data in database and create data model datatable
     public function dataModelStore(){
         //@Nilesh@06102025#brokenaccesscontrol, You can pass specific roles here if needed
-        $this->UrlAccessModel->canAcessDigitalTwin(2);
+        $this->UrlAccessModel->canAcessDigitalTwin(array(2,7));
         // end
         $id = $this->input->post('id');
         $data_model_name = $this->input->post('data_model_name');
@@ -285,7 +285,7 @@ class DataModelController extends CI_Controller
     // @Nilesh@01102025#-model data tags csv upload 
     public function tagCSVUpload($data_model_id){
         //@Nilesh@06102025#brokenaccesscontrol, You can pass specific roles here if needed
-        $this->UrlAccessModel->canAcessDigitalTwin(2);
+        $this->UrlAccessModel->canAcessDigitalTwin(array(2,7));
         // end
         $this->data['data_model_id'] = $data_model_id;
         $this->data['data_model'] = $this->SitefunctionIot->get_data_by_id("data_model","data_model_id",$data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
@@ -441,7 +441,7 @@ class DataModelController extends CI_Controller
     public function dataModelAddView()
     {
         //@Nilesh@06102025#brokenaccesscontrol, You can pass specific roles here if needed
-        $this->UrlAccessModel->canAcessDigitalTwin(2);
+        $this->UrlAccessModel->canAcessDigitalTwin(array(2,7));
         // end
         $id = $this->input->get('id');
         $this->data['id'] = $id;
@@ -454,7 +454,7 @@ class DataModelController extends CI_Controller
     public function machineMapView()
     {
          //@Nilesh@06102025#brokenaccesscontrol, You can pass specific roles here if needed
-        $this->UrlAccessModel->canAcessDigitalTwin(2);
+        $this->UrlAccessModel->canAcessDigitalTwin(array(2,7));
         // end
         $data_model_id = $this->input->get("data_model_id");
         if (!$data_model_id) {

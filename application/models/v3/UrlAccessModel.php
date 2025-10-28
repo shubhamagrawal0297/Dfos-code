@@ -205,7 +205,7 @@ class UrlAccessModel extends CI_Model
 
     function redirectToDashboard()
     {
-        //$this->session->set_flashdata('error', 'Access denied for the requested page.');
+        // $this->session->set_flashdata('error', 'Access denied for the requested page.');
         $this->User->setSessionModuleId($this->user_id, null);
         redirect("admin/dashboard?clear=1");
     }

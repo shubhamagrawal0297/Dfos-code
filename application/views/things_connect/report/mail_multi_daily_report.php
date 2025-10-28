@@ -68,7 +68,7 @@
     }
 </style>
 <table id="sample_1" class="table-bordered display nowrap" style="width:100%">
-    <thead style='background: rgb(17,28,49) !important;color: white;vertical-align: middle;'>
+    <thead style='background: rgb(30,62,158) !important;color: white;vertical-align: middle;'>
         <tr>
             <?php if($cl_date->is_display): ?>
                 <th><?=$cl_date->columnName;?></th>

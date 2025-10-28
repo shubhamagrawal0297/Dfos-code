@@ -820,11 +820,18 @@ Class Form_task_model extends CI_Model {
         $this->db->join('users ur','ur.user_id = a.user_id','LEFT');
         $this->db->join('form_via_form_main_forms sf', 'sf.linked_main_form = f.fvf_main_form_id');
         // $this->db->join('form_via_form_main_audits sa', 'sa.linked_mainaudit_id = a.fvf_main_audit_id AND sa.fvf_main_form_id = sf.fvf_main_form_id','LEFT');//@kiran@20052025 line commented - deleted secondary audits issue in secondary tab
-        $this->db->join(
+        /*$this->db->join(
             'form_via_form_main_audits sa', 
             "sa.linked_mainaudit_id = a.fvf_main_audit_id AND sa.fvf_main_form_id = sf.fvf_main_form_id AND sa.deleted_at = '0000-00-00 00:00:00'",
             'LEFT'
-        );//@kiran@20052025 - deleted secondary audits issue in secondary tab
+        );*///@kiran@20052025 - deleted secondary audits issue in secondary tab
+        //@kiran@15102025 - Retrigger secondary based on resubmission flag
+        $this->db->join(
+            'form_via_form_main_audits sa', 
+            "sa.linked_mainaudit_id = a.fvf_main_audit_id AND sa.fvf_main_form_id = sf.fvf_main_form_id AND sa.deleted_at = '0000-00-00 00:00:00' AND (sa.enable_audit_resubmission = 0 OR sa.enable_audit_resubmission IS NULL) ",
+            'LEFT'
+        );
+        //end@kiran@15102025
         $this->db->join('form_via_form_ifblock_status sts', 'sts.audit_id = a.fvf_main_audit_id AND sts.form_id = sf.fvf_main_form_id','LEFT');
         $this->db->join('locations la', 'la.location_id = a.resource_id', 'LEFT'); //@kiran@28032024 - Resource from audit list function
         $this->db->where("a.module_id", $arg->module_id);
@@ -1103,7 +1110,13 @@ Class Form_task_model extends CI_Model {
 
         $this->db->select("sf.fvf_main_form_id,sf.fvf_main_form_name,a.fvf_main_audit_id,a.linked_mainaudit_id,MAX(a.created_at) as audit_date,a.user_id as auditor_id,sf.is_allow_multiple_audit,sf.is_section_show,sf.is_section_wise_audit,COUNT(a.fvf_main_audit_id) as total_audit,sf.module_id,sf.is_hide_disabled_subform,sf.is_approval_required, sf.linked_main_form, sf.is_ncclose_mandatory,1 as is_detail_view,sf.assigned_users");
         $this->db->from("form_via_form_main_forms sf");
-        $this->db->join("form_via_form_main_audits a","a.fvf_main_form_id = sf.fvf_main_form_id AND a.linked_mainaudit_id = {$arg->fvf_main_audit_id} AND a.deleted_at = '0000-00-00 00:00:00'","LEFT");
+        //$this->db->join("form_via_form_main_audits a","a.fvf_main_form_id = sf.fvf_main_form_id AND a.linked_mainaudit_id = {$arg->fvf_main_audit_id} AND a.deleted_at = '0000-00-00 00:00:00'","LEFT");//code commmented by @kiran@15102025
+        //@kiran@15102025 - Retrigger secondary based on resubmission flag
+        $this->db->join(
+			"form_via_form_main_audits a",
+			"a.fvf_main_form_id = sf.fvf_main_form_id AND a.linked_mainaudit_id = {$arg->fvf_main_audit_id} AND (a.deleted_at = '0000-00-00 00:00:00' AND (a.enable_audit_resubmission = 0 OR a.enable_audit_resubmission IS NULL))
+			","LEFT");
+        //end@kiran@15102025
         $this->db->where("sf.linked_main_form",$arg->fvf_main_form_id);
 
         //code commented //@kiran@30072024#ncsecondaryclosure
@@ -1134,6 +1147,28 @@ Class Form_task_model extends CI_Model {
         $data = $res->result();
         return $data;
     }
+
+    //@kiran@15102025 - Retrigger secondary based on resubmission flag //This function only works for secondary form completed filter list
+    public function getSecondaryFormsListCompletedApi($arg){
+
+        $this->db->select("sf.fvf_main_form_id,sf.fvf_main_form_name,a.fvf_main_audit_id,a.linked_mainaudit_id,MAX(a.created_at) as audit_date,a.user_id as auditor_id,sf.is_allow_multiple_audit,sf.is_section_show,sf.is_section_wise_audit,COUNT(a.fvf_main_audit_id) as total_audit,sf.module_id,sf.is_hide_disabled_subform,sf.is_approval_required, sf.linked_main_form, sf.is_ncclose_mandatory,1 as is_detail_view,sf.assigned_users");
+        $this->db->from("form_via_form_main_audits a");
+        $this->db->join("form_via_form_main_forms sf","a.fvf_main_form_id = sf.fvf_main_form_id");
+        $this->db->where('sf.fvf_main_form_status',0);
+        $this->db->where("sf.linked_main_form",$arg->fvf_main_form_id);
+        $this->db->where("a.deleted_at","0000-00-00 00:00:00");
+        $this->db->where("a.linked_mainaudit_id",$arg->fvf_main_audit_id);
+        $this->db->group_by("a.fvf_main_audit_id");
+        $res = $this->db->get();
+
+        if (!$res->num_rows() > 0) {
+            return false;
+        }
+
+        $data = $res->result();
+        return $data;
+    }
+    //end@kiran@15102025
 
     //@kiran@27122023 - NC count for app only
     public function getCountsApi($arg){
