@@ -1538,6 +1538,10 @@ if ($mainform_data->is_secondary == '1') {
         } else {
             $(".is_section_show").css("display", "none");
             $(".is_section_show").removeClass("d-flex");
+
+            //@kiran@28102025#checksheetofflineapi - 393112 - Complete Audit in Local Draft in Mobile App (Offline Mode)
+            $(".is_checksheet_offline").css("display", "none");
+            $(".is_checksheet_offline").removeClass("d-flex");
         }
     });
 

@@ -983,12 +983,14 @@ if ($mainform_data->is_secondary == '1') {
             $('.package').css('display', 'none');
         }
     }
-
+    
     function is_section_wise_audit1(data) {
         if (data.checked) {
             $('.is_section_show').css('display', 'block');
         } else {
             $('.is_section_show').css('display', 'none');
+            //@kiran@28102025#checksheetofflineapi - 393112 - Complete Audit in Local Draft in Mobile App (Offline Mode)
+            $(".is_checksheet_offline").css("display", "none");
         }
     }
 
