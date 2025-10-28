@@ -328,6 +328,10 @@ class FormCloneMultipleModuleController extends REST_Controller {
             // Update conditions with new question ID
             if ($new_question_id) {
                 $this->updateConditionQuestionIds($new_form_id, $question->fvf_main_field_id, $new_question_id);
+                // Handle ExternalApi question
+                if($question->fvf_main_field_type == 'ExternalApi'){
+                    $this->insertExternalApiQuestionData($question, $new_question_id);
+                }
             }
         }
 
@@ -380,14 +384,14 @@ class FormCloneMultipleModuleController extends REST_Controller {
         $parsed_url = parse_url($api_url);
         if (isset($parsed_url['query'])) {
             parse_str($parsed_url['query'], $query_params);
-            if (isset($query_params['module_id'])) {
+            if (isset($query_params['moduleId'])) {
                 $new_module_id = $this->db->get_where('form_via_form_main_forms', [
                     'fvf_main_form_id' => $new_form_id,
                     'deleted_at' => '0000-00-00 00:00:00'
                 ])->row()->module_id ?? null;
                 
                 if ($new_module_id) {
-                    $query_params['module_id'] = $new_module_id;
+                    $query_params['moduleId'] = $new_module_id;
                     $new_query_string = http_build_query($query_params);
                     return (isset($parsed_url['scheme']) ? $parsed_url['scheme'] . '://' : '') .
                            (isset($parsed_url['host']) ? $parsed_url['host'] : '') .
@@ -409,15 +413,49 @@ class FormCloneMultipleModuleController extends REST_Controller {
         
         if($supplierNameQuestion){
             $data['drilldown_relational_qn_id'] = $supplierNameQuestion->fvf_main_field_id;
-            $data['drilldown_question_section_id'] = $supplierNameQuestion->fvf_section_id;
         }
         
         return $data;
     }
 
+    function insertExternalApiQuestionData($question, $new_question_id) {
+        //Find externalApi data
+        $externalApiData = $this->db->get_where('form_via_form_main_field_configurations', [
+            'question_id' => $question->fvf_main_field_id
+        ])->result();
+        if(empty($externalApiData)) return;
+        foreach($externalApiData as $extApi) {
+            $insertExternalApiData = (array)$extApi;
+            $insertExternalApiData['question_id'] = $new_question_id;
+            $insertExternalApiData['created_at'] = CURRENT_DATETIME;
+            $insertExternalApiData['updated_at'] = CURRENT_DATETIME;
+            unset($insertExternalApiData['id']);
+            $this->db->insert('form_via_form_main_field_configurations', $insertExternalApiData);
+        }
+    }
+
     private function updateConditionQuestionIds($new_form_id, $old_question_id, $new_question_id) {
-        $this->db->query("UPDATE form_via_form_if_blocks SET question_id = {$new_question_id} WHERE left_form_id = {$new_form_id} AND question_id = {$old_question_id}");
-        $this->db->query("UPDATE form_via_form_processcate_conditions SET question_id = {$new_question_id} WHERE left_form_id = {$new_form_id} AND question_id = {$old_question_id}");
+        // Update IF blocks if matching records exist
+        $cnt = $this->db->from('form_via_form_if_blocks')
+            ->where('left_form_id', $new_form_id)
+            ->where('question_id', $old_question_id)
+            ->count_all_results();
+        if ($cnt > 0) {
+            $this->db->where('left_form_id', $new_form_id)
+             ->where('question_id', $old_question_id)
+             ->update('form_via_form_if_blocks', ['question_id' => $new_question_id]);
+        }
+
+        // Update process conditions if matching records exist
+        $cnt = $this->db->from('form_via_form_processcate_conditions')
+            ->where('left_form_id', $new_form_id)
+            ->where('question_id', $old_question_id)
+            ->count_all_results();
+        if ($cnt > 0) {
+            $this->db->where('left_form_id', $new_form_id)
+             ->where('question_id', $old_question_id)
+             ->update('form_via_form_processcate_conditions', ['question_id' => $new_question_id]);
+        }
     }
 
     private function cloneConnectorDataOptimized($formData, $new_form_id, $connectors) {
@@ -551,16 +589,78 @@ class FormCloneMultipleModuleController extends REST_Controller {
             $this->db->insert('form_via_form_external_questions', $data);
         }
     }
-
+    
     private function updateIFblockProcessConditionsOptimized($formData, $linkedMainForm, $new_form_id) {
-        $this->db->query("UPDATE form_via_form_node_connector SET left_node_id = {$new_form_id} WHERE fvf_main_form_id = {$linkedMainForm} AND left_node_id = {$formData->fvf_main_form_id}");
-        $this->db->query("UPDATE form_via_form_node_connector SET typeID = {$new_form_id} WHERE fvf_main_form_id = {$linkedMainForm} AND typeID = {$formData->fvf_main_form_id}");
-        
-        $this->db->query("UPDATE form_via_form_if_blocks SET left_form_id = {$new_form_id} WHERE form_id = {$linkedMainForm} AND left_form_id = {$formData->fvf_main_form_id}");
-        $this->db->query("UPDATE form_via_form_if_blocks SET right_form_id = {$new_form_id} WHERE form_id = {$linkedMainForm} AND right_form_id = {$formData->fvf_main_form_id}");
+        // Ensure IDs are integers
+        $linked = (int)$linkedMainForm;
+        $old   = (int)$formData->fvf_main_form_id;
+        $new   = (int)$new_form_id;
 
-        $this->db->query("UPDATE form_via_form_processcate_conditions SET left_form_id = {$new_form_id} WHERE form_id = {$linkedMainForm} AND left_form_id = {$formData->fvf_main_form_id}");
-        $this->db->query("UPDATE form_via_form_processcate_conditions SET edit_disable_form_id = {$new_form_id} WHERE form_id = {$linkedMainForm} AND edit_disable_form_id = {$formData->fvf_main_form_id}");
+        // Update connectors: left_node_id
+        $cnt = $this->db->from('form_via_form_node_connector')
+            ->where('fvf_main_form_id', $linked)
+            ->where('left_node_id', $old)
+            ->count_all_results();
+        if ($cnt > 0) {
+            $this->db->where('fvf_main_form_id', $linked)
+                 ->where('left_node_id', $old)
+                 ->update('form_via_form_node_connector', ['left_node_id' => $new]);
+        }
+
+        // Update connectors: typeID
+        $cnt = $this->db->from('form_via_form_node_connector')
+            ->where('fvf_main_form_id', $linked)
+            ->where('typeID', $old)
+            ->count_all_results();
+        if ($cnt > 0) {
+            $this->db->where('fvf_main_form_id', $linked)
+                 ->where('typeID', $old)
+                 ->update('form_via_form_node_connector', ['typeID' => $new]);
+        }
+
+        // Update IF blocks: left_form_id
+        $cnt = $this->db->from('form_via_form_if_blocks')
+            ->where('form_id', $linked)
+            ->where('left_form_id', $old)
+            ->count_all_results();
+        if ($cnt > 0) {
+            $this->db->where('form_id', $linked)
+                 ->where('left_form_id', $old)
+                 ->update('form_via_form_if_blocks', ['left_form_id' => $new]);
+        }
+
+        // Update IF blocks: right_form_id
+        $cnt = $this->db->from('form_via_form_if_blocks')
+            ->where('form_id', $linked)
+            ->where('right_form_id', $old)
+            ->count_all_results();
+        if ($cnt > 0) {
+            $this->db->where('form_id', $linked)
+                 ->where('right_form_id', $old)
+                 ->update('form_via_form_if_blocks', ['right_form_id' => $new]);
+        }
+
+        // Update process conditions: left_form_id
+        $cnt = $this->db->from('form_via_form_processcate_conditions')
+            ->where('form_id', $linked)
+            ->where('left_form_id', $old)
+            ->count_all_results();
+        if ($cnt > 0) {
+            $this->db->where('form_id', $linked)
+                 ->where('left_form_id', $old)
+                 ->update('form_via_form_processcate_conditions', ['left_form_id' => $new]);
+        }
+
+        // Update process conditions: edit_disable_form_id
+        $cnt = $this->db->from('form_via_form_processcate_conditions')
+            ->where('form_id', $linked)
+            ->where('edit_disable_form_id', $old)
+            ->count_all_results();
+        if ($cnt > 0) {
+            $this->db->where('form_id', $linked)
+                 ->where('edit_disable_form_id', $old)
+                 ->update('form_via_form_processcate_conditions', ['edit_disable_form_id' => $new]);
+        }
     }
 
     // KEEP EXISTING HELPER METHODS
