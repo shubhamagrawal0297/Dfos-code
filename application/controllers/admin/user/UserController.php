@@ -3204,6 +3204,7 @@ class UserController extends CI_Controller
         $user_designation = $this->input->post("user_designation");
         $role_type = $this->input->post("role_type");
         $date_of_joining = $this->input->post("date_of_joining");
+        $specialAccess = $this->input->post("special_access");
 
         header('Content-Type: application/json');
         if (!$email || (!$password && !$user_id) || !$firstname || !$employee_id) {
@@ -3332,8 +3333,12 @@ class UserController extends CI_Controller
             'user_designation' => $user_designation ?? null,
             // 'role_type' => strtolower($role_type) ?? null,
             'role_type' => isset($role_type) ? $role_type : null,
-            'date_of_joining' => !empty($date_of_joining) ? date('Y-m-d', strtotime($date_of_joining)) : null
+            'date_of_joining' => !empty($date_of_joining) ? date('Y-m-d', strtotime($date_of_joining)) : null,
+            'special_access'=> !empty($specialAccess) ? json_encode($specialAccess):null
         );
+
+        // echo "<pre>";print_r($insert_array);exit;
+
         if ($this->user_role == 5) {
             $insert_array['site_id'] = $this->site_id;
         }

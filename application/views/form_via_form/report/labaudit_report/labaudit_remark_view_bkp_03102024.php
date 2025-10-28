@@ -2,7 +2,7 @@
 <div class="modal-body">
 	<style type="text/css">
 		#sample_2 > thead{
-			background: rgb(17,28,49) !important;
+			background: rgb(30,62,158) !important;
 	    	color: white;
 		}
 	</style>

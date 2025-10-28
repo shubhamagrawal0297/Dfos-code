@@ -19,7 +19,6 @@
 </style>
 
 <div id="validationMessageContainer" class="col-md-12"></div>
-
 <form class="m-form m-form--fit" method="post" action="<?= site_url(); ?>admin/user/insert" id="userInsertNew" novalidate>
 <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
     <input type="hidden" id="user_id_id" name="user_id" value="<?= $user_data->user_id ?? ''; ?>">
@@ -213,6 +212,23 @@
                     </select>
                 </div> 
             </div>
+            <?php
+            if($user_data->user_role == 7) #IT ADMIN
+            {
+                $special_access = json_decode($user_data->special_access, true);
+            ?>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label class="form-label">Special Acess <span id="alert"></span></label>
+                    <br>
+                    <input class="" type="checkbox" name="special_access[can_access_data_api]" value="1" <?= (isset($special_access['can_access_data_api']) && $special_access['can_access_data_api'] == 1) ? 'checked' : '' ?>> Can Access Data API<br>
+                    <input class="" type="checkbox" name="special_access[can_access_external_bot_api]" value="1" <?= (isset($special_access['can_access_external_bot_api']) && $special_access['can_access_external_bot_api'] == 1) ? 'checked' : '' ?>> Can Access External BOT API<br>
+                    <input class="" type="checkbox" name="special_access[can_access_data_model_api]" value="1" <?= (isset($special_access['can_access_data_model_api']) && $special_access['can_access_data_model_api'] == 1) ? 'checked' : '' ?>> Can Access Data Model
+                </div> 
+            </div>
+            <?php
+            }
+            ?>
         </div>
         <!-- end -->
         

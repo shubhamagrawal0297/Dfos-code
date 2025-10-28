@@ -440,6 +440,9 @@ class SiteFunction extends CI_Model
     protected $table_failed_login_attempts = "failed_login_attempts";
     protected $table_operational_logs = "operational_logs";//@mitesh@01042025#UserLog
 
+    protected $table_dataApi = "dataAPi";//@bhavsh@24092025#DataAPI
+    protected $table_externalBotApi = "externalBotApi";//@bhavsh@25092025#ExternalBotAPI
+
     public function __construct()
     {
         parent::__construct();
@@ -726,7 +729,7 @@ class SiteFunction extends CI_Model
     {
         //@kiran@08052025 - Pass login type in all every 1 : social login , 0 : normal login #socialloginenable
         $headers = $this->input->request_headers();
-        $login_method = $headers['login_method'] ? $headers['login_method'] : 0;
+        $login_method = isset($headers['login_method']) && $headers['login_method'] ? $headers['login_method'] : 0;
         //end@kiran
 
         //@kiran@01102024 - Logout user from app in case of delete or disable user from admin
@@ -1761,7 +1764,7 @@ class SiteFunction extends CI_Model
             $data['name_logo'] = $company_logo;
         }
         if ($array_arg['login_logo'] && isset($array_arg['login_logo']) && $array_arg['login_logo']) {
-            $login_logo = site_url() . "assets/image_used/logo_login.png";
+            $login_logo = getPageLogo();
             $serverhost = $_SERVER['HTTP_HOST'];
             if (strpos($serverhost, 'stl') !== false):
                 $login_logo = site_url() . "assets/image_used/company_logos/stl_logo.png";
@@ -2121,7 +2124,7 @@ class SiteFunction extends CI_Model
         $labelKey = $arg['labelKey'];
         $module_id = $arg['module_id'] ?? 0;
         $company_id = $arg['company_id'];
-        $this->db->select('IFNULL(dldm.web_name, dld.label_name) as label_name,IFNULL(dldm.is_column_display, 1) as is_display')->from('new_dynamic_label dld');
+        $this->db->select('IFNULL(dldm.web_name, dld.label_name) as label_name,IFNULL(dldm.is_column_display, 1) as is_display,dldm.is_column_display')->from('new_dynamic_label dld');
         if ($module_id):
             $this->db->join('new_dynamic_label_modulwise dldm', '(dld.id = dldm.dynamic_label_id AND dldm.module_id = ' . $module_id . ')', 'LEFT');
             $this->db->where('dld.label_type', 2);

@@ -191,6 +191,11 @@ class FormViaFormNotificationController extends CI_Controller {
 
         $fromdate = date('Y-m-d H:i:s', strtotime('-5 minutes'));
         $todate = date('Y-m-d H:i:s');
+
+        //@kiran@17102025 - Define time interval run cronjob every 5 minutes
+        $fromdate = date('Y-m-d H:i:s', strtotime('-6 minutes'));
+        $todate = date('Y-m-d H:i:s',strtotime('-1 minutes'));
+
         $argAudit = (object) array("fromdate"=>$fromdate,"todate"=>$todate);
         $audits = $this->getAuditsNotify($argAudit);
        
@@ -347,11 +352,16 @@ class FormViaFormNotificationController extends CI_Controller {
                 );
 
                 if ($templateData->send_attachment) {
-                    #PDF attachment
-                    $pdfoutput = $this->generateAuditDetailPDF($audit_data);
-                    $argMail->attachment = $pdfoutput;
-                    $argMail->attachment_name = "Audit Report.pdf";
-                    $argMail->attachment_type = "pdf";
+                    try { //@kiran@03102025 - added Try catch block to resolve pdf file related issue
+                        #PDF attachment
+                        $pdfoutput = $this->generateAuditDetailPDF($audit_data);
+                        $argMail->attachment = $pdfoutput;
+                        $argMail->attachment_name = "Audit Report.pdf";
+                        $argMail->attachment_type = "pdf";
+                    } catch (\Throwable $e) {
+                        // Log the error if needed, but do not stop the process
+                        log_message('error', 'Notification error: ' . $e->getMessage());
+                    }
                 }
 
                 $is_email_sent = $this->EmailModel->sendMailNew($argMail);
@@ -920,11 +930,16 @@ class FormViaFormNotificationController extends CI_Controller {
             );
 
             if ($templateData->send_attachment) {
-                #PDF attachment
-                $pdfoutput = $this->generateAuditDetailPDF($audit_data);
-                $argMail->attachment = $pdfoutput;
-                $argMail->attachment_name = "Audit Report.pdf";
-                $argMail->attachment_type = "pdf";
+                try { //@kiran@03102025 - added Try catch block to resolve pdf file related issue
+                    #PDF attachment
+                    $pdfoutput = $this->generateAuditDetailPDF($audit_data);
+                    $argMail->attachment = $pdfoutput;
+                    $argMail->attachment_name = "Audit Report.pdf";
+                    $argMail->attachment_type = "pdf";
+                } catch (\Throwable $e) {
+                    // Log the error if needed, but do not stop the process
+                    log_message('error', 'Notification error: ' . $e->getMessage());
+                }
             }
 
             $is_email_sent = $this->EmailModel->sendMailNew($argMail);
@@ -1364,11 +1379,16 @@ class FormViaFormNotificationController extends CI_Controller {
             );
             
             if ($templateData->send_attachment) {
-                #PDF attachment
-                $pdfoutput = $this->generateAuditDetailPDF($audit_data);
-                $argMail->attachment = $pdfoutput;
-                $argMail->attachment_name = "Notification Audit Report.pdf";
-                $argMail->attachment_type = "pdf";
+                try { //@kiran@03102025 - added Try catch block to resolve pdf file related issue
+                    #PDF attachment
+                    $pdfoutput = $this->generateAuditDetailPDF($audit_data);
+                    $argMail->attachment = $pdfoutput;
+                    $argMail->attachment_name = "Notification Audit Report.pdf";
+                    $argMail->attachment_type = "pdf";
+                } catch (\Throwable $e) {
+                    // Log the error if needed, but do not stop the process
+                    log_message('error', 'Notification error: ' . $e->getMessage());
+                }
             }
 
             $is_email_sent = $this->EmailModel->sendMailNew($argMail);
@@ -1613,13 +1633,17 @@ class FormViaFormNotificationController extends CI_Controller {
         else:
             $auditpdfhtml = $this->load->view("form_via_form/emailtemplate/audit_detail_pdf", $data, true);
         endif;
-        ob_clean();
 
-        $pdf = new Mpdf();
-        $pdf->WriteHTML($auditpdfhtml);
-        $pdf->SetTitle("Audit Report");
-        return $pdf->Output('Audit Report.pdf','S');
-
+        try { //@kiran@03102025 - added Try catch block to resolve pdf file related issue
+            ob_clean();
+            $pdf = new Mpdf();
+            $pdf->WriteHTML($auditpdfhtml);
+            $pdf->SetTitle("Audit Report");
+            return $pdf->Output('Audit Report.pdf','S');
+        } catch (\Throwable $e) {
+            return true;
+        }
+        
         //below code is for DOMPDF
         // $this->load->library('pdf');
         // $dompdf = new Dompdf\Dompdf();

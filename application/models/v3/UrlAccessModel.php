@@ -205,7 +205,7 @@ class UrlAccessModel extends CI_Model
 
     function redirectToDashboard()
     {
-        //$this->session->set_flashdata('error', 'Access denied for the requested page.');
+        // $this->session->set_flashdata('error', 'Access denied for the requested page.');
         $this->User->setSessionModuleId($this->user_id, null);
         redirect("admin/dashboard?clear=1");
     }
@@ -221,5 +221,15 @@ class UrlAccessModel extends CI_Model
         if (!in_array($this->user_role, $allowed_roles)) {
             $this->redirectToDashboard();
         }
+    }
+
+    public function canAccessDataAPI($user_id){
+        $specialAccessData = $this->db->query("SELECT special_access FROM users WHERE user_id = ".$user_id)->row();
+        if($specialAccessData && isset($specialAccessData->special_access) && $specialAccessData->special_access)
+        {
+            $specialAccessData = json_decode($specialAccessData->special_access);
+            return $specialAccessData;
+        }
+        return false;
     }
 }

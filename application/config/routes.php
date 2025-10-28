@@ -3854,8 +3854,35 @@ $route['admin/formviaform/main/field/store/new/sectionwise/excelupload/new'] = '
 $route['admin/formviaform/main/checksheet-control/get-hidden-questions'] = 'admin/form_via_form/FormViaFormMainQuestionController/getHiddenQuestions';
 $route['admin/formviaform/main/hidden-question/assign'] = 'admin/form_via_form/FormViaFormMainQuestionController/saveHiddenQuestions';
 //end@mitesh@24092025#HiddenQuestionAnswerInAuditDetailCard
+//@bhavesh@18092025 - Data & Bot External API
+$route['admin/data_api'] = "admin/DataApiController/dataAPI";
+$route['admin/data_api/store'] = "admin/DataApiController/DataAPIStore";
+
+$route['admin/bot_external_api'] = "admin/DataApiController/botExternalAPI";
+$route['admin/bot_external_api/store'] = "admin/DataApiController/botExternalAPIStore";
+
+// Fixed route for custom APIs - this will catch all URLs starting with /data/api/v1/custom/
+//$route['api/v6/custom/data/(:any)'] = 'admin/DataApiController/run/$1';
+$route['api/v6/custom/data/(:any)'] = 'api/DynamicDataApiController/dataApi/$1'; // Handle URLs with custom names after /data/api/v1/custom/
+$route['api/v6/custom/drilldown/(:any)'] = 'api/DynamicDataApiController/drillDown/$1'; // Handle URLs with custom names after /data/api/v1/custom/
+$route['api/v6/custom/validation/(:any)'] = 'api/DynamicDataApiController/validation/$1';
+//@bhavesh@18092025 - End Data & Bot External API
 // @mitesh@03092025
 $route['admin/web/formviaform/main/form/repeat-question'] = 'admin/form_via_form/webaudit/v3web/FormViaFormWebAuditNewController/cloneQuestion';
 // end@mitesh@03092025
 
+// @Nilesh@29092025##-data-model tags add 
+$route['admin/data/model/add'] = "admin/data_model/DataModelController/dataModelAdd";
+$route['admin/data/mode/store'] = "admin/data_model/DataModelController/dataModelStore";
+$route['admin/data/model/delete/(:num)'] = "admin/data_model/DataModelController/dataModelDelete/$1";
+$route['admin/data/model/tags/add/(:num)'] = "admin/data_model/DataModelController/dataTagsAdd/$1";
+$route['admin/data/mode/tags/store'] = "admin/data_model/DataModelController/dataTagStore";
+$route['admin/data/model/tag/delete/(:num)'] = "admin/data_model/DataModelController/dataTagDelete/$1";
+$route['admin/data/model/tag/csv_upload/(:num)'] = "admin/data_model/DataModelController/tagCSVUpload/$1";
+$route['admin/data/model/add/edit/show'] = "admin/data_model/DataModelController/dataModelAddView";
+$route['admin/data/model/module/map/store'] = "admin/data_model/DataModelController/dataModelMap";
+$route['admin/data/model/data/edit/(:num)'] = "admin/data_model/DataModelController/showDataModelData/$1";
+$route['admin/data/model/view'] = "admin/data_model/DataModelController/dataModelList";
+$route['admin/model/sap-qr-code/generate/(:num)'] = 'admin/reason_master/ReasonMasterController/sapQrCodeGenerate/$1';
+// end
 ?>

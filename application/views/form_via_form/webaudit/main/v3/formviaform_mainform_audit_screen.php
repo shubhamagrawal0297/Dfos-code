@@ -1365,6 +1365,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         getOptionId(thiselement, question_id, 'selected', 'idname', cloneId, questionCounter);
 
         var option_data_json = selectedDropdown.find('option:selected').attr('jsonobject');
+        var processTerminationExistFlag = selectedDropdown.attr('processTerminationExistFlag'); //@mitesh@09102025#Identify which dropdown has termination exist. if exist then it will check for option level
         if (option_data_json == undefined) {
             option_data_json = '{}';
         }
@@ -1376,10 +1377,14 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         questionSeqId = parseInt(questionSeqId);
         
         let totalQuestionInDom = $(".process_termination_class").length;
-        if (is_process_termination == 1) {
-            terminateProcess(thiselement,questionSeqId,totalQuestionInDom);
-        } else {
-            revertTerminateProcess(thiselement,questionSeqId,totalQuestionInDom);
+
+        if(processTerminationExistFlag == 1)
+        {
+            if (is_process_termination == 1) {
+                terminateProcess(thiselement,questionSeqId,totalQuestionInDom);
+            } else {
+                revertTerminateProcess(thiselement,questionSeqId,totalQuestionInDom);
+            }
         }
 
         var remarkCheck = option_data_json.is_option_remark_required;
@@ -1820,6 +1825,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                 $.ajax({
                     url: $(this).data("drilldown_api"),
                     type: "POST",
+                    dataType: "json",
                     data: {
                         selected_values: Object.keys(uniqueValues).length ? JSON.stringify(uniqueValues) : "", // Ensuring it's always a string
                         current_section_key: cloneId,
@@ -2227,6 +2233,10 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         /*@Kiran@14-6-23&&23-10-2023 Calculate Radio answer as score */
         let max_number = parseFloat($(thiselement).attr("maxqnum"));
         let scoreradio_value = parseFloat($(thiselement).attr("radiovalue"));
+        if(scoreradio_value)
+        {
+            $('#fvf_main_field_option_value_' + questionSelector).val(scoreradio_value); //@mitesh@01102025
+        }
         scoreradio_value = !isNaN(scoreradio_value) ? scoreradio_value : 0;
         if (!isNaN(max_number) && !isNaN(scoreradio_value) && max_number > 0) {
             totalScoreGivenAr[question_id + "_" + cloneId + "_" + questionCounter] = scoreradio_value; //@mitesh@29012025 #TotalScroreRepeatSection
@@ -2938,6 +2948,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             success: function(res) {
                 if (res.status) {
                     $('#questioncloneAppendDiv' + section_id + '_' + question_id + '_' + uniqueSectionCount + '_' + question_repeat_no).append(res.view);
+                    $('#questioncloneAppendDiv' + section_id + '_' + question_id + '_' + uniqueSectionCount + '_' + question_repeat_no).css("width", "100%");
+
                     $('.DynamicSelect_' + uniqueSectionCount).each(function() {
                         if (!$(this).hasClass('select2-hidden-accessible')) {
                             $(this).select2({

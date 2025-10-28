@@ -243,17 +243,17 @@ $this->load->view("layout/header");
     border: 0;
     /* background: #10ABD7 !important; */
     /* background: #1f73bc !important; */
-    background: rgb(17,28,49) !important;
+    background: rgb(30,62,158) !important;
     color: white;
     vertical-align: middle;
   }
   table.dynmicTable > thead{
-    background: rgb(17,28,49) !important;
+    background: rgb(30,62,158) !important;
     color: white;
     vertical-align: middle;
   }
   table.dynmicTable  thead > tr{
-    background: rgb(17,28,49) !important;
+    background: rgb(30,62,158) !important;
     color: white;
     vertical-align: middle;
   }

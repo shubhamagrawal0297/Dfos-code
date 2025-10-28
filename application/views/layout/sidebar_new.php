@@ -51,6 +51,18 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
         'company_id' => $company_id
     )
 );
+
+// @Nilesh@06102025## fetch dynamic label for data model 
+if($module_id){
+    $data_model_label_data = $this->Sitefunction->dynamicLabelWithDisplay(
+        array(
+            'labelKey' => 'data_model',
+            'module_id' => $module_id
+        )
+    );
+}
+// end
+
 ?>
 
 <style type="text/css">
@@ -362,6 +374,73 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                                         <span class="m-menu__link-text">Support</span>
                                     </a>
                                 </li> -->
+                            <?php endif; ?>
+                            <?php 
+                            if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
+                                $userRole = array(2,7);
+                            } else{
+                                $userRole = array(2,7);
+                            }?>
+                            <?php if (in_array($user_role, $userRole)) : 
+                               
+                               $can_access_data_api = true;
+                               $can_access_external_bot_api = true;
+
+                               if($user_role == 7)
+                               {
+                                    $can_access_data_api = false;
+                                    $can_access_external_bot_api = false;
+
+                                    $specialAccessData = $this->db->query("SELECT special_access FROM users WHERE user_id = ".$user_id)->row();
+                                    if($specialAccessData && isset($specialAccessData->special_access) && $specialAccessData->special_access)
+                                    {
+                                        $specialAccessData = json_decode($specialAccessData->special_access);
+                                        if(isset($specialAccessData->can_access_data_api) && $specialAccessData->can_access_data_api == 1)
+                                        {
+                                            $can_access_data_api = true;
+                                        }
+                                        if(isset($specialAccessData->can_access_external_bot_api) && $specialAccessData->can_access_external_bot_api == 1)
+                                        {
+                                            $can_access_external_bot_api = true;
+                                        }
+                                        
+                                    }
+                                }
+                                
+                                ?>
+
+                                <?php
+                                if($can_access_data_api)
+                                {
+                                ?>
+                                <!-- @bhavesh22092025 - data api and external bot api -->
+                                <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
+                                    <a href="<?= site_url('admin/data_api'); ?>" class="m-menu__link ">
+                                        <i class="m-menu__link-bullet">
+                                            <img class="" src="<?= site_url()?>assets/image_used/story.svg" />
+                                            <span></span>
+                                        </i>
+                                        <span class="m-menu__link-text">Data API</span>
+                                    </a>
+                                </li>
+                                <?php
+                                }
+                                if($can_access_external_bot_api)
+                                {
+                                ?>
+                                <li class="m-menu__item fvfreport_subm" aria-haspopup="true">
+                                    <a href="<?= site_url('admin/bot_external_api'); ?>" class="m-menu__link ">
+                                        <i class="m-menu__link-bullet">
+                                            <img class="" src="<?= site_url()?>assets/image_used/story.svg" />
+                                            <span></span>
+                                        </i>
+                                        <span class="m-menu__link-text">External BOT API</span>
+                                    </a>
+                                </li>
+                                <!-- @bhavesh22092025 End  -->
+                                <?php
+                                }
+                                ?>
                             <?php endif; ?>
                         </ul>
                     </div>
@@ -1544,7 +1623,18 @@ $externalReportDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
                     </a>
                 </li> -->
             <?php endif; ?>
-
+        <!-- @Nilesh@06102025#- show data model if enable -->
+        <?php if(isset($data_model_label_data) && $data_model_label_data->is_column_display == 1) : ?>
+			<li class="m-menu__item dashboardMenu" aria-haspopup="true">
+				<a href="<?= site_url('admin/data/model/view'); ?>" class="m-menu__link ">
+					<img src="<?= site_url(); ?>assets/image_used/menu/new/reports.svg" alt="no img" />
+					<span class="m-menu__link-text">
+						<?=$data_model_label_data->label_name;?>
+					</span>
+				</a>
+			</li>
+		<?php endif; ?>
+        <!-- end -->
     </ul>
 </div>
 <!-- END: Aside Menu -->

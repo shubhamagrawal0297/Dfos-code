@@ -26,7 +26,7 @@
 		<p>Kindly Find Device Offline Below</p>
 		<div style='overflow-x:auto;'>
 			<table>
-				<thead style='background: rgb(17,28,49) !important;color: white;vertical-align: middle;'>
+				<thead style='background: rgb(30,62,158) !important;color: white;vertical-align: middle;'>
 					<tr>
 						<th>Company Name</th>
 						<th>Machine Name</th>

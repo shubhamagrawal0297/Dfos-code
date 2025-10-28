@@ -63,7 +63,7 @@ $this->load->view("layout/header");
                         </div>
                         <div class="col-md-3 form-group">
                             <label for="start_date">Project Live Date</label>
-                            <input class="form-control form-control-inline" type="text" id="start_date" name="start_date" value="<?= date('m/d/Y', strtotime($module_data->start_date ?? 'now')) ?>" autocomplete="off" required>
+                            <input class="form-control form-control-inline" type="text" id="start_date" name="start_date" value="<?= isset($module_data->start_date) && $module_data->start_date ? date('d/m/Y', strtotime($module_data->start_date)) : date('d/m/Y', strtotime(CURRENT_DATETIME)); ?>" autocomplete="off" required> <!-- @kiran@07102025 - datepicker change date format -->
                         </div>
                         <div class="col-md-3 form-group">
                             <label for="client_name">Client Name</label>
@@ -159,7 +159,7 @@ $this->load->view("layout/header");
                         </div>
                         <div class="col-md-3 mt-3 form-group">
                             <label for="company_spoc_2">Created On</label>
-                            <input class="form-control form-control-inline" type="text" id="created_on" name="created_on" value="<?= date('d-m-Y', strtotime($module_details->created_at)) ?? '' ?>" autocomplete="off" required>
+                            <input class="form-control form-control-inline" type="text" name="created_on" value="<?= isset($module_data->created_at) && $module_data->created_at ? date('d/m/Y', strtotime($module_data->created_at)) : date('d/m/Y', strtotime(CURRENT_DATETIME)); ?>" autocomplete="off" disabled required>
                         </div>
 
                         <!-- @kiran@03092024 -->
@@ -174,7 +174,8 @@ $this->load->view("layout/header");
                         </div>
                         <div class="col-md-3 mt-3 form-group">
                             <label for="company_spoc_2">Last AMC received on</label>
-                            <input class="form-control form-control-inline" type="date" name="last_amc_date" value="<?= $module_data->last_amc_date ?? '' ?>" placeholder="Enter Last AMC received on" required>
+                            <input class="form-control form-control-inline" type="text" id="last_amc_date" name="last_amc_date" value="<?= isset($module_data->last_amc_date) && $module_data->last_amc_date ? date('d/m/Y', strtotime($module_data->last_amc_date)) : date('d/m/Y', strtotime(CURRENT_DATETIME)); ?>" autocomplete="off" required> <!-- @kiran@07102025 - datepicker change date format -->
+
                         </div>
                         <!--End @kiran@03092024 -->
 
@@ -220,7 +221,6 @@ $this->load->view("layout/header");
                             </select>
                         </div>
                         <!-- end -->
-
                     </div>
                 </div>
                 <div class="m-portlet__foot m-portlet__foot--fit">
@@ -267,6 +267,7 @@ $this->load->view("layout/header");
                         <th>Attachment File</th>
                         <th>Attachment File 2</th>
                         <th>Financial Year</th>
+                        <th>Expiring Soon</th> <!-- //@kiran@08102025 - 396353 - License expiring message flashing on Module and correction of date format for Project Detail -->
                     </tr>
                 </thead>
                 <tbody>
@@ -335,10 +336,22 @@ $this->load->view("layout/header");
 <?php $this->load->view("layout/DatatableJsCss"); ?>
 
 <script type="text/javascript">
+    
+    //@kiran@07102025 - datepicker change date format
     $('#start_date').datepicker({
-        placeholder: "Select CheckSheet"
+        format: 'dd/mm/yyyy',
+        autoclose: true,
+        todayHighlight: true,
+        orientation: "bottom auto"
     });
-
+    $("#last_amc_date").datepicker({
+        format: 'dd/mm/yyyy',
+        autoclose: true,
+        todayHighlight: true,
+        orientation: "bottom auto"
+    });
+    //end@kiran
+    
     $('#project_type').select2({
         placeholder: "Select Project",
         width: '100%'

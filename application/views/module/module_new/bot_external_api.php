@@ -1,0 +1,267 @@
+<?php
+// @maulik@11092024##botapinewmenu
+$nameLabel = "BOT";
+if($_SERVER['HTTP_HOST'] == 'devn.dfos.co' || $_SERVER['HTTP_HOST'] == 'qa.dfos.co'){
+    $burl = "https://qabot.dfos.co:8080/";
+} else {
+    $burl = "https://bot.dfos.co:8080/";
+}
+?>
+<?php $this->load->view("layout/header"); ?>
+
+<style>
+    .dt-buttons {
+        right: 0px !important;
+    }
+    #sample_1 th:nth-child(1) {
+        min-width: 50px;
+    }
+    #sample_1 th:nth-child(2) {
+        min-width: 200px;
+    }
+
+    #sample_1 th:nth-child(4) {
+        min-width: 100px;
+    }
+
+    #sample_1 th:nth-child(5) {
+        min-width: 100px;
+    }
+
+    .buttons-excel {
+        margin-left: 10px;
+    }
+
+    th {
+        text-transform: uppercase;
+    }
+
+    .control_icons {
+        cursor: pointer;
+    }
+
+    #sample_1 thead tr th {
+        background-color: #ffffff;
+        color: #575962;
+    }
+
+    #sample_1_wrapper {
+        width: 100%;
+        overflow-x: auto;
+
+    }
+
+
+
+    /* #sample_1.dataTable tbody td {
+        word-wrap: break-word;
+    } */
+    /* @maulik@25102024 ## password masking */
+    .input-group-addon a,
+    a:hover {
+        color: #565252;
+    }
+
+    .input-group .input-group-addon {
+        background-color: #d5d6d9;
+    }
+    table.dataTable.no-footer { border-bottom: none !important;}
+    #editor {
+        width: 100%;
+        height: 500px;
+        border: 1px solid #ddd;
+        font-size: 14px;
+    }
+    /* end */
+</style>
+<div class="m-content">
+
+
+    <div class="m-portlet m-portlet--mobile bg-white mt-20 rounded-12">
+        <div class="m-portlet__head">
+            <div class="m-portlet__head-caption">
+                <div class="m-portlet__head-title" style="width: 100%;">
+                    <span class="m-portlet__head-icon m--hide">
+                        <i class="la la-gear"></i>
+                    </span>
+                    <h3 class="m-portlet__head-text">
+                        BOT External API
+                    </h3>
+                </div>
+            </div>
+        </div>
+        <?php $this->load->view("layout/flash_messages"); ?>
+
+        <div class="m-portlet__body">
+            <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/bot_external_api/store" id="bot_external_api_forms" enctype="multipart/form-data" autocomplete="off">
+                <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                <input type="hidden" name="edit_file" value="<?= isset($edit_data) ? $edit_data->api_name : ''; ?>" />
+                <input type="hidden" name="dag_run_id" value="<?= isset($edit_data) ? $edit_data->dag_run_id : ''; ?>" />
+
+                <div class="m-portlet__body">
+                    <div class="row ">
+                        <div class="col-md-8">
+                            <div class="form-group ">
+                                <label for="url" class="form-label">
+                                    Api Name
+                                </label>
+                                <input class="form-control m-input" id="api_url" type="text" value="<?= isset($edit_data) ? $edit_data->api_name : ''; ?>" name="api_url" placeholder="Enter Api Name" required="">
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <div class=" form-group ">
+                                <label>Api Description</label>
+                                <textarea class="form-control m-input" name="api_description" id="api_description" placeholder="Enter Api Description" rows="3"><?= isset($edit_data) ? $edit_data->description : ''; ?></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row ">
+                        <div class="col-md-8">
+                            <div class="form-group">
+                                <label>Code</label>
+                                <div id="editor"><?= isset($edit_data) ? $edit_data->code : ''; ?></div>
+                                <textarea class="form-control m-input" name="code" id="code" placeholder="Enter Code" rows="6" style="display:none;"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="m-portlet__foot m-portlet__foot--fit">
+                    <div class="m-form__actions">
+                        <div class="row">
+                            <div class="col-12">
+                                <button type="Submit" class="btn btn-success">
+                                    Submit
+                                </button>
+                                <a href="<?= site_url(); ?>admin/bot_external_api" class="btn btn-secondary">
+                                    Cancel
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="m-portlet m-portlet--mobile">
+        <div class="m-portlet__body ">
+            <table class="table-bordered display hidden" id="sample_1" style="width: 100%;">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Descrption</th>
+                        <th>Dag run id</th>
+                        <th>URL</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php
+                        foreach ($list as $key => $value):
+
+                            $fileParts = explode('.', $value->name);
+                            $fileName = $fileParts[0];
+                    ?>
+                    <tr>
+                        <td><?=$fileName;?></td>
+                        <td><?=$value->description;?></td>
+                        <td><?= $value->dag_run_id; ?></td>
+                        <td><?= $burl . 'api/v1/dags/'.$fileName.'/dagRuns' ?></td>
+                        <td>
+                            <div class="dropdown mt-2">
+                                <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
+                                    <img src="<?= site_url(); ?>assets/image_used/white_dots.svg">
+                                </a>
+                                <div class="dropdown-menu dropdown-menu-right">
+                                    <?php
+                                    if($value->user_id == $this->user_id)
+                                    {
+                                    ?>
+                                    <a title="Edit" class="dropdown-item editFile" href="<?=site_url();?>admin/bot_external_api?file=<?=$value->name;?>" rel="<?=$value->name;?>"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit" class="ml-0"> Edit </a>
+                                    <?php
+                                    }
+                                    ?>
+                                    <a title="Log" class="dropdown-item" target="_blank" href="<?= $burl;?>dags/<?= $fileName;?>/grid" ><img src="<?= site_url(); ?>assets/image_used/Manage.svg?>" alt="Edit" class="ml-0"> Logs </a>
+                                    <!-- <a title="Delete" class="dropdown-item deleteFile" rel="<?=$value->file_path;?>"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a> -->
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <?php
+                        endforeach;
+                    ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+
+</div>
+
+<?php $this->load->view("layout/footer"); ?>
+<link rel="stylesheet" type="text/css" href="<?= site_url(); ?>assets/css/new_design.css">
+<?php $this->load->view("layout/DatatableJsCss"); ?>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.32.0/ace.js"></script>
+<script>
+    var editor = ace.edit("editor");
+    editor.setTheme("ace/theme/monokai");
+    editor.session.setMode("ace/mode/php");
+
+    // Load PHP code into editor
+    <?php if(isset($edit_data) && $edit_data->code): ?>
+        editor.setValue(`<?php echo str_replace('`', '\`', $edit_data->code); ?>`, -1);
+        editor.setOptions({
+            fontSize: "14px",
+            showPrintMargin: false,
+        });
+        editor.session.setUseWrapMode(true);
+    <?php endif; ?>
+
+    // Before form submit, copy editor content into hidden textarea
+    document.querySelector("form").addEventListener("submit", function() {
+        document.getElementById("code").value = editor.getValue();
+    });
+</script>
+<script type="text/javascript">
+    
+    // end@maulik#
+    $('#sample_1').dataTable({
+        "bSort": false,
+        "ordering": false,
+        order: [],
+        dom: 'fBrtlip',
+        buttons: [
+            //'excel'
+            {
+                extend: 'excelHtml5',
+                text: '<img src="<?= site_url(); ?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
+                titleAttr: 'Excel',
+                exportOptions: {
+                    columns: ':not(:last-child)', // Export all columns except the last one (Action column)
+                }
+            },
+        ],
+        "language": {
+            "search": '<img src="<?= site_url(); ?>assets/image_used/Search.svg" width="16px" style="margin-right: 8px;">',
+            "searchPlaceholder": "Search",
+            "lengthMenu": '_MENU_ items per page',
+            "info": '_START_ - _END_ of _TOTAL_ items',
+        },
+        "drawCallback": function(settings) {
+            $(".company_status_change").bootstrapSwitch();
+        },
+        aoColumnDefs: [{
+            bSortable: false,
+            aTargets: [-1]
+        }]
+    });
+</script>
+<script>
+    function confirmDelete(link) {
+        if (confirm("Are you sure you want to delete?")) {
+            return true; // Proceed with the deletion
+        } else {
+            return false; // Cancel the deletion
+        }
+    }
+</script>

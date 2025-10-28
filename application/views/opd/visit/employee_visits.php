@@ -19,12 +19,12 @@ $this->load->view("layout/header");
 	}
 	table#html_table > thead{
 		border: 0;
-	    background: rgb(17,28,49) !important;
+	    background: rgb(30,62,158) !important;
 	    color: white;
 	    vertical-align: middle;
 	}
 	button.dt-button, div.dt-button, a.dt-button {
-	    background: rgb(17,28,49) !important;
+	    background: rgb(30,62,158) !important;
 	    padding: 5px 19px;
 	    color: white !important;
 	    font-size: 15px;
