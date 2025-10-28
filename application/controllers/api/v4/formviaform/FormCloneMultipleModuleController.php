@@ -38,6 +38,7 @@ class FormCloneMultipleModuleController extends REST_Controller {
             $modulesList = $this->db->from('modules')
                 ->select('module_id,company_id,module_name')
                 ->where_in('module_id', $input['module_ids'])
+                ->where('deleted_at','0000-00-00 00:00:00')
                 ->get()
                 ->result();
                 
@@ -157,12 +158,6 @@ class FormCloneMultipleModuleController extends REST_Controller {
                 'deleted_at' => '0000-00-00 00:00:00'
             ])->result(),
             
-            'bot_data' => $this->db->get_where('bot_configurations', [
-                'form_id' => $formId,
-                'modules_url_id' => null,
-                'deleted_at' => null
-            ])->result(),
-            
             'external_forms' => $this->db->get_where('form_via_form_external_questions', [
                 'form_id' => $formId,
                 'deleted_at' => NULL
@@ -185,6 +180,7 @@ class FormCloneMultipleModuleController extends REST_Controller {
             ->select('module_id')
             ->where_in('module_id', $moduleIds)
             ->where('fvf_main_form_name', $formName)
+            ->where('(linked_main_form IS NULL OR linked_main_form = 0)')
             ->where('deleted_at', '0000-00-00 00:00:00')
             ->get()
             ->result();
@@ -224,18 +220,18 @@ class FormCloneMultipleModuleController extends REST_Controller {
         // Clone main form data
         $mainFormID = $this->cloneFormDataOptimized($formData, null, $moduleData, $preloadedData);
         
-        // Clone all related data using preloaded information
-        $this->cloneConnectorDataOptimized($formData, $mainFormID, $preloadedData['connectors']);
-        
         if(!$formData->linked_main_form) {
             $this->cloneIFblockconditionsOptimized($formData, $mainFormID, $preloadedData['if_conditions']);
             $this->cloneProcessConditionsOptimized($formData, $mainFormID, $preloadedData['process_conditions']);
         }
+
+        // Clone all related data using preloaded information
+        $this->cloneConnectorDataOptimized($formData, $mainFormID, $preloadedData['connectors']);
         
         $this->cloneSequenceApproversOptimized($formData, $mainFormID, $preloadedData['sequence_approvers']);
         
         if(!$formData->is_informationform) {
-            $this->cloneBotDataOptimized($formData, $mainFormID, $preloadedData['bot_data']);
+            $this->cloneBotDataOptimized($formData, $mainFormID);
         }
         
         // Clone sections and questions
@@ -258,7 +254,7 @@ class FormCloneMultipleModuleController extends REST_Controller {
         if($formData->linked_main_form){
             $formInsert['linked_main_form'] = $linkedMainForm ? $linkedMainForm : 0;
         } else {
-            $formInsert['workflow_approve_status'] = 12; // Cloned From library
+            $formInsert['workflow_approve_status'] = $formData->fvf_main_form_name == 'NPD MASTER' ? 9 : 8; // 8-Hidden, 9-NPD master
         }
 
         $formInsert['company_id'] = $sendmoduleData ? $sendmoduleData->company_id : $formInsert['company_id'];
@@ -382,14 +378,40 @@ class FormCloneMultipleModuleController extends REST_Controller {
 
     private function updateApiUrlModuleId($api_url, $new_form_id) {
         $parsed_url = parse_url($api_url);
+
+        // Get the new module_id from the newly created form
+        $new_module_id = $this->db->get_where('form_via_form_main_forms', [
+            'fvf_main_form_id' => $new_form_id,
+            'deleted_at' => '0000-00-00 00:00:00'
+        ])->row()->module_id ?? null;
+        if (!$new_module_id) {
+            return $api_url;
+        }
+        
+        // Handle the specific URL pattern: https://flask.dfos.co/heromotocorp/scheduling-request/getAllNPDForms.php/618
+        if (isset($parsed_url['path'])) {
+            $path = $parsed_url['path'];
+            // Check if the path ends with a number (module ID)
+            if (preg_match('#/(\d+)$#', $path, $matches)) {
+                $old_module_id = $matches[1];
+                // Replace the old module ID with the new one in the path
+                $new_path = preg_replace('#/\d+$#', '/' . $new_module_id, $path);
+                
+                // Reconstruct the URL
+                $new_url = (isset($parsed_url['scheme']) ? $parsed_url['scheme'] . '://' : '') .
+                        (isset($parsed_url['host']) ? $parsed_url['host'] : '') .
+                        $new_path .
+                        (isset($parsed_url['query']) ? '?' . $parsed_url['query'] : '') .
+                        (isset($parsed_url['fragment']) ? '#' . $parsed_url['fragment'] : '');
+                
+                return $new_url;
+            }
+        }
+
+        // Fallback: Check for moduleId in query parameters (original logic)
         if (isset($parsed_url['query'])) {
             parse_str($parsed_url['query'], $query_params);
             if (isset($query_params['moduleId'])) {
-                $new_module_id = $this->db->get_where('form_via_form_main_forms', [
-                    'fvf_main_form_id' => $new_form_id,
-                    'deleted_at' => '0000-00-00 00:00:00'
-                ])->row()->module_id ?? null;
-                
                 if ($new_module_id) {
                     $query_params['moduleId'] = $new_module_id;
                     $new_query_string = http_build_query($query_params);
@@ -524,7 +546,14 @@ class FormCloneMultipleModuleController extends REST_Controller {
         }
     }
 
-    private function cloneBotDataOptimized($formData, $new_form_id, $botlist) {
+    private function cloneBotDataOptimized($formData, $new_form_id) {
+
+        $botlist = $this->db->get_where('bot_configurations', [
+            'form_id' => $formData->fvf_main_form_id,
+            'modules_url_id' => null,
+            'deleted_at' => null
+        ])->result();
+        
         if(!$botlist) return;
         
         foreach ($botlist as $botdata) {
@@ -563,6 +592,10 @@ class FormCloneMultipleModuleController extends REST_Controller {
         
         foreach($secondaryForms as $form){
             $new_secondary_form_id = $this->cloneFormDataOptimized($form, $new_form_id, $moduleData);
+            
+            //Clone main form bot data
+            $this->cloneBotDataOptimized($form, $new_secondary_form_id);
+
             $this->updateIFblockProcessConditionsOptimized($form, $new_form_id, $new_secondary_form_id);
         }
     }
