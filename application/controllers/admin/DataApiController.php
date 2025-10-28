@@ -369,7 +369,7 @@ class DataApiController extends CI_Controller
             "description"   => $api_description,
             "query"         => $code,
             "company_id"  => $this->company_id ?? 0, // replace with your session value
-            "user_id"       => $this->user_id ?? 0,    // replace with your session value
+            //"user_id"       => $this->user_id ?? 0,    // replace with your session value
             "method"        => $requested_method,
             "parameters"    => json_encode($this->input->post("argument_key") ?? []),
         );
@@ -382,6 +382,7 @@ class DataApiController extends CI_Controller
             $this->db->update('dataAPi', $insert_data);
         } else {
             // Insert new record
+            $insert_data["user_id"] = $this->user_id ?? 0;
             $insert_data["created_at"] = date("Y-m-d H:i:s");
             $this->db->insert('dataAPi', $insert_data);
         }
