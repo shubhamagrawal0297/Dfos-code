@@ -54,5 +54,5 @@ ob_start();
     $dompdf->setPaper('A4', 'portrait'); /*landscape*/
     $dompdf->render();
     $pdf = $dompdf->output();
-    $dompdf->stream("model-qrcode.pdf");
+    $dompdf->stream("machine-qrcode.pdf");
  ?>
