@@ -312,7 +312,7 @@ function ajaxTableLoad(is_filter=null){
                 render: function (data, type, detail, meta) {
                     var html_action = '';
 					if(detail.sap_code_qrcode != ''){
-						html_action = `<a href="${detail.sap_code_qrcode}" class=" ml-2" target="_blank" style="padding: 15px 10px 12px 10px;"><img src="${detail.sap_code_qrcode}" width="30"></a>`;
+						html_action = `<a href="${detail.sap_code_qrcode}" class="" target="_blank" style="padding: 15px 10px 12px 10px;"><img src="${detail.sap_code_qrcode}" width="30"></a>`;
 					}else{
 						html_action = `<a class="" href="${site_url}admin/model/sap-qr-code/generate/${detail.mould_id}" title="Download SAP Qrcode"><img title="Download SAP Qrcode" src="${site_url}assets/image_used/importicon.svg?&gt;" class="importIcon"></a>`;
 					}
