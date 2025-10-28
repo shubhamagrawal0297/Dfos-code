@@ -1044,7 +1044,7 @@ class FormViaFormMainSectionWiseControllerApiV3 extends REST_Controller {
                     $insert_audit['approval_type'] = 2;//Approver Node level
                 endif;
                 if(!$insert_audit['approval_type']):
-                    $insert_audit['approval_type'] = $this->Sitefunction->fetchData("form_via_form_main_approvers", ["form_id" => $fvf_main_form_id], 'id')[0] ? 3 : $insert_audit['approval_type'];
+                    $insert_audit['approval_type'] = $this->Sitefunction->fetchData("form_via_form_main_approvers", ["form_id" => $fvf_main_form_id,"deleted_at"=>"0000-00-00 00:00:00"], 'id')[0] ? 3 : $insert_audit['approval_type'];
                 endif;
                 //End@kiran@15052024
                 
