@@ -365,6 +365,71 @@ if ($mainform_data->is_secondary == '1') {
             </div>
         </div>
 
+        <div class="m-portlet m-portlet--mobile bg-white mb-4 rounded-12" style=" <?= $display; ?>">
+            <div class="m-portlet__head p-4">
+                <div class="m-portlet__head-caption">
+                    <div class="m-portlet__head-title">
+                        <h3 class="m-portlet__head-text">
+                            Form Hidden Question
+                        </h3>
+                    </div>
+                </div>
+            </div>
+            <div class="m-portlet__body">
+                <form class="m-form m-form--fit m-form--label-align-right" method="post" action="<?= site_url(); ?>admin/formviaform/main/hidden-question/assign">
+                    <input type="hidden" name="csrf_token" value="<?= $this->security->get_csrf_hash(); ?>" />
+                    <input type="hidden" name="fvf_main_form_id" value="<?= $fvf_main_form_id; ?>">
+                    <div class="m-portlet__body">
+                        <div class="row">
+                            <div class="col-md-9">
+                                <div class="form-group">
+                                    <!-- #Maulik#18-03-2024 multiselect form main question -->
+                                    <label class="label-for">Select Question (For Filter Purpose Only) </label>
+                                    <select placeholder="Select Question" class="form-control m-input" name="select_main_question[]" id="select_main_question" multiple="">
+                                        <option value="">No Question</option>
+                                        <?php
+                                        foreach ($formfield_list as $key => $value) {
+                                            $selected = in_array($value->fvf_main_field_id, $form_hidden_questions_parent_questions) ? 'selected' : '';
+                                        ?>
+                                            <option value="<?= $value->fvf_main_field_id; ?>" <?= $selected; ?>><?= $value->fvf_main_field_name; ?> (<?= $value->form_name; ?>)</option>
+                                        <?php
+                                        }
+                                        ?>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <label style="visibility: hidden;">Get Hidden Question</label>
+                                <button type="button" class="btn btn-primary w-100 get_hidden_question">Get Hidden Question</button>
+                            </div>
+                        </div>
+                        <div class="row hidden_question_row" style="display: none;">
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label class="label-for">Select Hidden Question</label>
+                                    <select placeholder="Select Question" class="form-control m-input" name="form_hidden_questions[]" id="hidden_question" multiple="" style="width:100%">
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="m-portlet__foot m-portlet__foot--fit">
+                        <div class="m-form__actions">
+                            <div class="row">
+                                <div class="col-12">
+                                    <button type="Submit" id="hidden_question_submit_btn" disabled class="btn btn-success mt-1">
+                                        Submit
+                                    </button>
+                                    <button type="button" class="btn btn-secondary mt-1" onclick="window.location.reload();">Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <!-- @mitesh@24092025#HiddenQuestionAnswerInAuditDetailCard -->
+
         <!-- Nilesh 18/04/2023 -->
         <div class="col-md-12" style="padding-top: 22px; <?= $display; ?>">
             <div class="m-portlet m-portlet--tab">
@@ -764,6 +829,9 @@ if ($mainform_data->is_secondary == '1') {
     $('#fvf_form_main_question').select2({
         placeholder: "Select Questions"
     });
+    $('#select_main_question').select2({
+        placeholder: "Select Questions"
+    });
     $('#fvf_form_main_image_question').select2({
         placeholder: "Select Question"
     });
@@ -1012,4 +1080,71 @@ if ($mainform_data->is_secondary == '1') {
             }
         });
     });
+</script>
+
+
+<script>
+    //@mitesh@25092025#HiddenQuestionAnswerInAuditDetailCard
+    $('#hidden_question').select2({
+        placeholder: "Select Hidden Question"
+    });
+    $(function(){
+        $("#hidden_question").change(function(){
+            if(($(this).val()).length > 0)
+            {
+                $("#hidden_question_submit_btn").removeAttr("disabled");
+            }
+            else
+            {
+                $("#hidden_question_submit_btn").attr("disabled", "disabled");
+            }
+        });
+
+        let selectedValues = $("#select_main_question").val();
+        if(selectedValues && selectedValues.length > 0)
+        {
+            let selectedHiddenValues = "<?=$mainform_data->form_hidden_questions?>";
+            getHiddenQuestionAjax(selectedValues, selectedHiddenValues);
+        }
+
+        $(".get_hidden_question").click(function() {
+            var main_questions = $("#select_main_question").val();
+            if(main_questions)
+            {
+                getHiddenQuestionAjax(main_questions);
+            }
+        });
+    });
+
+    function getHiddenQuestionAjax(main_questions, selectedHiddenValues = '')
+    {
+        $.ajax({
+            type: 'POST',
+            url: site_url + 'admin/formviaform/main/checksheet-control/get-hidden-questions',
+            data: {
+                main_questions: main_questions,
+                selected_hidden_values: selectedHiddenValues
+            },
+            success: function(data) {
+                var detail = JSON.parse(data);
+                if (detail.status) {
+                    if(!detail.view && selectedHiddenValues == '')
+                    {
+                        toastr.warning("No hidden question found for selected main question");
+                        return;
+                    }
+                    $("#hidden_question").html(detail.view);
+                    $('#hidden_question').select2("destroy").select2({
+                        placeholder: "Select Hidden Question"
+                    });
+                    $(".hidden_question_row").show();
+                    $("#hidden_question_submit_btn").removeAttr("disabled");
+
+                } else {
+                    $("#hidden_question").html("");
+                    $(".hidden_question_row").hide();
+                }
+            }
+        });
+    }
 </script>
