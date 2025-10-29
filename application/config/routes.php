@@ -3886,4 +3886,7 @@ $route['admin/data/model/view'] = "admin/data_model/DataModelController/dataMode
 $route['admin/model/sap-qr-code/generate/(:num)'] = 'admin/reason_master/ReasonMasterController/sapQrCodeGenerate/$1';
 $route['admin/digital-twin-new/machines/qr-code-pdf'] = 'admin/digital_twin_new/DigitalTwinNewMachineController/machineQRCodePDF';
 // end
+
+// @Nilesh@29102025#api to store data in data-model table
+$route['api/v4/data/model/data/store'] = "api/v4/DataModelApiController/storeDataModelData";
 ?>
