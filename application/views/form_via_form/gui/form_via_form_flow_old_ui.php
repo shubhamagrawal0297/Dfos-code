@@ -2106,6 +2106,8 @@ $(document).on("click", '.users_mainform_model', function(){
 		let offset_start = $(this).attr('rel');
 		let page_limit   = $(this).attr('data-id');
 
+        var sort_order = $('#sort_order').val();
+
 		// Example: open the PDF in a new tab
 		var pdf_url = base_url + "admin/form_via_form/FormViaFormGuiNewController/QRCodePDF?offset=" + offset_start + "&limit=" + page_limit;
 
@@ -2126,10 +2128,10 @@ $(document).on("click", '.users_mainform_model', function(){
 		// console.log(fvf_main_form_id);
 
 		if (fvf_main_form_id.length > 0) {
-			var pdf_url = base_url + "admin/form_via_form/FormViaFormGuiNewController/QRCodePDF?fvf_main_form_ids= " + fvf_main_form_id;
+			var pdf_url = base_url + "admin/form_via_form/FormViaFormGuiNewController/QRCodePDF?fvf_main_form_ids= " + fvf_main_form_id + "&sort=" + sort_order;
 		}else{
 			// Example: open the PDF in a new tab
-			var pdf_url = base_url + "admin/form_via_form/FormViaFormGuiNewController/QRCodePDF?offset=" + offset_start + "&limit=" + page_limit;
+			var pdf_url = base_url + "admin/form_via_form/FormViaFormGuiNewController/QRCodePDF?offset=" + offset_start + "&limit=" + page_limit + "&sort=" + sort_order;
 		}
 		
 		window.open(pdf_url);

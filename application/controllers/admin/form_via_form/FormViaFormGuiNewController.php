@@ -530,7 +530,8 @@ class FormViaFormGuiNewController extends CI_Controller {
         $fvf_main_form_ids = $this->input->get("fvf_main_form_ids");
         $off_set = $this->input->get("offset");
         $limit = $this->input->get("limit");
-        $this->data['mainform_qr_list'] = $this->FormViaFormMainModel->get_mainform_qr_data($this->company_id,$this->module_id,$limit,$off_set,$fvf_main_form_ids);
+        $sort = $this->input->get('sort');
+        $this->data['mainform_qr_list'] = $this->FormViaFormMainModel->get_mainform_qr_data($this->company_id,$this->module_id,$sort,$limit,$off_set,$fvf_main_form_ids);
         // echo "<pre>";print_r($this->data);exit;
         $this->load->view("form_via_form/gui/form_via_form_qr_code",$this->data);
         // $this->load->view("reason_master/model/model_qr_code_pdf",$this->data);

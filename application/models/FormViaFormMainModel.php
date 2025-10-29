@@ -2985,7 +2985,7 @@ Class FormViaFormMainModel extends CI_Model
     //End@kiran
 
     // @Nilesh @27102025 get mainform qr_code data 
-    public function get_mainform_qr_data($company_id,$module_id,$limit,$offset,$fvf_main_form_ids = ""){
+    public function get_mainform_qr_data($company_id,$module_id,$sort,$limit,$offset,$fvf_main_form_ids = ""){
         $this->db->select("fvf_main_form_id,fvf_main_form_name,fvf_main_qrcode");
         $this->db->where("company_id", $company_id);
         $this->db->where("module_id", $module_id);
@@ -3000,6 +3000,10 @@ Class FormViaFormMainModel extends CI_Model
         }
         if($limit > 0 && $offset >= 0){
             $this->db->limit($limit, $offset);
+        }
+        // Apply sorting based on 'created_at' if sort order is specified
+        if ($sort) {
+            $this->db->order_by('created_at', $sort);
         }
         $this->db->order_by("fvf_main_form_id","ASC");
         $res = $this->db->get($this->table_form_via_form_main_forms);
