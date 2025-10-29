@@ -4700,7 +4700,7 @@ class ModuleController extends CI_Controller
             $token = generate_csrf_token("custom_csrf_token_module_list");
             $this->data['csrf'] = $token;
             $this->data['active_module'] = 'module_controls';
-
+            $this->data['company_id'] = $this->company_id;
 
             $this->load->view("module/module_new/view_module_controls", $this->data);
         } else {

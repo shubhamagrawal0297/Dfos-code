@@ -28,12 +28,21 @@ Class ReasonMasterModel extends CI_Model
 
         if ($res->num_rows() > 0){
             $data = $res->result();
+
+            // echo "<pre>";print_r($data);exit;
+
             $result = array();
             foreach ($data as $key => $value) {
                 $value->sr_no = $key + 1;
-                $site_test_url = "https://amber.dfos.co/app/";
                 $modelqrpath = QR_CODE_PATH."models/".$value->model_qrcode;
                 $value->model_qrcode = file_exists($modelqrpath) ? site_url().$modelqrpath : '';
+
+                if($value->sap_code_qrcode != ''){
+                    $sapqrpath = QR_CODE_PATH."models/".$value->sap_code_qrcode;
+                    $value->sap_code_qrcode = file_exists($sapqrpath) ? site_url().$sapqrpath : '';
+                }else{
+                    $value->sap_code_qrcode = "";
+                }
 
                 if($value->model_image != ""){
                     $modelImage = IMAGES_UPLOAD_DISPLAY_PATH . "model_image/" . $value->model_image;
