@@ -120,7 +120,7 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
     <div class="m-portlet m-portlet--mobile">
         <div class="m-portlet__body">
             <?php if (!in_array($user_role, array(8))): ?>
-                <!-- <a href="javascript:void(0)" class="btn btn-white" rel="0" data-id="50" id="qrcode-btn" style="position: absolute; right: 20px; z-index:1; padding: 12px 18px;" ><img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right:8px;"> QR Code PDF</a> -->
+              
                 <button type="button" class="btn btn-white hidden" id="btnAddMachine" style="position: absolute; right: 20px; z-index:1; padding: 12px 18px;"><img src="<?=site_url();?>assets/image_used/Group 1182.svg" width="16px" style="margin-right: 8px;">Add
                     <?= $dylabels->resource_label; ?></button>
                 <a href="<?=site_url();?>admin/location/csv/add" class="btn btn-white hidden" style="position: absolute; right: 175px; z-index:1"><img src="<?=site_url();?>assets/image_used/Group 1180.svg" width="16px" style="margin-right: 8px;">Bulk Upload</a>
@@ -397,20 +397,11 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
             "drawCallback": function( settings ) {
                 page_limit = settings.oAjaxData.length;
                 offset_start = settings.oAjaxData.start;
-                var pdf_url = base_url+"admin/model/qr/pdf?offset="+offset_start+"&limit="+page_limit;
                 if ($('#qrcode-btn').length) {
-                    $('#qrcode-btn')
-                        .attr('rel', offset_start)
-                        .attr('data-id', page_limit);
-                        // .attr('href', pdf_url);
+                    $('#qrcode-btn').attr('rel', offset_start).attr('data-id', page_limit);
                 } else {
                     console.warn('QR Code button not found in DOM');
                 }
-            },
-            "drawCallback": function (settings) {
-                /* $(".resource_status").bootstrapSwitch();
-                 $(".batch_status").bootstrapSwitch();
-                 $(".location_compatibility").bootstrapSwitch();*/
             },
             "lengthMenu": [10, 50, 100, 200, 500],
             "bSort": false,
@@ -1101,6 +1092,38 @@ $isBulkUploadAvailable = $this->UserPersona->getAccessLevelData(array(
 				$('.checkAll').prop('checked', true);
 			}
 		});
+	});
+    // end
+
+    // @Nilesh@28102025#- download qrcode in pdf formate
+    //  Works even for dynamically created buttons
+	$(document).on("click", "#qrcode-btn", function() {
+        
+		let offset_start = $(this).attr('rel');
+		let page_limit   = $(this).attr('data-id');
+
+		// Example: open the PDF in a new tab
+		var pdf_url = site_url + "admin/model/qr/pdf?offset=" + offset_start + "&limit=" + page_limit;
+
+		// Select all checked checkboxes
+		const checkedCheckboxes = Array.from(document.querySelectorAll('.rowCheckbox:checked'));
+
+		// Map the checked checkboxes into an array of objects
+		const selectedData = checkedCheckboxes.map(cb => ({
+			machine_ids: cb.getAttribute('rel') // `rel` attribute
+		}));
+
+		// Output the resulting array
+		var machine_ids = String(Array.from(document.querySelectorAll('.rowCheckbox:checked')).map(cb => cb.getAttribute('rel')));
+
+		if (machine_ids.length > 0) {
+			var pdf_url = site_url + "admin/digital-twin-new/machines/qr-code-pdf?machine_ids= " + machine_ids;
+		}else{
+			// Example: open the PDF in a new tab
+			var pdf_url = site_url + "admin/digital-twin-new/machines/qr-code-pdf?offset=" + offset_start + "&limit=" + page_limit;
+		}
+		
+		window.open(pdf_url);
 	});
     // end
 </script>

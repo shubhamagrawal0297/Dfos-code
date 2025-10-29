@@ -664,6 +664,50 @@ Class LocationModel extends CI_Model
         return $data;
     }
 
+    // @Nilesh @28102025 get machine qr_code data 
+    public function get_machine_qr_data($company_id,$user_role,$user_id,$limit,$offset,$machine_ids = ""){
+       $qrcodepath = site_url().QR_CODE_PATH."resources/";
+    
+        $this->db->select("locations.location_id,locations.location_name,locations.resource_qrcode");
+        $this->db->from("locations");
+        $this->db->join("machine_maps", "locations.location_id = machine_maps.location_id", "left");
+        $this->db->join("modules", "FIND_IN_SET(modules.module_id, machine_maps.module_id)", "left");
+        $this->db->where("locations.deleted_at", "0000-00-00 00:00:00");
+        $this->db->where("locations.company_id",$company_id);
+
+        if(!empty($machine_ids)){
+            $array_machine_ids = explode(",",$machine_ids);
+            $this->db->where_in('locations.location_id', array_filter($array_machine_ids)); // List of machine_ids to update
+        }
+
+        if($user_role != 2 && $user_role != 8 && $user_role != 7){
+            $this->db->where("locations.location_id IN (SELECT location_id FROM machine_maps WHERE FIND_IN_SET(module_id, (SELECT user_modules FROM users WHERE user_id = ".$user_id.")))");
+        }
+        if($user_role == 8){
+            $this->db->where("locations.location_id IN(SELECT l.location_id FROM locations AS l JOIN users AS u ON FIND_IN_SET(l.location_id, u.user_resources) WHERE u.user_id = ".$user_id.")");
+        }
+
+        $this->db->group_by("locations.location_id");
+        $this->db->order_by('locations.location_id', 'DESC');
+
+        if($limit > 0 && $offset >= 0){
+            $this->db->limit($limit, $offset);
+        }
+        $res = $this->db->get();
+        $result =  $res->num_rows() > 0 ? $res->result() : array();
+        $response_array = array();
+        foreach ($result as $value) {
+            if($value->resource_qrcode != ''){
+                $machineqrpath = QR_CODE_PATH."resources/".$value->resource_qrcode;
+                $value->resource_qrcode = file_exists($machineqrpath) ? site_url().$machineqrpath : '';
+            }else{
+                $value->resource_qrcode = "";
+            }
+            $response_array[] = $value;
+        }
+        return $response_array;
+    }
+
 }
 
 ?>

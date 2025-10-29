@@ -1048,6 +1048,40 @@ class ReasonMasterController extends CI_Controller
         /* End*/
     }
     /*end*/
+
+    public function sapQrCodeGenerate($model_id){
+
+        if(!$model_id){
+            $this->session->set_flashdata('error', 'Model Id does not found!');
+            redirect($_SERVER['HTTP_REFERER'],'refresh'); 
+        }
+
+        $model_sap_code = $this->SitefunctionIot->get_data_by_id("tbl_mould_planning","mould_id",$model_id,"sap_code",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row")->sap_code ?? "";
+
+        if($model_sap_code != ''){
+            /* QR Code*/
+            $imagedir = QR_CODE_PATH."models/";
+            if (!file_exists($imagedir)) {
+                mkdir($imagedir, 0777, true);
+            }
+            $image_name = "model_sap_qr_".$model_id .".png";
+            $codeContents = $model_sap_code;
+            $data['codeContents'] = $codeContents;
+            $data['image_name'] = $image_name;
+            $data['imagedir'] = $imagedir;
+            $image_name = $this->Sitefunction->generateQRcode($data);
+
+            $update_qr = array("sap_code_qrcode"=>$image_name);
+            $this->Sitefunction->updateData("tbl_mould_planning","mould_id",$model_id,$update_qr);
+            $this->session->set_flashdata('success', 'Sap Qrcode updated succesfully.');
+        }else{
+            $this->session->set_flashdata('error', 'Model SAP Code does not found!');
+        }
+        redirect($_SERVER['HTTP_REFERER'],'refresh'); 
+        // echo"<pre>";print_r($model_data);
+    }
+
+
     /*
     * Nilesh 21/04/2023
     * interlock model mapping 

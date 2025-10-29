@@ -148,9 +148,17 @@
 
                                                     <!-- //@kiran@10102025 - 396353 - License expiring message flashing on Module and correction of date format for Project Detail -->
                                                     <?php
+                                                        // @Nilesh@01042025##-external reports dyanmic laber fetch
+                                                        $expirySoonDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
+                                                            array(
+                                                                'labelKey' => 'module_expiring_soon',
+                                                                'company_id' => $company_id
+                                                            )
+                                                        );
+                                                        // end
                                                         $licenseExpiringMsg = $value->expiring_soon == 1 ? 
                                                         [
-                                                            "label"=>'Expiring Soon',
+                                                            "label"=> isset($expirySoonDynamicName->label_name) ? $expirySoonDynamicName->label_name : 'Expiring Soon',
                                                             "class"=>"expiring-soon-cls btn-active"
                                                         ] : 
                                                         [

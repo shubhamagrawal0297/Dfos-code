@@ -48,7 +48,7 @@
                                 {   //@mitesh@10062025#Activity_List_Image_Preview
                                 ?>
                                     <b><?=$ans->question_prefix?$ans->question_prefix:$dynamic_labels->app_answer?></b>
-                                    <?=nl2br($ans->answer)?><br>
+                                    <?="<b>".$ans->opt_question_name." </b>".nl2br($ans->answer)?><br>
                                 <?php
                                 }
                             }
