@@ -156,8 +156,9 @@ $this->load->view("layout/header");
 						<th style="width:40%;">Resources</th>
 						<th>Model Id</th>
 						<th>Model/Product/SKU</th>
-						<th>QR Code</th>
+						<th>QRCode</th>
 						<th>FG/SAP Code</th>
+						<th>SAP QRCode</th>
 						<th>Multiplier</th>
 						<th>Active Multiplier</th>
 						<th>Cavity Weight (In Gram)</th>
@@ -306,6 +307,18 @@ function ajaxTableLoad(is_filter=null){
                 },
             },
 			{ data: 'sap_code'},
+			{ 
+                data:'',
+                render: function (data, type, detail, meta) {
+                    var html_action = '';
+					if(detail.sap_code_qrcode != ''){
+						html_action = `<a href="${detail.sap_code_qrcode}" class="" target="_blank" style="padding: 15px 10px 12px 10px;"><img src="${detail.sap_code_qrcode}" width="30"></a>`;
+					}else{
+						html_action = `<a class="" href="${site_url}admin/model/sap-qr-code/generate/${detail.mould_id}" title="Download SAP Qrcode"><img title="Download SAP Qrcode" src="${site_url}assets/image_used/importicon.svg?&gt;" class="importIcon"></a>`;
+					}
+                    return html_action;
+                },
+            },
             { data: 'no_of_cavities'},
             { data: 'active_cavities'},
 			{ data: 'cavity_weight'},

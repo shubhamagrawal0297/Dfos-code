@@ -1245,4 +1245,16 @@ class DigitalTwinNewMachineController extends CI_Controller
         echo json_encode($response);
         exit();
     }
+    // end
+
+    // @Nilesh@28102025#machine qrcodes downloads as pdf 
+    public function machineQRCodePDF(){
+        $machine_ids = $this->input->get("machine_ids");
+        $off_set = $this->input->get("offset");
+        $limit = $this->input->get("limit");
+        $this->data['machine_list'] = $this->LocationModel->get_machine_qr_data($this->company_id,$this->user_role,$this->user_id,$limit,$off_set,$machine_ids);
+        $this->load->view("digital_twin_new/machines/machine_qr_code_pdf",$this->data);
+    }
+    /*end*/
+    // end
 }

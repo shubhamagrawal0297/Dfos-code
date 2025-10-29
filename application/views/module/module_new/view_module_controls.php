@@ -535,7 +535,16 @@ $this->load->view("layout/header");
                                 </span>
                                 <span style="vertical-align:super;">
                                 </span>
-                                <h5 class="pt-3">Expiring Soon</h5>
+                                <?php 
+                                    // @Nilesh@01042025##-external reports dyanmic laber fetch
+                                    $expirySoonDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
+                                        array(
+                                            'labelKey' => 'module_expiring_soon',
+                                            'company_id' => $company_id
+                                        )
+                                    );
+                                ?>
+                                <h5 class="pt-3"><?= isset($expirySoonDynamicName->label_name) ? $expirySoonDynamicName->label_name : 'Expiring Soon';  ?></h5>
                             </div>
                             <!-- end@kiran -->
                             

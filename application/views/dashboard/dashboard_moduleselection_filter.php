@@ -186,7 +186,16 @@
                                             width: 100% !important;
                                         }
                                     </style>
-                                    <button class="btn btn-active expiring-soon-cls mt-0 float-right mr-0 pt-0">Expiring Soon</button>
+                                    <?php 
+                                        // @Nilesh@01042025##-external reports dyanmic laber fetch
+                                        $expirySoonDynamicName = $this->Sitefunction->dynamicLabelWithDisplay(
+                                            array(
+                                                'labelKey' => 'module_expiring_soon',
+                                                'company_id' => $company_id
+                                            )
+                                        );
+                                    ?>
+                                    <button class="btn btn-active expiring-soon-cls mt-0 float-right mr-0 pt-0"><?= isset($expirySoonDynamicName->label_name) ? $expirySoonDynamicName->label_name : 'Expiring Soon';  ?></button>
                                     <?php endif;?>
                                     <!-- end -->
                                 </div>
