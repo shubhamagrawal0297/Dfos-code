@@ -66,7 +66,7 @@
                 <?php endif; ?>
             </td>
             <td class="text-center">
-                <a title="View Details" class="btn btn-sm btn-primary" href="<?=$activity_type == 2 ? site_url()."admin/web/formviaform/main/draft/section/list/".$data->fvf_main_form_id."/".$data->fvf_main_audit_id : site_url()."admin/web/formviaform/main/auditedform/list/detail/".$data->fvf_main_audit_id;?>" target="_blank">
+                <a title="View Details" class="btn btn-sm btn-primary" href="<?=$activity_type == 2 ? site_url()."admin/web/formviaform/main/draft/section/list/".$data->fvf_main_form_id."/".$data->fvf_main_audit_id : site_url()."admin/web/formviaform/main/auditedform/list/detail/".$data->fvf_main_audit_id;?>?view=tabular" target="_blank">
                     <i class="fa fa-eye"></i>
                 </a>
                 <?php if($activity_type == 2): ?>
@@ -75,19 +75,19 @@
                     </a>
                 <?php elseif($activity_type == 1 || $activity_type == 3): ?>
                     <?php if($data->is_clone_icon == 1): ?>
-                        <a title="Clone Audit" target="_blank" href="<?=site_url().'admin/web/formviaform/main/formfields/'.$data->fvf_main_form_id."?fvf_main_audit_id=".$data->fvf_main_audit_id."&is_clone_icon=1&backbtn=" . base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']);?>" class="btn btn-sm btn-primary">
+                        <a title="Clone Audit" target="_blank" href="<?=site_url().'admin/web/formviaform/main/formfields/'.$data->fvf_main_form_id."?fvf_main_audit_id=".$data->fvf_main_audit_id."&view=tabular&is_clone_icon=1&backbtn=" . base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']);?>" class="btn btn-sm btn-primary">
                             <i class="fa fa-copy"></i>
                         </a>
                     <?php endif; ?>
 
                     <?php if($data->enable_audit_resubmission == 1): ?>
-                        <a title="Re-Submit Audit" target="_blank" href="<?=site_url().'admin/web/formviaform/main/formfields/'.$data->fvf_main_form_id."?fvf_main_audit_id=".$data->fvf_main_audit_id."&is_clone_icon=1&is_resubmit_icon=1&backbtn=" . base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']);?>" class="btn btn-sm btn-primary">
+                        <a title="Re-Submit Audit" target="_blank" href="<?=site_url().'admin/web/formviaform/main/formfields/'.$data->fvf_main_form_id."?fvf_main_audit_id=".$data->fvf_main_audit_id."&view=tabular&is_clone_icon=1&is_resubmit_icon=1&backbtn=" . base64_encode(current_url() . '?' . $_SERVER['QUERY_STRING']);?>" class="btn btn-sm btn-primary">
                             <i class="fa fa-repeat"></i>
                         </a>
                     <?php endif; ?>
 
                     <?php if($data->enable_edit_auditing == 1): ?>
-                        <a title="Edit Audit" target="_blank" href="<?=site_url()."admin/web/formviaform/main/draft/section/list/".$data->fvf_main_form_id."/".$data->fvf_main_audit_id."?is_audit_edit=1";?>" class="btn btn-sm btn-primary">
+                        <a title="Edit Audit" target="_blank" href="<?=site_url()."admin/web/formviaform/main/draft/section/list/".$data->fvf_main_form_id."/".$data->fvf_main_audit_id."?is_audit_edit=1&view=tabular";?>" class="btn btn-sm btn-primary">
                             <i class="fa fa-edit"></i>
                         </a>
                     <?php endif; ?>
