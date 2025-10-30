@@ -577,17 +577,6 @@ class DataModelController extends CI_Controller
             'data_model_label_data' => $data_model_label_data
         ]);
 
-
-        // if($this->db->table_exists("data_model_".$data_model_id)){
-        //     $this->data['columns_list'] = $this->SitefunctionIot->tableFieldList("data_model_".$data_model_id);
-        //     $this->data['row_list'] = $this->SitefunctionIot->get_data_by_id("data_model_".$data_model_id,"created_at != ","0000-00-00 00:00:00");
-        //     // echo "<pre>";print_r($this->data['columns_list']);exit;
-        // }else{
-        //     $this->session->set_flashdata('error', 'Raw Table not exists.');
-        // }
-        // $this->data['data_model_id'] = $data_model_id;
-        // $this->data['data_model_label_data'] = $this->Sitefunction->dynamicLabelWithDisplay(array('labelKey' => 'data_model','module_id' => $this->module_id));
-        // $this->load->view('data_model/data_model_show', $this->data);
     }
 
     // @Nilesh@15042024-update batch row table data
@@ -821,63 +810,44 @@ class DataModelController extends CI_Controller
             exit();
         }
 
-        // echo"<pre>"; print_r($data_array);exit;
+    }
+    public function indexStatusChange(){
+        $status = $this->input->post("status");
+        $data_tag_column = $this->input->post("data_tag_column");
+        $data_model_id = $this->input->post("data_model_id");
 
+        $tablename = "data_model_" . $data_model_id;
+        if($this->db->table_exists($tablename)){
+            $rCheck = $this->db->query("SHOW COLUMNS FROM $tablename LIKE '" . $data_tag_column . "' ");
+            // echo $this->db->last_query();exit;
+            if ($rCheck->num_rows() > 0) {
+                $index_name = "idx_" . $data_tag_column;
+                if($status == 1){
+                    $this->db->query("CREATE INDEX ".$index_name." ON ".$tablename."(".$data_tag_column.")");
+                    echo json_encode("Index created successfully on " . $data_tag_column);
+                }else{
+                    $indexExists = $this->db->query("SHOW INDEX FROM `{$tablename}` WHERE Key_name = " . $this->db->escape($index_name));
 
-        // $object = IOFactory::load($path);
-        // $column = 0;
-        // $column_array = array();
-        // $data_array = array();
-        // $start_date = CURRENT_DATETIME;
-        // foreach ($object->getWorksheetIterator() as $worksheet) {
-        //     if ($column == 0) {
-        //         foreach ($worksheet->getRowIterator() as $row) {
-        //             $cellIterator = $row->getCellIterator();
-        //             foreach ($cellIterator as $cell) {
-        //                 $colnmae = $cell->getCalculatedValue();
-        //                 if ($colnmae != '') {
+                    if ($indexExists->num_rows() > 0) {
+                        $sql = "DROP INDEX `{$index_name}` ON `{$tablename}`";
+                        $this->db->query($sql);
 
-        //                     $checkCol = $this->db->query("SHOW COLUMNS FROM `$tablename` LIKE '$colnmae'");
-        //                     if ($checkCol->num_rows() > 0) {
-        //                         $column_array[] = $colnmae;
-        //                     }
-        //                 }
-        //             }
-        //         }
-        //         $column++;
-        //     }
-        //     $highestRow = $worksheet->getHighestRow();
-        //     $highestColumn = $worksheet->getHighestColumn();
-        //     // if($column > 0){
-        //     for ($row = 3; $row <= $highestRow; $row++) {
-        //         if (!empty($column_array) && count($column_array) > 0) {
-        //             $count = 1;
-        //             $data_object = new stdClass();
-        //             $upload_status = false;
-        //             foreach ($column_array as $col_key => $col_id) {
-        //                 $columnLetter = Coordinate::stringFromColumnIndex($count); // Convert numeric index to column letter
-                      
-        //                 if (Date::isDateTime($worksheet->getCell($columnLetter . $row))) {
-        //                     $tag_data = trim($worksheet->getCell($columnLetter . $row)->getFormattedValue()) ?? '';
-        //                 } else {
-        //                     $tag_data = trim($worksheet->getCell($columnLetter . $row)->getValue()) ?? '';
-        //                 }
-        //                 if ($tag_data != '') {
-        //                     $upload_status = true;
-        //                 }
-        //                 $data_object->$col_id = $tag_data;
-        //                 $count++;
-        //             }
-        //             if ($upload_status == true) {
-        //                 $data_object->created_at = CURRENT_DATETIME;
-        //                 $data_object->updated_at = CURRENT_DATETIME;
-        //                 $data_array[] = $data_object;
-        //             }
-        //         }
-        //     }
-        //     // }
-
-        // }
+                        $error = $this->db->error();
+                        if ($error['code'] == 0) {
+                            echo json_encode("Index dropped for '{$data_tag_column}'");
+                        } else {
+                            echo json_encode($error['message']);
+                        }
+                    } else {
+                        echo json_encode("No index found for '{$data_tag_column}'");
+                    }
+                }
+            }else{
+                echo json_encode("Column ". $data_tag_column. " doesn't exist in table ".$tablename);
+            }
+        }else{
+            echo json_encode("Table ".$tablename. " does not found!");
+        }
     }
     public function tagsOrderChange($data_model_id){
 

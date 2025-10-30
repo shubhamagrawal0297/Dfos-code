@@ -112,12 +112,24 @@ $this->load->view("layout/header");
 						<th>Column Name</th>
 						<th>Data Type</th>
 						<th>Data Length</th>
+						<th>Indexing</th>
 						<th>Action</th>
 					</tr>
 				</thead>
 				<tbody>
 					<?php if(!empty($tag_list)) : ?>
                         <?php foreach ($tag_list as $key => $value) : ?>
+							<?php
+								$index_status = 0;
+								$tablename = "data_model_" . $data_model_id;
+								$index_name = "idx_" . $value->data_tag_column;
+								if($this->db->table_exists($tablename)){
+									$rCheck = $this->db->query("SHOW INDEX FROM ".$tablename." WHERE Key_name = '".$index_name."'");
+									if ($rCheck->num_rows() > 0) {
+										$index_status = 1;
+									}
+								}
+							?>
                         <tr>
                             <td><?=($key + 1);?></td>
                             <td><?=!empty($data_model) ? $data_model->data_model_name : '';?></td>
@@ -125,6 +137,15 @@ $this->load->view("layout/header");
                             <td><?=$value->data_tag_column ?? '';?></td>
                             <td><?=$value->data_tag_data_type ?? '';?></td>
                             <td><?=$value->data_tag_length ?? '';?></td>
+							<td>
+								<span class="m-switch m-switch--outline m-switch--warning">
+                                    <label>
+                                        <input type="checkbox" class="index_status" name="index_status" rel="<?=$value->data_tag_column; ?>" <?=$index_status == 1 ? 'checked' : '';?> >
+                                        <span></span>
+                                    </label>
+                                </span>
+
+							</td>
                             <td>
                                 <div class="dropdown">
                                     <a href="#" class="btn m-btn m-btn--hover-accent m-btn--icon m-btn--icon-only m-btn--pill" data-toggle="dropdown">
@@ -188,7 +209,7 @@ $this->load->view("layout/header");
 			);
 		},
         "drawCallback": function( settings ) {
-	        $(".checksheet_status_change").bootstrapSwitch();
+	        // $(".index_status").bootstrapSwitch();
 			// Reinitialize dropdowns after each table redraw
         	//initDropdowns();
 			//DropdownManager.init();
@@ -210,7 +231,7 @@ $this->load->view("layout/header");
 	            {extend: 'excel', text: 'Export to Excel'}	//'excel'
 	        ],
 	        "drawCallback": function( settings ) {
-		        $(".checksheet_status_change").bootstrapSwitch();
+		        $(".batch_status").bootstrapSwitch();
 		    },
 	        aoColumnDefs: [
 	            {
@@ -347,6 +368,27 @@ $this->load->view("layout/header");
 		if (!isValid) e.preventDefault();
 	});
 
+	 $(document).on('change', '.index_status', function(e) {
+        e.preventDefault();
+        var $this = $(this);
+        var status_state = e.target.checked;
+        var status = status_state == true ? 1 : 0;
+        var data_tag_column = $this.attr("rel");
+        $.ajax({
+            type: 'POST',
+            url: site_url + 'admin/data_model/DataModelController/indexStatusChange',
+            data: {
+                status: status,
+                data_tag_column: data_tag_column,
+				data_model_id : '<?=$data_model_id;?>'
+            },
+            success: function (data) {
+				var alert_message = JSON.parse(data);
+				alert(alert_message);
+				// console.log(data);
+			}
+        });
+    });
 
 	
 </script>
