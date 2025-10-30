@@ -132,9 +132,7 @@ $this->load->view("layout/header");
                                     </a>
                                     <div class="dropdown-menu dropdown-menu-right">
                                         <a title="Edit" class="dropdown-item" href="<?=site_url('admin/data/model/tags/add/');?><?=$data_model_id;?>?tag_id=<?=$value->data_tag_id; ?>" onclick="return confirm('Data could be lost if you change data type, Are you sure?')"><img src="<?= site_url(); ?>assets/image_used/edit.svg?>" alt="Edit"> Edit </a>
-                                        
                                         <a title="Delete" class="dropdown-item" href="<?=site_url();?>admin/data/model/tag/delete/<?=$value->data_tag_id; ?>" onclick="return confirm('Are you sure want to delete?')"><img src="<?= site_url(); ?>assets/image_used/Delete.svg?>" alt="Delete" class="deleteIcon ml-0"> Delete </a>
-							
                                     </div>
                                 </div>
                             </td>
@@ -167,7 +165,6 @@ $this->load->view("layout/header");
         dom: 'fBrtlip',
         order: [],
         buttons: [
-            //'excel'
             {
                 extend: 'excelHtml5',
                 text: '<img src="<?=site_url();?>assets/image_used/Group 1181.svg" width="16px" style="margin-right: 8px;"> EXCEL',
@@ -183,11 +180,12 @@ $this->load->view("layout/header");
             "lengthMenu": '_MENU_ items per page',
             "info": '_START_ - _END_ of _TOTAL_ items',
         },
-		// your DataTable options
 		initComplete: function() {
-			// Initialize dropdowns after table is loaded
-			//initDropdowns();
-			//DropdownManager.init();
+		//  Append the QR button once the table initializes
+			$("div.dt-buttons").append(
+				'<a href="<?=site_url('admin/data/model/tags/order/');?><?=$data_model_id; ?>" style="width: 170px;" class="btn btn-white" >' +
+				'<img src="' + site_url + 'assets/image_used/edit.svg" width="16px" style="margin-right:8px;">Order Preview</a>'
+			);
 		},
         "drawCallback": function( settings ) {
 	        $(".checksheet_status_change").bootstrapSwitch();
