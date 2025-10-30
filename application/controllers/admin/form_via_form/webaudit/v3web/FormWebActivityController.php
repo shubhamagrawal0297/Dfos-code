@@ -80,7 +80,7 @@ class FormWebActivityController extends CI_Controller{
         $this->UrlAccessModel->preventAccessForSuperAdmin();//@mitesh@07082025
         $dynamic_labels = $this->getDynamicLabel();
         $is_draft = $this->input->get('is_draft');
-        $activity_type = 1;
+        $activity_type = 3;
         $activebtn = 'activity-list';
         if($is_draft == 1){
             $activity_type = 2;
@@ -95,18 +95,47 @@ class FormWebActivityController extends CI_Controller{
         // die;
         $this->load->view('form_via_form/webaudit/activity/audit_activity_list',['activity_list' => $data->Root,'offset' => $data->offset,'is_more_data' => $data->is_more_data,'activebtn' => $activebtn,'dynamic_labels'=>$dynamic_labels,'activity_type' => $activity_type]);
     }
+
+    #@mitesh@07102025#ActivityScreenTableView
+    public function activityListTableView(){
+        $this->UrlAccessModel->preventAccessForSuperAdmin();//@mitesh@07082025
+        $dynamic_labels = $this->getDynamicLabel();
+        $is_draft = $this->input->get('is_draft');
+        $activity_type = 3;
+        $activebtn = 'activity-list';
+        if($is_draft == 1){
+            $activity_type = 2;
+            $activebtn = 'draft-list';
+        }
+        $post_data = array("user_id" => $this->user_id, "module_id" => $this->module_id, "offset" => 0, 'activity_type' => $activity_type);
+        $url = site_url() . "api/v3/formviaform/audits-new";
+        $data = $this->Sitefunction->callAPIv5("POST", $url, $post_data, $this->Authorization,'return');
+        // echo $this->Authorization;
+        // echo "<pre>";
+        // print_r($data);
+        // die;
+        $this->load->view('form_via_form/webaudit/activity/audit_activity_list_table_view',['activity_list' => $data->Root,'offset' => $data->offset,'is_more_data' => $data->is_more_data,'activebtn' => $activebtn,'dynamic_labels'=>$dynamic_labels,'activity_type' => $activity_type]);
+    }
     
     public function activityListFilter()
     {
         $offset = $this->input->post('offset');
         $activity_type = $this->input->post('activity_type');
         $filter = json_encode($this->input->post('filter'));
+        $filter = $filter && $filter !="null" ? $filter : '';
         $post_data = array("user_id" => $this->user_id, "module_id" => $this->module_id, "offset" => $offset, 'activity_type' => $activity_type,'filter_json' => $filter);
+        $tableView = $this->input->post('tableView');
+        
+        $viewPage = "form_via_form/webaudit/activity/audit_activity_list_cards";
+        if($tableView)
+        {
+            $viewPage = "form_via_form/webaudit/activity/audit_activity_list_table_view_tbody";
+        }
 
         $url = site_url() . "api/v3/formviaform/audits-new";
         $activity_list = $this->Sitefunction->callAPIv5("POST", $url, $post_data, $this->Authorization,'return');
         
-        $view = $this->load->view('form_via_form/webaudit/activity/audit_activity_list_cards',[
+        $view = $this->load->view($viewPage,[
             'activity_list'=>$activity_list->Root,
             'dynamic_labels'=>$this->getDynamicLabel(),
             'activity_type'=>$activity_type
@@ -118,6 +147,8 @@ class FormWebActivityController extends CI_Controller{
 
     public function deleteDraft($auditId) //@mitesh@25072024
     {
+        #@mitesh@07102025#ActivityScreenTableView
+        $isTableView = $this->input->get('table_view');
         if($auditId)
         {
             $url = site_url() . "api/v2/formviaform/draft/delete";
@@ -135,7 +166,15 @@ class FormWebActivityController extends CI_Controller{
             }
         }
 
-        redirect('admin/web/formviaform/main/auditedforms?is_draft=1');
+        #@mitesh@07102025#ActivityScreenTableView
+        if($isTableView)
+        {
+            redirect('admin/web/formviaform/main/auditedforms-table-view?is_draft=1');
+        }
+        else
+        {
+            redirect('admin/web/formviaform/main/auditedforms?is_draft=1');
+        }
     }
 
     public function activityDataDetail($audit_id){
