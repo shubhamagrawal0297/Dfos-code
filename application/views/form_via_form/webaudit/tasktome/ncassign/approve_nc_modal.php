@@ -74,8 +74,8 @@
                         <!-- end -->
                     </div>
                     <div class="form-group m-form__group">
-                        <label>Remark</label>
-                        <textarea name="nc_approver_remark" class="form-control" id="nc_approver_remark"></textarea>
+                        <label>Remark</label> <span style="color:red;">*</span>
+                        <textarea name="nc_approver_remark" class="form-control" id="nc_approver_remark" required></textarea>
                     </div>
                 </div>
                 <div class="modal-footer">

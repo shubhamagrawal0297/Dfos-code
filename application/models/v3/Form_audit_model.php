@@ -348,7 +348,7 @@ class Form_audit_model extends CI_Model
                     //end@kiran#ncassigntab_itc
                     $value->nc_closuredata = !empty($data_closureaudit) ? $data_closureaudit : [];
                     //Approval Data
-                    $ncApprovalData = $this->db->select('napr.id,napr.nc_approve_status,napr.nc_approver_id,napr.nc_approver_remark,napr.nc_approval_stage,napr.created_at as approval_date,CONCAT(ur.firstname," ",ur.lastname) as nc_approvedby_name')
+                    $ncApprovalData = $this->db->select('napr.id,napr.nc_approve_status,napr.nc_approver_id,napr.nc_approver_remark,napr.nc_approval_stage,napr.created_at as nc_approval_date,CONCAT(ur.firstname," ",ur.lastname) as nc_approvedby_name')
                         ->from('form_via_form_nc_approvers napr')
                         ->join('users ur','ur.user_id = nc_approver_id','LEFT')
                         ->where('fvf_main_ans_id', $value->fvf_main_ans_id)
