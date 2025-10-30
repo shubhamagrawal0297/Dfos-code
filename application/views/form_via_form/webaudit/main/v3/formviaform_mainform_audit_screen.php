@@ -522,6 +522,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
     //@mitesh@09012025 #isDefaultAnsAccept
     var isDefaultAnsAccept = "<?= $other_data->is_defaultans_accept == 1 ? true : false ?>";
     var isRepeatSectionCall = false; //@mitesh@07042025#PreventAutoSelectionInRepeatSection
+    var formChanged = false;
 
     //@mitesh@17092025 = On click of enter in bluetooth input focus should move to next bluetooth input
     $('input.bluetooth','input[type=number]').on('keydown', function(event) {
@@ -725,6 +726,8 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
                             }
                         });
                     });
+
+                    markFormAsChanged();
                 }
             }
         });
@@ -2441,7 +2444,15 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
         return id.replace(/([:\\[\\]\\.])/g, '\\\\$1');
     }
 
+    // Detect change in any form element
+    function markFormAsChanged() {
+        $('form :input').on('change input', function() {
+            formChanged = true;
+        });
+    }
+
     $(function() {
+        markFormAsChanged();
 
         $(".disableAllInputs").css("background", "whitesmoke").css("pointer-events", "none");
         $(".disableAllInputs button").prop("disabled", true);
@@ -2785,13 +2796,6 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
             });
         }
 
-        let formChanged = false;
-
-        // Detect change in any form element
-        $('form :input').on('change input', function() {
-            formChanged = true;
-        });
-
         $(".open_url_back_btn").click(function() {
             let backUrl = $(this).data('backurl');
             if (formChanged) {
@@ -2978,6 +2982,7 @@ $this->load->view('form_via_form/webaudit/main/v3/modals');
 
                     reAssignProcessTerminationCount();
                     calculateTotalScore();
+                    markFormAsChanged();
                 }
             }
         });
