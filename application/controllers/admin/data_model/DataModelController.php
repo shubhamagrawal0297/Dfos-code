@@ -870,4 +870,15 @@ class DataModelController extends CI_Controller
 
         // }
     }
+    public function tagsOrderChange($data_model_id){
+
+        $this->data['data_model'] = $this->SitefunctionIot->get_data_by_id("data_model","data_model_id",$data_model_id,"*",array("deleted_at"=>"0000-00-00 00:00:00"),"","","","row");
+
+        $this->data['active_twin'] = 'data_model';
+        $this->load->view('data_model/data_model_tag_sort', $this->data);
+
+    }
+    public function changeTagsOrderSequence(){
+
+    }
 }
